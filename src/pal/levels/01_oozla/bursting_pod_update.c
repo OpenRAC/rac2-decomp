@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/animation.h"
+#include "game/ui.h"
+#include "game/math.h"
+
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -13,30 +18,17 @@ extern u8 g_moby_group_flags[];
 typedef struct { u8 pad[0x464]; u8 collected[0]; } LevelSaveState;
 extern LevelSaveState g_level_l01_save_state;
 extern LevelSaveState g_level_save_state_backup;
-extern SoundVoices g_sound_state;
 extern u8 g_water_l01_height[] MACRO_ADDR;
 extern int D_001A79F0_gp SDATA(D_001A79F0);
 extern float g_pod_scale_factor_a __attribute__((sda));
 extern float g_pod_scale_factor_b __attribute__((sda));
 extern float g_pod_scale_factor_c __attribute__((sda));
 extern float g_pod_scale_factor_d __attribute__((sda));
-extern void DeleteMoby(void *);
-extern void anim_start_immediate(void *, int, int);
-extern int moby_count_group_not_in_state(int, int);
-extern void update_moby_animation_state(void *);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_below(int);
-extern int PlayMobySound(int, int, void *);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
 extern float level_get_water_height_pal(void);
 extern void *part_spawn_ripple(void *position, float size, void *owner, float spin, int color);
-extern void *moby_get_hit(void *, int, int);
 extern void part_spawn_water_splash_pal(void *, int, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void part_l01_spawn_burst_pal(void *);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int IsPointInCuboid(void *, int);
 typedef struct {
     u8 pad[0x50];
     int mode;
@@ -143,7 +135,7 @@ void bursting_pod_update_pal(Moby *moby)
             hit = 0;
             if (moby_get_hit(moby, 0x10001, 0))
                 hit = 1;
-            if (IsPointInCuboid(&g_hero.motion, state->hit_index))
+            if (IsPointInCuboid(g_hero.motion.pos, state->hit_index))
                 hit = 1;
             if (hit) {
                 state->sound_index = PlayMobySound(0, 0, moby);
@@ -202,7 +194,7 @@ void bursting_pod_update_pal(Moby *moby)
                     qcopy(moby->rot, parent + 0xF0);
                 }
             }
-            if (IsPointInCuboid(&g_hero.motion, state->hit_index)) {
+            if (IsPointInCuboid(g_hero.motion.pos, state->hit_index)) {
                 /* Retail shares state 2's counter and delete tails. */
                 if (state->persistent) {
                     if (moby->mission != MISSION_NONE) {

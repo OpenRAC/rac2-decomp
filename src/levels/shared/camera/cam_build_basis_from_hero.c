@@ -3,11 +3,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 extern void *g_camera_control_ptr;
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
 
 /* Builds a normalized direction and its mode-dependent scale, then updates the
  * owner's basis and keeps a full aligned copy of its resulting first row. */

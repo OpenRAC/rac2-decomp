@@ -2,22 +2,15 @@
 #include "pvars/snivelak.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
 
 extern u8 *g_snivelak_target __attribute__((sda));
 extern float g_snivelak_arm_spread_a __attribute__((sda));
 extern float g_snivelak_arm_spread_b __attribute__((sda));
 extern float g_snivelak_arm_shot_radius __attribute__((sda));
 extern float g_snivelak_child_template[4] __attribute__((sda));
-extern void moby_transform_joint_point(void *, s32, void *);
-extern void anim_start_blended(void *, s32, s32, s32);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern u8 *snivelak_spawn_shot_from_matrix(void *, void *, s32);
 extern s32 CollLine(void *, void *, s32, void *, s32);
 

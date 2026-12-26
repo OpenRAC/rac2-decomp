@@ -1,24 +1,19 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/camera.h"
 
 
 /* -G8 is required for the movement-mode flag at D_001A8FF0. */
 extern char g_collision_quad[];
 extern int g_hero_height_zone_active MACRO_ADDR;
-extern void vec_clear_128(void *);
-extern void hero_check_timed_condition(void);
-extern float FastVecDot(void *, void *);
-extern void cam_offset_point_in_view_space(void *, void *, float);
 extern void hero_build_relative_point(void *, int, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
 /* EE argument banks retain radius/height in F12/F13 and position/mask/object
    in A0/A1/A2. */
 extern int coll_test_point(float, void *, int, int);
 extern int func_L00_002E0200(float, float, void *, int, int);
 extern int coll_process_triangles(float, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* Moves the hero by a step derived from its control mode and pushes it out of
    anything it hits, up to eight times; returns 1 when the net move is small, -1
@@ -65,23 +60,23 @@ int ResolveHeroPositionCollisions(int reason)
 
     for (n = 0; n < 8; n++) {
         if (g_hero.state.control_mode == HERO_MODE_SWIM) {
-            if (!coll_test_point(0.6f, &g_hero.motion, 0x24, (s32)g_hero.moby))
+            if (!coll_test_point(0.6f, g_hero.motion.pos, 0x24, (s32)g_hero.moby))
                 break;
         } else {
             if (g_hero.gravity_mode || grounded) {
-                hit = coll_test_point(g_hero.capsule_radius, &g_hero.motion, 0x24,
+                hit = coll_test_point(g_hero.capsule_radius, g_hero.motion.pos, 0x24,
                                     (s32)g_hero.moby) |
                       (g_hero.triangles_off_timer ? 0 : coll_process_triangles(g_hero.capsule_radius,
-                                                           &g_hero.motion));
+                                                           g_hero.motion.pos));
             } else {
                 float height = g_hero.capsule_top - g_hero.capsule_bottom;
 
                 if (height < 0.05f)
                     height = 0.05f;
-                hit = func_L00_002E0200(g_hero.capsule_radius, height, &g_hero.motion, 0x24,
+                hit = func_L00_002E0200(g_hero.capsule_radius, height, g_hero.motion.pos, 0x24,
                                         (s32)g_hero.moby) |
                       (g_hero.triangles_off_timer ? 0 : coll_process_triangles(g_hero.capsule_radius,
-                                                           &g_hero.motion));
+                                                           g_hero.motion.pos));
             }
             if (!hit)
                 break;

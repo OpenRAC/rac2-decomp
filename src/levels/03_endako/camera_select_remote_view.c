@@ -20,13 +20,13 @@ void camera_select_remote_view(Moby *obj, float *pos, float *rot)
     float target[4];
     int i;
     SelectState *state = obj->pvars;
-    char *source = g_moby_record_base + state->index * 0x100;
+    Moby *source = g_moby_record_base + state->index * 0x100;
 
-    if (state->current == -1 || !func_321988(source+0x10, state->handles[state->current])) {
+    if (state->current == -1 || !func_321988(source->position, state->handles[state->current])) {
         for(i=0;i<3;i++) {
             if(i == state->current) continue;
             if(state->handles[i] == -1) continue;
-            if(func_321988(source+0x10, state->handles[i])) {
+            if(func_321988(source->position, state->handles[i])) {
                 state->current=i;
                 break;
             }

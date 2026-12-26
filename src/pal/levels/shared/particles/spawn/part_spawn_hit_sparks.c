@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
@@ -9,21 +10,10 @@
  * 1/60 becomes 0.02 and the last argument of both particle calls gains * 1.44f. */
 
 extern char g_camera_l00_position[];
-extern WeaponRow g_weapon_l00_table[];
-extern u8 g_item_slot_to_record[];
 extern int g_hero_locked_flag MACRO_ADDR;
 extern float g_hit_l00_sparks_size_min __attribute__((sda)), g_hit_l00_sparks_size_max __attribute__((sda));
 extern float g_hit_l00_sparks_speed_min __attribute__((sda)), g_hit_l00_sparks_speed_max __attribute__((sda));
 extern float g_hit_l00_sparks_velocity_z_min __attribute__((sda)), g_hit_l00_sparks_velocity_z_max __attribute__((sda)), g_hit_l00_sparks_gravity __attribute__((sda));
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_below(int);
-extern int FloatToInt(float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern char *part_spawn_ground_effect(void *, int, unsigned int, float, float, int, int, void *, int, float);
 
 /* Sprays a burst of sparks out from a hit point, with a color that depends on the weapon type (PAL: 50 Hz timings). */
@@ -37,7 +27,7 @@ void part_l00_spawn_hit_sparks_pal(float *origin, int count, int mode)
     float size, rotation;
     int direction;
     unsigned int color;
-    char *particle;
+    Particle *particle;
 
     FastVecSub(difference, g_camera_l00_position, origin);
     if (g_hero_locked_flag == 0) {
@@ -73,9 +63,9 @@ void part_l00_spawn_hit_sparks_pal(float *origin, int count, int mode)
             color = 0x202080;
         particle = part_spawn_ground_effect(origin, 50, color | 0x7F000000, size * 0.1f, size, 0, direction, velocity, 1, g_hit_l00_sparks_gravity * 1.44f);
         if (particle)
-            particle[9] = FloatToInt(4.0f) + 112;
+            particle->draw_range = FloatToInt(4.0f) + 112;
         particle = part_spawn_ground_effect(origin, 50, 0x7F7F7F7F, size * 0.07f, size * 0.7f, 1, -direction, velocity, 1, g_hit_l00_sparks_gravity * 1.44f);
         if (particle)
-            particle[9] = FloatToInt(4.0f) + 112;
+            particle->draw_range = FloatToInt(4.0f) + 112;
     } while (--count);
 }

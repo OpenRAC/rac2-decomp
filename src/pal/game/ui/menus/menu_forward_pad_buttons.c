@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern int g_menu_input_flags;
 extern int g_menu_input_flags;

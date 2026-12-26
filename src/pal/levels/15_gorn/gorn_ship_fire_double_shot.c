@@ -1,35 +1,25 @@
-#include "names.h"
-/* func_PAL_L15_0043BF88, the PAL copy of func_L15_00436298: the same C, where scale func_002A7820(0x14, 0x3C). */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+/* func_PAL_L15_0043BF88, the PAL copy of func_L15_00436298: the same C, where scale func_002A7820(0x14, 0x3C). */
 #include "pvars/gorn_ship.h"
 #include "structs/moby.h"
 
 /* Measured prefixes with integer/float views of the same game records. */
-extern float FastSin(float);
 extern void gorn_path_mover_init(char *);
 /* ---- shared declarations ---- */
 
-extern char *moby_get_motion_data(unsigned char *owner);
 /* Sets the level's four effect blocks up: the screen context first, then, when
    the level's own record says the object is idle, the four blocks of the
    effect data, each with its own size and colour. */
 /* func_L15_00432A60 is in L15_00432A60-ribbon.c. */
 
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
 extern void gorn_ship_init(char *);
 extern void gorn_ship_spawn_damage_effects(void *);
-extern int math_random_int_below(int);
-extern void DeleteMoby(void *);
-extern void euler_rotation_basis(void *, void *);
 extern s32 g_gorn_ship_damage_joints[] SDATA(D_L15_001B1780);
 extern s32 g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
-extern s32 PlayMobySound(s32 a, s32 b, void *c);
-extern s32 math_random_int_below(s32 a);
-extern f32 math_random_float_range(f32 a, f32 b);
-extern s32 FloatToInt(f32 a);
 /* The particle helper has a different catalogue body in PAL. */
 void gorn_ship_spawn_damage_effects(void *object);
 
@@ -38,11 +28,6 @@ typedef struct GornEffectCamera {
     float position[4];
 } GornEffectCamera;
 extern GornEffectCamera g_hero_l15_state_floats;
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern int math_random_int_range(int, int);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
 
 void gorn_ship_init(char *object);
 
@@ -50,7 +35,6 @@ void gorn_ship_init(char *object);
 
 /* func_L15_004360D8 is in L15_004360D8.c. */
 
-extern int PlayMobySound(int, int, void *);
 extern void SpawnSpaceProjectile(void *, int, int, float, int, float, float, float,
                               int, int, int);
 
@@ -97,14 +81,10 @@ void gorn_path_mover_init(char *object);
 
 /* func_L15_00438518 is in L15_00438518-g8.c. */
 
-extern int math_random_int_below(int);
 /* The level's id lists: the number of groups, the table of the groups' lists (a pointer, read
    through $gp in a branch delay slot and as a bare lui/lw elsewhere: `sda` arrays of unknown size
    give that), the base of the 64-byte records of the first walk, the base of the 32-byte records
    of the second, and the table that maps a record's byte at +0x1D to a class. */
-extern float FastSin(float);
-extern void DeleteMoby(void *);
-extern void euler_rotation_basis(void *, void *);
 
 /* State 0 looks for the group of the level's id lists that holds the 64-byte record closest to
    the object (first walk, distances below 9999.0; the group index goes to the state's first word

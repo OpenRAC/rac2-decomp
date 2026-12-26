@@ -1,5 +1,9 @@
 /* func_PAL_L01_003B5970, the PAL copy of func_L01_003B1F08: the same C, where rename func_L01_003208D0 becomes func_PAL_L01_00322798; scale state- becomes returnWait; scale state- becomes returnWait; wrap state- becomes nextWait (((int)({e}) * 5 + 2) / 6). */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -46,19 +50,8 @@ typedef struct {
     float rot[4];
 } MoverTarget;
 
-extern int fast_dec_word_timer(void *);
-extern float FastCos(float);
-extern void FastVecAdd(void *, void *, void *);
 extern u8 g_sound_state[];
 extern MoverTarget *g_swamp_patrol_positions __attribute__((sda));
-extern void moby_set_state(void *, int, int);
-extern void snd_stop_voice(int);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern void moby_set_byte_on_group(int, int);
-extern float math_move_angle_toward_target(float, float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 extern void glow_flicker_update_pal(void *, void *, int);
 
 #define CLEAR_SOUND() { \
@@ -184,7 +177,7 @@ void eased_mover_moby_update_pal(MoverObject *moby)
     moby->triggered = 0;
     if (moby->mode < 8) {
         FastVecSub(delta, moby->pos, old_pos);
-        mat_combine_and_store(state->motion, delta, old_rot, moby->rot);
+        moby_ride_from_poses(state->motion, delta, old_rot, moby->rot);
     }
     glow_flicker_update_pal(moby, state->tailAC, moby->mode >= 2);
 }

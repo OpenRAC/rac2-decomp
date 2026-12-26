@@ -1,10 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/muckdweller.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
 
 extern void muckdweller_mark_nearby_objects(u8 *, void *, void *);
-extern void enemy_update_wander_heading(void *, void *, void *);
 extern void moby_follow_attached(u8 *, void *);
 extern void muckdweller_clear_marked_objects(void *, void *);
 

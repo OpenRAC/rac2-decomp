@@ -1,8 +1,4 @@
-#include "names.h"
-typedef signed short s16;
-typedef unsigned char u8;
-typedef signed int s32;
-typedef float f32;
+#include "common.h"
 
 extern void func_003404B8(void);
 extern void func_0037B210(void);

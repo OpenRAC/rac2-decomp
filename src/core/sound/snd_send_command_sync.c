@@ -1,8 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 /* snd_SendCommandSync; adapted from rac1-decomp src/core/989snd.c
  * snd_SendIOPCommandAndWait (GPL-3.0). RPC buffers use absolute macro
  * addresses; the default split profile keeps the diagnostic base in s1. */
-#include "common.h"
 extern unsigned char g_sound_rpc_send_buffer[] MACRO_ADDR;
 extern int g_sound_rpc_reply[] MACRO_ADDR;
 extern char g_sound_rpc_client[] MACRO_ADDR;
@@ -12,8 +13,6 @@ extern int g_snd_quiet_flag __attribute__((sda));
 extern int g_snd_active_buffer_index __attribute__((sda));
 extern int g_snd_dma_busy __attribute__((sda));
 extern int *g_snd_command_buffers[2] __attribute__((sda));
-extern int snd_Pump(void);
-extern void FlushCache(int);
 extern void snd_PrepareReturnBuffer(void *, int);
 extern int sif_rpc_is_handle_valid(void *);
 extern void printf(char *, ...);

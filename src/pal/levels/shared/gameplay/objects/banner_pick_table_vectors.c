@@ -2,12 +2,10 @@
 #include "structs/moby.h"
 #include "pvars/banner.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 extern s32 g_frame_l18_counter;
 extern u8 g_emitter_offset_vectors[];
-extern s32 math_random_int_below(s32);
-extern void matrix_mul_vec3(void *, const void *, const void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void spinning_part_update_angles(u8 *);
 
 /* Every 50 frames picks two new table vectors for the banner, then places both ends relative to the object (PAL: 50 frame period). */

@@ -10,6 +10,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 typedef struct {
     unsigned char pad00[0x30];
@@ -42,11 +46,6 @@ extern SceneMoby *g_moby_l18_table_end MACRO_ADDR;
 extern CameraSystem g_hero_l18_state_extra;
 extern ExplosionSpot g_explosion_spots[];
 
-extern void anim_start_startup_animations(void);
-extern void UpdateEquipmentPieces(void *);
-extern void math_store_angle_update_result(void *, void *, unsigned int, unsigned int, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
 /* Per-frame update of the Damosel scene: tweaks a few kinds of objects, then in the final sequence sets off timed explosions with optional camera shake. */

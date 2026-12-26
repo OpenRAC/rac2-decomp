@@ -8,6 +8,12 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/collision.h"
 
 
 typedef struct L23Class {
@@ -170,15 +176,8 @@ extern L23Moby *g_mothership_beam_end_handles[8][3];
 extern VecQuad g_mothership_barrier_points[8][3];
 extern L23Moby *g_mothership_crowd_mobys[];
 extern unsigned char g_path_end_masks[0xFE0];
-extern PadState g_pad_state;
-extern int fast_dec_word_timer(int *);
 extern void func_001163A0(unsigned int);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
 extern void mothership_project_point_onto_surface(void *, float);
-extern void moby_set_controller_speed_limits(L23Moby *, float, float, float, float);
-extern void moby_set_state(L23Moby *, int, int);
-extern void *memset(void *, int, unsigned int);
 extern void mothership_link_touching_path_ends(L23Moby *);
 extern void part_spawn_random_path_effects(L23Moby *);
 extern void mothership_advance_scan_slot(L23Moby *);
@@ -186,12 +185,8 @@ extern void level_store_value_pair_pal(int, int);
 extern int mothership_call_helper_return_true(void);
 extern int L23_DrawEncounterHud(void);
 extern void cancel_hero_item_animation_pal(void);
-extern void release_moby_animation_slot(void *, void *);
 extern int hero_l22_set_move_state_pal(int, int);
-extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9_pal(int, int);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void vec_negate_and_forward(void *, void *, void *);
 extern void UpdateShieldHitsAndStrength_pal(L23Moby *);
 
 /* Initialize the encounter objects and refresh their shared presentation state. */

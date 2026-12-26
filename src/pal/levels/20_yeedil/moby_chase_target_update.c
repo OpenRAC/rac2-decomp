@@ -1,15 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int,
                           int);
 extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int,
                           int);
-extern float vec_distance_xy(char *, char *);
-extern int moby_step_controller(char *, char *, float);
-extern int moby_l01_turn_toward_target(char *, char *);
 
 /* Draws an effect at the moby, then moves it toward a target if it is close enough, or uses the other approach when it is far away. (PAL) */
 void moby_chase_target_update_pal(Moby *moby, char *target, float speed) {
@@ -24,12 +22,8 @@ void moby_chase_target_update_pal(Moby *moby, char *target, float speed) {
     }
 }
 
-#include "common.h"
 
-extern void moby_set_state(int, int, int);
-extern int math_random_int_range(int, int);
 extern char *yeedil_boss_find_group_target(char *);
-extern int math_random_int_below(int);
 
 /* Picks the next behaviour state for an enemy based on what it did last, and remembers the choice. (PAL) */
 void enemy_choose_next_state_pal(Moby *moby) {

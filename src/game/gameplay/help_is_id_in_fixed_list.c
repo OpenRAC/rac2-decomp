@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "enums/item_id.h"
+#include "game/text.h"
+#include "game/moby.h"
 
 typedef struct { int id; int value; } MappingEntry;
 
@@ -14,15 +16,11 @@ typedef struct {
 } MappedClassEntry;
 
 
-
-
 extern MappingEntry g_help_mapping_table[];
 
 extern Blob g_help_fixed_id_list;
 
-extern u8 g_item_slot_to_record[];
 
-extern WeaponRow g_weapon_l00_table[];
 
 extern void *memset(u8 *, s32, s32);
 
@@ -54,7 +52,6 @@ typedef struct {
     short pad2;
 } PendingEntry;
 
-extern WeaponRow g_weapon_table[];
 
 extern int g_weapon_menu_slots[] __attribute__((section(".sdata")));
 
@@ -111,8 +108,6 @@ void help_queue_pending_id(int helpId)
 }
 
 
-
-
 /* search56 byte-mapped E0 records by U16class3C, return opaque32 marker0 elsezero */
 /* Looks through the 56 help records for one with the given class code and returns its first word, or 0. */
 unsigned int help_find_record_marker_by_class(unsigned int key)
@@ -136,9 +131,6 @@ extern SlotTable g_help_message_id_tables;
 
 extern unsigned short g_help_message_flag;
 
-extern int subtitle_request_voice_line(int, int);
-
-extern void value_set_entry_by_index(int, int);
 
 /* Pick the action of the mapped class of PARAM, then hand it to the game. */
 void help_show_message_for_id(int helpId)
@@ -178,9 +170,9 @@ void help_show_message_for_id(int helpId)
         if (level >= 5) messageId = 0x1297;
     }
     if (messageId >= 0)
-        value_set_entry_by_index(messageId, -1);
+        msg_box_show_short_text_id(messageId, -1);
     else
-        value_set_entry_by_index(0, -1);
+        msg_box_show_short_text_id(0, -1);
 }
 
 extern int flag_is_byte_set(void);
@@ -231,7 +223,6 @@ int help_copy_record_at_depth(ClassRecord *dst, int index, int depth)
     }
     return ret;
 }
-
 
 
 /* Resets a request queue: empties it and fills its slots with the "none" value. */

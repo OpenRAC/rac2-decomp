@@ -1,4 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/render.h"
 /* func_US2_L04_0040C224 (placed in levels 04 and 11): the USA v2.00 race-challenge panel, the copy
    of v1.01's func_L04_0040AD28. Plain C, built with -O2 -G8 -ffunction-sections -g in a unit of its
    own and no compiler switches. label_y and hud_coord are the owner-allowed dead-test helpers that
@@ -10,13 +14,11 @@
    Against v1.01: the text ids are 0x16A lower, the clear count is clamped right after
    func_L04_0040A1D0 returns, and the time is drawn with func_0027FB40 at center + 50 (v1.01:
    func_0027FAA8 at center + 46). */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/pad.h"
 extern int g_screen_width, g_is_pal_video;
 extern int g_current_map_index;
 extern int g_current_map_index_word __attribute__((sda));
-extern PadState g_pad_state;
 extern unsigned char g_extras_unlocked_flag;
 extern int g_selected_race_index __attribute__((sda));
 extern unsigned char *g_race_controller __attribute__((sda));
@@ -30,19 +32,9 @@ typedef struct { int name, flags, rewards[3]; unsigned char reserved[44]; } Race
 extern RaceChallenge g_race_challenge_table[];
 extern char g_str_race_time_format_a[], g_str_race_time_format_b[], g_str_race_time_format_padded[], g_str_race_time_format_plain[];
 extern float FastSin(float), FastCos(float);
-extern void UpdateViewContext(void);
-extern void *image_table_find(void *, int);
 extern void gfx_draw_scaled_object_two_axes(void *, float, unsigned int, float, float, float, float);
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
 extern int func_001157AC(const char *);
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
-extern int text_draw_centered_large(int, int, unsigned long, char *, int);
-extern int text_draw_centered_medium(int, int, unsigned long, char *, int);
-extern void text_draw_medium(int, int, unsigned long, char *, int);
-extern int race_get_course_win_count(int);
-extern void VU1_addGSregister(int, unsigned long);
 extern int g_race_hud_mode;
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
 {

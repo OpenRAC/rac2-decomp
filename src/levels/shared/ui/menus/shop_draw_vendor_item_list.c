@@ -1,4 +1,7 @@
 #include "common.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 
 /* func_L00_003769C0: vendor list rows with a colour search. Own unit, default
  * -O2 -G0 -ffunction-sections. The search's do/while(0) group starts with the
@@ -15,11 +18,6 @@ typedef struct { int words[0x744/4]; } Menu705;
 extern Menu705 g_purchase_menu_model[];
 typedef struct { int key; unsigned int color; } MenuColor;
 extern MenuColor g_menu_color_table[];
-extern void gfx_set_scissor_clamped(int, int, int, int);
-extern int subtract_integer_with_clamp(int);
-extern void DrawFramebufferRect(int,int,int,int,int,int,unsigned int);
-extern int GetIconFrame(int,int);
-extern void hud_draw_sprite_gradient(char *,int,int,int,int,unsigned int *);
 #define MW(o) (D_L00_0022F7C0[0].words[(o)/4])
 #define MY(y) ((int)(D_L00_001B25E0[0]*(y)+0.5f)+(D_001A7B90[0]?4:0))
 /* Returns an alpha value for a list row from how far its y position is from 256: 128 at 256,

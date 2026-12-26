@@ -1,8 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+
 extern void UpdateRotatingBouncingEffect(void);
-extern void gfx_add_draw_callback_third(void *, void *);
 extern void part_spawn_fading_spark(void);
 typedef int BatchA_A17_s32;
 

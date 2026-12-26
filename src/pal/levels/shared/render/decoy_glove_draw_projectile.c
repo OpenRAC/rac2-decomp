@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-#include "include_asm.h"
-
-
+#include "game/animation.h"
+#include "game/particles.h"
 
 typedef struct AnalysisOwner {
     unsigned char prefix_00[0x68];
@@ -28,7 +27,6 @@ void decoy_glove_draw_projectile_pal(AnalysisOwner *owner)
 }
 
 extern int D_18C0B4;
-extern void anim_start_blended(char *object, int mode, int a2, int a3);
 
 /* The mode word at 0x18C0B4 must be 8 and the object's byte 0x43 must not be 6; the
  * helper then takes the object with mode 6, zero and ten. */
@@ -62,7 +60,6 @@ extern Vec4 g_light_table[8][2];
 extern float IntToFloat(int), math_random_float_range(float, float);
 extern int FloatToInt(float), fast_dec_word_timer(int *), FastDecTimer(u16 *), fast_dec_byte_timer(u8 *), fast_bsphere_check(void *, float);
 extern void gfx_free_point_light(int), DeleteMoby(void *), FastVecScale(void *, void *, float), matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern int part_l00_alloc_effect_slot_2(void *, float, float, float, float, float);
 /* The retail code checks flag pairs through the aligned lifetime/flags doubleword. */
 /* colorReset mirrors the radius cycle's reset flag but no colour path sets it: retail keeps the
  * constant test (li v0,1; bnel v0,zero), so a nonzero interval never randomizes the channel. */

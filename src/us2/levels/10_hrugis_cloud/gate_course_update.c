@@ -6,6 +6,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/text.h"
+#include "game/audio.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GateCourseUpdateVars {
@@ -26,16 +28,13 @@ extern Vec4 g_view_origin_vec NOT_SDA;
 extern int g_current_map_index;
 extern unsigned char g_level_progress_flags[];
 extern void music_Unpause(void), cloud_destroy_leftover_objects(void), DeleteMoby(void *), entry_init_all_registered(void), hero_set_state_value_b(int), hero_set_state_value_a(int), entry_spawn_list_objects_with_flag(char *, int);
-extern char **level_get_object_list(void);
 extern int level_get_saved_value(void), level_get_saved_value_b(void *), fast_dec_word_timer(int *);
 extern void FastVecSub(void *, void *, void *), FastVecCross(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 extern float FastVecDot(void *, void *), fast_vec_dist(void *, void *);
 extern void hrugis_finish_mission_reward_us2(void *, int), hrugis_reset_mission_state(void *);
-extern char *GetLocalizedString(int);
 extern void pad_set_raw_input_value(unsigned int);
 extern void hero_add_clamped_stat(float), effect_set_enabled(void *, int), effect_set_color(void *, unsigned int);
 extern int level_l00_call_module_handler_with_arg_9_us2(void *, int);
-extern int snd_play_from_class_bank(int, int, void *, int);
 extern char *pickup_spawn_if_not_taken(void *, int, int, int);
 extern int g_mission_initialized __attribute__((sda));
 extern char * g_gate_first __attribute__((sda));

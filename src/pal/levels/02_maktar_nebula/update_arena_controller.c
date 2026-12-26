@@ -1,37 +1,28 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/music.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/collision.h"
+#include "game/animation.h"
+#include "game/camera.h"
 
 extern int sprintf(char *, const char *, ...);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
-extern void hero_start_loader_state(int);
-extern void hero_start_target_state(char *, int, float);
 extern void gfx_add_draw_callback_first(void (*)(char *), char *);
-extern void FastMemSet(void *, int, int);
-extern float vec_distance_xy(void *, void *);
-extern float IntToFloat(int);
-extern int flag_is_byte_set(void);
-extern char *GetLocalizedString(int);
 extern void load_scene_chunk_pal(int, int);
 extern int level_l00_call_module_handler_with_arg_9_pal(char *, int);
-extern void moby_set_state(char *, int, int);
-extern int math_random_int_below(int);
-extern int IsPointInCuboid(char *, int);
-extern int coll_point_inside_record_volume(char *, int);
-extern int moby_handle_request_slot_state(int);
-extern int TryClaimNotice(int, int, int);
-extern int flag_set_first_pending(char *);
-extern void moby_set_flag_bit(char *, int);
-extern void script_queue_keyed_request(int, int);
-extern void level_capture_checkpoint_state(void *, void *);
-extern void state_set_flag_one(void);
 extern void chainblade_reset_to_idle(char *);
 extern void chainblade_set_helper(char *, char *);
 extern void chainblade_advance_health_phase(char *);
-extern int moby_has_free_child_slot_state2(char *);
 extern void brawler_set_watched_entity(char *, char *);
 extern void tracked_moby_set_state_pal(int, int);
 extern int arena_get_challenge_progress_index(int);
@@ -70,8 +61,6 @@ extern void actor_pick_watched_message(char *);
 extern void arena_notify_mobys_challenge_start_pal(void);
 extern void part_queue_moby_for_glow(char *, int, void (*)(char *));
 extern void global_object_start_pal(int, int);
-extern void SetCamera5Pose(void *, void *, int, int, int);
-extern void cam_set_mode_state(int);
 extern unsigned char g_arena_choice_enabled __attribute__((section(".data")));
 extern unsigned char g_gravity_bomb_weapon_index __attribute__((section(".data")));
 extern unsigned char g_game_flag_table[] __attribute__((section(".data")));
@@ -152,7 +141,7 @@ typedef struct {
     u8 enabled;           
     u8 pad5[0xE0 - 5];
 } MaktarChoice;
-extern WeaponRow g_material_l02_table[] __attribute__((section(".data")));
+extern WeaponRow g_weapon_l02_table[] __attribute__((section(".data")));
 #define OBJ ((MaktarObj *)actor)
 
 /* Runs the Maktar arena: state machine for entering, choosing and playing a challenge, tallying waves, spawning enemies and bosses, and ending (PAL timings). */
@@ -178,11 +167,11 @@ void UpdateArenaController_pal(char *actor) {
         }
         break;
     case 1:
-        if (coll_point_inside_record_volume(&g_hero.motion,st->zone)) moby_set_state(actor,4,-1);
-        else if (IsPointInCuboid(&g_hero.motion,st->trigger1)) {
+        if (coll_point_inside_record_volume(g_hero.motion.pos,st->zone)) moby_set_state(actor,4,-1);
+        else if (IsPointInCuboid(g_hero.motion.pos,st->trigger1)) {
             TryClaimNotice(4,0xE61,1);
             moby_try_alloc_enter_state2_pal(actor);
-        } else if (g_game_flag_table[arena_get_challenge_save_index(0)] && coll_point_inside_record_volume(&g_hero.motion,st->trigger2)) {
+        } else if (g_game_flag_table[arena_get_challenge_save_index(0)] && coll_point_inside_record_volume(g_hero.motion.pos,st->trigger2)) {
             TryClaimNotice(4,0xE61,1);
             moby_try_alloc_enter_state2_pal(actor);
         }
@@ -215,7 +204,7 @@ void UpdateArenaController_pal(char *actor) {
             if (g_arena_l02_active_flag!=1) load_scene_chunk_pal(1,st->music);
             a=g_matrix_l02_record_table[0]+st->camera*128;
             hero_reset_position_and_direction_pal(a+0x30,a+0x70,0x6f,1);
-            level_capture_checkpoint_state(&g_hero.motion,g_hero.motion.rot);
+            level_capture_checkpoint_state(g_hero.motion.pos,g_hero.motion.rot);
             script_queue_keyed_request(st->music,st->volume);
             *(VecQuad *)pos=*(VecQuad *)(g_matrix_l02_record_table[0]+st->camera*128+0x30);
             pos[2]+=2.0f;
@@ -263,7 +252,7 @@ void UpdateArenaController_pal(char *actor) {
             arena_run_scenery_setup(actor); arena_reset_group_enemies_pal(actor);
             arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0);
             hero_reset_position_and_direction_pal(arena_get_camera_point(actor),g_zero_l02_vector,0x6f,1);
-            level_capture_checkpoint_state(&g_hero.motion,g_hero.motion.rot);
+            level_capture_checkpoint_state(g_hero.motion.pos,g_hero.motion.rot);
             cutscene_setup_camera_pal(actor);
         }
         arena_check_hero_at_console(actor); g_hero.reach_distance=200.0f;
@@ -304,8 +293,8 @@ void UpdateArenaController_pal(char *actor) {
             choice=g_game_flag_table[0x3c];
             if (choice && (!g_game_flag_table[arena_get_challenge_save_index(*(int *)((g_arena_challenge_table_2[choice]) + 8))] ||
                            (choice>=12 && !flag_is_byte_set()) ||
-                           (choice==7 && !g_arena_choice_enabled[(MaktarChoice *)&g_material_l02_table[0].is_weapon].enabled) ||
-                           (choice==8 && !g_gravity_bomb_weapon_index[(MaktarChoice *)&g_material_l02_table[0].is_weapon].enabled))) choice=0;
+                           (choice==7 && !g_arena_choice_enabled[(MaktarChoice *)&g_weapon_l02_table[0].is_weapon].enabled) ||
+                           (choice==8 && !g_gravity_bomb_weapon_index[(MaktarChoice *)&g_weapon_l02_table[0].is_weapon].enabled))) choice=0;
             st->result=choice;
             arena_start_announcer_message(actor,math_random_int_below(2));
         }
@@ -313,7 +302,8 @@ void UpdateArenaController_pal(char *actor) {
         break;
     }
     case 8: {
-        char *row, *list_moby;
+        char *row;
+        Moby *list_moby;
         int frame_count, spawned, allowed;
         arena_get_challenge_save_index(0);
         if (flag_set_first_pending(actor)) {
@@ -377,10 +367,10 @@ void UpdateArenaController_pal(char *actor) {
         }
         if(st->cls==7 && g_hero.items[0].item_id==ITEM_LANCER && g_arena_timer_a<=0) {
             allowed=1;
-            for(list_moby=g_moby_l02_list_head[0];list_moby;list_moby=*(char **)(list_moby + 0x28)) {
-                if(*(unsigned char *)(list_moby + 0x20)==0xfe) continue;
-                if(*(unsigned char *)(list_moby + 0x20)==0xfd) continue;
-                if(*(short *)(list_moby + 0xaa)==0xc89 || *(short *)(list_moby + 0xaa)==0xbfe) allowed=0;
+            for(list_moby=g_moby_l02_list_head[0];list_moby;list_moby=list_moby->next) {
+                if(list_moby->state==0xfe) continue;
+                if(list_moby->state==0xfd) continue;
+                if(list_moby->oclass==0xc89 || list_moby->oclass==0xbfe) allowed=0;
             }
             if(allowed) {
                 level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x1B39),-1);
@@ -389,10 +379,10 @@ void UpdateArenaController_pal(char *actor) {
             }
         } else if(st->cls==8 && g_hero.items[0].item_id==ITEM_GRAVITY_BOMB && g_arena_timer_b<=0) {
             allowed=1;
-            for(list_moby=g_moby_l02_list_head[0];list_moby;list_moby=*(char **)(list_moby + 0x28)) {
-                if(*(unsigned char *)(list_moby + 0x20)==0xfe) continue;
-                if(*(unsigned char *)(list_moby + 0x20)==0xfd) continue;
-                if((unsigned short)(*(unsigned short *)(list_moby + 0xaa)-0xc06)<=1) allowed=0;
+            for(list_moby=g_moby_l02_list_head[0];list_moby;list_moby=list_moby->next) {
+                if(list_moby->state==0xfe) continue;
+                if(list_moby->state==0xfd) continue;
+                if((unsigned short)(list_moby->oclass-0xc06)<=1) allowed=0;
             }
             if(allowed) {
                 level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x1B3A),-1);

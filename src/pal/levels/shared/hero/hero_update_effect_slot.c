@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern char g_hero[];
 extern void hero_clear_queued_anim(void);
@@ -7,7 +6,7 @@ extern int hero_l22_set_move_state(int mode, int flag);
 extern int g_pad_pressed_flags;
 extern void cancel_hero_item_animation(void);
 extern void UpdateHeroSlotCallbacks(void);
-extern void level_release_slot_list(void *p);
+extern void moby_trail_end(void *p);
 extern void hero_set_objects_flag_bit(void);
 extern void hero_clear_tracked_slots(void);
 extern void attachment_reset_all(void);
@@ -18,9 +17,6 @@ extern void func_002A677C(int a0);
 extern void ref_L22_002B70F8_00(void);
 extern void ref_L22_002B70F8_01(void);
 extern void ref_L22_002B70F8_02(void);
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef float f32;
 extern int hero_l22_set_move_state(int a0, int a1);
 
 /* func_PAL_L22_002AA488, the PAL copy of func_L22_002AA678: the same C, where the fade rates
@@ -178,8 +174,8 @@ void hero_restart_in_mode_pal(int mode, int entry_id, void *moby_arg) {
     hero[0x22B6] = 1;
     UpdateHeroSlotCallbacks();
     *(int *)(hero + 0x2290) = *(int *)(hero + 0xC18);
-    level_release_slot_list(hero + 0x18E0);
-    level_release_slot_list(hero + 0x1A30);
+    moby_trail_end(hero + 0x18E0);
+    moby_trail_end(hero + 0x1A30);
     *(int *)(*(int *)(hero + 0x2290) + 0x9C) = -1;
     if (mode != 4 || *(u8 *)(hero + 0x22B4) != mode)
         hero_set_objects_flag_bit();

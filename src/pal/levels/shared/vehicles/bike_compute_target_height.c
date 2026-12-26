@@ -1,7 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
-typedef short s16;
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_current_lap[] __attribute__((sda));
 typedef struct {

@@ -1,7 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
-typedef unsigned char u8;
 extern int snd_play_from_global_bank(int, int, void *);
 typedef struct {
     u8 pad00[0x60];

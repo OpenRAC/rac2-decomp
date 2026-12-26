@@ -3,6 +3,13 @@
 #include "pvars/levitator_pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/audio.h"
 
 /* func_L13_002D5ED8 is in the sibling file L13_002D5ED8-decider.c (its own profile). */
 
@@ -45,9 +52,6 @@ void level_list_add_key(ObjectView *object)
     }
 }
 
-extern int IsPointInCuboid(void *, int);
-extern void FadeToBlack(int);
-extern void hero_record_play_counters(void);
 extern void ref_L13_0038C1B8_00(int, int);
 
 /* The state byte at +0x20 drives the work: state 0 clears the flag at +0x30 and moves the
@@ -61,7 +65,7 @@ void trigger_list_check_hero(Moby *moby)
     Table *table = moby->pvars;
     int *second_half;
     Hero *hero;
-    unsigned char *hero_state;
+    Hero *hero_state;
     int i;
     int j;
     int cuboid;
@@ -78,17 +82,17 @@ void trigger_list_check_hero(Moby *moby)
             cuboid = table->entries[i];
             if (cuboid < 0)
                 continue;
-            if (IsPointInCuboid(&g_hero.motion, cuboid) == 0)
+            if (IsPointInCuboid(g_hero.motion.pos, cuboid) == 0)
                 continue;
             if (table->count != 0) {
                 hero->glide_boost = 0.25f;
                 continue;
             }
-            hero_state = (unsigned char *)(&g_hero.motion) - 0x80;
-            if (hero_state[0x22B4] != 0) {
+            hero_state = (unsigned char *)(g_hero.motion.pos) - 0x80;
+            if ((hero_state->vehicle_mode) != 0) {
                 FadeToBlack(10);
                 hero_record_play_counters();
-            } else if (*(int *)(hero_state + 0x2294) != 0x74) {
+            } else if (hero_state->state.current != HERO_STATE_FATAL_FALL) {
                 ref_L13_0038C1B8_00(0x74, 1);
             }
         }
@@ -97,7 +101,7 @@ void trigger_list_check_hero(Moby *moby)
             cuboid = second_half[j];
             if (cuboid < 0)
                 continue;
-            if (IsPointInCuboid(&g_hero.motion, cuboid) == 0)
+            if (IsPointInCuboid(g_hero.motion.pos, cuboid) == 0)
                 continue;
             FadeToBlack(10);
             hero_record_play_counters();
@@ -108,15 +112,8 @@ void trigger_list_check_hero(Moby *moby)
 
 /* Read at +0xC0: a symbol-plus-offset address stays one two-instruction macro load, which reorg
  * cannot move into a branch delay slot. */
-extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
-extern int FloatToInt(float);
-extern float FastSin(float);
-extern void moby_set_state(char *, int, int);
-extern int flag_set_first_pending(char *);
-extern void cam_lock_entry(int);
-extern int ForceClaimNotice(int, int, int);
+extern unsigned char g_cheats[] __attribute__((sda));
 extern void ref_L13_003C5908_00(int, int);
-extern float FastAddRotations(float, float);
 
 /* State 0 opens the trigger; state 1 reacts to the hero being on the object, or being in state
  * 0x82 inside its cuboid. Then pulses the object's colour, in the channel the flag selects. */
@@ -144,7 +141,7 @@ void levitator_l13_pad_update(Moby *moby)
         }
         hero = &g_hero;
         if (hero->ground_moby == moby && hero->grounded_frames != 0) {
-            if (g_unlocked_item_flags[0xC0] != 0) {
+            if (g_cheats[0xC0] != 0) {
                 ForceClaimNotice(0xC, 0x27F7, 1);
                 hero->levitator_timer = 0xA;
                 turn = pvars->turn;
@@ -169,19 +166,14 @@ void levitator_l13_pad_update(Moby *moby)
             glow = 0x80;
         else if (glow < 0x20)
             glow = 0x20;
-        if (g_unlocked_item_flags[0xC0] != 0)
+        if (g_cheats[0xC0] != 0)
             moby->glow_color = (glow << 8) | 0x80000000;
         else
             moby->glow_color = glow | 0x80000000;
     }
 }
 
-extern int moby_apply_damage_to_object(void *, void *, int);
-extern int PlayMobySound(int, int, char *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void DeleteMoby(void *);
 
 typedef struct {
     unsigned char pad0[0x20];

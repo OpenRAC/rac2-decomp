@@ -1,12 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/protopet.h"
-extern s32 FloatToInt(float);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-extern void moby_set_state(u8 *, s32, s32);
 extern void protopet_reset_to_idle(u8 *);
 extern s32 moby_set_table_entry_byte(u8 *, s32, s32);
 extern u8 *g_moby_l18_table MACRO_ADDR;
@@ -82,12 +82,9 @@ void protopet_init_pal(Moby *object)
 }
 
 
-extern void *moby_get_hit(void *, u32, s32);
 extern s32 moby_apply_damage_to_object_pal(void *, void *, s32);
 extern void group_update_members(u8 *);
-extern void protopet_end_action(u8 *, s32);
 extern void SetDeathBits_pal(u8 *, s32, s32);
-extern s32 point_in_path_xy_by_id(s32, s32, s32);
 extern s32 weapon_select_aim_target(u8 *, s32, void *, s32, float, float);
 extern void protopet_set_ready_flag(u8 *);
 
@@ -132,6 +129,5 @@ stop:
     if (state->linked_pet) protopet_set_ready_flag(state->linked_pet);
     if (g_hero.state.current == HERO_STATE_STAND_STILL && (u32)(object->state - 9) < 4) moby_set_state(object, 6, -1);
 }
-
 
 

@@ -1,7 +1,7 @@
 #include "common.h"
+#include "game/render.h"
 
 extern int text_draw_fixed(u8 *, int, float);
-extern u64 GetEffectTextureDescriptor(int);
 extern void FontPrintScaled(float, float, u64, u8 *, int, float, u64, u8 *);
 extern u8 g_str_font_texture[];
 

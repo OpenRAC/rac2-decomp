@@ -2,6 +2,9 @@
 #include "structs/music.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/math.h"
 
 /* Measured partial layouts for the transition's objects and shared contexts. */
 
@@ -31,11 +34,9 @@ typedef struct {
 } TransitionScene;
 
 
-
 extern TransitionContext g_hero_moby_default;
 extern TransitionScene g_scene_playback_state;
 extern TransitionArchive g_loader_memory;
-extern MusicStreamState g_music_state;
 extern char g_cutscene_scratch_a[] MACRO_ADDR;
 extern char g_cutscene_scratch_state[];
 extern char g_cutscene_scratch_b[] MACRO_ADDR;
@@ -44,16 +45,10 @@ extern float g_screen_fade;
 extern int g_screen_flash_alpha __attribute__((sda));
 extern Moby *g_moby_pool_end;
 
-extern void FastMemSet(void *, int, int);
-extern void gfx_select_packet_buffer_setup(void);
-extern unsigned int stub_empty_8(int, int);
 extern void stub_empty_3(void);
 extern void load_parts_set_from_disc(int, int);
-extern void load_select_segment_update_world(int);
-extern int UpdateSoundVoices(void);
 /* The callee ignores a0; retain the caller's explicit zero argument. */
 extern int sceGsSyncV(int);
-extern int snd_resume_music_stream(void);
 
 /* Sets up the scene for a screen transition: clears work areas, hides some objects, chooses the music and starting state, then waits until the scene is ready. */
 void level_transition_scene_start(int mode)

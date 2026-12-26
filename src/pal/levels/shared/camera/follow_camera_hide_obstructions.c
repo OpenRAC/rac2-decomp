@@ -1,6 +1,8 @@
-#include "names.h"
-/* func_PAL_L00_004298B0, the PAL copy of func_L00_004243C0: the same C, where rename func_L00_004240D8 becomes func_PAL_L00_004295B8. */
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/camera.h"
+/* func_PAL_L00_004298B0, the PAL copy of func_L00_004243C0: the same C, where rename func_L00_004240D8 becomes func_PAL_L00_004295B8. */
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/hero.h"
@@ -16,12 +18,10 @@
 extern char g_camera_move_state[],g_hero_l00_position[];
 typedef struct { char pad[404]; char *active; char gap[620]; int counter; } GlobalCamera243;
 extern GlobalCamera243 g_camera_l00_state;
-extern PadState g_pad_state;
 extern char *g_area_hit_targets[], *g_hidden_area_hit_targets[];
 extern char *g_cam_collision_line_mask;
 extern float g_cam_follow_probe_minimum __attribute__((sda));
 extern Hero g_camera_player;
-extern void lerp_vector(void *,void *,void *,float);
 extern int coll_process_hit(void *,int,void *,int,float),level_has_pending_inner_flag(void *);
 extern void FastVecSub(void *,void *,void *),FastVecScale(void *,void *,float),vec_scale_to_length(void *,void *,float);
 extern float FastVecDot(void *,void *),FastArcSin(float),math_fabs(float);
@@ -30,9 +30,7 @@ extern int cam_follow_sweep_probe_pal(void *), cam_check_noop(void *);
 extern void *cam_follow_probe_collision(void *);
 extern int FastDecTimer(short *);
 extern float IntToFloat(int),math_cosine_blend(float,float,float);
-extern void FastVecAdd(void *,void *,void *);
 extern int CollLine(void *,void *,void *,void *,int),coll_is_point_in_grid(void *);
-extern void cam_reset_default(void);
 typedef struct { char pad[16]; float pos[4]; char pad20[4]; struct { char pad[16]; int value; } *info; char pad28[112]; int visible; char pad9C[14]; short type; } Moby243;
 typedef struct { char pad[44]; float distance; } Move243;
 typedef struct { char pad[48]; float offset; short timer; char gap[4]; short flag; char gap2[16]; short counter, locked; } State243;
@@ -131,7 +129,7 @@ hold:
 scaled:
     vec_scale_to_length(move,move,move->distance-state->offset);
     FastVecAdd(to_moby,move,pos->origin);
-    if(g_camera_player.state.current!=49 && !state->locked &&
+    if(g_camera_player.state.current!=HERO_STATE_RIDE && !state->locked &&
        CollLine(pos->origin,to_moby,g_cam_collision_line_mask,g_camera_player.moby,0) &&
        !coll_is_point_in_grid(g_hero_l00_position)) {
         state->counter++;

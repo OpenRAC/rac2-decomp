@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
 
 /* func_L02_003DB030 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -13,13 +16,6 @@ extern int g_boss_four_glow_cam_offset __attribute__((sda));
 extern float g_boss_four_glow_cam_threshold __attribute__((sda));
 extern float g_camera_l02_position[4];
 
-extern void moby_transform_joint_point(char *, int, void *);
-extern void transform_vector(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern void gfx_l00_draw_billboard_quad(void *, int, float, float);
 
 /* Draws a glow at joint 4 of the boss, brighter when it faces the camera. */
 void boss_draw_joint_four_glow_facing_cam(Moby *moby) {

@@ -2,37 +2,27 @@
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 extern void gravity_get_up_direction(void *, void *, int);
 extern void mat_align_to_down_dir(void *, void *, int);
 extern float coll_get_ground_distance_below(void *, int, int);
-extern float FastVecDot(void *, void *);
 extern void gravity_offset_object_position(void *, void *, void *, float);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern f32 ApproachValue(void *, float, float);
 extern float gravity_get_center_distance(void *);
-extern float math_fabs(float);
-extern float moby_get_anim_value(void *);
 extern int math_solve_quadratic(void *, void *, float, float, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern int GetCollHitMaterial(void);
-extern char *moby_get_private_value_0(void *);
 extern void moby_queue_hit_default_push(void *, int, int, void *, float);
-extern void vec_unpack_from_word(void *, void *);
-extern float vec_get_heading_angle(void *, void *, int);
 extern float math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 extern int coll_sweep_from_object(void *, float, void *, int, float, float, int, int, int);
 extern int coll_test_point(void *, float, int, void *);
 typedef struct ImpactQueueState { char pad[20]; int index; int hit; int flags; VecQuad point, offset, normal; } ImpactQueueState;
 extern ImpactQueueState g_collision_hit;
 /* Steps motion under a position-dependent gravity direction and answers collisions; returns motion flags. */
 /* Steps motion under a position-dependent gravity direction and answers collisions; returns motion flags. */
-int moby_update_positional_gravity_motion(char *object, HitReaction *state)
+int moby_update_positional_gravity_motion(Moby *object, HitReaction *state)
 {
     float predicted[4] __attribute__((aligned(16)));
     float oldPosition[4] __attribute__((aligned(16)));
@@ -52,9 +42,9 @@ int moby_update_positional_gravity_motion(char *object, HitReaction *state)
     char *hit;
     int fallback, rayHit;
     VecQuad *hitPoint=&g_collision_hit.point;
-    gravity_get_up_direction(object+0x10, direction, 0);
-    mat_align_to_down_dir(object+0xC0, direction, 0);
-    length = coll_get_ground_distance_below(object+0x10, 0, 0);
+    gravity_get_up_direction(object->position, direction, 0);
+    mat_align_to_down_dir(object->rot_rows, direction, 0);
+    length = coll_get_ground_distance_below(object->position, 0, 0);
     approach = -FastVecDot(state->velocity, direction);
     if (state->phase==0) {
         gravity_offset_object_position(object,state->velocity,state->velocity,state->gravity_now);
@@ -63,7 +53,7 @@ int moby_update_positional_gravity_motion(char *object, HitReaction *state)
         gravity_offset_object_position(object,state->velocity,state->velocity,state->fall_gravity_now);
         acceleration = state->fall_gravity_now*FastVecLength(direction);
     }
-    qcopy(oldPosition,object+0x10);
+    qcopy(oldPosition,object->position);
     gravity_offset_object_position(object,oldPosition,oldPosition,-state->height);
     vec_scale_to_length(scaled,direction,-approach);
     FastVecSub(state->velocity,state->velocity,scaled);
@@ -74,10 +64,10 @@ int moby_update_positional_gravity_motion(char *object, HitReaction *state)
     }
     vec_scale_to_length(state->velocity,state->velocity,speed);
     FastVecAdd(state->velocity,state->velocity,scaled);
-    if (*(float *)((u8 *)object + 0x10)<2.0f || *(float *)((u8 *)object + 0x10)>1021.0f ||
-        *(float *)((u8 *)object + 0x14)<2.0f || *(float *)((u8 *)object + 0x14)>1021.0f ||
-        *(float *)((u8 *)object + 0x18)<2.0f || *(float *)((u8 *)object + 0x18)>1021.0f) result=1;
-    if (state->phase!=0 && gravity_get_center_distance(object+0x10)<state->min_height) result |= 1;
+    if (object->position[0]<2.0f || object->position[0]>1021.0f ||
+        object->position[1]<2.0f || object->position[1]>1021.0f ||
+        object->position[2]<2.0f || object->position[2]>1021.0f) result=1;
+    if (state->phase!=0 && gravity_get_center_distance(object->position)<state->min_height) result |= 1;
     if (state->land_anim_time!=-1.0f && state->top_anim_time!=-1.0f) {
         switch (state->phase) {
         case 0:
@@ -85,11 +75,11 @@ int moby_update_positional_gravity_motion(char *object, HitReaction *state)
             if (flightTime>2.0f) {
                 float numerator=(state->top_anim_time-moby_get_anim_value(object))*2.0f;
                 float target = numerator / flightTime;
-                if (target>0.0f) ApproachValue(object+0x48,target,0.1f);
+                if (target>0.0f) ApproachValue(&object->anim_speed,target,0.1f);
             }
             break;
         case 1:
-            if (moby_get_anim_value(object)>=state->land_anim_time) *(float *)((u8 *)object + 0x48)=0.0f;
+            if (moby_get_anim_value(object)>=state->land_anim_time) object->anim_speed=0.0f;
             else {
                 float a=acceleration*-0.5f;
                 acceleration=60.0f;
@@ -100,21 +90,21 @@ int moby_update_positional_gravity_motion(char *object, HitReaction *state)
                     float target = numerator / acceleration;
                     if (target>2.0f) target=2.0f;
                     else if (target<0.0f) target=0.0f;
-                    ApproachValue(object+0x48,target,0.1f);
+                    ApproachValue(&object->anim_speed,target,0.1f);
                 }
             }
             break;
         case 2:
-            *(float *)((u8 *)object + 0x48)=1.0f;
+            object->anim_speed=1.0f;
             vec_scale_to_length(start,direction,-0.2f);
-            FastVecAdd(start,start,object+0x10);
+            FastVecAdd(start,start,object->position);
             vec_scale_to_length(normal,direction,1.0f);
-            FastVecAdd(normal,normal,object+0x10);
+            FastVecAdd(normal,normal,object->position);
             if (!CollLine(start,normal,2,object,0)) state->phase=1;
             else if (GetCollHitMaterial()==1) {
-                hit=moby_get_private_value_0(object);
+                hit=moby_get_target_info(object);
                 if (hit) {
-                    FastVecAdd(temp,object+0xC0,object+0x10);
+                    FastVecAdd(temp,object->rot_rows,object->position);
                     moby_queue_hit_default_push(object,0,0x110000,temp,(float)*(short *)(hit+4));
                 }
             }
@@ -128,8 +118,8 @@ int moby_update_positional_gravity_motion(char *object, HitReaction *state)
     qzero_nc(normal);
     normal[2]=state->turn_velocity;
     euler_rotation_basis(scratch.rotation,normal);
-    multiply_matrix3x3(object+0xC0,object+0xC0,scratch.rotation);
-    FastVecAdd(object+0x10,object+0x10,state->velocity);
+    multiply_matrix3x3(object->rot_rows,object->rot_rows,scratch.rotation);
+    FastVecAdd(object->position,object->position,state->velocity);
     FastVecAdd(predicted,oldPosition,state->velocity);
     FastVecAdd(start,predicted,state->velocity);
     coll_sweep_from_object(object,state->radius,start,0x4000000,1.0f,1.0f,0,1,0);
@@ -139,16 +129,16 @@ int moby_update_positional_gravity_motion(char *object, HitReaction *state)
     rayHit=coll_test_point(predicted,state->radius,0x24,object);
     fallback=0;
     if (!rayHit) {
-        rayHit=CollLine(predicted,object+0x10,0x24,object,0);
+        rayHit=CollLine(predicted,object->position,0x24,object,0);
         fallback=1;
         if (!rayHit) goto finish;
     }
     result |= 4;
-    if (fallback) qcopy(object+0x10,hitPoint);
+    if (fallback) qcopy(object->position,hitPoint);
     else {
-        qcopy(object+0x10,&g_collision_hit.offset);
+        qcopy(object->position,&g_collision_hit.offset);
         vec_scale_to_length(temp,direction,state->height);
-        FastVecAdd(object+0x10,object+0x10,temp);
+        FastVecAdd(object->position,object->position,temp);
     }
     acceleration=1.0f;
     vec_scale_to_length(normal,&g_collision_hit.normal,acceleration);
@@ -156,10 +146,10 @@ int moby_update_positional_gravity_motion(char *object, HitReaction *state)
         float projection=FastVecDot(state->velocity,normal);
         if (projection<0.0f) {
             if (g_collision_hit.hit==0 || g_collision_hit.flags>0) {
-                vec_scale_to_length(scratch.collision.probeStart,object+0xE0,0.2f);
-                vec_scale_to_length(scratch.collision.probeEnd,object+0xE0,-2.0f);
-                FastVecAdd(scratch.collision.probeStart,scratch.collision.probeStart,object+0x10);
-                FastVecAdd(scratch.collision.probeEnd,scratch.collision.probeEnd,object+0x10);
+                vec_scale_to_length(scratch.collision.probeStart,object->rot_rows[2],0.2f);
+                vec_scale_to_length(scratch.collision.probeEnd,object->rot_rows[2],-2.0f);
+                FastVecAdd(scratch.collision.probeStart,scratch.collision.probeStart,object->position);
+                FastVecAdd(scratch.collision.probeEnd,scratch.collision.probeEnd,object->position);
                 if (CollLine(scratch.collision.probeStart,scratch.collision.probeEnd,2,object,0)) state->phase=2;
             }
             vec_scale_to_length(scratch.collision.impulse,normal,projection);
@@ -182,7 +172,7 @@ finish:
     if (state->phase==0 && approach<0.0f) state->phase=1;
     else if (state->flags&2) {
         if ((result&4) && approach<=0.0f) result |= 1;
-    } else if (*(unsigned char *)((u8 *)object + 0x60)&2) {
+    } else if (object->anim_flags&2) {
         if (state->flags&1) result |= 1;
         else result |= 2;
     }

@@ -1,13 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern int voBufIsFull(unsigned char *);
 
-typedef int s32;
 
-typedef unsigned char u8;
 
-typedef unsigned int u32;
 
 /* Returns the next free video output frame, or 0 if there is none. */
 void *mpeg_vobuf_get_next_frame(int *pool)

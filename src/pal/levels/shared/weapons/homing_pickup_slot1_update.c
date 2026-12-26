@@ -1,14 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/moby.h"
 
 extern int g_current_map_index;
-extern float fast_vec_dist(void *, void *);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern float FastAddRotations(float, float);
 extern void slot_add_value_clamped(int, int);
 extern void resident_msg_box_init_localized_pal(int, int, int);
-extern int snd_play_from_class_bank(int, int, char *, int);
-extern void DeleteMoby(void *);
 extern int g_glow_ring_target_moby __attribute__((sda));
 extern void glow_ring_draw_pulsing_sprites_2_pal(char *);
 

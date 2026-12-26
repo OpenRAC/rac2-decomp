@@ -1,12 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/enemy_hoverbike.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void FastVecSub(void *, void *, void *);
 extern float func_L00_002EE290(void *);
-extern float math_fabs(float);
 extern float math_approach_with_velocity(void *, void *, float, float, float, float, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void func_PAL_002A0F68(void *);
@@ -16,11 +14,9 @@ extern int vec_apply_scaled_value(void *, float);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void bike_animate_boost_flame_streak(void *);
 extern void *part_spawn_object_following_effect(void *, void *, unsigned int, float, int, int, float, int, int, int);
-extern void FastVecSub(void *, void *, void *);
 extern float func_L00_002EE290(void *);
 extern void emit_trail_effects_pal(void *, void *, void *, float);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern void FastVecSub(void *, void *, void *);
 
 /* Leans the bike into its turns, keeps its child (rider) moby posed on it, and draws the boost flame and the race-item effect. */
 void racer_update_bike_lean_pal(Moby *moby, EnemyHoverbikeVars *vars)

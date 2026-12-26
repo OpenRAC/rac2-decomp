@@ -1,15 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/voice.h"
-extern SoundVoices g_sound_state;
 extern char g_camera_l00_position[];
 extern char *g_slot_table __attribute__((section(".sdata")));
-extern float fast_vec_dist(char *, char *);
-extern int fast_dec_word_timer(int *);
-extern int snd_start_from_table_entry(int, int, char *, int);
-extern int math_random_int_below(int);
-extern void snd_stop_voice(int);
 
 /* Starts the emitter's sound when the listener comes within its radius and stops it once the listener is one unit past it (PAL: 50 Hz timings). */
 void snd_update_emitter_proximity_pal(char *emitter) {

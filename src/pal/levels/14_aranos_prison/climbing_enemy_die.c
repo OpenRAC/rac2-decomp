@@ -1,17 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "pvars/climbing_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void group_destroy_attached_parts(char *, char *);
 extern void SetDeathBits_pal(char *, int, int);
-extern void matrix_mul_vec3(VecQuad *, VecQuad *, char *);
-extern void FastVecAdd(VecQuad *, VecQuad *, char *);
 extern unsigned char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int,
                                     int, int, void *);
-extern int PlayMobySound(int, int, char *);
-extern void vec_scale_to_length(VecQuad *, VecQuad *, float);
 extern void part_spawn_masked_debris_pal(char *, int, VecQuad *, float, float, float, float, int);
 
 /* Kills a climbing enemy: detaches its parts, spawns an explosion and a sound, and throws debris. */

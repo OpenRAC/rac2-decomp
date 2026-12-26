@@ -1,12 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* The -G8 bodies of src/levels/shared/gameplay/movement/path_advance.c live here: their small data is
    reached through $gp, which the unit's own file (built -G0) cannot produce. */
 
-typedef unsigned int u32;
 
-typedef float f32;
 
 /* Both words are inside $gp's reach (0x1AEFF0 + 0x1934/0x1938), so they carry the
    small-data attribute the shared unit's -G0 file cannot use. */
@@ -21,7 +18,7 @@ extern u32 g_fading_quad_color_b __attribute__((sda));
 extern void gfx_draw_fading_quads(char *a, char *b, f32 e, u32 c, u32 d, int f);
 
 /* Binds the object and its +0x10 companion to the two small-data words. */
-void moby_bind_small_data_words(char *moby)
+void moby_draw_fading_quads(char *moby)
 {
     gfx_draw_fading_quads(moby, moby + 0x10, 1.0f, g_fading_quad_color_a, g_fading_quad_color_b, 0x40000000);
 }

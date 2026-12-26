@@ -1,11 +1,9 @@
-#include "names.h"
-/* Updates the HUD bar range, position, visibility and colors. */
 #include "common.h"
+#include "game/ui.h"
+/* Updates the HUD bar range, position, visibility and colors. */
 #include "structs/ui.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern void widget_set_visible(char *,int);
-extern Vec4f *widget_get_position(char *);
 extern void bar_set_max(char *,int),bar_set_value(char *,int);
 extern void bar_set_fill_colors(char *,unsigned,unsigned),bar_set_other_colors(char *,unsigned,unsigned);
 extern void stub_empty_31(int *,int *,int *);

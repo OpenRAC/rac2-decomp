@@ -1,6 +1,6 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 /* func_US2_L01_0041264C, the USA v2.00 copy of func_L01_004110E0: the same C with one more
  * test first in case 1. */
@@ -8,7 +8,6 @@
 extern s32 g_hero_l01_control_mode __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 
-extern void moby_set_state(s8 *, s32, s32);
 extern void math_store_angle_update_result(s8 *, s8 *, f32, s32, s32);
 
 /* Updates a level 1 TV screen moby, turning it with the hero control mode (USA v2.00, skipped on map 0x33). */

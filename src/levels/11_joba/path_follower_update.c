@@ -1,12 +1,10 @@
 #include "common.h"
 #include "pvars/path_follower.h"
 #include "structs/moby.h"
-extern void moby_set_state(u8 *, s32, s32);
-extern s32 FloatToInt(f32);
-extern float math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
 extern u8 *g_path_l11_table[];
-extern s32 fast_dec_word_timer(void *);
-extern void lerp_vector(void *, void *, void *, f32);
 /* Moves the object along a stored path, waits at each end, then goes back the other way. */
 void path_l11_follower_update(u8 *moby_arg) {
     Moby *moby = moby_arg;

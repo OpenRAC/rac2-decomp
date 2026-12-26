@@ -1,31 +1,17 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/math.h"
 /* Shares the typed hero-motion layout with L04_002CC748-movement.c.
  * The dedicated -g profile retains retail padding before the slope division.
  */
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(float *, float *, float);
-extern void FastVecSub(float *, float *, float *);
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
-
-extern void UpdateHeroAttachment(int, void *, void *);
-extern float cam_get_view_space_vector_length(void *);
 extern float cam_get_view_space_height(void *);
 extern void cam_set_view_space_vector_length(void *, void *, float);
-extern void cam_set_view_space_height(void *, void *, float);
-extern void cam_project_vector_onto_view_plane(void *, void *);
-extern void vec_clear_128(void *);
-extern float vec_length_xy(void *);
-extern void vec_set_length_xy(void *, void *, float);
-extern void hero_resolve_collision_with_rewind(void);
 extern void hero_l00_update_ground_contact(void);
-extern void EaseHeroPositionToGoal(void);
-extern float hero_get_speed_along_forward(void *);
 /* Apply the hero's velocity and surface motion, then measure resolved displacement. */
 void ApplyHeroMotionAndResolveCollisions(void) {
     float old[4], horizontal[4], flat[4];

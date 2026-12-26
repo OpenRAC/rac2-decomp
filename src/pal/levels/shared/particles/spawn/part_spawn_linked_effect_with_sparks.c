@@ -16,7 +16,6 @@ typedef struct {
 } SpawnSlots;
 
 extern u8 g_hoverbomb_weapon_index[];
-extern WeaponRow g_weapon_l00_table[];
 extern float g_linked_effect_scale __attribute__((sda));
 
 extern void ref_L00_003FEAC8_00(void *unused, void *pos, void *direction);
@@ -33,7 +32,7 @@ void part_spawn_linked_effect_with_sparks_pal(Moby *obj, char *pos, void *direct
     float scale;
     TableEntry *entry;
     float length;
-    char *spawned;
+    Moby *spawned;
 
     qcopy(dir, direction);
     entry = (TableEntry *)&g_weapon_l00_table[g_hoverbomb_weapon_index[0]].is_weapon;
@@ -43,6 +42,6 @@ void part_spawn_linked_effect_with_sparks_pal(Moby *obj, char *pos, void *direct
     spawned = ref_L00_003FEAC8_03(pos, dir, obj, length, scale, ref_L00_003FEAC8_02(1, 25), g_linked_effect_scale);
     slots->spawned[slot] = spawned;
     if (spawned != 0) {
-        *(char **)(spawned + 0xB8) = obj;
+        spawned->parent = obj;
     }
 }

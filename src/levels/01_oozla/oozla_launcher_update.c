@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/camera.h"
 
 
 typedef struct {
@@ -12,12 +15,6 @@ typedef struct {
     short f48, f50; int f52, f56, f60;
 } PoolRecord64;
 extern void STUB_printf(const char *, ...);
-extern void moby_set_state(unsigned char *, int, int);
-extern void moby_set_byte_on_group(int, int);
-extern int IsPointInCuboid(void *, int);
-extern int fast_dec_word_timer(int *);
-extern PoolRecord64 *cam_alloc_override_slot(int);
-extern void cam_end_override(unsigned char *);
 extern unsigned char *moby_l01_spawn_child(unsigned char *, Vec4 *, Vec4 *, int, int);
 extern unsigned char *g_moby_l01_table __attribute__((sda));
 extern unsigned char *g_swamp_patrol_positions __attribute__((sda));
@@ -92,7 +89,7 @@ void oozla_launcher_update(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     }
-    if (moby->state == 2 && *(int *)(data + 0x38) != -1 && IsPointInCuboid(&g_hero.motion, *(int *)(data + 0x38))) {
+    if (moby->state == 2 && *(int *)(data + 0x38) != -1 && IsPointInCuboid(g_hero.motion.pos, *(int *)(data + 0x38))) {
         if (POOL == 0) {
             POOL = cam_alloc_override_slot(5);
             qzero((unsigned char *)POOL + 0x20);

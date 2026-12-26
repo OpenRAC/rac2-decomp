@@ -1,10 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
 /* func_L00_004079C8 needs -G64 -Wa,-G64: its 64-byte corner table D_L00_001B0F20 is reached
    through $gp. Same packet layout as func_L00_00407C18 and func_L00_00396078. The packet's GS
    registers are set in RAC1's order (texture, flags, mode, primitive); the record is reached by
    pointer arithmetic (product + base, as retail adds them) and the colour is masked in the
    loop, where loop.c hoists the mask into the preheader as retail does. */
-#include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -16,16 +17,8 @@ typedef struct {
     u64 regs[4];
 } DrawPacket79C8;
 
-extern u64 GetEffectTextureDescriptor(int);
-extern int FloatToInt(float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, int, int);
 
 extern unsigned char g_weapon_active_index __attribute__((nosda));
-extern WeaponRow g_weapon_l00_table[];
 extern unsigned int g_sheepinator_beam_color_active __attribute__((sda));
 extern unsigned int g_sheepinator_beam_color_idle __attribute__((sda));
 extern int g_sheepinator_spark_active[] __attribute__((sda));

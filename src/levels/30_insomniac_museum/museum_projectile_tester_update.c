@@ -2,23 +2,17 @@
 #include "pvars/museum_projectile.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
-extern void moby_set_state(void *, int, int);
-extern int IsPointInCuboid(void *, int);
-extern int ForceClaimNotice(int, int, int);
 extern long g_pad_pressed_flags __attribute__((nosda));
-extern int flag_set_first_pending(void *);
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, char *, int, int, int);
 extern unsigned int g_beam_l30_quad_color;
 extern float g_beam_l30_spin_degrees;
-extern int math_is_value_within_step(void *, float);
-extern void moby_transform_joint_point(void *, int, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void vec_scale_to_length(void *, void *, float);
 extern char *museum_projectile_spawn(void *, void *, void *, int, float);
-extern void DeleteMoby(void *);
 extern char g_str_museum_tweak_label_a[];
 extern char g_str_museum_tweak_label_b[];
 extern char g_str_museum_tweak_label_c[];
@@ -99,12 +93,12 @@ void museum_projectile_tester_update(Moby *moby) {
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if (vars->cuboid_index_04 != -1 && IsPointInCuboid(&g_hero.motion,vars->cuboid_index_04)) {
+        if (vars->cuboid_index_04 != -1 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_04)) {
             ForceClaimNotice(1,0x27e6,1);
             { long buttons = g_pad_pressed_flags;
               if ((buttons & 3) == 3) moby_set_state(moby,2,-1); }
         }
-        if (vars->cuboid_index_08 != -1 && IsPointInCuboid(&g_hero.motion,vars->cuboid_index_08)) {
+        if (vars->cuboid_index_08 != -1 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_08)) {
             ForceClaimNotice(1,0x27f1,1);
             { long buttons = g_pad_pressed_flags;
               if ((buttons & 3) == 3) moby_set_state(moby,3,-1); }

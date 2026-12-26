@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "game/render.h"
 /* func_US2_002D5540 (1,228 bytes): the USA v2.00 copy of func_002D4948
  * (src/game/system/init_model_preview_menu.c), which builds the options menu from the settings word
  * D_001A7AF0 and finds the matching preset; v2.00 first resets the view with its own
@@ -69,8 +71,6 @@ extern const OptionPreset g_preview_choices[21];
 extern Layout g_preview_display;
 extern int g_preview_selection __attribute__((sda));
 extern char *menu_stream_chunk_claim_free(int);
-extern void moby_init_instance(MenuLine *, int);
-extern void gfx_pack_render_command_fields(MenuLine *, int, int, int, int);
 extern void func_002A0F48(MenuLine *);
 
 /* Builds the options menu from the settings word D_001A7AF0, then finds the preset

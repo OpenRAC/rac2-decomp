@@ -1,6 +1,11 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/math.h"
 
 /* This unit is built with -frac2-gcse-unsplit-edges (config/cflags.txt): retail recomputes the
  * position address at the end of a block, before that block's call, rather than on a split edge. */
@@ -63,28 +68,8 @@ typedef struct {
 } SoundSlot;
 
 extern unsigned char g_sound_state[];
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern float math_fabs(float);
-extern float math_random_angle(void);
-extern float vec_distance_xy(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern int FloatToInt(float);
-extern int hero_is_current_selected_id(LiftMoby *);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int PlayMobySound(int, int, void *);
-extern int IsPointInCuboid(void *, int);
-extern void moby_set_state(void *, int, int);
-extern void snd_stop_voice(int);
-extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
-extern LiftMoby *CreateMoby(int);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 extern float math_spring_float_to_goal(float *, void *, float, float, float, float);
-extern int snd_play_from_class_bank(int, int, void *, int);
 
 
 #define STOP_SOUND()                                                                  \
@@ -211,7 +196,7 @@ void UpdateAranosButtonLift(LiftMoby *obj) {
     case 3:
         if (obj->position.f[2] > ctx->bottomHeight) {
             if (obj->position.f[2] - g_hero.motion.pos[2] < 1.8f && g_hero.motion.pos[2] < obj->position.f[2]) {
-                if (IsPointInCuboid((Vec4 *)&g_hero.motion, ctx->fA4))
+                if (IsPointInCuboid((Vec4 *)g_hero.motion.pos, ctx->fA4))
                     break;
                 math_spring_float_to_goal(&obj->position.f[2], ctx->smoothing, ctx->bottomHeight, 0.02f, 0.3f, 0.10000001f);
                 ++ctx->travelFrames;
@@ -240,7 +225,7 @@ void UpdateAranosButtonLift(LiftMoby *obj) {
         break;
     }
     FastVecSub(&frame.delta, &obj->position, &frame.old);
-    mat_combine_and_store(ctx->mover, &frame.delta, &frame.rotation, &obj->rotation);
+    moby_ride_from_poses(ctx->mover, &frame.delta, &frame.rotation, &obj->rotation);
     qcopy(&ctx->child->position, &obj->position);
     frame.offset.f[0] = FastCos(obj->rotation.f[2]);
     frame.offset.f[1] = FastSin(obj->rotation.f[2]);

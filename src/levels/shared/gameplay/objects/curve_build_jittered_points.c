@@ -1,16 +1,12 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* Samples the cubic segment, adds jitter only to interior points, then
  * extrapolates its final point. The retail contract requires count >= 3,
  * count aligned 16-byte output vectors and four aligned control vectors. */
-extern void FastVecAdd(void *, void *, void *);
-extern float IntToFloat(int);
 /* The five-pointer/one-FP interpolation leaf differs between programs. */
 extern void ref_L11_00397C08_00(void *, void *, void *, void *, void *, float);
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
 
 /* Builds a wobbly curve: fills in points along a smooth curve and nudges the middle ones at random. */
 void curve_build_jittered_points(Vec4 *points, int count, Vec4 *control, float noise) {

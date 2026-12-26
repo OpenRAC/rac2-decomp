@@ -1,6 +1,5 @@
-#include "names.h"
-/* func_PAL_L05_00448A58, the PAL copy of func_L05_00442828: the same C, where scale frames; lit 6 becomes 5. */
 #include "common.h"
+/* func_PAL_L05_00448A58, the PAL copy of func_L05_00442828: the same C, where scale frames; lit 6 becomes 5. */
 extern int g_ship_state __attribute__((sda));
 extern int g_ship_transition_timer __attribute__((sda));
 extern char g_ship_saved_euler[] __attribute__((aligned(16))) MACRO_ADDR;

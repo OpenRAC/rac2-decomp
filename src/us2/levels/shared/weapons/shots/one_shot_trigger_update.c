@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
 /* func_US2_L02_0038B3C0, the USA v2.00 copy of func_L02_00389F70: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
 
 /* One-shot trigger: on the first update it marks the object initialised; once the level's
@@ -13,7 +14,6 @@ extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_one_shot_trigger_done __attribute__((nosda));
 extern int g_one_shot_flag __attribute__((sda));
 
-extern int snd_play_from_global_bank(int, int, void *);
 extern void value_set_entry_by_index_us2(int, int);
 
 struct TriggerState {

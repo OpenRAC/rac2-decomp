@@ -3,7 +3,13 @@
 #include "structs/hero.h"
 #include "pvars/security_robot.h"
 #include "structs/vector.h"
-#include "include_asm.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "game/hero.h"
 extern void security_robot_deactivate(char *);
 extern int g_hero_l11_input_blocked;
 extern void turret_enemy_update(char *);
@@ -19,40 +25,9 @@ extern void security_robot_destroy_held_item(char *,void *);
 extern float vec_normalized_direction_dot(char *,void *);
 extern char *arena_get_center_point(int);
 extern int arena_is_point_in_polygon(int,void *);
-extern void moby_set_anim_type_three(char *,int,int);
-extern void part_queue_moby_for_glow(char *,int,void *);
-extern void FastVecSub(void *,void *,void *);
-extern float vec_get_heading_angle(char *,void *,void *);
-extern float fast_arc_tan(float,float);
-extern float FastDiffRots(float,float);
-extern float fast_vec_dist(void *,void *);
-extern float vec_distance_squared_xy(void *,void *);
-extern int flag_set_second_pending(char *);
-extern int flag_set_first_pending(char *);
-extern void anim_start_blended(char *,int,int,int);
-extern void moby_set_state(char *,int,int);
-extern int math_random_int_below(int);
-extern int moby_aim_at_target_offset(char *,void *);
-extern int moby_l01_turn_toward_target(char *,void *);
-extern int moby_turn_toward_target_and_step(char *,void *,float);
 extern int coll_check_move_to_point(char *,void *);
-extern int moby_step_at_own_position_factor(char *,float);
-extern int moby_dispatch_action_by_kind(char *,void *);
-extern void FastMemSet(void *,int,int);
-extern void AttachManipulator(char *,int,void *);
-extern void vec_random_direction(void *,float,float);
 extern void part_spawn_masked_debris(char *,int,void *,float,float,float,float,int);
-extern void moby_set_controller_speed_limits(char *,float,float,float,float);
-extern float moby_get_anim_value(char *);
-extern int moby_call_helper_with_blocks(char *);
-extern int moby_step_at_own_position(char *);
-extern float math_random_float_range(float,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void mat_get_euler_angles(void *,void *);
-extern int hero_set_control_motion_and_step(char *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void moby_rotate_about_point(char *,void *,float,float,float);
-extern void euler_rotation_basis(void *,void *);
+extern int moby_update_collision_controller(char *);
 
 /* Per-frame update of the Joba security robot (moby class 3480): it patrols, walks to the hero, attacks, gets knocked out and gets thrown away when destroyed. */
 void security_robot_update(Moby *self)
@@ -232,7 +207,7 @@ void security_robot_update(Moby *self)
         if (vec_normalized_direction_dot(self,target)> -0.01f) {
             moby_set_state(self,10,-1);
             if (self->next_seq!=6) anim_start_blended(self,6,0,10);
-            if (state->active) moby_call_helper_with_blocks(self);else moby_step_at_own_position(self);
+            if (state->active) moby_update_collision_controller(self);else moby_step_at_own_position(self);
         } else if (moby_get_anim_value(self)>5.0f) {
             old=state->move.walk_angle;state->move.walk_angle=0.01745329424738884f;
             if (state->active) coll_check_move_to_point(self,target);else moby_step_at_own_position_factor(self,angle);
@@ -243,7 +218,7 @@ void security_robot_update(Moby *self)
         if (vec_normalized_direction_dot(self,target)<0.01f) {
             moby_set_state(self,10,-1);
             if (self->next_seq!=6) anim_start_blended(self,6,0,10);
-            if (state->active) moby_call_helper_with_blocks(self);else moby_step_at_own_position(self);
+            if (state->active) moby_update_collision_controller(self);else moby_step_at_own_position(self);
         } else if (moby_get_anim_value(self)>5.0f) {
             old=state->move.walk_angle;state->move.walk_angle=0.01745329424738884f;
             if (state->active) coll_check_move_to_point(self,target);else moby_step_at_own_position_factor(self,angle);

@@ -4,13 +4,13 @@
 #include "common.h"
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
+#include "game/math.h"
 
 extern void func_2E4340(void *,void *,void *);
 extern void func_31B090(void *,void *,void *,s32);
 extern void func_313DD8(void *,f32,f32);
 extern f32 func_2E4508(void *,void *);
 extern s32 func_2E3F80(s32 *);
-extern f32 math_interpolate_between_limits(s32,s32,f32,f32);
 extern s32 func_2E5470(f32);
 extern s32 func_310AD8(s32,s32);
 extern f32 func_310B30(f32,f32);

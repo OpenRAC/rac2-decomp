@@ -2,6 +2,7 @@
    division. The two sizes stay two whole LERP statements; the compiler merges their common end. */
 #include "structs/particle.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 /* The type's own data, at Particle.data. */
 typedef struct {
@@ -24,8 +25,6 @@ extern float g_drift_scale_end_b __attribute__((sda));
 extern float g_drift_scale_start_a __attribute__((sda));
 extern float g_drift_scale_end_a __attribute__((sda));
 
-extern float math_step_value_toward_target(void *value, float *speed, float target, float step, float acceleration,
-                                           float max_speed);
 
 #define LERP(from, to, amount) (((to) - (from)) * (amount) + (from))
 

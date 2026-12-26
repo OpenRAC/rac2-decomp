@@ -2,10 +2,9 @@
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "game/render.h"
 extern void vec_scale_to_length(void *,void *,float),transform_vector(void *,void *,void *),FastVecSub(void *,void *,void *),FastVecScale(void *,void *,float),matrix_mul_vec3(void *,void *,void *);
 extern float math_fabs(float),FastVecDot(void *,void *),square_root(float);
-extern u64 GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *,int,int);
 extern char g_camera_pose_buffer[];
 typedef float ReflectUV[2];
 extern ReflectUV g_reflect_uvs[57];

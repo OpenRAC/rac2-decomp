@@ -1,15 +1,16 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
 extern void SetupGifPaging(int);
-extern void DoGifPaging(void);
-extern char *GetLocalizedString(s32);
 extern void menu_draw_item_grid_pal(void);
 extern UiState *g_ui[] __attribute__((sda));
 extern int g_text_right_x_a __attribute__((sda));
 extern int g_text_right_y_a[] __attribute__((sda));
 
-extern void text_draw_right_aligned_small(int v, int p7, unsigned long long k, char *r, int m1);
 
 extern void DrawMobysSetup(void);
 
@@ -19,7 +20,6 @@ extern void mem_save_scratch_area(void);
 
 extern void mem_restore_scratch_area(void);
 
-extern int tex_run_upload_and_setup(void);
 
 extern void hud_init_lighting_colors(void *);
 
@@ -29,9 +29,6 @@ extern void menu_attach_slot_packets_pal(char *);
 
 extern void gfx_draw_shadowed_sprite(void *, char *);
 
-extern void gfx_wait_for_dma_status_bits(u64);
-
-extern void PatchMobyGifs(void);
 
 /* func_PAL_002CE388, the PAL copy of func_002CD3C0: the same C, where the text
  * position comes from two PAL words (469, 359) in place of 0x1B5 and the scaled

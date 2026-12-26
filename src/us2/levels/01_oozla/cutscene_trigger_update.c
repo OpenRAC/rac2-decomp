@@ -1,18 +1,20 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/swamp_monster_arm.h"
 #include "pvars/swamp_monster_eye.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/ui.h"
+#include "game/save.h"
+#include "game/camera.h"
 
 /* Quadword copies and clears, the spelling that reaches lq/sq. */
 
-
-extern void DeleteMoby(void *a0);
-
-
-extern void moby_set_state(void *a0, s32 a1, s32 a2);
 
 extern u8 *g_moby_l01_table __attribute__((sda));
 
@@ -27,18 +29,8 @@ extern int g_hero_l01_control_mode __attribute__((sda));
 extern int g_cutscene_flag __attribute__((sda));
 extern float g_hero_l01_reach_timer_b __attribute__((sda));
 extern u32 g_frame_counter __attribute__((sda));
-extern float FastAddRotations(float, float);
-extern int IsPointInCuboid(void *, int);
-extern int req_push_queue(void *, int);
-extern s32 req_launch_queued(void *);
 extern void part_spawn_sparkles_and_glow_rings(void *);
-extern int game_is_either_mode_two(void);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
-extern void help_unlock_entry(int);
-extern int moby_handle_request_slot_state(int);
 extern void value_set_entry_by_index_us2(int, int);
-extern int MemcardSave(int, int);
-extern void cam_lock_entry(int);
 extern int subtitle_request_voice_line_us2(int, int);
 
 /* func_L01_003CAFE0 is in L01_003CAFE0-ctx-g16.c. */
@@ -103,7 +95,7 @@ void cutscene_trigger_update_us2(Moby *moby)
         break;
     case 1:
         moby->rot[2] = FastAddRotations(moby->rot[2], 0.078539826f);
-        if (IsPointInCuboid(&g_hero.motion, *(int *)(vars + 4))) {
+        if (IsPointInCuboid(g_hero.motion.pos, *(int *)(vars + 4))) {
             vars = g_cutscene_vars;
             if (req_push_queue(vars, 0x26)) {
                 req_launch_queued(vars);

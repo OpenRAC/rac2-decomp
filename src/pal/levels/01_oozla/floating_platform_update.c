@@ -1,6 +1,8 @@
-#include "names.h"
-/* func_PAL_L01_003DDDE8, the PAL copy of func_L01_003D98E0: the same C at 50 Hz, with the attached-object test moved ahead of the switch and widened. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+/* func_PAL_L01_003DDDE8, the PAL copy of func_L01_003D98E0: the same C at 50 Hz, with the attached-object test moved ahead of the switch and widened. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -19,27 +21,8 @@ typedef struct FloatingPlatformUpdateVars {
 typedef float Vec[4] __attribute__((aligned(16)));
 extern float level_get_water_height_pal(void);
 extern void STUB_printf(const char *, ...);
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *, int, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastVecLength(void *);
-extern float vec_distance_xy(void *, void *);
-extern float math_fabs(float);
-extern void clamp_vector_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
 extern float math_approach_with_velocity(float *position, float target, float *velocity, float acceleration, float damping, float limit, int direction);
-extern void mat_transform_offset_two_matrices(void *, void *, void *, void *, void *);
-extern int GetFirstMobyInGroup(void *, int, int, int);
-extern int GetNextMobyInGroup(void *, void *, int, int);
-extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
-extern void moby_scale_owner_words_by_angles(void *, void *, void *, float, float, float);
-extern float FastAddRotations(float, float);
 extern void platform_sink_when_hit_pal(void *);
-extern int fast_dec_word_timer(void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 extern u8 *g_moby_l01_table __attribute__((sda));
 typedef struct {
     u8 pad_00[0x30];
@@ -217,8 +200,8 @@ void floating_platform_update_pal(Moby *moby)
             }
         }
         moby->position[2]=height;
-        math_update_wrapped_angle_offset(moby,field_d8,field_dc,0.08f,0.010471977f,-1.0f);
-        moby_scale_owner_words_by_angles(moby,field_d0,field_d4,0.04363323748111725f,0.008726647f,0.010821043f);
+        moby_bob(moby,field_d8,field_dc,0.08f,0.010471977f,-1.0f);
+        moby_wobble(moby,field_d0,field_d4,0.04363323748111725f,0.008726647f,0.010821043f);
         moby->rot[0]=FastAddRotations(vars->rotation_b[0],moby->rot[0]);
         moby->rot[1]=FastAddRotations(vars->rotation_b[1],moby->rot[1]);
         platform_sink_when_hit_pal(moby);
@@ -249,6 +232,6 @@ void floating_platform_update_pal(Moby *moby)
     if(moby->position[2]>1013.0f) moby->position[2]=1013.0f;
     if(moby->state!=2) {
         FastVecSub(anchor,moby->position,old_pos);
-        mat_combine_and_store((u8 *)vars+0x50,anchor,old_rot,moby->rot);
+        moby_ride_from_poses((u8 *)vars+0x50,anchor,old_rot,moby->rot);
     }
 }

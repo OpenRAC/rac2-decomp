@@ -3,14 +3,12 @@
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
 
 extern void endako_boss_start_voice_line_pal(u8 *, int);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
 extern void anim_start_blended_pal(int, int, int, int);
-extern int snd_resume_music_stream(void);
-extern int fast_dec_word_timer(void *);
-extern MusicStreamState g_music_state;
 extern float g_endako_boss_health_ratio __attribute__((sda));
 
 /* Picks which boss voice line to play from what the boss and the hero are doing and from the

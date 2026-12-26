@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/moby.h"
 typedef struct {
@@ -25,11 +26,6 @@ extern u8 g_moby_group_flags[][16];
 extern ProgressFlags g_controller_level_state;
 extern int g_current_map_index __attribute__((sda));
 extern PathSlot *g_launch_path_table[];
-extern float math_random_angle(void);
-extern float FastAddRotations(float angle, float delta);
-extern float FastSin(float angle);
-extern int FloatToInt(float value);
-extern int PlayMobySound(int sound, int, void *moby);
 /* Clears the tag of each point of the button's path that carries the button's tag. */
 static __inline__ void ClearPathTags(ButtonVars *vars)
 {

@@ -1,4 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "game/particles.h"
+#include "game/hero.h"
+#include "game/collision.h"
 /* func_PAL_L01_002A8B30, the PAL copy of func_L01_002A8C48: the same C, where func_L01_002A84D8
    becomes func_PAL_L01_002A8368; func_L00_002B36E0 becomes func_PAL_L00_002B3608;
    func_L01_002AE128 becomes func_PAL_L01_002AE010; func_L01_002C37C8 becomes
@@ -13,7 +16,6 @@
    func_L00_002A6420 becomes func_PAL_L00_002A62B0; func_L00_002D5158 becomes
    func_PAL_L00_002D5680. */
 
-#include "common.h"
 #include "structs/hero.h"
 
 extern int g_hero_l01_control_mode MACRO_ADDR;
@@ -38,12 +40,10 @@ extern void UpdateHeroGlowAndExtraManipulators_pal(void);
 extern void UpdateHeroTiltPoseTargets_pal(void);
 extern void func_2A7740(void);
 extern void func_2AB028(void);
-extern void part_spawn_effect_from_record(int a0);
 extern void hero_update_items_and_flags_pal(void);
 extern void hero_update_lock_on_weapon_fire_pal(void);
 extern void hero_play_voice_line_for_progress_pal(void);
 extern void hero_update_items_frame(void);
-extern int hero_is_action_allowed(void);
 extern void func_2A9520(void);
 extern void func_2A9310(void);
 extern void hero_update_stat_trackers_pal(void);
@@ -51,7 +51,6 @@ extern void hero_update_collection_progress_pal(void);
 extern void hero_check_targeting_triggers_pal(void);
 extern void UpdateHeroAimAndTransitions_pal(void);
 extern int hero_is_in_swing_or_grind_mode(void);
-extern void coll_clear_map_bits_around_pos(void *a0);
 extern void func_30F444(int a0);
 extern void weapon_update_equipped_effect(void);
 extern void func_2AB328(void);
@@ -112,7 +111,7 @@ void game_update_frame_pal(void) {
         Hero *hero_ref = &g_hero;
         if ((hero_ref->state.control_mode != 0x16 && hero_ref->state.control_mode != 0x1F
              && hero_ref->state.current != HERO_STATE_RIDE) || hero_is_in_swing_or_grind_mode() != 0)
-            coll_clear_map_bits_around_pos(&g_hero.motion);
+            coll_clear_map_bits_around_pos(g_hero.motion.pos);
     }
     {
         Hero *hero_ref = &g_hero;

@@ -1,6 +1,7 @@
 /* Camera activation priority check; corresponds to RAC1 Camera_ActivationCheckPriority. */
 #include "common.h"
 #include "structs/hero.h"
+#include "game/math.h"
 typedef struct {
     int (*entry[5])(char *, char *);
 }
@@ -20,7 +21,6 @@ typedef struct {
 CameraDefinition;
 extern CameraDefinition *g_camera_definition_table __attribute__((section(".sdata")));
 extern char *g_camera_group_table __attribute__((section(".sdata")));
-extern int IsPointInCuboid(void *, int);
 /* Returns 1 if camera record `camera` may take over from `active_camera` (which may be null),
    else 0. A per-class check can decide first; otherwise the activation type, priority and, for
    some types, the hero's position or requested camera decide. */
@@ -48,7 +48,7 @@ int Camera_ActivationCheckPriority(unsigned char *camera, unsigned char *active_
         case 4: {
             CameraInfo *info = g_camera_definition_table[*(short *)(camera+0x84)].info;
             if (active_camera && *(short *)(active_camera+0x7e)==0 && !(activation[8]>(unsigned char)active_camera[0x7c])) return 0;
-            if (IsPointInCuboid(&g_hero.motion, info->clip)) return 1;
+            if (IsPointInCuboid(g_hero.motion.pos, info->clip)) return 1;
             break;
         }
         case 7: {

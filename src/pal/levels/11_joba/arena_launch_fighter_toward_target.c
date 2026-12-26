@@ -1,9 +1,7 @@
-#include "include_asm.h"
-
-
-
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -16,14 +14,11 @@ typedef struct {
 } GroupVars;
 extern char *g_moby_group_entries __attribute__((sda));
 extern unsigned short *g_fighter_target_lists[];
-extern float fast_arc_tan(float, float);
-extern void euler_rotation_basis(void *, void *);
 extern void enemy_init_state_pal(void *, int, int);
 extern u8 *g_group_id_lists[];
 extern u8 *g_moby_l11_table;
 extern u8 *D_L11_001B359C_base[] __asm__("D_L11_001B359C") __attribute__((sda));
 extern u8 *g_arena_camera_table __attribute__((sda));
-extern MusicStreamState g_music_state;
 
 /* Launches the first free fighter of the object's group toward target: hands it to the object, puts
    it at target facing the arena centre and starts it (PAL: 50 Hz timings). */

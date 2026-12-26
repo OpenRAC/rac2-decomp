@@ -5,6 +5,17 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/animation.h"
+#include "game/ui.h"
+#include "game/save.h"
+#include "game/particles.h"
+#include "game/hero.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarMenuSelectVars {
@@ -69,7 +80,6 @@ typedef struct SceneVars {
 } SceneVars;
 
 
-
 extern float g_actor_cycle_timer_rate __attribute__((sda));
 
 extern int g_actor_shared_state;
@@ -84,9 +94,6 @@ extern char g_cutscene_camera_pose_end[8] __attribute__((sda));
 
 extern int g_cutscene_camera_mode_arg __attribute__((sda));
 
-extern void vec_clear_128(void *);
-
-extern void SetCamera5Pose(char *, char *, int, int, int);
 
 /* Advances a repeating 0 to 1 timer in the actor data each frame. */
 void actor_advance_cycle_timer(void) {
@@ -107,11 +114,6 @@ extern int g_hero_height_zone_active;
 extern char g_arena_anchor_pos[4];
 
 extern void sky_shift_records_by_period(int, float);
-
-extern float fast_vec_dist(void *, void *);
-
-extern void script_queue_keyed_request(int, int);
-
 
 
 /* Watches the hero block's height (+0x88) against 420.0 and the copy of it the actor kept at
@@ -167,7 +169,6 @@ void cutscene_setup_camera(char *moby) {
 
 extern char g_camera_l02_position[];
 extern int g_hero_at_console_flag;
-extern void moby_set_state(char *, int, int);
 
 extern char *g_arena_challenge_table_2[] __attribute__((sda));
 
@@ -181,9 +182,7 @@ extern s32 g_group_max_index[] __attribute__((sda));
 extern u32 g_entity_group_lists[];
 extern f32 g_cutscene_camera_time __attribute__((sda));
 extern f32 g_cutscene_camera_angle __attribute__((sda));
-extern s32 moby_is_state_six(char *);
 extern s32 moby_is_state_one_cleared_vars(char *);
-extern s32 math_random_int_below(s32);
 extern void teleporter_bind_captured_object(char *, char *, f32, f32);
 
 #define GROUP(off) (*(s32 *)((u8 *)state + (off)))
@@ -254,11 +253,8 @@ void arena_command_group_attacks(Moby *moby) {
     HALF(0xE, 0xC4)
 }
 
-extern s32 moby_has_free_child_slot_state2(char *);
 
 extern s32 arena_is_entity_far_from_hero(char *);
-
-extern f32 vec_distance_xy(char *, char *);
 
 
 /* Fills the slot of the list at +0xA8 that the counter at +0xD8 names. It goes on when that slot is
@@ -346,17 +342,11 @@ extern int arena_get_challenge_save_index(int);
 
 extern int arena_start_announcer_message(char *, int);
 
-extern void help_unlock_entry(int);
-
-extern int moby_handle_request_slot_state(int);
 
 extern int moby_compute_scaled_entry_value_shifted(int);
 
 extern int moby_compute_scaled_entry_value(int);
 
-extern void module_l00_call_handler_with_arg_4(int);
-
-extern int MemcardSave(int, int);
 
 /* With a1 == 0 and no count yet for func_L02_003F9B70(0), plays the hero's scene 7 with its
    word at +0x22C8 kept; otherwise picks the scene from a1 (6, 0xB or a random one), adds the
@@ -415,11 +405,6 @@ extern u32 g_spark_burst_b_color;
 extern u32 g_spark_burst_c_color;
 extern s32 g_frame_l02_counter;
 
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern s32 math_random_int_range(s32, s32);
-extern char *part_spawn_scaling(void *, void *, u32, s32, s32, s32, s32, s32);
 
 /* Two passes, over the two 16-byte vectors at D_L02_001B1730 in turn.  Each combines the vector
    with the object's vectors at +0xC0 and +0x10 (func_00283098, func_00282CC0) into v0, builds v1
@@ -516,7 +501,6 @@ void actor_pick_watched_message(Moby *moby) {
 }
 
 extern u8 g_game_flag_table[];
-extern u8 g_item_slot_to_record[];
 
 typedef struct {
     char pad0[4];
@@ -524,15 +508,11 @@ typedef struct {
     char pad1[0xDB];
 } Record;
 
-extern WeaponRow g_material_l02_table[];
+extern WeaponRow g_weapon_l02_table[];
 
-extern s32 hero_l00_set_move_state(s32, s32);
-extern s32 PadPressedWithin(s32, s32, s32 *);
 extern s32 arena_get_challenge_save_index(s32);
-extern s32 flag_is_byte_set(void);
 extern void arena_cancel_challenge_menu(char *);
 extern void arena_draw_info_panel(char *);
-extern void gfx_add_draw_callback_first(void *, void *);
 
 /* Calls func_L00_002C42E0(0x6F, 1) unless D_0018C0B4 already is 0x6F.  When the input test
    func_L00_0032EF10(0x40, 0x3C, 0) holds, the object changes state to 7 and its selection (state
@@ -558,12 +538,12 @@ void menu_select_next_usable(Moby *moby) {
             if (i >= 0xC && flag_is_byte_set() == 0)
                 continue;
             if (i == 7) {
-                record = (Record *)&g_material_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                record = (Record *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                 if (record->f4 == 0)
                     continue;
             }
             if (i == 8) {
-                record = (Record *)&g_material_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
+                record = (Record *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
                 if (record->f4 == 0)
                     continue;
             }
@@ -584,8 +564,6 @@ extern float g_actor_message_threshold __attribute__((sda));
 extern float g_actor_message_hero_scale __attribute__((sda));
 extern s32 g_actor_message_delay_base __attribute__((sda));
 extern s32 g_player_stats;
-extern MusicStreamState g_music_state;
-extern s32 fast_dec_word_timer(void *);
 
 /* Picks an idle message for the object. Nothing happens while the message system at D_001A63A8
    is busy (+0x68 set, +0x24 not -1) or while the countdown at +0xE4 of the state runs. A float
@@ -678,8 +656,6 @@ void actor_pick_idle_message(Moby *moby, s32 countStep, float floatStep, float t
     }
 }
 
-extern void *cam_alloc_override_slot(s32);
-extern void cam_end_override(void *);
 extern f32 g_helper_offset_a_x __attribute__((sda));
 extern f32 g_helper_offset_a_y __attribute__((sda));
 extern f32 g_helper_offset_a_z __attribute__((sda));
@@ -699,7 +675,7 @@ extern f32 g_helper_offset_c_z __attribute__((sda));
    through cross-jumping after reload, which is why z keeps its own register ($f2). The stores
    are struct fields so the sda loads are not ordered behind them. */
 /* Creates or updates the helper object, with settings based on the watched entity, and removes it in other states. */
-void actor_update_helper_offsets(Moby *moby) {
+void actor_update_camera_override(Moby *moby) {
     MaktarActorVars *vars = moby->pvars;
 
     if (moby->state == 8) {

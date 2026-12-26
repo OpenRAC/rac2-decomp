@@ -1,19 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/slot_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern float g_active_slot_effect_count __attribute__((sda));
 extern s32 g_slot_effect_in_use[5] MACRO_ADDR;
 extern u8 g_hero_l23_state_block[];
-extern float math_random_signed_float_range(float, float);
-extern s32 fast_bsphere_check(void *, float);
-extern float fast_vec_dist(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern float FastArcSin(float);
 extern void part_spawn_blue_explosion_pal(void *);
 
 /* spawns object 0x11DF at pos with parent's orientation, when one of the five slots is free:

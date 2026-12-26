@@ -1,18 +1,15 @@
 #include "common.h"
 #include "pvars/siberius_trigger.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
 
-extern void moby_set_state(void *, s32, s32);
-extern u8 *moby_get_hit(void *, s32, s32);
-extern f32 fast_vec_dist(void *, void *);
 extern s32 CollLine(void *, void *, s32, void *, s32);
-extern int PlayMobySound(s32, s32, void *);
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
 extern void part_l07_spawn_spark_burst(void *);
-extern int snd_play_from_global_bank(s32, s32, s32);
 extern void value_set_entry_by_index_us2(s32, s32);
-extern s32 fast_dec_word_timer(void *);
-extern void DeleteMoby(void *);
 extern u8 g_trigger_explode_part_bytes_a[16] __attribute__((sda));
 extern u8 g_trigger_explode_part_bytes_b[8] __attribute__((sda));
 extern u8 g_trigger_explode_part_bytes_c[8] __attribute__((sda));

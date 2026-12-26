@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "pvars/mothership.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_L23_00418BC8 is a unit of its own: it reads $gp data and needs the opt-in quadword-copy
    profile and its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt).
@@ -11,10 +12,6 @@
 
 extern float g_clear_path_check_length __attribute__((sda));
 
-extern float fast_vec_dist(float *, float *);
-extern void FastVecAdd(float *, float *, float *);
-extern void FastVecSub(float *, float *, float *);
-extern void vec_scale_to_length(float *, float *, float);
 extern void mothership_project_point_onto_surface(char *, float);
 extern int CollLine(char *, char *, int, int, int);
 

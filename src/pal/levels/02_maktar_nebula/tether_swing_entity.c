@@ -3,18 +3,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
 extern float g_tether_swing_tilts[2];
 extern float g_tether_swing_velocity_limit __attribute__((sda));
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float FastAddRotations(float, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_clamp_length(float *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecDot(void *, void *);
 
 /* Steers the point at +0x10 of the actor's private data. The velocity comes from the actor's
    heading (turned by pi when the hero is within a quarter turn of it, as seen from the actor) and

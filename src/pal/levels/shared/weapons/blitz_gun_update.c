@@ -7,12 +7,15 @@
 #include "structs/hit_info.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/moby.h"
 /* func_PAL_L00_003A89F0, the PAL copy of func_L00_003A53E8: the same C, with its tick counts at 50 Hz.
    The spill slots follow gcse's bucket order, (hash % 335) here: the `short` values, vars (set beside
    self, read through holder) and the hit list reached through RayBlock's tail give retail's order. */
 typedef struct RumbleWave { u8 b0,b1,b2,b3; u16 s4,s6,s8,s10,s12; u8 e,f; } RumbleWave;
 extern RumbleWave g_blitz_gun_rumble_waves[];
-extern u8 g_item_slot_to_record[];
 extern float g_blitz_gun_euler_angles[4] __attribute__((sda));
 extern unsigned int g_blitz_startup_ticks __attribute__((sda));
 extern unsigned int g_blitz_delay_ticks_a __attribute__((sda));
@@ -23,17 +26,11 @@ extern int g_blitz_ticks __attribute__((sda));
 extern PadState g_pad_state NOT_SDA;
 extern CameraSystem g_camera_l00_state NOT_SDA;
 typedef struct { char p0[0x28]; unsigned int animation; char p1[0x28]; float rate; char p2[0x18]; float power; char tail[0x6C]; } WeaponEntry;
-extern WeaponRow g_weapon_l00_table[];
 extern char *g_area_hit_targets[];
 extern int FastDecTimer(void *),fast_dec_word_timer(void *),fast_dec_float_timer(void *);
-extern int PlayMobySound(int,int,char *);
 extern void anim_start_blended_with_flags(void *,int,int,int,int),anim_start_blended(void *,int,int,int);
-extern int hero_l00_set_move_state(int,int);
 extern int get_ammo(int),weapon_spend_ammo(int,int);
 extern void hud_add_moby_marker(void *,unsigned int,void *,int,int,int,float,float,float);
-extern void start_equipped_item_animation(void);
-extern void actuator_end_looping_waves(int);
-extern int actuator_play_waves(RumbleWave *);
 extern float math_random_angle(void),IntToFloat(int),math_random_float_range(float,float),FastAddRotations(float,float);
 extern void beam_draw_ring_and_core(void *);
 /* The binder: func_L00_002E6EF8 in 23 programs, its twin func_L08_002F2D10 in levels 08, 09,
@@ -42,7 +39,6 @@ extern void ref_L00_003A53E8_00(void (*)(void *),void *);
 extern void vec_compute_object_to_target(char *,char *,void *,float);
 extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *);
 extern int coll_process_hit(float,void *,int,void *,int);
-extern void QueueMobyImpact(void *,void *);
 extern int StartAttachedEffect(void *,int,void *);
 extern void euler_to_matrix(void *,void *),copy_matrix3x4(void *,void *),multiply_matrix3x3(void *,void *,void *);
 extern void math_build_axis_angle_quat(void *,int,float),vec_rotate_by_quaternion(void *,void *,void *);

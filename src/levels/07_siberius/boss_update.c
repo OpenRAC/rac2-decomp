@@ -2,6 +2,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/siberius_boss.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/audio.h"
+#include "game/animation.h"
 
 extern u8 g_boss_started_flag NOT_SDA;
 extern u8 g_boss_request_queue[] NOT_SDA;
@@ -14,41 +22,20 @@ extern s32 g_boss_frame_offset;
 extern s32 g_game_l07_mode_state;
 extern void UpdatePhasedDamageState(u8 *);
 extern void boss_setup_screen_effect(u8 *);
-extern void cam_end_override(u8 *);
-extern s32 IsPointInCuboid(void *,s32);
-extern s32 req_push_queue(void *,s32);
-extern s32 req_launch_queued(void *);
-extern void moby_set_state(u8 *,s32,s32);
 extern void boss_start_move_tier(u8 *,s32,s32);
-extern void script_queue_keyed_request(s32,s32);
-extern s32 game_is_either_mode_two(void);
-extern void vec_scale_to_length(void *,void *,f32);
-extern void FastVecAdd(void *,void *,void *);
-extern f32 fast_arc_tan(f32,f32);
-extern void hero_reset_position_and_direction(void *,void *,s32,s32);
 extern void boss_move_toward_target(u8 *,f32);
-extern s32 flag_set_first_pending(u8 *);
 extern void boss_select_idle_anim(u8 *);
 extern s32 enemy_choose_action(u8 *);
 extern void moby_start_timer_state(u8 *,s32,s32);
 extern void moby_store_attached_pos(u8 *,void *);
-extern s32 FloatToInt(f32);
-extern int PlayMobySound(s32,s32,u8 *);
 extern void boss_select_attack_anim(u8 *);
-extern s32 math_is_value_within_step(u8 *,f32);
 extern void boss_fire_beam_attack(u8 *);
 extern void joint_query_pose_effect(u8 *);
 extern void group_spawn_member_effect(u8 *);
 extern void group_launch_members(u8 *);
-extern s32 fast_dec_word_timer(void *);
-extern void anim_start_blended(u8 *,s32,s32,s32);
-extern f32 ApproachValue(f32 *,f32,f32);
 extern void boss_reset_with_children(u8 *);
-extern void SetDeathBits(u8 *,s32,s32);
 extern s32 coll_sweep_from_object(u8 *,void *,s32,f32,f32,f32,s32,s32,s32);
 extern void path_reset_follower_to_point(u8 *);
-extern void moby_mark_flag_and_append_to_list(s32);
-extern void data_set_small_value_and_refresh(s32,s32);
 extern void siberius_gun_update_aim(u8 *);
 
 /* Updates the boss. It runs the boss's states: waiting, intro, walking, several attacks, taking hits and the final death, and keeps its parts up to date every frame. */
@@ -73,7 +60,7 @@ void boss_update(Moby *moby)
     }
     switch (moby->state) {
     case 1:
-        if (IsPointInCuboid(&g_hero.motion,vars->cuboid_index)) {
+        if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
             g_boss_active_flag=1;
             if (!g_boss_started_flag) {
                 if (req_push_queue(g_boss_request_queue,0x4f)) {

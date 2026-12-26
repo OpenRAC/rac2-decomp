@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "game/ui.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/save.h"
 
 /* The private data of the object (Moby.pvars), as far as the code uses it. */
 typedef struct JobaArenaVars {
@@ -67,28 +73,15 @@ extern unsigned char g_item_enabled_flags __attribute__((sda));
 extern int g_scene_trigger_flag;
 
 
-
 extern int arena_get_challenge_flag_index(int);
 
 extern int arena_queue_voice_line(char *, int);
 
-extern void help_unlock_entry(int);
-
-extern int moby_handle_request_slot_state(int);
-
-extern int math_random_int_below(int);
 
 extern int moby_compute_scaled_entry_value_shifted(int);
 
 extern int moby_compute_scaled_entry_value(int);
 
-extern void module_l00_call_handler_with_arg_4(int);
-
-extern int snd_play_from_global_bank(int, unsigned int, void *);
-
-extern void value_set_entry_by_index(int, int);
-
-extern int MemcardSave(int, int);
 
 /* Starts the next scene for a1 and counts the entry, as func_L02_003FCCA0 does in level 2. For
    a1 == 0 and a1 == 1 with no count yet it plays scene 1 or 3 and keeps the hero's word at
@@ -123,7 +116,7 @@ void arena_start_challenge_result_scene(Moby *obj, int challengeIndex) {
     if (challengeIndex == 10 && g_item_enabled_flags == 0) {
         g_item_enabled_flags = 1;
         snd_play_from_global_bank(1, 0, 0);
-        value_set_entry_by_index(0x1233, -1);
+        msg_box_show_short_text_id(0x1233, -1);
         g_scene_trigger_flag = 1;
     }
     g_game_flag_table[arena_get_challenge_flag_index(challengeIndex)] += 1;

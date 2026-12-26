@@ -1,8 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* Rests on the redundant-insn rule of docs/build/compiler-notes.md (volatile asm): the last jump of the
    mode == 0 arm lands on the restore of $s0, across a qcopy. */
 
-#include "common.h"
 #include "pvars/decoy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,12 +10,6 @@
 extern char ref_0030E8A8_00[];
 
 extern void moby_get_facing_direction(char *, float *);
-extern void FastVecSub(float *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(float *, float *, float);
-extern float FastVecDot(float *, float *);
-extern float FastVecLength(float *);
-extern void vec_scale_to_length(float *, float *, float);
 extern int CollLine(float *, float *, int, int, int);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
 extern int moby_move_and_collide(char *, float *, float, float, float, int);

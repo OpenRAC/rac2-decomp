@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 extern void *D_L00_0029FF70[76];
 extern float g_item_aim_angle;
 /* Uses the level's existing kind table to choose a vertical adjustment. */

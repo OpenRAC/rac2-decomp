@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/hero.h"
+
 #include "pvars/cycling_platform.h"
 #include "pvars/elevator.h"
 #include "structs/voice.h"
@@ -8,23 +13,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern void moby_set_state(int, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern int flag_set_first_pending(char *);
-extern int flag_is_third_pending_set(char *);
-extern float math_step_value_toward_target(char *, char *, float, float, float, float);
-extern int PlayMobySound(int, int, char *);
-extern int flag_set_first_pending(char *);
-extern int flag_is_third_pending_set(char *);
-extern float math_step_value_toward_target(char *, char *, float, float, float, float);
-extern int hero_is_current_selected_id(char *);
-extern float math_fabs(float);
-extern int snd_is_voice_playing_for_owner(char *, int);
-extern int PlayMobySound(int, int, char *);
-extern void snd_stop_voice(int);
 extern int moby_is_hit_by_player_or_aim(char *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
-extern SoundVoices g_sound_state;
 
 /* Updates an elevator that slides between two heights with a sound, and carries anything standing on it (PAL: 50 Hz speed). */
 void elevator_l20_update_pal(Moby *moby) {
@@ -89,11 +78,9 @@ void elevator_l20_update_pal(Moby *moby) {
         break;
     }
     FastVecSub(&delta,moby->position,&pos);
-    mat_combine_and_store(&state->ride,&delta,&rot,moby->rot);
+    moby_ride_from_poses(&state->ride,&delta,&rot,moby->rot);
 }
 
-extern int fast_dec_word_timer(void *);
-extern void moby_set_flag_bit(char *, int);
 extern void yeedil_destroy_group_protopets_pal(char *);
 
 /* func_PAL_L20_0044CEB0, the PAL copy of func_L20_004473B0: the same C, with the four timers at
@@ -175,6 +162,6 @@ void cycling_platform_update_pal(Moby *moby) {
         }
     }
     FastVecSub(&delta, moby->position, &pos);
-    mat_combine_and_store(&state->ride, &delta, &rot, moby->rot);
+    moby_ride_from_poses(&state->ride, &delta, &rot, moby->rot);
 }
 

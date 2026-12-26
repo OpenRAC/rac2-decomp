@@ -2,6 +2,12 @@
 #include "pvars/grelbin_linked_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/save.h"
 
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
@@ -12,17 +18,6 @@ extern u8 *g_linked_object_table __attribute__((sda));
 extern u8 *g_moby_l19_array __attribute__((sda));
 extern float g_mover_current_value __attribute__((sda));
 extern int g_mover_var_index;
-extern int IsPointInCuboid(void *, int);
-extern void moby_set_state(void *, int, int);
-extern int subtitle_request_voice_line(int,int);
-extern int flag_set_first_pending(void *);
-extern float fast_arc_tan(float,float);
-extern float FastSin(float);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern int fast_dec_word_timer(void *);
-extern int MemcardSave(int,int);
 /* Per-frame update for a moby of class 3125. It moves a linked object along a smooth arc between two other objects until it arrives. */
 void linked_object_mover_update(Moby *moby)
 {
@@ -30,7 +25,7 @@ void linked_object_mover_update(Moby *moby)
     float end[4] __attribute__((aligned(16)));
     GrelbinLinkedObjectVars *vars = moby->pvars;
     u8 *linked_moby, *linked_vars;
-    if (vars->cuboid_index_38 > 0 && IsPointInCuboid(&g_hero.motion,vars->cuboid_index_38)) {
+    if (vars->cuboid_index_38 > 0 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_38)) {
         g_mover_current_value = *(float *)(((u8 *)((vars->cuboid_index_38 << 7) + (int)g_linked_object_table)) + 0x38);
     } else {
         if (*(float *)((int)(u8 *)vars + (g_mover_var_index << 2)) > 0.0f)
@@ -43,7 +38,7 @@ void linked_object_mover_update(Moby *moby)
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if (!g_mover_trigger_flag[0] && IsPointInCuboid(&g_hero.motion,vars->cuboid_index_10) &&
+        if (!g_mover_trigger_flag[0] && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_10) &&
             g_frame_counter[0] - g_linked_mover_start_time[0] > 3600U)
             subtitle_request_voice_line(0xA12,0x69);
         if (g_moby_group_flags[vars->group_flag + g_current_map_index * 16] & 0x80) {

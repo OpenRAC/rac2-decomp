@@ -1,5 +1,6 @@
 /* func_US2_002ECAC8, the USA v2.00 copy of func_002EBC70: the same C, where rename func_00298F00 becomes func_US2_00299CF0; rename func_002EB1E0 becomes func_US2_002EC038; rename func_0027BD70 becomes func_US2_0027C3D0. */
 #include "common.h"
+#include "game/render.h"
 
 /* One frame of the level transition loop: it re-links the queued entries to
    their predecessor, runs the frame's call sequence, and repeats while the
@@ -23,20 +24,12 @@ extern int D_001B1598_GP SDATA(D_001B1598);
 extern int D_001A8BB0_GP SDATA(D_001A8BB0);
 
 extern void cutscene_start_scripted(void);
-extern void SubmitBufferedDmaChain(void);
-extern void gfx_swap_packet_buffer(void);
-extern void PutDrawBufferSmall(void);
 extern void gfx_queue_second_strip_packet(void);
-extern void gfx_append_draw_list_header(void);
 extern void mc_update_state_us2(void);
-extern void gfx_build_view_matrices(void);
 extern void moby_update_watched_objects(void);
-extern void gfx_write_clear_color_packets(void);
 extern void pad_poll_ports(void);
 extern int cutscene_update_scripted_actors_us2(void);
-extern void gfx_append_draw_list_buffer_tag(int);
 extern void RenderFrame_us2(void);
-extern void gfx_wait_for_dma_status_bits(int);
 extern int sceGsSyncV(int);
 extern void cutscene_end_scripted(void);
 

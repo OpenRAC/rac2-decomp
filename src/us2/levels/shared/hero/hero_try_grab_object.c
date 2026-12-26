@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/hero.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/camera.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
@@ -8,19 +12,9 @@ extern char g_grab_slot_table[];
 extern int g_game_l00_mode __attribute__((sda));
 extern unsigned char g_contact_hit_flag __attribute__((sda));
 extern unsigned char g_bolt_multiplier __attribute__((sda));
-extern float fade_get_value(void);
-extern float fade_reduce_value(float);
-extern void hero_clear_tracked_slots(void);
-extern void FastVecSub(void *, void *, void *);
 extern void hero_build_relative_point(void *, int, float, float, float);
 extern void ref_L00_002B2CC8_0(int, int);
-extern void *moby_get_hit(void *, int, int);
-extern int FloatToInt(float);
 extern void AdjustPlayerHealth_us2(int);
-extern int hero_play_sound(int, int);
-extern void hero_flatten_push_vector(void *, int, float, float);
-extern void cam_scale_view_space_height(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 #define SI(o) (*(int *)(slot + (o)))
 #define SF(o) (*(float *)(slot + (o)))
 
@@ -29,7 +23,8 @@ int hero_try_grab_object_us2(int apply)
 {
     float v[4] __attribute__((aligned(16)));
     Moby *obj;
-    char *slot, *p;
+    char *slot;
+    Moby *p;
     int special;
     float scale;
 
@@ -82,7 +77,7 @@ int hero_try_grab_object_us2(int apply)
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET: {
         p = g_hero.damage_source_moby;
-        if (p && (*(short *)(p + 0xaa) == 1259 || *(short *)(p + 0xaa) == 1368)) {
+        if (p && (p->oclass == 1259 || p->oclass == 1368)) {
             ref_L00_002B2CC8_0(125, 1);
             return 1;
         }
@@ -90,7 +85,7 @@ int hero_try_grab_object_us2(int apply)
             !(SI(0x24) & 8)) {
             p = moby_get_hit(g_hero.moby, 1, 0);
             if (p)
-                AdjustPlayerHealth_us2(FloatToInt(*(float *)(p + 0x2c)));
+                AdjustPlayerHealth_us2(FloatToInt(p->scale));
             if (!g_hero.health.hp)
                 ref_L00_002B2CC8_0(22, 1);
             g_hero.invulnerable_frames = 77;

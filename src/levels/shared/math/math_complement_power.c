@@ -3,14 +3,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 #define RAC2_T_V4_F36D8A248
 #define RAC2_T_M4_F36D8A248
 #define RAC2_T_SRC_F66766F2B
 #define RAC2_T_LIST_F66766F2B
-
-
-
 
 
 typedef struct {
@@ -95,34 +95,21 @@ extern int func_00283D38_2(s32, s32, f32);
 
 extern void moby_update_ground_check(void);
 
-extern int FastTweenColor(int from, int to, float fraction);
 
 extern int func_002EF250(float);
 
 extern int moby_is_in_special_class_range(char *);
 
-extern void vec_build_spherical_offset(float *, float, float, float);
-
-extern void FastVecAdd(void *, void *, void *);
 
 extern int g_screen_offset_x __attribute__((sda));
 
 extern int g_screen_offset_y __attribute__((sda));
 
-extern void gfx_project_world_point_to_screen(void *, void *);
-
-extern int FloatToInt(f32);
-
-
-extern void matrix_mul_vec3(char *, char *, char *);
-
-extern void FastVecScale(void *, void *, float);
 
 extern void gravity_get_up_direction(char *, char *, int);
 
 extern int g_hero_height_zone_active;
 
-extern void set_vector_unit_z(void *);
 
 extern void func_L00_003252C8_1(u8 *) __asm__("func_L00_003252C8");
 
@@ -149,13 +136,7 @@ extern int func_L00_003269F0(void);
 #endif
 
 /* Measured partial layouts; original type and game roles are unknown. */
-extern void FastVecSub(void *, void *, void *);
 
-extern void FastVecAdd(void *, void *, void *);
-
-extern void FastVecScale(void *, void *, float);
-
-extern float math_fabs(float);
 
 ASM_FUNC("asm/levels", func_L00_00316F60);
 
@@ -213,8 +194,6 @@ void math_blend_vec3_sine_ease(float *result, float *from, float *to, float phas
 }
 
 
-
-
 /* func_L00_0031B9F8 is matched in L00_0031B9F8.c (built with -g). */
 
 
@@ -241,8 +220,6 @@ int math_lerp_int_fraction(int from, int to, float fraction)
 {
     return FastTweenColor(from, to, fraction);
 }
-
-
 
 
 /* Moves a whole number part of the way toward another one. */
@@ -326,7 +303,7 @@ void mat_apply_offset_to_object(Moby *object, f32 x, f32 y, f32 z) {
 
 /* A06-inline-init-40 freshly exact-verified under family reservation */
 /* Sets up an object's pending slot once, storing a target and clearing its counters. */
-void level_init_pending_slot(void *target, MobyTrail *object){
+void moby_trail_start(void *target, MobyTrail *object){
     if (object->active == 0) {
         object->source = target;
         object->active = 1;
@@ -337,7 +314,7 @@ void level_init_pending_slot(void *target, MobyTrail *object){
 }
 
 /* Appends a record to a fixed four-entry table: aborts when the table is full or an index argument is out of range, copies selected fields from one linked record into a helper-allocated record, then stores the three inputs and that record into four parallel tables and bumps the count. */
-void level_append_record_to_table(List *list, int color, int slot, float weight)
+void moby_trail_add_copy(List *list, int color, int slot, float weight)
 {
     Moby *newItem;
     short itemKind;
@@ -377,7 +354,7 @@ void level_append_record_to_table(List *list, int color, int slot, float weight)
 /* func_L00_00322BE0 is defined in L00_00322BE0.c. */
 
 /* When active field 0x14C is nonzero, iterate the slots beginning at 0x120 using count 0x148, call the bound helper for each non-null slot, clear each processed slot, and reset the active field. Original game role is unknown. */
-void level_release_slot_list(SmallSlotReset128Owner *owner)
+void moby_trail_end(SmallSlotReset128Owner *owner)
 {
     int i;
     if (owner->active_14c != 0) {
@@ -421,7 +398,7 @@ void vec_add_offset(void *result, void *other, float x, float y, float z) {
 }
 
 /* Turns a position into a grid cell coordinate pair. */
-void coll_world_pos_to_grid_cell(void *worldPos, int *outX, int *outY) {
+void gfx_world_point_to_pixels(void *worldPos, int *outX, int *outY) {
     u8 screenPos[8];
 
     gfx_project_world_point_to_screen(screenPos, worldPos);
@@ -504,8 +481,6 @@ void vec_negate_and_forward(void *dest, void *vec, void *other) {
 }
 
 
-
-
 /* stores a wrapped angle back into the caller field and forwards its [0,1] rescaled value (x*0.5+0.5) with two pointer arguments to a second callee */
 int math_update_angle_and_blend(f32 *angle, s32 argA, s32 argB, f32 delta) {
     f32 sineValue = func_00283198_4(angle[0]);
@@ -518,8 +493,6 @@ int math_update_angle_and_blend(f32 *angle, s32 argA, s32 argB, f32 delta) {
 void math_store_angle_update_result(Moby *object, f32 *angle, s32 argA, s32 argB, f32 delta) {
     object->glow_color = math_update_angle_and_blend(angle, argA, argB, delta);
 }
-
-
 
 
 /* Calls the engine routine that resets effects. */
@@ -561,7 +534,6 @@ void moby_set_flag_bit(Moby *object, int enable) {
 /* func_L00_00329E90 is in L00_00329E90.c: its counter is declared differently there. */
 
 /* func_L00_00329FF0 is defined in L00_00329FF0-g.c. */
-
 
 
 /* Clears every entry in a big table of slots so each one is empty. */

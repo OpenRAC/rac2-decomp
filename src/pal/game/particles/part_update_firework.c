@@ -1,14 +1,13 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/math.h"
 extern void FastVecAdd(void *,void *,void *),vec_scale_to_length(void *,void *,float);
 extern int FastDecTimer(void *),FloatToInt(float),FastTweenColor(int,int,float);
 extern void part_kill(void *);
-extern float math_random_float_range(float,float);
 extern char g_camera_eye_state[];
 extern char *part_spawn_firework_spark(void *,void *,int,int,int,int,int,float,int,float);
 extern float square_root(float), fast_vec_dist(void *,void *), IntToFloat(int);
-extern void FastVecScale(void *,void *,float);
-extern int fast_dec_byte_timer(void *);
-extern int math_random_int_range(int,int);
 extern float g_frame_time_scale MACRO_ADDR;
 /* Updates a firework rocket or burst particle: it rises and splits into sparks, fades its colour, and dies after its life runs out (PAL: 50 Hz timings). */
 void part_update_firework_pal(char *p)
@@ -99,11 +98,6 @@ life=math_random_int_range((unsigned char)q[0x1b]*2,(unsigned char)q[0x1b]*3);
 
 
 #include "common.h"
-extern char *part_alloc(int);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_below(int);
 extern unsigned char *g_part_tex_flash, *g_part_tex_white_flash;
 
 /* func_002BC508 is in 002BC508-g8.c. */
@@ -111,22 +105,22 @@ extern unsigned char *g_part_tex_flash, *g_part_tex_white_flash;
 /* Spawns a short-lived flash particle at a jittered position with a random spin direction and a random speed. */
 char *part_spawn_flash_pal(char *pos, int spin, int color, float spread, float low, float high, float accel, float size)
 {
-    char *p = part_alloc(13);
+    Particle *p = part_alloc(13);
     char *q;
     if (p) {
-        qcopy(p + 16, pos);
-        q = p + 32;
-        *(int *)(p + 4) = color;
-        p[9] = FloatToInt(4.0f) + 64;
-        p[3] = 0x48;
-        *(float *)(p + 0xC) = size;
-        p[1] = 0;
-        p[8] = 0;
-        p[2] = g_part_tex_flash[0];
-        *(float *)(p + 0x10) += math_random_signed_float_range(0.0f, spread);
-        *(float *)(p + 0x14) += math_random_signed_float_range(0.0f, spread);
-        *(float *)(p + 0x18) += math_random_signed_float_range(0.0f, spread);
-        *(short *)(p + 0xA) = 8;
+        qcopy(p->position, pos);
+        q = p->data;
+        p->color = color;
+        p->draw_range = FloatToInt(4.0f) + 64;
+        p->blend = 0x48;
+        *(float *)((char *)p + 0xC) = size;
+        p->shape = 0;
+        p->spin = 0;
+        p->texture = g_part_tex_flash[0];
+        p->position[0] += math_random_signed_float_range(0.0f, spread);
+        p->position[1] += math_random_signed_float_range(0.0f, spread);
+        p->position[2] += math_random_signed_float_range(0.0f, spread);
+        p->timer = 8;
         *(int *)(q + 4) = 0;
         if (math_random_int_below(2))
             *(int *)(q + 8) = spin;
@@ -179,39 +173,26 @@ void part_update_flash_pal(char *p)
 }
 
 
-typedef struct {
-    unsigned char b0, b1, b2, b3;
-    int color;
-    unsigned char seed, alpha;
-    short size;
-    float life;
-    float position[4];
-    float payload[8];
-} Particle;
 extern char g_camera_eye_state[];
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int FastDecTimer(void *);
 extern void part_kill(void *);
 
 /* Particle tick: drift the position along its anchor, or fade out. */
 void part_update_anchored_fade_pal(Particle *p)
 {
-    float *pl = p->payload;
-    p->seed += *(unsigned char *)pl;
+    float *pl = p->data;
+    p->spin += *(unsigned char *)pl;
     if (((int *)pl)[1] == 0) {
         float v[4] __attribute__((aligned(16)));
         qcopy(p->position, ((Particle *)((void **)pl)[2])->position);
         FastVecSub(v, g_camera_eye_state, p->position);
         vec_scale_to_length(v, v, 0.01f);
         FastVecAdd(p->position, p->position, v);
-    } else if (FastDecTimer(&p->size)) {
+    } else if (FastDecTimer(&p->timer)) {
         part_kill(p);
     } else {
-        p->color = (FloatToInt(p->size * 25.4f) << 24) | 0xFFFFFF;
+        p->color = (FloatToInt(p->timer * 25.4f) << 24) | 0xFFFFFF;
     }
 }
-
 
 

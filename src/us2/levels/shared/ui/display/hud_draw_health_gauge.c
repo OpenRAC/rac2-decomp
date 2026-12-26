@@ -2,6 +2,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "game/math.h"
 
 typedef struct {
     float position[4];
@@ -47,24 +51,11 @@ extern char g_str_gauge_limit_format[];
 extern int sprintf(char *, const char *, ...);
 extern double __extendsfdf2(float);
 extern unsigned long tex_get_effect_descriptor_us2(int);
-extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, unsigned long long, unsigned long long);
-extern void AppendRotatedSpriteQuad(float, float, float, float, float, int, int, u64, unsigned, unsigned, int, int, float, float);
-extern int text_draw_centered_medium(int, int, unsigned long, char *, int);
-extern int text_draw_centered_large(int, int, u64, u8 *, int);
 extern int FastDecTimer(void *);
-extern float math_fabs(float);
-extern float FastVecLength(void *);
 extern float FastCos(float), FastSin(float);
-extern float FastAddRotations(float, float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern char *GetLocalizedString(int);
 extern float math_square(float), math_ease_out_quad(float);
-extern float math_wrap_angle_to_pi(float);
 extern void AppendSubpixelTexturedScreenQuad(float, float, float, float, int, int, int, int, unsigned long, unsigned long);
 extern void DrawCenteredScaledText(int, int, u64, u8 *, int, float);
-extern float IntegerPower(int, float);
-extern void gfx_append_vectors_to_packet(int, int, unsigned long, int, unsigned long);
 
 static __inline__ unsigned long PackGaugeFlag(unsigned long flags, unsigned char value, int shift)
 {

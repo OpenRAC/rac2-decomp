@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/decoy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -24,11 +24,9 @@ extern void FastVecScale(void *, void *, float), quaternion_to_rotation_basis(vo
 extern void FastVecAdd(void *, void *, void *), part_steer_effect_direction(int, void *, void *), vec_add_object_direction_scaled(void *, float *, float);
 extern void vec_transform_or_copy(void *, void *), shop_trigger_current_state_effect(int, int);
 extern int CollideSweptSphere(CollisionQuery *), weapon_get_group(int);
-extern void vec_add_random_offset(float *, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
-extern float math_random_float_range(float, float);
-extern void moby_spring_away_from_player(char *), moby_apply_hit_damage_pal(char *), table_clear_entry_flag(int), RemoveMobyFromIndexList(int, u16 *), DeleteMoby(void *);
+extern void moby_spring_away_from_player(char *), moby_apply_hit_damage_pal(char *), effect_slot_free(int), RemoveMobyFromIndexList(int, u16 *), DeleteMoby(void *);
 extern void copy_matrix_rotation(void *, void *), mat_get_euler_angles(float *, float *), euler_rotation_basis(void *, void *);
 extern int moby_transform_point_and_rotation_by_parent(int, int, void *, void *, void *, void *);
 
@@ -56,7 +54,7 @@ void decoy_update_pal(Moby *actor) {
         /* fall through */
     case 1: {
         int collision;
-        char *hit;
+        Moby *hit;
         float half_angle;
         short type;
         moby_get_facing_direction(actor->position, scratch.desired.f);
@@ -92,7 +90,7 @@ void decoy_update_pal(Moby *actor) {
         if (collision != 2) break;
         hit = scratch.phase.query.owner;
         if (hit) {
-            type = *(short *)(hit + 0xAA);
+            type = hit->oclass;
             if (type == 0xCB || type == 0x1366 || type == 0x1367) goto accelerate;
             state->parent = hit;
         }
@@ -136,7 +134,7 @@ response_done:
         if (actor->scale < actor->pclass->scale * 0.1f) actor->state = 6;
         break;
     case 6:
-        table_clear_entry_flag(state->effect_slot);
+        effect_slot_free(state->effect_slot);
         if (!state->is_listed) RemoveMobyFromIndexList((int)actor, g_decoy_moby_index_list);
         DeleteMoby(actor);
         return;

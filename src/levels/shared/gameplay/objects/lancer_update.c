@@ -1,4 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/collision.h"
+#include "game/render.h"
 /* func_L00_003A6C30: the turret's acquisition and firing controller (27 levels). It keeps the
  * locked target, picks a new one through func_L00_00324D18, fires either weapon variant (0x5D2
  * or the other one), deals damage to everything in range and drives the muzzle light.
@@ -8,7 +18,6 @@
  * - The file is built with -g: the line labels give the SN pre-div.s nop floor retail shows.
  * - The two identical light arms leave retail's dead 0x5D2 compare after cross-jumping.
  */
-#include "common.h"
 #include "pvars/lancer.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -23,8 +32,6 @@ typedef struct RumbleWave { u8 b0,b1,b2,b3; u16 s4,s6,s8,s10,s12; u8 e,f; } Rumb
 typedef struct { char prefix[0x50]; float speed, rate; char middle[0x18]; float damage; char tail[0x6C]; } WeaponEntry;
 typedef struct { float radius, spread, power, reserved; float position[4]; } MuzzleLight;
 
-extern PadState g_pad_state;
-extern u8 g_item_slot_to_record[];
 extern Statistics g_progress_statistics[];
 extern u32 g_frame_counter;
 extern u32 g_current_map_index;
@@ -40,48 +47,19 @@ extern u16 g_other_weapon_state_short __attribute__((sda));
 extern int g_other_weapon_state_int __attribute__((sda));
 extern float g_camera_l00_position[4];
 extern char *g_area_hit_targets[];
-extern WeaponRow g_weapon_l00_table[];
 extern MuzzleLight g_light_table[];
 
 extern void lancer_init(char *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern int FastDecTimer(void *);
-extern int fast_dec_word_timer(void *);
-extern int fast_dec_float_timer(void *);
-extern float *moby_get_private_value_0(char *);
-extern int moby_is_in_special_class_range(char *);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern char *moby_get_or_find_target(void *, void *, float, float, float, float, float, int);
-extern int get_ammo(int);
-extern int weapon_spend_ammo(int, int);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
-extern float fast_vec_dist(void *, void *);
-extern float math_fabs(float);
-extern float IntToFloat(int);
-extern void anim_start_blended_with_flags(void *, int, int, int, int);
-extern void anim_start_blended(void *, int, int, int);
-extern s32 hero_l00_set_move_state(int, int);
 extern void EmitParticleTrailLayers(char *);
 extern void part_spawn_line_at_moby(char *);
-extern void start_equipped_item_animation(void);
-extern void cancel_hero_item_animation(void);
 extern int gfx_add_point_light(void *, int, float, float);
-extern int snd_play_from_class_bank(int, int, char *, int);
-extern int PlayMobySound(int, int, char *);
-extern int actuator_play_waves(RumbleWave *);
 extern int actuator_is_channel_active(int);
 extern char *CreateTargetedMovingEffect(void *, char *, char *, float);
 extern char *SpawnAimedShot(void *, char *, char *);
 extern int coll_process_hit(float, void *, int, void *, int);
-extern void QueueMobyImpact(void *, void *);
-extern void gravity_get_up_direction(void *, void *, int);
 extern void part_l00_spawn_spark_burst_3(void *, int, int);
-extern void actuator_end_looping_waves(int);
-extern void gfx_free_point_light(int);
-extern void matrix_mul_vec3(void *, void *, void *);
 
 
 /* Per-frame update for the Lancer moby: picks a target, fires at it, hurts everything in range and flashes the muzzle light. */
@@ -126,20 +104,20 @@ void lancer_update(Moby *moby)
     state->unk_2C = 0;
     FastDecTimer(&state->empty_delay);
     {
-        char *locked = state->locked;
+        Moby *locked = state->locked;
         if (locked) {
             float *component;
             target = locked;
-            component = moby_get_private_value_0(target);
+            component = moby_get_target_info(target);
             if (component) {
                 FastVecScale(offset, target->rot_rows[2], component[4]);
                 FastVecAdd(targetPosition, target->position, offset);
             } else {
                 qcopy(targetPosition, target->position);
             }
-            if (!locked || *(u8 *)(locked + 0x20) == 0xFE || *(u8 *)(locked + 0x20) == 0xFD
+            if (!locked || locked->state == 0xFE || locked->state == 0xFD
                 || (component && *component <= 0.0f && !moby_is_in_special_class_range(locked))
-                || !*(u8 *)(locked + 0x31) || g_hero.item_near_wall) {
+                || !locked->in_view || g_hero.item_near_wall) {
                 target = 0;
                 state->target_class = -1;
                 *(int *)&state->locked = 0;
@@ -162,7 +140,7 @@ void lancer_update(Moby *moby)
                     state->target_class = target->oclass;
                     state->recoil = 0;
                     state->empty_delay = (moby->oclass) == MOBY_CLASS_LANCER ? g_lancer_state_short : g_other_weapon_state_short;
-                    component = moby_get_private_value_0(candidate);
+                    component = moby_get_target_info(candidate);
                     if (component) {
                         *(float *)&state->recoil = component[4];
                         FastVecScale(direction, state->locked + 0xE0, component[4]);
@@ -254,7 +232,7 @@ void lancer_update(Moby *moby)
                     float *component;
                     if (g_area_hit_targets[i] == g_hero.moby)
                         continue;
-                    component = moby_get_private_value_0(g_area_hit_targets[i]);
+                    component = moby_get_target_info(g_area_hit_targets[i]);
                     if (!component)
                         continue;
                     *(int *)(damage + 0x14) = 0x10000;

@@ -1,10 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 extern f32 func_00303270(f32, f32);
 extern s32 path_check_entry_for_moby(char *, s32);
-extern f32 vec_distance_xy(void *, void *);
 extern char *g_path_point_tables[];
 
 /* Tells whether this object is done or close enough to its goal point. */

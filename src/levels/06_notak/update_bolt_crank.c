@@ -4,9 +4,18 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/collision.h"
 extern char g_moby_nibble_table[], g_moby_group_flags[];
 extern int g_current_map_index MACRO_ADDR;
-extern unsigned char g_state_flag_c;
+extern unsigned char g_cheat_mirrored_hero;
 typedef struct { char pad[0x464]; unsigned char collected[0]; } CrankLevelState;
 extern CrankLevelState g_level_collected_flags;
 typedef struct { float position[4]; float rotation[4]; } CrankCamera;
@@ -17,41 +26,11 @@ extern int g_camera_l06_state_ptr[];
 extern int D_001A79F0_gp SDATA(D_001A79F0);
 extern float g_hero_spring_distance SDATA(D_L06_001B06E8);
 extern char *D_L06_001B290C_sda SDATA(D_L06_001B290C);
-extern float FastAddRotations(float,float);
-extern float vec_distance_xy(void *,void *);
-extern float FastDiffRots(float,float);
-extern float fast_arc_tan(float,float);
-extern float math_fabs(float);
-extern int PadPressedWithin(int,int,int);
-extern float fast_vec_dist(void *,void *);
-extern int hero_l00_set_move_state(int,int);
-extern void SetCamera5Pose(void *,void *,int,int,int);
-extern void cam_set_state_rotation(void *);
-extern void object_copy_vector_to_selected(void *);
 extern void object_set_kind_five_settings(float,float);
-extern void cam_set_mode_state(int);
-extern float ApproachValue(void *,float,float);
-extern float fast_subtract_rotations(float,float);
 extern void record_add_or_update_entry(void *,int,void *,int,void *);
-extern void moby_mark_table_entry_flagged(int);
-extern void level_capture_checkpoint_state(void *,void *);
-extern int PlayMobySound(int,int,void *);
-extern float vec_length_xy(void *);
-extern void divide_vector_xyz(void *,void *,float);
-extern void euler_to_matrix(void *,void *);
-extern void transform_vector(void *,void *,void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastVecDot(void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void set_hero_animation(int,int,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
 extern float math_spring_float_to_goal(void *,void *,float,float,float,float);
 /* EE argument banks preserve this ordering of the two integers and two floats. */
 extern void StepAngleTowardTarget(void *angle, float target, int direction, float step);
-extern float coll_probe_ground_height_below(void *,int,float);
-extern void FastMemZero16(void *,int);
 /* Bolt crank interaction, completion tracking and player motion around the crank. */
 void UpdateBoltCrank(Moby *obj)
 {
@@ -170,7 +149,7 @@ used:
         math_spring_float_to_goal(&distance,&g_hero_spring_distance,0.0f,0.015f,0.3f,0.116666675f);
         vec_scale_to_length(&delta,&delta,g_hero_spring_distance); FastVecAdd(g_hero.motion.pos,g_hero.motion.pos,&delta);
         g_hero.motion.pos[2]=heroZ;
-        if (g_state_flag_c) g_hero.motion.move_yaw=FastAddRotations(-1.5707964f,turn);
+        if (g_cheat_mirrored_hero) g_hero.motion.move_yaw=FastAddRotations(-1.5707964f,turn);
         else g_hero.motion.move_yaw=FastAddRotations(1.5707964f,turn);
         {
         /* The yaw is part of the player state at offset 0x98. */

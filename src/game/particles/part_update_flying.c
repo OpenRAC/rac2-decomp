@@ -1,10 +1,8 @@
 #include "structs/particle.h"
 #include "structs/particles/flying.h"
 #include "vector_math.h"
+#include "game/math.h"
 
-extern void vec_transform_or_copy(void *out, void *vector);
-extern float math_ease_out_quad(float value);
-extern float math_square(float value);
 
 /* Updates a flying particle: it speeds up, changes size and goes from orange to its own colour, then fades out over 20
    more frames. */

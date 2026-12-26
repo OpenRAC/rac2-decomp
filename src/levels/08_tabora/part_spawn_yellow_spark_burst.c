@@ -1,17 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
-
-extern void vec_add_random_offset(float *, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern void FastVecScale(void *, void *, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int FastTweenColor(int, int, float);
-extern int FloatToInt(float);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 /* Shoots out a burst of 200 yellow sparks from the object that inherit its movement. */
 void part_spawn_yellow_spark_burst(Moby *moby, char *baseVelocity) {

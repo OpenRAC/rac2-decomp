@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 typedef struct { char pad[0x10]; float rate, limit; int active; short state; short pad1e; float epsilon; int flags; char pad28[8]; } PathSpring;
 typedef struct { char pad[0x40]; int flags; int pad44; float angle; float scale; } PathMotion;
@@ -12,9 +13,7 @@ typedef struct { int count; int reserved[3]; float point[0][4]; } CameraPath;
 extern char *g_cam_settings_table;
 extern char *g_cam_route_table;
 extern CameraPath *g_guard_path_table[];
-extern void vec_clear_128(VecQuad *);
 extern int find_nearest_path_point(void *, void *, void *, int *, float *, int, float, float, float);
-extern int FloatToInt(float);
 
 /* Sets up the path camera: spring and speed settings, and for the two-route mode, works out where each marker sits along its route. */
 void cam_path_init(Camera *camera) {
@@ -107,6 +106,7 @@ void cam_path_init(Camera *camera) {
             if (steps < 0) steps += route->count;
             fraction = 0.0f;
             for (j = 0; j < steps; j++)
+                /* BUG: i where j was meant, so it adds the length of one piece again and again. */
                 fraction += *(float *)((char *)route + (((previous + i) % route->count) << 4) + 28);
             *(float *)((char *)first + ((i) << 4) + 20) = fraction;
             previous_index = i;
@@ -124,6 +124,7 @@ void cam_path_init(Camera *camera) {
             if (steps < 0) steps += other_route->count;
             fraction = 0.0f;
             for (j = 0; j < steps; j++)
+                /* BUG: as above. */
                 fraction += *(float *)((char *)other_route + (((previous + i) % other_route->count) << 4) + 28);
             *(float *)((char *)other + ((i) << 4) + 20) = fraction;
             previous_index = i;

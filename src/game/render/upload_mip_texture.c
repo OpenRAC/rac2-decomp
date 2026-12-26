@@ -1,16 +1,15 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* Adapted from RAC1 src/game/loaders.c: upload_mip_texture (GPL-3.0).
  * Upload the palette and mip levels, then construct TEX0, TEX1 and MIPTBP1.
  * The per-file block-order option preserves the palette switch layout. */
-extern int log2dim(int);
 typedef struct { long w[12]; } GsLoadImage __attribute__((aligned(16)));
 extern int func_00126288(GsLoadImage *, short, short, short, short, short, short, short);
-extern void FlushCache(int);
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
-extern int gfx_wait_paths_idle(int, unsigned short);
 extern int g_vram_cursor __attribute__((sda));
-extern void FastMemSet(unsigned int *, unsigned int, int);
 typedef struct {
     u8 pad0[8];
     s32 width;

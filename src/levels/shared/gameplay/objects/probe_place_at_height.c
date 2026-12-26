@@ -1,6 +1,9 @@
 #include "common.h"
 #include "pvars/banner.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AtHeightVars {
@@ -45,18 +48,15 @@ extern f32 g_probe_height_min __attribute__((sda));
 
 extern f32 g_probe_height_base __attribute__((sda));
 
-extern s32 math_random_int_range(s32, s32);
 
 extern int FastDecTimer(void *);
 
-extern int fast_dec_word_timer(s32);
 
-extern void value_set_and_smooth(void *, void *, s32, s32, f32);
+extern void joint_turn_set_cheat_scale(void *, void *, s32, s32, f32);
 
 
 extern s32 func_00337AD8(s32, s32, f32);
 
-extern void gfx_l00_draw_billboard_quad(void *, s32, f32, f32);
 
 /* Renews the state's 0x39A banner: resamples the 0x390 countdown, refreshes the two
    clearings and bumps the object's own 0x96 counter before the shared follow-up. */
@@ -86,11 +86,6 @@ extern s32 g_fade_burst_particle_scale __attribute__((sda));
 
 extern f32 g_fade_burst_flare_size __attribute__((sda));
 
-extern void gfx_set_gs_register_constant(void);
-
-extern f32 math_lerp_float(f32, f32, f32);
-
-extern s32 FloatToInt(f32);
 
 extern void gfx_draw_lens_flare_quad(void *, void *, s32, s32, f32, f32, f32);
 
@@ -122,8 +117,6 @@ extern int g_ribbon_l18_color_b __attribute__((sda));
 extern float g_ribbon_small_flare_size __attribute__((sda));
 extern int g_ribbon_large_sprite_id __attribute__((sda));
 extern int g_ribbon_small_sprite_id __attribute__((sda));
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
 extern void part_build_jittered_curve(void *, int, void *, float);
 extern void ribbon_draw_along_points(void *, int, int, int, int, float, float);
 extern void part_draw_billboard_sprite(void *, int, float, int, float, int, int);
@@ -167,10 +160,6 @@ void ribbon_draw_with_bursts(Moby *object)
 
 /* Copies one 16-byte quadword from src to dst with a single 128-bit load and store. */
 
-extern void vec_random_direction(void *, f32, f32);
-extern int math_random_int_below(int);
-extern void matrix_mul_vec3(void *, const void *, const void *);
-extern void FastVecAdd(void *, void *, void *);
 extern unsigned char g_emitter_offset_vectors[];
 extern f32 g_ribbon_emitter_angle_a_deg __attribute__((sda));
 extern f32 g_ribbon_emitter_angle_b_deg __attribute__((sda));

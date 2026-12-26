@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-
+#include "game/math.h"
 
 
 typedef struct {
@@ -11,7 +11,6 @@ typedef struct {
 
 extern u8 g_owner_key_table[];
 
-extern int fast_dec_word_timer(void *p);
 
 /* Clears the key of every sixteen-byte record whose key equals a0 when its moby is gone (flag
    0x1000 clear, null, or in state 0xFE/0xFD) or its timer runs out. Own unit: retail counts the

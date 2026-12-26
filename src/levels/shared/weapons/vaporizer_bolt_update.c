@@ -1,20 +1,16 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/vaporizer_bolt.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/save.h"
+#include "game/moby.h"
 
-extern int save_is_record_value(int, int);
-extern void DeleteMoby(void *);
-extern void vec_transform_or_copy(void *, void *);
 extern void vaporizer_update_passes(char *);
-extern void FastVecAdd(void *, void *, void *);
-extern float IntToFloat(int);
-extern void lerp_vector(void *, void *, void *, float);
 extern void vaporizer_add_chain_joint(char *, void *);
 extern void vaporizer_bolt_spawn_spark(char *, void *);
 extern int vaporizer_bolt_test_hit(char *, void *);
-extern int fast_dec_word_timer(void *);
 
 /* Updates a Vaporizer bolt moby (class 3319). It moves each frame, leaves a trail and sparks
    behind it, and ends when it hits something, leaves the map, or runs out of time. */

@@ -1,10 +1,8 @@
 #include "common.h"
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
 
 /* Turns the stored position into one relative to the parent part, or copies it directly when there is no parent. */

@@ -4,6 +4,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/moby.h"
+#include "game/render.h"
 
 typedef struct {
     Vec4 pos;            /* 0x00 */
@@ -35,10 +39,6 @@ extern int g_hero_locked_flag MACRO_ADDR;
 extern short g_trail_sample_count __attribute__((sda));
 extern char *level_get_slot_body(int, int);
 extern int *level_get_slot_header(int, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Stores a new position sample for a trail in the slot that belongs to its source. */
 void trail_store_sample(Actor *self)
@@ -83,15 +83,7 @@ extern char g_camera_l00_position[] __attribute__((nosda));
 extern EffectSix g_burst_effect_a __attribute__((nosda));
 extern EffectSix g_burst_effect_b __attribute__((nosda));
 
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern int FloatToInt(float);
 extern int coll_process_hit(void *, int, int, int, float);
-extern void moby_queue_knockback_for_nodes(int, void *, void *, int, int, int, int, int, float, float, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern int gfx_swap_packed_color_channels(unsigned int, int);
 extern void swap_color_channel_words(int *, int *, int *, int);
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
 extern char *part_create_explosion(int, void *, void *, int, unsigned char, unsigned char,

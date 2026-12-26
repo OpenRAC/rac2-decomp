@@ -5,6 +5,8 @@
 #include "structs/weapon_row.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 
 typedef union { unsigned char b[0x400]; short h[0x200]; unsigned short uh[0x200]; int i[0x100];
@@ -68,8 +70,6 @@ extern short g_current_texture_pack;
 extern int g_iop_block_table;
 extern int g_current_weapon_channel;
 extern int g_gfx_hero_slot;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern int g_tie_class_table[];
 extern int g_shrub_l00_class_table[];
 extern int g_level_chunk_base;
@@ -91,12 +91,8 @@ extern int g_frame_l00_counter;
 
 extern void hud_load_banks_us2(void);
 extern void table_reset_entries(void);
-extern void FastMemCopy(void *, void *, int);
-extern void mem_copy_aligned(void *, void *, int);
 extern void UploadTextureImages(void *, int, int, void *);
-extern void FlushCache(int);
 extern int fast_decompress_us2(void *, char *);
-extern int log2dim(int);
 extern void initialize_tfrag_render_data(char *, void *);
 extern void RelocateSkyDefinition(char *);
 extern void level_relocate_header_blocks(char *);

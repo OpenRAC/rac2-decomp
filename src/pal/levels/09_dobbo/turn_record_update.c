@@ -1,12 +1,9 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/record.h"
 #include "structs/moby.h"
-extern float FastAddRotations(float, float);
-extern void BuildObjectAttachmentTransforms();
-extern void moby_update_attached_transforms(unsigned char *, unsigned char *);
 
 /* func_L09_003C0DF8 is defined in L09_002F8BA0-mover.c (its own MACRO_ADDR declarations). */
 

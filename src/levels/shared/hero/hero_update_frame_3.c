@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/hero.h"
+#include "game/text.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/collision.h"
 
 
 /* The hero state block, and the second block the frame counter lives in. Both are
@@ -21,22 +27,12 @@ extern int D_L18_001AFBB0_sda __attribute__((sda));
 /* The resident counter, likewise read absolutely once and through $gp once. */
 extern int D_001A7390_sda __attribute__((sda));
 
-extern void AdvanceHeroAnimation(void);
 extern void hero_update_frame_input(void);
 extern void ref_L18_002C41F0_00(void);
 extern int FastDecTimer(int a0);
 extern void ref_L18_002C41F0_01(int a0, int a1);
-extern int subtitle_request_voice_line(int a0, int a1);
 extern void ref_L18_002C41F0_02(void);
-extern void RebuildRegionObjectMembership(void);
-extern void UpdateDelayedSounds(void);
-extern void attachment_update_all(void);
-extern void hero_update_moby_from_hero(void);
-extern void gfx_fade_screen_effect(void);
-extern void ApplyHeroAxisScales(void);
-extern void coll_clear_map_bits_around_pos(void *a0);
 extern int receiver_bot_start_sequence(void *a0);
-extern void UpdateHeroMobyProbedHeightBounds(void);
 extern void func_002A677C(void *a0);
 
 /* One frame of level 18's hero update. Three openers run, then the hero block

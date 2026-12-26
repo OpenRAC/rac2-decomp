@@ -1,10 +1,10 @@
 #include "common.h"
+#include "game/render.h"
+#include "vector_math.h"
 
 extern s32 g_current_map_index;
 extern float g_ship_reticle_size_scale __attribute__((sda));
 
-extern unsigned long GetEffectTextureDescriptor(s32);
-extern float FastAddRotations(float, float);
 extern void gfx_draw_rotated_screen_sprite(float, float, float, float, float, s32, s32, long, s32, s32, s32, s32, s32);
 
 /* Draws the four quarter-turn copies of a sprite ring around the point, the same size each time. */

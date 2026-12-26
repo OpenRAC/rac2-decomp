@@ -1,14 +1,10 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* Samples the cubic segment, adds jitter only to interior points, then
  * extrapolates its final point. The retail contract requires count >= 3,
  * count aligned 16-byte output vectors and four aligned control vectors. */
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float IntToFloat(int);
-extern float math_random_float_range(float, float);
 /* The five-pointer/one-FP interpolation leaf differs between programs. */
 extern void ref_L11_003F4198_00(void *, void *, void *, void *, void *, float);
 

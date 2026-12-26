@@ -1,11 +1,12 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 #include "structs/weapon_row.h"
+#include "game/particles.h"
+#include "game/ui.h"
+#include "game/render.h"
 
 
 /* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */
-extern void *sprite_construct(void *);
-extern char *label_construct(char *);
 extern void *bar_construct(void *);
 extern void *icon_construct(void *);
 /* func_0033F218 is in 0033F030-radial-g8.c. */
@@ -20,8 +21,6 @@ extern const Word2 g_radial_info_left_word_pair_c;
 extern const Word2 g_radial_info_shared_word_pair;
 extern char g_menu_item_table_first[];
 extern UiState *g_ui __attribute__((sda));
-extern void sprite_set_image(void *, void *, int);
-extern void DrawItemGrid(int *);
 
 /* Sets words 20 and 21 of an item grid descriptor to their defaults, 0 and 1. */
 static __inline__ void initDescriptor_340498(int *f) { f[20] = 0; f[21] = 1; }
@@ -76,8 +75,6 @@ void quick_select_screen_draw_weapon_grid_us2(UiQuickSelectScreen *menu)
    0x8000 and 0x2000 the column and 0x40 asks for the entry's value, which is then kept
    in the state. The page moves compare against a variable, so that the compiler keeps
    the -1 in a register, as the retail code does. */
-extern void *sprite_construct(void *);
-extern char *label_construct(char *);
 extern void *bar_construct(void *);
 extern void *icon_construct(void *);
 /* func_00340D68 is in 0033F030-grid-g8.c. */

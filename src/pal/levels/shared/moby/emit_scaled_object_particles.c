@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/moby.h"
+
 #include "structs/moby.h"
 typedef struct {
     unsigned char pad_0[4];
@@ -9,26 +11,8 @@ typedef struct {
     unsigned char alpha;
     unsigned char alpha_copy;
 } ParticlePayload;
-typedef struct {
-    unsigned char pad_0[8];
-    unsigned char variation;
-    unsigned char pad_9;
-    union {
-        short duration;
-        unsigned char duration_lo;
-    } life;
-    unsigned char pad_C[0x14];
-    ParticlePayload payload;
-} Particle;
 extern float g_effect_descriptor_default[] __attribute__((sda));
-extern void FastVecAdd(void *, void *, void *);
-extern int math_random_int_below(int);
-extern void moby_transform_joint_point(void *, int, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern Particle *part_spawn_spinning_spark_pal(void *, float, float, float, int, void *, float, unsigned int, int);
-extern void FastVecAdd(void *, void *, void *);
-extern int math_random_int_below(int);
 
 /* Emits two particle groups scaled by the object's transformed basis length. */
 void emit_scaled_object_particles_pal(Moby *object)
@@ -69,12 +53,12 @@ void emit_scaled_object_particles_pal(Moby *object)
                 spin = -spin;
             particle = part_spawn_spinning_spark_pal(point, radius, 1.0f, 0.75f, spin, g_effect_descriptor_default, energy, 0x503030FF, 0);
             if (particle != 0) {
-                ParticlePayload *payload = &particle->payload;
+                ParticlePayload *payload = &particle->data;
 
-                particle->life.duration = duration;
+                particle->timer = duration;
                 payload->mode = mode;
                 payload->alpha = alpha;
-                payload->alpha_copy = particle->life.duration_lo;
+                payload->alpha_copy = (*(unsigned char *)((char *)particle + 0xA));
             }
             i--;
         } while (i >= 0);
@@ -103,13 +87,13 @@ void emit_scaled_object_particles_pal(Moby *object)
 
                 particle = part_spawn_spinning_spark_pal(point, radius, 1.0f, 1.0f, 16, g_effect_descriptor_default, energy, 0x7FFFFFFF, 0);
                 if (particle != 0) {
-                    ParticlePayload *payload = &particle->payload;
+                    ParticlePayload *payload = &particle->data;
 
-                    particle->life.duration = duration;
-                    particle->variation = math_random_int_below(255);
+                    particle->timer = duration;
+                    particle->spin = math_random_int_below(255);
                     payload->mode = mode;
                     payload->alpha = alpha;
-                    payload->alpha_copy = particle->life.duration_lo;
+                    payload->alpha_copy = (*(unsigned char *)((char *)particle + 0xA));
                 }
                 j--;
             } while (j >= 0);

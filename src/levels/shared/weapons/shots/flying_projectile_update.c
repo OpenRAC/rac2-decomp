@@ -4,18 +4,14 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 extern int coll_sweep_from_object(char *, float, char *, int, float, float, int, int, int);
-extern void moby_set_state(char *, int, int);
-extern void FastVecAdd(void *, void *, void *);
 extern void make_hit_descriptor(void *, char *, int, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern void FastVecScale(void *, void *, float);
 extern int coll_process_hit(void *, int, void *, void *, float);
-extern void vec_clear_128(void *);
 extern char *part_l13_spawn_flash(float, char *, int, int, int, int, int, int, int, int, int);
-extern void DeleteMoby(char *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void ref_L13_0040D930_01(void *, char *);
 extern void ref_L13_0040D930_00(void);
 extern float g_projectile_spin_speed __attribute__((sda));

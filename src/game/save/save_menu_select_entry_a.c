@@ -2,7 +2,6 @@
 #include "structs/memcard.h"
 
 
-extern MemoryCardState g_memcard_state;
 extern int g_save_menu_screen;
 
 /* When mode at data offset 0x15C equals 2 and the signed selection at offset 0x164 is negative, write selection 7, clear the word at offset 0x168 and write absolute state value 11. */

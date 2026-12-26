@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* Retail records have a measured 0x20 stride, with a point/radius prefix.
  * The last eight bytes exist but their fields are not used by this routine. */
@@ -13,9 +14,6 @@ typedef struct {
 
 extern Nearby_L11 *g_nearby_entries;
 extern int g_nearby_entry_count;
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern float math_fabs(float);
 extern int find_nearest_path_point(void *, void *, void *, int *, float *, int, float, float, float);
 
 /* Finds the first record, optionally excluding or requiring one owner, whose radius holds the

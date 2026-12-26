@@ -4,6 +4,10 @@
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/collision.h"
 
 #define RAC2_T_V4_F213135AA
 #define RAC2_T_WORKER_F9E2CD219
@@ -120,18 +124,13 @@ extern void F9e2cd219_FUN_00307AD0(void *owner, void *out);
 
     extern int g_hit_break_count;
 
-extern void FastVecSub(void *out, void *a, void *b);
-
-extern void FastVecAdd(void *out, void *a, void *b);
 
 typedef struct { char pad00[0x14]; u32 selector; } SurfaceControlSettings;
 typedef struct { char pad00[0x50]; float x[4], y[4], z; } SurfaceGridControl;
-extern void FastVecScale(void *, void *, float);
 extern unsigned short *g_moby_group_lists[];
 extern int g_moby_group_count __attribute__((sda));
 extern char *g_moby_pool_start __attribute__((sda));
 extern Vec4f g_surface_grid_built_points[];
-extern int moby_count_group_not_in_state(int, int);
 
 extern char g_projectile_cleanup_table[];
 
@@ -145,13 +144,11 @@ extern void ref_00305798_02(void *out, void *a, void *b);
 
 extern void ref_00305798_03(void *owner, void *entry, void *out);
 
-extern int fast_dec_word_timer(void *);
 
 extern void gfx_draw_twin_beam_strips(void *);
 
 extern void projectile_move_owner_entries(void *);
 
-extern int coll_test_point(void *, int, void *, float);
 
 extern int g_hit_break_count;
 
@@ -159,7 +156,6 @@ extern char g_projectile_cleanup_table_b[];
 
 extern void moby_sort_entries_by_distance(void *);
 
-extern int fast_dec_word_timer(void *p);
 
 extern void gfx_draw_twin_beam_strips_2(void *p);
 
@@ -175,10 +171,6 @@ extern int ref_00302DA0_01(int, int);
 extern void ref_00302DA0_02(void);
 extern int ref_00302DA0_03(void);
 extern int FindSurfaceGridCell(char *, void *, int *, int *);
-extern void moby_set_state(u8 *, u8, s32);
-extern float math_lerp_float(float, float, float);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
-    float, float, float, float, int, float, int, int, int, int, int);
 
 /* Relocates serialized header offsets and compacts each row in its original storage. */
 
@@ -377,7 +369,7 @@ void surface_grid_update(Moby *moby)
     float center, ceiling, blend;
     int index;
     if (vars->press_frames==-1) {
-        if (FindSurfaceGridCell(moby,(&g_hero.motion),(int *)&vars->cell_x,(int *)&vars->cell_y)) {
+        if (FindSurfaceGridCell(moby,(g_hero.motion.pos),(int *)&vars->cell_x,(int *)&vars->cell_y)) {
             vars->press_frames=0;
             moby_set_state((u8 *)moby,5,-1);
         }
@@ -438,7 +430,6 @@ typedef struct {
     u64 l88;
 } Pkt;
 
-extern int IsPointInCuboid(void *, int);
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void surface_grid_fill_vertex(void *, void *, int, int, int);
 extern void draw_world_quad(void *, void *, int);
@@ -449,7 +440,7 @@ void surface_grid_draw(Moby *moby)
     RiseFallMobyVars *vars = moby->pvars;
     int cuboid = vars->cuboid;
 
-    if (cuboid != -1 && IsPointInCuboid(&g_hero.motion, cuboid) != 0 && ((u32)vars->surface_flags & 4) == 0) {
+    if (cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, cuboid) != 0 && ((u32)vars->surface_flags & 4) == 0) {
         Pkt packet;
         int i = 0;
         int j;
@@ -702,14 +693,6 @@ typedef struct {
 } EffectPacket;
 typedef struct { u8 prefix[0x140]; EffectVector position; } EffectCameraView;
 extern unsigned long GetEffectTextureDescriptor(int);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(void *, void *);
-extern void euler_to_matrix(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
 extern void draw_world_quad(void *, void *, int);
 
 extern EffectCameraView g_facing_glow_camera;

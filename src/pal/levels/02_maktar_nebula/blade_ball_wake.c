@@ -3,6 +3,12 @@
 #include "pvars/message_sequence.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/animation.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BladeBallPalVars {
@@ -28,11 +34,6 @@ typedef struct BladeBallPalVars {
     /* 0x1BA */ u16 wait_threshold;
 } BladeBallPalVars;
 
-extern void moby_set_state();
-extern void set_moby_color(void *, void *, void *, void *);
-extern void anim_start_blended(void *, int, int, int);
-extern float math_random_float_range(float, float);
-extern void anim_start_blended(void *, int, int, int);
 extern u8 g_unlock_flag_c __attribute__((sda));
 extern u8 g_message_sequence_flags[];
 extern u8 g_message_queue[];
@@ -66,12 +67,8 @@ void blade_ball_wake_pal(Moby *moby, int wait_threshold) {
 extern char g_sound_l02_record_table[];
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float,
                           int, int, int, int);
-extern int snd_play_from_class_bank(int, int, void *, int);
 extern void func_002A05A8(void *);
-extern void snd_stop_voice(int);
 extern void IncrementMaktarTypeCounter(void *, int);
-extern s32 req_push_queue(u8 *, s32);
-extern s32 req_launch_queued(u8 *);
 
 /* Lets go of the slot the actor holds (+0x19C) when that slot's record still names it and is live,
    ends the state at +0x1B8 when it is 1 (func_L02_003FC1B0), starts the effect pair when the actor
@@ -105,11 +102,6 @@ void blade_ball_explode_pal(Moby *moby) {
     moby->flags = (moby->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM;
 }
 
-extern int IsPointInCuboid(void *, int);
-extern int game_is_either_mode_two(void);
-extern void moby_mark_flag_and_append_to_list(int);
-extern void snd_play_indexed(int);
-extern void DeleteMoby(u8 *);
 
 /* Steps the actor by its kind byte (+0x20). Kind 0 hands it to func_0029F338 when it holds no
    record at +0x68 and calls func_002A7750 with 1 otherwise. Kind 1 waits for D_001A7BCB and the
@@ -129,7 +121,7 @@ void message_sequence_update_pal(Moby *moby) {
         break;
     case 1:
         if (g_unlock_flag_c == 0 && g_message_sequence_flags[4] == 0 &&
-            IsPointInCuboid(&g_hero.motion, state->cuboid_index) != 0 &&
+            IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0 &&
             req_push_queue(g_message_queue, 0x2D) != 0) {
             req_push_queue(g_message_queue, 3);
             req_push_queue(g_message_queue, 0x2E);

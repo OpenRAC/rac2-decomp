@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/save.h"
 
 extern short g_item_menu_table[64][12];
 
@@ -18,7 +19,6 @@ extern Global g_player_stats __attribute__((section(".sdata")));
 
 extern int g_reward_slot_index;
 extern unsigned short g_kill_event_counts[][2];
-extern void level_forward_value(int);
 
 /* Finds the row of D_00264630 whose first four ids hold the object's id at +0xAA,
    then counts it in column `type` of D_00188510 (capped at 9999). */

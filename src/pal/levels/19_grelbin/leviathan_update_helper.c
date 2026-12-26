@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 typedef struct GrelbinMoby {
@@ -41,18 +43,11 @@ extern int g_current_map_index __attribute__((sda));
 typedef struct { u8 pad0[0x464]; u8 active[0]; } GrelbinEntityFlags;
 extern GrelbinEntityFlags g_trigger_active_table;
 extern GrelbinMoby *g_moby_l19_array __attribute__((sda));
-extern void moby_set_state(GrelbinMoby *,int,int);
-extern void DeleteMoby(GrelbinMoby *);
-extern void *moby_get_hit(GrelbinMoby *,int,int);
-extern void moby_init_child_from_parent(void *,void *);
 extern int CollLine(void *,void *,int,void *,int);
 extern u8 g_hit_matrix_buf[];
-extern void mat_align_to_dir(void *,void *,int);
-extern void moby_set_controller_speed_limits(void *,float,float,float,float);
 extern u8 g_moby_nibble_table[];
 extern void SetDeathBits_pal(void *,int,int);
 extern void func_002A0F48(void *);
-extern void hero_copy_field_to_moby(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void gfx_update_color_fade_pal(void *,void *);
 extern int FastDecTimer(void *);
@@ -61,7 +56,6 @@ extern void gfx_start_color_fade_pal(void *,void *);
 extern int g_active_yeti_count MACRO_ADDR;
 extern GrelbinMoby *g_leviathan_other_moby MACRO_ADDR;
 extern int weapon_select_aim_target(void *,int,float,int,float,int);
-extern float vec_distance_xy(void *,void *);
 typedef struct {
     u8 pad0[0x20];
     float health;
@@ -206,7 +200,7 @@ int leviathan_update_helper_pal(GrelbinMoby *moby)
         spawn->opacity=80;spawn->flags|=0x800;spawn->drawDistance=255;spawn->group=255;
         spawn->state=0;spawn->bBC=0;spawn->b31=1;
         qcopy(spawn->position,state->source->position);
-        spawn->position[2]+=1.f;func_002A0F48(spawn);hero_copy_field_to_moby(spawn);
+        spawn->position[2]+=1.f;func_002A0F48(spawn);moby_copy_hero_light(spawn);
         data=spawn->pvars;*(float *)(data + 0)=0.1f;
         anim_start_blended_pal(spawn,1,0,20);
         { float duration=*(float *)(data + 0); spawn->state=2;spawn->f48=duration+duration; }
@@ -252,7 +246,7 @@ int leviathan_update_helper_pal(GrelbinMoby *moby)
             else state->w2F8=0;
         }
     }
-    if(g_hero.state.current==HERO_STATE_RIDE) qcopy(state->targetPosition,(&g_hero.motion));
+    if(g_hero.state.current==HERO_STATE_RIDE) qcopy(state->targetPosition,(g_hero.motion.pos));
     other=g_leviathan_other_moby;
     while(other) {
         if(other->oclass==MOBY_CLASS_YETI && moby->state!=4 && moby->state!=9 && moby->state!=8 && state->health>0.f) {

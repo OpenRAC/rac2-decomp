@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -23,9 +24,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
-extern f32 square_root(f32);
 struct Ord3 {
     s32 w[3];
 };

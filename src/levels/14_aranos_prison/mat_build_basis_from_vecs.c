@@ -1,11 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
 
 /* Builds a set of three axis vectors (a rotation basis) from two input vectors and a fixed direction. */
 void mat_build_basis_from_vecs(char *output, char *first, char *second) {

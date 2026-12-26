@@ -2,20 +2,17 @@
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/animation.h"
 
 /* func_002B5828 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
 extern void coll_find_ground_below_object(void *, void *, float);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(void *, void *);
 extern int coll_check_object_inside_polygon(void *);
-extern void anim_start_blended(void *, int, int, int);
 extern int coll_is_object_well_above_ground(void *, void *);
 extern void moby_queue_hit_default_push(void *, int, int, void *, float);
-
 
 
 /* Checks the object against the ground after moving: marks falls, climbs and slopes, resets a bad position, and plays or changes animations to match. */

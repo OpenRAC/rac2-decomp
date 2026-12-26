@@ -5,6 +5,10 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 typedef struct { Vec4 previous,normal,start; HitInfo impact; } BeamQuery;
 typedef struct { u8 reserved[0x18]; u8 *other; u32 reserved1c; Vec4 position; } HitView;
@@ -12,20 +16,12 @@ extern HitView g_collision_l11_result __attribute__((nosda));
 extern float g_effect_size_min __attribute__((sda)),g_effect_size_max __attribute__((sda));
 extern float g_ground_effect_param __attribute__((sda));
 extern u32 g_ground_effect_kind_a __attribute__((sda)),g_ground_effect_kind_b __attribute__((sda));
-extern void gravity_get_up_direction(void *,void *,int);
-extern void FastVecAdd(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
 extern int CollLine(void *,void *,int,void *,int);
 extern void part_spray_smoke_and_sparks_pal(void *,int,int);
 extern void part_init_effect_record(char *,int,int,float);
 extern int coll_process_hit(void *,int,void *,void *,float);
-extern int fast_dec_word_timer(int *);
-extern float math_random_float_range(float,float);
-extern int math_random_int_below(int);
-extern float IntToFloat(int);
 extern int func_001163B0(void);
 extern u8 *part_spawn_ground_effect(void *,int,u32,float,float,int,int,void *,int,float);
-extern void DeleteMoby(void *);
 extern void joba_effect_prepare_offsets_pal(u8 *);
 
 /* Move and test the beam endpoint, then emit its fading or impact particles.

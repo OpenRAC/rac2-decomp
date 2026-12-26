@@ -3,6 +3,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/text.h"
+#include "game/ui.h"
 extern int g_player_bolts[] __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
 extern int g_collection_progress_flag MACRO_ADDR;
@@ -46,15 +51,7 @@ extern unsigned char g_item_owned_flags[] __attribute__((sda));
 
 extern unsigned int g_frame_counter MACRO_ADDR;
 extern int g_hero_tick_counter MACRO_ADDR;
-extern PadState g_pad_state;
-extern u8 g_item_slot_to_record[];
 typedef struct { char pad[12]; int kind; char rest[0xd0]; } CountedEntry;
-extern WeaponRow g_weapon_l00_table[];
-extern int snd_play_from_global_bank(int,int,void *);
-extern void value_set_entry_by_index(int,int);
-extern float math_fabs(float);
-extern int subtitle_request_voice_line(int,int);
-extern int menu_update_entry_states(void);
 extern void level_advance_checked_cursor(void);
 /* Every frame, tracks player stats and unlocks. It counts quick left-right stick flicks, counts long airborne times, and checks a few conditions that award skill points. */
 void hero_update_stat_trackers(void)
@@ -65,7 +62,7 @@ void hero_update_stat_trackers(void)
     if((g_equipment_bits&0xbb50)==0xbb50 && !g_hero_event_flags[0xD]) {
         g_hero_event_flags[0xD]=1;
         (void)snd_play_from_global_bank(1,0,0);
-        value_set_entry_by_index(0x1233,-1);
+        msg_box_show_short_text_id(0x1233,-1);
         g_collection_progress_flag=1;
     }
     if(!g_subtitle_history.f18c && g_current_map_index<5 && !g_progress_statistics.f1d4 && g_hero.state.current!=HERO_STATE_LOOK && g_hero.state.current!=HERO_STATE_LOOK_WITH_WEAPON) {
@@ -129,7 +126,7 @@ void hero_update_stat_trackers(void)
             if(!g_hero_event_flags[7]) {
                 g_hero_event_flags[7]=1;
                 (void)snd_play_from_global_bank(1,0,0);
-                value_set_entry_by_index(0x1233,-1);
+                msg_box_show_short_text_id(0x1233,-1);
                 g_collection_progress_flag=1;
             }
             subtitle_request_voice_line(0xa32,0x89);

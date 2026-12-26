@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "pvars/particle_emitter.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -7,6 +8,14 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "structs/pad.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/camera.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FallingDebris2Vars {
@@ -17,14 +26,9 @@ typedef struct FallingDebris2Vars {
 } FallingDebris2Vars;
 
 typedef struct { float v[4]; } RibbonPoint;
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void draw_world_quad(void *, int, int);
-extern void FastVecCross(void *, void *, void *);
 
-extern void FastVecScale(void *, void *, float);
 extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
 extern char g_camera_l04_position[];
-extern void transform_vector(void *, void *, void *);
 extern int is_vector_outside_clip(void *);
 extern void ripple_emit_sub_block(int, int);
 
@@ -32,17 +36,13 @@ extern int g_hero_mode_state[] __attribute__((sda));
 extern unsigned char g_contact_hit_flag MACRO_ADDR;
 extern unsigned char g_bolt_multiplier MACRO_ADDR;
 extern char g_surface_table[];
-extern float fade_get_value(void);
-extern float fade_reduce_value(float);
 extern void hero_clear_tracked_slots(void);
-extern void FastVecSub(f32 *,f32 *,f32 *);
 extern void hero_build_relative_point(void *,int,float,float,float);
 extern s32 hero_l04_set_move_state(int,int);
 extern char *moby_get_hit(void *,int,int);
 extern void AdjustPlayerHealth(int);
 extern int hero_play_sound(int,int);
 extern void hero_flatten_push_vector(void *,int,float,float);
-extern void cam_scale_view_space_height(void *,void *,float);
 typedef union {
     unsigned char b[0x2500];
     short h[0x1280];
@@ -53,41 +53,20 @@ typedef union {
 
 extern void STUB_printf(void *, int, int, int, int);
 extern void water_select_table_slot(void *, int, int);
-extern float math_random_float_range(float, float);
 extern void func_002FD1B8_ripple(void *, int, int, float, float, float, float) __asm__("func_002FD1B8");
-extern int point_in_path_xy(void *, void *, int);
-extern float FastAddRotations(float, float);
-extern int math_random_int_below(int);
 extern char g_str_water_controller_fmt[];
 extern char *g_route_path_table[];
 
 extern u32 FastDecTimer(u8 *);
 extern void part_kill(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 
-extern void vec_scale_to_length(float *, float *, float);
-extern float FastVecDot(void *, void *);
 extern int CollLine(void *, void *, int, void *, void *);
-extern float cam_get_view_space_vector_length(void *);
 extern void cam_set_view_space_vector_length(void *, void *, float);
-extern void cam_set_view_space_height(void *, void *, float);
 extern void hero_build_move_impulse(float, float);
-extern float ApproachValue(float *, float, float);
 extern void hero_approach_speed(float, float);
 extern void cam_offset_point_by_side_direction(void *, void *, float);
 extern void hero_steer_heading(int, float, float, float);
-extern void ApproachHeroVelocity(float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastDiffRots(float, float);
-extern float fast_subtract_rotations(float, float);
 extern void hero_start_pose_offset(float, float, float);
-extern void BuildOffsetVectorPair(void *, void *, int, float, float);
-extern int GetCollHitMaterial(void);
 extern void hero_resolve_stick_direction(int, float);
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
@@ -186,13 +165,13 @@ typedef struct {
 } PackedHeaderCountView;
 
 
-extern void math_update_wrapped_angle_offset(u32 a0, void *a1, void *a2, f32 f0, f32 f1, f32 f2);
-extern void moby_scale_owner_words_by_angles(u32 a0, void *a1, void *a2, f32 f0, f32 f1, f32 f2);
+extern void moby_bob(u32 a0, void *a1, void *a2, f32 f0, f32 f1, f32 f2);
+extern void moby_wobble(u32 a0, void *a1, void *a2, f32 f0, f32 f1, f32 f2);
 /* Starts the hero's turn-and-sway animation when in the matching state. */
 void hero_start_turn_sway_anim(void) {
     if (g_hero.state.current != HERO_STATE_FREEZE_IN_WATER)
         return;
-    math_update_wrapped_angle_offset((u32)g_hero.moby, &g_hero.bob_phase, &g_hero.bob_offset,
+    moby_bob((u32)g_hero.moby, &g_hero.bob_phase, &g_hero.bob_offset,
                   0.3f, 0.116355299949646f, -1.0f);
 }
 
@@ -200,13 +179,13 @@ void hero_start_turn_sway_anim(void) {
 void hero_start_second_sway_anim(void) {
     if (g_hero.state.current != HERO_STATE_FREEZE_IN_WATER)
         return;
-    moby_scale_owner_words_by_angles((u32)g_hero.moby, &g_hero.rock_phase_a, &g_hero.rock_phase_b,
+    moby_wobble((u32)g_hero.moby, &g_hero.rock_phase_a, &g_hero.rock_phase_b,
                   0.174532949924469f, 0.02617994323372841f, 0.03490659222006798f);
 }
 
 /* Check the hero's surface contact and optionally apply its movement impulse. */
 int hero_check_surface_contact(int update) {
-    char *surface_entry;
+    Impact *surface_entry;
     Moby *surface_moby;
     Vec4 delta;
     int is_special;
@@ -221,24 +200,24 @@ int hero_check_surface_contact(int update) {
     surface_moby = (*(GroundHero *)((Hero *)&g_hero)).p[0x2290 / 4];
     if (surface_moby->hit_slot == 255) return 0;
     surface_entry = g_surface_table + surface_moby->hit_slot * 64;
-    if (*(char **)((u8 *)surface_entry + 0x38) != surface_moby) return 0;
-    if (!(*(int *)((u8 *)surface_entry + 0x24) & 9)) return 0;
-    if (*(float *)((u8 *)surface_entry + 0x2C) != 0.0f) {
+    if (surface_entry->target != surface_moby) return 0;
+    if (!(surface_entry->flags & 9)) return 0;
+    if (surface_entry->damage != 0.0f) {
         g_contact_hit_flag = 0;
         g_bolt_multiplier = 1;
     }
     if (fade_get_value() != 0.0f && !(*(GroundHero *)((Hero *)&g_hero)).b[0x22B4]) {
-        *(float *)((u8 *)surface_entry + 0x2C) = fade_reduce_value(*(float *)((u8 *)surface_entry + 0x2C));
-        if (*(float *)((u8 *)surface_entry + 0x2C) == 0.0f) return 0;
+        surface_entry->damage = fade_reduce_value(surface_entry->damage);
+        if (surface_entry->damage == 0.0f) return 0;
     }
-    (*(GroundHero *)((Hero *)&g_hero)).p[0x249C / 4] = *(char **)((u8 *)surface_entry + 0x20);
+    (*(GroundHero *)((Hero *)&g_hero)).p[0x249C / 4] = surface_entry->source;
     if (!update) return 1;
     hero_clear_tracked_slots();
     is_special = 0;
-    if (*(int *)((u8 *)surface_entry + 0x30) & 1) {
-        qcopy(&delta, surface_entry + 0x10);
-        if (*(float *)((u8 *)surface_entry + 0x1C) == HIT_PUSH_MARK) is_special = 1;
-    } else if (*(char **)((u8 *)surface_entry + 0x20)) {
+    if (surface_entry->has_push & 1) {
+        qcopy(&delta, surface_entry->push);
+        if (surface_entry->push[3] == HIT_PUSH_MARK) is_special = 1;
+    } else if (surface_entry->source) {
         FastVecSub(delta.f, (float *)((*(GroundHero *)((Hero *)&g_hero)).b + 0x80),
                      (float *)(*(char **)((u8 *)surface_entry + 0x20) + 0x10));
     } else {
@@ -252,7 +231,7 @@ int hero_check_surface_contact(int update) {
         }
         if (((*(GroundHero *)((Hero *)&g_hero)).i[0x2294 / 4] == 1 ||
              (*(GroundHero *)((Hero *)&g_hero)).i[0x2294 / 4] == 0x1D || (*(GroundHero *)((Hero *)&g_hero)).i[0x1500 / 4]) &&
-            !(*(int *)((u8 *)surface_entry + 0x24) & 8)) {
+            !(surface_entry->flags & 8)) {
             Moby *surface_moby = moby_get_hit((*(GroundHero *)((Hero *)&g_hero)).p[0x2290 / 4], 1, 0);
             if (surface_moby) AdjustPlayerHealth(FloatToInt(surface_moby->scale));
             if (!(*(GroundHero *)((Hero *)&g_hero)).i[0x24CC / 4]) hero_l04_set_move_state(HERO_STATE_HURT, 1);
@@ -263,7 +242,7 @@ int hero_check_surface_contact(int update) {
         }
         if ((*(GroundHero *)((Hero *)&g_hero)).i[0x229C / 4] == 0x12) hero_l04_set_move_state(HERO_STATE_WATER_SURFACE_HURT, 1);
         else if ((*(GroundHero *)((Hero *)&g_hero)).i[0x229C / 4] == 0x11) hero_l04_set_move_state(HERO_STATE_SWIM_HURT, 1);
-        else if (*(int *)((u8 *)surface_entry + 0x24) & 8) hero_l04_set_move_state(HERO_STATE_SURFACE_HURT, 1);
+        else if (surface_entry->flags & 8) hero_l04_set_move_state(HERO_STATE_SURFACE_HURT, 1);
         else hero_l04_set_move_state(HERO_STATE_HURT, 1);
         if ((*(GroundHero *)((Hero *)&g_hero)).i[0x2294 / 4] == 0x8C) {
             qzero(&delta);
@@ -271,7 +250,7 @@ int hero_check_surface_contact(int update) {
             impulse_amount = 0.055000003427267075f;
             if ((*(GroundHero *)((Hero *)&g_hero)).b[0x1497]) impulse_amount = 0.0f;
             hero_flatten_push_vector(&delta, is_special, impulse_amount, 0.028333336f);
-            if (is_special && *(unsigned char *)((u8 *)surface_entry + 0x28) == 4)
+            if (is_special && surface_entry->kind == 4)
                 cam_scale_view_space_height(&delta, &delta, 2.0f);
         }
     }
@@ -515,10 +494,6 @@ typedef struct {
 } L04Vector;
 
 extern void *part_alloc(s32 kind);
-extern s32 FloatToInt(f32 value);
-extern s32 math_random_int_below(s32 limit);
-extern void vec_scale_to_length(f32 *dst, f32 *a, f32 len);
-extern void FastVecSub(f32 *dst, f32 *a, f32 *b);
 
 /* the level's pointer to the byte the record carries in its second flag byte */
 extern u32 g_part_tex_sparkle;
@@ -605,9 +580,6 @@ typedef struct {
 extern MobListStruct g_level_update_mob_list;
 
 /* shared callee, named by its catalogue row (04:0031D3C8) */
-extern void anim_start_startup_animations(void);
-extern void UpdateEquipmentPieces(void *mob);
-extern void math_store_angle_update_result(void *mob, void *p, s32 a2, s32 a3, f32 alpha);
 
 /* Walks the list of mobs: the ones of type 0xE29 get the 0x800 flag, the ones of type
    0xD54 are handed to func_002E64A0, and the ones of type 0xFA0 with a 0x68 pointer
@@ -679,8 +651,6 @@ u8 *moby_find_linked_object(Moby *src_obj) {
 }
 
 
-extern void scale_vector(void *buf, u32 value, float scale);
-extern int fast_bsphere_check(void *buf, float value);
 /* Turns a number into a vector and passes it on with a value. */
 int vec_apply_scaled_value(u32 value, float f) {
     u8 buf[16];
@@ -690,15 +660,6 @@ int vec_apply_scaled_value(u32 value, float f) {
 
 /* func_L04_00344568 is in L04_002CC748-axis.c. */
 
-extern void copy_matrix_rotation(void *dst, void *src);
-extern f32 FastVecDot(void *a, void *b);
-extern f32 square_root(f32 x);
-extern f32 fast_arc_tan(f32 a, f32 b);
-extern void FastVecCross(void *dst, void *a, void *b);
-extern void euler_to_matrix_ee(void *dst, void *src);
-extern void multiply_matrix(void *a, void *b, void *c);
-extern void transform_vector(void *a, void *b, void *c);
-extern void mat_get_euler_angles(f32 *src, f32 *out);
 
 /* Copies the caller's matrix into a local one, takes the two aim angles off
    the target vector, springs one of them, and turns the copy by the three
@@ -760,7 +721,6 @@ void mat_aim_with_spring(void *src_matrix, void *out_angles, void *spring_veloci
 }
 
 
-extern PadState g_pad_state;
 
 /* Returns the float steps entries back from the head of a 30-entry history ring (steps capped
    at the ring's count); RAC1's read_pad_float_history. */
@@ -836,9 +796,6 @@ JointFollowParticle *SpawnJointFollowParticle(Moby *target, s32 color, u32 durat
 }
 
 
-extern s32 FloatToInt(f32);
-extern f32 math_random_float_range(f32, f32);
-extern s32 math_random_int_below(s32);
 /* func_L04_0035F3E0 is defined in L04_0035F3E0-qcopy.c. */
 
 /* Creates a short-lived sparkle effect at a position with a given size. */
@@ -896,11 +853,8 @@ void *part_spawn_streak(void *spawn_pos, void *spawn_vel, u32 life_time, f32 eff
 
 extern int func_00282978_2a50(void *);
 extern void part_kill(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
 extern void func_00282F20_2a50(void *, void *, float);
 extern void func_00282CF0_2a50(void *, void *, void *);
-extern float IntToFloat(int);
 extern int func_00283CF0_2a50(float);
 
 /* Same body as func_002C7620, with this function's own callees. */
@@ -942,8 +896,6 @@ void part_l04_update_streak(char *self) {
 
 /* func_L04_003A0FC8 is in L04_003A0FC8-g8.c. */
 
-
-extern void *memset(void *dst, s32 value, s32 size);
 
 /* the header of one 0x1190-byte ripple patch */
 typedef struct {
@@ -1168,7 +1120,6 @@ void water_cull_and_submit_tile(f32 *pos, s32 index, s32 mode) {
 }
 
 /* Build the eight cardinal and diagonal neighbor indices for each water tile. */
-extern float math_fabs(float);
 
 /* Record the neighboring cells of the 16-unit grid. */
 void water_link_neighbor_patches(unsigned char *cells, int count)
@@ -1284,15 +1235,15 @@ void water_update_controller(char *self) {
     if (*(unsigned char *)((u8 *)state + 0x14)) return;
     if (*(int *)((u8 *)state + 0x20) != -1) {
         char *p = g_route_path_table[*(int *)((u8 *)state + 0x20)];
-        if (point_in_path_xy(&g_hero.motion, p + 0x10, *(int *)((u8 *)p + 0)))
+        if (point_in_path_xy(g_hero.motion.pos, p + 0x10, *(int *)((u8 *)p + 0)))
             ((Hero *)&g_hero)->water_surface_z = *(float *)((u8 *)*(char **)((u8 *)self + 0x28) + 0x18);
     }
     half = (*(float *)((u8 *)state + 0) - *(float *)((u8 *)state + 4)) * 0.5f;
     *(float *)((u8 *)*(char **)((u8 *)self + 0x28) + 0x18) =
         *(float *)((u8 *)state + 4) + (FastCos(*(float *)((u8 *)state + 8)) * half + half);
     if ((u32)(*(Hero *)((Hero *)&g_hero)).state.control_mode != 20 && (u32)(*(Hero *)((Hero *)&g_hero)).state.control_mode != 25 &&
-        (u32)(*(Hero *)((Hero *)&g_hero)).state.current != 0x39 && (u32)(*(Hero *)((Hero *)&g_hero)).state.current != 0x78 &&
-        (u32)(*(Hero *)((Hero *)&g_hero)).state.current != 0x79)
+        (u32)(*(Hero *)((Hero *)&g_hero)).state.current != HERO_STATE_DYING && (u32)(*(Hero *)((Hero *)&g_hero)).state.current != HERO_STATE_DEADLY_GROUND_SINK &&
+        (u32)(*(Hero *)((Hero *)&g_hero)).state.current != HERO_STATE_BURN_DEATH)
         *(float *)((u8 *)state + 8) = FastAddRotations(*(float *)((u8 *)state + 8), *(float *)((u8 *)state + 0xC));
     if (*(int *)((u8 *)state + 0x10) >= 0 && !math_random_int_below(200)) {
         int i;
@@ -1337,20 +1288,11 @@ void water_add_splash_entry(u32 value, float factor) {
 }
 
 extern unsigned char g_bouncing_weapon_index;
-extern void FastVecScale(void *, void *, float);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void part_l00_spawn_impact_burst(void *, void *, void *);
-extern void part_spawn_random_bubble(void *);
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern int g_debris_l04_model_id __attribute__((sda));
 extern Collision g_probe_hit;
-extern WeaponRow g_item_l04_record_table[];
-extern void vec_set_length_xy(void *, void *, float);
+extern WeaponRow g_weapon_l04_table[];
 extern int CollLine(void *, void *, int, void *, void *);
-extern void reflect_vector(void *, void *, void *);
-extern int fast_dec_word_timer(char *);
-extern void table_clear_entry_flag(int);
-extern void part_spawn_big_explosion(void *, void *, void *);
 
 /* Moves a falling object, bounces it off what it hits and spawns the hit effect. */
 void falling_l04_debris_update(Moby *obj) {
@@ -1360,7 +1302,7 @@ void falling_l04_debris_update(Moby *obj) {
     } frame;
     FallingDebris2Vars *ctx = obj->pvars;
     char *position = obj->position;
-    char *hit;
+    Moby *hit;
     Collision *collision;
 
     frame.velocity.q = 0;
@@ -1377,7 +1319,7 @@ void falling_l04_debris_update(Moby *obj) {
     if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_item_l04_record_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_weapon_l04_table[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, ctx);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -1391,11 +1333,11 @@ void falling_l04_debris_update(Moby *obj) {
         hit = collision->hit;
         if (hit) {
             Collision *reread;
-            char *model;
-            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
+            Moby *model;
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
                 reread = &g_probe_hit;
                 model = reread->hit;
-                if (*(int *)(model + 0x64) != g_debris_l04_model_id || *(short *)(model + 0xAA) == 0x336) {
+                if (((int)model->update) != g_debris_l04_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
                         void *source = &reread->point;
@@ -1422,7 +1364,7 @@ void falling_l04_debris_update(Moby *obj) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
     if (obj->command) {
-        table_clear_entry_flag(ctx->unk_1C);
+        effect_slot_free(ctx->unk_1C);
         if (ctx->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
@@ -1464,8 +1406,6 @@ extern u16 g_particle_delay_timers[];
 #endif
 extern s32 g_particle_life_step MACRO_ADDR;
 extern u16 g_particle_life_reload MACRO_ADDR;
-extern f32 math_random_signed_float_range(f32 a0, f32 a1);
-extern f32 math_random_float_range(f32 a0, f32 a1);
 
 /* Initializes particle i of the emitter: random direction components in the unit cube, then
    speed, size and life rate drawn from the ranges in the emitter's pvars. It loads the fade-in
@@ -1505,9 +1445,6 @@ extern u16 g_particle_fade_out_timers[];
 extern u16 g_particle_delay_timers[];
 extern s32 g_particle_life_step;
 extern u16 g_particle_life_reload;
-
-extern f32 math_random_signed_float_range(f32 a0, f32 a1);
-extern f32 math_random_float_range(f32 a0, f32 a1);
 
 
 /* Sets up one particle with a random direction, speed, size and lifetime. */

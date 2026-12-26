@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 typedef union { VecQuad bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
 typedef float Vector[4] __attribute__((aligned(16)));
@@ -13,18 +15,9 @@ typedef struct {
 } __attribute__((aligned(16))) BeamQuad;
 
 
-extern u64 GetEffectTextureDescriptor(int);
 extern void gfx_extrapolate_ribbon_point(Vec4f *, int);
 extern void gfx_init_small_quad_packet(char *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, int, int);
-extern float IntToFloat(int);
-extern void FastVecCross(char *, char *, char *);
 extern float g_camera_eye_state[4];
-extern float math_random_float_range(float, float);
 
 /* Draw a two-layer (outer and textured inner) ribbon along sampled beam points. */
 void DrawVariableWidthTwoLayerRibbon(void *owner, unsigned int opacity, float points[][4], int count)

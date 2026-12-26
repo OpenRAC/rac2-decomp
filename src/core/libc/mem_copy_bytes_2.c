@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
 
 /* Copies a block of bytes from one place to another. */
 void mem_copy_bytes_2(void *dest, const void *src, int n)
@@ -19,9 +19,6 @@ void mem_copy_bytes_2(void *dest, const void *src, int n)
 }
 
 extern int CdStartRead(int, int, void *, unsigned char *);
-extern void snd_release_command_batches(void);
-extern int snd_Pump(void);
-extern int snd_CheckLoadInProgress(int);
 
 /* Sets up a load request with fixed settings and starts it. */
 void load_start_request(int first, int second, void *third) {

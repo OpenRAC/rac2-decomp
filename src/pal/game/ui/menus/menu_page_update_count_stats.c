@@ -1,6 +1,6 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/menu.h"
+#include "game/gameplay.h"
 
 /* func_PAL_002D3C20, the PAL copy of func_002D2CE8: the same C, where D_001A7390 is scaled to 50 Hz in both maximum tests and their stores. */
 extern unsigned int g_menu_input_flags;
@@ -40,7 +40,6 @@ int camera_page_update_pal(void)
 
 extern void SetupGifPaging(long);
 extern void menu_draw_camera_screen_pal(void);
-extern void DoGifPaging(void);
 
 /* Draws the statistics menu page between the GIF paging calls. */
 int camera_page_draw_pal(void)

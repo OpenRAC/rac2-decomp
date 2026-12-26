@@ -1,13 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef int s32;
+#include "common.h"
 
 extern s32 g_level_l24_word_a;
 
 extern s32 g_level_l24_word_b;
 
-typedef unsigned int u32;
 
 extern u32 g_level_l24_word_c;
 

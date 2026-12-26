@@ -4,10 +4,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/render.h"
 
 extern u8 g_game_flag_table[];
-extern u8 g_item_slot_to_record[];
-extern void moby_set_state(char *, int, int);
 extern char *g_joba_menu_challenge_table[2] __attribute__((sda));
 
 typedef struct {
@@ -16,15 +18,11 @@ typedef struct {
     char pad1[0xDB];
 } Record;
 
-extern WeaponRow g_item_l11_record_table[];
+extern WeaponRow g_weapon_l11_table[];
 
-extern s32 hero_l11_set_move_state(s32, s32);
-extern s32 PadPressedWithin(s32, s32, s32 *);
 extern s32 arena_get_challenge_flag_index(s32);
-extern s32 flag_is_byte_set(void);
 extern void arena_reset_encounter(char *);
 extern void joba_menu_draw_header_count_box(char *);
-extern void gfx_add_draw_callback_first(void *, void *);
 
 /* Same shape as func_L02_003FF9A0: the selection moves to the next usable table entry (this
    table has 13 entries and only the record of entry 8 is checked). */
@@ -45,7 +43,7 @@ void joba_menu_select_next(Moby *moby) {
             if (i >= 0xB && flag_is_byte_set() == 0)
                 continue;
             if (i == 8) {
-                record = (Record *)&g_item_l11_record_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                record = (Record *)&g_weapon_l11_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                 if (record->f4 == 0)
                     continue;
             }

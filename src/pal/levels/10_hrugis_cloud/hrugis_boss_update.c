@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -29,40 +32,19 @@ typedef struct HrugisCloudBossVars {
     /* 0x2E0 */ f32 unk_2E0;
 } HrugisCloudBossVars;
 
-extern s32 moby_process_collision_hit(u8 *,s32,s32,s32);
-extern void moby_check_player_in_view_and_range(u8 *,s32,f32);
-extern void *state_get_stored_pointer_value(void);
 extern void hrugis_boss_init_pal(u8 *);
 extern void hrugis_init_group_states(u8 *);
 extern void hrugis_release_group_effects(u8 *);
 extern void level_append_object(u8 *,void *,s32,void *);
 extern u8 *SpawnAttachedObject(u8 *,s32);
 extern s32 hrugis_get_boss_difficulty(void);
-extern f32 IntToFloat(s32);
-extern u8 *moby_get_motion_data(u8 *);
 extern void hrugis_update_sway_speed_pal(u8 *);
-extern f32 FastAddRotations(f32,f32);
-extern f32 FastSin(f32);
-extern f32 FastCos(f32);
-extern f32 fast_vec_dist(void *,void *);
-extern s32 fast_bsphere_check(void *,f32);
 extern void hrugis_play_carried_flash_pal(u8 *);
-extern s32 fast_dec_word_timer(void *);
-extern f32 math_random_float_range(f32,f32);
 extern void part_spawn_smoke_puff_pal(u8 *,s32,f32);
 extern void part_spawn_dark_smoke_radius_pal(u8 *,s32,f32);
 extern char *moby_spawn_large_explosion_pal(void *,s32,f32,s32,s32,s32,s32,s32,s32,s32,s32,s32);
-extern void moby_detach_manipulator(u8 *,void *);
-extern void DeleteMoby(u8 *);
 extern void hrugis_launch_child_on_curve_pal(u8 *);
-extern void math_l00_interpolate_cubic_vector(void *,void *,void *,void *,void *,f32);
-extern void FastVecSub(void *,void *,void *);
-extern f32 FastVecLength(void *);
-extern void vec_scale_to_length(void *,void *,f32);
-extern void FastVecCross(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
 extern void *energy_strip_create_pal(void *,void *,s32,s32,u32,u32,f32,s32,s32,f32,f32,f32);
-extern void moby_reset_action_state(u8 *);
 extern u8 *g_moby_pool_base MACRO_ADDR;
 extern f32 g_boss_time_limit __attribute__((sda));
 extern s32 g_boss_flag_a __attribute__((sda));

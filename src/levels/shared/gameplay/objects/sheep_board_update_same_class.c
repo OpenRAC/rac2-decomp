@@ -1,6 +1,5 @@
-#include "include_asm.h"
+#include "common.h"
 #include "moby_classes.h"
-#include "names.h"
 extern unsigned char *g_moby_array_last[] __attribute__((sda));
 extern unsigned char *g_goal_object_list[] __attribute__((sda));
 extern unsigned char *g_moby_array_end_sentinel[] __attribute__((sda));

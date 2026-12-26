@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "pvars/colliding_trail_projectile.h"
+
 #include "pvars/meteor_gun.h"
 #include "structs/moby.h"
 
@@ -29,7 +29,7 @@ char *projectile_spawn_small_pal(Moby *parent, int arg, char *pos, char *dir)
 {
     float velocity[4];
     Moby *object = ref_L00_003DBF50_00(0xb2e);
-    char *state;
+    CollidingTrailProjectileVars *state;
     float length;
 
     if (object) {
@@ -37,15 +37,15 @@ char *projectile_spawn_small_pal(Moby *parent, int arg, char *pos, char *dir)
         state = object->pvars;
         ((Moby *)object)->update_dist = 255;
         ((Moby *)object)->draw_dist = 255;
-        *(float *)(state + 0x64) = ref_L00_003DBF50_01();
-        *(float *)(state + 0x68) = ref_L00_003DBF50_02(0.44680437f, 0.75398237f);
-        *(int *)(state + 0x74) = parent->oclass;
-        *(int *)(state + 0x7c) = 0;
+        state->spin = ref_L00_003DBF50_01();
+        state->spin_speed = ref_L00_003DBF50_02(0.44680437f, 0.75398237f);
+        state->save_record = parent->oclass;
+        state->has_hit = 0;
         qcopy(object->position, pos);
         object->scale = ref_L00_003DBF50_02(0.01f, 0.0125f);
         object->flags |= MOBY_OWN_MATRIX;
         object->glow_color = 0x7f4080ff;
-        *(int *)(state + 0x70) = arg;
+        state->save_index = arg;
         {
             MeteorGunVars *parentState = parent->pvars;
 
@@ -77,9 +77,9 @@ char *projectile_spawn_small_pal(Moby *parent, int arg, char *pos, char *dir)
         length = ref_L00_003DBF50_02(g_projectile_speed_min * (0.020000001f),
                                      g_projectile_speed_max * (0.020000001f));
         ref_L00_003DBF50_15(velocity, velocity, length * 0.5f);
-        *(int *)(state + 0x6c) = 96;
-        *(int *)(state + 0x60) = 567;
-        *(int *)(state + 0x78) = ref_L00_003DBF50_16(object, 1.0f, 1.0f, 1.0f, 0);
+        *(int *)((char *)state + 0x6c) = 96;
+        state->timer = 567;
+        state->effect_slot = ref_L00_003DBF50_16(object, 1.0f, 1.0f, 1.0f, 0);
     }
     return object;
 }

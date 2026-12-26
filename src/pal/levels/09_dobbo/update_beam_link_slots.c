@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+
 #include "structs/moby.h"
 extern int g_beam_slot_angle_x[] MACRO_ADDR;
 extern int g_beam_slot_angle_y[] MACRO_ADDR;
@@ -12,7 +12,6 @@ extern int g_beam_slot_flag[] MACRO_ADDR;
 extern float g_beam_slot_uv_scroll[16] MACRO_ADDR;
 extern int g_beam_slot_state_2[16] MACRO_ADDR;
 extern unsigned char *g_sound_slot_ptrs[16][2];
-extern void gfx_queue_draw_callback(void *, void *);
 extern void beam_slot_clear_by_index(int);
 extern void UpdateBeamLinkStrips_pal(void *, int);
 extern void DrawBeamLinks_pal(char *);

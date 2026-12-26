@@ -15,7 +15,6 @@ typedef struct {
     int state;
 } MenuState_US2;
 extern MenuState_US2 g_menu_system;
-extern PadState g_pad_state;
 extern char g_page_level_select[];
 extern char g_page_empty[];
 extern char g_page_map_missions[];

@@ -1,10 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 
 typedef struct { int items[21]; } Table;
 extern const Table g_snd_indexed_table;
 extern void value_set_entry_by_index_pal(int, int);
-extern int ForceClaimNotice(int, int, int);
 
 /* Plays the entry of the 21-entry table the clamped index picks; entry 3 goes through the
    other player. */

@@ -3,38 +3,20 @@
 #include "pvars/enemy_hoverbike.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/animation.h"
 
 /* Own unit: the branch to the padding nop after the 15.0f constant needs -frac2-hazard-labels. */
-
 
 
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_current_lap __attribute__((sda));
 
 extern void UpdateRacerRouteChoice_pal(void *);
-extern float IntToFloat(int);
-extern int GetCollHitMaterial(void);
-extern float math_fabs(float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void anim_start_blended(void *, int, int, int);
 extern int vec_find_nearest_point_index(void *, void *);
-extern float fast_vec_dist(void *, void *);
 extern float math_distance_to_line(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern void anim_sample_key_track(float, float, void *, void *, void *, void *);
-extern float FastDiffRots(float, float);
-extern int FindNearestRoutePointIndex(void *, void *, int);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void add_vectors(void *, void *, void *);
 
 /* Paces a route follower: derives its speed from the time left and from a peer at +0x164,
    steers its lateral offset (+0x16C) and advances its point on the route at +0x110. */

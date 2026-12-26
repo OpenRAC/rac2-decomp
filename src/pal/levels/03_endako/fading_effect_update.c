@@ -1,6 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/camera.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FadingEffectUpdateVars {
@@ -9,13 +10,7 @@ typedef struct FadingEffectUpdateVars {
 } FadingEffectUpdateVars;
 
 extern char g_barrel_entry_groups[];
-extern void level_init_pending_slot(u8 *, char *);
-extern void level_append_record_to_table(char *, s32, s32, float);
-extern void moby_update_transform_history_followers(char *, s32);
-extern void level_release_slot_list(char *);
-extern void moby_set_state(u8 *, s32, s32);
-extern s32 cam_moby_update(u8 *);
-extern void DeleteMoby(void *);
+extern void moby_trail_add_copy(char *, s32, s32, float);
 
 /* Fading effect: sets up its entry group, lets it linger, then fades it out in steps of two and removes it (PAL). */
 void fading_effect_update_pal(Moby *moby)
@@ -31,16 +26,16 @@ void fading_effect_update_pal(Moby *moby)
         index = state->unk_36;
         n = 0x150;
         group_table = g_barrel_entry_groups;
-        level_init_pending_slot(moby, &group_table[index * n]);
-        level_append_record_to_table(&group_table[state->unk_36 * n], 0x28, 2, 0.0f);
-        level_append_record_to_table(&group_table[state->unk_36 * n], 0x14, 4, 0.0f);
-        level_append_record_to_table(&group_table[state->unk_36 * n], 0xA, 6, 0.0f);
+        moby_trail_start(moby, &group_table[index * n]);
+        moby_trail_add_copy(&group_table[state->unk_36 * n], 0x28, 2, 0.0f);
+        moby_trail_add_copy(&group_table[state->unk_36 * n], 0x14, 4, 0.0f);
+        moby_trail_add_copy(&group_table[state->unk_36 * n], 0xA, 6, 0.0f);
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         k = 0x150;
         group_table = &g_barrel_entry_groups[state->unk_36 * k];
-        moby_update_transform_history_followers(group_table, 0);
+        moby_trail_update(group_table, 0);
         n = cam_moby_update(moby);
         if (n != 0) {
             moby_set_state(moby, 2, -1);
@@ -50,7 +45,7 @@ void fading_effect_update_pal(Moby *moby)
     case 2:
         cam_moby_update(moby);
         group_table = &g_barrel_entry_groups[state->unk_36 * 0x150];
-        level_release_slot_list(group_table);
+        moby_trail_end(group_table);
         if (moby->alpha < 2) {
             DeleteMoby(moby);
         } else {

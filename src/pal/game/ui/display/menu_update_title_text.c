@@ -1,10 +1,9 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
+#include "game/text.h"
 
 
-extern void widget_set_visible(u8 *, int);
-extern void widget_set_position(void *, float, float, float, float);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
 extern unsigned int func_001157AC(const char *);
 extern char *strncpy(void *, int, int);

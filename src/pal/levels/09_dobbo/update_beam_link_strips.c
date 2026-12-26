@@ -1,22 +1,10 @@
-#include "names.h"
-/* func_PAL_L09_004005A8, the PAL copy of func_L09_003FB9F8: the same C, where rename func_L08_0034A078 becomes func_PAL_L08_0034C4A8. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+/* func_PAL_L09_004005A8, the PAL copy of func_L09_003FB9F8: the same C, where rename func_L08_0034A078 becomes func_PAL_L08_0034C4A8. */
 #include "structs/vector.h"
 
-
-extern int level_is_resident_flag_clear(void);
-extern void FastVecSub(float *, const float *, const float *);
-extern float FastVecLength(void *);
-extern float IntToFloat(int);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern float math_wrap_angle_to_pi(float);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_below(int);
-extern void vec_add_random_offset(void *, float);
 extern char *part_spawn_short_lived_pal(void *, void *, int, void *);
 
 extern int g_beam_slot_state_2[16] MACRO_ADDR;

@@ -1,11 +1,9 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/cloud_body.h"
 #include "structs/moby.h"
-extern f32 FastAddRotations(f32, f32);
-extern f32 fast_subtract_rotations(f32, f32);
 
 /* Two-state update of a cloud body with a kind-0x11CD partner. State 0 sets the body up
    (size 512, alpha 0xFF/0x1FF, scale from its class), spawns the partner the same way and

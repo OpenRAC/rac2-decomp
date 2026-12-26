@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,11 +23,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
-extern void FastVecSub(f32 *a, s32 b, s8 *c);
-extern void FastVecScale(f32 *a, f32 *b, f32 c);
-extern void transform_vector(f32 *a, f32 *b, s8 *c);
 extern s8 g_camera_eye_state[];
 extern s8 g_projection_scale[];
 extern s32 g_screen_width;

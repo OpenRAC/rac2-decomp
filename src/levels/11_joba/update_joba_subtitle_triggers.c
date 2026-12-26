@@ -2,11 +2,10 @@
 #include "pvars/joba_subtitle_triggers.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/text.h"
 
-extern void TriggerSubtitleInCuboid(s32, s32, s32, s32, s32);
-extern s32 IsPointInCuboid(void *, s32);
-extern s32 fast_dec_word_timer(void *);
-extern s32 subtitle_request_voice_line(s32, s32);
 extern u16 g_level_id_word NOT_SDA;
 extern u16 g_level_flag_word NOT_SDA;
 extern u16 g_arena_flag_word NOT_SDA;
@@ -34,7 +33,7 @@ void UpdateJobaSubtitleTriggers(Moby *object) {
     if (g_arena_l11_active_flag[0] != 0 && g_arena_progress_level >= 3) {
         g_level_id_word = 0xFFFF;
     }
-    if (IsPointInCuboid(&g_hero.motion, state->cuboid_index) != 0) {
+    if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0) {
         if (fast_dec_word_timer(&state->timer_08) != 0) {
             if (g_level_flag_word == 0) {
                 subtitle_request_voice_line(0xA00, 0x57);

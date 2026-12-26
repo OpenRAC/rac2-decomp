@@ -3,6 +3,13 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 /* Weapon-definition fields used by the ammo pickup (0xE0 bytes per entry). */
 typedef struct {
@@ -42,8 +49,6 @@ typedef struct {
 /* Moby fields used by the pickup. */
 
 
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern int g_item_ammo_counts[];
 extern int g_game_time;
 extern int g_pickup_time;
@@ -51,30 +56,8 @@ extern int g_ground_check_inhibit;
 
 /* The weapon definition of pickup-table slot i, and the hero state. */
 
-extern void vec_store_helper(void *);
-extern void vec_clear_128(void *);
-extern int cam_moby_update(void *);
-extern float fast_vec_dist(void *, void *);
-extern int fast_dec_word_timer(void *);
-extern float math_fabs(float);
-extern float vec_distance_xy(void *, void *);
-extern float gravity_get_center_distance(void *);
 extern unsigned int stub_empty_7(int, int);
-extern void value_forward_three_args(int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int subtract_integer_with_clamp(int);
-extern int PlayMobySound(int, int, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern f32 ApproachValue(void *, float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void DeleteMoby(void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_set_direction_with_complement(void *, void *, float);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
+extern void msg_box_show_localized(int, int, int);
 extern int spheres_intersect(void *, void *);
 
 
@@ -143,7 +126,7 @@ void UpdateWeaponAmmoPickup(Moby *object)
             stub_empty_7(item, data->amount);
             if (g_item_ammo_counts[item] > previous) {
                 count = g_item_ammo_counts[item] - previous;
-                value_forward_three_args(count == 1 ?
+                msg_box_show_localized(count == 1 ?
                     (short)g_weapon_table[g_item_slot_to_record[item]].ammo_text_one :
                     (short)g_weapon_table[g_item_slot_to_record[item]].ammo_text_many,
                     count, -1);

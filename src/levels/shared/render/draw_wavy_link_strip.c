@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawWavyLinkStripVars {
@@ -19,17 +22,7 @@ typedef struct {
     float uv[4][2];
     unsigned long tag[4];
 } WavyLinkStrip;
-extern unsigned long GetEffectTextureDescriptor(int);
-extern float FastVecLength(void *);
-extern void FastVecCross(void *, void *, void *);
-extern float FastNormalizeAngle(float);
-extern void draw_world_quad(void *, int, int);
 extern char g_camera_l01_position[];
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Draws a wavy textured strip from the moby at data + 0x14 to this one, a quad per 0.2 units,
    with its width perpendicular to the view from D_L01_001B94C0. */

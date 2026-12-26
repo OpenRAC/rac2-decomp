@@ -2,9 +2,9 @@
 #include "structs/moby.h"
 #include "pvars/protopet_spawn.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "game/moby.h"
 
-extern void euler_rotation_basis(char *, char *);
-extern void moby_set_state(u8 *, u8, s32);
 
 /* Restores the saved spawn transform and starts the object in its idle state. */
 void protopet_reset_to_spawn(Moby *self) {

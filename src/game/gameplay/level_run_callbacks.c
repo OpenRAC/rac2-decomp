@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/gameplay.h"
 /* func_0029BCD8 is in 0029BCC8-g8.c (it reaches small data through $gp). */
 
 extern int g_skip_frame_updates[] __attribute__((sda));
@@ -65,8 +66,8 @@ void level_run_callbacks(void)
     }
     g = g_ui[0];
     if (g != 0) {
-        char *b = g + 0x38000;
-        g = (char *)((Sub *)b)->update;
+        Sub *b = g + 0x38000;
+        g = (char *)b->update;
         ((Fn)g)();
         level_run_update();
     }
@@ -78,7 +79,6 @@ extern int ref_L00_0030CFE0_00[] __attribute__((sda));
 extern void hud_update_letterbox_bars(void);
 extern void resident_circle_menu_draw(void);
 extern void resident_hud_update_subobject_alt(void);
-extern void UpdateViewContext(void);
 
 typedef unsigned int (*Cb)(void);
 
@@ -147,8 +147,8 @@ void level_run_callbacks_and_draw(void)
 
     g = g_ui[0];
     if (g != 0) {
-        char *b = g + 0x38000;
-        g = (char *)((SubBf *)b)->draw;
+        SubBf *b = g + 0x38000;
+        g = (char *)b->draw;
         ((Cb)g)();
         saved = ref_L00_0030CFE0_01.scale;
         ref_L00_0030CFE0_01.scale = 0.62f;

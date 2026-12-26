@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* Handles one shadow record according to its kind and returns a pointer to the next record. */
 char *gfx_shadow_process_record(char *record)

@@ -3,6 +3,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 extern void *func_003100D8(int id);
 
@@ -119,16 +122,7 @@ void shot_init_tables(void) {
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_angle(void);
-extern char *moby_get_private_value_0(void *);
 extern void moby_get_offset_point(void *, void *);
 extern void func_002A0F48(void *);
 extern void AddMobyToIndexList(void *, void *, int);
@@ -137,7 +131,6 @@ extern int part_alloc_effect_slot(void *, int, float, float, float);
 extern int g_shot_record_next_index __attribute__((sda));
 extern unsigned char g_targeted_weapon_index __attribute__((nosda));
 
-extern WeaponRow g_weapon_l00_table[];
 
 typedef struct ProjectileState {
     /* 0x00 */ float last_target[3];
@@ -159,7 +152,6 @@ typedef struct ProjectileState {
 } ProjectileState;
 
 
-
 extern Vector g_cam_follow_matrix[3];   /* camera basis rows */
 extern float g_camera_l00_position[4]; /* camera position */
 extern float g_hero_l00_position[4];    /* collision hit point */
@@ -167,7 +159,7 @@ extern char g_shot_history_points[];
 extern char g_homing_moby_index_list[] MACRO_ADDR;
 
 /* Spawns a projectile (moby 0xED7) from owner at position, aimed at target or along the view. */
-char *SpawnAimedProjectile(Moby *owner, void *position, char *target, void *color, float height)
+char *SpawnAimedProjectile(Moby *owner, void *position, Moby *target, void *color, float height)
 {
     Vector aim, offset, tmp1, tmp2, tmp3, tmp4;
     Moby *m = (Moby *)CreateMoby(0xed7 /* moby class 3799 */);
@@ -190,8 +182,8 @@ char *SpawnAimedProjectile(Moby *owner, void *position, char *target, void *colo
         scale = (&g_weapon_l00_table[g_targeted_weapon_index])->shot_speed * (1.0f / 60.0f);
         qcopy(m->position, position);
         if (target) {
-            FastVecScale(offset, target + 0xe0, height);
-            FastVecAdd(aim, target + 0x10, offset);
+            FastVecScale(offset, target->rot_rows[2], height);
+            FastVecAdd(aim, target->position, offset);
         } else {
             qzero(aim);
         }
@@ -255,7 +247,7 @@ char *SpawnAimedProjectile(Moby *owner, void *position, char *target, void *colo
         qcopy(s->forward, m->rot_rows[0]);
         qcopy(s->color, color);
         if (target) {
-            hit = moby_get_private_value_0(target);
+            hit = moby_get_target_info(target);
             if (hit) {
                 *(unsigned short *)(hit + 0x1e) |= 0x80;
                 if (*(unsigned char *)(hit + 0xb))
@@ -264,9 +256,9 @@ char *SpawnAimedProjectile(Moby *owner, void *position, char *target, void *colo
         }
         s->life = 300;
         if (target) {
-            float *target_position = (float *)(target + 0x10);
+            float *target_position = (float *)(target->position);
 
-            s->last_target[0] = *(float *)(target + 0x10);
+            s->last_target[0] = target->position[0];
             s->last_target[1] = target_position[1];
             s->last_target[2] = target_position[2] + height;
             s->height = height;
@@ -289,7 +281,6 @@ char *SpawnAimedProjectile(Moby *owner, void *position, char *target, void *colo
 }
 
 extern int FastDecTimer(void *);
-extern void math_l00_interpolate_cubic_vector(void *, void *, void *, void *, void *, float);
 extern short g_strand_timers[] __attribute__((sda));
 extern short g_strand_alphas[] __attribute__((sda));
 extern short g_strand_periods[] __attribute__((sda));

@@ -1,16 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern void vec_clear_128(void *a0);
-
-extern void vec_scale_to_length(f32 *dst, f32 *a, f32 len);
-
-extern f32 FastCos(f32 a0);
-
-extern f32 FastSin(f32 a0);
-
-extern f32 FastAddRotations(f32 a0, f32 a1);
 
 extern f32 g_joba_beam_center_length __attribute__((sda));
 

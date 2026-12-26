@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* func_PAL_L13_00308A88, the PAL copy of func_L13_00306F38: the same C, where the 0xFA0 mobs
    are also skipped when the game state is 0x33 and the float argument is scaled 6/5 for 50 Hz.
@@ -17,9 +20,6 @@ typedef struct {
 
 extern MobList ref_L13_00306F38_00;
 extern int g_current_map_index __attribute__((sda));
-extern void anim_start_startup_animations(void);
-extern void UpdateEquipmentPieces(void *);
-extern void math_store_angle_update_result(void *, void *, int, int, float);
 typedef struct { unsigned char pad[0x7C]; short f7C; } ObjectView;
 
 /* Sets up the level's objects each load: shows some, runs setup on others, and prepares two special ones (PAL: 50 Hz timings, and the TV screens are also skipped in map 0x33). */

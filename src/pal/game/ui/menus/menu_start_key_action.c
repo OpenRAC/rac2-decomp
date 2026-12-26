@@ -2,6 +2,8 @@
 #include "structs/menu.h"
 #include "structs/ui_pal.h"
 #include "structs/pad.h"
+#include "game/text.h"
+#include "game/gameplay.h"
 
 extern UiState *g_ui;
 extern int g_popup_hidden_menu_key __attribute__((sda));
@@ -23,7 +25,6 @@ int card_prompts_enter_pal(char *page)
 
 extern int g_save_menu_flags;
 extern int g_save_menu_screen;
-extern PadState g_pad_state;
 extern MenuSystem g_menu_system;
 extern char *ref_L00_002D55E0_00 __attribute__((sda));
 extern int resident_list_menu_set_selection(int);
@@ -63,10 +64,7 @@ int title_page_update_pal(void)
    reached through $gp (-G8), with text id 0xB60 where USA draws 0x2D4F at a scaled y. */
 extern int g_ui_y_offset __attribute__((sda));
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
 extern void menu_draw_tab_screen_2_pal(void);
-extern char *GetLocalizedString(int);
-extern void text_draw_right_aligned_small(int, int, unsigned long long, unsigned char *, int);
 
 int options_page_draw_pal(void)
 {

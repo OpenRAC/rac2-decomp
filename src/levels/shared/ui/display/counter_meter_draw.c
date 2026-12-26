@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/text.h"
+#include "game/ui.h"
 
 /* func_L08_003DB518 - 972 bytes, 2 placements
    levels/8_tabora @0x003DB518, levels/19_grelbin @0x003C4548
@@ -29,13 +31,10 @@ extern char g_str_counter_meter_count[];
 extern void gfx_append_draw_list_packet_b(void), hero_set_saved_float_and_update(void);
 extern s32 hero_begin_saved_float_hold(void);
 extern s32 hero_end_saved_float_hold(void);
-extern void *image_table_find(void *, s32);
 extern void gfx_draw_scaled_object_two_axes(char *, s32, f32, f32, f32, f32, f32);
 extern s32 mode_get_selector(void), GetIconFrame(s32, s32), FloatToInt(f32);
-extern void hud_draw_sprite_gradient(s32, s32, s32, s32, s32, void *);
 extern s32 sprintf(char *, char *, ...);
 extern u32 func_001157AC(char *);
-extern s32 text_draw_centered_small(s32, s32, u64, void *, s32);
 
 /* A screen y scaled for the display and rounded, four pixels lower in display mode 1. */
 static __inline__ s32 screen_y(f32 v, f32 scale, f32 half, s32 active)

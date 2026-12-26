@@ -1,8 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
+#include "vector_math.h"
 
 extern char *g_docking_ship_moby[];
-extern float fast_vec_dist(void *, void *);
 
 /* The ship's docking state: 1 when it has come to rest on the pad, 4 when it is
    still too far out, plus 2 while the pad's beacon is lit and the ship can see it. */

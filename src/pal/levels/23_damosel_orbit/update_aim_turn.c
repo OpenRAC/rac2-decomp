@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -23,20 +26,7 @@ extern float g_mothership_aim_dot;
 extern int g_mothership_line_clear;
 extern char g_boss_joint_world_pos[] MACRO_ADDR;
 extern char g_player_target_point[] MACRO_ADDR;
-extern void vec_clear_128(VecQuad *);
-extern void moby_transform_joint_point(char *, int, char *);
-extern void FastVecScale(char *, char *, float);
-extern void FastVecSub(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
-extern float FastVecDot(char *, char *);
 extern int CollLine(void *, void *, int, void *, int);
-extern void FastVecCross(char *, char *, char *);
-extern float FastArcSin(float);
-extern float FastNormalizeAngle(float);
-extern float FastAddRotations(float, float);
-extern void AttachManipulator(unsigned char *, unsigned int, unsigned char *);
-extern void build_axis_rotation_quaternion(void *, int, float);
-extern float fast_subtract_rotations(float, float);
 extern void mothership_turn_joints_pal(char *, float, float);
 
 /* Update the aiming aim_direction and its signed turn rate. */

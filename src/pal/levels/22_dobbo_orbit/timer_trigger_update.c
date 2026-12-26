@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "pvars/timer_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"

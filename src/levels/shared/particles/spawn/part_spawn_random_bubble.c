@@ -3,15 +3,19 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/text.h"
+#include "game/math.h"
+#include "game/animation.h"
 
-
-extern void DeleteMoby(void *moby);
-extern int PlayMobySound(int sound, int flags, Moby *moby);
 
 /* ---- The random bubble ---- */
 
-extern float coll_get_ground_height_at_position(f32 *position, f32 *out);
-extern void *part_spawn_bubble(f32 *position, f32 *velocity, float size, float surface_z);
 /* KEPT: the linker names of retail for these helpers. */
 extern void func_00282D30_7(void *out, void *vector, float scale); /* FastVecScale */
 extern float func_002A7878_1(float low, float high); /* math_random_float_range */
@@ -52,10 +56,6 @@ typedef struct {
 #define SPARK_SHEDS 1
 
 extern SparkColors g_spark_particle_colors;
-extern int gfx_swap_packed_color_channels(int color, int order);
-extern void *part_spawn_scaling(void *position, void *velocity, int color, int end_color, int life, int size_start,
-                                int size_gain, int adds);
-extern void moby_mix_on_inner_data(void *moby, void *out, void *velocity, float gravity);
 extern int FastDecTimer(void *timer);
 
 /* Updates a spark that falls while it turns and sheds small coloured ones. It shrinks in the last quarter of its life,
@@ -133,7 +133,7 @@ typedef struct {
     u8 unk_04[0x10];
     /* 0x14 */ s32 camera_value; /* passed to cam_pick_state_from_hero_turn */
     u8 unk_18[0x34];
-    /* 0x4C */ s32 table_entry; /* passed to table_clear_entry_flag */
+    /* 0x4C */ s32 table_entry; /* passed to effect_slot_free */
 } Tether;
 
 extern int g_lighting_saved_flag __attribute__((section(".sdata")));
@@ -152,12 +152,9 @@ extern int g_light_scale_second __attribute__((section(".sdata")));
 extern int D_18C0A0; /* 0x2280 in the hero's record; its meaning is not known */
 extern int g_hero_ledge_move_flag;
 extern Moby *func_0029EFD0_1(int oclass); /* CreateMoby. KEPT: retail's linker name. */
-extern void SetBackgroundColor(int red, int green, int blue);
 extern void cam_pick_state_from_hero_turn(int value);
-extern int hero_l00_set_move_state(int state, int force);
 extern void level_restore_lighting(Moby *moby, int mode);
 extern void level_clear_second_table_entry(void);
-extern void table_clear_entry_flag(int entry);
 
 /* Creates the hidden holder of a tether (moby class 167) for an owner. Returns it, or 0. */
 Moby *tether_create_holder(void *owner)
@@ -180,7 +177,7 @@ Moby *tether_create_holder(void *owner)
 }
 
 /* Saves the fog of the level in the moby's own data and sets a dim green one that starts near the camera. */
-void level_save_and_dim_lighting(Moby *moby)
+void visibomb_start_view(Moby *moby)
 {
     HolderVars *saved = moby->pvars;
     float saved_near = g_fog_near;
@@ -228,7 +225,7 @@ void tether_release(Moby *moby_arg, Tether *tether_arg)
     hero_l00_set_move_state(HERO_STATE_IDLE, 1);
     level_restore_lighting(moby, 1);
     level_clear_second_table_entry();
-    table_clear_entry_flag(tether->table_entry);
+    effect_slot_free(tether->table_entry);
     DeleteMoby(moby);
     g_hero_ledge_move_flag = 0;
 }
@@ -366,10 +363,6 @@ extern void CalculateAimedLaunchVelocity(void *out, void *from, void *target, fl
                                          float gravity, void *a7);
 extern int coll_trace_projectile_to_impact(void *from, void *velocity, void *point, void *normal, void *moby, int a5,
                                            int a6, float gravity);
-extern int fast_dec_word_timer(int *timer); /* counts a timer down; not 0 when it is over (assumed) */
-extern int weapon_spend_ammo(int weapon, int amount); /* weapon: -1 is the one in the hand (assumed) */
-extern void cancel_hero_item_animation(void);
-extern void start_equipped_item_animation(void);
 extern Moby *SelectBestTargetInCone(void *position, void *axis, int *found_count, void *a3, int a4, int a5,
                                     float yaw_limit, float pitch_limit, float range, float a9, float a10, int a11,
                                     void *settings);
@@ -532,7 +525,6 @@ void decoy_glove_draw_projectile(Moby *moby)
 #define HELIPACK_SPINS 6 /* its animation (assumed) */
 
 extern int D_18C0B4; /* HeroState.state */
-extern void anim_start_blended(Moby *moby, int seq, int frame, int blend_frames);
 
 /* Updates the Helipack: while the hero flies, it plays its flying animation. */
 void helipack_update(Moby *moby)

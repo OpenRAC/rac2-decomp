@@ -2,14 +2,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 extern CameraSystem g_camera_l00_state;
-extern float fast_vec_dist(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern int moby_is_in_special_class_range(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern float vec_length_xy(void *);
 
 /* Gives a target a score (lower is better) from how far off the aim line it is, and flags it if out of range. */
 float hero_score_target_by_aim_axis(Moby *object, void *axis, float range, float hlimit, float vlimit, int *blocked, void *matrix)
@@ -17,7 +13,7 @@ float hero_score_target_by_aim_axis(Moby *object, void *axis, float range, float
     float position[4] __attribute__((aligned(16))), delta[4] __attribute__((aligned(16))), direction[4] __attribute__((aligned(16))), cameraDelta[4] __attribute__((aligned(16)));
     float distance, horizontal, vertical, sum, score, angle;
     *blocked=0;
-    qcopy_nc(position,(&g_hero.motion));
+    qcopy_nc(position,(g_hero.motion.pos));
     if(g_hero.state.current==HERO_STATE_WRENCH_SLAM && g_hero.ground_z>0.0f) qcopy_nc(position,g_hero.ground_point);
     distance=fast_vec_dist(position,object->position);
     if(range<distance) *blocked=1;

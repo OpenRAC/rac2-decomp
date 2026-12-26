@@ -3,6 +3,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/camera.h"
 
 typedef struct { float x, y, z, w; } Vec __attribute__((aligned(16)));
 
@@ -57,19 +60,10 @@ typedef struct {
 
 extern int g_hero_l16_block_flag __attribute__((sda));
 
-extern void vec_clear_128(void *);
-extern void hero_check_timed_condition(void);
-extern float FastVecDot(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void cam_offset_point_in_view_space(VecQuad *, VecQuad *, float);
 extern void hero_build_relative_point(float *, int, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int coll_test_point(float, void *, int, void *);
 extern int func_L00_002E0200(float, void *, int, void *, float);
 extern int coll_process_triangles(void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 
 /* Same body as func_L11_002C51D0, with this function's own callees. */
@@ -117,9 +111,9 @@ int hero_push_out_of_collisions_pal(int mode)
     FastVecAdd((VecQuad *)g_hero.motion.pos, (VecQuad *)g_hero.motion.pos, &offset);
     for (iteration = 0; iteration < 8; ++iteration) {
         if (g_hero.state.control_mode == HERO_MODE_SWIM) {
-            if (!coll_test_point(0.6f, (VecQuad *)&g_hero.motion, 0x24, g_hero.moby)) break;
+            if (!coll_test_point(0.6f, (VecQuad *)g_hero.motion.pos, 0x24, g_hero.moby)) break;
         } else if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-            if (!coll_test_point(0.54f, (VecQuad *)&g_hero.motion, 0x24, g_hero.moby)) break;
+            if (!coll_test_point(0.54f, (VecQuad *)g_hero.motion.pos, 0x24, g_hero.moby)) break;
         } else {
             PlayerView *player = (((PlayerView *)&g_hero));
             if (player->gravity_mode || facingUp) {

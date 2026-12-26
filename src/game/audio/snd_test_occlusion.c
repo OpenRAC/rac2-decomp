@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,13 +24,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
 extern s32 CollLine();
-extern void FastVecAdd();
-extern void FastVecSub();
-extern void FastVecScale(s32, s32, f32);
-extern void clamp_vector_length(s32, s32, f32);
 
 extern s8 g_camera_eye_state[];
 /* Tests whether something blocks the line between a sound and a listener point. */

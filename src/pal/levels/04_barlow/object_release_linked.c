@@ -1,8 +1,8 @@
 #include "common.h"
 #include "pvars/barlow_creature.h"
 #include "structs/moby.h"
+#include "game/animation.h"
 
-extern void anim_start_blended(void *, int, int, int);
 
 /* Releases the object linked to this one: plays its release animation and clears the link (PAL). */
 void object_release_linked_pal(Moby *moby)

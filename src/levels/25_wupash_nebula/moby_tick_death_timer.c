@@ -1,5 +1,10 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/moby_blocks.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/audio.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct WupashMobyTickVars {
@@ -16,32 +21,20 @@ typedef struct WupashMobyTickVars {
 
 /* func_L25_0040D208 is in L25_00373ED0-hud-g8.c. */
 
-extern char *moby_get_hit(char *a0, int a1, int a2);
-
-extern void gfx_update_color_fade(char *a0, char *a1);
-
-extern void gfx_start_color_fade(char *a0, char *a1);
-
-extern int snd_play_from_class_bank(int index, int value, char *object, int kind);
 
 extern char *part_spawn_shockwave_burst(void *a0, void *a1, int a2, int a3, int a4, int a5, int a6, int a7,
                               int a8, int a9, int a10, float f12);
 
 extern void space_drop_random_bonus(char *a0, int a1, int a2);
 
-extern int moby_is_in_use(char *a0);
-
-extern void moby_release_from_group(char *a0);
-
-extern void moby_reset_action_state(char *a0);
 
 /* The moby's death timer: it ticks the stored time down and, once it reaches zero,
    fires the object's effect and takes the moby down, which it reports. */
 int moby_tick_death_timer(Moby *objectMoby, int flag)
 {
-    char *effectLink;
+    ColorFade *effectLink;
     float *timerPtr;
-    char *frameInfo;
+    Impact *frameInfo;
     WupashMobyTickVars *vars;
     int ret = 0;
 
@@ -55,10 +48,10 @@ int moby_tick_death_timer(Moby *objectMoby, int flag)
     }
     if (frameInfo != 0) {
         if (effectLink != 0) {
-            *(unsigned char *)(effectLink + 7) = 0xFF;
+            effectLink->color[0] = 0xFF;
             gfx_start_color_fade(objectMoby, effectLink);
         }
-        *timerPtr = *timerPtr - *(float *)(frameInfo + 0x2C);
+        *timerPtr = *timerPtr - frameInfo->damage;
         if (objectMoby->oclass != 0xB73 /* moby class 2931 */) {
             snd_play_from_class_bank(2, 0, objectMoby, 0x957);
         }

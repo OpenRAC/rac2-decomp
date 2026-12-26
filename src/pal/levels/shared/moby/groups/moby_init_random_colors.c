@@ -1,10 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/nanotech_upgrade.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-extern int math_random_int_below(int x);
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_PAL_L03_0042A5C8, the PAL copy of func_L03_00425030: four random floats, four fixed ones,
    then the fade table at +0x20 scaled to 50 Hz, which turns its loop into a count-up one. */
@@ -40,14 +39,6 @@ void moby_init_random_colors_pal(Moby *moby)
 }
 
 extern unsigned char ref_L03_00425108_00[];
-extern void FastVecSub(float *, void *, float *);
-extern void vec_scale_to_length(float *, float *, float);
-extern void FastVecAdd(float *, float *, float *);
-extern int fast_dec_word_timer(void *);
-extern float IntToFloat(int);
-extern float math_fabs(float);
-extern int FastTweenColor(unsigned int, unsigned int, float);
-extern int FloatToInt(float);
 typedef struct { unsigned char pad[9]; unsigned char fade; } Sprite;
 extern Sprite *part_spawn_fading(void *, void *, int, int, int, int, int, float);
 typedef struct { char pad[0x10]; float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;

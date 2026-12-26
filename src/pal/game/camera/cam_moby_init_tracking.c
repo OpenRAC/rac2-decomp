@@ -1,7 +1,6 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -32,8 +31,6 @@ typedef struct TargetSeekerUpdateVars {
 } TargetSeekerUpdateVars;
 
 extern int moby_get_joint_matrix(void *, void *, int, int);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_by_object_or_given(void *, void *, void *, int);
 extern void moby_get_joint_midpoint(void *, int, void *);
 
@@ -80,7 +77,6 @@ void cam_moby_init_tracking_pal(Moby *obj, int mode, int index, void *a, void *b
         break;
     }
 }
-
 
 
 extern void Fdb046c5d_FUN_002742E8(void *);

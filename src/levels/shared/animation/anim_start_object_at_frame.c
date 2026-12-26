@@ -1,6 +1,6 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "game/ui.h"
 typedef struct { u8 pad[0x10]; u8 count; } Sub;
 typedef struct { u8 pad[0x48]; Sub *items[1]; } Tab;
 typedef struct {
@@ -13,7 +13,6 @@ typedef struct {
     int w58;
     int w5C;
 } ObjectView;
-extern void update_moby_animation_state(void *);
 extern int anim_copy_entry_data(void *a0, int a1, int a2, char *a3);
 extern char g_anim_entry_buffer[];
 

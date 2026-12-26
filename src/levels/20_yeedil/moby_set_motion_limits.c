@@ -3,6 +3,9 @@
 #include "pvars/yeedil_small_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilPartAddVars {
@@ -30,11 +33,6 @@ extern float g_motion_range_angle __attribute__((sda));
 
 extern float g_motion_range_small_angle __attribute__((sda));
 
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
-
-extern void FastVecAdd(char *, char *, char *);
-
-extern void matrix_mul_vec3(char *, int *, char *);
 
 /* Sets the motion limits of a moby from four stored settings, converting them to game units. */
 void moby_set_motion_limits(char *moby) {
@@ -78,7 +76,7 @@ void part_add_moby_glow_trail(Moby *moby) {
 
 extern float g_moby_smooth_value __attribute__((sda));
 
-extern void value_set_and_smooth(void *, void *, int, int, float);
+extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
 
 /* Counts up a frame counter on the moby, up to its limit, and plays its looping animation. */
 void moby_advance_frame_counter(Moby *moby) {
@@ -88,14 +86,13 @@ void moby_advance_frame_counter(Moby *moby) {
     if (frameCount <= 0xFFFE) {
         moby->state_time = frameCount + 1;
     }
-    value_set_and_smooth(moby, (char *)state + 0x2B0, 2, 1, g_moby_smooth_value);
+    joint_turn_set_cheat_scale(moby, (char *)state + 0x2B0, 2, 1, g_moby_smooth_value);
 }
 
 extern float g_yeedil_shot_speed __attribute__((sda));
 
 extern int g_yeedil_shot_homing_param __attribute__((sda));
 
-extern void vec_scale_to_length(char *, char *, float);
 
 extern void yeedil_boss_compute_shot_launch(char *, char *, char *, float *);
 
@@ -119,11 +116,6 @@ extern int g_shard_color_b __attribute__((nosda));
 
 extern char g_effect_color_table[];
 
-extern float math_random_float_range(float, float);
-
-extern int math_random_int_range(int, int);
-
-extern void part_spawn_growing_puff(char *, char *, int, int, int, float);
 
 /* Spawns a small particle at the moby with random speed and lifetime. */
 void part_spawn_shard(char *mobyArg) {

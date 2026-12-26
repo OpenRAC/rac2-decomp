@@ -1,11 +1,9 @@
-#include "names.h"
+#include "common.h"
 /* func_L04_00378838, in levels 4 and 10, is a copy of func_L00_00354DF8 (L00_002FC7A8-g8.c)
  * with the levels' own tables, named here by level 4's addresses. Its catalogue entry starts
  * at 0x00378848 in level 4 and 0x00369160 in level 10, after the previous body's 16-byte tail
  * (FUNCTION_ENTRY_OFFSETS); the words at 04:0029FE90 and 10:0029F960 point there.
  */
-#include "include_asm.h"
-#include "names.h"
 
 typedef struct { unsigned short id, kind; void *callback; unsigned short value, pad; } InitEntry12;
 extern int g_menu_entry_ids[];

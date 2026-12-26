@@ -36,7 +36,7 @@ int Camera_ResolveBlockedView(int arg)
 
     if (g_hero.collision_off_frames)
         return 1;
-    qcopy(old, (&g_hero.motion));
+    qcopy(old, (g_hero.motion.pos));
     func_002E3438(offset);
     if (g_hero.path_constrain_pending) {
         func_002CA1C0();
@@ -59,7 +59,7 @@ int Camera_ResolveBlockedView(int arg)
             offset[2] = g_hero.capsule_bottom;
         }
     }
-    func_002E3470((&g_hero.motion), (&g_hero.motion), offset);
+    func_002E3470((g_hero.motion.pos), (g_hero.motion.pos), offset);
     for (i = 0; i < 8; i++) {
         Hero *p = &g_hero;
         float *pos;
@@ -81,14 +81,14 @@ int Camera_ResolveBlockedView(int arg)
         }
         if (!hit)
             break;
-        qcopy((&g_hero.motion), g_collision_l01_hit.pushed.f);
+        qcopy((g_hero.motion.pos), g_collision_l01_hit.pushed.f);
         qcopy((g_hero.wall_contact_normal), g_collision_l01_hit.normal.f);
         qcopy((g_hero.wall_contact_point), g_collision_l01_hit.point.f);
         p->wall_hit = 1;
         *(int *)&p->coll_hit_moby = g_collision_l01_hit.moby;
     }
-    func_002E34A0((&g_hero.motion), (&g_hero.motion), offset);
-    func_002E34A0(delta, (&g_hero.motion), old);
+    func_002E34A0((g_hero.motion.pos), (g_hero.motion.pos), offset);
+    func_002E34A0(delta, (g_hero.motion.pos), old);
     {
         float length = func_002E35A0(delta);
 
@@ -107,7 +107,7 @@ int Camera_ResolveBlockedView(int arg)
                 else if (delta[2] < -512.0f)
                     delta[2] = -512.0f;
                 func_002E3738(delta, delta, g_hero.capsule_radius);
-                func_002E3470((&g_hero.motion), old, delta);
+                func_002E3470((g_hero.motion.pos), old, delta);
             }
             return -1;
         }

@@ -1,10 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "vector_math.h"
 /* func_PAL_0028B038 (1,192 bytes): the PAL copy of func_0028A670 (src/game/gameplay/subtitle_empty_a.c), the
  * counters panel, with its frame counts for 50 Hz: the fade-in ends after 12 frames instead of
  * 14 and the fade-out starts after 6 instead of 7. Built with the v1.01 unit's flags
  * (-frac2-reload-lone-class-no-rotate -frac2-reload-reuse-pseudo-reg, config/cflags.txt). The
  * hud_coord dead-test helper is allowed by owner ruling (7 November 2026). */
-#include "common.h"
 #include "structs/ui_pal.h"
 
 typedef struct {
@@ -29,12 +30,9 @@ extern float g_bolt_counter_widths[];
 extern char g_str_bolt_counter_format[];
 extern UiState *g_ui __attribute__((sda));
 extern float g_hud_scale __attribute__((sda));
-extern int FastTweenColor(int, int, float);
 extern int sprintf(char *, char *, ...);
 extern int func_001157AC(char *);
-extern void *image_table_find(unsigned char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern void text_draw_right_aligned_small(int, int, unsigned long long, unsigned char *, int);
 
 /* The display mode word beside the HUD scale. */
 extern int g_hud_mode __attribute__((sda));
@@ -153,6 +151,5 @@ void DrawBoltCounterDeltas_pal(void)
         }
     }
 }
-
 
 

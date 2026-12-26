@@ -9,6 +9,7 @@
 #include "structs/particles/fading_drift_alt.h"
 #include "structs/particles/growing_fading.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
 typedef union {
     VecQuad q;
@@ -50,7 +51,6 @@ extern int g_menu_input_flags; /* the pressed buttons */
 
 
 extern void SetupGifPaging(long arg);
-extern void DoGifPaging(void);
 /* KEPT: the same two by other linker names, which are part of the object. */
 extern void func_0027C540_4(long arg); /* SetupGifPaging */
 extern void func_0027C660_4(void); /* DoGifPaging */

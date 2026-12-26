@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw4Vars {
@@ -34,18 +38,7 @@ extern float g_glow_strip_edge_scale __attribute__((sda));
 extern float g_glow_strip_rotation_divisor __attribute__((sda));
 extern int g_glow_strip_draw_arg_a __attribute__((sda));
 extern int g_glow_strip_draw_arg_b __attribute__((sda));
-extern void copy_matrix_rotation(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
-extern void FastVecScale(void *, void *, float);
-extern float FastSin(float);
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
-extern void FillQuadPacket(void *, int, unsigned int, void *, void *, int);
-extern void *memset(void *, int, unsigned int);
-extern void euler_rotation_basis(void *, void *);
-extern void gfx_transform_and_draw_entries(void *, int, void *, int, void *);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Draws a pulsing glowing strip made of layered quads whose edges fade out. */
 void gfx_draw_pulsing_glow_strip(Moby *object) {

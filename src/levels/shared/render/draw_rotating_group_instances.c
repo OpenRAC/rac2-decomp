@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 
 typedef struct {
     float vertices[4][4];
@@ -20,19 +24,7 @@ extern int g_render_quad_color_b[] __attribute__((sda));
 extern int g_render_quad_texture_b[] __attribute__((sda));
 extern int g_render_quad_attr_a[] __attribute__((sda));
 extern int g_render_quad_attr_b[] __attribute__((sda));
-extern float IntToFloat(int);
-extern void euler_to_matrix(void *, void *);
-extern void copy_matrix_rotation(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern void multiply_matrix(void *, void *, void *);
 extern void func_L03_002EFB60(void *, void *, float);
-extern void FillQuadPacket(void *, int, int, void *, void *, int);
-extern void vec_clear_128(VecQuad *);
-extern void euler_rotation_basis(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void draw_world_quad(void *, void *, int);
 
 /* Draws alternating rotated packet pairs for the visible members of the object group. */
 /* Draws alternating rotated packet pairs for the visible members of the object group. */

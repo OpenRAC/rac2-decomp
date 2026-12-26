@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/save.h"
+
 typedef struct {
     short f0;
     short f2;
@@ -9,7 +9,6 @@ typedef struct {
 extern Slot g_unlock_entry_slots[];
 extern int g_unlock_text_ids[4] MACRO_ADDR;
 extern int g_menu_object_flag MACRO_ADDR;
-extern int save_count_nonzero_flags(void);
 extern int save_count_entries_above_threshold(void);
 
 /* Unlock levels for the counts the player has collected. */

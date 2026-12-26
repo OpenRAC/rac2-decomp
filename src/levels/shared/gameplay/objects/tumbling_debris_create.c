@@ -2,9 +2,9 @@
 #include "pvars/bouncing_blast_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 /* Creates object 3790 with copied position/velocity and randomized rotation. */
 
-extern int math_random_int_range(int,int);
 extern float math_random_angle(void),math_random_float_range(float,float);
 extern void euler_rotation_basis(void *,void *),math_build_axis_angle_quat(void *,void *,float),func_002A0F48(void *);
 extern int part_alloc_effect_slot(void *,int,float,float,float);

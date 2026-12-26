@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 
 /* The list of ids each object holds, and the table of live objects the ids index. */
@@ -12,17 +14,13 @@ extern int g_feltzin_target_mobys;
 /* The game's counters, of which the third counts the objects in flight. */
 extern int g_feltzin_challenge_state[];
 
-extern char *moby_get_motion_data(char *);
-extern void follower_set_state(char *, int);
-extern void vec_clear_128(int);
 
-extern int moby_is_in_use(char *);
 extern int moby_get_link_value(char *);
 extern void moby_clear_links(char *);
 
 /* Walks the list of ids the object holds, and frees every id whose object is still free and
    belongs to the same group. */
-void group_free_members_and_self(char *obj)
+void group_free_members_and_self(Moby *obj)
 {
     unsigned short *p;
     int *child;
@@ -30,10 +28,10 @@ void group_free_members_and_self(char *obj)
     int off;
     short t;
 
-    if (g_spawn_list_table[*(unsigned char *)(obj + 0x21)] == 0)
+    if (g_spawn_list_table[obj->group] == 0)
         return;
     parent = (int *)moby_get_motion_data(obj);
-    p = g_spawn_list_table[*(unsigned char *)(obj + 0x21)];
+    p = g_spawn_list_table[obj->group];
     do {
         off = (*p & 0x7FFF) << 8;
         child = (int *)moby_get_motion_data((char *)(g_feltzin_target_mobys + off));

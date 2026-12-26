@@ -1,27 +1,28 @@
-#include "names.h"
-/* func_US2_L17_00420138, the USA v2.00 copy of func_L17_0041EAA8: the same C, where rename func_L13_002CEF00 becomes func_US2_L13_002CF1F8. */
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/collision.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/camera.h"
+/* func_US2_L17_00420138, the USA v2.00 copy of func_L17_0041EAA8: the same C, where rename func_L13_002CEF00 becomes func_US2_L13_002CF1F8. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
-extern int FloatToInt(f32);
 
 extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
 
 extern f32 g_effect_spawner_seconds __attribute__((sda));
 
-extern void moby_set_state(void *, s32, s32);
-
-extern void *moby_get_hit(void *, s32, s32);
-
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
 
 extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
 
-extern void DeleteMoby(void *);
 
 extern s32 g_hit_burst_piece_param __attribute__((sda));
 
@@ -51,14 +52,7 @@ extern float g_grulch_frame_scalar __attribute__((sda));
 extern u8 g_grulch_init_bytes[4] __attribute__((sda));
 extern u8 g_tether_origin_pos[];
 extern char g_str_returned_null[]; /* "returned null\n" */
-extern float coll_probe_ground_height_below(void *, int, float);
 extern void MoveCtl_Init(void *);
-extern int math_random_int_range(int, int);
-extern void hero_copy_field_to_moby(void *);
-extern void anim_start_blended(void *, int, int, int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern int moby_apply_damage_to_object(void *, void *, int);
 extern void moby_l17_set_group_alert_flag(void *);
 extern int weapon_select_aim_target(void *, int, int, int, float, float);
 extern void STUB_printf(void *, ...);
@@ -83,15 +77,6 @@ extern u8 g_moby_group_flags[];
 /* Paths: a count, then 16-byte points from 0x10. */
 extern u8 *g_path_l17_table[];
 
-extern f32 FastAddRotations(f32, f32);
-extern f32 FastSin(f32);
-extern f32 math_random_angle(void);
-extern s32 flag_set_first_pending(void *);
-extern s32 IsPointInCuboid(void *, s32);
-extern int ForceClaimNotice(s32, s32, s32);
-extern s32 PlayMobySound(s32, s32, void *);
-extern void moby_set_flag_bit(void *, s32);
-extern void cam_lock_entry(s32);
 extern s32 hero_l13_set_move_state_us2(s32, s32);
 
 /* func_US2_L17_00420138's state record. */
@@ -164,7 +149,7 @@ void target_pad_update_us2(Moby *obj)
             obj->glow_color = (0x80 << 24) | shade;
         break;
     }
-    if (vars->cuboid >= 0 && IsPointInCuboid((&g_hero.motion), vars->cuboid)
+    if (vars->cuboid >= 0 && IsPointInCuboid((g_hero.motion.pos), vars->cuboid)
         && g_hero.state.current == HERO_STATE_LEVITATOR)
         hero_l13_set_move_state_us2(HERO_STATE_FALL, 1);
 }

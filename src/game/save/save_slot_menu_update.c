@@ -2,6 +2,8 @@
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/memcard.h"
+#include "game/ui.h"
+#include "game/audio.h"
 
 /* func_002DCB58 in its own unit, a sibling of func_002DCFE8: retail reads its small scalars
    absolute and through $gp, so the file is compiled at -G32 (config/cflags.txt). The word at
@@ -12,7 +14,6 @@ typedef struct { char p00[0x12C]; int f12c; char p130[0x40]; int f170; } SaveScr
 
 extern MenuSystem g_menu_system;
 extern PadState g_pad_state;
-extern MemoryCardState g_memcard_state;
 extern SaveScreen g_page_save_question;
 extern int g_save_menu_cursor[];
 extern UiState *g_ui;
@@ -31,11 +32,7 @@ extern char g_page_save[];
 extern void popup_set_row(char *, int);
 extern void save_start_to_slot(int, int);
 extern void menu_set_confirm_pending(void);
-extern int menu_send_request(int, char *);
 extern int request_begin_slot(int, int, int, int, int);
-extern int menu_get_counter(void);
-extern int menu_get_mode(void);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 
 /* Handles the save-game slot menu: moves the cursor over the four slots, asks before overwriting a used slot, and updates the slot summary after a save finishes. */
 int save_slot_menu_update(SaveMenu *menu)

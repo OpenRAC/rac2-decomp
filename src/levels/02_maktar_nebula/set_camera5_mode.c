@@ -21,7 +21,7 @@ void SetCamera5Mode(int mode, int duration)
     switch (mode) {
     case 3:
         qcopy(state->move.center, g_hero.motion.pos);
-        cam_compute_direction_angles(state->move.polar, g + 0x140, &g_hero.motion);
+        cam_compute_direction_angles(state->move.polar, g + 0x140, g_hero.motion.pos);
         /* fall through */
     case 2:
         transition->frames = duration;

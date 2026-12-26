@@ -1,17 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/swamp_monster.h"
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float math_fabs(float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void moby_set_animation_and_speed(void *, int, int, int);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
 extern int moby_step_at_own_position_factor_pal(void *, float);
 typedef struct {

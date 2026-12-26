@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct CamMoby2Vars {
@@ -14,18 +18,11 @@ extern int moby_push_away_from_hit(void *);
 extern void vec_scale_to_length(float, void *, void *);
 extern void FastVecCross(void *, void *, void *);
 extern void coll_clamp_movement_vector(void *, void *, void *);
-extern void gravity_get_up_direction(void *, void *, int);
 extern float FastVecDot(void *, void *);
 extern float math_fabs(float);
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecLength(void *);
-extern float ApproachValue(float *, float, float);
-extern void vec_set_direction_with_complement(void *, void *, float);
-extern void quaternion_nlerp(void *, void *, void *, float);
-extern int PlayMobySound(int, int, void *);
-extern int snd_play_from_global_bank(int, int, void *);
 extern int snd_set_voice_offset(int, char *);
-extern void reflect_vector(void *, void *, void *);
 extern float g_coll_hit_normal[];
 
 /* Moves a physical camera object that bumps into walls, slows down and plays a bump sound. */

@@ -2,6 +2,10 @@
 #include "pvars/swinging_glow.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 /* Widen the packed high channels before combining the low channel, retaining
  * the original color-expression grouping with the pinned compiler. */
@@ -9,14 +13,6 @@
 extern char *g_moby_l14_pool __attribute__((sda));
 /* One unsplit `la`: it cannot fill the guard branch's delay slot, so the slot comes from the target. */
 extern char g_identity_l14_matrix[] MACRO_ADDR;
-extern void moby_set_state(void *, int, int);
-extern int flag_set_first_pending(void *);
-extern float fast_vec_dist(void *, void *);
-extern int IsPointInCuboid(void *, int);
-extern float FastSin(float);
-extern void moby_set_flag_bit(void *, int);
-extern void moby_rotate_about_point(void *, void *, float, float, float);
-extern void euler_rotation_basis(void *, void *);
 
 /* Updates a moby of class 2791: a glowing light that pulses, swings around to a half turn and then settles, carrying a linked object with it. */
 void swinging_glow_update(Moby *self) {
@@ -43,7 +39,7 @@ void swinging_glow_update(Moby *self) {
             if (fast_vec_dist(g_hero.motion.pos, self->position) < 10.0f) {
                 moby_set_state(self, 2, -1);
             }
-        } else if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index)) {
+        } else if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             moby_set_state(self, 2, -1);
         }
         break;

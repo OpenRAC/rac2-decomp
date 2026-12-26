@@ -2,6 +2,11 @@
 #include "pvars/mutant_squirrel.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/particles.h"
 
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_moby_group_flags[];
@@ -10,33 +15,10 @@ extern float g_squirrel_speed_limit_b __attribute__((sda));
 extern float g_squirrel_vec[4] __attribute__((sda));
 extern void guard_creature_update(u8 *);
 extern void joint_slots_reset_advance(u8 *);
-extern int flag_set_second_pending(u8 *);
-extern void moby_set_state(u8 *,int,int);
-extern void anim_start_blended(u8 *,int,int,int);
-extern void moby_set_controller_speed_limits(u8 *,float,float,float,float);
-extern int math_random_int_range(int,int);
-extern int moby_dispatch_action_by_kind(u8 *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
 extern void moby_queue_hit(u8 *,u8 *,int,void *,void *,float);
-extern void SetDeathBits(u8 *,int,int);
-extern void part_queue_moby_for_glow(u8 *,int,int);
-extern void DeleteMoby(u8 *);
-extern float math_random_angle(void);
-extern float math_random_float_range(float,float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *,void *,void *);
-extern int moby_l01_turn_toward_target(u8 *,void *);
-extern int math_random_int_below(int);
-extern float fast_arc_tan(float,float);
-extern int moby_step_controller(u8 *,void *,float);
 extern void squirrel_alert_group(u8 *);
 extern void StepAngleTowardTarget(void *,int,float,float);
-extern float moby_get_anim_value(u8 *);
 extern int coll_test_hit_at_bone(u8 *,int,int,int,int,int,float,float,float);
-extern int moby_step_at_own_position(u8 *);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void sub_object_start_move(void *,void *,void *,int);
 /* Updates a Mutant Test-Squirrel. It idles and wanders, walks to an object, picks it up and
    throws it. */

@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
 
-
-extern int *widget_get_colors(unsigned char *field);
 
 /* Returns the alpha byte (top 8 bits) of a menu label's color. (PAL) */
 unsigned int hud_get_ring_icon_alpha_pal(UiHud *owner)
@@ -11,8 +10,6 @@ unsigned int hud_get_ring_icon_alpha_pal(UiHud *owner)
     return *(unsigned int *)address & 0xff000000u;
 }
 
-
-extern void icon_set(char *, int, int);
 
 /* Stores the screen mode and sets the widget icon to match it. (PAL) */
 void hud_set_counts_other_items_pal(UiHud *self, int mode)
@@ -93,11 +90,9 @@ void hud_show_ring_pal(UiHud *menu, int value)
 
 
 extern int math_ping_pong_blend_values_pal(int, int, int, int, int);
-extern void widget_set_visible(void *, int);
 extern int g_menu_input_flags;
 extern int math_ping_pong_blend_values_pal(int, int, int, int, int);
 extern float *sprite_get_frame(void *);
-extern void widget_set_visible(void *, int);
 
 /* Sets a label widget's pulsing color, value and visibility. */
 void hud_select_ring_slot_pal(UiHud *object, int enabled, float value)
@@ -128,7 +123,6 @@ void hud_show_bolts_pal(UiHud *self, int value)
         F076896f4_FUN_00349AB8(&self->bolt_icon_morph, 0);
     }
 }
-
 
 
 extern void *bar_construct(void *p);

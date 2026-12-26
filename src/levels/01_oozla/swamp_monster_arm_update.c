@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* func_L01_003CC930 (4,624 bytes, 1 place). -O2 -G16 -Wa,-G16 -ffunction-sections
  * -frac2-hazard-labels.
  * - Plain (not sda) scalars for D_L01_001B255C / 001B2088 / 001A8F40 / 001B264C /
@@ -15,10 +15,8 @@
  *   addresses &v30/&v40/&v50/&v80/pv+0xDE (bucket of (plus (reg 1) N) is
  *   (14030 + N) % buckets). 1,172-1,175 insns all match.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
 
 extern s32 g_oozla_intro_stage;
 extern u8 *g_moby_l01_table;

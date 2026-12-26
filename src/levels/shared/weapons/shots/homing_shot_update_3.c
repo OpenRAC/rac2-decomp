@@ -6,49 +6,28 @@
 #include "structs/collision.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-extern void gravity_get_up_direction(char *, void *, int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastArcSin(float);
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/particles.h"
+#include "game/render.h"
 extern float g_camera_l00_position[4];
 
 typedef struct TuningA4A8 { char pad[0x70]; float damage; char tail[0x6c]; } TuningA4A8;
-extern SoundVoices g_sound_state;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern char g_shot_history_points[];
 extern unsigned short g_homing_moby_index_list[] MACRO_ADDR;
 extern CollisionHit g_collision_result;
 extern void *g_active_tether_object MACRO_ADDR;
-extern float *moby_get_private_value_0(void *);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecLength(void *);
-extern float FastSin(float);
-extern float math_fabs(float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern float FastAddRotations(float, float);
-extern void part_steer_effect_direction(int, void *, int);
-extern void table_clear_entry_flag(int);
-extern void vec_transform_or_copy(void *, void *);
-extern void RemoveMobyFromIndexList(void *, void *);
 extern void moby_get_offset_point(void *, void *);
 extern void moby_draw_glow_beam(void *);
 extern void ref_L00_0040A4A8_00(void (*)(void *), void *);
 extern void SpawnLineParticles(void *, void *);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int math_random_int_below(int);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern void *parented_explosion_spawn(void *, float, int, int, int, int, int, int, int, int, int, int, void *);
 extern void shot_draw_impact_beam(void *, void *, void *);
-extern void DeleteMoby(void *);
 extern int FastDecTimer(void *);
-extern float vec_distance_xy(void *, void *);
 
 
 typedef struct ProjectileStateA4A8 {
@@ -95,7 +74,7 @@ void homing_l00_shot_update_3(Moby *object)
     }
     {
         if (target != 0) {
-            health = moby_get_private_value_0(target);
+            health = moby_get_target_info(target);
             target_status = (unsigned char)(signed char)target->state;
             if (target_status == 0xfe) goto target_lost;
             if (target_status == 0xfd) goto target_lost;
@@ -247,7 +226,7 @@ void homing_l00_shot_update_3(Moby *object)
                 }
                 shot_draw_impact_beam(object, axis, hit_object);
                 RemoveMobyFromIndexList(object, g_homing_moby_index_list);
-                table_clear_entry_flag(state->handle);
+                effect_slot_free(state->handle);
                 DeleteMoby(object);
             } else if (FastDecTimer(&state->life) || vec_distance_xy(object->position, g_hero.motion.pos) > 60.0f) {
                 {
@@ -259,7 +238,7 @@ void homing_l00_shot_update_3(Moby *object)
                 }
                 state->sound = -1;
                 RemoveMobyFromIndexList(object, g_homing_moby_index_list);
-                table_clear_entry_flag(state->handle);
+                effect_slot_free(state->handle);
                 DeleteMoby(object);
             }
         }

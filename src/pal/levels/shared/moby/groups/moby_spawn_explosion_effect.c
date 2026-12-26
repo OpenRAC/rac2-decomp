@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/camera.h"
 typedef struct EffectState98 {
@@ -9,14 +11,6 @@ typedef struct EffectState98 {
     int visible, pad1c, a2, a3, a4, a5, a6, pad34, pad38, a7;
 } EffectState98;
 extern CameraSystem g_camera_l05_state;
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecCross(void *, void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern float fast_vec_dist(void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastArcSin(float);
 extern void emit_scaled_particle_burst_pal(void *, void *);
 
 /* Spawns an explosion effect at the position, with a camera shake when the hero is near, and starts

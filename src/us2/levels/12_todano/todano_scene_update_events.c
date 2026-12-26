@@ -1,6 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "game/moby.h"
 
 /* func_US2_L12_00300ED0, the USA v2.00 copy of func_L12_00300410: the same C, with the event
    gate D_001A79F0 != 0x33 added to the class 0xFA0 test (as the PAL copies have it). The element
@@ -56,24 +60,11 @@ extern int g_scene_spawn_param_f[] __attribute__((sda));
 extern int g_scene_spawn_param_i[] __attribute__((sda));
 extern int g_scene_spawn_param_h[] __attribute__((sda));
 
-extern void anim_start_startup_animations(void);
 extern void UpdateEquipmentPieces_us2(void *);
-extern void math_store_angle_update_result(void *, void *, unsigned int, unsigned int, float);
 extern void gfx_add_draw_callback_first(void (*)(void), void *);
 extern void todano_refresh_scene_tuning(void);
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern char *part_spawn_scaling(void *, void *, unsigned int, int, int, int, int, int);
-extern void DeleteMoby(void *);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern char *part_spawn_blast_effect_moby(void *, void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_add_random_offset(void *, float);
-extern void FastVecSub(void *, void *, void *);
 extern unsigned char *part_l00_spawn_spinning(void *, void *, int);
 
 /* Todano cutscene scene update (runs every frame). It marks and refreshes the scene objects, and in mode 5 it sprays effects from the two emitters and runs the current story event. (USA v2.00) */

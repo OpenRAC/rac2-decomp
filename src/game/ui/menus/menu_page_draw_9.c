@@ -2,6 +2,8 @@
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/pad.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -16,7 +18,6 @@
  */
 extern void SetupGifPaging(long);
 
-extern void DoGifPaging(void);
 
 void SetupGifPaging(long);
 
@@ -74,8 +75,6 @@ int old_options_page_enter(void)
 }
 
 
-
-extern PadState g_pad_state;
 extern MenuSystem g_menu_system;
 extern int resident_item_list_screen_update(int);
 
@@ -140,16 +139,13 @@ int gadget_help_page_enter(void)
 }
 
 
-
 /* func_002D36A0 is in its -G8 sibling. */
 
-extern int GetIconFrame(int, int);
 extern double __extendsfdf2(float);
 extern int __cmpdf2(double, double);
 extern double __subdf3(double, double);
 extern double __muldf3(double, double);
 extern int __fixdfsi(double);
-extern void hud_draw_sprite_gradient(int, int, int, int, int, int *);
 typedef struct {
     int value, displayChoice, selectionMask, requiredBits, icon;
 } PreviewChoice;
@@ -238,7 +234,6 @@ int moves_list_enter(void) {
 }
 
 
-
 extern UiState *g_ui[] __attribute__((sda));
 extern void *tab_screen_get_selected_value(void *);
 
@@ -253,7 +248,6 @@ int options_page_text_update(char *object) {
 
 /* func_002D53F0 is defined in 002D53F0.c. */
 
-extern void menu_clear_counter(void);
 extern void tab_screen_set_tables(char *, char *, char *, char *);
 extern void tab_screen_switch_tab(char *, int);
 extern char g_help_rows[], g_options_rows[], g_special_rows[];

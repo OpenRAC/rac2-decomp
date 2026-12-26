@@ -3,6 +3,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/save.h"
+#include "game/audio.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/camera.h"
 
 extern int g_current_map_index MACRO_ADDR;
 extern int D_001A79F0_gp SDATA(D_001A79F0);
@@ -21,25 +29,11 @@ extern u8 *g_pickup_first_moby __attribute__((sda));
 extern int g_collectible_spin_timer __attribute__((sda));
 extern int g_collectible_state_word __attribute__((sda));
 extern int g_collectible_flags[] __attribute__((sda));
-extern float math_random_angle(void);
 extern void moby_init_randomized_vars(void *);
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
 extern void part_draw_bolt_glow_rings(void *);
-extern int math_random_int_below(int);
 extern void part_spawn_sparkle_drift(void *);
-extern float fast_vec_dist(void *, void *);
-extern void value_set_entry_by_index(int, int);
-extern int MemcardSave(int, int);
-extern int PlayMobySound(int, int, void *);
-extern void DeleteMoby(void *);
 extern void cam_blend_moby_update(void *);
 extern void bobbing_l01_moby_update(void *);
-extern void anim_start_blended(void *, int, int, int);
-extern void set_hero_animation(int, int, float);
-extern int fast_dec_word_timer(void *);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
-extern void cam_set_mode_state(int);
 
 typedef union { float f[0x40]; int i[0x40]; s16 h[0x80]; u16 uh[0x80]; } Fields;
 
@@ -82,7 +76,7 @@ void spinning_collectible_update(Moby *actor)
             part_spawn_sparkle_drift(actor);
         if (fast_vec_dist(g_pickup_first_moby + 0x10, actor->position) < 1.5f) {
             g_collectible_spin_timer = 180;
-            value_set_entry_by_index(0x124B, -1);
+            msg_box_show_short_text_id(0x124B, -1);
             g_level_progress_flags[state->flag_index + (g_current_map_index << 2)] = 1;
             g_collectible_update_count++;
             MemcardSave(0, -1);
@@ -113,7 +107,7 @@ void spinning_collectible_update(Moby *actor)
             set_hero_animation(0, 0, 30.0f);
         if (actor->seq == 0 && fast_dec_word_timer((u8 *)state + 0x6C) != 0) {
             g_collectible_spin_timer = 180;
-            value_set_entry_by_index(0x1234, -1);
+            msg_box_show_short_text_id(0x1234, -1);
             g_level_progress_flags[state->flag_index + (g_current_map_index << 2)] = 1;
             g_collectible_update_count++;
             g_collectible_state_word = 0;

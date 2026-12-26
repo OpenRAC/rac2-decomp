@@ -3,6 +3,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 
 /* func_L03_003A40A0 (716 bytes, 12 places). The turn call uses func_002AAA00's real prototype,
  * float (void *out, float, float, float, float, void *in, int), and func_L03_0043AC40 takes the
@@ -18,17 +21,10 @@ extern float g_swingshot_particle_scale __attribute__((sda));
 extern int g_swingshot_particle_type __attribute__((sda));
 extern float g_swingshot_particle_size __attribute__((sda));
 extern float g_swingshot_offset_scale __attribute__((sda));
-extern void set_moby_color(void *, int, int, int);
 extern void global_record_reset(void *);
-extern float fast_arc_tan(float, float);
 extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 extern void cam_update_aim_target_candidate(void *);
-extern int moby_fuse_linked_objects(void *, void *, void *, int, int);
 
 /* Updates a Swingshot node moby: sets it up, aims it at the hero, shoots sparks, and re-arms it when its trigger turns on. */
 void swingshot_node_update(Moby *object) {
@@ -78,7 +74,7 @@ void swingshot_node_update(Moby *object) {
                 part_spawn_hero_relative(&position, &velocity, g_swingshot_particle_type, color, random, 0, g_swingshot_particle_size);
             }
         }
-        if (((Hero *)g_hero_l03_state_block)->state.current != 0x2B)
+        if (((Hero *)g_hero_l03_state_block)->state.current != HERO_STATE_GRAPPLE_SWING)
             cam_update_aim_target_candidate(object);
         break;
     case 2:

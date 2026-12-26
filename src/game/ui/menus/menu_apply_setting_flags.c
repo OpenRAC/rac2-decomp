@@ -2,6 +2,9 @@
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/pad.h"
+#include "game/audio.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 
 
 typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
@@ -34,9 +37,7 @@ extern MenuSystem g_menu_system;
 
 extern int g_scroll_list_index_copy[];
 
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 
-extern PadState g_pad_state;
 
 extern int resident_tab_screen_update_alt(int);
 
@@ -44,7 +45,6 @@ extern int resident_tab_screen_update(int);
 
 extern char *tab_screen_get_selected_entry(void *);
 
-extern void menu_start_action(int);
 
 /* Turns on a few menu setting flags when the panel exists and the matching options are set. */
 int random_stuff_page_enter(void)
@@ -149,7 +149,6 @@ extern int g_eight_entry_cursor __attribute__((sda));
 extern unsigned char g_special_item_collected_flags[8] __attribute__((sda));
 extern int g_arena_state_flag __attribute__((sda));
 extern short g_sequence_active_flag[];
-extern void data_set_small_value_and_refresh(int, int);
 
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
 typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;

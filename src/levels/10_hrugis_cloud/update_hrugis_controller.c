@@ -1,5 +1,13 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/moby.h"
+#include "game/hero.h"
+#include "game/save.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/math.h"
+#include "game/camera.h"
 
 /* A moby: one 0x100-byte entry of the moby table. */
 
@@ -56,12 +64,6 @@ typedef struct {
     u8 completions[4];          /* 0x66 */
 } SaveGame;
 
-/* The hero (g_hero), as far as the controller reads it. */
-typedef struct {
-    u8 pad0000[0x2290];
-    Moby *moby;                 /* 0x2290 */
-} Hero;
-
 extern MissionState g_mission_state;
 extern MissionSlot g_reward_slot_table[];
 extern SaveGame g_game_flag_table;
@@ -100,25 +102,15 @@ extern s32 g_mission_reward_level __attribute__((sda));
 extern s32 g_hud_sprite_table_base MACRO_ADDR;
 extern s32 g_reward_active_flag __attribute__((sda));
 
-extern void hero_set_state_value_a(s32 value);
-extern void hero_set_state_value_b(s32 value);
-extern s32 slot_find_active_in_chain(s32 index);
 extern void level_select_random_object(void);
 extern void level_store_pair_with_increment(s32 a0, s32 a1);
-extern void moby_set_flag_bit(Moby *moby, s32 enabled);
-extern s32 hero_l00_set_move_state(s32 action, s32 animate);
-extern void hero_set_state_value_c(s32 value);
 extern s32 LockedEntryMenuInput(void);
-extern void ship_save_transform_state(void);
-extern s32 subtitle_request_voice_line(s32 key, s32 selection);
 extern s32 status_any_record_nonzero(void);
-extern s32 fast_dec_word_timer(s32 *timer);
 extern void mission_first_update(Moby *moby);
 extern void mission_second_update(Moby *moby);
 extern void mission_third_update(Moby *moby);
 extern void UpdateGateCourse(Moby *moby);
 extern void level_store_value_pair(s32 a0, void (*callback)(void));
-extern s32 cam_is_mode_active(void);
 extern s32 DrawHrugisMissionHud(void);
 extern void mission_reset_counters(void);
 extern void mission_reset_counters_alt(void);

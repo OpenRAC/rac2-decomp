@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "pvars/space_ship.h"
 #include "structs/moby.h"
 extern float g_ship_thruster_spray_first_offset[4] __attribute__((sda));

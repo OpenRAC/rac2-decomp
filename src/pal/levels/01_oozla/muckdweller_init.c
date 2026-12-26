@@ -1,6 +1,8 @@
-#include "names.h"
-/* func_PAL_L01_003E1648, the PAL copy of func_L01_003DCF40: the same C, where rename func_002A7470 becomes func_PAL_002A7E68. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+/* func_PAL_L01_003E1648, the PAL copy of func_L01_003DCF40: the same C, where rename func_002A7470 becomes func_PAL_002A7E68. */
 #include "structs/moby.h"
 #include "pvars/muckdweller.h"
 #include "structs/hero.h"
@@ -10,14 +12,8 @@
 /* func_L01_00416A50 is defined in L01_003DA740.c (this unit has no $gp access for it). */
 
 
-extern void moby_set_state(void *,s32,s32);
 /* Tilting lift: initializes its height range, moves while the hero rides it,
  * and tilts toward the hero's offset projected on the object's axes. */
-extern s32 FloatToInt(f32);
-extern f32 math_random_signed_float_range(f32, f32);
-extern float path_l01_compute_segment_lengths(void *);
-extern void moby_set_controller_speed_limits(void *, f32, f32, f32, f32);
-extern s32 math_random_int_range(s32, s32);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern u8 *g_path_l01_table[] NOT_SDA;
 extern u8 g_muckdweller_init_data[] SDATA(D_L01_001B0900);

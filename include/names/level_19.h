@@ -236,7 +236,7 @@
 #define g_hero_l19_float_sequences          D_L19_00260E20
 #define g_hero_l19_state_data               D_L19_00260FB0
 #define g_hero_l19_blend_table              D_L19_00261010
-#define g_item_l19_record_table             D_L19_00265870
+#define g_weapon_l19_table                  D_L19_00265870
 #define g_item_l19_price_table              D_L19_0028E950
 #define g_train_draw_data_main              D_L19_003E10A0
 #define g_train_draw_data_extra             D_L19_003E1C98

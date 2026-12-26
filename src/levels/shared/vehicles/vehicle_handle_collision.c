@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/hero.h"
 
 extern char g_collision_l08_hit_point[], g_str_effect_name[] MACRO_ADDR;
 typedef struct { char pad[0x10]; VecQuad position; char tail[0xE0]; } ContactEntry;
@@ -16,12 +18,9 @@ extern int g_current_map_index;
 extern void vec_scale_to_length(void *,void *,float),FastVecAdd(void *,void *,void *);
 extern int coll_test_point(void *,int,float,void *);
 extern int CollLine(void *,void *,int,void *,void *);
-extern float fast_vec_dist(void *,void *);
 extern void FastVecSub(void *,void *,void *),reflect_vector(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
 extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern int snd_play_from_class_bank(int,int,void *,int),GetCollHitMaterial(void);
-extern int hero_l08_set_move_state(int,int);
 extern void anim_start_blended(void *,int,int,int),moby_set_state(void *,int,int);
 extern void moby_place_at_stored_transform(void *),set_hero_animation(int,int,float);
 

@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern int D_L00_001A904C_3 __attribute__((sda));
 extern void *tab_screen_get_selected_value(int x);

@@ -1,7 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern float IntToFloat(int);
+#include "game/math.h"
+#include "vector_math.h"
+
 struct PadState {
     u8 pad_0[0x100] __attribute__((aligned(16)));
     f32 analog[16];                      
@@ -43,10 +43,7 @@ struct PadState {
     u8 rep_timer;                        
 };
 typedef struct PadState PadState;
-extern struct { s32 word; u8 mirror; u8 rest[7]; } g_unlocked_item_flags MACRO_ADDR;
-extern float vec_length_xy(float *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
+extern struct { s32 word; u8 mirror; u8 rest[7]; } g_cheats MACRO_ADDR;
 
 /* Decodes a raw pad reading into held, pressed and released buttons and analog stick values, with mirroring, flick detection and auto-repeat (PAL). */
 void pad_decode_reading_pal(PadState *pad_state, u8 *reading, s32 length) {
@@ -81,7 +78,7 @@ void pad_decode_reading_pal(PadState *pad_state, u8 *reading, s32 length) {
             pad_state->analog[i] = IntToFloat(reading[i + 2]) * 0.003921569f;
         }
     }
-    if (g_unlocked_item_flags.mirror) {
+    if (g_cheats.mirror) {
         pad_state->analog[2] = -pad_state->analog[2];
         pad_state->analog[0] = -pad_state->analog[0];
         if (pad_state->held & 0x8000) {
@@ -117,7 +114,7 @@ void pad_decode_reading_pal(PadState *pad_state, u8 *reading, s32 length) {
     pad_state->released_unmasked = pad_state->released;
     pad_state->held_unmasked = pad_state->held;
     pad_state->unk348 = pad_state->held;
-    if (g_unlocked_item_flags.mirror) {
+    if (g_cheats.mirror) {
         pad_state->analog_prev[2] = -pad_state->analog_prev[2];
         pad_state->analog_prev[0] = -pad_state->analog_prev[0];
         if (((s32)pad_state->held_unmasked) & 0x8000) {

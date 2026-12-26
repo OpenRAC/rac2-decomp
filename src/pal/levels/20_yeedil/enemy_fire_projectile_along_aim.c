@@ -1,6 +1,9 @@
-#include "names.h"
-/* func_PAL_L20_004497B8, the PAL copy of func_L20_00443D58: the same C, where rename func_L20_00443B60 becomes func_PAL_L20_004495C0; rename func_L20_00449FD0 becomes func_PAL_L20_0044FC48; scale func_002A7820(0x12C, 0x258). */
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "vector_math.h"
+/* func_PAL_L20_004497B8, the PAL copy of func_L20_00443D58: the same C, where rename func_L20_00443B60 becomes func_PAL_L20_004495C0; rename func_L20_00449FD0 becomes func_PAL_L20_0044FC48; scale func_002A7820(0x12C, 0x258). */
 #include "pvars/yeedil_boss.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -46,7 +49,6 @@ extern int coll_sweep_from_object(char *, char *, int, int, float, float, float,
 
 /* func_L20_004429F0 is defined in L20_004429F0-g8.c. */
 
-extern int math_random_int_range(int, int);
 
 /* func_L20_00442CD8 is defined in L20_00442CD8-g8.c. */
 
@@ -110,13 +112,7 @@ char *enemy_fire_projectile_along_aim_pal(Moby *moby) {
 /* func_L20_004451C0 is defined in L20_004451C0-g16.c (it reaches two 16-byte vectors through $gp). */
 
 /* The level's own jump table (the label of the data blob at 0x002B5960). */
-extern int flag_set_first_pending(char *);
 
-extern int flag_is_third_pending_set(char *);
-
-extern float math_step_value_toward_target(char *, char *, float, float, float, float);
-
-extern int PlayMobySound(int, int, char *);
 
 extern unsigned char g_moby_group_flags[];
 /* The five behaviours the object's state byte selects; the table in the level's data
@@ -124,18 +120,12 @@ extern unsigned char g_moby_group_flags[];
 /* func_L20_00445890 is defined in L20_00445890-g8.c. */
 
 /* The level's own jump table (the label of the data blob at 0x002B5980). */
-extern int flag_set_first_pending(char *);
 
-extern int flag_is_third_pending_set(char *);
-
-extern float math_step_value_toward_target(char *, char *, float, float, float, float);
 
 extern unsigned char g_moby_group_flags[];
 
 /* The five behaviours the object's state byte selects; the table in the level's data
    holds the address of each. */
-extern int PlayMobySound(int, int, char *);
-extern SoundVoices g_sound_state;
 /* func_L20_00447640 is defined in L20_00447640-g8.c (it reads D_L20_001B2FB8 through $gp). */
 
 /* func_L20_00447748 is defined in L20_00447748-g8.c. */

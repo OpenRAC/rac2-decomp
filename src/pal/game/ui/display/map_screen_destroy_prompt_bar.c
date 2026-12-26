@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/text.h"
+#include "game/audio.h"
 
 extern unsigned char g_option_flag_c __attribute__((sda));
 
@@ -7,13 +9,9 @@ extern unsigned char g_option_flag_c __attribute__((sda));
 extern void prompt_bar_set_texts_pal(void *, char *, char *, char *);
 extern void prompt_bar_update_pal(void *);
 extern void prompt_bar_set_position(void *, float, float);
-extern int snd_play_from_global_bank(int, int, int);
 extern unsigned char g_option_toggle_b __attribute__((sda));
-extern char *GetLocalizedString(int);
 extern void prompt_bar_draw_pal(void *);
 extern void gfx_reapply_display_layout(void);
-extern void FontSetWindow(void *, int, int, int, int, int, int, int, int);
-extern void text_draw_window_small(void *, unsigned long, char *, int);
 extern short g_screen_adjust_offsets[];
 
 extern int Ffb202470_FUN_0033AB50(char *p);
@@ -104,7 +102,6 @@ char *widescreen_screen_construct_pal(UiToggleScreen *object)
 /* func_PAL_0033E160 is in 0033E160.c (-mno-split-addresses). */
 
 
-
 /* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
 
 
@@ -116,9 +113,6 @@ char *camera_screen_construct_pal(UiToggleScreen *object)
 }
 
 
-
-
-
 /* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
 
 
@@ -128,7 +122,6 @@ char *helpdesk_screen_construct_pal(UiToggleScreen *object)
     Ffb202470_FUN_0033AB50(&object->prompts);
     return object;
 }
-
 
 
 extern void Fc558ca70_FUN_0033AE28(char *p);
@@ -170,7 +163,6 @@ int helpdesk_screen_update_pal(UiToggleScreen *menu, int pad_flags)
 }
 
 
-
 extern void *prompt_bar_construct_pal(int);
 
 /* Destroys the audio menu: its prompt bar and two volume meters (PAL). */
@@ -184,22 +176,16 @@ char *sound_screen_construct_pal(UiSoundScreen *object)
 }
 
 
-
-
 typedef struct { int ids[2]; } SolTextPair;
 extern SolTextPair g_sound_screen_text_pair;
 extern char g_str_sound_screen_format[];
 extern void bar_draw(void *);
-extern void text_draw_right_aligned_medium(int, int, unsigned long, char *, int);
-extern int text_draw_centered_medium(int, int, unsigned long, char *, int);
 extern char g_str_toggle_menu_format[];
 extern void prompt_bar_draw_pal(void *);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
 extern SolTextPair g_toggle_menu_text_pair;
 extern char g_str_toggle_menu_format[];
 extern void prompt_bar_draw_pal(void *);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
 
 /* func_0033D028 uses small data in 0033D028-g8.c. */
@@ -245,7 +231,6 @@ char *subtitles_screen_construct_pal(UiToggleScreen *object)
 }
 
 
-
 extern void F5979c03f_FUN_0033AE28 (char *object);
 extern void F5979c03f_FUN_0033B018 (char *object, float x, float y);
 extern int F5979c03f_FUN_002E5E58 (int a, int b, int c);
@@ -271,8 +256,6 @@ int subtitles_screen_update_pal (UiToggleScreen *object, int flags)
   return (flags >> 6) & 1;
 }
 
-
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
 
 /* Draws the single-toggle menu: one option label with its current value (PAL). */
 void subtitles_screen_draw_pal(UiToggleScreen *object)
@@ -305,11 +288,6 @@ char *controls_screen_construct_pal(UiToggleScreen *object)
 }
 
 
-
-
-
-
-
 /* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
 
 
@@ -319,7 +297,6 @@ char *vibration_screen_construct_pal(UiToggleScreen *object)
     Ffb202470_FUN_0033AB50(&object->prompts);
     return object;
 }
-
 
 
 /* func_PAL_0033FB00, the PAL copy of func_0033DC30: the same C, with the three-string setup added. */
@@ -358,7 +335,6 @@ char *single_toggle_d_construct_pal(UiToggleScreen *object)
 }
 
 
-
 /* func_PAL_0033FDF8, the PAL copy of func_0033DEE0: the same C, with the three-string setup added. */
 int single_toggle_d_update_pal(UiToggleScreen *object, int flags)
 {
@@ -394,7 +370,6 @@ char *single_toggle_e_construct_pal(UiToggleScreen *object)
 }
 
 
-
 /* func_PAL_00340038, the PAL copy of func_0033E0D8: the same C, with the three-string setup added. */
 int single_toggle_e_update_pal(UiToggleScreen *object, int flags)
 {
@@ -420,7 +395,6 @@ int single_toggle_e_update_pal(UiToggleScreen *object, int flags)
 }
 
 
-
 extern int list_menu_get_selected_index_pal(int);
 
 /* Returns the address of the selected record in the list page owner (PAL). */
@@ -430,8 +404,6 @@ int list_page_get_selected_record_pal(UiListPage *owner)
     result = list_menu_get_selected_index_pal(owner);
     return (int)owner->rows + result * 0x14;
 }
-
-
 
 
 extern void *option_list_update_pal(char *, int);
@@ -456,9 +428,6 @@ int list_page_update_pal(UiListPage *object, int flags)
     option_list_set_position_pal(list, (object->position)[0], (object->position)[1]);
     return (flags >> 6) & 1;
 }
-
-
-
 
 
 void prompt_bar_draw(int);
@@ -490,10 +459,5 @@ char *planet_screen_construct_pal(UiPlanetScreen *object)
     cam_init_object_table_d(&object->name_label);
     return object;
 }
-
-
-
-
-
 
 

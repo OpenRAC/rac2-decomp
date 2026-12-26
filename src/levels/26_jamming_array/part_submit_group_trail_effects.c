@@ -1,5 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FlyingCreatureVars {
@@ -81,19 +87,8 @@ extern float g_flying_creature_turn_degrees __attribute__((sda));
 extern unsigned short g_flying_creature_value_a __attribute__((sda));
 extern unsigned short g_flying_creature_value_b;
 extern float g_hero_l26_origin[4];
-extern float gravity_get_center_distance(char *);
-extern int math_random_int_below(int);
-extern void enemy_spawn_child_parts(char *, char **, int, int);
-extern void moby_set_state(unsigned char *, unsigned char, int);
-extern void anim_start_blended(void *, int, int, int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern int moby_apply_damage_to_object(void *, void *, int);
 extern void moby_l26_set_group_alert_flag(void *);
 extern int weapon_select_aim_target(void *, int, void *, int, float, float);
-extern void matrix_from_basis_rows(void *, void *);
-extern void gravity_get_up_direction(char *, char *, int);
-extern void group_destroy_attached_parts(char *, char *);
 
 /* Sets up a flying creature on its first frame. Each frame after that it reacts to the hero being
    close, updates its movement and returns 1 once it is finished and should be removed. */

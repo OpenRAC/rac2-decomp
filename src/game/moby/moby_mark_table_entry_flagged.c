@@ -1,9 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/ui.h"
 
 extern int ref_L00_00312060_01;
 
@@ -112,7 +115,6 @@ ASM_FUNC("asm/game", func_002A6640);
 ASM_FUNC("asm/game", func_002A677C);
 
 
-
 typedef struct {
     unsigned char pad00[0x46];
     short kind;
@@ -137,10 +139,7 @@ extern int g_hero_health_percent;
 extern void moby_count_kill_or_event(Moby *, int);
 extern void STUB_printf(char *, int, int, int);
 extern int stat_scale_by_nibble_lookup(char *, int, int);
-extern char *moby_get_private_value_0(Moby *);
-extern void level_forward_value_b(int);
-extern float fast_vec_dist(void *, void *);
-extern int FloatToInt(float);
+extern void hud_meter_show(int);
 extern void moby_spawn_bolt_pickups(Moby *, int, int, int, int, int, float);
 
 /* Gives out the reward when an enemy or crate is destroyed: counts the kill, works out the bolts and scatters them. */
@@ -175,7 +174,7 @@ void SetDeathBits(Moby *moby, int flags, int arg)
             if (((unsigned short)moby->uid & 1) ? (n >> 4) & 8 : n & 8) reward = stat_scale_by_nibble_lookup(g_reward_scale_table_b, (short)count, moby->uid);
             else reward = stat_scale_by_nibble_lookup(g_reward_scale_table_a, (short)count, moby->uid);
         }
-        info = moby_get_private_value_0(moby);
+        info = moby_get_target_info(moby);
         if (info && (unsigned char)info[0x17] != 255) {
             if (slot >= 0) {
                 total = 0;
@@ -188,7 +187,7 @@ void SetDeathBits(Moby *moby, int flags, int arg)
         }
         g_player_stats.reserve -= bonus;
         g_player_stats.earned += reward + bonus;
-        level_forward_value_b(720);
+        hud_meter_show(720);
     }
     extra = (g_player_stats.extra + 49) / 50;
     g_player_stats.extra -= extra;
@@ -244,17 +243,13 @@ void SetDeathBits(Moby *moby, int flags, int arg)
 }
 
 
-
 typedef struct {
     char pad[0x48];
     unsigned char *anims[1];
 } Model;
 
-extern void anim_start_immediate(unsigned char *, int, int);
 extern int moby_alloc_object_slot(void *);
 extern void func_002A2450(void *, int);
-extern void update_moby_animation_state(void *);
-extern float IntToFloat(int);
 extern VecQuad ref_L00_002A7470_00[];
 
 /* Starts an animation on an object, blending into it over some frames, or switching at once if there are none. */
@@ -305,10 +300,7 @@ typedef struct {
 } Class;
 
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
-extern u8 g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
-extern WeaponRow g_weapon_table[];
-extern int math_random_int_below(int);
 
 /* Picks a random item to drop, preferring kinds the player has fewer of than the limit. */
 int PickAmmoDropItem(int unused, int *out)

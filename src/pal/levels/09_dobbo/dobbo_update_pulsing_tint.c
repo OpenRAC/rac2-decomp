@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "pvars/wandering.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,13 +13,11 @@ extern s32 g_release_effect_state __attribute__((sda));
 extern s32 g_release_busy_flag __attribute__((sda));
 extern s32 func_323340(char *moby, char *a1, s32 a2);
 extern s32 g_current_map_index;
-extern s32 moby_apply_damage_to_object(char *moby, char *a1, s32 a2);
 extern s32 weapon_select_aim_target(char *moby, s32 a1, s32 a2, s32 a3, f32 f12, f32 f13);
 extern s32 g_max_l09_group_id;
 extern u8 *D_L09_001B285C_1;
 extern u16 *g_track_entry_table[];
 extern s32 g_dobbo_glow_colors[2];
-extern s32 FastTweenColor(s32, s32, f32);
 typedef struct {
     s32 a, b;
 } ColorPair;
@@ -27,10 +27,6 @@ typedef struct {
 } TintedObject;
 extern ColorPair g_dobbo_tint_colors[2];
 extern s32 g_frame_l09_counter;
-extern f32 FastAddRotations(f32, f32);
-extern f32 FastSin(f32);
-extern void moby_transform_joint_point(u8 *, s32, u8 *);
-extern void gfx_add_draw_callback_first(void *, u8 *);
 void dobbo_draw_pulsing_glows(u8 *moby);
 extern u8 g_dobbo_spin_angle_base __attribute__((sda));
 extern u8 g_moby_nibble_table[];

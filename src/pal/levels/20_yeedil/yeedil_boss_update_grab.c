@@ -1,27 +1,22 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/yeedil_boss.h"
 #include "structs/vector.h"
 extern char g_effect_color_table[] __attribute__((sda));
 extern float g_yeedil_grab_turn_scale SDATA(D_L20_001B2124);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float FastAddRotations(float, float);
-extern float vec_distance_xy(void *, void *);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern int moby_start_effect_from_entry(void *, float);
 extern int moby_move_to_target_temp_limits_pal(void *, void *, int, float, float, float);
 extern void vec_transform_by_object_or_given(void *, void *, void *, int);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern int coll_sweep_from_object(void *, void *, int, float, float, float, int, int,
                           int);
 extern void moby_l00_raise_state_to_8(void *);
 extern void moby_raise_state_to_eight_copy(void *);
-extern int path_push_point_away(void *, void *, void *, float);
 
 /* Runs one step of the enemy grab move. It turns toward the hero, keeps the hero held close, throws effects around, and wakes up a nearby turret. (PAL) */
 int yeedil_boss_update_grab_pal(Moby *obj) {
@@ -68,9 +63,9 @@ int yeedil_boss_update_grab_pal(Moby *obj) {
         }
     }
     if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
-        if (vec_distance_xy((&g_hero.motion), obj->position) <= 4.0f) {
+        if (vec_distance_xy((g_hero.motion.pos), obj->position) <= 4.0f) {
             g_hero.motion.pos[2] += 5.0f;
-            g_hero.motion.pos[2] = coll_probe_ground_height_below((&g_hero.motion), 0, 0.5f);
+            g_hero.motion.pos[2] = coll_probe_ground_height_below((g_hero.motion.pos), 0, 0.5f);
             g_hero.move_lock_timer = 5;
             g_hero.collision_off_frames = 5;
         }

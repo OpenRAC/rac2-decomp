@@ -1,5 +1,9 @@
 /* func_PAL_L15_004371B0, the PAL copy of func_L15_00431590: the same C. */
 #include "common.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 /* func_PAL_L15_004371B0: draws the Gorn HUD's two sprite pairs, the timed sprite pair (fading in for its
    first frames and out for its last ones, drawn in full with the countdown icon and the frame count
@@ -35,14 +39,8 @@ extern s32 g_screen_l15_mode;
 extern Block g_gorn_hud_color;
 extern char g_str_gorn_hud_format[] MACRO_ADDR;
 
-extern void *image_table_find(void *, s32);
 extern void gfx_draw_scaled_object_two_axes(void *, s32, f32, f32, f32, f32, f32);
-extern s32 fast_dec_word_timer(s32 *);
-extern f32 IntToFloat(s32);
-extern s32 GetIconFrame(s32, s32);
-extern void hud_draw_sprite_gradient(s32, s32, s32, s32, s32, Block *);
 extern s32 sprintf(char *, char *, ...);
-extern void text_draw_medium(s32, s32, u64, char *, s32);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)

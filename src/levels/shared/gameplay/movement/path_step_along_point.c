@@ -1,9 +1,8 @@
-#include "include_asm.h"
-#include "structs/moby.h"
 #include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
 
 extern char *g_path_l18_table[];
-extern f32 fast_vec_dist(void *, void *);
 
 /* Path walker (the func_L14_00423CD0 body without the wrap): copies the current point, steps
    the index once the object is within the radius, and says whether the index is still on the

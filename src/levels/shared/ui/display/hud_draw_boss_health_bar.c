@@ -1,15 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/math.h"
 /* func_L02_003FE768: the boss health bar (shared by Maktar and Joba).
  * Own -G8 unit. Each screen edge is rounded into t and converted in a one-pass group
  * (docs/build/compiler-notes.md, source methods shared with RAC1): the group's loop notes keep
  * the D_001A7B90 mode load after the conversions, as retail schedules it. Without the
  * groups the load is hoisted across them (0 of 2 places).
  */
-#include "common.h"
-extern void VU1_addGSregister(unsigned int, unsigned long long);
-extern int FloatToInt(float);
-extern int math_lerp_int_fraction(int, int, float);
-extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
 extern int g_boss_bar_left __attribute__((sda));
 extern int g_boss_bar_right[] __attribute__((sda));
 extern int g_boss_bar_top[] __attribute__((sda));

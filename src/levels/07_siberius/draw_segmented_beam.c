@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -17,16 +18,6 @@ typedef struct DrawSegmentedBeamVars {
    word) through lui. */
 
 extern void beam_get_end_points(void *a, void *start, void *end);
-extern void FastVecSub(void *out, void *a, void *b);
-extern void FastVecCross(void *out, void *a, void *b);
-extern void vec_scale_to_length(void *out, void *a, f32 scale);
-extern void FastVecAdd(void *out, void *a, void *b);
-extern f32 FastVecLength(void *v);
-extern f32 FastAddRotations(f32 a, f32 b);
-extern s32 FastTweenColor(s32 from, s32 to, f32 t);
-extern void gfx_init_quad_packet_state(void *packet, s32 a, s32 b, s32 c);
-extern void draw_world_quad(void *packet, void *a, s32 b);
-extern void gfx_draw_billboard_quad(void *pos, s32 id, s32 color, s32 a, f32 size, f32 b, f32 rotation);
 extern u8 g_hero_position_block[] NOT_SDA;
 extern s32 g_beam_texture_param __attribute__((sda));
 extern s32 g_beam_l07_core_color __attribute__((sda));

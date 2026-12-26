@@ -1,16 +1,14 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 
 extern char g_camera_eye_state[];
 
-extern void FastVecAdd(void *, void *, void *);
-extern void quaternion_nlerp(void *, void *, void *, float);
 extern void quaternion_to_matrix(void *, void *);
-extern void copy_matrix3x4(void *, void *);
-extern void mat_transform_via_copy(void *, void *);
-extern float math_cosine_blend(float, float, float);
 
 /* Advances the two blend weights of a transition and refreshes its eased
    position; returns 1 when both are already complete. */

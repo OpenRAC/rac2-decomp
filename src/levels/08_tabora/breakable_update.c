@@ -2,21 +2,14 @@
 #include "pvars/breakable.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
-extern void moby_set_state(void *,int,int);
-extern float FastAddRotations(float,float);
-extern char *moby_get_hit(void *,int,int);
-extern float moby_update_aim_target_strength(void *,void *);
-extern void gfx_start_color_fade(void *,void *);
-extern void gfx_update_color_fade(void *,void *);
-extern int PlayMobySound(int,int,void *);
-extern void set_moby_color(void *,int,int,int);
-extern int moby_count_group_not_in_state(int,int);
-extern int math_random_int_range(int,int);
-extern void part_spawn_bolt_pickups(void *,int,int,int,int,int,float);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,int);
-extern void DeleteMoby(void *);
 extern int g_active_emitter_count __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern int g_breakable_effect_ids[];

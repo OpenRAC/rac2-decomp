@@ -2,6 +2,8 @@
 #include "structs/menu.h"
 #include "structs/ui_pal.h"
 #include "structs/memcard.h"
+#include "game/ui.h"
+#include "game/save.h"
 
 /* func_PAL_002DE110, the PAL copy of func_002DD400 (src/game/save/save_slot_menu_update_with_confirm.c, where its notes are):
    the same C, where the flag D_001B1A3C goes through func_PAL_00299518 and func_PAL_00299520, the
@@ -13,7 +15,6 @@ typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; int f44; 
 typedef struct { char p00[0x12C]; int f12c; } SaveScreen;
 
 extern PadState g_pad_state;
-extern MemoryCardState g_memcard_state;
 extern SaveScreen g_page_title_save_question;
 extern SaveScreen g_page_save_at_end_question;
 extern int g_save_menu_cursor[];
@@ -35,11 +36,8 @@ extern void popup_set_row_pal(char *, int);
 extern void level_restart_keep_progress_pal(int);
 extern void save_clear_slot_and_start_pal(int, int);
 extern void load_data_and_setup_callback(void);
-extern void save_load_game_data_reset_menu(void);
 extern int menu_send_request_pal(int, char *);
 extern int request_begin_slot(int, int, int, int, int);
-extern int menu_get_counter(void);
-extern int menu_get_mode(void);
 extern void func_PAL_002DFF60(int, int);
 extern int menu_get_pending_value_pal(void);
 extern int menu_take_pending_value_pal(void);

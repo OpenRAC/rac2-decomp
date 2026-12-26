@@ -1,34 +1,26 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/moby.h"
 
 /* func_US2_002F95E8, the USA v2.00 copy of func_002F8768: the same C, plus a call whose result
    becomes the last argument of func_0026F780, and three callees that moved.
    Level reset: frees the two sound handles, restores the camera pose from the 16-byte
    default (a quadword copy of the small-data vector, so this unit is built with -G16). */
-#include "common.h"
 #include "structs/music.h"
 #include "structs/hero.h"
 typedef struct { char pad[0x28]; char *obj; char pad2[0x60 - 0x2C]; int f60; char pad3[0x78 - 0x64]; int f78; int f7C; char pad4[0x8C - 0x80]; int f8C; } Reset;
 typedef struct { float v[4]; } Vec4 __attribute__((aligned(16)));
 extern Reset g_vendor_menu_state;
-extern MusicStreamState g_music_state;
 extern int g_current_game_mode __attribute__((sda));
 extern Vec4 g_shop_camera_vec __attribute__((sda));
-extern void set_animation_parameter(int, int);
 extern void hud_tick_countdown(void);
-extern unsigned int stub_empty_8(int, int);
 extern void stub_empty_4(void);
 extern int mode_is_two_us2(void);
-extern void stub_empty_14(char *, void *, int, int);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastAddRotations(float, float);
-extern void cam_set_mode_state(int);
 extern void shop_clear_preview(void);
-extern void DeleteMoby(void *);
-extern void snd_ContinueAllSoundsInGroup(int);
-extern void music_Unpause(void);
-extern int snd_Pump(void);
 
 void shop_reset_menu_camera_us2(void)
 {

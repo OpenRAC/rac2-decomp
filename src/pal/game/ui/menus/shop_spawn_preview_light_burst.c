@@ -1,9 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef int s32;
-
-typedef float f32;
+#include "common.h"
 
 /* func_PAL_00301178, the PAL copy of func_00300048: the same C, where the count
    ref_L00_00300048_04 returns is scaled to 50 Hz before it is passed on.  The

@@ -1,7 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 /* func_PAL_L03_003CBB00, the PAL copy of func_L03_003C7AC0: the same C, where 1.0f / 60.0f becomes
    0.020000001f; 0.000277777785f becomes 0.00040000002f. */
-#include "common.h"
 #include "pvars/spring_holder.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -12,21 +16,7 @@ extern float g_held_platform_turn_degrees __attribute__((sda)),g_held_platform_m
 extern float g_held_platform_clamp_scale __attribute__((sda)),g_held_platform_other_clamp_scale __attribute__((sda)),g_held_platform_special_clamp_scale __attribute__((sda));
 extern u8 g_held_platform_state_byte __attribute__((sda));
 extern float g_hero_l03_aux_state NOT_SDA, g_collision_hit_height NOT_SDA;
-extern SoundVoices g_sound_state;
-extern float FastAddRotations(float,float);
-extern void euler_rotation_basis(void *,void *);
-extern float FastVecLength(void *);
-extern int PlayMobySound(int,int,void *);
-extern void snd_stop_voice(int);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void vec_clear_128(void *);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_clamp_length(void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern int path_push_point_away(int,void *,void *,float);
 extern int CollLine(void *,void *,int,void *,int);
-extern void moby_update_ground_check(void *);
 /* Moves the held platform from the stick input, with braking, and keeps its sound and ground check up to date. (PAL: 50 Hz timings) */
 void held_platform_move_by_input_pal(Moby *moby)
 {

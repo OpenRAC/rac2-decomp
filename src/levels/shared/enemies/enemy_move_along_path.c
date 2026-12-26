@@ -2,11 +2,10 @@
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 struct family_27f9_object;
-extern float moby_turn_toward_position(struct family_27f9_object *, float *, float *, float, float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern void coll_move_resolve_collisions(char *, char *, void *, void *, char *);
 extern char *g_path_l09_table[];

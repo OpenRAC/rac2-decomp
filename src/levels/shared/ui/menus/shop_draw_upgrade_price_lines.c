@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/weapon_row.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/save.h"
 
 /* Partial model and class layouts measured from the item fields. */
 typedef struct { int group; int pad[3]; } UpgradeGroup;
@@ -14,8 +17,6 @@ typedef union {
 extern UpgradeModel g_purchase_menu_model;
 extern unsigned char g_movie_seen_flags[] __attribute__((sda));
 extern int g_shop_upgrade_string_ids[] __attribute__((sda));
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern char g_str_shop_price_format[10];
 extern char g_str_shop_price_line_format[9];
 extern char g_str_shop_upgrade_format[9];
@@ -27,14 +28,8 @@ extern int g_shop_price_second_y;
 extern int g_shop_price_third_x __attribute__((sda));
 extern int g_shop_price_third_y;
 extern float g_menu_slide_scale;
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, char *, ...);
-extern int text_draw_centered_medium(int, int, unsigned long long, unsigned char *, int);
-extern void text_format_number_with_separators(char *, int);
-extern int GetIconFrame(int, int);
 extern int text_measure_width_second_set(unsigned char *, int);
-extern void hud_draw_sprite_gradient(int, int, int, int, int, unsigned int *);
-extern int save_count_items_above_baseline(void);
 
 /* Draws the upgrade name, its price and the player's current amount, each with a bolt icon, unless the upgrade is already owned. */
 void shop_draw_upgrade_price_lines(void) {

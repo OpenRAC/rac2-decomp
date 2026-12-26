@@ -1,19 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 /* func_PAL_L00_003F9B90, the PAL copy of func_L00_003F5750: the same C, where 0.016666668f becomes
    0.020000001f. */
-#include "include_asm.h"
-#include "common.h"
 #include "pvars/vaporizer_bolt.h"
 #include "structs/moby.h"
 
-extern char *level_get_slot_body(int a0, int a1);
-
 extern void vaporizer_set_chain_joint_offset(char *rec, int index);
 
-extern float IntToFloat(int);
-extern float math_wrap_angle_to_pi(float);
-extern float math_random_float_range(float,float);
-extern float math_random_signed_float_range(float,float);
 extern float g_vaporizer_joint_angle_min __attribute__((sda));
 extern float g_vaporizer_joint_angle_max __attribute__((sda));
 extern float g_vaporizer_joint_angle_step __attribute__((sda));

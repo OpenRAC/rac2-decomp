@@ -1,6 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/audio.h"
 
 extern unsigned int g_entity_group_lists[];
 extern char *g_moby_l02_pool;
@@ -11,19 +16,11 @@ extern float g_explode_piece_params_a[2] __attribute__((sda));
 extern float g_explode_piece_params_b[2] __attribute__((sda));
 extern float g_explode_piece_params_c[2] __attribute__((sda));
 extern int g_explode_color __attribute__((sda));
-extern float FastSin(float x);
-extern float FastAddRotations(float a, float b);
-extern float fast_subtract_rotations(float a, float b);
-extern void path_sample_position(int *path, int seg, void *pos, void *rot, int flags, float t);
-extern void *moby_get_hit(void *e, int a1, int a2);
 extern void part_explode_object_into_pieces_pal(void *a0, void *a1, void *a2, void *a3, int t0, int t1, int t2, int t3,
                               int s0, int s1, int s2);
-extern void moby_compute_local_point(char *a0, float *a1, float f12, float f13, float f14);
-extern int PlayMobySound(int a0, int a1, void *a2);
 extern void SpawnExplosionEffects_pal(void *a0, float f12, void *a1, float f13, void *a2, float f14, int a3,
                           float f15, int t0, int t1, float f16, float f17, int t2, float f18,
                           int t3, int s0, int s1, int s2, int s3);
-extern float ApproachValue(float *p, float a, float b);
 extern void update_lamp_glow_effects_pal(void *e);
 extern void blinking_lamp_update_pal(void *e);
 extern void func_002A0F48(void *e);

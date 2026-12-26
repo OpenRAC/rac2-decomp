@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 extern char *g_movie_player_state[] __attribute__((sda));
 extern char *g_movie_buffer_pool[] __attribute__((sda));
 extern char g_movie_play_message[];

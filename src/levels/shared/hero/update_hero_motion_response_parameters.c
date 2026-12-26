@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 extern char g_hero_item_attach_records[];
 
-
-extern float math_fabs(float);
 
 /* Prefix views; the storage declarations above keep the owners' extents unknown. */
 typedef struct {

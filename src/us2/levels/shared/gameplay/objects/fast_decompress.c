@@ -1,4 +1,4 @@
-#include "include_asm.h"
+#include "common.h"
 
 /* Original assembly: the first 720 bytes are func_0029D4D0 (src/game/ui/menus/menu_resident_panels.c, original assembly:
    a qmtc2 VU0 op, 15 trapping add/addi and three alternate entries), followed by an 84-byte tail

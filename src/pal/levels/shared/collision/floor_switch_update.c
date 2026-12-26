@@ -1,15 +1,11 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
 /* func_PAL_L09_0041FC4C, the PAL copy of func_L09_0041A700: the same C, where 0.10472f becomes 0.12566373f. */
 
-extern int PlayMobySound(int, int, void *);
-extern float vec_distance_xy(void *, void *);
-extern float math_random_angle(void);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern int FloatToInt(float);
 
 extern int g_current_map_index __attribute__((sda));
 /* Flag bytes indexed by level * 16 + owner; 3-bit counters indexed by level * 1024, two per byte. */

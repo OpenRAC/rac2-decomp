@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* func_PAL_L04_002D9718, the PAL copy of func_L04_002D9780: the same C, where lit 0.024f becomes 0.0288f. */
 
 /* SPDX-License-Identifier: MIT
@@ -24,7 +24,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/hero.h"
 
 extern f32 ref_L04_002D9780_00(void *, void *, void *, s32);

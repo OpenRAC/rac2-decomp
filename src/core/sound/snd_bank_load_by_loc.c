@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 /* snd_BankLoadByLoc and snd_BankLoadFromIOP (989snd): synchronous bank loads over RPC.
 
    Both end by waiting for the RPC reply word, which RAC1 writes as a plain
@@ -12,7 +14,6 @@
    - -fno-gcse stops PRE hoisting the %hi instead.
    -fno-cse-follow-jumps keeps the separate read at `reread`, which reorg moves into
    the branch's delay slot, where retail reads the reply again through $gp. */
-#include "common.h"
 
 extern int g_snd_cd_read_active __attribute__((sda));
 extern int g_snd_bank_load_status __attribute__((sda));
@@ -32,9 +33,6 @@ extern char g_str_snd_iop_load_start[];
 extern char g_str_snd_iop_load_busy[];
 
 extern void printf(const void *, ...);
-extern int snd_CheckLoadInProgress(int);
-extern int snd_Pump(void);
-extern void FlushCache(int);
 extern int sif_rpc_is_handle_valid(const void *);
 extern int sceSifCallRpc(const void *, int, int, int *, int, unsigned int *, int, int, int);
 

@@ -3,6 +3,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
 typedef struct { char pad0[0x18]; char *moby; } Hit;
 typedef struct {
     float vel[4];
@@ -28,42 +32,21 @@ typedef struct {
 } Rocket;
 extern int CollLine(void *, void *, int, char *, int);
 extern int coll_process_hit(void *, int, char *, int, float);
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern void euler_rotation_basis(void *, void *);
-extern void copy_matrix_rotation(void *, void *);
-extern void copy_matrix3x4(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern float FastAddRotations(float, float);
 extern void DeleteMoby(void *);
-extern char *moby_get_private_value_0(void *);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void mat_get_euler_angles(void *, void *);
+extern char *moby_get_target_info(void *);
 extern int moby_is_in_special_class_range(void *);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern char *SelectBestTargetInCone(void *, void *, float, float, int *, int, int, int, float, float, float, int, void *);
-extern void gravity_get_up_direction(void *, void *, int);
 extern void moby_init_child_from_parent(void *, void *, int);
 extern int part_alloc_effect_slot(void *, float, float, float, void *);
 extern void cam_offset_point_by_side_direction(void *, void *, float);
-extern void level_init_pending_slot(void *, void *);
-extern void level_append_record_to_table(void *, int, int, float);
-extern char *level_get_slot_body(int, int);
-extern int *level_get_slot_header(int, int);
-extern u8 g_item_slot_to_record[];
+extern void moby_trail_start(void *, void *);
+extern void moby_trail_add_copy(void *, int, int, float);
 extern int g_hero_locked_flag MACRO_ADDR;
 extern int g_active_tether_object MACRO_ADDR;
 extern unsigned int g_guided_rocket_slot MACRO_ADDR;
 extern char g_camera_l00_state[];
 extern char g_cam_follow_matrix[];
 extern Hit g_collision_result;
-extern WeaponRow g_weapon_l00_table[];
 typedef struct { char pad[0x150]; float v[4]; } View;
 #define VIEW (((View *)D_L00_001B8C80)->v)
 /* Creates a guided rocket (class 2170) for the owner, places it at the muzzle, aims it and picks a target if there is one. Returns the new rocket, or 0 if it could not be set up. */
@@ -150,7 +133,7 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
              && *(s16 *)(*(char **)(g_collision_result.moby + 0x24) + 0x46) == 5)
             || moby_is_in_special_class_range(g_collision_result.moby) != 0)) {
         vars->target = g_collision_result.moby;
-        target_vars = moby_get_private_value_0(vars->target);
+        target_vars = moby_get_target_info(vars->target);
         if (target_vars) {
             gravity_get_up_direction(rocket->position, direction, 1);
             FastVecScale(offset, direction, *(float *)(target_vars + 0x10));
@@ -207,12 +190,12 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
         used_flags[vars->trail_slot] = 1;
         vars->history_count = 0;
         slot_data += slot_offsets[0];
-        level_init_pending_slot(rocket, slot_data + vars->trail_slot * 0x150);
+        moby_trail_start(rocket, slot_data + vars->trail_slot * 0x150);
         if (g_active_tether_object != 0)
-            level_append_record_to_table(vars->trail_slot * 0x150 + slot_data, 0x30, 1, 0.0f);
+            moby_trail_add_copy(vars->trail_slot * 0x150 + slot_data, 0x30, 1, 0.0f);
         else {
-            level_append_record_to_table(vars->trail_slot * 0x150 + slot_data, 0x30, 2, 0.0f);
-            level_append_record_to_table(vars->trail_slot * 0x150 + slot_data, 0x17, 3, 0.0f);
+            moby_trail_add_copy(vars->trail_slot * 0x150 + slot_data, 0x30, 2, 0.0f);
+            moby_trail_add_copy(vars->trail_slot * 0x150 + slot_data, 0x17, 3, 0.0f);
         }
     }
     math_build_axis_angle_quat(direction, rocket->rot_rows, vars->roll);

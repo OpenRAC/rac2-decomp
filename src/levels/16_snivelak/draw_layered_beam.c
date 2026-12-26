@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 extern unsigned int g_effect_texture_a __attribute__((sda));
 extern unsigned int g_effect_texture_b __attribute__((sda));
@@ -27,14 +29,6 @@ extern float g_billboard_side_length_b __attribute__((sda));
 extern float g_billboard_size __attribute__((sda));
 extern float g_camera_l16_position[];
 extern void gfx_init_quad_packet_block_copy(void *);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void draw_world_quad(void *, int, int);
-extern float math_random_angle(void);
-extern void gfx_draw_billboard_quad(void *, int, int, int, float, float, float);
 
 /* Draws layered beam quads with scrolling texture coordinates and an end glow. */
 /* Draws a glowing beam with scrolling layers towards the camera. */

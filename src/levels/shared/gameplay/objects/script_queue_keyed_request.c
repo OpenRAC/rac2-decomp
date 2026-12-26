@@ -1,9 +1,8 @@
-#include "names.h"
+#include "common.h"
 /* Unless 0x48 already holds the key with no pending value at 0x3C, stores the key at 0x48
    when 0x4E and 0x96 are clear, and otherwise queues it at 0x3C/0x3E. Own unit:
    -frac2-gcse-unsplit-edges lets PRE share the table's high half between the head and
    the tail block. */
-typedef unsigned char u8;
 
 extern u8 g_script_request_table[];
 

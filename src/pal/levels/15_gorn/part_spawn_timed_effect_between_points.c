@@ -2,10 +2,9 @@
 #include "pvars/gorn_armed_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_PAL_L15_00437CD0, the PAL copy of func_L15_004320B0: the same C, where scale func_00283CF0(func_002A7878(6.0f, 10.0f)). */
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
 extern short g_part_channel_timers[] __attribute__((sda));
 extern short g_part_channel_reload_values[] __attribute__((sda));
 

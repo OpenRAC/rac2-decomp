@@ -2,8 +2,8 @@
 #include "pvars/spinning_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/hero.h"
 
-extern void set_hero_animation(int, int, float);
 
 /* Switches the player between the push animation states depending on the object's value. */
 void hero_switch_push_anim_state(Moby *object)

@@ -1,17 +1,14 @@
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-extern SoundVoices g_sound_state;
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/render.h"
 extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
-extern void snd_stop_voice(int);
-extern void moby_set_state(char *,int,int);
-extern void gfx_add_draw_callback_third(void *,void *);
 extern float math_wrap_angle_full_turn(float);
 extern void DrawAnimatedPrisonQuads(char *);
-extern float math_random_float_range(float, float);
-extern int flag_is_third_pending_set(void *);
-extern int flag_set_first_pending(void *);
-extern float FastSin(float);
 extern int g_frame_tick_counter;
 extern int D_L14_001B20C8_1 __attribute__((sda));
 extern float g_spark_quad_angles[32], g_spark_quad_progress[32];

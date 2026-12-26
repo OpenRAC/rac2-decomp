@@ -2,6 +2,10 @@
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
 
 /* Level 08 data.  tools/build.py binds D_L08_XXXXXXXX at its address in level 08, and the
    `sda` declaration is what makes cc1 emit the one-instruction form the assembler can turn
@@ -93,12 +97,6 @@ s32 moby_handle_is_past_early_state(s32 handle) {
     return 1;
 }
 
-extern f32 math_random_float_range(f32, f32);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
 
 /* func_L08_00425628 is isolated in L08_00425628.c. */
 
@@ -129,12 +127,6 @@ void creature_pick_random_target(Moby *moby) {
     UpdateTaboraSwingTarget(moby);
 }
 
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern f32 FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern s32 math_closest_point_on_polygon_edge(void *, void *, void *, s32);
 extern int *g_path_list_table[];
 
 /* The actor's per-frame world transform: the record's own position goes through the
@@ -207,9 +199,6 @@ void moby_halve_linked_scale(char *moby) {
 }
 
 extern void moby_update_ground_probe(char *);
-extern int moby_apply_damage_to_object(char *, char *, int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* The record's whole per-frame pass: the sibling step, the aim vector copied out of the
    sub-object, the shared sprite pass, then the dispatch the shared tag call returns. */
@@ -252,7 +241,6 @@ extern s32 g_beam_slot_state[];
 extern s32 g_beam_start_light_ids[];
 extern s32 g_beam_end_light_ids[];
 extern s32 g_beam_slot_key[];
-extern void gfx_free_point_light(s32 a0);
 
 /* func_L08_004290E8 is isolated in L08_004290E8.c. */
 

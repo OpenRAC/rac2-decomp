@@ -1,23 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_L20_00443DF0 (1 place). -O2 -G0 -ffunction-sections -frac2-hazard-labels:
    without -frac2-hazard-labels the branch at +0xA4 targets one label to the
    right, so it cannot stay in L20_0043ECB0.c, whose other functions build
    without the flag. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/yeedil_boss.h"
 
 extern void yeedil_boss_compute_shot_launch(char *, char *, char *, float *);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_below(int);
-extern void FastVecScale(void *, void *, float);
-extern float math_random_float_range(float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern char *part_create_interpolated_emitter(int, int, void *, void *, void *, int, int, int);
 
 /* Clamps the aim angle's magnitude into [pi/6, pi/4], keeping its sign, then

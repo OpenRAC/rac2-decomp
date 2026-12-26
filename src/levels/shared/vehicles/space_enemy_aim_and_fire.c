@@ -1,8 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
 /* func_L05_003D15E8, in a unit of its own (default flags), where its callees are external. The
    sub-object's fields are struct members, so its stores do not order the object table's load
    (retail loads the table pointer before the index). */
-#include "common.h"
 #include "pvars/space_enemy.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -23,30 +26,16 @@ typedef struct Sub {
 /* The table of live objects, 0x100 bytes each. */
 extern char *g_feltzin_target_mobys MACRO_ADDR;
 /* The sound records, 0x70 bytes each. */
-extern SoundVoices g_sound_state;
 
 extern void *state_get_stored_pointer_value(char *);
-extern Sub *moby_get_motion_data(char *);
 extern void moby_init_state_and_position(char *);
-extern void vec_clear_128(void *);
 extern void level_append_object(char *, void *, int, int);
 extern void blast_hook_empty(void);
-extern void AttachManipulator(char *, int, void *);
-extern void moby_update_movement_state(char *);
-extern int moby_process_collision_hit(char *, int, int, int);
-extern void moby_check_player_in_view_and_range(char *, int, float);
-extern float fast_vec_dist(void *, void *);
-extern int math_random_int_below(int);
-extern int snd_play_from_class_bank(int, int, char *, int);
-extern int follower_get_state(char *);
-extern float FastSin(float);
-extern float FastCos(float);
 extern void moby_spawn_effect_after_guards(char *);
 extern int moby_can_take_next_step(char *);
 extern int list_count_objects_matching_value(char *, int);
 extern void moby_l05_set_state_value(char *, int);
 extern void moby_start_movement_state(char *);
-extern int fast_dec_word_timer(void *);
 extern void space_draw_exhaust_trails(char *);
 
 /* The object's update: on its first frame it sets itself up; afterwards, while its record is

@@ -1,8 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/text.h"
+#include "game/hero.h"
 /* func_US2_L15_004329F0, the USA v2.00 copy of func_L15_00430C80: the same C, where the
  * first-time setup also releases the two path markers still held from an earlier state. */
-#include "include_asm.h"
-#include "common.h"
 
 typedef struct {
     u8 pad00[0xAA];
@@ -14,21 +17,11 @@ extern s32 g_gorn_challenge_vars[];
 extern u8 *g_scene_object_base[] __attribute__((sda));
 extern s32 g_gorn_challenge_count[] __attribute__((sda));
 
-extern void music_Unpause(void);
-extern s32 level_get_saved_value(void);
-extern MobyView **level_get_object_list(void);
-extern void *level_find_object_by_class_id(int arg);
-extern void hero_set_state_value_a(int);
-extern void entry_init_all_registered(void);
-extern void entry_spawn_list_objects_with_flag(void *object, int handler);
 extern void *SpawnFreeLevelObjectById(int, int);
-extern void moby_scatter_group_on_radius(void *, void *, f32);
-extern void moby_set_group_random_push(void *, void *, f32);
 extern int CountActiveLinkedListObjects(int);
 extern void gorn_finish_challenge_stage_us2(void *, int);
 extern void ResetGroupToPathStart(void *);
 extern void gorn_ship_start_falling(void *);
-extern void DeleteMoby(void *);
 
 typedef struct {
     u8 pad00[0x34];

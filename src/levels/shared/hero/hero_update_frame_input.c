@@ -1,9 +1,13 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
 #include "structs/pad.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/particles.h"
+#include "game/collision.h"
 
 /* The private data of the object (Moby.pvars), as far as the code uses it. */
 typedef struct ProtopetVars {
@@ -69,7 +73,6 @@ typedef struct ProtopetVars {
     /* 0x2A6 */ s16 unk_2A6;
 } ProtopetVars;
 
-extern void *memset(void *, int, unsigned int);
 extern float vec_distance_squared_xy(void *, void *);
 extern int moby_is_state_two(unsigned char *);
 extern int moby_enter_hit_state(unsigned char *, int);
@@ -89,7 +92,6 @@ typedef int BatchA_A09_s32;
 extern void func_00335668(BatchA_A18_u8 *a0, BatchA_A18_s32 a1, BatchA_A18_s32 a2);
 
 
-
 /* func_L18_002D0C00 */
 extern s32 g_hero_frozen_flag MACRO_ADDR;
 typedef struct {
@@ -101,15 +103,12 @@ typedef struct {
     float headingHistory[32];
     s32 headingIndex, headingCount, positionIndex, positionCount;
 } HeroHistory;
-extern PadState g_pad_state;
 extern void hero_reset_speeds_and_vectors(void);
 extern s32 FastDecTimer(void *);
 extern s32 hero_get_movement_mode(void);
 extern float hero_get_stick_magnitude(void);
-extern float vec_length_xy(void *);
 extern void hero_l18_update_state_machine(void);
 extern void euler_to_matrix(void *, void *);
-extern void set_identity_matrix(void *);
 extern void matrix_from_basis_rows(void *, void *);
 extern void hero_l18_update_speed_targets(void);
 extern void hero_probe_ground_and_ledge(void);
@@ -118,18 +117,10 @@ extern void hero_update_timers_reach(void);
 /* func_L18_002D1998 */
 /* Partial probe-collision record: only the hit object, hit count and surface normal are modeled. */
 extern CollisionHit g_hero_ground_hit;
-extern float cam_get_view_space_vector_length(void *);
 /* func_L00_002D36E0(float *out, s32 flag, float x, float y, float z) elsewhere: this typed
    interleaving keeps both EE argument banks unchanged and gives retail's argument setup order. */
 extern void hero_build_relative_point(float *, float, float, float, s32);
-extern void vec_scale_to_length(void *, void *, float);
-extern void cam_set_view_space_height(float *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern s32 CollLine(void *, void *, s32, void *, void *);
-extern s32 GetCollHitMaterial(void);
-extern float cam_get_view_space_angle(void *);
-extern float FastVecDot(void *, void *);
 
 /* func_L18_002C4000 is defined in L18_002C4000-hero.c. */
 
@@ -154,11 +145,11 @@ void hero_update_frame_input(void)
     snapshot = g_hero.saved_pos;
     qcopy(snapshot, snapshot - 0x1FB0);
     if (g_pad_state.held & (PAD_L2 | PAD_R2)) {
-        u8 *hero = snapshot - 0x2030;
-        if (*(s16 *)(hero + 0x1454) < 1) *(s16 *)(hero + 0x1454) = 1;
+        Hero *hero = snapshot - 0x2030;
+        if (hero->locked_on < 1) hero->locked_on = 1;
     } else FastDecTimer(snapshot - 0xBDC);
     base = &g_hero;
-    if (base->state.current == 16) base->locked_on = 0;
+    if (base->state.current == HERO_STATE_PACK_LONG_JUMP) base->locked_on = 0;
     base->gravity_mode = hero_get_movement_mode();
     base->stick_x = g_pad_state.analog[2];
     base->stick_y = g_pad_state.analog[3];
@@ -335,8 +326,6 @@ float path_find_best_point_by_id(void *out, void *origin, void *direction, Batch
 }
 
 extern f32 FindSegmentSpherePoint(void *, void *, void *, void *, void *, f32);
-extern f32 math_fabs(f32);
-extern float fast_vec_dist(char *, void *);
 
 /* GCC 2.9's zero-length trailing array describes the variable point payload. */
 typedef struct { s32 count; u8 reserved04[12]; f32 point[0][4]; } PathPoints;
@@ -368,14 +357,13 @@ f32 path_find_best_point(void *out, void *origin, void *direction, char *path, f
 /* func_L18_003F50D8 is matched in L18_003F50D8.c (built with -mno-split-addresses). */
 
 
-
 /* func_L18_003F5650 is matched in L18_003F5650-g16.c (built with -G16). */
 
 /* func_L18_003F6CA8 is matched in L18_002C4000-move.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
 
 extern void moby_update_ground_check(void *);
 extern void protopet_end_action(void *a0, void *a1);
-extern void value_set_and_smooth(char *a0, char *a1, BatchA_A18_s32 a2, BatchA_A18_s32 a3, float f12);
+extern void joint_turn_set_cheat_scale(char *a0, char *a1, BatchA_A18_s32 a2, BatchA_A18_s32 a3, float f12);
 extern char g_camera_l18_position[];
 
 /* Advances the moby's frame counter at +0x96, clears the turning flag and, while it is near the
@@ -404,10 +392,9 @@ void protopet_update_step(void *self) {
         moby->position[2] < 5.0f || moby->position[2] > 1018.0f) {
         protopet_end_action(moby, 0);
     }
-    value_set_and_smooth((char *)moby, (char *)vars + 0x2B0, 2, 1, 1.8f);
+    joint_turn_set_cheat_scale((char *)moby, (char *)vars + 0x2B0, 2, 1, 1.8f);
 }
 
-extern float fast_arc_tan(float a, float b);
 
 /* Sets the turning flag in pvars and stores the heading from the moby to the target point as the
    angle to turn to. */
@@ -446,8 +433,6 @@ BatchA_A18_s32 protopet_is_near_pickup_ready(Moby *moby, BatchA_A18_u8 *other) {
 }
 
 /* func_L18_003F73B8 */
-extern float vec_distance_xy(char *, void *);
-extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 
 /* The 1.5707964 spelling is load-bearing: this assembler under-rounds by an ulp
@@ -472,8 +457,6 @@ int protopet_is_target_close_front(char *self, float *point)
 }
 
 
-extern BatchA_A18_s32 math_random_int_below(BatchA_A18_s32 a0);
-
 extern u8 *protopet_count_group(BatchA_A18_s32 a0, BatchA_A18_u8 *a1);
 
 /* runs the 0x1E gate and, when it clears, the record query into a local buffer;
@@ -491,7 +474,6 @@ BatchA_A18_s32 protopet_find_for_group(Moby *moby) {
 
 extern void moby_set_state(BatchA_A18_u8 *a0, BatchA_A18_s32 a1, BatchA_A18_s32 a2);
 extern void DeleteMoby(void *);
-extern void part_queue_moby_for_glow(void *, int, void *);
 extern void protopet_reset_to_idle(BatchA_A18_u8 *a0);
 
 /* Ends the object's current action: clears its state and either hands off to the next step or removes it. */
@@ -572,8 +554,6 @@ u8 *protopet_count_group(BatchA_A18_s32 group, BatchA_A18_u8 *count_out) {
 
 /* func_L18_003F76F0 lives in L18_003F76F0-copy.c. */
 
-extern void vec_scale_to_length(void *a0, void *a1, float f12);
-extern void FastVecAdd(void *a0, void *a1, void *a2);
 
 /* the object's state flags and aim angle are set, then the target is handed
    over to the object's controller */
@@ -645,9 +625,6 @@ void protopet_choose_anim_if_active(Moby *moby) {
 /* func_L18_003F7AB8 is defined in L18_002C4000-g8.c (this unit has $gp access for it). */
 
 extern void moby_copy_saved_point_below(void *a0, void *a1);
-extern void vec_scale_to_length(void *a0, void *a1, float f12);
-extern void FastVecAdd(void *a0, void *a1, void *a2);
-extern float coll_probe_ground_height_below(void *a0, BatchA_A18_s32 a1, float f12);
 extern void euler_rotation_basis(char *a, char *b);
 
 /* Switches the moby to state 5 and stores link in its pvars. Given an anchor moby, it also
@@ -957,7 +934,7 @@ int SelectGroupMembersAndTarget(Moby *owner, int slot) {
             entity = g_moby_l18_table[0] + (*entry & 0x7fff) * 0x100;
             if (entity == 0) break;
             if (entity->in_view != 0 &&
-                vec_distance_squared_xy((&g_hero.motion), entity->position) > 16.0f &&
+                vec_distance_squared_xy((g_hero.motion.pos), entity->position) > 16.0f &&
                 moby_is_state_two((unsigned char *)entity) == 0) {
                 selected = entity;
                 break;
@@ -1011,7 +988,6 @@ void protopet_start_enter_anim(Moby *moby, BatchA_A18_s32 alternate) {
 /* func_L18_003FC9B8 lives in L18_003F7988-copy.c. */
 
 /* func_L18_003FCA38 is defined in L18_003FCA38-g8.c. */
-
 
 
 /* func_L18_003FCC48 lives in L18_003FCC48-particles.c. */

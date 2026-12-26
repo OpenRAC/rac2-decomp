@@ -2,22 +2,11 @@
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_L02_003D4ED0 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. */
 
-
-extern float fast_vec_dist(char *, char *);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern void vec_scale_to_length(char *, char *, float);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern float FastCos(float);
-
-extern float FastSin(float);
 
 /* Moves the Chainblade's follow point towards its goal point, snapping to it when close and curving the path otherwise. */
 void chainblade_step_follow_point(Moby *self) {

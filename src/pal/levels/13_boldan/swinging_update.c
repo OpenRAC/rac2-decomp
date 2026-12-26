@@ -1,13 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/swinging.h"
 #include "structs/moby.h"
-extern f32 FastAddRotations(f32, f32);
-extern s32 flag_set_first_pending(u8 *);
-extern int PlayMobySound(s32, s32, u8 *);
 extern f32 math_approach_target_with_direction_mode(f32 *, f32, u8 *, f32, f32, f32, s32);
-extern void moby_set_state(u8 *, s32, s32);
 
 /* Swings the object between two angles, pausing 120 frames at each end, with a sound at each swing (PAL: counts the same frames). */
 void swinging_update_pal(Moby *moby) {

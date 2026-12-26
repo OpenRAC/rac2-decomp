@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "pvars/tumbling_fighter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"

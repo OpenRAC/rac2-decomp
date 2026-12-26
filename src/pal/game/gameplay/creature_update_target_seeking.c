@@ -1,40 +1,24 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/particles.h"
 /* func_PAL_0033423C, the PAL copy of func_00332658: the same C, where the timers take the 50 Hz
  * scale, the per-frame rates are rescaled and the animation calls blend over 8 frames instead of 10.
  * func_002A7CA0 is void: see src/game/gameplay/creature_update_target_seeking.c. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern struct { char pad[0x80]; float pos[4]; char gap[0x2200]; int surface; } g_hero;
 extern int g_turret_target_moby;
 extern int g_ground_check_inhibit, g_hero_effect_inhibit;
 extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_hit;
-extern void copy_matrix_rotation(void *, void *);
-extern void mat_get_euler_angles(void *, void *);
-extern int moby_transform_point_and_rotation_by_parent(void *, int, void *, void *, void *, void *);
-extern void euler_rotation_basis(void *, void *);
-extern void *moby_get_hit(void *, int, int);
 extern void moby_explode_and_hurt_nearby_pal(void *);
-extern float fast_arc_tan(float, float);
-extern void part_queue_ground_shadow(void *, float);
-extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern float math_random_float_range(float, float);
 extern void *FindBestTargetByReach(void *, float, float, float, float);
-extern float vec_distance_xy(void *, void *);
-extern int fast_dec_word_timer(void *);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern void MobySpringTurn(float, void *, void *, float, float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int moby_move_over_ground(void *, void *, void *, float, float, float, float, int);
-extern float FastAddRotations(float, float);
-extern float FastDiffRots(float, float);
-extern void gravity_get_dir_at_object(void *, void *, int);
 extern int CollLine(void *, void *, int, void *, int);
-extern int GetCollHitMaterial(void);
-extern float coll_probe_ground_height_below(void *, int, float);
 
 /* Seeking creature AI: wanders, then chases the nearest target and explodes on contact (PAL: 50 Hz
  * timings). */

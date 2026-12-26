@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/render.h"
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct {
     unsigned char pad0[3];
@@ -9,24 +13,7 @@ typedef struct {
     unsigned char tile;
     union { short frames; unsigned char bytes[2]; } life;
 } ContactParticle;
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_angle(void);
-extern float FastAddRotations(float, float);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned int, int);
-extern void FastVecSub(void *, void *, void *);
-extern char *part_spawn_cloud(void *, void *, unsigned int, int, int, int, float, float, float, float, float);
-extern float math_fabs(float);
-extern void math_build_axis_angle_quat(void *, int, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern int gfx_swap_packed_color_channels(unsigned int, int);
-extern int math_random_int_range(int, int);
 extern char *part_spawn_spark(void *, void *, int, int, int, int, int, int, int, float);
 
 /* Spawn layered particles and two falling streaks at the supplied position. */
@@ -50,7 +37,7 @@ void SpawnLayeredParticleBurst(void *owner, void *position)
     FastVecScale(offset, *(Vector *)g_hero.basis, 0.4f);
     FastVecAdd(origin, origin, offset);
     for (count = 19; count >= 0; count--) {
-        char *particle;
+        ContactParticle *particle;
         float size;
         int spin;
         angle = FastAddRotations(angle, math_random_float_range(0.0f, 0.6283186078f));
@@ -64,14 +51,14 @@ void SpawnLayeredParticleBurst(void *owner, void *position)
         particle = SpawnSpinningSparkParticle(jitter, 0.0f, 1.0f, 1.00999999f, spin,
                                  *(Vector *)g_hero.motion.displacement, size, 0x7F202020, 0);
         if (particle) {
-            char *tail = particle + 0x20;
-            ((ContactParticle *)particle)->flags = 0x44;
-            ((ContactParticle *)particle)->life.frames = 60;
-            ((ContactParticle *)particle)->tile = FloatToInt(4.0f) + 0x40;
+            char *tail = (u8 *)particle + 0x20;
+            particle->flags = 0x44;
+            particle->life.frames = 60;
+            particle->tile = FloatToInt(4.0f) + 0x40;
             *(float *)(tail + 0x1C) = IntToFloat(5);
             *(int *)(tail + 4) = 3;
             *(unsigned char *)(tail + 0xA) = 0x30;
-            *(unsigned char *)(tail + 0xB) = ((ContactParticle *)particle)->life.bytes[0];
+            *(unsigned char *)(tail + 0xB) = particle->life.bytes[0];
         }
         jitter[0] = origin[0] + math_random_signed_float_range(0.0f, 0.6f);
         jitter[1] = origin[1] + math_random_signed_float_range(0.0f, 0.6f);

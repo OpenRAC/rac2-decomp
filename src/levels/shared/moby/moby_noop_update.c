@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -23,7 +23,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
 /* Does nothing. An empty update function. */
 void moby_noop_update(void) {

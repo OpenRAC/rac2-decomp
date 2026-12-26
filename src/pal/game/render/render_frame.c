@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/text.h"
+#include "game/ui.h"
+
 #include "structs/hero.h"
 extern int g_render_layer_flags[] MACRO_ADDR;
 extern int g_gfx_pass_mode[] MACRO_ADDR;
@@ -27,34 +31,20 @@ extern int g_is_pal_video[] MACRO_ADDR;
 extern float g_tick_time_scale[] MACRO_ADDR;
 extern char g_tfrag_patch_input[], g_shrub_render_data[];
 extern int g_vis_fallback_mode[] MACRO_ADDR;
-extern void gfx_append_draw_list_buffer_tag(int);
 extern void SetupGifPaging(int);
 extern void append_dma_tag(int);
-extern void VU1_addGSregister(int, unsigned long);
 extern void gfx_draw_screen_tint_step(void *);
-extern void VU1_addDataRef(void *, int);
-extern void FlushCache(int);
-extern int request_is_current_slot(int);
 extern double __extendsfdf2(float);
 extern int sprintf(char *, char *, ...);
-extern void text_draw_medium(int, int, long, char *, int);
-extern void gfx_set_clear_color_packet(int, int, int, int);
-extern int FloatToInt(float);
-extern void gfx_start_dma_channel0_and_wait(void *);
-extern float IntToFloat(int);
-extern void gfx_wait_for_dma_status_bits(int);
 extern void func_002F0468(void *);
 extern void shrub_process_render_data(void *);
-extern void gfx_build_view_matrices(void);
 extern void moby_update_watched_objects(void);
 extern void vis_update_by_mode(void);
-extern void gfx_write_clear_color_packets(void);
 extern void level_init_rendering(void);
 extern void gfx_begin_render_frame(void);
 extern void gfx_draw_level_render_passes(void);
 extern void gfx_append_vu1_preset_c(void);
 extern void gfx_run_early_draw_callbacks(void);
-extern void DoGifPaging(void);
 extern void gfx_append_vu1_preset_b(void);
 extern void gfx_begin_render_setup(void);
 extern void gfx_run_late_draw_callbacks(void);
@@ -79,8 +69,6 @@ extern void PatchTfragGifs(void);
 extern void func_002F3E78(void);
 extern void gfx_apply_object_row_overrides(void);
 extern void patch_shrub_gifs(void);
-extern void PatchMobyGifs(void);
-extern void gfx_apply_display_config(void);
 
 void RenderFrame_pal(void)
 {
@@ -224,6 +212,6 @@ void RenderFrame_pal(void)
     gfx_wait_for_dma_status_bits(16);
     if (g_render_layer_flags[0] & 16)
         PatchMobyGifs();
-    gfx_apply_display_config();
+    gfx_update_fog();
     g_vis_fallback_mode[0] = 0;
 }

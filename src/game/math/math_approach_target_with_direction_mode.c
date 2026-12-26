@@ -1,4 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -23,13 +26,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
-extern f32 square_root(f32);
-extern f32 math_fabs(f32);
-extern f32 FastAddRotations(f32, f32);
-extern f32 ApproachValue(f32 *, f32, f32);
-extern f32 math_shortest_angle_delta(s32, f32, f32);
 extern void StepAngleTowardTarget(f32 *, s32, f32, f32);
 
 /* Moves a value toward a target using a speed that builds up and then brakes in time to

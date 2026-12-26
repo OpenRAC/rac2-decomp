@@ -5,24 +5,18 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
-extern WeaponRow g_weapon_l00_table[];
-extern u8 g_item_slot_to_record[];
 
 extern int g_active_tether_object;
 
 extern char *g_collision_result[];
-extern void vec_scale_to_length(void *, void *, float);
 extern int gfx_add_point_light(void *, float, float, unsigned int);
-extern void math_compute_aim_direction(char *, char *, float, float, float);
-extern void vec_compute_object_to_target(char *, char *, char *, float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
 extern char *beam_spawn_moving(void *, void *, int, int);
 extern int coll_process_hit(void *, int, void *, void *, float);
-extern int moby_is_in_special_class_range(char *);
 extern int beam_test_segment_hit(char *, void *);
 extern char *part_spawn_ground_effect(void *, int, unsigned int, int, int, float, float, void *, float, int);
 
@@ -31,7 +25,7 @@ void beam_fire_with_muzzle_flash(Moby *moby)
 {
     Vector origin, velocity, targetPosition, delta, unit;
     PulseRifleVars *state = moby->pvars;
-    char *beam;
+    Moby *beam;
     float speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]])->shot_speed * 0.016666668f;
     int mode;
     if (g_hero.item_near_wall == 1) {
@@ -66,7 +60,7 @@ void beam_fire_with_muzzle_flash(Moby *moby)
     }
     beam = beam_spawn_moving(origin, velocity, state->handle, mode);
     if (beam)
-        *(char **)(beam + 0xB8) = moby;
+        beam->parent = moby;
     if (coll_process_hit(origin, 1, g_hero.moby, 0, 1.0f) && g_collision_result[6]) {
         char *model = *(char **)(g_collision_result[6] + 0x24);
         if ((model && *(short *)(model + 0x46) == 5) || moby_is_in_special_class_range(g_collision_result[6]))

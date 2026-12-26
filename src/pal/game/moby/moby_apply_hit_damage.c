@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -13,11 +16,7 @@ typedef struct MobyApplyHitDamageGameVars {
     /* 0x34 */ s32 unk_34;
 } MobyApplyHitDamageGameVars;
 
-extern char *moby_get_hit(char *, int, int);
-extern int fast_dec_word_timer(int *);
-extern int PlayMobySound(int, int, char *);
 extern void gfx_start_color_fade_pal(char *, char *);
-extern void vec_add_random_offset(float *, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
 extern void gfx_update_color_fade_pal(char *, char *);

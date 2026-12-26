@@ -2,12 +2,10 @@
 #include "structs/moby.h"
 #include "pvars/goal_controller.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/animation.h"
 
-
-extern int math_random_int_below(int);
-extern void moby_init_child_from_parent(void *, void *);
-extern void anim_start_immediate(signed char *, int, int);
-extern void moby_set_light_color(void *, int);
 
 extern Vec4 g_sheep_board_work_vectors[2] __attribute__((sda));
 extern Vec4 g_sheep_board_slot_vector __attribute__((sda));

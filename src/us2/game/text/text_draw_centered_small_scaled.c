@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern int text_measure_width_small_scaled(u8 *, int, float);

@@ -2,6 +2,8 @@
 #include "structs/ui_us2.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "game/ui.h"
 
 
 #ifndef RAC2_T_S_F49AFCBFE
@@ -11,8 +13,6 @@
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
-
-extern int math_ping_pong_blend_values(int, int, int, int, int);
 
 /* func_00345490 is built from 00345358-init.c. */
 
@@ -26,7 +26,6 @@ extern int math_ping_pong_blend_values(int, int, int, int, int);
 
 /* The two menu labels at +0x2E8 and +0x330: shown according to the flags of the highlighted
    grid entry, and placed relative to the owner's position record. */
-extern void widget_set_visible(void *, int);
 
 /* func_00347468 is built from 00345358-selection-g8.c. */
 
@@ -76,7 +75,5 @@ void *direction_list_construct_us2(UiDirectionList *object) {
 /* Stores an argument at +1012; if the word at +1024 is zero it returns, else it clears +1024, sets +12 to 1 and calls one callee four times on this+468/604/740/876 with argument 1. */
 /* func_0034B2C8 is defined in 0034B2C8-hud.c. */
 
-extern int math_ping_pong_blend_values(int, int, int, int, int);
 
-extern void widget_set_visible(void *, int);
 /* Measured target: byte-identical across all 27 levels. */

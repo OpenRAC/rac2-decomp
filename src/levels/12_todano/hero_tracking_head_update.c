@@ -3,25 +3,16 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/math.h"
 
-extern SoundVoices g_sound_state;
 extern float g_tracking_head_value __attribute__((sda));
 extern float g_tracking_head_max_yaw __attribute__((sda));
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float FastAddRotations(float, float);
-extern float math_fabs(float);
-extern void moby_set_state(void *, int, int);
-extern void anim_start_blended(void *, int, int, int);
-extern char *moby_l00_spawn_child(void *, int, int);
-extern void snd_stop_voice(int);
-extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
-extern void *moby_get_hit(void *, int, int);
-extern int PlayMobySound(int, int, void *);
 extern float math_approach_target_with_direction_mode(void *, float, void *, int, float, float, float);
-extern void moby_update_eased_node(void *, void *, int, float, float);
 
 /* Updates a moby of class 2154. It turns its head to follow the hero while the hero is close,
    plays a looping effect while it turns, and removes itself when hit. */
@@ -106,8 +97,8 @@ void hero_tracking_head_update(Moby *moby) {
     vars->unk_060 = half_pitch;
     vars->head_turn.goal[0] = half_pitch;
     vars->head_turn.goal[2] = half_yaw;
-    moby_update_eased_node(moby, vars, 0, acceleration, damping);
-    moby_update_eased_node(moby, &vars->head_turn, 1, acceleration, damping);
+    joint_turn_update(moby, vars, 0, acceleration, damping);
+    joint_turn_update(moby, &vars->head_turn, 1, acceleration, damping);
     func_002A0F48(moby);
     moby->bsphere[3] = g_tracking_head_value;
 }

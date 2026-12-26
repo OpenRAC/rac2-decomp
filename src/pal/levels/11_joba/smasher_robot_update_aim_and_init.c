@@ -1,23 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "pvars/smasher_robot.h"
-extern float math_random_float_range(float, float);
-extern s32 math_random_int_below(s32);
-extern s32 FloatToInt(float);
-extern float fast_vec_dist(char *, void *);
-extern void moby_update_ground_check(char *);
-extern float FastAddRotations(float, float);
-extern void enemy_spawn_child_parts(char *, char *, s32, s32);
 extern void enemy_attach_turn_child_parts_pal(char *, char *, s32, void *, float);
-extern void group_sync_counter(char *, char *);
-extern char *moby_get_hit(char *, s32, s32);
 extern s32 moby_apply_damage_to_object_pal(char *, char *, s32);
-extern void matrix_from_basis_rows(char *, char *);
-extern void gravity_get_up_direction(char *, char *, s32);
 extern s32 arena_is_point_in_inner_zone(s32, char *);
-extern void moby_set_state(char *, s32, s32);
 extern char g_camera_l11_position[];
 extern char g_identity_l11_matrix[] __attribute__((sda));
 extern s32 g_enemy_ai_frozen;

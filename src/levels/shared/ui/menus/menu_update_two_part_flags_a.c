@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-
-extern void prompt_bar_update(char *p);
+#include "common.h"
+#include "game/ui.h"
+#include "game/hero.h"
 
 extern void func_L00_00430948_1(char *p, float x, float y);
 
@@ -9,7 +8,6 @@ extern int func_002E5E58_1(int a, int b, int c);
 
 extern volatile unsigned char g_option_toggle_b __attribute__((sda));
 
-extern int prompt_bar_construct(char *p);
 
 void* menu_init_two_sub_objects(void* param_1);
 
@@ -17,7 +15,6 @@ extern int func_0033AB50_1(int);
 
 extern unsigned long long func_00347EA0_1(unsigned long long);
 
-extern int item_list_get_selected(unsigned char *owner);
 
 extern void item_list_reset(unsigned char *owner);
 
@@ -120,8 +117,6 @@ char *menu_visit_two_sub_objects(char *menu) {
 }
 
 
-extern void prompt_bar_draw(char *p);
-
 /* Asks the sub-object 8 bytes in for a value and passes it back. */
 void menu_get_sub_object_value(char *p)
 {
@@ -129,15 +124,11 @@ void menu_get_sub_object_value(char *p)
 }
 
 
-
 /* Does nothing. */
 void noop_a(void)
 {
 }
 
-
-
-extern int option_list_get_selected(char *p);
 
 /* Asks the sub-object 16 bytes in for a value and passes it back. */
 int sub_object_get_value_near(char *p)
@@ -159,7 +150,6 @@ unsigned long stub_l00_return_arg(unsigned long value)
 {
   return value;
 }
-
 
 
 /* Store the two scalar floating arguments through the supplied pointer cell; original game role is unknown. */
@@ -240,7 +230,6 @@ void owner_set_word(int owner, unsigned int value)
 }
 
 
-
 /* Return the complete supplied unsigned-long 64-bit value unchanged. */
 /* Target: FUN_003427B0 — identity function returning its first argument */
 /* Disassembly: jr ra; move v0,a0 (MIPS delay slot) */
@@ -250,10 +239,6 @@ unsigned long stub_l00_return_arg_2(unsigned long value)
 {
   return value;
 }
-
-
-
-
 
 
 /* Stores a value in one of the object's fields. */

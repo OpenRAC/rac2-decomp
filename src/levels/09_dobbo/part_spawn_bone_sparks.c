@@ -1,7 +1,6 @@
-#include "names.h"
+#include "common.h"
 /* func_L09_00403700 (152 bytes): while the object is in state 7, sparks four of its bones
    through func_002A8D70 with the controller's byte as the second coordinate. */
-#include "common.h"
 #include "pvars/dobbo_path_enemy.h"
 #include "structs/moby.h"
 

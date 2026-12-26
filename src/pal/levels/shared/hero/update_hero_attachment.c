@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef struct {
@@ -43,27 +46,10 @@ typedef struct {
     unsigned char pad22a0[21];
     unsigned char f22b5;
 } Hero4140;
-extern f32 IntToFloat(int);
 typedef struct {
     unsigned char pad0[60];
     int flags;
 } PlatformObject;
-extern PlatformObject *moby_get_private_value_2(int);
-extern float FastVecLength(void *);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int moby_transform_point_and_rotation_by_parent(int, int, void *, void *, void *, void *);
-extern int moby_get_attachment_rotation_angles(int, int, void *, void *, void *, void *);
-extern int coll_apply_push_to_object(int, int, void *, void *, void *, void *);
-extern void vec_clear_128(void *);
-extern float vec_length_xy(void *);
-extern f32 ApproachValue(float *, float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void vec_set_length_xy(char *a, int b, float f);
 
 /* Carry the hero with the supporting platform, including ledge anchors,
  * rotation and the displacement retained while the hero leaves the platform.
@@ -109,7 +95,7 @@ void UpdateHeroAttachment_pal(void)
 
     if (!mode)
         return;
-    object = moby_get_private_value_2((int)g_hero.platform_moby);
+    object = moby_get_ride((int)g_hero.platform_moby);
     if (!object)
         return;
 
@@ -136,10 +122,10 @@ void UpdateHeroAttachment_pal(void)
                         (Vec4 *)g_hero.motion.rot, (Vec4 *)((char *)&g_hero + 0x370), hero_pos);
             } else if (object->flags & 4) {
                 moby_get_attachment_rotation_angles((int)g_hero.moby, (int)g_hero.platform_moby,
-                        (Vec4 *)&g_hero.motion, (Vec4 *)g_hero.motion.rot, (Vec4 *)((char *)&g_hero + 0x350), delta);
+                        (Vec4 *)g_hero.motion.pos, (Vec4 *)g_hero.motion.rot, (Vec4 *)((char *)&g_hero + 0x350), delta);
             } else {
                 moby_transform_point_and_rotation_by_parent((int)g_hero.moby, (int)g_hero.platform_moby,
-                        (Vec4 *)&g_hero.motion, (Vec4 *)g_hero.motion.rot, next, hero_pos);
+                        (Vec4 *)g_hero.motion.pos, (Vec4 *)g_hero.motion.rot, next, hero_pos);
                 moby_get_attachment_rotation_angles((int)g_hero.moby, (int)g_hero.platform_moby, next, hero_pos,
                         (Vec4 *)((char *)&g_hero + 0x350), delta);
             }
@@ -151,7 +137,7 @@ void UpdateHeroAttachment_pal(void)
     if ((g_hero.state.control_mode == HERO_MODE_IDLE || g_hero.state.control_mode == HERO_MODE_CROUCH) && g_hero.motion.yaw_rate == 0.0f &&
         g_hero.air_frames == 0) {
         if (!(*(int *)((char *)&g_hero + 0x3A4) & 2)) {
-            moby_get_attachment_rotation_angles((int)g_hero.moby, (int)g_hero.platform_moby, (Vec4 *)&g_hero.motion,
+            moby_get_attachment_rotation_angles((int)g_hero.moby, (int)g_hero.platform_moby, (Vec4 *)g_hero.motion.pos,
                     (Vec4 *)g_hero.motion.rot, delta, (Vec4 *)((char *)&g_hero + 0x360));
             *(int *)((char *)&g_hero + 0x3A4) |= 2;
         }
@@ -181,7 +167,7 @@ void UpdateHeroAttachment_pal(void)
             vec_set_length_xy((char *)delta, (int)(Vec4 *)((char *)&g_hero + 0x390), length);
             delta[2] = height;
         } else if ((int)g_hero.platform_moby) {
-            moby_transform_point_and_rotation_by_parent((int)g_hero.moby, (int)g_hero.platform_moby, (Vec4 *)&g_hero.motion,
+            moby_transform_point_and_rotation_by_parent((int)g_hero.moby, (int)g_hero.platform_moby, (Vec4 *)g_hero.motion.pos,
                     (Vec4 *)g_hero.motion.rot, local_pos, local_rot);
             if (g_hero.grapple_pull_timer == 0)
                 *(VecQuad *)g_hero.motion.rot = *(VecQuad *)local_rot;
@@ -191,14 +177,14 @@ void UpdateHeroAttachment_pal(void)
             qcopy(delta, (Vec4 *)((char *)&g_hero + 0x390));
         qcopy(next, delta);
     } else if (mode == 1) {
-        moby_transform_point_and_rotation_by_parent((int)g_hero.moby, (int)g_hero.platform_moby, (Vec4 *)&g_hero.motion,
+        moby_transform_point_and_rotation_by_parent((int)g_hero.moby, (int)g_hero.platform_moby, (Vec4 *)g_hero.motion.pos,
                 (Vec4 *)g_hero.motion.rot, local_pos, local_rot);
         if (g_hero.grapple_pull_timer == 0)
             *(VecQuad *)g_hero.motion.rot = *(VecQuad *)local_rot;
         FastVecSub(delta, local_pos, (Vec4 *)g_hero.motion.pos);
         qcopy((Vec4 *)((char *)&g_hero + 0x390), delta);
     } else if (mode == 2) {
-        moby_transform_point_and_rotation_by_parent((int)g_hero.moby, (int)g_hero.platform_moby, (Vec4 *)&g_hero.motion,
+        moby_transform_point_and_rotation_by_parent((int)g_hero.moby, (int)g_hero.platform_moby, (Vec4 *)g_hero.motion.pos,
                 (Vec4 *)g_hero.motion.rot, hero_pos, hero_rot);
         coll_apply_push_to_object((int)g_hero.moby, (int)g_hero.platform_moby, (Vec4 *)((char *)&g_hero + 0x350),
                 (Vec4 *)((char *)&g_hero + 0x360), anchor_pos, anchor_rot);

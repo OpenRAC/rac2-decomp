@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 typedef struct { int color[6]; } EffectPalette;
 extern EffectPalette g_tether_impact_palette_a, g_tether_impact_palette_b;
 extern char g_camera_l00_position[];
@@ -9,22 +11,21 @@ extern void FastVecSub(void *, void *, void *), vec_clear_128(VecQuad *);
 extern float FastVecLength(void *), math_random_float_range(float, float);
 extern int FloatToInt(float), math_random_int_below(s32), math_random_int_range(s32, s32);
 extern void *part_spawn_firework_spark(void *, void *, int, int, int, int, int, int, float, float);
-extern char *part_spawn_shockwave_ring(void *, void *, void *, int, int, int, int, int, float);
 /* Emits the tether's impact smoke, distance-weighted sparks and colored fragments. */
-void tether_spawn_impact_effects(char *actor, int fragments) {
+void visibomb_spawn_explosion(Moby *actor, int fragments) {
     float point[4] __attribute__((aligned(16)));
     float delta[4], velocity[4];
     EffectPalette first, second;
     int i, k, count, startLife, endLife;
     int *firstColor, *lastColor;
     float distance, nearPenalty, speed;
-    qcopy(point, actor + 0x10);
+    qcopy(point, actor->position);
     point[2] += 0.3f;
     part_spawn_flash(point, 1, 0x40808080, 0.3f, 1.01f, 1.075f, 0.05f, 50000.0f);
     for (k = 0; k < 5; k++)
         part_spawn_flash(point, 1, 0x40808080, 0.3f, 1.01f, 1.07f, 0.05f, 50000.0f);
     if (!fragments) return;
-    FastVecSub(delta, g_camera_l00_position, actor + 0x10);
+    FastVecSub(delta, g_camera_l00_position, actor->position);
     vec_clear_128((VecQuad *)velocity);
     distance = FastVecLength(delta);
     if (distance < 8.0f) count = FloatToInt(distance) + 2;
@@ -40,14 +41,14 @@ void tether_spawn_impact_effects(char *actor, int fragments) {
         lastColor = second.color + math_random_int_below(6);
         startLife = math_random_int_range(15, 20);
         endLife = math_random_int_range(25, 30);
-        part_spawn_firework_spark(actor + 0x10, velocity, *firstColor, *lastColor, startLife, endLife, 0, 0,
+        part_spawn_firework_spark(actor->position, velocity, *firstColor, *lastColor, startLife, endLife, 0, 0,
                       400000.0f, speed);
     }
     if (g_effect_fade_value_a < 0.95f) {
-        part_spawn_shockwave_ring(actor, actor + 0x10, velocity, 15, 0x7F, 0x7F, 0x7F, 0x20, 3.0f);
-        part_spawn_shockwave_ring(actor, actor + 0x10, velocity, 24, 0x7F, 0x20, 0, 0x20, 2.0f);
+        part_spawn_shockwave_ring(actor, actor->position, velocity, 15, 0x7F, 0x7F, 0x7F, 0x20, 3.0f);
+        part_spawn_shockwave_ring(actor, actor->position, velocity, 24, 0x7F, 0x20, 0, 0x20, 2.0f);
     }
-    part_spawn_shockwave_ring(actor, actor + 0x10, velocity, 20, 0x7F, 0x40, 0, 0x30, 3.0f);
-    part_spawn_shockwave_ring(actor, actor + 0x10, velocity, 27, 0x60, 0x10, 0, 0x40, 2.0f);
-    part_spawn_shockwave_ring(actor, actor + 0x10, velocity, 29, 0x20, 0, 0, 0x20, 1.0f);
+    part_spawn_shockwave_ring(actor, actor->position, velocity, 20, 0x7F, 0x40, 0, 0x30, 3.0f);
+    part_spawn_shockwave_ring(actor, actor->position, velocity, 27, 0x60, 0x10, 0, 0x40, 2.0f);
+    part_spawn_shockwave_ring(actor, actor->position, velocity, 29, 0x20, 0, 0, 0x20, 1.0f);
 }

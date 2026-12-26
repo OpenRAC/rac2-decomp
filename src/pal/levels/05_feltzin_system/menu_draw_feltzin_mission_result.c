@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/pad.h"
+#include "game/text.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* func_PAL_L05_00423C50: the PAL copy of v2.00's func_US2_L05_00420420 (src/us2/levels/
    05_feltzin_system/L05_00420420-g8.c), itself the v2.00 copy of func_L05_0041EF00: draws this
@@ -22,7 +25,6 @@ extern s32 g_hero_mode_state MACRO_ADDR;
 extern u8 g_extras_unlocked_flag MACRO_ADDR;
 extern u8 g_language_settings[] __attribute__((sda)); /* the language byte is [4] */
 extern unsigned char g_pal_region_mode;
-extern PadState g_pad_state;
 extern u8 *g_feltzin_mission_data MACRO_ADDR;
 extern f32 g_screen_l05_scale;
 extern s32 g_label_mode MACRO_ADDR;
@@ -36,21 +38,10 @@ extern s32 g_feltzin_reward_table[][3] MACRO_ADDR;
 extern s32 D_L05_001B1350_gp[] SDATA(D_L05_001B1350);
 extern s32 D_L05_001B13F8_gp[][3] SDATA(D_L05_001B13F8);
 
-extern f32 IntToFloat(s32);
-extern s32 FloatToInt(f32);
-extern u32 FastTweenColor(u32, u32, f32);
-extern void *image_table_find(void *, s32);
-extern void gfx_draw_scaled_object(void *, f32, f32, s32, f32, f32);
 extern void gfx_draw_scaled_object_two_axes(void *, s32, f32, f32, f32, f32, f32);
-extern char *GetLocalizedString(s32);
 extern s32 sprintf(char *, char *, ...);
 extern s32 func_001157AC(char *);
-extern s32 text_draw_centered_large(s32, s32, u64, char *, s32);
-extern s32 text_draw_centered_small(s32, s32, u64, char *, s32);
-extern s32 text_draw_centered_medium(s32, s32, u64, char *, s32);
 extern void DrawCenteredScaledText(s32, s32, u64, void *, s32, f32);
-extern s32 text_print_wrapped_default(s32, s32, s32, s32, u64, u8 *, s32);
-extern void text_draw_medium(s32, s32, u64, char *, s32);
 
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 {

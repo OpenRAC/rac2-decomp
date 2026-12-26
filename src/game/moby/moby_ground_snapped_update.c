@@ -1,15 +1,10 @@
 #include "common.h"
 #include "pvars/nanotech_ball.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/collision.h"
 
-extern int moby_is_in_selected_zone(void *);
-extern void moby_set_state(unsigned char *, unsigned char, int);
-extern int coll_apply_push_to_object(void *, void *, void *, void *, void *, void *);
-extern void gravity_offset_position(void *, float *, float *, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern int moby_is_in_special_class_range(void *);
-extern char *moby_get_private_value_2(char *);
-extern int moby_get_attachment_rotation_angles(char *, char *, char *, char *, char *, char *);
 /* Partial contact view; the external allocation remains incomplete. */
 typedef struct { char prefix[0x18]; char *target; char reserved[0xC]; float height; } ContactView;
 extern char g_ground_snap_collision_hit[];
@@ -58,7 +53,7 @@ void moby_ground_snapped_update(Moby *object)
                 object->position[2] = contact->height;
                 qcopy(data->gravity_offset, object->position);
                 gravity_offset_position(object->position, data->gravity_offset, data->gravity_offset, -0.5f);
-            } else if (!(void *)data->target && moby_get_private_value_2(contact->target)) {
+            } else if (!(void *)data->target && moby_get_ride(contact->target)) {
                 char *target = contact->target;
                 data->target = target;
                 moby_get_attachment_rotation_angles((char *)object, target, object->position,

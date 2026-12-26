@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+
 #include "structs/ui_us2.h"
 extern UiState *g_ui;
 extern int g_screen_width;
@@ -10,12 +12,7 @@ extern int g_extras_menu_enabled_flags[] SDATA(D_001ABA40);
 extern int g_extras_menu_text_ids[] MACRO_ADDR;
 extern float g_menu_alpha_scale;
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
-extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern char *GetLocalizedString(int);
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
-extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
 
 /* Draws the extras menu: five options, the selected one highlighted and locked ones as question text. */
 int random_stuff_page_draw_us2(void)

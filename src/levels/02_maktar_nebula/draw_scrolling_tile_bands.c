@@ -3,6 +3,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 typedef struct { float point[3][4][4]; } StripGeometry __attribute__((aligned(16)));
 typedef struct {
     float corner[4][4];
@@ -14,11 +18,6 @@ typedef struct {
 extern StripGeometry g_slot_strip_geometry;
 extern int g_slot_reel_symbol_table[3][9];
 extern int g_effect_texture_ids[] MACRO_ADDR;
-extern unsigned long long GetEffectTextureDescriptor(int);
-extern int FloatToInt(float);
-extern void lerp_vector(void *, void *, void *, float);
-extern void moby_compute_local_point(void *, void *, float, float, float);
-extern void draw_world_quad(void *, void *, int);
 
 /* Draws the three scrolling bands of pictures on the face of the slot machine. */
 void DrawScrollingTileBands(Moby *actor) {

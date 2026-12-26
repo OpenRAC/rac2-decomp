@@ -1,8 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 /* Second spawner state machine: waits for the player, then emits while its target is alive and
    the level counter (D_L08_001B3AA0) is below 10. */
 
-#include "common.h"
 #include "pvars/emitter_burst.h"
 #include "structs/moby.h"
 
@@ -14,13 +17,8 @@ extern char *moby_get_hit(s32 a, s32 b, s32 c);
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
 extern void part_spawn_masked_debris(char *a0, f32 f12, f32 f13, s32 a1, char *a2,
                         f32 f14, f32 f15, s32 a3);
-extern void part_spawn_scaled_bolts(char *a0, s32 a1, f32 f12);
-extern int PlayMobySound(s32 a0, s32 a1, char *a2);
-extern s32 flag_set_first_pending(char *a0);
-extern s32 fast_dec_word_timer(char *a0);
 extern void DeleteMoby(char *a0);
 
-extern void vec_local_offset_to_world(char *,void *,float,float,float);
 extern void SpawnExplosionEffects(char *,float,float,float,float,float,float,float,char *,void *,int,int,int,int,int,int,int,int,int);
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
    until its timer runs out. */
@@ -45,12 +43,12 @@ void emitter_burst_update(Moby *spawner) {
         spawner->hit_slot = MOBY_NO_HIT;
         child_index = vars->child_index;
         if (child_index > 0) {
-            char *child = (char *)(g_moby_array + (child_index << 8));
+            Moby *child = (char *)(g_moby_array + (child_index << 8));
 
             if (child == 0) {
                 return;
             }
-            child_state = *(u8 *)(child + 0x20);
+            child_state = child->state;
             if (child_state == 0xFE || (child_state == 0xFD || child_state == 3)) {
                 moby_set_state(spawner, 2, -1);
             }

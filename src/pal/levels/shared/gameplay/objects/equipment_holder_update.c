@@ -1,11 +1,13 @@
-#include "names.h"
-/* func_PAL_L05_0041CA40, the PAL copy of func_L05_00417D48: the same C. */
 #include "common.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+/* func_PAL_L05_0041CA40, the PAL copy of func_L05_00417D48: the same C. */
 #include "structs/hero.h"
 #include "structs/moby.h"
 
 extern void moby_start_forward_light(void *);
-extern void vec_clear_128(char *);
 extern unsigned int g_equipment_bits MACRO_ADDR;
 /* A pointer table whose slot 0 holds the active object (L30_003B3F70-g8.c also reads it as an array). */
 extern char g_light_spot_sum[] MACRO_ADDR;
@@ -21,12 +23,8 @@ extern short g_equipment_part_class_f[] MACRO_ADDR;
 extern short g_equipment_part_class_g[] MACRO_ADDR;
 extern char *equipment_spawn_part_moby(void *, float, int, int);
 extern char *CreateTransformClone(void *, float);
-extern int table_find_last_used_entry(int);
 extern int hero_get_shield_value(void);
 extern int hero_get_shield_limit(void);
-extern int fast_dec_word_timer(char *);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int PlayMobySound(int, int, void *);
 extern void wobbling_light_update(void *);
 extern void load_forward_resident_address(void *);
 

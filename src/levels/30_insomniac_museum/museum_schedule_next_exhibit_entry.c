@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,14 +22,12 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "pvars/museum_exhibit_selector.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 
 extern s32 g_museum_played_exhibit_kinds __attribute__((sda));
 extern s32 g_museum_exhibit_slot_kinds[];
-extern MusicStreamState g_music_state;
 
 /* Picks the next time value for the chosen entry and stores it in the game state; returns 1 if it did, 0 if not. */
 s32 museum_schedule_next_exhibit_entry(Moby *moby) {

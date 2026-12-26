@@ -1,19 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 typedef struct __attribute__((packed, aligned(4))) { u64 a; u32 b; } SpawnParams;
 typedef struct { char pad[0x10]; Vec4 previous, velocity, direction; char pad40[0xC]; short trigger; char pad4e[6]; int state; char pad58[4]; float timer; char pad60[0x8]; int target; } SpawnRecord;
 extern float g_projectile_target_range __attribute__((sda));
 extern SpawnParams g_projectile_spawn_params;
-extern void moby_get_facing_direction(void *, void *);
 extern char *SelectBestTargetInCone(void *, void *, float, float, void *, int, int, int, float, float, float, int, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void mat_get_euler_angles(void *, void *);
-extern float math_random_signed_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern float math_random_float_range(float, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
 /* While the object has no target, looks for one and switches to state 4 when found. Once it has
    a target or was triggered, copies its aim direction and clears the trigger; with no target it
    first picks a random velocity near that direction with some upward tilt. */

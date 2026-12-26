@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
@@ -13,23 +15,13 @@ typedef union { u8 b[0x48]; int i[0x12]; float f[0x12]; } Params;
 extern Params g_spark_params;
 extern int g_tether_l18_hit_result NOT_SDA;
 extern u8 g_explosion_effect_desc[] MACRO_ADDR;
-extern void FastVecAdd(void *,void *,void *);
-extern float FastVecLength(void *);
-extern float math_random_float_range(float,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecScale(void *,void *,float);
 extern void *part_spawn_cloud(void *,void *,int,int,int,int,float,float,float,float,float);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern float math_random_angle(void);
-extern void math_apply_axis_rotation_to_quat(void *,void *,void *,float);
 extern int func_001163B0(void);
 extern void *part_spawn_trailing_spark(void *,void *,int,int,float,int,int);
 extern int CollLine(void *,void *,int,int,void *);
 extern int coll_test_point(float,void *,int,int);
-extern int fast_dec_word_timer(void *);
 extern int coll_process_hit(void *,int,int,float,void *);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
-extern void DeleteMoby(void *);
 
 /* Drifts a spark shot, spawns its effects, and explodes it on contact or timeout unless the hit is its owner. */
 void spark_l18_shot_update_pal(Moby *moby) {

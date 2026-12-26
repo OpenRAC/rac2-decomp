@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hit_info.h"
 #include "pvars/homing_projectile.h"
@@ -16,22 +19,10 @@ typedef struct {
 extern float g_projectile_hit_normal[4];
 extern u8 *g_aim_target_moby;
 extern int coll_sweep_from_object(void *,float,float *,int,float,float,int,int,int);
-extern void moby_set_state(u8 *,s32,s32);
-extern void FastVecScale(void *,void *,float);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
 extern int CollLine(void *,void *,int,void *,void *);
-extern void FastVecCross(void *,void *,void *);
-extern float FastVecDot(void *,void *);
-extern float FastSin(float);
-extern float FastCos(float);
-extern void multiply_quaternions(void *,void *,void *);
 extern void make_hit_descriptor(char *,int,int,float,Quad16 *);
-extern int coll_test_point(void *,int,void *,float);
 extern int coll_process_hit(void *,int,void *,void *,float);
 extern char *SpawnExplosion_pal(void *,int,int,int,int,int,int,int,int,int,int,int,float,float);
-extern void DeleteMoby(void *);
 extern void ref_L16_00413850_00(void *);
 extern void ref_L16_00413850_01(void (*)(void *),void *);
 

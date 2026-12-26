@@ -1,13 +1,9 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
+#include "game/audio.h"
+#include "game/text.h"
 
-extern void prompt_bar_update(void *);
-extern void prompt_bar_set_position(void *, float, float);
-extern void widget_set_position(void *, float, float, float, float);
-extern int snd_play_from_global_bank(int, int, void *);
-extern void snd_SetPlaybackMode(int);
-extern void bar_set_value(void *, int);
-extern void snd_set_default_group_volumes(void);
 
 /* Four option bytes precede the audio toggle and two volume words.
  * Offset accesses preserve the absolute loads and stores of these settings. */

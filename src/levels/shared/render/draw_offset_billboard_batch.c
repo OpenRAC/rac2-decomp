@@ -1,18 +1,12 @@
 #include "common.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 typedef struct { float x, y, z, w; } BillboardBatchVec __attribute__((aligned(16)));
 typedef union { BillboardBatchVec v; VecQuad word; } BillboardBatchUp;
 
-extern unsigned long long GetEffectTextureDescriptor(int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, int, int);
 extern BillboardBatchVec g_billboard_corner_table[4] __attribute__((sda));
 extern BillboardBatchVec g_camera_l00_position NOT_SDA;
 

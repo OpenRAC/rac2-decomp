@@ -1,11 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 
 /* func_US2_002CAFD8, v2.00's own: resets the view's field of view and fog, updates the
    view context, then resets the active camera. */
-extern void UpdateViewContext(void);
 extern void cam_reset_active_position(void);
-extern void gfx_build_view_matrices(void);
 
 /* Partial view of the shared screen/render state. */
 typedef struct {

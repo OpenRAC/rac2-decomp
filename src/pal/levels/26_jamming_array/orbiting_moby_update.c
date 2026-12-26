@@ -1,11 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 /* func_PAL_L26_003D881C, the PAL copy of func_L26_003D4590: the same C, where the angular scale
  * 0.00029088825f becomes 0.0003490659f (6/5) and the reset timer is scaled for 50 Hz. It reaches
  * its small globals through $gp (-G8) and clears a stack vector with por (-frac2-zero-ti-por).
  * Each random range is a two-float block: a read at a nonzero offset of an sda block is a tied
  * macro load that stays out of delay slots, so the upper bound loads before the lower.
  */
-#include "common.h"
 #include "pvars/orbiting_moby.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -19,24 +21,7 @@ extern float g_orbit_spin_min[] __attribute__((sda));
 extern int g_orbit_object_values[2] __attribute__((sda));
 extern int g_orbit_private_values[2] __attribute__((sda));
 extern int g_frame_l26_counter;
-extern void euler_rotation_basis(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern void moby_set_state(unsigned char *, int, int);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
-extern void mat_align_to_dir(void *, void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 extern void vec_scale_triangle_vertices(unsigned char *, int);
-extern int fast_dec_word_timer(int *);
 extern void trail_advance_samples(unsigned char *);
 
 void orbiting_moby_update_pal(Moby *object) {

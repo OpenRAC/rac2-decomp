@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AnimStartSlotVars {
@@ -37,9 +38,7 @@ void anim_start_slot_pal(Moby *moby, int slot) {
     vars->unk_4E0 |= bit;
 }
 
-extern int math_random_int_below(int a0);
 extern void anim_start_free_slot_in_range(u8 *a0, int a1, int a2);
-extern int math_random_int_below(int a0);
 
 /* Arm one animation slot in the range [a1, a2]: a random slot of the range is
  * tried first and the next one after it, wrapping around, until a free slot

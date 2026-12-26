@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/animation.h"
 
-extern void anim_start_blended(void *, int, int, int);
 
 /* Routes the object the state word names to the mode the helper reports: the helper's value
    and the caller's index are handed over with the caller's float as an int, otherwise the

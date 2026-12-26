@@ -1,11 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern int g_ribbon_l14_core_color __attribute__((sda));
 extern int g_ribbon_l14_halo_color __attribute__((sda));
-extern void FastVecAdd(void *, void *, void *);
 typedef struct {
     VecQuad pos;           
     VecQuad next;          

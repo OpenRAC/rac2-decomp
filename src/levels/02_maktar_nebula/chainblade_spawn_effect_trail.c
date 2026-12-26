@@ -1,18 +1,11 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_L02_003D5CF0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-
-extern void FastVecSub(void *, void *, void *);
-
-extern float FastVecLength(void *);
-
-extern void vec_scale_to_length(char *, char *, float);
-
-extern void FastVecAdd(void *, void *, void *);
 
 extern char *part_spawn_chain_link(void *, char *, int, float);
 

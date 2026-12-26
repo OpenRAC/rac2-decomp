@@ -1,18 +1,17 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 /* func_002DB1B0 in its own unit: its fade value and toggle flag are written through $gp, so the
    file is compiled at -G32 (config/cflags.txt). D_001B1F10 is read absolute and written through
    $gp, so it has a plain name and an sda name (as D_001A7478 in 002D01D0-g32.c). */
 extern MenuSystem g_menu_system;
-extern PadState g_pad_state;
 extern float g_screen_fade __attribute__((sda));
 extern unsigned char D_001B1F10_sda __attribute__((sda));
 extern unsigned char g_render_flag_byte;
-extern void snd_play_menu_sound_if_enabled(int, int);
 extern int request_begin_slot(int, int, int, int, int);
-extern void FadeToBlack(int);
 
 /* Handles input for a list menu: moves the cursor, toggles the chosen entry, or starts a short fade for special entries. */
 int menu_toggle_list_update(MenuOptionList *list)

@@ -1,8 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw10Vars {
@@ -17,14 +18,6 @@ extern float g_glow_quad_basis_x_length __attribute__((sda));
 extern float g_glow_quad_offset_scale __attribute__((sda));
 extern float g_glow_quad_basis_y_length[] __attribute__((sda));
 extern float g_glow_quad_basis_z_length[] __attribute__((sda));
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern u64 GetEffectTextureDescriptor(s32);
-extern void draw_world_quad(void *, void *, s32);
 /* Draws a glowing flat square that always faces the camera at the object effect point. */
 void gfx_draw_glow_quad(Moby *object)
 {

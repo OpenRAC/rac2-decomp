@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+
 typedef struct { u16 top, bottom, left, right, x, y, width, height, line, flags, extra0, extra1; } TextBox;
 typedef struct {
     char pad0[0x18];
@@ -14,15 +16,6 @@ extern int g_menu_flag_b __attribute__((sda));
 extern int g_map_overlay_state[];
 extern void SetupGifPaging(int);
 extern int menu_list_active_entries_us2(int *, int *, int *, int);
-extern void VU1_addGSregister(unsigned int, unsigned long);
-extern char *GetLocalizedString(int);
-extern void text_draw_small(int, int, long, signed char *, int);
-extern void *memset(void *, int, unsigned int);
-extern void gfx_draw_rounded_box(int, int, int, int, int, int);
-extern void gfx_disable_screen_flag(void);
-extern void gfx_enable_screen_flag(void);
-extern void DoGifPaging(void);
-extern void text_draw_window_medium(TextBox *, int, signed char *, int);
 extern void DrawMenuCheckBox(int, int, int);
 
 /* Draws a scrolling list of checkable entries, one checkbox per row, highlighting the selected one. */

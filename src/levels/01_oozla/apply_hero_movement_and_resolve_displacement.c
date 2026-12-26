@@ -1,26 +1,14 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/hero.h"
 
 
-
-extern void UpdateHeroAttachment(void *, void *, void *);
-extern float cam_get_view_space_vector_length(void *);
 extern float cam_get_view_space_height(void *);
-extern void cam_set_view_space_height(void *, void *, float);
 extern void cam_set_view_space_vector_length(void *, void *, float);
-extern void cam_project_vector_onto_view_plane(void *, void *);
-extern float hero_get_speed_along_forward(Vec4f *);
-extern void hero_resolve_collision_with_rewind(void);
-extern void EaseHeroPositionToGoal(void);
 extern void UpdateOozlaHeroGroundContacts(void);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_clear_128(void *);
-extern float FastVecLength(void *);
-extern float FastVecDot(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* Apply the hero's velocity, resolve contacts, then measure the movement that resulted. */
 void ApplyHeroMovementAndResolveDisplacement(void)

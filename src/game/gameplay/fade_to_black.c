@@ -1,17 +1,10 @@
 #include "common.h"
+#include "game/render.h"
 
 /* Fade sequence follows rac1-decomp src/game/draw.c (GPL-3.0). */
 typedef union { int *words; char *bytes; int address; } PacketCursor;
 
-extern void gfx_wait_for_dma_status_bits(int);
-extern void gfx_reset_packet_buffer(void);
-extern void SubmitBufferedDmaChain(void);
-extern void gfx_swap_packet_buffer(void);
 extern int sceGsSyncV(int);
-extern void gfx_append_draw_list_header(void);
-extern void gfx_append_draw_list_buffer_tag(int);
-extern void PutDrawBufferSmall(void);
-extern void VU1_addGSregister(unsigned int, unsigned long);
 extern int g_frame_counter_3;
 extern int D_001B1598_GP SDATA(D_001B1598);
 extern PacketCursor ref_0027D330_00;

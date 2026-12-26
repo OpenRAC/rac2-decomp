@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
 /* The 128-bit integer mode is what reaches retail's lq/sq copies. */
 
@@ -14,13 +15,12 @@ typedef struct {
 
 extern ObjectView *g_camera_state_ptr;
 
-extern ObjectView *moby_find_record_by_handle_id(int id);
 
 /* Copies the caller's position into the current object's position slot. */
 void cam_set_state_rotation(VecQuad *position)
 {
     ObjectView *obj = g_camera_state_ptr;
-    ObjectView *target = (obj->f86_353C8 == 5) ? obj : moby_find_record_by_handle_id(5);
+    ObjectView *target = (obj->f86_353C8 == 5) ? obj : cam_find_record(5);
     VecQuad *dst = (VecQuad *)(target->f70_353C8 + 0x90);
 
     *dst = *position;

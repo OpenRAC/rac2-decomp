@@ -1,12 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
 /* Reconstructed from retail; standalone all-placement checks pass in all three releases.
  * The lead must still verify strict linked builds. */
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/bouncing_explosive.h"
 #include "structs/vector.h"
-extern void vec_add_transformed_or_copy(char *,char *,char *);
-extern float fast_arc_tan(float,float);
 extern void func_002A0F48(char *);
 extern unsigned short g_bouncing_explosive_timer __attribute__((sda));
 extern float g_bouncing_explosive_speed_scale __attribute__((sda));

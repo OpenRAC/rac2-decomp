@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern int F46b43b72_FUN_002B7B18(int value, char *target);
 extern short F46b43b72_FUN_002B7CE0(int value);

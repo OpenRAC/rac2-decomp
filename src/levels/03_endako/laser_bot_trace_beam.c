@@ -2,6 +2,8 @@
 #include "pvars/laser_bot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 extern int g_frame_l03_counter MACRO_ADDR;
 extern Vec4 g_laser_bot_beam_origin __attribute__((sda));
@@ -9,13 +11,8 @@ extern Vec4 g_laser_bot_beam_end __attribute__((sda));
 extern u8 g_effect_descriptor_default[] MACRO_ADDR;
 extern u8 g_collision_direction[];
 extern Vec4 g_shared_trace_point MACRO_ADDR;
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float, float);
-extern void QueueMobyImpact(void *, void *);
 extern void laser_bot_emit_beam_particles(u8 *, Vec4 *, Vec4 *, int);
 
 /* Traces the entity's beam, applies hit damage and records its endpoints. */

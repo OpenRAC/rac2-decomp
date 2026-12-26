@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/impact.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/camera.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -25,22 +30,10 @@ extern Entry g_contact_l23_push_table[];
 extern s32 g_hero_contact_push_flag __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
-extern float fade_get_value(void);
-extern float fade_reduce_value(float);
-extern s32 FloatToInt(float);
-extern void hero_clear_tracked_slots(void);
-extern void FastVecSub(void *, void *, void *);
 extern void hero_build_relative_point(void *, s32, float, float, float);
 extern s32 hero_l22_set_move_state_us2(s32, s32);
-extern u8 *moby_get_hit(u8 *, s32, s32);
 extern void AdjustPlayerHealth_us2(s32);
-extern int hero_play_sound(s32, s32);
-extern void hero_flatten_push_vector(void *, s32, float, float);
-extern void cam_scale_view_space_height(void *, void *, float);
 extern void charged_shot_release(u8 *, s32);
-extern void FastVecScale(void *, void *, float);
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Checks whether the hero touched a hit object and, if asked, pushes the hero away and plays the hit reaction. Returns 1 when a push happened (USA v2.00). */
 s32 hero_l23_apply_contact_push_us2(s32 apply_push) {
@@ -121,10 +114,10 @@ s32 hero_l23_apply_contact_push_us2(s32 apply_push) {
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
             && !(contact->f24 & 8)) {
-            u8 *effect_slot = moby_get_hit(g_hero.moby, 1, 0);
+            Impact *effect_slot = moby_get_hit(g_hero.moby, 1, 0);
 
             if (effect_slot != 0) {
-                AdjustPlayerHealth_us2(FloatToInt(*(float *)(effect_slot + 0x2C)));
+                AdjustPlayerHealth_us2(FloatToInt(effect_slot->damage));
             }
             if (g_hero.health.hp == 0) {
                 hero_l22_set_move_state_us2(HERO_STATE_HURT, 1);

@@ -2,6 +2,12 @@
 #include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/audio.h"
+#include "game/text.h"
+#include "game/math.h"
 
 extern int g_feltzin_challenge_active __attribute__((sda));
 extern int g_feltzin_no_challenge_flag __attribute__((sda));
@@ -11,20 +17,8 @@ extern int g_feltzin_mission_index;
 extern char *g_feltzin_target_mobys;
 extern char g_str_feltzin_transition_src[] SDATA(D_L05_001B1380);
 extern char g_str_feltzin_transition_dest[] SDATA(D_L05_001B1370);
-extern void music_Unpause(void);
-extern void entry_init_all_registered(void);
-extern void hero_set_state_value_a(int);
-extern char **level_get_object_list(void);
-extern int level_get_saved_value(void);
-extern void entry_spawn_list_objects_with_flag(char *, int);
-extern void moby_scatter_group_on_radius(char *, void *, float);
-extern void moby_set_group_random_push(char *, void *, float);
-extern int fast_dec_word_timer(void *);
 extern void ship_start_transition(void *, void *, int);
 extern void ship_point_camera_at_target(void *, void *);
-extern void moby_set_flag_bit(char *, int);
-extern void hero_set_state_value_c(int);
-extern void moby_mark_flag_and_append_to_list(int);
 extern void UpdateFeltzinMissionReward_us2(char *, int);
 
 /* func_US2_L05_00422838, the v2.00 copy of func_L05_00420A88: the same C, where the timer arm calls

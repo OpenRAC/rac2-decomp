@@ -6,7 +6,14 @@
 #include "pvars/security_robot.h"
 #include "pvars/smasher_robot.h"
 #include "structs/vector.h"
-#include "include_asm.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaSmasherRobotVars {
@@ -34,20 +41,12 @@ typedef struct JobaSmasherRobotVars {
     /* 0x4D2 */ s16 active;
 } JobaSmasherRobotVars;
 
-extern float math_random_float_range(float a, float b);
-extern float math_random_angle(void);
 extern void *part_spawn_ground_effect(void *, unsigned int, int, unsigned int, int, char *, float, float, float, int);
 extern char g_identity_l11_matrix[] __attribute__((sda));
 
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
-extern void anim_start_blended(char *, int, int, int);
-extern void moby_set_state(char *, int, int);
 extern void func_002A05A8(char *);
-extern void set_moby_color(char *, int, int, int);
-extern int part_spawn_damage_debris(char *, char *, char *);
 extern int moby_spawn_linked(char *, int, float, float);
 
-extern void get_moby_color(char *, int *, int *, int *);
 
 extern void func_00282D30_2(char *dst, char *src, float scale);
 
@@ -56,7 +55,6 @@ extern void func_32C700();
 extern void func_324560(char *a0);
 extern void arena_add_waiting_fighter(s32 a0, int a1);
 extern void func_323688(char *a0, char *a1);
-extern void FastMemSet(char *a0, int a1, int a2);
 extern void security_robot_destroy_held_item(char *self, VecQuad *pos);
 extern char *func_3224B0(int a0);
 extern void func_324F00(char *a0);
@@ -137,7 +135,6 @@ s32 security_robot_is_holding_item_attacking(Moby *object)
 extern u16 *g_group_id_lists[];
 extern u8 *g_moby_l11_table __attribute__((sda));
 extern s32 g_tribe_group_limit[] __attribute__((sda));
-extern f32 vec_distance_xy(u8 *, u8 *);
 extern s32 arena_consume_waiting_fighter(u8 *, s32);
 /* Runs what the id in its second argument names on the object and returns a value the caller
    keeps; the arguments are read in this order (object, id, two floats, two ints). */
@@ -239,12 +236,7 @@ void security_robot_update_pairing(Moby *self)
     state->alert_kind = 0;
 }
 
-extern float moby_get_anim_value(char *);
-extern f32 coll_project_point_on_segment(void *, void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
 extern int coll_sweep_from_object(char *, void *, int, float, float, float, int, int, int);
-extern int PlayMobySound(int, int, char *);
 
 /* While the robot swings its arm, hurts the hero if the arm sweeps through the hero's position. */
 void security_robot_damage_along_arm_swing(Moby *object)
@@ -383,12 +375,8 @@ void security_robot_deactivate(char *object_arg)
     }
 }
 
-extern void AttachManipulator(char *a0, int a1, char *a2);
-extern void vec_random_direction(void *a0, float f12, float f13);
 extern void part_spawn_masked_debris(char *a0, int a1, void *a2, float f12, float f13, float f14,
                         float f15, int a3);
-extern void moby_set_anim_type_three(char *a0, int a1, int a2);
-extern void part_queue_moby_for_glow(char *a0, int a1, char *a2);
 
 /* The moby's death path: clears the spawn flags, hands the last position to the scene
    manager, resets the 0x2B0 rig and leaves the object in its dead state. */
@@ -539,9 +527,6 @@ void smasher_robot_init(Moby *object, int mode, int active) {
 extern void arena_add_waiting_fighter(int, int);
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int,
                          float, float, int, int, int, int);
-extern int snd_play_from_class_bank(int, int, char *, int);
-extern void vec_random_direction(void *, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, int);
 
 /* Puts the smasher robot to rest: lets go of its pairing, shows a burst of effects and hides it. */

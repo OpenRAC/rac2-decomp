@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern int g_player_bolts;
 extern int g_bolt_counter_display;

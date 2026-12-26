@@ -5,6 +5,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/audio.h"
+#include "game/camera.h"
 
 typedef struct { unsigned int words[5]; } AimQueryConfig;
 typedef struct { char prefix[0x54]; float cooldown; char suffix[0xE0-0x58]; } AimTuning;
@@ -16,30 +23,19 @@ typedef struct RumbleWave {
     unsigned char e,f;
 } RumbleWave;
 extern AimQueryConfig g_gravity_bomb_aim_config;
-extern WeaponRow g_weapon_l00_table[];
 extern RumbleWave g_gravity_bomb_rumble_waves[];
-extern PadState g_pad_state;
 extern unsigned char g_gravity_bomb_weapon_index[];
 extern float g_gravity_bomb_aim_param_a __attribute__((sda));
 extern float g_gravity_bomb_aim_param_b __attribute__((sda));
 extern float g_gravity_bomb_speed __attribute__((sda));
 extern float g_gravity_bomb_launch_time __attribute__((sda));
 extern int g_gravity_bomb_fire_held;
-extern void anim_start_blended_with_flags(void *, int, int, int, int);
-extern char *moby_get_private_value_0(unsigned char *);
-extern int fast_dec_word_timer(void *);
 extern unsigned char *SelectBestTargetInCone(void *, void *, void *, float, float, int, int, int, float, float, float, int, AimQueryConfig *);
 extern void CalculateAimedLaunchVelocity(void *, void *, void *, int, float, float, float, float);
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, void *, int, int, float);
 extern void cancel_hero_item_animation_pal(void);
-extern int weapon_spend_ammo(int, int);
 extern void start_equipped_item_animation_pal(void);
-extern int actuator_play_waves(RumbleWave *);
-extern int PlayMobySound(int, int, char *);
 extern char *gravity_bomb_spawn_projectile_pal(int, char *, char *);
-extern int get_ammo(int);
-extern void actuator_end_looping_waves(int);
-extern int fast_dec_float_timer(void *);
 extern void weapon_draw_aim_effect_pal(void *);
 extern void ref_L00_003EE4C0_00(void (*)(void *), void *);
 
@@ -57,7 +53,7 @@ void gravity_bomb_launcher_update_pal(Moby *object) {
         anim_start_blended_with_flags(object, 1, 0, 2, 0);
     target = 0;
     if (g_hero.lock_target && g_hero.lock_target->state != 0xFE && g_hero.lock_target->state != 0xFD) {
-        info = (char *)moby_get_private_value_0(g_hero.lock_target);
+        info = (char *)moby_get_target_info(g_hero.lock_target);
         if (info && *(float *)info > 0.0f)
             target = g_hero.lock_target;
     }

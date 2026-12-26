@@ -3,22 +3,15 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 
 extern float g_glow_trail_drift __attribute__((sda));
 
-extern int fast_dec_word_timer(int *);
-extern float vec_distance_xy(void *, void *);
-extern float ApproachValue(float *, float, float);
-extern void DeleteMoby(void *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
-extern int math_random_int_below(int);
 extern void *part_spawn_hero_relative(void *, void *, int, u8, u8, int, float);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void part_draw_glow_trail(void *);
@@ -71,20 +64,9 @@ extern int g_level_script_upper_b __attribute__((sda));
 extern Vec4 g_level_script_offset_vec SDATA(D_L20_001A9420);
 extern int g_level_script_flags[] __attribute__((sda));
 extern void anim_start_startup_animations(void *);
-extern void UpdateEquipmentPieces(void *);
-extern void math_store_angle_update_result(char *,float *,s32,s32,float);
-extern void FastMemSet(void *,int,int);
-extern void moby_transform_joint_point(void *,int,void *);
-extern void copy_matrix3x4(void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void InitializeBoltPointChain(void *);
 extern void beam_update_chain_points(void *);
 extern void gfx_add_draw_callback_third(void (*)(void *),void *);
-extern void beam_draw_ribbons_level(void *);
-extern char *part_spawn_blast_effect_moby(void *,void *,void *,float);
 extern void EmitScaledObjectParticles(void *);
 extern void *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
 
@@ -350,18 +332,11 @@ extern u32 D_L20_001AECD8_gp SDATA(D_L20_001AECD8) __attribute__((sda));
 extern u32 g_glow_trail_tween_colors[] __attribute__((sda));
 extern float g_glow_trail_quad_scale_a __attribute__((sda)), g_glow_trail_quad_scale_b;
 extern float g_camera_l20_position[4];
-extern void copy_matrix_rotation(void *,void *);
 extern u64 GetEffectTextureDescriptor(int);
-extern int FastTweenColor(int, int, float);
-extern void vec_store_helper(void *);
-extern void euler_rotation_basis(void *,void *);
 extern void gfx_transform_and_draw_entries(void *,int,void *,int,void *);
-extern void FastVecSub(void *,void *,void *);
 extern void vec_transform_by_object_or_given(char *,char *,char *,char *);
-extern void vec_scale_to_length(void *,void *,float);
 extern void draw_world_quad(void *,void *,int);
 extern void gfx_draw_billboard_quad(void *,int,u32,int,float,float,float);
-
 
 
 /* Draws the glowing trail for the particle effect: two crossed ribbons and some sparkles, faded by the effect's strength. */

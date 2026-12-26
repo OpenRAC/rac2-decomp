@@ -1,20 +1,18 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 /* func_L23_003C1B58 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
 
-extern void FastVecScale(void *, void *, float);
-
-extern void FastVecAdd(void *, void *, void *);
-
 extern char g_hero_position[];
 
-extern char g_hero[];
 
 extern char *g_hero_moby;
 
@@ -28,15 +26,11 @@ extern void *D_L23_002AB170[];
 
 extern void mothership_project_point_onto_surface(char *, float);
 
-extern int math_random_int_below(int);
 
 extern void boss_find_nearest_path_point(char *, char *, int);
 
 extern void enemy_reset_calm(char *);
 
-extern void moby_set_state(char *, int, int);
-
-extern void moby_play_anim_and_link(char *, int, int, int, int, float);
 
 /* Eight ways to place the offset vector v[6] (which of the two vectors at 0xC0 and 0xD0 of the
    target, or the average of two of them), picked by func_002A77E0(8). The dispatch reads the
@@ -69,7 +63,7 @@ c3:
     FastVecScale((char *)&vec[6], g_hero_moby + 0xD0, -50.0f);
     goto tail;
 c4: {
-    char *hero = g_hero;
+    char *hero = ((u8 *)&g_hero);
 
     FastVecScale((char *)&vec[4], *(char **)(hero + 0x2290) + 0xD0, 50.0f);
     FastVecScale((char *)&vec[2], *(char **)(hero + 0x2290) + 0xC0, 50.0f);
@@ -78,7 +72,7 @@ c4: {
     goto tail;
 }
 c5: {
-    char *hero = g_hero;
+    char *hero = ((u8 *)&g_hero);
 
     FastVecScale((char *)&vec[2], *(char **)(hero + 0x2290) + 0xC0, 50.0f);
     FastVecScale((char *)&vec[5], *(char **)(hero + 0x2290) + 0xD0, -50.0f);
@@ -87,7 +81,7 @@ c5: {
     goto tail;
 }
 c6: {
-    char *hero = g_hero;
+    char *hero = ((u8 *)&g_hero);
 
     FastVecScale((char *)&vec[5], *(char **)(hero + 0x2290) + 0xD0, -50.0f);
     FastVecScale((char *)&vec[3], *(char **)(hero + 0x2290) + 0xC0, -50.0f);
@@ -96,7 +90,7 @@ c6: {
     goto tail;
 }
 c7: {
-    char *hero = g_hero;
+    char *hero = ((u8 *)&g_hero);
 
     FastVecScale((char *)&vec[3], *(char **)(hero + 0x2290) + 0xC0, -50.0f);
     FastVecScale((char *)&vec[4], *(char **)(hero + 0x2290) + 0xD0, 50.0f);

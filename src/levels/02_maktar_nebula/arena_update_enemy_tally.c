@@ -2,6 +2,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/maktar_nebula_arena.h"
+#include "game/audio.h"
+#include "game/math.h"
 
 
 extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
@@ -18,10 +20,6 @@ extern f32 g_arena_tally_hero_weight __attribute__((sda));
 extern u16 g_arena_tally_reload_time __attribute__((sda));
 
 extern void actor_pick_idle_message(char *, s32, f32, f32);
-
-extern int snd_start_in_slot(s32, s32, s32);
-
-extern s32 FastDecTimer(char *);
 
 
 /* Counts the entities of the object's group (state word 0x40) whose state byte (+0x20) is not 0xFE,

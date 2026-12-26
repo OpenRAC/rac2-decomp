@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* func_US2_L04_0040C170 and func_US2_L04_0040C190, the v2.00 copies of func_L04_0040AC80
    and func_L04_0040AC98: the same C with one more store, to 0x001A8EE4.  The $gp-relative

@@ -1,6 +1,6 @@
-#include "names.h"
-/* func_PAL_L12_0038C940, the PAL copy of func_L12_00389BC0: the same C, where wrap state[5] (({e}) * 8.0f). */
 #include "common.h"
+#include "vector_math.h"
+/* func_PAL_L12_0038C940, the PAL copy of func_L12_00389BC0: the same C, where wrap state[5] (({e}) * 8.0f). */
 #include "pvars/water_wave.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -19,14 +19,11 @@ extern float g_water_wave_speed_max SDATA(D_L12_001AEF50);
 extern void gfx_draw_water_wave_strips(void *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern float vec_distance_xy(void *, void *);
 
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern Collision g_collision_l12_result;
-extern WeaponRow g_item_l12_material_table[];
-extern float math_random_float_range(float, float);
-extern float FastSin(float);
+extern WeaponRow g_weapon_l12_table[];
 /* func_L12_002CF7B0 is in the sibling file L12_002CF7B0-decider.c (its own profile). */
 
 /* func_L12_002FFF88 is in the sibling file L12_002CF7B0-g8.c: it reads a

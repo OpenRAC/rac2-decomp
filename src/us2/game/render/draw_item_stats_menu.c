@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/text.h"
+#include "game/math.h"
+#include "game/render.h"
+
 #include "structs/ui_us2.h"
 typedef struct {
     short ids[4];
@@ -21,19 +23,11 @@ extern int g_pad_menu_flags NOT_SDA;
 extern float g_menu_alpha_scale;
 extern int g_hud_mode;
 extern char g_str_menu_line_fmt[], g_str_menu_plain_text[], g_str_count_fmt[];
-extern int math_ping_pong_blend_values(int, int, int, int, int);
 extern void SetupGifPaging(long), DoGifPaging(void);
-extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern char *GetLocalizedString(int);
-extern void text_draw_medium(int, int, u64, char *, int);
-extern int text_draw_centered_small(int, int, u64, char *, int);
-extern int text_draw_centered_medium(int, int, u64, char *, int);
 extern int sprintf(char *, char *, ...);
 extern int func_001157AC(char *);
-extern void AppendScreenRectPacket(int, int, int, int, u64, int);
 extern void gfx_disable_screen_flag(void), gfx_enable_screen_flag(void);
-extern void text_draw_right_aligned_medium(int, int, u64, char *, int);
 
 /* Draws the item stats screen: stat bars, names, description and kill count of the selected item. */
 int monsterpedia_page_draw_us2(void)

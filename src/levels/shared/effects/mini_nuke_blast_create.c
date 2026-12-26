@@ -2,6 +2,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
 
 typedef struct {
@@ -9,17 +13,6 @@ typedef struct {
     char pad[0x20];
 } Local51C0;
 
-extern void euler_rotation_basis(void *, void *);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastSin(float);
-extern void FastVecScale(void *, void *, float);
-extern float FastCos(float);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void DeleteMoby(void *);
 extern char *g_mini_nuke_blast_moby __attribute__((sda));
 
 /* Creates the Mini-Nuke blast object at a position, turns it to face along the given direction, and replaces any earlier blast. */

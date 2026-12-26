@@ -1,23 +1,14 @@
-#include "include_asm.h"
-
-
-
 #include "common.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+
 #include "structs/hero.h"
 extern void cancel_hero_item_animation_pal(void);
 extern void UpdateHeroSlotCallbacks_pal(void);
-extern void hero_set_objects_flag_bit(void);
-extern void hero_clear_tracked_slots(void);
-extern void attachment_reset_all(void);
-extern void hero_clear_queued_anim(void);
 extern void func_002A677C(int);
 extern void cancel_hero_item_animation_pal(void);
 extern void UpdateHeroSlotCallbacks_pal(void);
-extern void level_release_slot_list(char *a0);
-extern void hero_set_objects_flag_bit(void);
-extern void hero_clear_tracked_slots(void);
-extern void attachment_reset_all(void);
-extern void hero_clear_queued_anim(void);
 extern void func_002A677C(int a0);
 extern s32 SetHeroMoveState_pal(int a0, int a1);
 extern void hero_l01_update_blend_channels_pal(void);
@@ -29,8 +20,8 @@ void hero_switch_mode_and_moby_pal(int a0, int a1, int a2) {
     s0->force_wrench = 1;
     UpdateHeroSlotCallbacks_pal();
     *(int *)&s0->moby = (int)s0->own_moby;
-    level_release_slot_list(&s0->trail);
-    level_release_slot_list(&s0->wrench_trail);
+    moby_trail_end(&s0->trail);
+    moby_trail_end(&s0->wrench_trail);
     *(int *)((int)s0->moby + 0x9C) = -1;
     if (a0 != 4 || s0->vehicle_mode != a0)
         hero_set_objects_flag_bit();

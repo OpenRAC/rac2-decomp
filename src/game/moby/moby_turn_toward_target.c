@@ -1,8 +1,8 @@
 #include "common.h"
 #include "pvars/hover_enemy.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
-extern void FastVecSub(void *, void *, void *);
 extern unsigned int moby_get_motion_params(unsigned int);
 extern float moby_turn_toward_direction(void *, unsigned int, void *, int);
 

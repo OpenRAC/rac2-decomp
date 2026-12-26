@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 extern int g_menu_input_flags[];
 extern UiState *g_ui[] __attribute__((sda));
-extern int math_ping_pong_blend_values(int, int, int, int, int);
 extern int *widget_get_colors(void *);
 extern float *widget_get_scale(void *);
-extern void sprite_draw(void *);
 extern void label_draw_us2(void *);
 extern void widget_set_visible(void *, int);
 extern void quick_select_screen_draw_gadget_grid(void *);

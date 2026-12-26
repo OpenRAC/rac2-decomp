@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/particles.h"
+#include "game/text.h"
+#include "vector_math.h"
 
 extern float g_circle_menu_label_offset_x __attribute__((sda));
 extern float g_circle_menu_label_offset_y;
@@ -18,17 +21,12 @@ void circle_menu_position_label_us2(UiCircleMenu *menu)
 }
 
 extern int *widget_get_colors(void *);
-extern char *GetLocalizedString(int);
 extern void label_set_text(void *, int);
 extern void widget_set_visible(char *, int);
-extern float FastCos(float);
-extern float FastSin(float);
 extern void widget_set_scale(char *, float, float, float, float);
 extern int *widget_get_colors(void *);
 extern void icon_draw(char *);
 extern void icon_set(char *, int, int);
-extern char *GetLocalizedString(int);
-extern void label_draw(char *);
 extern float g_circle_menu_second_value_x __attribute__((sda));
 extern float g_circle_menu_second_value_y;
 extern int g_circle_menu_icon_offset_x __attribute__((sda));
@@ -108,14 +106,10 @@ void circle_menu_draw_us2(UiCircleMenu *self)
     }
 }
 
-extern void sprite_init(void *, void *, void *);
-extern void sprite_set_image(void *, void *, int);
 extern UiState *g_ui[] __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
 extern char g_circle_menu_icon_data[];
 extern int g_circle_menu_icon_colors __attribute__((sda));
-extern void sprite_init(void *, void *, void *);
-extern void sprite_set_image(void *, void *, int);
 extern char g_circle_menu_header_data[], g_circle_menu_icon_data[];
 
 /* Builds the circle menu's four icon sprites from the list of label ids, clears the entry modes and stores the entry table (PAL: PAL field offsets). */

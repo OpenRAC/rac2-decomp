@@ -1,20 +1,18 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/extermibot.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 
 extern u16 *g_condition_target_lists[];
 extern u8 *g_moby_l18_table[] __attribute__((sda));
 extern s32 g_max_l18_group_index[] __attribute__((sda));
-extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
-extern u8 *moby_get_hit(u8 *, s32, s32);
 extern s32 moby_apply_damage_to_object_pal(u8 *, u8 *, s32);
 extern void SetDeathBits_pal(u8 *, s32, s32);
-extern s32 math_random_int_below(s32);
 extern int part_spawn_damage_debris_pal(u8 *, u8 *, u8 *);
 extern void func_002A0F48(u8 *);
 extern void anim_start_blended_pal(u8 *, s32, s32, s32);
-extern void get_moby_color(u8 *, s32 *, s32 *, s32 *);
-extern void set_moby_color(u8 *, s32, s32, s32);
 extern s32 weapon_select_aim_target(u8 *, s32, s32, s32, float, float);
 extern void extermibot_destroy_piece_and_parts_pal(u8 *);
 extern void extermibot_release_all_group_pieces(u8 *);

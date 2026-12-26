@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
 
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct { char pad[0x80]; Vec position; } PlayerView;
@@ -27,18 +33,6 @@ extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 typedef struct { char pad[0x464]; unsigned char locked[1]; } Entry;
 extern Entry g_level_save_state_backup;
-extern int hero_is_current_selected_id(void *);
-extern float math_fabs(float);
-extern void FastVecSub(void *, void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern void moby_set_state(void *, int, int);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
-extern int IsPointInCuboid(void *, int);
-extern void mat_combine_and_store(void *, void *, void *, void *);
-extern s32 flag_set_first_pending(void *);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
 
 #define Z(o) (*(float *)((o) + 0x18))
 #define W(o) (*(unsigned short *)((o) + 0xB2))
@@ -174,7 +168,7 @@ play2:
         flag_set_first_pending(moby);
         if (lift->lowerZ < Z((unsigned char *)moby)) {
             if (Z((unsigned char *)moby) - ((PlayerView *)&g_hero)->position[2] < 2.8f && Z((unsigned char *)moby) > ((PlayerView *)&g_hero)->position[2]) {
-                if (IsPointInCuboid(&g_hero.motion, lift->hold_cuboid) == 0) {
+                if (IsPointInCuboid(g_hero.motion.pos, lift->hold_cuboid) == 0) {
                     math_step_value_toward_target(&moby->position[2], (float *)&lift->speed, lift->lowerZ, 0.00194444449f, 0.00166666671f, 0.100000009f);
                     lift->timer++;
                 }
@@ -201,5 +195,5 @@ play2:
         break;
     }
     FastVecSub(delta, moby->position, old_position);
-    mat_combine_and_store(lift->body, delta, old_rotation, moby->rot);
+    moby_ride_from_poses(lift->body, delta, old_rotation, moby->rot);
 }

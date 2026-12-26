@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/particles.h"
+#include "game/ui.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -23,27 +25,16 @@
  * SOFTWARE.
  */
 /* func_US2_00347680, the USA v2.00 copy of func_00346710: the same C for a smaller object. */
-#include "common.h"
 #include "structs/ui_us2.h"
 
 extern char *GetLocalizedString();
-extern int *widget_get_colors();
-extern void widget_set_scale(s32, f32, f32, f32, f32);
-extern void sprite_init();
-extern void sprite_set_image();
-extern void bar_init();
-extern void bar_set_fill_colors();
-extern void bar_set_other_colors();
-extern void icon_init();
 extern void label_init_us2();
-extern void label_set_alignment();
 extern void label_set_text();
 extern void menu_set_word_40_us2();
 extern void bar_set_value();
 extern void bar_set_unk_38();
 extern void bar_set_height();
 extern void bar_set_back_color();
-extern void *ui_use_cell();
 extern void *pool_alloc_cell();
 extern s32 weapon_screen_update_us2();
 extern UiState *g_ui;

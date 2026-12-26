@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 typedef struct {
     unsigned char pad0[0x18]; void *object;
@@ -11,13 +13,8 @@ extern SceneProbeState g_collision_result;
 extern int g_frame_l00_counter MACRO_ADDR;
 extern void ref_L00_002C2DE8_00(void);
 extern int hero_test_reach_blend(float *, float, float);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float, float);
-extern int moby_is_in_special_class_range(void *);
 extern void hero_build_relative_point(float *, float, float, int, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern float fast_vec_dist(void *, void *);
-extern int coll_test_point(void *, int, void *, float);
 
 /* Every third frame, probes the ground ahead of the hero for its slope and the object it stands on;
    every fifth frame, looks for a ledge in front of the hero and records how far away it is. */

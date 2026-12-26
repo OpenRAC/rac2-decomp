@@ -1,15 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern void moby_set_state(u8 *, s32, s32);
-extern s32 flag_is_third_pending_set(u8 *);
-extern void anim_start_immediate(u8 *, s32, s32);
-extern void anim_start_blended(u8 *, s32, s32, s32);
-extern void FastVecAdd(void *, void *, void *);
 extern void door_spawn_debris_piece(u8 *, void *, void *, s32);
-extern s32 fast_dec_word_timer(void *);
-extern void DeleteMoby(u8 *);
 
 /* Updates a door (Factory Door and similar, moby class 4933 too). It opens and closes with animations and throws out small pieces of itself each time. The pieces fly off and are then removed. */
 void factory_door_update(Moby *object)

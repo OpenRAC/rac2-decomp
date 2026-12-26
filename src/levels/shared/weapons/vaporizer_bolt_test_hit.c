@@ -6,16 +6,15 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/hero.h"
 extern unsigned char g_beam_weapon_index;
 typedef struct { char prefix[0x50]; float speed; char gap[0x1c]; float distance; char rest[0x6c]; } Tuning;
-extern WeaponRow g_weapon_l00_table[];
 extern char g_collision_result[];
 /* Partial view of the measured result fields, not an assertion of whole-object size. */
-extern void vec_scale_to_length(void *,void *,float);
 extern int CollLine(char *,void *,int,char *,void *);
 extern void ApplyAreaHitOrEmitParticles(char *,char *);
-extern int level_has_pending_inner_flag(char *);
-extern int weapon_start_health_drain(char *,int,int);
 /* Checks whether the bolt hit anything during its last step. If so it applies the hit effect
    and damage. Returns 1 when the bolt should stop. */
 int vaporizer_bolt_test_hit(Moby *object,char *source)

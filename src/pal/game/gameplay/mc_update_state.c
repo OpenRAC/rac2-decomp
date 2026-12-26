@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/save.h"
+
 #include "structs/memcard.h"
 typedef struct { u8 pad[0x10]; u32 size; u8 pad14[0xC]; char name[0x20]; } McDirEntry;
 typedef struct McChunk {
@@ -10,7 +11,6 @@ typedef struct McChunk {
     s32 xC;
     s32 x10;
 } McChunk;
-extern MemoryCardState g_memcard_state;
 extern McDirEntry g_memcard_dir_entries[];
 extern char g_memcard_save_name[];
 extern char g_save_name_source[];
@@ -45,22 +45,18 @@ extern int sceMcGetInfo(int port, int slot, int *type, int *free, int *format);
 extern int sceMcFormat(int, int);
 extern int sceMcUnformat(int, int);
 extern int sceMcGetDir(int, int, char *, int, int, void *);
-extern void *memset(void *, int, int);
 extern int func_00115544(const char *, const char *);
 extern int strncmp(const char *, const char *, int);
 extern int sprintf(char *, char *, ...);
 extern char *strcpy(char *, const char *);
 extern int sceMcOpen(int, int, char *, int);
 extern int sceMcRead(int fd, void *buf, int nbyte);
-extern int memcard_GetDataSize(int *);
 extern int sceMcClose(int);
 extern int sceMcMkdir(int, int, char *);
 extern int mem_compute_sized_offset(int, void *);
-extern int load_start_disc_read(int, int, int);
 extern int sceMcWrite(int fd, void *buffer, int size);
 extern int sceMcDelete(int port, int slot, char *fname);
 extern void STUB_printf(void *, ...);
-extern void raise_kernel_trap(void);
 extern void FillSaveSlotInfo(char *, int, int);
 extern int MemcardRestoreData(char *, int, int *);
 extern void save_reset_slot_ids(void);

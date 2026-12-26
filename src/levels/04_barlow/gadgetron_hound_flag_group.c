@@ -2,13 +2,15 @@
 #include "pvars/barlow_effect_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
 
 extern u8 *g_moby_l04_group_lists[];
 extern u8 *g_moby_l04_pool __attribute__((sda));
 
-extern void FastVecSub(char *a0, char *a1, char *a2);
-extern float FastVecDot(char *a0, char *a1);
-extern void coll_world_pos_to_grid_cell(void *input, int *out_x, int *out_y);
+extern void gfx_world_point_to_pixels(void *input, int *out_x, int *out_y);
 extern int part_l00_alloc_effect_slot(s32 a0, u16 a1, u16 a2, s32 a3, s32 a4, s32 a5, f32 *a6);
 extern s32 g_screen_width __attribute__((sda));
 extern s32 g_screen_height;
@@ -83,21 +85,11 @@ extern u8 g_barlow_burst_scatter_b[8] __attribute__((sda));
 extern u8 g_barlow_burst_scatter_c[8] __attribute__((sda));
 extern s32 g_barlow_burst_scatter_param __attribute__((sda));
 
-extern void moby_set_state(void *a0, s32 a1, s32 a2);
-extern void *moby_get_hit(void *a0, s32 a1, s32 a2);
-extern void ScatterObjectPieces(void *a0, void *a1, void *a2, void *a3, s32 a4, s32 a5, s32 a6,
-                              s32 a7, s32 a8, s32 a9, s32 a10);
-extern void part_spawn_scaled_bolts(void *a0, s32 a1, f32 f12);
-extern void vec_local_offset_to_world(void *a0, void *a1, f32 f12, f32 f13, f32 f14);
 /* Integer and float arguments take separate registers, so the interleaving below changes no
    register, only the order the caller loads them in; this is the measured order. */
-extern void SpawnExplosionEffects(void *o, void *a, void *b, f32 f0, f32 f1, s32 i0, s32 i1, s32 i2,
-                          f32 f2, f32 f3, f32 f4, f32 f5, s32 i3, f32 f6, s32 i4, s32 i5, s32 i6,
-                          s32 i7, s32 i8);
-extern void DeleteMoby(void *a0);
 
 extern s32 g_game_l04_mode;
-extern u8 g_unlocked_item_flags;
+extern u8 g_cheats;
 extern u8 g_effect_reset_byte_a;
 extern u8 g_effect_reset_byte_b;
 extern f32 g_effect_scale_x;
@@ -125,7 +117,7 @@ void conversation_clear_target_on_talk(Moby *object) {
     s32 i;
 
     if (g_game_l04_mode == 2) {
-        if (g_unlocked_item_flags != 0) {
+        if (g_cheats != 0) {
             for (i = 0; i < g_conversation_entry_list.count; i++) {
                 entry = g_conversation_entry_list.entries[i];
                 if (*(s16 *)((u8 *)entry + 0xAA) == object->oclass) {

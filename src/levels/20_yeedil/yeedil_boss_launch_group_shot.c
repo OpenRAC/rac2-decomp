@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 
 extern float g_yeedil_shot_speed __attribute__((sda));
@@ -12,7 +13,6 @@ extern void yeedil_boss_compute_shot_launch(char *, char *, char *, float *);
 
 extern char *homing_l20_shot_spawn(char *, char *, char *, char *, int, float, int);
 
-extern void vec_scale_to_length(char *, char *, float);
 
 extern char *turret_spawn_from_group(char *, int, VecQuad *, VecQuad *);
 

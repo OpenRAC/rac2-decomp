@@ -1,14 +1,12 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "structs/weapon_row.h"
+#include "game/audio.h"
 typedef struct { u8 pad[6]; s16 index; u8 tail[2]; } InputEntry;
 extern InputEntry g_selection_menu_rows[];
 extern u8 g_item_owned_flags[] __attribute__((sda));
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern int g_selection_menu_index[];
 extern int g_selected_item_material __attribute__((sda));
-extern int snd_play_from_global_bank(int, int, int);
 /* Handles the pad on a menu with two choices, moves the cursor and lets the player pick one they own. */
 void gadget_screen_move_pair(UiGadgetScreen *menu, int buttons) {
     int index;

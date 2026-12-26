@@ -2,18 +2,17 @@
 #include "structs/moby.h"
 #include "pvars/grulch.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
 extern float g_grulch_frame_scalar __attribute__((sda));
 typedef struct { char pad[0x18]; void *object; } Contact;
 extern Contact g_collision_l17_result;
 extern char g_rotation_template_quad[];
 extern float fast_arc_tan(float,float), FastAddRotations(float,float);
-extern int FloatToInt(float);
-extern char *moby_get_private_value_2(void *);
 extern void MobySpringTurn(void *,void *,float,float,float,float), coll_probe_ahead_of_moby(void *,void *);
-extern int path_push_point_away(int,void *,void *,float);
-extern float coll_probe_ground_height_below(void *,int,float);
 extern void mat_build_axis_angle_rotation(void *,void *,float);
-extern int moby_transform_point_and_rotation_by_parent(void *,void *,void *,void *,void *,void *);
 
 /* Turns the creature toward its target and lets gravity pull it down onto the ground (or
    onto a moving object it lands on). */
@@ -51,7 +50,7 @@ void grulch_turn_and_fall(Moby *obj) {
     ground=coll_probe_ground_height_below(obj->position,0,0.5f);
     obj->position[2]-=2.0f;
     if(obj->position[2]<ground) {
-        if(g_collision_l17_result.object && moby_get_private_value_2(g_collision_l17_result.object)) state->ground_moby=(int)g_collision_l17_result.object;
+        if(g_collision_l17_result.object && moby_get_ride(g_collision_l17_result.object)) state->ground_moby=(int)g_collision_l17_result.object;
         else if(state->ground_moby) state->ground_moby=0;
         obj->position[2]=ground; state->fall_velocity=0;
         if(state->ground_moby) {

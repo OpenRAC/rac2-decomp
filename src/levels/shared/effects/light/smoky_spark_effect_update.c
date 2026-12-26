@@ -1,12 +1,9 @@
-#include "include_asm.h"
-#include "structs/moby.h"
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
-
-extern float FastVecLength(void *);
-extern float math_random_angle(void);
-extern void gfx_draw_billboard_quad(void *, int, unsigned int, int, float, float, float);
 extern void DrawOrientedQuadsAtPoints(void *, void *, int, unsigned int, unsigned int, float, float, float, int);
 
 /* Each frame, makes smoky sparks around the object and, once enough has built up, shoots a few larger puffs. */

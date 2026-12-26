@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "pvars/lightning_strip_call_ctor.h"
 #include "structs/moby.h"
 extern short g_lightning_strip_timers[4];

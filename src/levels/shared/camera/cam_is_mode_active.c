@@ -1,9 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/expanding_effect.h"
 #include "pvars/spinning_collectible.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 /* The two small-data words below are reached through $gp in ordinary flow, not
    in a delay slot, so this unit has to be the -G8 sibling of L05_00428350.c. */
@@ -19,10 +22,7 @@ extern int g_expanding_effect_alphas[] __attribute__((sda));
 extern int g_blast_slot_used[] __attribute__((sda));
 extern float g_limited_blast_count __attribute__((sda));
 extern char g_camera_l05_position[];
-extern float fast_vec_dist(void *, void *);
 extern int FastDecTimer(void *);
-extern void DeleteMoby(void *);
-extern void gfx_add_draw_callback_second(void *, void *);
 extern void DrawExpandingBillboardEffect(void *);
 
 extern char *g_path_l05_entry_table MACRO_ADDR;
@@ -204,9 +204,7 @@ extern float g_collectible_spin_y __attribute__((sda));
 extern float g_collectible_spin_z __attribute__((sda));
 extern Moby *g_pickup_first_moby __attribute__((sda));
 extern Moby *g_moby_l05_list_head;
-extern float math_random_angle(void);
 extern void moby_init_randomized_vars(char *a0);
-extern void set_moby_color(char *a0, s32 a1, s32 a2, s32 a3);
 
 /* Creates a collectible of class 0x126C at a position, unless that one has already been collected. */
 char *pickup_spawn_if_not_taken(float *position, u32 kind, s32 a2, s32 a3)
@@ -266,7 +264,6 @@ extern float g_cam_init_pos_z __attribute__((sda));
 extern float g_cam_chase_goal_rate __attribute__((sda));
 extern int g_ship_horizontal_input_ramp __attribute__((sda));
 extern int g_ship_vertical_input_ramp __attribute__((sda));
-extern void vec_clear_128(void *a0);
 extern void cam_load_entry_vectors(void *a0);
 extern void gfx_set_clamped_view_distance(float a0);
 extern void space_explosion_clear_slots(void);

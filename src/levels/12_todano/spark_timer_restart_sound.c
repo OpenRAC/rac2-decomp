@@ -1,6 +1,9 @@
 #include "common.h"
 #include "pvars/todano_path_wandering.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
 /* A unit of its own for -mno-split-addresses (config/cflags.txt): the level word at 0x001B20C4
    is then one assembler operand, which the assembler expands to the retail's absolute lui + load
@@ -8,9 +11,6 @@
    high-part register of its own; the flag would change the other bodies of the old unit. */
 
 extern u8 *g_spark_timer_max;
-extern int fast_dec_word_timer(void *);
-extern s32 math_random_int_range(s32, s32);
-extern s32 PlayMobySound(s32, s32, void *);
 extern s32 g_spark_timer_min __attribute__((sda));
 
 /* Starts the sub-object's timer when it has finished, then tells the engine to

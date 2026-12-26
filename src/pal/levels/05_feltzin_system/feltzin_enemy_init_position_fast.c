@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "pvars/feltzin_enemy_c.h"
 #include "structs/moby.h"
 

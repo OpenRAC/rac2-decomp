@@ -21,7 +21,7 @@ func_L00_003C8608	DrawBeamOriginCameraFacingQuads	recovered	include/names.h befo
 func_002FD828	SampleSurfaceHeightMap	recovered	include/names.h before 2026-11-15		
 func_0027E4A8	AppendRotatedSpriteQuad	recovered	include/names.h before 2026-11-15		
 func_L00_002FFAB8	RegisterShrubRenderClass	recovered	include/names.h before 2026-11-15		
-func_L06_0035EA68	mine_fall	recovered	include/names.h before 2026-11-15		
+func_L06_0035EA68	knockback_step	descriptive	config/names_local.tsv		mine_fall
 func_L00_002AA200	PackPose	recovered	include/names.h before 2026-11-15		
 func_L00_002AA938	EmitHeroRandomizedMotionEffects	recovered	include/names.h before 2026-11-15		
 func_L00_002AAE00	EmitHeroTimedEffects	recovered	include/names.h before 2026-11-15		
@@ -1872,7 +1872,7 @@ func_0026FF08	cam_set_value_target	descriptive	config/names_local.tsv
 func_00270018	cam_update_fov_transition	descriptive	config/names_local.tsv		
 func_002701B0	cam_copy_working_data	descriptive	config/names_local.tsv		
 func_00270210	script_run_delayed_call_list	descriptive	config/names_local.tsv		
-func_00270280	moby_find_record_by_handle_id	descriptive	config/names_local.tsv		
+func_00270280	cam_find_record	descriptive	config/names_local.tsv		moby_find_record_by_handle_id
 func_002702C8	math_step_spring_damper_clamped	descriptive	config/names_local.tsv		
 func_002703B0	math_step_spring_damper_stored	descriptive	config/names_local.tsv		
 func_002704D0	moby_clear_visible_flags	descriptive	config/names_local.tsv		
@@ -1936,7 +1936,7 @@ func_002799A8	data_advance_to_next_item_group	descriptive	config/names_local.tsv
 func_00279B70	stat_scale_by_nibble_lookup	descriptive	config/names_local.tsv		
 func_00279BD8	gfx_project_world_point_to_screen	descriptive	config/names_local.tsv		
 func_00279D18	gfx_build_view_matrices	descriptive	config/names_local.tsv		
-func_00279FF0	gfx_apply_display_config	descriptive	config/names_local.tsv		
+func_00279FF0	gfx_update_fog	descriptive	config/names_local.tsv		gfx_apply_display_config
 func_0027A0F8	vis_find_cell_data	descriptive	config/names_local.tsv		
 func_0027A1D0	vis_find_nearer_cell	descriptive	config/names_local.tsv		
 func_0027A9A0	vis_update_by_mode	descriptive	config/names_local.tsv		
@@ -2270,7 +2270,7 @@ func_0029B628	save_reset_slot_ids	descriptive	config/names_local.tsv
 func_0029B658	hud_draw_box_frame	descriptive	config/names_local.tsv		level_set_rect
 func_0029B698	level_forward_value	descriptive	config/names_local.tsv		
 func_0029B6D0	level_forward_pair	descriptive	config/names_local.tsv		
-func_0029B720	level_forward_value_b	descriptive	config/names_local.tsv		
+func_0029B720	hud_meter_show	descriptive	config/names_local.tsv		level_forward_value_b
 func_0029B758	level_store_value_pair	descriptive	config/names_local.tsv		
 func_0029B780	level_has_value_pair	descriptive	config/names_local.tsv		
 func_0029B7C0	level_set_table_entry	descriptive	config/names_local.tsv		
@@ -2303,7 +2303,7 @@ func_0029FB20	moby_update_watched_objects	descriptive	config/names_local.tsv
 func_0029FC20	moby_transform_joint_point	descriptive	config/names_local.tsv		
 func_0029FCC0	moby_transform_joint_to_world	descriptive	config/names_local.tsv		
 func_0029FD48	moby_transform_point_list	descriptive	config/names_local.tsv		
-func_0029FFB8	gfx_compute_light_direction	descriptive	config/names_local.tsv		
+func_0029FFB8	shadow_update_direction	descriptive	config/names_local.tsv		gfx_compute_light_direction
 func_002A0180	tex_upload_scratch_data	descriptive	config/names_local.tsv		
 func_002A01C8	mem_fill_scratch_area	descriptive	config/names_local.tsv		
 func_002A01F0	mem_save_scratch_area	descriptive	config/names_local.tsv		
@@ -2371,12 +2371,12 @@ func_002AAFA0	gfx_swap_packed_color_channels	descriptive	config/names_local.tsv
 func_002AB028	mat_normalize_columns	descriptive	config/names_local.tsv		
 func_002AB0E8	mat_get_product_element	descriptive	config/names_local.tsv		
 func_002AB168	vec_add_along_axis	descriptive	config/names_local.tsv		
-func_002AB1F0	moby_get_private_value_0	descriptive	config/names_local.tsv		
-func_002AB220	moby_get_private_value_4	descriptive	config/names_local.tsv		
+func_002AB1F0	moby_get_target_info	descriptive	config/names_local.tsv		moby_get_private_value_0
+func_002AB220	moby_get_hit_reaction	descriptive	config/names_local.tsv		moby_get_private_value_4
 func_002AB250	part_spawn_sparks_around_moby	descriptive	config/names_local.tsv		
 func_002AB378	mat_to_quaternion	descriptive	config/names_local.tsv		
 func_002AB600	mat_transform_via_copy	descriptive	config/names_local.tsv		
-func_002AB650	hero_copy_field_to_moby	descriptive	config/names_local.tsv		
+func_002AB650	moby_copy_hero_light	descriptive	config/names_local.tsv		hero_copy_field_to_moby
 func_002AB668	math_build_axis_angle_quat	descriptive	config/names_local.tsv		
 func_002AB6D8	mat_get_euler_angles	descriptive	config/names_local.tsv		
 func_002AB800	gfx_start_color_fade	descriptive	config/names_local.tsv		
@@ -2392,13 +2392,13 @@ func_002ACDE8	vec_rotate_by_quaternion	descriptive	config/names_local.tsv
 func_002ACE78	vec_set_direction_with_complement	descriptive	config/names_local.tsv		
 func_002ACEC0	math_apply_axis_rotation_to_quat	descriptive	config/names_local.tsv		
 func_002ACF68	mat_build_rotation_toward_vector	descriptive	config/names_local.tsv		
-func_002AD0B0	moby_get_private_value_2	descriptive	config/names_local.tsv		
+func_002AD0B0	moby_get_ride	descriptive	config/names_local.tsv		moby_get_private_value_2
 func_002AD0E0	moby_transform_point_and_rotation_by_parent	descriptive	config/names_local.tsv		
 func_002AD250	moby_get_parent_transformed_point	descriptive	config/names_local.tsv		
 func_002AD330	moby_transform_point_by_attachment	descriptive	config/names_local.tsv		
 func_002AD470	coll_apply_push_to_object	descriptive	config/names_local.tsv		
 func_002AD5F8	moby_get_attachment_rotation_angles	descriptive	config/names_local.tsv		
-func_002AD6F0	mat_combine_and_store	descriptive	config/names_local.tsv		
+func_002AD6F0	moby_ride_from_poses	descriptive	config/names_local.tsv		mat_combine_and_store
 func_002AD7B8	moby_mark_flag_and_append_to_list	descriptive	config/names_local.tsv		
 func_002AD860	moby_handle_request_slot_state	descriptive	config/names_local.tsv		
 func_002AD980	moby_get_kind_slot	descriptive	config/names_local.tsv		
@@ -2409,9 +2409,9 @@ func_002AE8C0	moby_wander_around_home_point	descriptive	config/names_local.tsv
 func_002AEAE0	math_round_to_decimal_places	descriptive	config/names_local.tsv		
 func_002AEB60	math_is_value_within_step	descriptive	config/names_local.tsv		
 func_002AEC18	moby_set_light_color	descriptive	config/names_local.tsv		
-func_002AEC48	moby_update_eased_node	descriptive	config/names_local.tsv		
-func_002AEE70	math_update_wrapped_angle_offset	descriptive	config/names_local.tsv		
-func_002AEF28	moby_scale_owner_words_by_angles	descriptive	config/names_local.tsv		
+func_002AEC48	joint_turn_update	descriptive	config/names_local.tsv		moby_update_eased_node
+func_002AEE70	moby_bob	descriptive	config/names_local.tsv		math_update_wrapped_angle_offset
+func_002AEF28	moby_wobble	descriptive	config/names_local.tsv		moby_scale_owner_words_by_angles
 func_002AF000	vec_build_spherical_offset	descriptive	config/names_local.tsv		
 func_002AF0A8	snd_play_indexed	descriptive	config/names_local.tsv		
 func_002AF1D0	moby_copy_joint_transform_to_object	descriptive	config/names_local.tsv		
@@ -2436,9 +2436,9 @@ func_002B0520	coll_get_heightmap_height	descriptive	config/names_local.tsv
 func_002B0668	part_spawn_ground_impact_effect	descriptive	config/names_local.tsv		
 func_002B08A8	math_get_even_angle	descriptive	config/names_local.tsv		
 func_002B0910	gfx_blend_colors_by_cycle	descriptive	config/names_local.tsv		
-func_002B0990	value_set_and_smooth	descriptive	config/names_local.tsv		
-func_002B0A18	value_set_entry_by_index	descriptive	config/names_local.tsv		
-func_002B0A48	value_forward_three_args	descriptive	config/names_local.tsv		
+func_002B0990	joint_turn_set_cheat_scale	descriptive	config/names_local.tsv		value_set_and_smooth
+func_002B0A18	msg_box_show_short_text_id	descriptive	config/names_local.tsv		value_set_entry_by_index
+func_002B0A48	msg_box_show_localized	descriptive	config/names_local.tsv		value_forward_three_args
 func_002B0A68	part_spawn_masked_debris	descriptive	config/names_local.tsv		
 func_002B0D60	save_get_baseline_count	descriptive	config/names_local.tsv		
 func_002B0D70	save_count_items_above_baseline	descriptive	config/names_local.tsv		
@@ -2536,7 +2536,7 @@ func_002B9420	part_draw_all	descriptive	config/names_local.tsv
 func_002BA048	part_process_batch	descriptive	config/names_local.tsv		
 func_002BA0E0	part_init_update_table	descriptive	config/names_local.tsv		
 func_002BA6A0	part_update_falling	descriptive	config/names_local.tsv		
-func_002BA8A0	part_spawn_glow	descriptive	config/names_local.tsv		
+func_002BA8A0	part_spawn_ground_splash	descriptive	config/names_local.tsv		part_spawn_glow
 func_002BA978	part_update_fading_texture	descriptive	config/names_local.tsv		
 func_002BAA28	part_spawn_trail	descriptive	config/names_local.tsv		
 func_002BABE8	part_update_fading_effect	descriptive	config/names_local.tsv		
@@ -2620,7 +2620,7 @@ func_002C38A0	part_update_timer	descriptive	config/names_local.tsv
 func_002C38E0	part_update_bouncing_split	descriptive	config/names_local.tsv		
 func_002C3D80	part_spawn_puff	descriptive	config/names_local.tsv		
 func_002C3EE8	part_update_growing_step_fade	descriptive	config/names_local.tsv		
-func_002C3F88	part_spawn_owned_spark	descriptive	config/names_local.tsv		
+func_002C3F88	part_spawn_orbit_spark	descriptive	config/names_local.tsv		part_spawn_owned_spark
 func_002C4100	part_update_attached_spark_emitter	descriptive	config/names_local.tsv		
 func_002C43C8	part_update_moby_joint_effect	descriptive	config/names_local.tsv		
 func_002C4500	part_update_attached_rotating	descriptive	config/names_local.tsv		
@@ -2840,7 +2840,7 @@ func_002D89D8	menu_plain_list_draw	descriptive	config/names_local.tsv		menu_text
 func_002D8EC0	menu_row_icon_draw	descriptive	config/names_local.tsv		
 func_002D95D8	menu_entry_button_enter	descriptive	config/names_local.tsv		menu_set_pause_flag_state
 func_002D9600	part_update_effect_slots	descriptive	config/names_local.tsv		
-func_002D9730	gfx_setup_draw_states	descriptive	config/names_local.tsv		
+func_002D9730	map_draw_screen_overlay	descriptive	config/names_local.tsv		gfx_setup_draw_states
 func_002D9798	map_page_buttons_draw	descriptive	config/names_local.tsv		menu_label_column_draw
 func_002DA118	menu_faded_picture_draw	descriptive	config/names_local.tsv		menu_fading_image_draw
 func_002DA238	menu_picture_enter	descriptive	config/names_local.tsv		menu_state_block_reset
@@ -2950,7 +2950,7 @@ func_002E7B48	ship_draw_engine_flames	descriptive	config/names_local.tsv
 func_002E7BC8	ship_spawn_thruster_particles	descriptive	config/names_local.tsv		
 func_002E80B0	scene_load_texture_block	descriptive	config/names_local.tsv		
 func_002E8190	gfx_draw_overlay_quads	descriptive	config/names_local.tsv		
-func_002E82C8	gfx_draw_fade_strip	descriptive	config/names_local.tsv		
+func_002E82C8	hud_draw_planet_name	descriptive	config/names_local.tsv		gfx_draw_fade_strip
 func_002E8368	transition_update_scene	descriptive	config/names_local.tsv		
 func_002E8BA8	transition_render_scene	descriptive	config/names_local.tsv		
 func_002E8F80	part_spawn_object_sparks	descriptive	config/names_local.tsv		
@@ -3056,14 +3056,14 @@ func_002FDBD8	part_draw_spinning_billboard_pair	descriptive	config/names_local.t
 func_002FE5A0	coll_trace_projectile_to_impact	descriptive	config/names_local.tsv		
 func_002FE880	vec_add_object_direction_scaled	descriptive	config/names_local.tsv		
 func_002FE8D8	moby_get_facing_direction	descriptive	config/names_local.tsv		
-func_002FEC50	slot_get_by_index	descriptive	config/names_local.tsv		
+func_002FEC50	manipulator_get	descriptive	config/names_local.tsv		slot_get_by_index
 func_002FEC78	slot_alloc_for_object	descriptive	config/names_local.tsv		
-func_002FED28	slot_free	descriptive	config/names_local.tsv		
+func_002FED28	manipulator_free	descriptive	config/names_local.tsv		slot_free
 func_002FED90	part_alloc_effect_slot	descriptive	config/names_local.tsv		
-func_002FEE50	table_clear_entry_flag	descriptive	config/names_local.tsv		
+func_002FEE50	effect_slot_free	descriptive	config/names_local.tsv		table_clear_entry_flag
 func_002FEE70	part_steer_effect_direction	descriptive	config/names_local.tsv		
 func_002FF288	game_noop	descriptive	config/names_local.tsv		
-func_002FF290	moby_init_with_private_data	descriptive	config/names_local.tsv		
+func_002FF290	moby_init_with_pvars	descriptive	config/names_local.tsv		moby_init_with_private_data
 func_002FF300	part_init_shared_effect_object	descriptive	config/names_local.tsv		
 func_002FF3F8	shop_setup_preview_object	descriptive	config/names_local.tsv		
 func_002FFB68	part_spawn_mode_effect_object	descriptive	config/names_local.tsv		
@@ -3350,7 +3350,7 @@ func_00335370	object_copy_vector_to_selected	descriptive	config/names_local.tsv
 func_003353C8	cam_set_state_rotation	descriptive	config/names_local.tsv		
 func_003355A8	cam_set_mode_state	descriptive	config/names_local.tsv		
 func_00335798	cam_switch_to_camera_27	descriptive	config/names_local.tsv		part_setup_object_effect_entry
-func_00335840	cam_call_helper	descriptive	config/names_local.tsv		
+func_00335840	cam_clear_moby_in_view	descriptive	config/names_local.tsv		cam_call_helper
 func_00335870	object_reset_type_and_free	descriptive	config/names_local.tsv		
 func_003358A0	math_fill_blend_weights	descriptive	config/names_local.tsv		
 func_00335918	object_reset_type_and_cleanup_a	descriptive	config/names_local.tsv		
@@ -3749,7 +3749,7 @@ func_00351268	mpeg_vibuf_get_queued_bytes	descriptive	config/names_local.tsv
 func_003512B8	mpeg_vibuf_align_pending_bytes	descriptive	config/names_local.tsv		
 func_00351468	mpeg_vibuf_add_timestamp	descriptive	config/names_local.tsv		
 func_00351720	mpeg_dec_init	descriptive	config/names_local.tsv		
-func_00351828	mpeg_call_helper_return_one	descriptive	config/names_local.tsv		
+func_00351828	mpeg_add_stream_callback	descriptive	config/names_local.tsv		mpeg_call_helper_return_one
 func_00351848	mpeg_dec_get_free_regions	descriptive	config/names_local.tsv		
 func_00351868	mpeg_dec_add_pending_bytes	descriptive	config/names_local.tsv		
 func_00351888	mpeg_dec_reset_state	descriptive	config/names_local.tsv		
@@ -3774,12 +3774,12 @@ func_00351EE8	mpeg_vobuf_get_next_frame	descriptive	config/names_local.tsv
 func_00351F28	mpeg_vobuf_is_empty	descriptive	config/names_local.tsv		
 func_00351F38	mpeg_get_ring_buffer_position	descriptive	config/names_local.tsv		
 func_L00_002A3B80	level_get_setting_value	descriptive	config/names_local.tsv		
-func_L00_002A4D18	hero_reset_start_aim_speed	descriptive	config/names_local.tsv		
+func_L00_002A4D18	hero_reset_to_idle	descriptive	config/names_local.tsv		hero_reset_start_aim_speed
 func_L00_002A4DB0	anim_copy_entry_data	descriptive	config/names_local.tsv		
 func_L00_002A4E48	hero_get_weapon_or_form_id	descriptive	config/names_local.tsv		
 func_L00_002A4EF0	math_l00_return_argument	descriptive	config/names_local.tsv		
 func_L00_002A4FE8	attachment_get_owner_by_kind	descriptive	config/names_local.tsv		
-func_L00_002A5048	attachment_update_record	descriptive	config/names_local.tsv		
+func_L00_002A5048	hero_ease_update	descriptive	config/names_local.tsv		attachment_update_record
 func_L00_002A5368	attachment_update_all	descriptive	config/names_local.tsv		
 func_L00_002A53B8	attachment_reset_all	descriptive	config/names_local.tsv		
 func_L00_002A5480	hero_update_effect_delay_timer	descriptive	config/names_local.tsv		
@@ -3807,9 +3807,9 @@ func_L00_002A9FE8	hero_offset_pose_by_vector	descriptive	config/names_local.tsv
 func_L00_002AA0F0	hero_start_pose_offset	descriptive	config/names_local.tsv		
 func_L00_002AA178	part_spawn_effect_from_record	descriptive	config/names_local.tsv		
 func_L00_002AA478	part_spawn_jittered_after_delay	descriptive	config/names_local.tsv		
-func_L00_002AA570	part_emit_hero_side_particles	descriptive	config/names_local.tsv		
-func_L00_002AA750	part_emit_hero_trail_spark	descriptive	config/names_local.tsv		
-func_L00_002AABE0	part_emit_hero_dust_and_debris	descriptive	config/names_local.tsv		
+func_L00_002AA570	part_emit_hero_bow_wave	descriptive	config/names_local.tsv		part_emit_hero_side_particles
+func_L00_002AA750	part_emit_hero_water_drop	descriptive	config/names_local.tsv		part_emit_hero_trail_spark
+func_L00_002AABE0	part_emit_hero_splash	descriptive	config/names_local.tsv		part_emit_hero_dust_and_debris
 func_L00_002AB0A8	cam_set_limits_first	descriptive	config/names_local.tsv		
 func_L00_002AB0C0	cam_set_limits_second	descriptive	config/names_local.tsv		
 func_L00_002AB0D8	cam_set_limits_third	descriptive	config/names_local.tsv		
@@ -3819,7 +3819,7 @@ func_L00_002AB1D8	cam_update_blend_angles	descriptive	config/names_local.tsv
 func_L00_002AB3E0	hero_clear_slot_records	descriptive	config/names_local.tsv		
 func_L00_002ACA08	hero_process_action_command	descriptive	config/names_local.tsv		
 func_L00_002ACF88	hero_find_ledge_grab	descriptive	config/names_local.tsv		
-func_L00_002ADCF8	hero_get_offset_vector	descriptive	config/names_local.tsv		
+func_L00_002ADCF8	hero_get_overhead_hand_pos	descriptive	config/names_local.tsv		hero_get_offset_vector
 func_L00_002ADD30	hero_find_ledge_candidate	descriptive	config/names_local.tsv		
 func_L00_002ADE68	hero_get_slot_object	descriptive	config/names_local.tsv		
 func_L00_002ADED8	hero_is_slot_item_wrench	descriptive	config/names_local.tsv		
@@ -3903,7 +3903,7 @@ func_L00_002C8CB0	hero_try_start_ledge_move	descriptive	config/names_local.tsv
 func_L00_002C8E10	hero_check_fall_transition	descriptive	config/names_local.tsv		
 func_L00_002C9228	hero_update_height_offset	descriptive	config/names_local.tsv		
 func_L00_002C9FC8	hero_try_start_move_from_buffer	descriptive	config/names_local.tsv		
-func_L00_002CA0B0	hero_update_anim_scale	descriptive	config/names_local.tsv		
+func_L00_002CA0B0	hero_update_walk_anim_speed	descriptive	config/names_local.tsv		hero_update_anim_scale
 func_L00_002CA478	hero_clear_target_flags	descriptive	config/names_local.tsv		
 func_L00_002CA4E0	hero_choose_idle_anim	descriptive	config/names_local.tsv		
 func_L00_002CA898	hero_choose_next_move_after_landing	descriptive	config/names_local.tsv		
@@ -3958,7 +3958,7 @@ func_L00_002D4A38	level_fade_glow_colors	descriptive	config/names_local.tsv
 func_L00_002D4C28	level_update_glow_objects	descriptive	config/names_local.tsv		
 func_L00_002D4D98	level_spawn_glow_object	descriptive	config/names_local.tsv		
 func_L00_002D4E58	level_setup_glow_effects	descriptive	config/names_local.tsv		
-func_L00_002D5000	level_init_record_from_object	descriptive	config/names_local.tsv		
+func_L00_002D5000	cutscene_put_moby_on_head	descriptive	config/names_local.tsv		level_init_record_from_object
 func_L00_002D5098	hero_try_start_probe_move	descriptive	config/names_local.tsv		
 func_L00_002D5E30	math_sum_table_entries_under_limit	descriptive	config/names_local.tsv		
 func_L00_002D5EB8	hero_update_collection_progress	descriptive	config/names_local.tsv		
@@ -4025,7 +4025,7 @@ func_L00_002E90A8	gfx_disable_draw_flag	descriptive	config/names_local.tsv
 func_L00_002E9100	text_measure_width_first_set	descriptive	config/names_local.tsv		
 func_L00_002E9120	text_measure_width_second_set	descriptive	config/names_local.tsv		
 func_L00_002E9140	text_measure_width_third_set	descriptive	config/names_local.tsv		
-func_L00_002E9210	text_run_helper_first_set	descriptive	config/names_local.tsv		
+func_L00_002E9210	text_measure_width_first_font	descriptive	config/names_local.tsv		text_run_helper_first_set
 func_L00_002E95C0	text_draw_coloured	descriptive	config/names_local.tsv		
 func_L00_002EA600	gfx_refresh_engine_and_view	descriptive	config/names_local.tsv		
 func_L00_002EA668	part_l00_alloc_effect_slot	descriptive	config/names_local.tsv		
@@ -4192,15 +4192,15 @@ func_L00_003206B8	coll_point_inside_record_volume	descriptive	config/names_local
 func_L00_00320B70	vec_turn_toward_target	descriptive	config/names_local.tsv		
 func_L00_00321878	part_spawn_bolt_pickups	descriptive	config/names_local.tsv		
 func_L00_00322A18	mat_apply_offset_to_object	descriptive	config/names_local.tsv		
-func_L00_00322A98	level_init_pending_slot	descriptive	config/names_local.tsv		
-func_L00_00322AC0	level_append_record_to_table	descriptive	config/names_local.tsv		
-func_L00_00322BE0	moby_update_transform_history_followers	descriptive	config/names_local.tsv		
-func_L00_00322EC8	level_release_slot_list	descriptive	config/names_local.tsv		
+func_L00_00322A98	moby_trail_start	descriptive	config/names_local.tsv		level_init_pending_slot
+func_L00_00322AC0	moby_trail_add_copy	descriptive	config/names_local.tsv		level_append_record_to_table
+func_L00_00322BE0	moby_trail_update	descriptive	config/names_local.tsv		moby_update_transform_history_followers
+func_L00_00322EC8	moby_trail_end	descriptive	config/names_local.tsv		level_release_slot_list
 func_L00_00323338	coll_find_closest_joint_record	descriptive	config/names_local.tsv		
 func_L00_00323958	moby_update_attached_transforms	descriptive	config/names_local.tsv		
 func_L00_00323E48	level_set_record_payload_by_key	descriptive	config/names_local.tsv		
 func_L00_00323F28	vec_add_offset	descriptive	config/names_local.tsv		
-func_L00_00323F70	coll_world_pos_to_grid_cell	descriptive	config/names_local.tsv		
+func_L00_00323F70	gfx_world_point_to_pixels	descriptive	config/names_local.tsv		coll_world_pos_to_grid_cell
 func_L00_00324120	hero_is_current_selected_id	descriptive	config/names_local.tsv		
 func_L00_00324D18	moby_get_or_find_target	descriptive	config/names_local.tsv		
 func_L00_00324E48	part_start_effect_in_front_of_hero	descriptive	config/names_local.tsv		
@@ -4451,12 +4451,12 @@ func_L00_0038F8B8	visibomb_gun_update	descriptive	config/names_local.tsv
 func_L00_0038FC48	switch_child_activator_update	descriptive	config/names_local.tsv		
 func_L00_0038FE10	gfx_draw_joint_beam_effect	descriptive	config/names_local.tsv		
 func_L00_00390938	tether_create_holder	descriptive	config/names_local.tsv		
-func_L00_00390E10	level_save_and_dim_lighting	descriptive	config/names_local.tsv		
+func_L00_00390E10	visibomb_start_view	descriptive	config/names_local.tsv		level_save_and_dim_lighting
 func_L00_00390F28	level_restore_lighting	descriptive	config/names_local.tsv		
 func_L00_00390FF8	visibomb_create_missile	descriptive	config/names_local.tsv		
 func_L00_00391310	tether_release	descriptive	config/names_local.tsv		
-func_L00_00391398	tether_attach_to_parent	descriptive	config/names_local.tsv		
-func_L00_003914E0	tether_spawn_impact_effects	descriptive	config/names_local.tsv		
+func_L00_00391398	visibomb_place_flame	descriptive	config/names_local.tsv		tether_attach_to_parent
+func_L00_003914E0	visibomb_spawn_explosion	descriptive	config/names_local.tsv		tether_spawn_impact_effects
 func_L00_003918C8	visibomb_missile_update	descriptive	config/names_local.tsv		
 func_L00_00392530	tesla_claw_update	descriptive	config/names_local.tsv		
 func_L00_00393148	hero_tether_beam_update	descriptive	config/names_local.tsv		
@@ -4849,7 +4849,7 @@ func_L00_003FE2D0	bouncer_spawn_debris	descriptive	config/names_local.tsv
 func_L00_003FE310	part_spawn_muzzle_spark_burst	descriptive	config/names_local.tsv		
 func_L00_003FE490	moby_draw_attached_effect	descriptive	config/names_local.tsv		
 func_L00_003FE4C8	tetrabomb_gun_update	descriptive	config/names_local.tsv		
-func_L00_003FE8D0	moby_init_private_data	descriptive	config/names_local.tsv		
+func_L00_003FE8D0	tetrabomb_gun_init	descriptive	config/names_local.tsv		moby_init_private_data
 func_L00_003FE920	weapon_compute_spread_shot_velocity	descriptive	config/names_local.tsv		
 func_L00_003FEAC8	part_spawn_linked_effect_with_sparks	descriptive	config/names_local.tsv		
 func_L00_003FEBA0	part_spawn_sparks_along_segment	descriptive	config/names_local.tsv		
@@ -5043,11 +5043,11 @@ func_L00_00427290	level_set_flag	descriptive	config/names_local.tsv
 func_L00_004272A0	level_get_saved_value	descriptive	config/names_local.tsv		
 func_L00_00427620	cam_init_blend_settings	descriptive	config/names_local.tsv		
 func_L00_00427AD8	cam_hook_return_zero	descriptive	config/names_local.tsv		
-func_L00_00427AE0	cam_update_transition_and_fade	descriptive	config/names_local.tsv		
+func_L00_00427AE0	cam_pose_update	descriptive	config/names_local.tsv		cam_update_transition_and_fade
 func_L00_00427B38	cam_mode_noop_b	descriptive	config/names_local.tsv		
 func_L00_00427B40	cam_update_angles_to_target	descriptive	config/names_local.tsv		
 func_L00_00427BE8	cam_set_target_and_weight	descriptive	config/names_local.tsv		
-func_L00_00427C78	cam_l00_init_blend_values_2	descriptive	config/names_local.tsv		
+func_L00_00427C78	cam_orbit_init	descriptive	config/names_local.tsv		cam_l00_init_blend_values_2
 func_L00_00427D50	cam_step_toward_goal	descriptive	config/names_local.tsv		
 func_L00_00428000	cam_follow_update_target	descriptive	config/names_local.tsv		
 func_L00_004282F0	cam_follow_create	descriptive	config/names_local.tsv		
@@ -5201,7 +5201,7 @@ func_L01_0031A278	moby_compute_local_point	descriptive	config/names_local.tsv
 func_L01_0031AB20	pushable_moby_update	descriptive	config/names_local.tsv		
 func_L01_0031B300	moby_push_out_of_wall	descriptive	config/names_local.tsv		
 func_L01_003208D0	glow_flicker_update	descriptive	config/names_local.tsv		
-func_L01_003209F8	part_spawn_effect_on_matching_things	descriptive	config/names_local.tsv		
+func_L01_003209F8	cutscene_scale_joint_of_class	descriptive	config/names_local.tsv		part_spawn_effect_on_matching_things
 func_L01_00321178	moby_l01_turn_toward_target	descriptive	config/names_local.tsv		
 func_L01_00322288	moby_start_effect_from_entry	descriptive	config/names_local.tsv		
 func_L01_00323310	script_queue_keyed_request	descriptive	config/names_local.tsv		
@@ -5213,7 +5213,7 @@ func_L01_003246A0	level_mark_table_entry_used	descriptive	config/names_local.tsv
 func_L01_003246D0	level_apply_index_for_key	descriptive	config/names_local.tsv		
 func_L01_003246F8	level_find_key_in_pair_table	descriptive	config/names_local.tsv		
 func_L01_0032EF38	part_l01_spawn_glow	descriptive	config/names_local.tsv		
-func_L01_00331CA0	part_l01_spawn_burst_2	descriptive	config/names_local.tsv		
+func_L01_00331CA0	part_spawn_weather	descriptive	config/names_local.tsv		part_l01_spawn_burst_2
 func_L01_00331E08	part_l01_update_falling	descriptive	config/names_local.tsv		
 func_L01_003377C8	path_l01_compute_segment_lengths	descriptive	config/names_local.tsv		
 func_L01_00337A60	math_closest_point_on_polygon_edge	descriptive	config/names_local.tsv		
@@ -5228,7 +5228,7 @@ func_L01_003839F0	bouncing_l01_debris_update	descriptive	config/names_local.tsv
 func_L01_00388FD0	hero_l01_lock_on_tether_update	descriptive	config/names_local.tsv		
 func_L01_003909E0	moby_apply_trigger_settings_to_list	descriptive	config/names_local.tsv		
 func_L01_00390C60	moby_copy_owner_visibility	descriptive	config/names_local.tsv		
-func_L01_00394148	part_flash_matching_things	descriptive	config/names_local.tsv		
+func_L01_00394148	cutscene_scale_big_heads	descriptive	config/names_local.tsv		part_flash_matching_things
 func_L01_00397110	teleporter_start_arrival	descriptive	config/names_local.tsv		
 func_L01_003973A0	platinum_bolt_update	descriptive	config/names_local.tsv		
 func_L01_00397870	bobbing_l01_moby_update	descriptive	config/names_local.tsv		
@@ -5245,8 +5245,8 @@ func_L01_003990E8	moby_show_with_linked_parts	descriptive	config/names_local.tsv
 func_L01_00399170	megacorp_vendor_logo_update	descriptive	config/names_local.tsv		
 func_L01_003993C8	part_pick_random_wind_and_count	descriptive	config/names_local.tsv		
 func_L01_003A5BB8	path_flying_target_update	descriptive	config/names_local.tsv		
-func_L01_003A6280	moby_spawn_linked_helper	descriptive	config/names_local.tsv		
-func_L01_003A6350	hit_relay_helper_update	descriptive	config/names_local.tsv		
+func_L01_003A6280	hit_relay_create	descriptive	config/names_local.tsv		moby_spawn_linked_helper
+func_L01_003A6350	hit_relay_update	descriptive	config/names_local.tsv		hit_relay_helper_update
 func_L01_003A6448	hero_get_clamped_stick_tilt	descriptive	config/names_local.tsv		
 func_L01_003A64F0	gfx_draw_vehicle_beam	descriptive	config/names_local.tsv		
 func_L01_003A65B0	moby_move_with_collision	descriptive	config/names_local.tsv		
@@ -5595,7 +5595,7 @@ func_L02_003DBE60	brawler_head_react_hero_near	descriptive	config/names_local.ts
 func_L02_003DBEC8	table_positioned_b_update	descriptive	config/names_local.tsv		
 func_L02_003DBF40	trigger_l02_update	descriptive	config/names_local.tsv		
 func_L02_003DBFD8	hero_trigger_spawn_effect	descriptive	config/names_local.tsv		
-func_L02_003DED08	moby_call_helper_10000	descriptive	config/names_local.tsv		
+func_L02_003DED08	fade_reduce_by_10000	descriptive	config/names_local.tsv		moby_call_helper_10000
 func_L02_003DEDA0	hero_l02_find_aim_target	descriptive	config/names_local.tsv		
 func_L02_003E1A40	progress_pickup_update	descriptive	config/names_local.tsv		
 func_L02_003E7370	part_spawn_slot_machine_debris	descriptive	config/names_local.tsv		
@@ -5667,7 +5667,7 @@ func_L02_003FC248	moby_set_anim_type_three	descriptive	config/names_local.tsv
 func_L02_003FC268	arena_match_active_count_a	descriptive	config/names_local.tsv		
 func_L02_003FC518	arena_match_active_count_b	descriptive	config/names_local.tsv		
 func_L02_003FC7C8	arena_update_group_enemies	descriptive	config/names_local.tsv		
-func_L02_003FC9C0	actor_update_helper_offsets	descriptive	config/names_local.tsv		
+func_L02_003FC9C0	actor_update_camera_override	descriptive	config/names_local.tsv		actor_update_helper_offsets
 func_L02_003FCA80	arena_cancel_challenge_menu	descriptive	config/names_local.tsv		
 func_L02_003FCBF0	arena_l02_is_wave_complete	descriptive	config/names_local.tsv		
 func_L02_003FCCA0	scene_start_count_views	descriptive	config/names_local.tsv		
@@ -5690,7 +5690,7 @@ func_L02_003FFC48	gfx_draw_aimed_effect_packet	descriptive	config/names_local.ts
 func_L02_004002E0	gfx_draw_screen_wipe	descriptive	config/names_local.tsv		
 func_L02_004004D0	gfx_draw_record_glow_markers	descriptive	config/names_local.tsv		
 func_L02_00400650	arena_start_announcer_message	descriptive	config/names_local.tsv		
-func_L02_004006D8	moby_check_hero_values_call_helper	descriptive	config/names_local.tsv		
+func_L02_004006D8	snd_resume_stream_if_ready	descriptive	config/names_local.tsv		moby_check_hero_values_call_helper
 func_L02_00400720	actor_pick_idle_message	descriptive	config/names_local.tsv		
 func_L02_00400948	actor_pick_watched_message	descriptive	config/names_local.tsv		
 func_L02_00400B00	moby_is_state_at_least_2	descriptive	config/names_local.tsv		
@@ -5906,7 +5906,7 @@ func_L03_003F1470	endako_boss_start_area_objects	descriptive	config/names_local.
 func_L03_003F4638	endako_boss_update	descriptive	config/names_local.tsv		
 func_L03_003F5590	endako_boss_update_damage	descriptive	config/names_local.tsv		
 func_L03_003F5B70	endako_boss_move_along_path	descriptive	config/names_local.tsv		
-func_L03_003F6080	endako_boss_update_helpers	descriptive	config/names_local.tsv		
+func_L03_003F6080	endako_boss_update_parts	descriptive	config/names_local.tsv		endako_boss_update_helpers
 func_L03_003F6158	endako_boss_update_attachment	descriptive	config/names_local.tsv		
 func_L03_003F62C8	boss_choose_next_behaviour	descriptive	config/names_local.tsv		
 func_L03_003F6458	endako_boss_pick_pose	descriptive	config/names_local.tsv		
@@ -5969,7 +5969,7 @@ func_L03_0042B868	moby_init_between_points	descriptive	config/names_local.tsv
 func_L03_0042B908	moby_set_packed_fields	descriptive	config/names_local.tsv		
 func_L03_0042B930	entity_age_and_blend	descriptive	config/names_local.tsv		
 func_L03_0043AC40	global_record_reset	descriptive	config/names_local.tsv		
-func_L03_0043AC78	effect_start_scaled_if_set	descriptive	config/names_local.tsv		
+func_L03_0043AC78	cam_apply_target_offset	descriptive	config/names_local.tsv		effect_start_scaled_if_set
 func_L03_0043ACD8	timer_tick_countdown	descriptive	config/names_local.tsv		
 func_L03_0043AD30	cam_update_aim_target_candidate	descriptive	config/names_local.tsv		
 func_L03_0043AF30	util_return_zero	descriptive	config/names_local.tsv		
@@ -6041,11 +6041,11 @@ func_L04_003C4858	part_init_from_ranges	descriptive	config/names_local.tsv
 func_L04_003C49C0	part_init_simple	descriptive	config/names_local.tsv		
 func_L04_003C6FE8	water_timer_update	descriptive	config/names_local.tsv		
 func_L04_003C70C8	math_add_to_running_total	descriptive	config/names_local.tsv		
-func_L04_003E22B0	object_set_linked_states	descriptive	config/names_local.tsv		
+func_L04_003E22B0	barlow_creature_start_paired_anims	descriptive	config/names_local.tsv		object_set_linked_states
 func_L04_003E2438	barlow_creature_update	descriptive	config/names_local.tsv		
 func_L04_003E4C00	barlow_enemy_update_core	descriptive	config/names_local.tsv		
-func_L04_003E51F0	object_update_age_timer	descriptive	config/names_local.tsv		
-func_L04_003E5250	object_release_linked	descriptive	config/names_local.tsv		
+func_L04_003E51F0	barlow_creature_tick_timers	descriptive	config/names_local.tsv		object_update_age_timer
+func_L04_003E5250	barlow_creature_release_target	descriptive	config/names_local.tsv		object_release_linked
 func_L04_003E5298	moby_l04_set_group_alert_flag	descriptive	config/names_local.tsv		
 func_L04_003E5318	object_draw_linked_beam	descriptive	config/names_local.tsv		
 func_L04_003E53D0	gfx_draw_tether_beam_red	descriptive	config/names_local.tsv		
@@ -6260,7 +6260,7 @@ func_L05_00398618	record_animate_owned	descriptive	config/names_local.tsv
 func_L05_003A3CE0	bouncing_l05_shot_update	descriptive	config/names_local.tsv		
 func_L05_003A40F8	bouncing_shot_update_with_limit	descriptive	config/names_local.tsv		
 func_L05_003A96D8	tether_l05_update_lock_on	descriptive	config/names_local.tsv		
-func_L05_003CD4C0	moby_init_private_vars	descriptive	config/names_local.tsv		
+func_L05_003CD4C0	space_pickup_init_glow	descriptive	config/names_local.tsv		moby_init_private_vars
 func_L05_003CF9C8	moby_randomize_reach_and_angles	descriptive	config/names_local.tsv		
 func_L05_003CFAB8	cam_shake_if_object_near	descriptive	config/names_local.tsv		
 func_L05_003CFC28	moby_class_id_to_table_index	descriptive	config/names_local.tsv		
@@ -6799,7 +6799,7 @@ func_L08_0042F938	burst_update	descriptive	config/names_local.tsv
 func_L08_0042FAC0	emitter_alt_update	descriptive	config/names_local.tsv		
 func_L08_0042FCE0	breakable_l08_update	descriptive	config/names_local.tsv		
 func_L08_00435600	part_spawn_attached_effect	descriptive	config/names_local.tsv		
-func_L08_004356A0	moby_store_position_private	descriptive	config/names_local.tsv		
+func_L08_004356A0	moby_store_position_in_pvars	descriptive	config/names_local.tsv		moby_store_position_private
 func_L08_004356B8	target_l08_follower_update	descriptive	config/names_local.tsv		
 func_L08_00435938	level_get_saved_count	descriptive	config/names_local.tsv		
 func_L08_00435990	mystic_handle_entity_list	descriptive	config/names_local.tsv		
@@ -7033,7 +7033,7 @@ func_L11_002DE9E0	hero_decide_next_state	descriptive	config/names_local.tsv
 func_L11_0030ED58	level_start_progress_cue	descriptive	config/names_local.tsv		
 func_L11_0030F060	moby_update_list_flags	descriptive	config/names_local.tsv		
 func_L11_00332EE0	mat_build_direction_roll	descriptive	config/names_local.tsv		
-func_L11_003404E0	moby_call_helper_with_blocks	descriptive	config/names_local.tsv		
+func_L11_003404E0	moby_update_collision_controller	descriptive	config/names_local.tsv		moby_call_helper_with_blocks
 func_L11_00340500	coll_check_move_to_point	descriptive	config/names_local.tsv		
 func_L11_00369700	menu_init_owned_item_rows	descriptive	config/names_local.tsv		
 func_L11_00396DC8	debris_l11_spawn_piece	descriptive	config/names_local.tsv		
@@ -7179,7 +7179,7 @@ func_L11_004425C8	arena_reset_encounter	descriptive	config/names_local.tsv
 func_L11_00442710	arena_l11_is_wave_complete	descriptive	config/names_local.tsv		
 func_L11_004427B8	arena_start_challenge_result_scene	descriptive	config/names_local.tsv		
 func_L11_00442B60	arena_is_entity_far_in_direction	descriptive	config/names_local.tsv		
-func_L11_00442C80	arena_run_helper_on_spawn_groups	descriptive	config/names_local.tsv		
+func_L11_00442C80	arena_release_spawn_groups	descriptive	config/names_local.tsv		arena_run_helper_on_spawn_groups
 func_L11_00442E38	arena_assign_fighters_to_spawns	descriptive	config/names_local.tsv		
 func_L11_00443380	arena_start_intro_script	descriptive	config/names_local.tsv		
 func_L11_004433D8	arena_update_intro_script	descriptive	config/names_local.tsv		
@@ -7504,7 +7504,7 @@ func_L14_00304190	level_init_record_table	descriptive	config/names_local.tsv
 func_L14_00304280	level_init_scene	descriptive	config/names_local.tsv		
 func_L14_00304588	level_process_mob_list	descriptive	config/names_local.tsv		
 func_L14_00328E70	moby_copy_pos_rot	descriptive	config/names_local.tsv		
-func_L14_00328E90	moby_pass_pos_rot_to_helper	descriptive	config/names_local.tsv		
+func_L14_00328E90	moby_record_ride	descriptive	config/names_local.tsv		moby_pass_pos_rot_to_helper
 func_L14_0035F510	menu_fill_selection_entries	descriptive	config/names_local.tsv		
 func_L14_00390DF8	mat_build_basis_from_vecs	descriptive	config/names_local.tsv		
 func_L14_00390EC0	gfx_build_transformed_rows	descriptive	config/names_local.tsv		
@@ -7557,7 +7557,7 @@ func_L14_003E5190	moby_clear_linked_flag	descriptive	config/names_local.tsv
 func_L14_003E51B0	moby_send_colors_to_linked	descriptive	config/names_local.tsv		
 func_L14_003E5218	moby_set_child_fade_colors	descriptive	config/names_local.tsv		
 func_L14_003F0D50	scrolling_l14_texture_update	descriptive	config/names_local.tsv		
-func_L14_003F0E68	moby_bind_small_data_words	descriptive	config/names_local.tsv		
+func_L14_003F0E68	moby_draw_fading_quads	descriptive	config/names_local.tsv		moby_bind_small_data_words
 func_L14_003F0E98	coll_reset_box_record	descriptive	config/names_local.tsv		
 func_L14_003F0F38	gfx_draw_fading_quads	descriptive	config/names_local.tsv		
 func_L14_003F4F98	help_prompt_update	descriptive	config/names_local.tsv		
@@ -8510,7 +8510,7 @@ func_L30_0041A848	museum_run_follow_up_step	descriptive	config/names_local.tsv
 func_L30_0041B848	gfx_draw_screen_quad	descriptive	config/names_local.tsv		
 D_L00_001FEAF0	g_accelerated_puff_byte	descriptive	config/names_local.tsv		
 D_001A7B2E	g_action_flag	descriptive	config/names_local.tsv		
-D_L01_002637A0	g_action_table	descriptive	config/names_local.tsv		
+D_L01_002637A0	g_weapon_l01_table	descriptive	config/names_local.tsv		g_action_table
 D_L05_001AFAA0	g_active_effect_moby	descriptive	config/names_local.tsv		
 D_001F2854	g_active_menu_object	descriptive	config/names_local.tsv		
 D_L08_001B2B30	g_active_moby_indices	descriptive	config/names_local.tsv		
@@ -10367,7 +10367,7 @@ D_00139593	g_charging_weapon_index	descriptive	config/names_local.tsv
 D_L00_001B0F90	g_charging_weapon_initial_value	descriptive	config/names_local.tsv		
 D_L00_0029FBE0	g_charging_weapon_rumble_waves	descriptive	config/names_local.tsv		g_charging_weapon_sound_records
 D_L05_00221D88	g_chase_target	descriptive	config/names_local.tsv		
-D_001A7A44	g_cheat_flags	descriptive	config/names_local.tsv		
+D_001A7A44	g_cheat_mirrored_levels	descriptive	config/names_local.tsv		g_cheat_flags
 D_001AB938	g_cheat_id_table	descriptive	config/names_local.tsv		
 D_0025FC90	g_cheat_list	descriptive	config/names_local.tsv		
 D_001AB958	g_cheat_string_table	descriptive	config/names_local.tsv		
@@ -14279,13 +14279,13 @@ D_001AB9B0	g_item_list_cursor	descriptive	config/names_local.tsv
 D_001A7B88	g_item_list_end	descriptive	config/names_local.tsv		
 D_001AB9B8	g_item_list_next_row	descriptive	config/names_local.tsv		
 D_001AB9B4	g_item_list_prev_row	descriptive	config/names_local.tsv		
-D_L12_002636F0	g_item_l12_material_table	descriptive	config/names_local.tsv		
-D_L17_00263470	g_item_l17_material_table	descriptive	config/names_local.tsv		
-D_L23_00266A70	g_item_l23_material_table	descriptive	config/names_local.tsv		
-D_L24_00261E70	g_item_l24_material_table	descriptive	config/names_local.tsv		
-D_L30_002693F0	g_item_l30_material_table	descriptive	config/names_local.tsv		
-D_L14_002686F0	g_item_l14_materials	descriptive	config/names_local.tsv		
-D_L26_002622F0	g_item_l26_materials	descriptive	config/names_local.tsv		
+D_L12_002636F0	g_weapon_l12_table	descriptive	config/names_local.tsv		g_item_l12_material_table
+D_L17_00263470	g_weapon_l17_table	descriptive	config/names_local.tsv		g_item_l17_material_table
+D_L23_00266A70	g_weapon_l23_table	descriptive	config/names_local.tsv		g_item_l23_material_table
+D_L24_00261E70	g_weapon_l24_table	descriptive	config/names_local.tsv		g_item_l24_material_table
+D_L30_002693F0	g_weapon_l30_table	descriptive	config/names_local.tsv		g_item_l30_material_table
+D_L14_002686F0	g_weapon_l14_table	descriptive	config/names_local.tsv		g_item_l14_materials
+D_L26_002622F0	g_weapon_l26_table	descriptive	config/names_local.tsv		g_item_l26_materials
 D_L00_001B7400	g_item_matrix_buffers	descriptive	config/names_local.tsv		
 D_L04_001AE4A8	g_item_menu_first_offset_x	descriptive	config/names_local.tsv		
 D_L04_001AE4AC	g_item_menu_first_offset_y	descriptive	config/names_local.tsv		
@@ -14310,26 +14310,26 @@ D_L14_00291878	g_item_price_low	descriptive	config/names_local.tsv
 D_L14_00291850	g_item_l14_price_table	descriptive	config/names_local.tsv		
 D_L19_0028E950	g_item_l19_price_table	descriptive	config/names_local.tsv		
 D_L00_00262620	g_item_l00_record_table	descriptive	config/names_local.tsv		
-D_L03_00266DA0	g_item_l03_record_table	descriptive	config/names_local.tsv		
-D_L04_0027B470	g_item_l04_record_table	descriptive	config/names_local.tsv		
-D_L09_002651F0	g_item_l09_record_table	descriptive	config/names_local.tsv		
-D_L11_00279BA0	g_item_l11_record_table	descriptive	config/names_local.tsv		
+D_L03_00266DA0	g_weapon_l03_table	descriptive	config/names_local.tsv		g_item_l03_record_table
+D_L04_0027B470	g_weapon_l04_table	descriptive	config/names_local.tsv		g_item_l04_record_table
+D_L09_002651F0	g_weapon_l09_table	descriptive	config/names_local.tsv		g_item_l09_record_table
+D_L11_00279BA0	g_weapon_l11_table	descriptive	config/names_local.tsv		g_item_l11_record_table
 D_L12_0025CD80	g_item_l12_record_table	descriptive	config/names_local.tsv		
-D_L16_00263DA0	g_item_l16_record_table	descriptive	config/names_local.tsv		
+D_L16_00263DA0	g_weapon_l16_table	descriptive	config/names_local.tsv		g_item_l16_record_table
 D_L18_00265380	g_item_l18_record_table	descriptive	config/names_local.tsv		
-D_L19_00265870	g_item_l19_record_table	descriptive	config/names_local.tsv		
-D_L20_0026D970	g_item_l20_record_table	descriptive	config/names_local.tsv		
+D_L19_00265870	g_weapon_l19_table	descriptive	config/names_local.tsv		g_item_l19_record_table
+D_L20_0026D970	g_weapon_l20_table	descriptive	config/names_local.tsv		g_item_l20_record_table
 D_L14_001BF700	g_item_request_queue	descriptive	config/names_local.tsv		
 D_0026C320	g_item_reward_tables	descriptive	config/names_local.tsv		
 D_001A7B29	g_item_seller_bought_flag	descriptive	config/names_local.tsv		
 D_001A7AFF	g_item_seller_busy	descriptive	config/names_local.tsv		
 D_001A7B61	g_item_seller_done_flag	descriptive	config/names_local.tsv		
 D_001A7B28	g_item_seller_flags	descriptive	config/names_local.tsv		
-D_L05_00278A70	g_item_l05_slot_table	descriptive	config/names_local.tsv		
-D_L15_00276FF0	g_item_l15_slot_table	descriptive	config/names_local.tsv		
-D_L25_002735F0	g_item_l25_slot_table	descriptive	config/names_local.tsv		
+D_L05_00278A70	g_weapon_l05_table	descriptive	config/names_local.tsv		g_item_l05_slot_table
+D_L15_00276FF0	g_weapon_l15_table	descriptive	config/names_local.tsv		g_item_l15_slot_table
+D_L25_002735F0	g_weapon_l25_table	descriptive	config/names_local.tsv		g_item_l25_slot_table
 D_L00_001B3400	g_item_small_anim_buffers	descriptive	config/names_local.tsv		
-D_L08_0026CCF0	g_item_stage_records	descriptive	config/names_local.tsv		
+D_L08_0026CCF0	g_weapon_l08_table	descriptive	config/names_local.tsv		g_item_stage_records
 D_0013A170	g_item_state_words	descriptive	config/names_local.tsv		
 D_L18_002653E0	g_item_timer_records	descriptive	config/names_local.tsv		
 D_L06_002AA490	g_item_trigger_entry_lists	descriptive	config/names_local.tsv		
@@ -15380,8 +15380,8 @@ D_001B5640	g_marker_state	descriptive	config/names_local.tsv
 D_L05_001AC4FC	g_marker_texture_id	descriptive	config/names_local.tsv		
 D_L06_001B10B0	g_marker_tween_colors	descriptive	config/names_local.tsv		
 D_L13_001B1A38	g_marker_value_speed	descriptive	config/names_local.tsv		
-D_L02_00264A70	g_material_l02_table	descriptive	config/names_local.tsv		
-D_L06_0026C7F0	g_material_l06_table	descriptive	config/names_local.tsv		
+D_L02_00264A70	g_weapon_l02_table	descriptive	config/names_local.tsv		g_material_l02_table
+D_L06_0026C7F0	g_weapon_l06_table	descriptive	config/names_local.tsv		g_material_l06_table
 D_0013BF10	g_math_error_mode	descriptive	config/names_local.tsv		
 D_L02_001B368C	g_matrix_l02_record_table	descriptive	config/names_local.tsv		
 D_L07_001B295C	g_matrix_l07_record_table	descriptive	config/names_local.tsv		
@@ -18693,7 +18693,7 @@ D_L11_001B1FEC	g_smoke_spray_rise_max	descriptive	config/names_local.tsv
 D_L11_001B1FE8	g_smoke_spray_rise_min	descriptive	config/names_local.tsv		
 D_L11_001B1FE4	g_smoke_spray_speed_max	descriptive	config/names_local.tsv		
 D_L11_001B1FE0	g_smoke_spray_speed_min	descriptive	config/names_local.tsv		
-D_001A7A47	g_smooth_value_flag	descriptive	config/names_local.tsv		
+D_001A7A47	g_cheat_big_head_enemies	descriptive	config/names_local.tsv		g_smooth_value_flag
 D_L17_001B0E9C	g_snapper_anim_blend_frames	descriptive	config/names_local.tsv		
 D_L17_001B0EA4	g_snapper_arrive_distance	descriptive	config/names_local.tsv		
 D_L17_001B0E7C	g_snapper_attack_distance	descriptive	config/names_local.tsv		
@@ -19379,9 +19379,9 @@ D_L00_001A8FC8	g_startup_anim_param	descriptive	config/names_local.tsv
 D_L00_0022F600	g_startup_anim_slots	descriptive	config/names_local.tsv		
 D_L00_002A0E60	g_startup_table	descriptive	config/names_local.tsv		
 D_L00_001A8ED4	g_startup_wait_flag	descriptive	config/names_local.tsv		
-D_001A7A41	g_state_flag_a	descriptive	config/names_local.tsv		
-D_001A7A43	g_state_flag_b	descriptive	config/names_local.tsv		
-D_001A7A45	g_state_flag_c	descriptive	config/names_local.tsv		
+D_001A7A41	g_cheat_big_head_ratchet	descriptive	config/names_local.tsv		g_state_flag_a
+D_001A7A43	g_cheat_big_head_clank	descriptive	config/names_local.tsv		g_state_flag_b
+D_001A7A45	g_cheat_mirrored_hero	descriptive	config/names_local.tsv		g_state_flag_c
 D_00152C26	g_state_flag_one	descriptive	config/names_local.tsv		
 D_L10_001B1424	g_state_frame_count	descriptive	config/names_local.tsv		
 D_L18_001B0454	g_state_random_range	descriptive	config/names_local.tsv		
@@ -22001,7 +22001,7 @@ D_L00_001AA922	g_unlock_icon_state_e	descriptive	config/names_local.tsv
 D_001AB29C	g_unlock_text_ids	descriptive	config/names_local.tsv		
 D_001AB9EC	g_unlockable_options_cursor	descriptive	config/names_local.tsv		
 D_001ABCD0	g_unlockable_shop_table	descriptive	config/names_local.tsv		
-D_001A7A40	g_unlocked_item_flags	descriptive	config/names_local.tsv		
+D_001A7A40	g_cheats	descriptive	config/names_local.tsv		g_unlocked_item_flags
 D_001A7AFB	g_unused_byte_a	descriptive	config/names_local.tsv		
 D_001A7AFC	g_unused_byte_b	descriptive	config/names_local.tsv		
 D_001B3620	g_unused_byte_buffer	descriptive	config/names_local.tsv		
@@ -22697,12 +22697,12 @@ D_001A8FB8	g_weapon_menu_prev_slot	descriptive	config/names_local.tsv
 D_00255170	g_weapon_menu_slots_2	descriptive	config/names_local.tsv		
 D_001A8FB4	g_weapon_menu_state_word	descriptive	config/names_local.tsv		
 D_00139571	g_weapon_misc_byte	descriptive	config/names_local.tsv		
-D_L07_002628A0	g_weapon_record_table	descriptive	config/names_local.tsv		
+D_L07_002628A0	g_weapon_l07_table	descriptive	config/names_local.tsv		g_weapon_record_table
 D_0026BCF0	g_weapon_records	descriptive	config/names_local.tsv		
 D_0018B068	g_weapon_slot	descriptive	config/names_local.tsv		
 D_00262570	g_weapon_table_2	descriptive	config/names_local.tsv		
 D_L13_0026D270	g_weapon_l13_table	descriptive	config/names_local.tsv		
-D_L15_0029FD80	g_weapon_l15_table	descriptive	config/names_local.tsv		
+D_L15_0029FD80	g_item_l15_record_table	descriptive	config/names_local.tsv		g_weapon_l15_table
 D_L18_0026BCF0	g_weapon_l18_table	descriptive	config/names_local.tsv		
 D_L22_002645F0	g_weapon_l22_table	descriptive	config/names_local.tsv		
 D_001B17BC	g_weapon_target_candidates	descriptive	config/names_local.tsv		

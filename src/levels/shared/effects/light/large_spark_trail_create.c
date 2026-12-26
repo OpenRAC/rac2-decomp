@@ -2,14 +2,12 @@
 #include "pvars/large_spark_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 
 /* The allocator, the two vector helpers and the int-to-float helper the retail calls;
    each sits at another address in the other levels, so the level's own copies are named
    here with the address they have in level 00. */
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float IntToFloat(int);
 
 extern int g_large_spark_trail_lifetime __attribute__((sda));
 

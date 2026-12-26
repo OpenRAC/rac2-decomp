@@ -2,6 +2,8 @@
 #include "pvars/orbiting_moby.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "game/render.h"
 
 /* func_L26_003D4930 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
@@ -16,11 +18,6 @@ extern u16 *g_trail_group_id_lists[];
 
 extern int g_frame_l26_counter;
 
-extern void mat_get_euler_angles(u8 *, u8 *);
-
-extern void mat_build_rotation_from_angles(u8 *, u8 *);
-
-extern void gfx_add_draw_callback_first(void *, u8 *);
 
 extern void part_submit_group_trail_effects(u8 *a0);
 

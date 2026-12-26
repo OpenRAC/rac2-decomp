@@ -1,18 +1,17 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "structs/pad.h"
+#include "game/text.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/render.h"
 extern int g_hud_mode;
 extern float g_hud_scale;
 extern float g_menu_screen_y_scale_b __attribute__((sda));
 extern float g_menu_screen_y_scale_c __attribute__((sda));
 extern float g_menu_alpha_scale;
 extern UiState *g_ui;
-extern PadState g_pad_state;
-extern void *image_table_find(void *, int);
-extern int math_ping_pong_blend_values(int, int, int, int, int);
-extern void set_identity_matrix(void *);
-extern void FastVecScale(void *, void *, float);
-extern void AppendScreenRectPacket(int, int, int, int, u64, int);
 extern void DrawNativeQuads(int, int, void *, float, float, float);
 /* Returns value, plus offset when the HUD mode is 1. */
 static __inline__ float menu_vector_offset(float value, float offset)

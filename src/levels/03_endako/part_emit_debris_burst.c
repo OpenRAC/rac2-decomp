@@ -1,6 +1,10 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/particles.h"
 
 
 extern float g_debris_burst_back_speed __attribute__((sda)), g_debris_burst_radius_max __attribute__((sda)), g_debris_burst_vertical_speed_range __attribute__((sda)), g_debris_burst_param_a_range __attribute__((sda)), g_debris_burst_param_b_range __attribute__((sda));
@@ -14,17 +18,8 @@ extern float g_debris_burst_rise_speed __attribute__((sda));
 extern float D_L03_001B05F0_1[] MACRO_ADDR, D_L03_001B0600_1[] MACRO_ADDR, D_L03_001B0608_1[] MACRO_ADDR, D_L03_001B0628_1[] MACRO_ADDR, D_L03_001B0620_1[] MACRO_ADDR;
 extern int D_L03_001B0630_1[] MACRO_ADDR, D_L03_001B0638_1[] MACRO_ADDR;
 extern char g_debris_burst_context[];
-extern void vec_scale_to_length(void *, void *, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
 extern float FastCos(float), FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
-extern char *cam_moby_create(void *, int, int, int, void *, void *, void *, int, float, float);
-extern float math_random_signed_float_range(float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern int FastTweenColor(int, int, float);
 extern int math_random_int_range(int, int), math_random_int_below(int);
-extern char *part_spawn_cloud(void *, void *, int, int, int, int, float, float, float, float, float);
 
 /* Emits twelve objects followed by the configured randomized particle burst. */
 void part_emit_debris_burst(Moby *obj)
@@ -32,7 +27,8 @@ void part_emit_debris_burst(Moby *obj)
     float velocityOffset[4], vector[4], particleVector[4], verticalVelocity[4];
     float angle, radius, param_a, param_b;
     int color, alpha, count;
-    char *spawn, *particle;
+    char *spawn;
+    Particle *particle;
 
     vec_scale_to_length(velocityOffset, obj->rot_rows, -(g_debris_burst_back_speed*(1.0f/60.0f)));
     { int i = 0; float param_a, param_b;
@@ -77,8 +73,8 @@ void part_emit_debris_burst(Moby *obj)
         particle = part_spawn_cloud(vector, particleVector, count, alpha, color, math_random_int_below(3)-1, param_a, 500.0f, 1.0f, param_b, 0.0f);
         if (particle) {
             u8 type = **(u8 **)(context + 0x5c);
-            particle[3] = 0x44;
-            particle[2] = type;
+            particle->blend = 0x44;
+            particle->texture = type;
         }
     }
     }

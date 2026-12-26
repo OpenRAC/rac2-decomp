@@ -1,13 +1,8 @@
-#include "include_asm.h"
-
-
-
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/snivelak.h"
 #include "structs/moby.h"
-extern s32 math_random_int_below(s32);
-extern float math_random_float_range(float, float);
 extern char *part_spawn_spinning_fragment(void *, void *, void *, s32, float, float);
 
 /* Drops a small falling shot from one of the boss's two attach points. */

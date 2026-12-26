@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/ui.h"
 
 /* Layouts measured from the selected-item panel. */
 typedef struct { unsigned int word[4]; } PanelColors;
@@ -13,7 +14,6 @@ extern int g_bolt_count __attribute__((sda));
    D_L00_001B2700 is another variable in levels 5, 10, 15 and 25. */
 extern int ref_PAL_L00_0037A4B0_00 __attribute__((sda));
 extern float ref_PAL_L00_0037A4B0_01 __attribute__((sda));
-extern void text_draw_right_aligned_small(int, int, unsigned long long, unsigned char *, int);
 
 /* Selected-item prompt and panel; the model has 28-byte trailing records. */
 typedef struct {
@@ -25,20 +25,13 @@ typedef struct {
 } UpgradeModel;
 extern void text_draw_centered_small_fitted(int, int, unsigned long long, unsigned char *, int, int, float);
 extern unsigned char g_language __attribute__((sda));
-extern void hud_draw_sprite(int, int, int, int, int, int);
 
 extern char g_purchase_menu_model[];
 extern float g_menu_slide_scale __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 extern int g_is_pal_video __attribute__((sda));
-extern char *GetLocalizedString(int);
-extern void text_draw_right_aligned_medium(int, int, unsigned long long, unsigned char *, int);
-extern int GetIconFrame(int, int);
-extern void hud_draw_sprite_gradient(int, int, int, int, int, unsigned int *);
 extern void text_format_number_with_separators_pal(char *, int);
-extern void text_draw_medium(int, int, unsigned long long, unsigned char *, int);
 extern unsigned int level_get_native_table_entry(int);
-extern int text_draw_centered_medium(int, int, unsigned long long, unsigned char *, int);
 
 /* Draws the selected item's price with the bolt icon and its description text. */
 void shop_draw_price_and_description_pal(void) {
@@ -72,7 +65,6 @@ void shop_draw_price_and_description_pal(void) {
         text_draw_centered_medium(256, y, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x109C), -1);
     }
 }
-
 
 
 /* func_PAL_L00_0037A4B0, the PAL copy of func_L00_003778F0: the same C, where the top counter and
@@ -116,8 +108,6 @@ void draw_selected_item_info_panel_pal(void) {
     h = (int)(g_menu_slide_scale * 32.0f + 0.5f);
     hud_draw_sprite_gradient(icon, 458, mode ? y - 3 : y, 32, mode ? h - 2 : h, colors.word);
 }
-
-
 
 
 /* func_PAL_L00_0037B1A0, the PAL copy of func_L00_00378578: the same panel, with its prompts drawn

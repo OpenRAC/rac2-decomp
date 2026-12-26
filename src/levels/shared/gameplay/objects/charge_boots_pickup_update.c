@@ -1,13 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/charge_boots_pickup.h"
 #include "pvars/charging_weapon.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-
-extern void moby_set_state(char *arg, int mode, int value);
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/ui.h"
 
 extern void func_L00_003FF7B8_1(char *arg);
 
@@ -17,11 +16,6 @@ extern float func_00282E80_3(char *arg, char *table);
 
 extern float func_00282C48_10(float value);
 
-extern void value_set_entry_by_index(int arg, int value);
-
-extern void help_unlock_entry(int arg);
-
-extern int moby_handle_request_slot_state(int arg);
 
 extern void func_0029F338_4(char *arg);
 
@@ -49,9 +43,9 @@ void charge_boots_pickup_update(Moby *arg)
         break;
     case 1:
         glow_ring_effect_update(arg);
-        if (func_00282E80_3(arg->position, &g_hero.motion) < 2.0f) {
+        if (func_00282E80_3(arg->position, g_hero.motion.pos) < 2.0f) {
             if (func_00282C48_10(arg->position[2] - g_hero.motion.pos[2]) < 2.0f) {
-                value_set_entry_by_index(4658, -1);
+                msg_box_show_short_text_id(4658, -1);
                 help_unlock_entry(54);
                 moby_handle_request_slot_state(54);
                 if (object->message != 0) {
@@ -71,7 +65,6 @@ void charge_boots_pickup_update(Moby *arg)
 
 /* func_L00_004005B0 is matched in L00_004005B0-g8.c (a -G8 unit built with -frac2-qcopy
    -frac2-qcopy-barrier). */
-
 
 
 /* func_L00_00401168 is defined in L00_00401168-basis-g8.c. */
@@ -158,14 +151,6 @@ extern void sheep_shot_resolve_hit(char *arg, void *p);
 
 extern char *blue_explosion_spawn(void *pos, int a, int b, int c, int d, int e, int f, int g, int h,
                               int k, float scale);
-extern float math_random_float_range(float lo, float hi);
-extern float math_random_angle(void);
-extern float math_random_signed_float_range(float a, float b);
-extern int math_random_int_range(int lo, int hi);
-extern void vec_build_spherical_offset(void *out, float x, float y, float z);
-extern void FastVecSub(void *out, void *a, void *b);
-extern void FastVecAdd(void *out, void *a, void *b);
-extern void vec_scale_to_length(void *out, void *a, float scale);
 extern void *part_spawn_spinning_particle(void *pos, void *velocity, float speed, float size,
                               unsigned int colour, unsigned int colour2, int life, int a, int b,
                               int c, int d);
@@ -221,7 +206,6 @@ extern void func_0035F450(int a, int b, void *c, int d);
 /* func_L00_00405808 is defined in L00_00405808-g8.c. */
 
 /* func_L00_00406040 is defined in L00_00406040-g8.c. */
-
 
 
 /* func_L00_00406FB0 is defined in L00_00406FB0-g8.c. */

@@ -1,7 +1,11 @@
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/particles.h"
+#include "game/camera.h"
 /* func_US2_L00_003706F0, the USA v2.00 copy of func_L00_0036F488: the same C, with a second gate
  * after the first (func_US2_L00_0030AF78, func_US2_00299980), D_001A7424's mask 1 becoming 0x600, and
  * func_US2_L00_002D6C98 added to the three hero-state tests; three callees are v2.00's own. */
-#include "common.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
 
@@ -43,33 +47,25 @@ extern int level_run_mode_update_zero(void);
 extern int level_is_tracked_object_of_selected_class(int);
 extern int level_is_special_mode_active(void);
 extern void level_update_countdown_state_machine(void);
-extern int PadPressedWithin(int, int, int *);
 extern void hud_request_open(void);
 extern int hud_is_open_done(void);
 extern void hero_update_button_hold_timers(void);
 extern int level_is_counter_positive(void);
 extern int level_get_setting_value(void);
 extern void level_set_global_setting_value(int);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern void hero_update_hit_streak_effect(void);
 extern void module_l00_call_handler_with_arg_4_us2(int);
-extern void module_call_table_handler(int);
-extern void game_reset_frame_counters(void);
 extern void level_run_per_frame_passes(void);
 extern void level_count_active_records(void);
 extern void moby_update_visible_objects(void);
 extern void snd_run_callbacks(void);
 extern void hero_l00_update_frame_2_us2(void);
-extern void part_update_all(void);
 extern void part_l00_update_effect_slots(void);
-extern void cam_update_state(void);
-extern s32 UpdateSoundVoices(void);
 extern void UpdateLightingEnvironment(void);
-extern void gfx_compute_light_direction(void);
+extern void shadow_update_direction(void);
 extern int hud_update_record_timers(int);
 extern void resident_menus_update_us2(void);
 extern void subtitle_update_state_machine(void);
-extern void game_update_idle_frame_counters(void);
 
 /* Checks the pad and hero state each frame to open the menus or HUD, then runs the per-frame update chain (USA v2.00). */
 void level_update_game_frame_input_us2(void)
@@ -189,7 +185,7 @@ normal:
         cam_update_state();
         UpdateSoundVoices();
         UpdateLightingEnvironment();
-        gfx_compute_light_direction();
+        shadow_update_direction();
         hud_update_record_timers(1);
         resident_menus_update_us2();
         subtitle_update_state_machine();

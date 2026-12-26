@@ -1,8 +1,12 @@
 /* func_PAL_L04_003C7130, the PAL copy of func_L04_003C3BA0: the same C, where 0.00416667f becomes
  * 0.005f, 0.0166667f becomes 0.02f, and the random value stored at particle+0xA is scaled to 50 Hz. */
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 /* Initializes an emitter and its two slot ranges, then spawns nearby particles
  * and registers its render callback on subsequent updates. */
@@ -18,15 +22,6 @@ extern int g_spark_color_rgb __attribute__((sda));
 extern float g_spark_particle_param_a __attribute__((sda));
 extern float g_spark_particle_param_b __attribute__((sda));
 extern char g_camera_l04_position[];
-extern float FastVecLength(void *);
-extern int fast_bsphere_check(void *,float);
-extern float vec_distance_xy(void *,void *);
-extern void DeleteMoby(void *);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int,int);
-extern float math_random_float_range(float,float);
-extern float math_random_signed_float_range(float,float);
-extern void transform_vector(void *,void *,void *);
 extern char *part_spawn_spinning_spark_pal(float,void *,int,float,void *,float,int,float,int);
 extern void ref_PAL_L04_003C7130_00(void *,void *);
 extern void particle_l04_emitter_draw_pal(void *);
@@ -40,7 +35,8 @@ void particle_l04_emitter_update_pal(Moby *moby) {
     char *vars = moby->pvars, *matrix;
     int i,end,color,kind;
     float size,link_radius;
-    char *particle,*data;
+    char *data;
+    Particle *particle;
     switch (moby->state) {
     case 0:
         moby->state=1; moby->update_dist=255;
@@ -89,10 +85,10 @@ void particle_l04_emitter_update_pal(Moby *moby) {
                 kind=math_random_int_range(g_spark_spin_speed_min,g_spark_spin_speed_max);
                 particle=part_spawn_spinning_spark_pal(g_spark_particle_param_a,&position,kind,1.0f,&velocity,g_spark_particle_param_b,color,size,0);
                 if (particle) {
-                    data=particle+0x20;
-                    *(s16 *)((u8 *)particle + 0xA)=((s32)math_random_int_range(*(s32 *)((u8 *)vars + 0x30),*(s32 *)((u8 *)vars + 0x34)) * 5 + 2) / 6;
+                    data=particle->data;
+                    particle->timer=((s32)math_random_int_range(*(s32 *)((u8 *)vars + 0x30),*(s32 *)((u8 *)vars + 0x34)) * 5 + 2) / 6;
                     *(s32 *)((u8 *)data + 4)=3; *(u8 *)((u8 *)data + 0xA)=color>>24; *(u8 *)((u8 *)data + 0xB)=*(u8 *)((u8 *)particle + 0xA);
-                    if(math_random_int_below(2)) *(u8 *)((u8 *)particle + 3)=0x44;
+                    if(math_random_int_below(2)) particle->blend=0x44;
                 }
             }
         }

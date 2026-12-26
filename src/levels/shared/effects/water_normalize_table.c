@@ -1,8 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef float f32;
-typedef unsigned int u32;
+#include "common.h"
 
 extern f32 g_water_texture_coords[];
 

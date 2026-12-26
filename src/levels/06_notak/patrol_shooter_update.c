@@ -1,43 +1,25 @@
 #include "common.h"
 #include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/animation.h"
 
-extern int PlayMobySound(int, int, char *);
-extern void moby_set_state(char *, int, int);
-extern void anim_start_blended(char *, int, int, int);
-extern int FloatToInt(float);
-extern float fast_arc_tan(float, float);
-extern float math_random_angle(void);
 extern void actor_init_and_check_hits(char *);
 extern void actor_choose_idle_anim(char *);
-extern int math_random_int_range(int, int);
-extern int moby_dispatch_action_by_kind(char *, char *);
-extern void SetDeathBits(char *, int, int);
 extern void func_L06_004294A0(char *, int, int);
-extern float FastDiffRots(float, float);
 extern int *g_path_list[];
 
-extern int FastDecTimer(char *);
 extern void part_emit_spark_burst_remove(char *);
-extern void FastVecAdd(char *, char *, char *);
-extern void FastVecSub(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
 extern int actor_find_path_area_point(char *, char *);
 extern int actor_steer_toward_goal(char *, char *, float, float, float, float);
-extern float moby_get_anim_value(char *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float coll_probe_ground_height_below(char *, int, float);
-extern int coll_test_point(char *, int, char *, float);
 extern char *g_hit_l06_result;
-extern float vec_distance_xy(char *, char *);
-extern float math_random_signed_float_range(float, float);
-extern int math_is_value_within_step(char *, float);
 extern void *g_child_slot_used[6];
 extern void part_spawn_colored_burst(float *, int);
 extern char *moby_spawn_child_in_slot(char *, float *, float *, int, float);
-extern void lerp_vector(void *, void *, void *, float);
-extern float fast_vec_dist(void *, void *);
 extern int coll_sweep_from_object(char *, void *, int, int, int, int, float, float, float);
 extern void actor_aim_body_at_target(char *);
 
@@ -221,8 +203,8 @@ void patrol_shooter_update(Moby *moby)
             target[2] = 0.0f;
             FastVecAdd((char *)pos, (char *)target, (char *)pos);
             if (coll_test_point((char *)pos, 0, moby, 0.5f)) {
-                char *hit_moby = g_hit_l06_result;
-                if (hit_moby && *(short *)(hit_moby + 0xAA) == 0xFDC /* moby class 4060 */)
+                Moby *hit_moby = g_hit_l06_result;
+                if (hit_moby && hit_moby->oclass == 0xFDC /* moby class 4060 */)
                     part_emit_spark_burst_remove(hit_moby);
             }
         }

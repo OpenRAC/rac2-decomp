@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
-extern float IntToFloat(int a);
-extern void FastVecAdd(char *p, char *q, char *r);
-extern int FastTweenColor(int, int, float);
 extern unsigned char *g_color_blend_textures;
 
 /* blends a sub-object into a position, adds a float field, stores an interpolated value in the
@@ -32,13 +29,8 @@ void part_update_color_blend_pal(char *particle)
 }
 
 
-
-#include "common.h"
 extern int FastDecTimer(char *p);
 extern void part_kill(char *p);
-extern int FloatToInt(float f);
-extern void FastVecAdd(char *a, char *b, char *c);
-extern void FastVecScale(char *a, char *b, float f);
 
 /* decays a float field by 0.04 with a saturating early-out that consults a helper and returns; otherwise adds 12000 to a second field, nudges a third by 0.0484 while it stays below 0.225, merges two 255-scaled byte lanes into a header word, hands a sub-object to two helpers and decrements a byte counter */
 void part_update_sparkle_pal(char *p)

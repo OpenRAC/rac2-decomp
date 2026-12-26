@@ -2,8 +2,10 @@
 #include "pvars/megacorp_vendor11.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 
 extern int g_frame_counter_4;
@@ -14,23 +16,12 @@ extern float g_vendor_glow_phase __attribute__((sda));
 extern float g_vendor_rotation_a __attribute__((sda));
 extern float g_vendor_rotation_b __attribute__((sda));
 
-extern float FastSin(float);
-extern float math_fabs(float);
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float FastAddRotations(float, float);
-extern void DeleteMoby(void *);
-extern void AttachManipulator(void *, int, void *);
 extern void func_002A0F48(void *);
-extern int flag_is_byte_set(void);
 extern void save_mark_matching_level_slots(void);
 extern void level_set_bit_in_flag_table(int, int);
 /* The callback dispatcher differs in Tabora, Dobbo and Grelbin. */
 extern void ref_L01_003808C0_00(void *, void *);
-extern void build_axis_rotation_quaternion(void *, int, float);
 extern void DrawVendorEffects(void);
-extern int TryClaimNotice(int, int, int);
 extern int request_begin_slot(int, int, void *, int, char *);
 
 /* Updates the Megacorp Vendor: pulses its glow, and when the hero stands close and presses the button, starts the vendor menu. */

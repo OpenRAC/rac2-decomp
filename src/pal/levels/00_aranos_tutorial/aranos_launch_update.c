@@ -1,6 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/save.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef struct {
@@ -58,40 +65,15 @@ extern float g_hero_scalar_transition_value __attribute__((sda));
 extern float g_scene_vector[4] __attribute__((sda));
 extern char g_request_l00_queue[];
 extern char g_str_aranos_launch_message[];
-extern int game_is_either_mode_two(void);
-extern int flag_is_byte_set(void);
-extern int flag_set_first_pending(void *);
 extern int cam_is_trigger_ready(int);
-extern int hero_get_target_state_kind(void);
-extern int MemcardSave(int, int);
-extern int IsPointInCuboid(char *, unsigned int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern void SpawnEquipmentPieces(void *);
-extern void cam_lock_entry(int);
-extern void moby_set_state(void *, int, int);
 extern void part_init_effect_table(int);
-extern void moby_mark_flag_and_append_to_list(int);
-extern void state_set_flag_one(void);
-extern void moby_init_child_from_parent(void *, void *);
 extern LaunchMoby *CreateMoby(int);
-extern int req_push_queue(void *, int);
-extern int req_launch_queued(void *);
-extern int snd_start_in_slot(int, int, int);
 extern void STUB_printf(const char *, ...);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float vec_distance_xy(void *, void *);
-extern void euler_rotation_basis(char *, char *);
 extern void game_set_slowdown_factor_pal(void);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void gfx_draw_object_multi_pass(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void hero_start_target_state(void *, int, float);
-extern void cam_reset_entry(int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void SnapMobyListToParent(void *);
 
 /* State machine for the launch object: drives its child along a path, then hands off to the next state. */
@@ -126,7 +108,7 @@ void aranos_launch_update_pal(LaunchMoby *moby) {
         launch_ctx->point_index = 0;
         moby->f30 = 0xFF;
         if (!(g_progress_flags_c[0] & 2) && g_hero.state.current != HERO_STATE_VISIBOMB && g_hero.health.hp > 0 && !g_game_l00_mode &&
-            (launch_ctx->flag == -1 || IsPointInCuboid((&g_hero.motion), launch_ctx->flag))) {
+            (launch_ctx->flag == -1 || IsPointInCuboid((g_hero.motion.pos), launch_ctx->flag))) {
             req_push_queue(g_request_l00_queue, 0x21);
             req_launch_queued(g_request_l00_queue);
             if (g_frame_l00_counter < 5)

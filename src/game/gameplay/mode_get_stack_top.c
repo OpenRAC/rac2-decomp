@@ -1,5 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/ui.h"
+#include "game/math.h"
 
 extern int g_mode_stack_depth __attribute__((sda));
 extern int g_game_mode_stack[];
@@ -31,22 +34,16 @@ extern void RestoreMenuDisplayState(void);
 extern void menu_end(void);
 extern void mpeg_resume_after_movie(void);
 extern void cutscene_end(void);
-extern void cam_set_value_target(int, int, float, float, float, float);
-extern void UpdateViewContext(void);
 extern void scene_end_playback(void);
 extern void shop_reset_menu_camera(void);
 extern void moby_show_all(void);
 extern void game_noop(void);
 extern void gfx_lighting_wrapper(void);
-extern void raise_kernel_trap(void);
 extern void request_set_setting_a(int);
-extern int menu_get_mode(void);
 extern void menu_init_pause_state(int);
 extern void menu_set_mode(int, int);
 extern void mpeg_start_movie_from_toc(int);
-extern float ApproachValue(float *, float, float);
 extern void cutscene_start(int);
-extern void data_set_small_value_and_refresh(int, int);
 extern void scene_init_playback_state(void);
 extern void scene_init_list(int);
 extern void scene_reset_state_on_start(void);

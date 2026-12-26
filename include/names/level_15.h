@@ -166,10 +166,10 @@
 #define g_tether_l15_node_table                D_L15_0023BC30
 #define g_part_channel_points                  D_L15_00269FE0
 #define g_gorn_slot_table                      D_L15_0026C3E0
-#define g_item_l15_slot_table                  D_L15_00276FF0
+#define g_weapon_l15_table                     D_L15_00276FF0
 #define g_effect_row_table                     D_L15_00293010
 #define g_menu_l15_row_payload                 D_L15_0029BAC0
-#define g_weapon_l15_table                     D_L15_0029FD80
+#define g_item_l15_record_table                D_L15_0029FD80
 #define g_menu_source_table                    D_L15_002A0020
 #define g_trigger_pickup_table                 D_L15_002B6840
 #define g_ship_route_points                    D_L15_002B6CF0

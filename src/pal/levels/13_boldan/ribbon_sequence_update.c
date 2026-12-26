@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -13,21 +18,8 @@ extern Sequence g_ribbon_sequence;
 extern int g_current_map_index;
 extern float g_ribbon_duration __attribute__((sda));
 extern char g_hero_l06_position[];
-extern SoundVoices g_sound_state;
 extern void STUB_printf(char *, ...);
-extern void DeleteMoby(char *);
-extern int math_random_int_below(int);
-extern float FastAddRotations(float, float);
-extern int FloatToInt(float);
-extern float square_root(float);
-extern float fast_vec_dist(void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern void gfx_add_draw_callback_third(void *, void *);
 extern void gfx_draw_ripple_grid_pal(void);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int PlayMobySound(int, int, void *);
-extern int fast_dec_word_timer(void *);
-extern void snd_stop_voice(int);
 typedef struct {
     float radius;
     int count;

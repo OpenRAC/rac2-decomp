@@ -1,15 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/leader.h"
 #include "structs/moby.h"
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern float FastVecLength(void *);
-extern float math_random_float_range(float,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void vec_add_random_offset(void *,float);
-extern int math_random_int_below(int);
 extern void *enemy_spawn_record(void *,void *,void *,int,int);
 extern float g_leader_exhaust_speed __attribute__((sda));
 extern short g_exhaust_drift_scale_alt __attribute__((sda));

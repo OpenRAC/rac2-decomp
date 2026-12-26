@@ -1,15 +1,14 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/spider_bot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
 /* func_US2_00327AB0, the USA v2.00 copy of func_00326CB8: the same C, where the
    first axis is negated only while the byte g_pal_enable_flag is clear. */
 
 extern unsigned char g_pal_enable_flag MACRO_ADDR;
 extern void func_00282C88_1(float *stick);
-extern float FastVecLength(float *stick);
 
 /* Reads the pad stick, negates and clamps it to the unit range and stores the result and its length in the object's state (v2.00 copy). */
 void pad_clamp_stick_to_vars_pal(Moby *moby)

@@ -1,24 +1,18 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/weapon_row.h"
 #include "structs/vector.h"
 extern void cancel_hero_item_animation_pal(void);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern WeaponRow g_action_table[];
-extern float FastAddRotations(float f12, float f13);
+extern WeaponRow g_weapon_l01_table[];
 extern char g_hero[];
-extern u8 g_item_slot_to_record[];
 extern char g_hero_attached_moby_buffers[];
-extern int get_ammo(int);
-extern int hero_slot_item_id(int);
 extern void initialize_moby_animation_blend(void *, void *, int, int, int, int);
-extern void AdvanceAndDecodeAnimationFrames(void *, void *);
-extern f32 ApproachValue(void *, float, float);
-extern void release_moby_animation_slot(void *, void *);
-extern void vec_clear_128(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastAddRotations(float, float);
 typedef struct MobyModel {
     char pad00[0x10];
     int f10;
@@ -109,7 +103,7 @@ void hero_update_attached_mobys_pal(void)
             (*slot)->buffer1 = g_hero_attached_moby_buffers + 0x600 + i * 0xC00;
             weapon_id = hero_slot_item_id(0);
             if (weapon_id == player->weapon_id) {
-                weapon = (WeaponInfo *)&g_action_table[g_item_slot_to_record[weapon_id]].is_weapon;
+                weapon = (WeaponInfo *)&g_weapon_l01_table[g_item_slot_to_record[weapon_id]].is_weapon;
                 animation = weapon->animation;
                 if (player->state == 12)
                     animation = weapon->alt_animation;

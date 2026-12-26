@@ -2,6 +2,8 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
+#include "game/text.h"
+#include "game/gameplay.h"
 
 /* func_US2_L11_004455E0: the Joba copy of func_US2_L02_003FF808 (src/us2/levels/02_maktar_nebula/
  * L02_003FF808-g8.c), v2.00's menu panel, with this level's data (named as in v1.01's
@@ -12,17 +14,10 @@
  * `i == 8` inside it, and the colour load is scheduled into the label's y. */
 extern void joba_menu_draw_help_prompts(char *,int);
 extern int arena_get_challenge_title_text_id(int), arena_get_challenge_flag_index(int), func_L11_00442958(int);
-extern char *GetLocalizedString(int);
 extern int func_001157AC(char *);
 extern int sprintf(char *,char *,...);
-extern void FontSetWindow(void *,int,int,int,int,int,int,int,int);
-extern void text_draw_window_large(void *,u64,char *,int);
-extern void text_draw_window_small(void *,u64,char *,int);
 extern int language_at_least_two_us2(void);
 extern unsigned char g_language MACRO_ADDR;
-extern void text_draw_small(int,int,u64,char *,int);
-extern void text_draw_medium(int,int,u64,char *,int);
-extern int flag_is_byte_set(void);
 extern float g_hud_label_y_param;
 extern int g_selection_panel_y;
 extern int g_selection_panel_window_arg_a;
@@ -30,7 +25,7 @@ extern int g_selection_panel_window_arg_b;
 extern char g_str_count_line_format[], g_str_challenge_label_format[];
 extern unsigned char g_game_flag_table[], g_item_slot_to_record[];
 extern int *g_arena_challenge_table[] SDATA(D_L11_001B14F8);
-extern WeaponRow g_item_l11_record_table[];
+extern WeaponRow g_weapon_l11_table[];
 extern int g_selection_panel_header_color __attribute__((sda));
 extern int g_selection_panel_window_arg_d __attribute__((sda));
 extern int g_selection_panel_height __attribute__((sda));
@@ -137,7 +132,7 @@ void joba_menu_draw_selection_panel_us2(Moby *object) {
     for(i=SEL+1;i<13;i++) {
         if(!g_game_flag_table[arena_get_challenge_flag_index(g_arena_challenge_table[i][2])]) continue;
         if(i>=11 && !flag_is_byte_set()) continue;
-        if(i==8 && !(&g_item_l11_record_table[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
+        if(i==8 && !(&g_weapon_l11_table[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
         text=((char *)GetLocalizedString(0x2dd7)); x5=&g_selection_panel_next_hint_x[g_language]; h=0.5f; y5=hud_coord1((float)g_selection_panel_next_hint_y, g_hud_label_y_param, h); do { c5=g_selection_panel_next_hint_color; } while(0); text_draw_small(*x5,y5,c5,text,func_001157AC(text)); break;
     }
     half=0.5f;

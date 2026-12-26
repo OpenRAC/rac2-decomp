@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SmolgGfxDrawVars {
@@ -13,11 +15,6 @@ typedef struct SmolgGfxDrawVars {
 
 extern int g_screen_width[] MACRO_ADDR;
 extern int g_tile_grid_scroll[];
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern int math_random_int_below(int);
-extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, unsigned long long, unsigned long long);
 
 /* Draws a grid of small square tiles over the whole screen. Each tile fades according to the
    object's timer and shows a random part of the texture. */

@@ -1,21 +1,21 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/text.h"
+#include "game/save.h"
+#include "game/render.h"
 
 /* func_US2_00345890, the USA v2.00 copy of func_00344938: the same C with the text elements moved, new
    string ids, a local row offset in place of 16.0f, and the highlight offsets read from data. */
 
-extern char *GetLocalizedString(int);
 extern void label_set_text(void *, char *);
 extern int sprintf(char *, const char *, ...);
 extern void label_set_alignment(void *, int);
 extern void label_draw_us2(void *);
 extern int save_count_filled_slots_us2(void);
 extern int save_get_baseline_count(void);
-extern int save_count_items_above_baseline(void);
 extern float *widget_get_position(void *);
 extern void widget_set_position(void *, float, float, float, float);
 extern void widget_set_visible(void *, int);
-extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
 extern char g_str_string_format[], g_str_count_format[], g_str_grid_label_format[];
 extern short g_orb_counter;
 extern int g_mode_setting_value;

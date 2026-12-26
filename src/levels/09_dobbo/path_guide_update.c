@@ -3,14 +3,17 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "game/render.h"
 
 typedef struct DobboAnimation {
     char pad[0x43];
     unsigned char animation;
 } DobboAnimation;
-extern float math_random_float_range(float, float);
-extern void moby_set_state(char *, int, int);
-extern int fast_dec_word_timer(void *);
 extern void part_spawn_death_sparks(char *);
 
 typedef struct DobboPath {
@@ -25,22 +28,7 @@ typedef struct DobboPathEffect {
     float position[4];
 } DobboPathEffect;
 extern DobboPathEffect g_sound_effect_table[];
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float FastAddRotations(float, float);
-extern float FastDiffRots(float, float);
-extern float FastVecLength(void *);
-extern int FloatToInt(float);
 extern int func_001163B0(void);
-extern int part_l00_alloc_effect_slot_2(void *, float, float, float, float, float);
-extern void anim_start_blended(void *, int, int, int);
-extern void path_sample_position(void *, int, void *, void *, int, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void gfx_free_point_light(int);
-extern void DeleteMoby(void *);
 /* Per-frame update of a guide creature (moby class 3610): it rides along a path once the hero gets on a glider, looks at the hero and watches where he aims. */
 void path_guide_update(Moby *obj)
 {

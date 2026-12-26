@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 extern unsigned char g_cutscene_gap_sizes[27] __attribute__((sda));
 extern unsigned char g_cutscene_gap_ends[] __attribute__((sda));
 

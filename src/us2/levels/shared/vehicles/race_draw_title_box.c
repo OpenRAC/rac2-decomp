@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/text.h"
+#include "game/render.h"
 
 /* func_US2_L04_00418348 (USA v2.00, levels 4 and 11): draws a framed menu box titled
    0xA41, a highlight bar sized to the width of label 0x2DC2 (at least the box width), and
@@ -9,12 +11,7 @@
 extern float g_race_hud_layout_scale MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR;
 extern int g_box_margin SDATA(D_001B0ACC);
-extern void gfx_draw_rounded_box(int top, int bottom, int left, int right, int alpha, int color);
 extern void hud_draw_box_frame_us2(int alpha, int color, float top, float bottom, float left, float right);
-extern void FontSetWindow(void *, int, int, int, int, int, int, int, int);
-extern char *GetLocalizedString(int);
-extern void text_draw_window_medium(void *, unsigned long long, char *, int);
-extern int text_draw_centered_medium(int, int, unsigned long long, char *, int);
 extern int text_measure_width_second_set(char *, int);
 
 typedef struct {

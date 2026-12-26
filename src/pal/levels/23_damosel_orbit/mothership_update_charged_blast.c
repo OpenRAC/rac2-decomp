@@ -3,15 +3,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
 
 extern char *g_mothership_boss_moby __attribute__((sda));
-extern int PlayMobySound(int index, int a1, char *a2);
-extern void matrix_mul_vec3(char *, char *, char *);
-extern void FastVecAdd(char *, char *, char *);
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void FastVecAdd(char *, char *, char *);
 
-extern float math_fabs(float);
 extern int g_charged_l23_blast_timer __attribute__((sda));
 extern int g_charged_blast_timer_max __attribute__((sda));
 
@@ -54,11 +52,6 @@ extern float g_boss_hit_point[4] __attribute__((sda));
 
 extern int g_charged_l23_blast_timer_2;
 
-extern int fast_dec_word_timer(int *);
-
-extern void FastVecSub(float *, float *, float *);
-
-extern void vec_scale_to_length(float *, float *, float);
 
 extern char *SpawnExplosion_pal(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 

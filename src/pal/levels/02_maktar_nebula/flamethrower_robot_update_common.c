@@ -1,32 +1,18 @@
 #include "common.h"
 #include "pvars/flamethrower_robot.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
-extern float math_random_float_range(float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int weapon_select_aim_target(void *, u32, float, float, int, int);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern void moby_transform_joint_point(void *, int, void *);
-extern void vec_clear_128(void *);
-extern void transform_vector(void *, void *, void *);
-extern void *moby_get_hit(void *, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern char g_camera_l02_position[];
 extern void flamethrower_robot_knock_out_pal(u8 *);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern u8 g_unlock_flag_c __attribute__((sda));
 extern u8 g_message_sequence_flags[];
 extern u8 g_message_queue[];
 extern u8 g_moby_group_flags[];
 extern u16 g_beam_emitter_id;
-extern int math_random_int_below(int);
-extern float fast_vec_dist(void *, void *);
-extern void *moby_get_hit(void *, int, int);
-extern int math_random_int_below(int);
-extern void vec_clear_128(void *);
 extern u8 g_moby_nibble_table[];
 
 /* Sets up the actor and refreshes its three effect tracks. In state 0 it points the sub-object's

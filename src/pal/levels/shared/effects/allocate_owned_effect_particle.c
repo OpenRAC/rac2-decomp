@@ -1,14 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 extern char *g_blast_l00_pool __attribute__((sda));
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_angle(void);
-extern void math_apply_axis_rotation_to_quat(char *, char *, char *, float);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
 
 /* Allocate an owner-tagged effect record and initialize its mode-specific fields. */
 char *AllocateOwnedEffectParticle_pal(char *rec, int mode, float amount, char *pos)

@@ -1,4 +1,8 @@
 #include "common.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 /* func_PAL_L10_0042A5C8, the PAL copy of func_L10_00424CD0 (DrawFadingHudIconPairs): the same C, where
    the timer's 300 becomes 250 and the fourth pair, when the language is 3 or 4 and D_L10_001B13A0 is 2,
@@ -37,15 +41,9 @@ extern float g_screen_l10_scale;
 extern int g_screen_layout_mode;
 extern Block g_hud_color_block_active;
 extern char g_str_hud_map_format[] MACRO_ADDR;
-extern void *image_table_find(void *, s32);
 /* (sprite, color, x, y, scale, alpha, angle) */
 extern void gfx_draw_scaled_object_two_axes(void *, u32, f32, f32, f32, f32, f32);
-extern s32 fast_dec_word_timer(void *);
-extern f32 IntToFloat(s32);
-extern int GetIconFrame(s32, s32);
-extern void hud_draw_sprite_gradient(void *, s32, s32, s32, s32, Block *);
 extern s32 sprintf(char *, const char *, ...);
-extern void text_draw_medium(s32, s32, u64, char *, s32);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)

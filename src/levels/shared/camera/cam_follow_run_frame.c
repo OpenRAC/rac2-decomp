@@ -4,15 +4,17 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 typedef struct { u8 pad[0xB0]; float scale; } PathView;
 extern PathView g_hud_float_params;
 extern u8 *g_launch_path_table[];
 typedef struct { u8 pad[0x194]; VecQuad *transform; } PathCamera;
 extern PathCamera g_camera_l00_state;
-extern float fast_arc_tan(float x, float y);
-extern void vec_clear_128(VecQuad *v);
-extern int hero_l00_set_move_state(int event, int value);
 /* Partial records follow only the fields used by the two path walks.
  * Retail reserves eight weight/index slots and assumes at most eight accepted
  * entries; it does not add a bounds check to the path scan. */
@@ -42,22 +44,11 @@ typedef struct {
     short frames_left;
 } MotionPrefix;
 
-extern void euler_to_matrix(char *, char *);
-extern int fast_dec_word_timer(char *);
-extern float IntToFloat(int);
 extern void math_blend_vector_sine_ease(char *, char *, char *, float);
 extern void math_blend_vec3_sine_ease(char *, char *, char *, float);
 extern int cam_compute_direction_angles(char *, char *, char *);
-extern float fast_subtract_rotations(float, float);
-extern float math_cosine_blend(float, float, float);
 extern float math_blend_scalar_toward_target(float, float, float);
-extern float cubic_hermite_scalar(float, float, float, float, float);
-extern float math_step_spring_damper_clamped(char *, float, float, float, float, float);
-extern float math_step_spring_damper_stored(char *, float, float, float, float, float);
 extern float g_camera_target_rotation;
-
-
-
 
 
 extern void coll_visit_grid_entries(int);
@@ -81,14 +72,12 @@ extern void func_00282D30_5(char *a0, char *a1, float f);
 extern void func_00282CC0_4(char *a0, char *a1, char *a2);
 
 
-
 extern void vec_spherical_to_vector(char *first, char *second, char *third);
 
 extern float func_00283B98_6(float value, float reference);
 
 extern void func_00283410_5(char *out, char *source);
 
-extern void copy_matrix3x4(char *object, char *out);
 
 extern void func_L00_002D7940_1(char *p);
 
@@ -101,9 +90,6 @@ extern char D_L00_001B8C80_1[];
 
 extern float func_00283248_1(float a, float b);
 
-extern float FastDiffRots(float a, float b);
-
-extern float fast_vec_dist(char *a, char *b);
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct SmallConditional52Owner {
@@ -145,7 +131,6 @@ extern char g_cam_object_table_c[] SDA_OBJ;
 extern char g_cam_object_table_d[] SDA_OBJ;
 
 
-
 /* runs a fixed sequence of seven callees on one object handle, passing the address of two stack floats to the third callee and then their values to the fourth */
 /* Runs one frame of the follow camera: sets it up, steers it, hides things in its way and builds the view. */
 void cam_follow_run_frame(int object)
@@ -184,7 +169,7 @@ void cam_build_aim_from_hero(Camera *camera)
     } else {
         func_00282D30_5(scaled, direction, 1.6f);
     }
-    func_00282CC0_4(camera->pos, &g_hero.motion, scaled);
+    func_00282CC0_4(camera->pos, g_hero.motion.pos, scaled);
     func_00282CC0_4(camera->pos, g_hero.motion.platform_carry, camera->pos);
 }
 
@@ -210,7 +195,6 @@ void cam_reset_mode_state(Camera *camera)
     *(short *)(entry + 0x26) = 0;
     camera->transition_state = CAMERA_TRANSITION_NONE;
 }
-
 
 
 /* Starts the aligned camera mode and clears its blend values. */
@@ -250,15 +234,6 @@ void cam_flag_entry_for_hero_mode(void)
     }
 }
 
-extern float FastVecDot(char *a0, char *a1);
-
-extern void FastVecScale(char *a0, char *a1, float f);
-
-extern void FastVecSub(char *a0, char *a1, char *a2);
-
-extern float FastVecLength(char *a0);
-
-extern float FastArcSin(float f);
 
 /* Restores the owner's half-turn state: it measures the two world vectors of the table
    entry, compares the angle they make with a fixed threshold, and writes the owner's
@@ -382,7 +357,7 @@ void UpdateCameraTransition(Camera *object)
         }
         fraction = (float)(transition->frames - saved->move.frames_left) /
                    IntToFloat(transition->frames);
-        cam_compute_direction_angles(saved->move.goal_polar, target, &g_hero.motion);
+        cam_compute_direction_angles(saved->move.goal_polar, target, g_hero.motion.pos);
         x = fast_subtract_rotations(transition->goal_polar[0], transition->polar[0]);
         y = fast_subtract_rotations(target->rot[2], g_camera_target_rotation);
         if ((x > 0.3490659f && y < -0.3490659f) ||
@@ -405,7 +380,7 @@ void UpdateCameraTransition(Camera *object)
             (transition->goal_polar[2] - transition->polar[2]) * blend;
         transition->polar[1] = math_blend_scalar_toward_target(
             transition->polar[1], transition->goal_polar[1], fraction);
-        math_blend_vector_sine_ease(transition->center, transition->center, &g_hero.motion, fraction);
+        math_blend_vector_sine_ease(transition->center, transition->center, g_hero.motion.pos, fraction);
         vec_spherical_to_vector(object->pos, transition->polar, transition->center);
         math_blend_vec3_sine_ease(object->type_data, object->type_data, target->rot, fraction);
         goto finish;
@@ -446,7 +421,7 @@ unsigned int cam_hook_return_zero(void)
 /* When the sub-object at +0x70 gains its flag word at +0x40, clears the byte at +0x89 and
    fades the block at +0x30 to a half-turn target. */
 /* Updates the camera transition and, when it finishes, fades the camera view back in. */
-void cam_update_transition_and_fade(Camera *camera)
+void cam_pose_update(Camera *camera)
 {
     PoseCameraMove *transition = camera->state_buf + 0xE0;
 
@@ -489,7 +464,7 @@ extern void func_L00_002D7958_1(float *, void *, float);
 
 /* resets a sub-object reached through field +112 of its argument: two int zeros through a pointer 176 bytes in, twelve float constants (0.3/0.04/0.07/1.0/0.99) and three int zeros over offsets 40..172, then four calls (sub-object, +80, +144, the argument) and a 16-bit zero at +126 */
 /* Sets the camera blend speeds to their starting values and clears the camera state. */
-void cam_l00_init_blend_values_2(Camera *camera)
+void cam_orbit_init(Camera *camera)
 {
     char *transition = (char *)((int *)camera->state_buf) + 176;
     float *vars;
@@ -568,7 +543,6 @@ void cam_mode_noop_c(void)
 /* func_L00_00428588 is in L00_00428588.c. */
 
 
-
 /* runs a fixed pair of callees on the same object handle */
 /* Runs the two camera setup steps on the same camera. */
 void cam_run_setup_steps(char *camera)
@@ -626,14 +600,14 @@ int cam_is_hero_in_trigger(Camera *camera, char *unused)
     PathCameraInfo *entry = *(unsigned char **)(r1_D_L10_0015F050 + camera->def_index * 32 + 0x1C);
 
     if (entry->clip_volume >= 0) {
-        if (r1_func_00215570(&g_hero.motion, entry->clip_volume)) return 1;
+        if (r1_func_00215570(g_hero.motion.pos, entry->clip_volume)) return 1;
     } else if (entry->cylinder >= 0) {
-        if (r1_func_L00_00260AB0(&g_hero.motion, entry->cylinder)) return 1;
+        if (r1_func_L00_00260AB0(g_hero.motion.pos, entry->cylinder)) return 1;
     } else if (entry->sphere >= 0) {
-        if (r1_func_L00_00260B68(&g_hero.motion, entry->sphere)) return 1;
+        if (r1_func_L00_00260B68(g_hero.motion.pos, entry->sphere)) return 1;
     } else if (entry->area_path >= 0) {
         int node_index = entry->area_path;
-        if (r1_func_L00_0025A778(&g_hero.motion,
+        if (r1_func_L00_0025A778(g_hero.motion.pos,
                                   (float *)(r1_D_L10_001B0C30[node_index] + 0x10),
                                   *(int *)r1_D_L10_001B0C30[node_index])) return 1;
     } else if (entry->started != 0 && entry->finished == 0) {

@@ -1,16 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 extern float g_museum_look_angle_rate __attribute__((sda));
 extern float g_museum_look_param __attribute__((sda));
 extern char g_str_museum_look_debug[];
 extern void STUB_printf(const char *, ...);
 extern void func_001163A0(unsigned int);
-extern int math_random_int_below(int);
-extern void moby_set_state(u8 *, int, int);
-extern void math_update_wrapped_angle_offset(u8 *, u8 *, u8 *, float, float, float);
-extern float FastAddRotations(float, float);
 
 /* Steps one record: with the state byte clear it copies the record's own angle into the
    state block, and once the state index reaches thirteen it redraws the record with a fresh
@@ -40,7 +37,7 @@ void museum_look_state_update_pal(Moby *object) {
     } else {
         float look_param = g_museum_look_param;
 
-        math_update_wrapped_angle_offset(object, state + 4, state + 8, g_museum_look_angle_rate,
+        moby_bob(object, state + 4, state + 8, g_museum_look_angle_rate,
                       look_param * 0.0003490659f, *(float *)(state + 0xC));
         object->rot[2] =
             FastAddRotations(object->rot[2], 0.01745329424738884f);

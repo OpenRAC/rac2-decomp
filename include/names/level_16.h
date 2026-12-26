@@ -340,7 +340,7 @@
 #define g_hero_signed_value                     D_L16_0025D774
 #define g_hero_state_record_table               D_L16_0025F290
 #define g_hero_l16_float_sequences              D_L16_0025F420
-#define g_item_l16_record_table                 D_L16_00263DA0
+#define g_weapon_l16_table                      D_L16_00263DA0
 #define g_follow_state_words                    D_L16_0027F078
 #define g_str_path_missing_warning              D_L16_002A4570
 #define hero_read_command_start_action          func_L16_002AD320

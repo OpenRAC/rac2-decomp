@@ -3,16 +3,14 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
 /* func_L02_00401BF8 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-extern SoundVoices g_sound_state;
-extern int PlayMobySound(int, int, char *);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
 
 /* Makes the object wobble and sway a little each frame, and keeps its looping sound playing. */
 void sway_apply_wobble(Moby *moby) {

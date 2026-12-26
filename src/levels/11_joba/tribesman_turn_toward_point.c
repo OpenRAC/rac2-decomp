@@ -2,17 +2,11 @@
 #include "pvars/joba_tribesman.h"
 #include "pvars/tribe_fighter.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
-extern void FastVecSub(f32 *, f32 *, f32 *);
-extern f32 FastVecLength(f32 *);
-extern void vec_scale_to_length(f32 *, f32 *, f32);
-extern void FastVecAdd(f32 *, f32 *, f32 *);
-extern f32 FastDiffRots(f32, f32);
-extern int moby_move_over_ground(char *, char *, char *, f32, f32, f32, f32, int);
-extern f32 ApproachValue(f32 *, f32, f32);
-extern float math_step_value_toward_target(f32 *, char *, f32, f32, f32, f32);
 extern f32 math_approach_target_with_direction_mode(char *, f32, f32, f32, f32, char *, int);
-extern int ComputeRegionRouteHeading(char *, int, f32 *, char *, int, char *, char *, f32, f32);
 
 /* Turns the object toward the point the caller names: it measures the angle between the
    object's own direction and that point, keeps the two angles it stores in its state, and
@@ -102,7 +96,7 @@ void tribesman_alert_group(Moby *object)
     s16 *cursor;
     char *mobyTable;
     Moby *member;
-    char *vars;
+    JobaTribesmanVars *vars;
 
     if (((u8 *)object)[0x21] == 0xFF) {
         return;
@@ -118,16 +112,16 @@ void tribesman_alert_group(Moby *object)
         member = mobyTable + ((*(u16 *)cursor & 0x7FFF) << 8);
         if (((s8 *)member)[0x20] >= 0 && member->oclass == MOBY_CLASS_JOBA_TRIBESMAN) {
             vars = member->pvars;
-            *(u16 *)(vars + 0x266) = 1;
-            *(int *)(vars + 0x560) += 1;
+            vars->was_hit = 1;
+            vars->start_path_count += 1;
             if (*(f32 *)((char *)object + 0x20) <= 0.0f) {
-                *(int *)(vars + 0x584) += 1;
+                vars->is_mounted += 1;
             }
         }
         if (((s8 *)member)[0x20] >= 0 && member->oclass == 0xCF6 /* moby class 3318 */) {
             vars = member->pvars;
-            *(u16 *)(vars + 0x266) = 1;
-            *(int *)(vars + 0x560) += 1;
+            vars->was_hit = 1;
+            vars->start_path_count += 1;
         }
     } while (*cursor++ >= 0);
 }

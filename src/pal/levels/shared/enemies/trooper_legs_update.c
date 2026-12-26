@@ -1,8 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/audio.h"
 /* func_PAL_L09_003FEAF0 (levels 09 and 20), the PAL copy of func_L09_003FA080: the same C, with
  * the frame timers scaled 5/6 for 50 Hz and the turn rate scaled 6/5.  D_L09_001B0F40 is read as
  * a word here, and the timer tests of case 11 are written with the frame count first. */
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 
@@ -25,24 +30,6 @@ extern char g_str_trooper_debug_msg[];
 
 extern void STUB_printf(const char *, ...);
 extern int FastDecTimer(void *);
-extern float vec_distance_xy(void *, void *);
-extern float FastSin(float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float FastDiffRots(float, float);
-extern float IntToFloat(int);
-extern void DeleteMoby(void *);
-extern void SetDeathBits(void *, int, int);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float math_wrap_angle_to_pi(float);
-extern int moby_is_in_selected_zone(void *);
-extern int moby_dispatch_action_by_kind(void *, void *);
-extern int part_spawn_damage_debris(void *, void *, void *);
-extern int flag_set_first_pending(void *);
-extern int moby_step_at_own_position_factor(void *, float);
-extern int PlayMobySound(int, int, void *);
 extern int func_001163B0(void);
 extern void part_spawn_small_burst_pal(void *, float);
 extern void shared_counter_release(void *);
@@ -50,9 +37,7 @@ extern void shared_counter_acquire(void *);
 extern void trooper_clear_value_self_torso(void *);
 extern void trooper_copy_owner_value_self_torso(void *);
 extern void enemy_set_animation_state_pal(void *, int, int, int);
-extern void moby_destroy_linked(void *);
 extern int enemy_walk_to_next_path_point(void *, int);
-extern s32 enemy_select_path(void *, int, int);
 extern void transfer_state_to_nearest_eligible_object_pal(void *);
 extern void trooper_rearm_spawn_timers_pal(void *);
 extern void trooper_legs_update_frame_pal(void *);

@@ -13,11 +13,13 @@
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/collision.h"
 
 extern int func_001163B0(void); /* rand */
 extern int func_332AB8(int below); /* math_random_int_below (assumed) */
-extern int fast_dec_word_timer(void *timer); /* FastDecTimer for a 32-bit timer */
-extern void DeleteMoby(void *moby);
 extern void func_002A10E8(void *moby); /* called after a moby has moved; what it does is not known */
 
 /* ---- Burst of points ---- */
@@ -127,8 +129,6 @@ typedef struct {
 
 extern SpawnArea *g_feltzin_enemy_table __attribute__((sda));
 extern int g_feltzin_challenge_state[]; /* the first one is the number of the area */
-extern char *moby_get_motion_data(void *moby);
-extern void moby_init_spawned_sub_object(void *moby, int);
 
 /* Starts a moby at a random place in the area of the current challenge, very small at first. */
 void moby_init_effect_from_table(Moby *moby)
@@ -306,7 +306,6 @@ typedef struct {
 
 #define SPARKLE_TEXTURE 19
 
-extern void gfx_add_draw_callback_third(void *draw, void *moby);
 extern int ref_L05_00424780_00; /* linker name; the function that draws the ring (assumed) */
 
 /* Registers the ring for drawing when it is on, and hides the moby's own model. */
@@ -395,9 +394,6 @@ void effect_set_enabled(Moby *moby, int enabled)
 #define EXPLOSION_CLASS 4458
 
 extern char g_camera_l05_position[];
-extern void gravity_get_up_direction(void *position, void *out, int);
-extern int fast_bsphere_check(void *sphere, float distance); /* 1: it is wholly in view and near enough (assumed) */
-extern float FastArcSin(float cosine); /* gives the arc sine */
 /* KEPT: called with two arguments; the function itself takes only the moby. */
 extern void part_spawn_large_explosion(void *moby, void *up);
 

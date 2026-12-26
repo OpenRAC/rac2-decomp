@@ -1,5 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/save.h"
+#include "game/text.h"
+#include "game/render.h"
 
 struct pos {
     float x;
@@ -12,16 +14,12 @@ extern int g_info_panel_rect_top;
 extern int g_info_panel_rect_right __attribute__((sda));
 extern int g_info_panel_rect_bottom;
 extern int g_info_panel_counter_shift_x __attribute__((sda));
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
 extern void label_set_alignment(char *, int);
 extern void label_draw_pal(char *);
-extern int save_count_filled_slots(void);
 extern int save_get_baseline_count(void);
-extern int save_count_items_above_baseline(void);
 extern float *widget_get_position(char *);
 extern void widget_set_position(char *, float, float, float, float);
-extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
 
 /* formats three message strings (0x2DBB to 0x2DBD) and a count each into buffers at +0x600/+0x618/+0x630,
    places the text objects at +0x410/+0x458/+0x4A0 from the position pointer at +0x2A8, then draws one box;

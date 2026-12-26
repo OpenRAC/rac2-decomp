@@ -1,6 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern char *g_moby_l02_pool __attribute__((sda));
 extern char *g_entity_group_lists[];
@@ -31,10 +31,6 @@ void moby_set_group_state_timer_pal(unsigned char *owner) {
     }
 }
 
-#include "common.h"
-extern int moby_aim_at_target_offset(char *, char *);
-extern int moby_l01_turn_toward_target(char *, char *);
-extern int moby_turn_toward_target_and_step(char *, float *, float);
 extern int g_tether_lock_active __attribute__((sda));
 
 /* Runs the kind's entry hook: the first when the level flag is set, the second when the third

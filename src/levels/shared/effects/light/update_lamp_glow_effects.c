@@ -2,6 +2,8 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateLampGlowEffectsVars {
@@ -23,12 +25,8 @@ typedef struct UpdateLampGlowEffectsVars {
 
 /* Model-specific lamp glow rendering; calls retain all eight GPR inputs. */
 extern int g_current_map_index __attribute__((sda));
-extern SoundVoices g_sound_state;
 extern float g_camera_l02_position[4];
-extern int PlayMobySound(int, int, char *);
 extern int FastDecTimer(void *);
-extern u32 FastTweenColor(u32, u32, float);
-extern float fast_vec_dist(void *, void *);
 /* Retail consumes all eight GPR inputs, including the culling range in t3. */
 extern void *part_spawn_object_following_effect(void *, void *, u32, int, int, float, float, int, int, int);
 

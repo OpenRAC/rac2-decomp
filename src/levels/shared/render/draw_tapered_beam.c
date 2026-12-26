@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
 /* func_L00_002EC970 (DrawTaperedBeam): draws two beams of quads, an inner and an outer one, along a
  * path of points, narrowing by 0.75 per segment. A unit of its own for -frac2-zero-ti-por.
  *
@@ -8,7 +10,6 @@
  * - inside the loop the beams are reached through `b` and `c`, so the copies that shift the
  *   points take them without an extra register copy.
  */
-#include "common.h"
 #include "structs/vector.h"
 
 typedef struct {
@@ -18,16 +19,7 @@ typedef struct {
     unsigned long tag, tex, alpha, test;
 } Beam;
 
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern float math_random_float_range(float, float);
 extern int func_001163B0(void);
-extern float IntToFloat(int);
-extern void draw_world_quad(void *, void *, int);
 extern char g_camera_l00_position[];
 
 /* Draws a camera-facing beam from `start` through a path of points as two layers of quads: an

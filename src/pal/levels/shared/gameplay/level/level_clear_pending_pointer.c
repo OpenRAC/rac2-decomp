@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* func_PAL_L00_00432FE8, the PAL copy of func_L00_0042D9D0: the same C. */
 
 /* Clears the pending pointer the level keeps at +0x1FC0. */

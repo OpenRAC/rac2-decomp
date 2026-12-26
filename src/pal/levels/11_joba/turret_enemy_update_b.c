@@ -1,36 +1,24 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
 /* func_PAL_L11_00458020, the PAL copy of func_L11_00452450: the same C, where 0.0055555557f
    becomes 0.008f; 0.004444444552063942f becomes 0.0064000003f; 0.13333334028720856f becomes
    0.16000001f; 0.0011635529808700085f becomes 0.0016755164f; 0.10471977293491364f becomes
    0.12566373f; func_L11_00452DF8 becomes func_PAL_L11_004589C8; func_002B0ED8 becomes
    func_PAL_002B1A50; 0.8377582f becomes 1.0053098f. */
-#include "common.h"
 #include "pvars/joba_turret_enemy.h"
 #include "structs/moby.h"
 
-extern float math_random_float_range(float, float);
-extern s32 math_random_int_below(s32);
-extern void FastVecAdd(void *, void *, void *);
-
 typedef Moby JobObject;
 
-extern s32 FloatToInt(float);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern void *moby_get_hit(void *, s32, s32);
 extern s32 moby_apply_damage_to_object_pal(void *, void *, s32);
-extern void matrix_from_basis_rows(void *, void *);
-extern void gravity_get_up_direction(void *, void *, s32);
 extern s32 arena_is_point_in_inner_zone(s32, void *);
-extern void moby_set_state(void *, s32, s32);
 extern char g_camera_l11_position[];
 extern s32 g_enemy_ai_frozen;
 
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern void flamethrower_robot_deactivate_pal(void *);
-extern void moby_transform_joint_point(void *, int, void *);
-extern void vec_clear_128(void *);
-extern void transform_vector(void *, void *, void *);
 extern s32 weapon_select_aim_target(void *, s32, s32, s32, float, float);
 
 /* Per-frame update of an L11 object: on its first frame it seeds its state block (a random-sign

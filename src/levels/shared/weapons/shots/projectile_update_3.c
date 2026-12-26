@@ -3,6 +3,10 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/audio.h"
 
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 typedef struct {
@@ -15,18 +19,10 @@ typedef struct {
 } CollisionRequest;
 typedef struct { VecQuad next; CollisionRequest move; VecQuad direction; CollisionRequest area; } ProjectileWorkspace;
 extern int coll_sweep_from_object(void *,float,float *,int,float,float,int,int,int);
-extern void moby_set_state(unsigned char *,int,int);
-extern void FastVecAdd(void *,void *,void *);
 extern void make_hit_descriptor(char *,int,int,float,Quad16 *);
 extern int CollLine(void *,void *,int,void *,void *);
-extern int coll_test_point(void *,int,void *,float);
-extern void FastVecScale(void *,void *,float);
 extern int coll_process_hit(void *,int,void *,void *,float);
-extern void vec_clear_128(VecQuad *);
 extern char *part_create_flash(float,char *,int,int,int,int,int,int,int,int,int);
-extern int PlayMobySound(int,int,char *);
-extern void DeleteMoby(void *);
-extern void math_apply_axis_rotation_to_quat(void *,void *,void *,float);
 extern void ref_L16_004051A8_00(void *);
 extern void ref_L16_004051A8_01(void (*)(void *),void *);
 extern char *g_aim_target_moby __attribute__((nosda));

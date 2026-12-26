@@ -1,25 +1,25 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
 typedef struct { u8 *child; float x, y; } CaptureState;
-extern void moby_set_state(u8 *, u8, int);
 extern void nanotech_crate_init(char *);
 
 /* Bind a captured child and initialize the capture trajectory. */
-void teleporter_bind_captured_object(Moby *object, u8 *child, float x, float y)
+void teleporter_bind_captured_object(Moby *object, Moby *child, float x, float y)
 {
     CaptureState *state=object->pvars;
     if (child) {
         u8 *data;
         moby_set_state(object,2,-1);
-        *(VecQuad *)(child+0x10)=*(VecQuad *)object->position;
-        *(float *)(child+0x18)-=2.0f;
+        *(VecQuad *)child->position=*(VecQuad *)object->position;
+        child->position[2]-=2.0f;
         state->x=x;
         state->y=y;
         state->child=child;
         nanotech_crate_init((char *)child);
-        *(u16 *)(child+0x36)=0x7F80;
+        child->occlusion=0x7F80;
         *(u16 *)(state->child+0x34)&=0xFFFE;
         *(u16 *)(state->child+0x34)&=0xFF7F;
         data=*(u8 **)(state->child+0x68);

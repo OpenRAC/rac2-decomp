@@ -1,10 +1,9 @@
 #include "common.h"
+#include "game/text.h"
+#include "game/gameplay.h"
 
 extern void SetupGifPaging(int);
-extern void DoGifPaging(void);
-extern char *GetLocalizedString(s32);
 extern void menu_draw_tab_screen_2_pal(void);
-extern void text_draw_right_aligned_small(int x, int y, unsigned long long color, char *text, int length);
 extern int g_text_right_x_d __attribute__((sda));
 extern int g_text_right_y_d[] __attribute__((sda));
 

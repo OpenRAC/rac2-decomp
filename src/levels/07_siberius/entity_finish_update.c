@@ -2,6 +2,9 @@
 #include "pvars/siberius_entity_actions.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 /* func_L07_003E6E00 copies a 16-byte vector, which needs the grouped quadword
    copy: it is in this sibling file, and config/cflags.txt gives it the
@@ -9,19 +12,13 @@
 
 /* The 16-byte vector the object and the entity keep. */
 
-extern int fast_dec_word_timer(char *);
 
-extern void value_set_and_smooth(char *, char *, int, int, float);
+extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
 
 extern int g_cutscene_l07_active_flag;
 
 extern void RideMobyBelow(char *);
 
-extern void group_sync_counter(char *, char *);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern float FastAddRotations(float, float);
 
 extern void enemy_attach_turn_child_parts(char *, char *, int, void *, float);
 
@@ -60,5 +57,5 @@ void entity_finish_update(Moby *moby)
         vars->smoothed_angle = smoothedAngle;
         enemy_attach_turn_child_parts(moby, &vars->first_blade, 0, &oldPos, smoothedAngle);
     }
-    value_set_and_smooth(moby, &vars->joint7_turn, 7, 1, 2.5f);
+    joint_turn_set_cheat_scale(moby, &vars->joint7_turn, 7, 1, 2.5f);
 }

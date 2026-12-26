@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pvars/keyed_group.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
 
 /* func_PAL_L14_003E8FB8, the PAL copy of func_L14_003E4BA0: the same C, where the reloaded key
    counter is the key word, read whole and scaled to 50 Hz. The walks also pair up differently:
@@ -10,7 +11,6 @@
 extern unsigned short *g_group_entity_lists[];
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
 extern int g_group_link_limit __attribute__((sda));
-extern int flag_set_first_pending(char *self);
 extern int FastDecTimer(char *p);
 extern void moby_update_keyframe_span_blend_pal(char *self);
 extern void moby_store_pos_lookup_links(char *self);
@@ -46,14 +46,14 @@ void keyed_group_update_pal(Moby *moby)
             if (member == 0)
                 break;
             if (member->oclass == 0xB19) {
-                unsigned char *member_vars = member->pvars;
+                KeyedGroupVars *member_vars = member->pvars;
 
-                *(unsigned short *)(member_vars + 0x40) = *(u16 *)&vars->red_a;
-                *(unsigned short *)(member_vars + 0x42) = *(u16 *)&vars->green_bits_42;
-                *(unsigned short *)(member_vars + 0x44) = *(u16 *)&vars->blue_a;
-                *(unsigned short *)(member_vars + 0x46) = *(u16 *)&vars->red_b;
-                *(unsigned short *)(member_vars + 0x48) = *(u16 *)&vars->green_bits_48;
-                *(unsigned short *)(member_vars + 0x4A) = *(u16 *)&vars->blue_b;
+                member_vars->red_a = *(u16 *)&vars->red_a;
+                member_vars->green_bits_42 = *(u16 *)&vars->green_bits_42;
+                member_vars->blue_a = *(u16 *)&vars->blue_a;
+                member_vars->red_b = *(u16 *)&vars->red_b;
+                member_vars->green_bits_48 = *(u16 *)&vars->green_bits_48;
+                member_vars->blue_b = *(u16 *)&vars->blue_b;
             }
         }
         moby_store_pos_lookup_links((char *)moby);

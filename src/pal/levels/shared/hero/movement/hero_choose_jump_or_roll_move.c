@@ -1,16 +1,13 @@
-#include "include_asm.h"
-
-
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+
 #include "structs/hero.h"
 #include "enums/item_id.h"
 extern unsigned int g_pad_pressed_flags[];
 extern int ref_L00_002CAB08_00(int, int);
 extern int hero_get_step_offset_from_direction_pal(void);
 extern int pad_presses_within_frames(int, int, int, int);
-extern int PadPressedWithin(int, int, int *);
-extern int hero_slot_item_id(int);
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 
 /* Picks which jump or roll move the hero starts from the buttons and speed, or fails if none fits. */
@@ -44,11 +41,5 @@ int hero_choose_jump_or_roll_move_pal(void)
     }
     return 0;
 }
-
-
-
-
-
-
 
 

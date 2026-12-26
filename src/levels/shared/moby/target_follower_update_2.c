@@ -1,6 +1,9 @@
 #include "common.h"
 #include "pvars/target_follower.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 extern float g_attached_effect_scale __attribute__((sda)), g_follower_scale_max __attribute__((sda)), g_follower_near_distance __attribute__((sda)), g_follower_target_range __attribute__((sda)), g_follower_initial_value __attribute__((sda));
 extern float g_follower_base_height __attribute__((sda)), g_follower_delta_x __attribute__((sda)), g_follower_delta_y __attribute__((sda)), g_follower_delta_z __attribute__((sda));
@@ -8,16 +11,7 @@ extern float g_follower_scale_step __attribute__((sda)), g_follower_float_param_
 extern u8 g_follower_moby_flag __attribute__((sda));
 extern float g_hud_l08_bar_threshold[] __attribute__((sda));
 extern float g_hero_l08_matrix[];
-extern void DeleteMoby(void *);
-extern float vec_distance_xy(void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void UpdateNearestTarget(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
 
 /* Per-frame update of moby class 2456: it slides between two points toward a target and turns to face it. It deletes itself when the target is gone. */
 /* Interpolates an object between two points and turns it toward its target. */

@@ -2,21 +2,15 @@
 #include "pvars/collectable_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/render.h"
 
 extern u8 g_map_visited_flags[] __attribute__((sda));
 extern u8 g_progress_flag __attribute__((sda));
 extern int g_game_l06_frame_counter __attribute__((sda));
-extern void moby_set_state(void *, int, int);
-extern float vec_distance_xy(void *, void *);
-extern float FastVecLength(void *);
-extern void moby_mark_flag_and_append_to_list(int);
-extern float ApproachValue(float *, float, float);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void hud_show_pickup_notice(void);
-extern int fast_dec_word_timer(int *);
-extern void DeleteMoby(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float math_fabs(float);
 
 /* Updates a collectable pickup: it waits for the hero to touch it, gives the item, then shrinks and fades away (PAL: shorter timings). */
 void collectable_pickup_update_pal(Moby *moby)

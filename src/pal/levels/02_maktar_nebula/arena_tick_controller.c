@@ -1,11 +1,11 @@
 #include "common.h"
 #include "pvars/maktar_nebula_arena.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 
-extern int fast_dec_word_timer(void *);
-extern void gfx_add_draw_callback_third(char *, char *);
-extern void module_l00_call_handler_2(void);
 extern char g_stage_draw_callback[];
 extern u8 g_game_flag_table[];
 

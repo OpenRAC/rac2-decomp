@@ -10,6 +10,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/hero.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilMobyEnterVars {
@@ -97,7 +104,6 @@ end:
     return count;
 }
 
-extern void moby_set_state(int, int, int);
 
 /* Gets a moby ready for its next state: clears a counter, sets its hit value and flags, then switches to state 6. */
 void moby_enter_state_six(Moby *moby) {
@@ -109,12 +115,8 @@ void moby_enter_state_six(Moby *moby) {
     moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
     moby_set_state(moby, 6, 3);
 }
-extern void FastVecAdd(char *, char *, char *);
-extern void FastVecScale(char *, char *, float);
 extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int,
                           int);
-extern int fast_dec_word_timer(char *);
-extern void DeleteMoby(char *);
 
 /* Moves the debris, applies gravity and damping, then sweeps for collisions. Marks the moby as
    spawned when its timer expires. */
@@ -154,11 +156,6 @@ void gfx_start_screen_effect(void) {
 extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int,
                           int);
 
-extern float vec_distance_xy(char *, char *);
-
-extern int moby_step_controller(char *, char *, float);
-
-extern int moby_l01_turn_toward_target(char *, char *);
 
 /* Draws an effect at the moby, then moves it toward a target if it is close enough, or uses the other approach when it is far away. */
 void moby_chase_target_update(Moby *moby, char *target, float speed) {
@@ -175,11 +172,9 @@ void moby_chase_target_update(Moby *moby, char *target, float speed) {
 
 /* func_L20_004429F0 is defined in L20_004429F0-g8.c. */
 
-extern int math_random_int_range(int, int);
 
 extern char *yeedil_boss_find_group_target(char *);
 
-extern int math_random_int_below(int);
 
 /* Picks the next behaviour state for an enemy based on what it did last, and remembers the choice. */
 void enemy_choose_next_state(Moby *moby) {
@@ -211,9 +206,6 @@ done:
 
 /* func_L20_00442E68 is defined in L20_00442E68-g8.c (it reaches data through $gp). */
 
-extern int moby_is_in_special_class_range(char *);
-
-extern void moby_finish_release_child(char *);
 
 extern void moby_reset_to_idle(char *);
 
@@ -233,7 +225,6 @@ void moby_run_type_update(Moby *moby) {
    nonmatching/levels/func_L20_004431E0.c and belongs in the -G8 sibling. */
 
 extern unsigned int g_group_l20_member_table __attribute__((sda));
-extern int moby_is_first_state(char *);
 /* func_L20_004499E8 is defined in L20_004499E8-g8.c. */
 extern int func_L20_00449AC8(char *);
 
@@ -294,10 +285,6 @@ ret0:
 
 /* func_L20_00443790 is defined in L20_00443790-helpers-g8.c. */
 
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
 
 /* Moves and spins a piece of debris, pulls it down, and removes it when its timer runs out. */
 void tumbling_debris_update(Moby *moby) {
@@ -371,9 +358,6 @@ char *enemy_fire_projectile_along_aim(Moby *moby) {
 
 /* func_L20_004448A8 is defined in L20_004448A8-g8.c (it needs the -G8 profile with split addresses). */
 
-extern float fast_arc_tan(float, float);
-
-extern float fast_subtract_rotations(float, float);
 
 /* Works out how far an enemy must turn to face a point and stores it, limited to about 60 degrees. */
 void enemy_compute_aim_turn_angle(Moby *moby, float *target_pos) {
@@ -410,13 +394,6 @@ void moby_start_screen_effect_state(int moby) {
 /* The level's own jump table (the label of the data blob at 0x002B5960). */
 extern void *jtbl_002B5960[];
 
-extern int flag_set_first_pending(char *);
-
-extern int flag_is_third_pending_set(char *);
-
-extern float math_step_value_toward_target(char *, char *, float, float, float, float);
-
-extern int PlayMobySound(int, int, char *);
 
 extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index MACRO_ADDR;
@@ -480,11 +457,6 @@ out:
 /* The level's own jump table (the label of the data blob at 0x002B5980). */
 extern void *jtbl_002B5980[];
 
-extern int flag_set_first_pending(char *);
-
-extern int flag_is_third_pending_set(char *);
-
-extern float math_step_value_toward_target(char *, char *, float, float, float, float);
 
 extern unsigned char g_moby_group_flags[];
 
@@ -540,14 +512,7 @@ out:
     return;
 }
 
-extern int hero_is_current_selected_id(char *);
-extern float math_fabs(float);
-extern int snd_is_voice_playing_for_owner(char *, int);
-extern int PlayMobySound(int, int, char *);
-extern void snd_stop_voice(int);
 extern int moby_is_hit_by_player_or_aim(char *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
-extern SoundVoices g_sound_state;
 
 /* Updates an elevator that slides between two heights with a sound, and carries anything standing on it. */
 void elevator_l20_update(Moby *moby) {
@@ -612,10 +577,9 @@ void elevator_l20_update(Moby *moby) {
         break;
     }
     FastVecSub(&delta,moby->position,&pos);
-    mat_combine_and_store(&state->ride,&delta,&rot,moby->rot);
+    moby_ride_from_poses(&state->ride,&delta,&rot,moby->rot);
 }
 
-extern void moby_set_flag_bit(char *, int);
 extern void yeedil_destroy_group_protopets(char *);
 
 /* Updates a platform that rises, waits, drops and waits again in a repeating cycle. */
@@ -692,7 +656,7 @@ void cycling_platform_update(Moby *moby) {
         }
     }
     FastVecSub(&delta, moby->position, &pos);
-    mat_combine_and_store(&state->ride, &delta, &rot, moby->rot);
+    moby_ride_from_poses(&state->ride, &delta, &rot, moby->rot);
 }
 
 /* func_L20_00447640 is defined in L20_00447640-g8.c (it reads D_L20_001B2FB8 through $gp). */
@@ -710,11 +674,6 @@ void level_start_fixed_effect(void) {
 
 /* func_L20_00447930 is defined in L20_00447930-g8.c (it reaches data through $gp). */
 
-extern float FastAddRotations(float, float);
-extern int coll_test_point(char *, int, char *, float);
-extern float FastVecDot(char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
-extern float FastVecLength(char *);
 
 extern char g_debris_hit_info[];
 

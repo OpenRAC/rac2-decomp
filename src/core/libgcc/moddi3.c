@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* GCC libgcc2.c and longlong.h, public GCC revision 31cf01446d (1999-09-09).
  * __mips__ umul_ppmm is the original runtime-library target primitive,
  * unchanged from public longlong.h:629-636. Other arithmetic is the active

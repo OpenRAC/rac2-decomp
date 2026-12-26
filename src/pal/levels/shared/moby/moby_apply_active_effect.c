@@ -1,6 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "pvars/tracked.h"
+#include "game/moby.h"
+#include "vector_math.h"
 typedef struct AnalysisOwner {
     unsigned char prefix_00[0x68];
     void *context_68;
@@ -23,11 +24,7 @@ void moby_apply_active_effect_pal(AnalysisOwner *owner)
     }
 }
 
-#include "common.h"
 #include "structs/moby.h"
-extern void BuildObjectAttachmentTransforms();
-extern void moby_update_attached_transforms(unsigned char *, unsigned char *);
-extern float FastAddRotations(float, float);
 
 /* Per-frame update of an object that follows attached transforms and spins about one axis (PAL: 50 Hz rate). */
 void tracked_state_update_pal(unsigned char *moby) {

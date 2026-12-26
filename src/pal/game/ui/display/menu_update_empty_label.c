@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
 
 extern int item_list_get_count(u8 *);
-extern void widget_set_visible(u8 *, int);
-extern void widget_set_position(void *, float, float, float, float);
 extern float g_menu_empty_label_y_offset;
 extern float g_menu_empty_label_x_offset __attribute__((sda));
 

@@ -1,11 +1,11 @@
-/* func_PAL_L06_004347BC, the PAL copy of func_L06_00430318: the same C, with 50 Hz timers and PAL message ids. */
 #include "common.h"
+/* func_PAL_L06_004347BC, the PAL copy of func_L06_00430318: the same C, with 50 Hz timers and PAL message ids. */
 #include "pvars/coin_gated.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern char g_request_l06_queue[];
 extern char g_str_coin_door_message[];
-extern unsigned char g_door_destroy_flag, g_challenge_mode_flag, g_unlocked_item_flags;
+extern unsigned char g_door_destroy_flag, g_challenge_mode_flag, g_cheats;
 extern unsigned char g_coin_door_flag NOT_SDA;
 extern int g_object_state_flags_c NOT_SDA, g_pad_held_flags NOT_SDA, g_coin_door_state;
 extern int g_player_bolts MACRO_ADDR;
@@ -43,7 +43,7 @@ void coin_gated_door_update_pal(Moby *obj)
         else func_35A550(obj,1,-1);
         break;
     case 1:
-        if(func_360F58(((char *)&g_hero.motion),state->cuboid_index)) {
+        if(func_360F58(((char *)g_hero.motion.pos),state->cuboid_index)) {
             func_36F678(obj);
             func_3335E0(g_request_l06_queue,0x4a);
             func_333728(g_request_l06_queue);
@@ -144,7 +144,7 @@ void coin_gated_door_update_pal(Moby *obj)
     active=0;
     if(obj->next_seq==2) {
         active=1;
-        if(func_32D7C0(obj->position,((char *)&g_hero.motion))<8.0f && func_32E6B8(obj->rot[2],func_32DC80(g_hero.motion.body_center[0]-obj->position[0],g_hero.motion.body_center[1]-obj->position[1]))<1.5707964897155762f) {
+        if(func_32D7C0(obj->position,((char *)g_hero.motion.pos))<8.0f && func_32E6B8(obj->rot[2],func_32DC80(g_hero.motion.body_center[0]-obj->position[0],g_hero.motion.body_center[1]-obj->position[1]))<1.5707964897155762f) {
             if(func_32D710(g_hero.motion.displacement)>0.01f) state->look_frames=100;
             else func_32D238(&state->look_frames);
         } else if(state->look_frames) {state->look_frames=0;qcopy(state->look_target,g_hero.motion.body_center);}
@@ -168,6 +168,6 @@ void coin_gated_door_update_pal(Moby *obj)
         else if(pitch< -0.523598849773407f) pitch= -0.523598849773407f;
         state->pitch=pitch;state->head_yaw=yaw*0.6f;state->head_turn.goal[2]=yaw*0.4f;
     }
-    if(g_unlocked_item_flags) state->talk_distance=2.75f;
+    if(g_cheats) state->talk_distance=2.75f;
     joint_step(obj,state,0,speed*1.44f,limit*1.44f);joint_step(obj,&state->head_turn,1,speed*1.44f,limit*1.44f);
 }

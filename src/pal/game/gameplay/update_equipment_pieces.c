@@ -1,9 +1,13 @@
+#include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
 /* func_PAL_002E7270 in its own unit (flags in config/cflags.txt: -O2 -G32 -Wa,-G32 -ffunction-sections),
  * the PAL copy of func_002E64A0 (src/game/gameplay/update_equipment_pieces.c, where its notes are): the same C, where the two
  * rates become 0.0008f and 0.02f (the v1.01 values times 36/25 and 6/5 for 50 Hz) and each flag arm also
  * sets the piece's render field, which v1.01 sets only at the end of the loop.
  */
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -15,7 +19,6 @@ typedef struct {
     char gap[0x50];
     float focus[4];
 } HeroPosition;
-
 
 
 extern Moby *g_equipment_pieces[];
@@ -31,18 +34,12 @@ extern char g_controller_params_g[16] __attribute__((sda));
 
 
 extern void SpawnEquipmentPieces(void *);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern void moby_init_controller_params_pal(void *, void *, int, int, void *, void *, void *, void *, void *, void *, void *);
-extern void scale_vector(void *, void *, float);
-extern int fast_bsphere_check(void *, float);
-extern float vec_distance_xy(void *, void *);
 extern int CollLine(void *, void *, int, int, int);
 extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern void moby_transform_joint_point(void *, int, void *), moby_transform_joint_to_world(void *, int, void *);
 extern void matrix_mul_vec3(void *, void *, void *), mat_get_euler_angles(void *, void *), func_002A10E8(void *);
-extern void mat_combine_and_store(void *, void *, void *, void *), moby_update_sway_pal(void *, void *, void *);
+extern void moby_ride_from_poses(void *, void *, void *, void *), moby_update_sway_pal(void *, void *, void *);
 
 /* Spawns the equipment pieces if needed, then makes each piece follow the base object. */
 void update_equipment_pieces_pal(Moby *object)
@@ -71,23 +68,23 @@ void update_equipment_pieces_pal(Moby *object)
             return;
         if (!D_001A8BB0_gp) {
             blocked = 0;
-            if (vec_distance_xy(object->position, ((char *)(HeroPosition *)&g_hero.motion)) < 6.0f) {
+            if (vec_distance_xy(object->position, ((char *)(HeroPosition *)g_hero.motion.pos)) < 6.0f) {
                 if (object->command) {
-                    qcopy(point, ((HeroPosition *)&g_hero.motion)->focus);
+                    qcopy(point, ((HeroPosition *)g_hero.motion.pos)->focus);
                     point[2] += 2.0f;
-                    if (CollLine(((HeroPosition *)&g_hero.motion)->focus, point, 0, (int)g_hero.moby, 0))
+                    if (CollLine(((HeroPosition *)g_hero.motion.pos)->focus, point, 0, (int)g_hero.moby, 0))
                         blocked = 1;
                     else {
-                        FastVecSub(old, object->position, ((char *)(HeroPosition *)&g_hero.motion));
+                        FastVecSub(old, object->position, ((char *)(HeroPosition *)g_hero.motion.pos));
                         old[2] = 0;
                         vec_scale_to_length(old, old, 0.4f);
                         FastVecAdd(point, point, old);
-                        blocked = CollLine(((HeroPosition *)&g_hero.motion)->focus, point, 0, (int)g_hero.moby, 0) != 0;
+                        blocked = CollLine(((HeroPosition *)g_hero.motion.pos)->focus, point, 0, (int)g_hero.moby, 0) != 0;
                     }
                 } else {
-                    qcopy(point, ((HeroPosition *)&g_hero.motion)->focus);
+                    qcopy(point, ((HeroPosition *)g_hero.motion.pos)->focus);
                     point[2] += 2.0f;
-                    blocked = CollLine(((HeroPosition *)&g_hero.motion)->focus, point, 0, *(int *)(((char *)(HeroPosition *)&g_hero.motion) + 0x2210), 0) != 0;
+                    blocked = CollLine(((HeroPosition *)g_hero.motion.pos)->focus, point, 0, *(int *)(((char *)(HeroPosition *)g_hero.motion.pos) + 0x2210), 0) != 0;
                 }
             }
             object->command = blocked;
@@ -135,10 +132,10 @@ void update_equipment_pieces_pal(Moby *object)
         {
             char *state = g_equipment_pieces[i]->pvars;
             FastVecSub(delta, g_equipment_pieces[i]->position, old);
-            mat_combine_and_store(state + 0x20, delta, previous, g_equipment_pieces[i]->rot);
+            moby_ride_from_poses(state + 0x20, delta, previous, g_equipment_pieces[i]->rot);
         }
         if (g_hero.grounded_frames >= 2 && g_hero.ground_moby == g_equipment_pieces[i])
-            target = ((char *)(HeroPosition *)&g_hero.motion);
+            target = ((char *)(HeroPosition *)g_hero.motion.pos);
         if (g_current_game_mode[0]) {
             g_equipment_pieces[i]->collision = 0;
             object->collision = 0;

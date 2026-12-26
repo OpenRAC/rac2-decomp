@@ -1,11 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "pvars/challenge_controller.h"
 #include "structs/moby.h"
 
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 typedef struct {
     s32 lo;
     s32 hi;
@@ -20,11 +20,7 @@ extern f32 g_spark_origin_vector[] SDATA(D_L02_001AFE60);
 extern f32 D_L02_001AFE70_gp[] SDATA(D_L02_001AFE70);
 extern f32 g_spark_dir_a[] __attribute__((sda));
 extern f32 g_spark_dir_b[] __attribute__((sda));
-extern int fast_dec_word_timer(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void part_spawn_spark_burst_line_pal(void *, void *, void *, int, int, int, int, float);
-extern int math_random_int_range(int, int);
-extern int snd_play_from_class_bank(int, int, char *, int);
 
 /* Every so often fires two sparks from the object and plays a sound. */
 void spark_emitter_update_pal(Moby *self)

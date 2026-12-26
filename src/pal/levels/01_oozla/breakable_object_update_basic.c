@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+
 #include "pvars/breakable_object.h"
 #include "structs/moby.h"
 
@@ -12,13 +15,7 @@ extern float g_breakable_alpha_check_a __attribute__((sda));
 extern float g_breakable_alpha_check_b __attribute__((sda));
 extern s32 g_breakable_active_limit __attribute__((sda));
 extern char g_zero_l01_vector[] NOT_SDA;
-extern s32 fast_dec_word_timer(char *);
-extern void DeleteMoby(char *);
-extern void moby_set_state(char *, s32, s32);
-extern void *moby_get_hit(char *, s32, s32);
 extern void part_spawn_masked_debris_pal(char *, s32, char *, float, float, float, float, s32);
-extern s32 flag_set_first_pending(char *);
-extern int PlayMobySound(s32, s32, char *);
 extern void part_spawn_scaled_bolts_pal(char *, s32, float);
 
 /* Basic breakable object: waits for a hit, scatters debris and bolts, then hides and deletes itself after a short count (PAL copy). */

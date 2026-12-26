@@ -1,14 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
 /* func_PAL_L02_0038CE70, the PAL copy of func_L02_00389F70: the same C with the callee is PAL's
    func_PAL_002B1588. */
-#include "include_asm.h"
 
 extern int g_destroyed_target_count __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_one_shot_trigger_done __attribute__((nosda));
 extern int g_one_shot_flag __attribute__((sda));
 
-extern int snd_play_from_global_bank(int, int, void *);
 extern void value_set_entry_by_index_pal(int, int);
 
 struct TriggerState {

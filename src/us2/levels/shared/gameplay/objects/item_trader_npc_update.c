@@ -1,8 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/save.h"
+#include "game/audio.h"
 /* func_US2_L08_004370E0, the USA v2.00 copy of func_L08_00435A78: the same C, where the
    five message ids change and case 4 also sets D_001395B8[0x1C] once the item is bought. */
-#include "include_asm.h"
-#include "common.h"
+#include "enums/cheat.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -26,41 +32,25 @@ typedef struct ItemTraderNpcUpdateVars {
     /* 0x124 */ s32 unk_124;
 } ItemTraderNpcUpdateVars;
 
-extern void DeleteMoby(void *);
-extern void anim_start_blended(void *, int, int, int);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern float math_random_float_range(float, float);
-extern float FastVecLength(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int math_random_int_range(int, int);
-extern float vec_distance_xy(char *, void *);
 
 extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
-extern u8 g_unlocked_item_flags[] __attribute__((sda));
+extern u8 g_cheats[] __attribute__((sda));
 
 typedef struct L08Thing {
     u8 pad[0xAA];
     s16 kind;
 } L08Thing;
 
-extern void moby_set_state(void *, int, int);
 extern s32 level_get_saved_count(void);
 extern void mystic_handle_entity_list(L08Thing *);
 extern void moby_disable_object_list_flags(void), moby_reset_vars_defaults(void *);
-extern int hero_is_reachable_for_count(void *, int, float);
 extern void level_apply_index_for_key(void *), text_print_localized_formatted(int, ...);
 extern int req_push_queue(void *, int), game_is_either_mode_two(void);
 extern void moby_set_byte_on_group(int, int), moby_restore_object_list_flags(void);
-extern s32 req_launch_queued(void *);
 extern void STUB_printf(const char *, ...);
-extern int MemcardSave(int, int);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern void module_call_table_handler(int);
 extern int FastDecTimer(void *), fast_dec_word_timer(void *), FloatToInt(float);
 extern float fast_arc_tan(float, float), FastDiffRots(float, float);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float), vec_length_xy(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void moby_update_eased_node(void *, void *, int, float, float);
 
 
 /* One 0x100-byte entity of the table at D_L08_001B29DC. */
@@ -271,7 +261,7 @@ void item_trader_npc_update_us2(Moby *self)
     active = 0;
     if (self->next_seq == 1) {
         active = 1;
-        if (vec_distance_xy(self->position, (&g_hero.motion)) < 8 &&
+        if (vec_distance_xy(self->position, (g_hero.motion.pos)) < 8 &&
             FastDiffRots(self->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - self->position[0],
                                                        g_hero.motion.body_center[1] - self->position[1])) < 1.57079649f) {
             if (FastVecLength((g_hero.motion.displacement)) > 0.01f)
@@ -313,9 +303,9 @@ void item_trader_npc_update_us2(Moby *self)
         data->unk_68 = yaw * 0.6f;
         data->unk_E8 = yaw * 0.4f;
     }
-    if (g_unlocked_item_flags[0])
+    if (g_cheats[CHEAT_BIG_HEAD_NPCS])
         data->unk_70 = 2.75f;
-    moby_update_eased_node(self, data, 0, speed, blend);
-    moby_update_eased_node(self, (u8 *)data + 0x80, 1, speed, blend);
+    joint_turn_update(self, data, 0, speed, blend);
+    joint_turn_update(self, (u8 *)data + 0x80, 1, speed, blend);
 }
 

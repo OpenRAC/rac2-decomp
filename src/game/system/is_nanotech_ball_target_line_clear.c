@@ -2,13 +2,15 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
 
 /* func_00313678 - 84 bytes, 28 places.  qcopy needs the copy source kept in a
  * char * local while the call passes the same pointer; folding the load made
  * the source address a constant offset.  Matches in all three releases. */
 
 
-extern void gravity_offset_position(void *p, float *a1, float *a2, float f);
 extern int CollLine(void *a, void *b, int mode, void *self, int flag);
 
 /* Checks that nothing blocks the line from a nanotech ball to its target. Returns 1 when the way is clear. */
@@ -23,15 +25,6 @@ int is_nanotech_ball_target_line_clear(Moby *ball)
 }
 
 /* func_00314E28: the distance test passes target and origin straight through from $a0/$a1. */
-extern float fast_vec_dist(float *, float *);
-extern void FastVecSub(float *, float *, float *);
-extern void vec_scale_to_length(float *, float *, float);
-extern void FastVecAdd(float *, float *, float *);
-extern float vec_distance_xy(float *, float *);
-extern float fast_arc_tan(float, float);
-extern float square_root(float);
-extern float FastCos(float);
-extern float FastSin(float);
 
 /* Writes the velocity that throws an item from start to destination, never aiming farther than
    limit. gravity is per frame squared, and throws shorter than min_range are treated as that

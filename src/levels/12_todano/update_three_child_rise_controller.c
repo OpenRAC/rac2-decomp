@@ -2,6 +2,9 @@
 #include "pvars/three_child_rise.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern u8 g_moby_nibble_table[];
@@ -12,17 +15,12 @@ extern s32 g_break_child_duration __attribute__((sda));
 /* The burst helper reads a vector at this GP-relative address. */
 extern f32 g_explosion_position_offset[] SDATA(D_L12_001B1DD0);
 
-extern void DeleteMoby(void *);
 extern s32 linked_moby_is_finished(void *);
 extern void linked_moby_trigger_burst(void *);
-extern void moby_set_state(void *, s32, s32);
-extern s32 fast_dec_word_timer(void *);
 /* Eight GPR inputs, four stack inputs and two FP inputs, in their EE ABI order. */
 extern void *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, f32, f32);
-extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_and_set_height(void *, void *, void *, void *, f32);
-extern void vec_scale_to_length(void *, void *, f32);
 extern void part_spawn_masked_debris(void *, s32, void *, u8, f32, f32, f32, f32);
 
 /* Waits for three linked mobys to be ready, lifts them, then blows up and leaves a burst of effects. */

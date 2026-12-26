@@ -1,13 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
-extern void anim_start_startup_animations(void);
 extern s32 g_current_map_index MACRO_ADDR;
-extern s32 math_random_int_below(s32);
-extern void quaternion_to_rotation_basis(f32 *,f32 *);
-extern void FastVecSub(u8 *,u8 *,u8 *);
-extern void vec_scale_to_length(void *,void *,f32);
 typedef struct SceneState {
     u8 pad00[0x30];
     s32 active, frame;
@@ -17,13 +16,7 @@ typedef struct SceneState {
     u8 *objects[0];
 } SceneState;
 extern SceneState g_scene_marker_state;
-extern void UpdateEquipmentPieces(u8 *);
-extern void math_store_angle_update_result(u8 *,void *,u32,u32,f32);
-extern void vec_fast_to_int_helper(void *,void *);
-extern void moby_compute_local_point(u8 *,void *,f32,f32,f32);
 extern void func_L10_00425930(void *,s32,f32,s32,s32,s32,s32,s32,s32,s32,s32,s32);
-extern f32 math_random_signed_float_range(f32,f32);
-extern char *moby_spawn_shot_effect(u8 *,void *,void *,s32,s32,s32,s32,s32,f32);
 extern u8 g_scene_spark_table[];
 
 /*
@@ -35,7 +28,8 @@ extern u8 g_scene_spark_table[];
 void hrugis_update_scene_effects_pal(void) {
     f32 pos[4] __attribute__((aligned(16)));
     union { f32 matrix[12]; struct { f32 v[4]; f32 d[4]; } vectors; } scratch __attribute__((aligned(16)));
-    u8 *target_obj, *state, *entry;
+    u8 *state, *entry;
+    Moby *target_obj;
     s32 i;
     f32 sign;
     anim_start_startup_animations();
@@ -54,8 +48,8 @@ void hrugis_update_scene_effects_pal(void) {
     if(g_current_map_index!=10 || g_scene_marker_state.active) return;
     target_obj=g_scene_marker_state.objects[2];
     if(g_scene_marker_state.frame==0x151) {
-        vec_fast_to_int_helper(*(u8 **)(target_obj+0x58)+0x10,scratch.matrix);
-        quaternion_to_rotation_basis(scratch.matrix,(f32 *)(target_obj+0xC0));
+        vec_fast_to_int_helper(target_obj->cur_frame_data+0x10,scratch.matrix);
+        quaternion_to_rotation_basis(scratch.matrix,(f32 *)(target_obj->rot_rows));
         moby_compute_local_point(target_obj,pos,4.0f,3.0f,5.0f);
         func_L10_00425930(pos,1,1.5f,25,20,20,20,45,1,1,1,0);
         moby_compute_local_point(target_obj,pos,9.0f,4.0f,4.0f);

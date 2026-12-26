@@ -1,5 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/ui.h"
 
 extern void *g_mode_leave_jump_table[];
 extern void *g_mode_enter_jump_table[];
@@ -20,22 +25,16 @@ extern void restore_menu_display_state_pal(void);
 extern void menu_end(void);
 extern void mpeg_resume_after_movie(void);
 extern void cutscene_end_pal(void);
-extern void cam_set_value_target(int, int, float, float, float, float);
-extern void UpdateViewContext(void);
 extern void scene_end_playback_pal(void);
 extern void shop_reset_menu_camera_pal(void);
 extern void moby_show_all(void);
 extern void game_noop(void);
 extern void gfx_lighting_wrapper_pal(void);
-extern void raise_kernel_trap(void);
 extern void request_set_setting_a_pal(int);
-extern int menu_get_mode(void);
 extern void menu_init_pause_state_pal(int);
 extern void menu_set_mode(int, int);
 extern void mpeg_start_movie_from_toc(int);
-extern float ApproachValue(float *, float, float);
 extern void cutscene_start_pal(int);
-extern void data_set_small_value_and_refresh(int, int);
 extern void scene_init_playback_state(void);
 extern void scene_init_list(int);
 extern void scene_reset_state_on_start_pal(void);
@@ -212,21 +211,6 @@ typedef struct {
 } Ctl;
 extern float g_controller_velocity_limit __attribute__((sda));
 extern float math_approach_target_with_direction_mode(void *, float, void *, int, float, float, float);
-extern float FastDiffRots(float, float);
-extern void vec_clear_128(void *);
-extern float vec_distance_xy(void *, void *);
-extern float square_root(float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void vec_clamp_length(void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float vec_length_xy(void *);
-extern void math_approach_target_with_braking(void *, float, float, float, float);
 
 /* Turns the moby toward a heading, accelerates its velocity toward the target and applies gravity or ground clamping (PAL). */
 void moby_update_controller_velocity_pal(Moby *self, Ctl *ctl, void *target, float target_heading)

@@ -1,6 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "vector_math.h"
 
 extern void func_423000();
 extern void func_423240();
@@ -22,10 +24,6 @@ void space_l14_tourist_update_pal(Moby *moby)
 }
 
 
-extern int moby_step_at_own_position_factor(char *object, float factor);
-extern int moby_step_at_own_position(char *object);
-extern int moby_step_controller(char *object, char *bone, float factor);
-extern int moby_turn_toward_target_and_step(char *object, char *bone, float factor);
 extern void *jtbl_002AA360[];
 
 /* Dispatches on the owner's animation step and plays the matching bone animation. */
@@ -59,7 +57,6 @@ end:
     return;
 }
 
-#include "common.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosActorRestartVars {
@@ -72,9 +69,6 @@ typedef struct AranosActorRestartVars {
 extern char g_tether_l14_origin_vec[];
 extern char g_tether_l14_origin_vec[];
 extern void gfx_update_color_fade_pal(char *a0, void *a1);
-extern void moby_update_eased_node(char *a0, void *a1, int a2, float a3, float a4);
-extern float fast_vec_dist(char *a0, void *a1);
-extern void moby_update_ground_check(char *a0);
 
 /* Restarts the owner's animation: two timed fades, the counter, then the panic state. */
 void actor_restart_anim_pal(Moby *moby)
@@ -87,8 +81,8 @@ void actor_restart_anim_pal(Moby *moby)
     ease_rate = 0.0432f;
     ease_limit = 0.43200004f;
     gfx_update_color_fade_pal(moby, (char *)vars + 0x50);
-    moby_update_eased_node(moby, (char *)vars + 0x680, 1, ease_rate, ease_limit);
-    moby_update_eased_node(moby, (char *)vars + 0x600, 0, ease_rate, ease_limit);
+    joint_turn_update(moby, (char *)vars + 0x680, 1, ease_rate, ease_limit);
+    joint_turn_update(moby, (char *)vars + 0x600, 0, ease_rate, ease_limit);
     if (moby->state_time <= 0xFFFE)
         moby->state_time = moby->state_time + 1;
     vars->unk_776 = 0;

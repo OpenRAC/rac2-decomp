@@ -1,5 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 /* Reward slots: a spawn kind is available while value has not reached limit. */
 typedef struct { char pad[16]; int limit, value; char tail[16]; } RewardSlot;
@@ -8,16 +10,9 @@ extern RewardSlot g_spawn_entry_table[];
 extern int g_feltzin_challenge_state[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_map_play_counts[];
-extern int math_random_int_below(int);
-extern int table_find_last_used_entry(int);
 /* The spawners return the new object, or 0. */
-extern char *space_pickup_spawn(char *);
-extern char *moby_spawn_class_a(char *);
-extern char *moby_spawn_class_b(char *);
-extern char *moby_spawn_class_c(char *);
 extern void space_drop_available_reward(char *);
 extern int g_burst_initialized_flag __attribute__((sda));
-extern char *pickup_spawn_homing(char *);
 
 /* Drops a reward after the four-way roll, or while the manager latch is clear.
    Unavailable kinds fall back to another drop. A nonzero bonus independently

@@ -1,10 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/math.h"
+#include "game/render.h"
 /* func_US2_0028DC24 (2,584 bytes): USA v2.00 release of the radial weapon-select panel
  * (v1.01 func_0028D1E8). Like PAL, it draws the panel at fixed coordinates and passes the
  * vertical scale to func_00300A00 instead of scaling each Y position. Own unit:
  * -O2 -G8 -ffunction-sections -frac2-loop-align-in-loop-only (config/cflags.txt).
  */
-#include "common.h"
 #include "structs/ui_us2.h"
 
 typedef struct { int xy[8][2]; } RadialPositions;
@@ -18,20 +22,8 @@ extern RadialItem **g_radial_menu_pages;
 extern int g_radial_menu_page_index __attribute__((sda));
 extern UiState *g_ui;
 extern float g_menu_alpha_scale;
-extern float IntToFloat(int);
-extern float FastAddRotations(float,float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void *image_table_find(char *,int);
 extern void gfx_draw_scaled_object_two_axes(char *,int,float,float,float,float,float);
-extern int math_ping_pong_blend_values(int,int,int,int,int);
-extern void AppendScreenRectPacket(int,int,int,int,unsigned long,int);
-extern int GetIconFrame(int,int);
-extern void hud_draw_sprite_gradient(int,int,int,int,int,int *);
-extern char *GetLocalizedString(int);
 extern int func_001157AC(char *);
-extern int FastTweenColor(int,int,float);
-extern int text_draw_centered_small(int,int,u64,char *,int);
 
 static __inline__ void draw_background(char *texture, int color, float sx, float rot)
 {

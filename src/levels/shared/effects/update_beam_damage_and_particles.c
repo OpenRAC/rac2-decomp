@@ -3,9 +3,15 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/collision.h"
+#include "game/render.h"
+#include "game/audio.h"
 
 typedef union { unsigned char b[0x400]; short h[0x200]; int i[0x100]; float f[0x100]; char *p[0x100]; VecQuad q[0x40]; } Blk;
-extern u8 g_item_slot_to_record[];
 typedef struct {
     unsigned char pad0[4];
     unsigned char b4;
@@ -13,7 +19,6 @@ typedef struct {
     float f70;
     unsigned char pad74[0x6C];
 } ClassEntry;
-extern WeaponRow g_weapon_l00_table[];
 extern Blk g_collision_result;
 extern Blk g_part_tex_l00_by_type;
 extern char g_default_vector[] __attribute__((sda));
@@ -27,28 +32,9 @@ extern int g_clank_zapper_particle_kind __attribute__((sda));
 extern int g_clank_zapper_particle_color __attribute__((sda));
 extern int g_frame_l00_counter __attribute__((sda));
 
-extern void gravity_get_up_direction(void *, void *, int);
 extern void moby_transform_joint_to_world(int, int, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecLength(void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_below(int);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern char *moby_get_private_value_0(void *);
-extern int fast_dec_word_timer(void *);
-extern void gfx_free_point_light(int);
-extern void DeleteMoby(void *);
-extern int snd_play_from_class_bank(int, int, void *, int);
 extern int CollLine(void *, void *, int, int, void *);
 extern void part_spawn_smoke_and_sparks(void *, int, int);
-extern int part_l00_alloc_effect_slot_2(void *, float, float, float, float, float);
-extern char *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 extern void lightning_strands_update(void *);
 extern void ref_L00_0040BA30_00(void (*)(void *), void *);
 extern void DrawBeamSegmentsOrRibbons(void *);
@@ -141,7 +127,7 @@ void UpdateBeamDamageAndParticles(BeamMoby *self)
         } else {
             FastVecSub(point_a, locked_target->pos, self->pos);
             if (FastVecLength(point_a) != 0.0f) {
-                char *target = moby_get_private_value_0(vars->target);
+                char *target = moby_get_target_info(vars->target);
                 if (target != 0) {
                     FastVecScale(point_b, up_vec, *(float *)(target + 0x10));
                     FastVecAdd(point_a, point_a, point_b);

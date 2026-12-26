@@ -3,6 +3,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 typedef struct Vecs {
     VecQuad a;
@@ -14,21 +17,9 @@ typedef struct Vecs {
 
 extern float g_mothership_hit_speed __attribute__((sda));
 
-extern void FastVecScale(char *, char *, float);
-
-extern void FastVecAdd(char *, char *, char *);
-
-extern void moby_transform_joint_point(char *, int, char *);
-
-extern void transform_vector(char *, char *, char *);
-
-extern void FastVecSub(char *, char *, char *);
-
-extern void vec_scale_to_length(char *, char *, float);
 
 extern unsigned char *fast_shot_create_child(char *, char *, char *, int, float);
 
-extern int snd_play_from_class_bank(int, int, char *, int);
 
 /* Fills the stack vectors v.a, v.b, v.c and v.d from the table at g_hero, the owner's helper and a
    unit vector (0, 1, 0, 1) whose second float is negated when arg2 is set, scales v.d by

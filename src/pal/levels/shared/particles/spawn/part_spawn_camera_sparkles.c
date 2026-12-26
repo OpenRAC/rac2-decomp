@@ -1,14 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
 /* func_PAL_L00_003BADA0, the PAL copy of func_L00_003B72B0: the same C, where 1.0f / 60.0f becomes 0.020000001f and both
    func_002A7820 results are scaled to 50 Hz. The loop's result has a local of its own, so it stays in one block. */
 
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern void vec_random_direction(float *, float, float);
-extern void FastVecAdd(float *, float *, float *);
-extern void matrix_mul_vec3(float *, float *, void *);
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 extern float g_explosion_l00_speed_min __attribute__((sda));
 extern float g_explosion_l00_speed_max;

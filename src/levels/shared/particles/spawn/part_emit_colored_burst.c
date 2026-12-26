@@ -1,5 +1,6 @@
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 /* KEPT: two names for each table, because retail reads its first word through the small-data pointer and the others at
    a full address. g_burst_float_table comes right after the four sizes,
@@ -16,8 +17,6 @@ extern float D_L00_001B0A80_gp[] SDATA(D_L00_001B0A80); /* g_burst_float_table: 
 #define TEXTURE_OUTER 49
 #define TEXTURE_INNER 11
 
-extern void gfx_draw_billboard_quad(void *position, int texture, unsigned int color, int kind, float scale,
-                                    float offset, float angle);
 
 /* Draws a flickering glow at a fixed place on a moby: four sprites, each with a random angle and a random mix of two
    colours. */

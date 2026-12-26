@@ -1,32 +1,23 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 /* func_PAL_L18_003FC158, the PAL copy of func_L18_003F80A0: the same C with PAL's 50 Hz values.
  * Own unit for the same reasons as the USA one: -G8 and -frac2-gcse-unsplit-edges.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern int flag_set_first_pending(u8 *);
-extern int math_random_int_below(int);
 extern void anim_start_blended_pal(u8 *, int, int, int);
-extern void moby_set_state(u8 *, int, int);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-extern int path_measure_moby_against_entry(u8 *, int, float);
 /* Defined in L18_003F8EA8-qcopy.c; the float takes its place among the integers here. */
 extern int path_advance_waypoint_index(u8 *, u8 *, int, float, s16 *, int);
-extern int point_in_path_xy_by_id(u8 *, int, int);
 extern int protopet_try_use_counter(int);
 extern void protopet_increment_counter(int);
-extern float vec_distance_squared_xy(u8 *, u8 *);
 extern void moby_copy_saved_point_below(u8 *, u8 *);
-extern void vec_scale_to_length(u8 *, u8 *, float);
-extern void FastVecAdd(u8 *, u8 *, u8 *);
-extern int moby_is_state_two(u8 *);
 extern s32 moby_enter_hit_state_pal(u8 *, int);
-extern int moby_dispatch_action_by_kind(u8 *, u8 *);
 extern void SetDeathBits_pal(u8 *, int, int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern void DeleteMoby(u8 *);
 extern void protopet_reset_to_start_anim(u8 *);
 extern u8 g_explosion_effect_desc[] __attribute__((sda));
 extern u16 *g_condition_target_lists[];
@@ -108,7 +99,7 @@ enter_pause:
             else moby_set_state(object, 2, -1);
         } else if (*(int *)(state + 0x754) != -1) {
             if (point_in_path_xy_by_id(object->position, *(int *)(state + 0x754), 0) &&
-                point_in_path_xy_by_id(&g_hero.motion, *(int *)(state + 0x754), 0) &&
+                point_in_path_xy_by_id(g_hero.motion.pos, *(int *)(state + 0x754), 0) &&
                 protopet_try_use_counter((int)object->parent))
                 moby_set_state(object, 6, -1);
         } else if (protopet_try_use_counter((int)object->parent))
@@ -129,7 +120,7 @@ enter_pause:
             *(s16 *)(state + 0x76A) = 1;
             if (*(int *)(state + 0x754) != -1 &&
                 (!point_in_path_xy_by_id(object->position, *(int *)(state + 0x754), 0) ||
-                 !point_in_path_xy_by_id(&g_hero.motion, *(int *)(state + 0x754), 0))) {
+                 !point_in_path_xy_by_id(g_hero.motion.pos, *(int *)(state + 0x754), 0))) {
                 protopet_increment_counter((int)object->parent);
                 moby_set_state(object, 5, -1);
             } else if (vec_distance_squared_xy(object->position, state+0x700) < *(float *)(state + 0x72C)**(float *)(state + 0x72C)) {

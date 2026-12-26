@@ -1,11 +1,11 @@
-#include "names.h"
-/* func_PAL_L06_00423250, the PAL copy of func_L06_0041EF08: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_002A6C58 becomes func_PAL_002A7650; rename func_002AC728 becomes func_PAL_002AD288. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+/* func_PAL_L06_00423250, the PAL copy of func_L06_0041EF08: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_002A6C58 becomes func_PAL_002A7650; rename func_002AC728 becomes func_PAL_002AD288. */
 #include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
 
-extern int FloatToInt(float);
-extern int math_random_int_range(int, int);
 /* EE argument banks preserve position/count/velocity/color/flags and four floats. */
 /* The two flags the re-arm sets, at 0x001395B8. */
 typedef struct {
@@ -21,26 +21,19 @@ extern int func_32E728(float);
 extern int func_35A620(int);
 extern void object_start_tumble(char *);
 
-extern void FastVecAdd(void *, void *, void *);
 void object_start_tumble(char *a0);
 
 /* func_L06_0041DED8 is defined in L06_0041DED8-update.c. */
 
 extern char g_str_actor_hit_debug[];
 extern char g_hero_l06_position[];
-extern int path_build_route_nodes(void *, int, void *, int);
 extern void STUB_printf(const char *, ...);
-extern float math_random_signed_float_range(float, float);
-extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void actor_alert_group(u8 *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 extern void SetDeathBits_pal(void *, int, int);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
-extern void DeleteMoby(void *);
 
 /* A Notak enemy's update, the same shape as func_L06_00443A38: spawn-time setup, then the
    distance, target and ground checks. The fields are indexed through typed pointers (in-struct
@@ -179,5 +172,4 @@ extern int func_32E728(float);
 
 /* func_L06_004577B0 lives in L06_0041DED8-g8.c: it reads its first angle through $gp. */
 
-extern void FastVecAdd(void *, void *, void *);
 

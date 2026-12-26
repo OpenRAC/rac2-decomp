@@ -1,38 +1,18 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "pvars/swaying_floater.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-
-extern float math_random_angle(void);
-extern float math_random_signed_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(void *, void *);
-extern float vec_distance_squared_xy(void *, void *);
-extern void moby_set_state(char *, int, int);
-extern void euler_rotation_basis(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern char *moby_get_hit(char *, int, int);
 extern f32 math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
-extern void update_moby_animation_state(char *);
-extern int flag_set_first_pending(char *);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void part_l01_spawn_spark_burst(void *, void *, int, int, int, float, float, float);
-extern int PlayMobySound(int, int, char *);
-extern char *moby_l00_spawn_child(char *, int, int);
-extern void part_explode_object_into_pieces(char *, void *, void *, void *, int, int, int, int, int, int, int);
-extern void DeleteMoby(char *);
-extern void vec_local_offset_to_world(char *, void *, float, float, float);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float,
-                          float, float, int, float, int, int, int, int, int);
 
 /* Paired absolute views of the same small-data floats. */
 extern float D_L03_001B0AE0_1[] MACRO_ADDR;

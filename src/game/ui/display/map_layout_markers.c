@@ -4,6 +4,7 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "game/ui.h"
 
 /* Only measured fields are named. The terminated entry list advances by 0x28. */
 typedef struct MapEntry {
@@ -37,7 +38,6 @@ extern float g_map_fallback_y __attribute__((sda));
 extern u8 g_map_unlocked_flags[];
 extern int g_current_map_index;
 extern MapDefinition g_map_marker_table[];
-extern void map_convert_world_to_map_position(float,float,float *,float *,int);
 
 /* Lays out the markers of one map: selects its entry list, records the hero's map position when
    track_hero is set and it is the current map, places each marker (fixed spots for special

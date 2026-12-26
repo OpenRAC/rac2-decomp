@@ -3,6 +3,10 @@
 #include "pvars/taxi.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw5Vars {
@@ -26,22 +30,9 @@ extern s32 level_find_key_in_pair_table();
 extern u8 g_map_visited_flags[] __attribute__((sda));
 extern u8 g_progress_flag __attribute__((sda));
 extern int g_game_l06_frame_counter __attribute__((sda));
-extern void moby_set_state(void *, int, int);
-extern float vec_distance_xy(void *, void *);
-extern float FastVecLength(void *);
-extern void moby_mark_flag_and_append_to_list(int);
-extern float ApproachValue(float *, float, float);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void hud_show_pickup_notice(void);
-extern int fast_dec_word_timer(int *);
-extern void DeleteMoby(void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 typedef struct { float point[4][4]; u32 color[4]; float uv[8]; unsigned long tag[4]; } L06Quad;
-extern void VU1_addGSregister(int, unsigned long);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void moby_compute_local_point(void *, void *, float, float, float);
-extern void draw_world_quad(void *, int, int);
 
 /* func_L06_0035EA68 is defined in L06_0035EA68-fall.c. */
 
@@ -54,8 +45,6 @@ void table_set_entry_field(s32 id, s32 value) {
 
 /* func_L06_00382608 is defined in L06_00382608.c. */
 
-extern float fast_vec_dist(char *, char *);
-extern float math_fabs(float);
 
 /* Finds the point in a list whose distance from a given point is closest to a wanted distance. Returns its index. */
 s32 vec_find_point_nearest_wanted_distance(char *point, char *pointList, float wantedDistance) {
@@ -175,8 +164,6 @@ s32 taxi_is_flying(Moby *moby) {
 
 extern char g_path_l17_table[];
 extern char g_path_point_template[];
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Same body as func_L17_003C3250, with this function's own callees. */
 /* Moves a set of seven local points to follow the moby, and stores them in a shared table entry. */

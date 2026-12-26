@@ -1,6 +1,10 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 extern char *g_hero_moby_default NOT_SDA;
 extern int g_ship_mode_word;
@@ -30,19 +34,14 @@ extern char g_ship_saved_matrix_row1[] __attribute__((sda));
 extern char g_ship_saved_matrix_row2[] __attribute__((sda));
 extern char g_ship_l05_rumble_waves[];
 
-extern void hero_set_objects_flag_bit(void);
 extern void UpdateSteeringInput(void *, void *, void *);
 extern void ship_apply_steering_rotation(void *, void *, void *);
 extern void cam_update_chase_position(void *);
 extern void UpdateDrivenMobyTransform(void *);
-extern void euler_rotation_basis(void *, void *);
-extern void hero_record_play_counters(void);
 extern void ship_update_record_transform(void *, float);
-extern int actuator_play_waves(void *);
 extern void ship_respawn_at_best_saved_slot(void *);
 extern float hero_get_clamped_stat(void);
 extern int hero_get_state_value_c(void);
-extern int fast_dec_word_timer(void *);
 
 #define F(p, o) (*(float *)((char *)(p) + (o)))
 #define P(p, o) (*(char **)((char *)(p) + (o)))
@@ -51,7 +50,7 @@ extern int fast_dec_word_timer(void *);
 
 /* Dispatches the flight controller and its timed transform transitions. */
 /* Runs the player's ship each frame. It steers normally and handles the screen fades and resets between ship states. */
-void UpdateTimedTransformState(char *obj)
+void UpdateTimedTransformState(Camera *obj)
 {
     int yaw_rate, pitch_rate;
     char *input = P(obj, 0x70) + 0x50;
@@ -94,7 +93,7 @@ void UpdateTimedTransformState(char *obj)
         if (D_L05_001B1F60_sda >= 1.0f) {
             g_ship_fade_level_a = 1.0f;
             g_ship_state = 4;
-            qcopy(obj + 0x30, g_ship_record_position);
+            qcopy(obj->pos, g_ship_record_position);
             euler_rotation_basis(obj, g_ship_saved_euler);
         }
         break;
@@ -113,10 +112,10 @@ void UpdateTimedTransformState(char *obj)
         if (D_L05_001B1F60_sda >= 1.0f) {
             g_ship_fade_level_a = 1.0f;
             g_ship_state = 2;
-            qcopy(obj + 0x30, g_ship_saved_position);
+            qcopy(obj->pos, g_ship_saved_position);
             qcopy(obj, g_ship_saved_matrix_row0);
-            qcopy(obj + 0x10, g_ship_saved_matrix_row1);
-            qcopy(obj + 0x20, g_ship_saved_matrix_row2);
+            qcopy(obj->basis[1], g_ship_saved_matrix_row1);
+            qcopy(obj->basis[2], g_ship_saved_matrix_row2);
         }
         break;
     case 2:
@@ -131,7 +130,7 @@ void UpdateTimedTransformState(char *obj)
         }
         break;
     case 6:
-        qcopy(obj + 0x30, g_ship_record_position);
+        qcopy(obj->pos, g_ship_record_position);
         euler_rotation_basis(obj, g_ship_saved_euler);
         if (fast_dec_word_timer(&g_ship_transition_timer)) {
             hero_record_play_counters();

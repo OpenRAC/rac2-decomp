@@ -120,7 +120,6 @@ int hud_update_record_timers(int runHandlers)
     return count;
 }
 
-extern u8 g_item_slot_to_record[];
 extern WeaponRow g_weapon_usable_record_table[];
 /* Gives the selected weapon, or zero when it cannot be used right now. */
 int weapon_get_usable_selected(void)

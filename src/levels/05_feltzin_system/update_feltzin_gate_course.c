@@ -1,10 +1,8 @@
 #include "common.h"
+
 #include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* Built with -G8 and -frac2-zero-ti-por: the course state is reached through $gp, and the
-   opening quadword clear of the up vector at 0($sp) keeps its por-materialised zero. */
 
 typedef struct {
     u8 pad00[0x10];
@@ -19,12 +17,8 @@ typedef struct {
     Vec4 right;
     Vec4 up;
 } GateMoby;
-
-/* A path: its point count, then the points; a point whose w is -1.0f gets no gate. */
 typedef struct { s32 count; s32 pad04[3]; Vec4 points[1]; } GatePath;
-
 typedef struct { s32 count; u8 pad04[0x28]; s32 reset; u8 pad30[8]; s32 path; } FeltzinState;
-
 extern s32 g_feltzin_challenge_active __attribute__((sda));
 extern GateMoby *g_feltzin_record_a __attribute__((sda));
 extern GateMoby *g_feltzin_record_b __attribute__((sda));
@@ -42,7 +36,6 @@ extern GatePath *g_gate_l05_path_table[];
 extern u8 *g_feltzin_target_mobys;
 extern s32 g_current_map_index;
 extern u8 g_level_progress_flags[];
-
 extern void func_003404B8(void);
 extern void func_0037B210(void);
 extern void func_00379F28(s32 a0);
@@ -51,7 +44,6 @@ extern void func_00328870(void *moby);
 extern u8 **func_00379EB8(void);
 extern s32 func_00379EC8(void);
 extern void func_0037B280(u8 *a0, s32 a1);
-extern GateMoby *func_00328508(s32 oclass);
 extern u8 *func_00379ED0(s32 a0);
 extern s32 func_L05_00417748(u8 *a0);
 extern void UpdateFeltzinMissionReward(u8 *actor, s32 mission);
@@ -72,21 +64,21 @@ extern char *pickup_spawn_if_not_taken(void *pos, s32 a1, s32 a2, s32 a3);
    dot product with the current gate's forward axis turns positive (and differs from last frame's),
    a pass within 1.25 units of the gate scores, otherwise the miss count rises and the next gate
    takes over. Twelve misses or func_L05_00417748 fail the mission; once no gate is left, the
-   reward is paid through func_L05_00420788. */
+   reward is paid through UpdateFeltzinMissionReward. */
 void UpdateFeltzinGateCourse(Moby *actor)
 {
-    struct { Vec4 up, pos, toward, away; } v;
+    struct { Vec4 up, pos, toward, away; } vecs;
     FeltzinChallengeVars *state = actor->pvars;
     GatePath *path;
     GateMoby *gate;
     u8 *player;
     u8 **objects;
     s32 found;
-    s32 n;
-    f32 dotPlayer, dotOther;
+    s32 i;
+    f32 dot_player, dot_other;
 
-    v.up.q = 0;
-    v.up.f[2] = 1.0f;
+    vecs.up.q = 0;
+    vecs.up.f[2] = 1.0f;
     if (!g_feltzin_challenge_active) {
         g_feltzin_record_a = 0;
         g_feltzin_record_b = 0;
@@ -109,15 +101,15 @@ void UpdateFeltzinGateCourse(Moby *actor)
         func_00379F18(0);
         objects = func_00379EB8();
         found = func_00379EC8();
-        for (n = 0; n < found; n++) {
-            if (*(s16 *)(objects[n] + 0xAA) == 0xF82 /* moby class 3970 */) {
-                func_0037B280(objects[n], 1);
+        for (i = 0; i < found; i++) {
+            if (*(s16 *)(objects[i] + 0xAA) == 0xF82) {
+                func_0037B280(objects[i], 1);
             }
         }
         path = g_gate_l05_path_table[state->path];
         while ((!g_feltzin_record_a || !g_feltzin_record_b) && g_feltzin_path_index != path->count) {
             if (path->points[g_feltzin_path_index].f[3] != -1.0f) {
-                gate = func_00328508(0x114A /* moby class 4426 */);
+                gate = func_00328508(0x114A);
                 gate->opacity = 255;
                 gate->mode = 0x1FF;
                 gate->flags |= 0x100;
@@ -137,7 +129,7 @@ void UpdateFeltzinGateCourse(Moby *actor)
                     gate->forward.i[3] = 0;
                     func_003068F8(&gate->forward, &gate->forward, 1.0f);
                 }
-                func_00306748(&gate->right, &gate->forward, &v.up);
+                func_00306748(&gate->right, &gate->forward, &vecs.up);
                 func_003068F8(&gate->right, &gate->right, 1.0f);
                 func_00306748(&gate->up, &gate->right, &gate->forward);
                 qcopy(&gate->position, &path->points[g_feltzin_path_index]);
@@ -166,17 +158,17 @@ void UpdateFeltzinGateCourse(Moby *actor)
         return;
     }
     player = g_feltzin_target_mobys + (state->owner << 8);
-    qcopy(&v.pos, g_camera_l05_position);
-    func_00306660(&v.away, &v.pos, &g_feltzin_record_a->position);
-    func_003068F8(&v.away, &v.away, 1.0f);
-    func_00306660(&v.toward, player + 0x10, &g_feltzin_record_a->position);
-    func_003068F8(&v.toward, &v.toward, 1.0f);
-    dotPlayer = func_00306720(&g_feltzin_record_a->forward, &v.toward);
-    dotOther = func_00306720(&g_feltzin_record_a->forward, &v.away);
-    if ((dotPlayer != g_feltzin_best_dot_player && dotPlayer > 0)
-        || (dotOther != g_feltzin_best_dot_other && dotOther > 0)) {
+    qcopy(&vecs.pos, g_camera_l05_position);
+    func_00306660(&vecs.away, &vecs.pos, &g_feltzin_record_a->position);
+    func_003068F8(&vecs.away, &vecs.away, 1.0f);
+    func_00306660(&vecs.toward, player + 0x10, &g_feltzin_record_a->position);
+    func_003068F8(&vecs.toward, &vecs.toward, 1.0f);
+    dot_player = func_00306720(&g_feltzin_record_a->forward, &vecs.toward);
+    dot_other = func_00306720(&g_feltzin_record_a->forward, &vecs.away);
+    if ((dot_player != g_feltzin_best_dot_player && dot_player > 0)
+        || (dot_other != g_feltzin_best_dot_other && dot_other > 0)) {
         path = g_gate_l05_path_table[state->path];
-        if (func_003067D8(&v.pos, &g_feltzin_record_a->position) <= 1.25f
+        if (func_003067D8(&vecs.pos, &g_feltzin_record_a->position) <= 1.25f
             || func_003067D8(player + 0x10, &g_feltzin_record_a->position) <= 1.25f) {
             func_0037ADD8(0.5f);
             func_003719A8(15, 0, actor, 0xFBF);
@@ -189,7 +181,7 @@ void UpdateFeltzinGateCourse(Moby *actor)
         g_feltzin_record_b = 0;
         while (!g_feltzin_record_b && g_feltzin_path_index != path->count) {
             if (path->points[g_feltzin_path_index].f[3] != -1.0f) {
-                gate = func_00328508(0x114A /* moby class 4426 */);
+                gate = func_00328508(0x114A);
                 gate->opacity = 255;
                 gate->mode = 0x1FF;
                 gate->flags |= 0x100;
@@ -205,7 +197,7 @@ void UpdateFeltzinGateCourse(Moby *actor)
                     gate->forward.i[3] = 0;
                     func_003068F8(&gate->forward, &gate->forward, 1.0f);
                 }
-                func_00306748(&gate->right, &gate->forward, &v.up);
+                func_00306748(&gate->right, &gate->forward, &vecs.up);
                 func_003068F8(&gate->right, &gate->right, 1.0f);
                 func_00306748(&gate->up, &gate->right, &gate->forward);
                 qcopy(&gate->position, &path->points[g_feltzin_path_index]);
@@ -214,8 +206,8 @@ void UpdateFeltzinGateCourse(Moby *actor)
             g_feltzin_path_index++;
         }
     }
-    g_feltzin_best_dot_player = dotPlayer;
-    g_feltzin_best_dot_other = dotOther;
+    g_feltzin_best_dot_player = dot_player;
+    g_feltzin_best_dot_other = dot_other;
     if (g_feltzin_record_a) {
         effect_set_enabled((void *)g_feltzin_record_a, 1);
         if (g_feltzin_record_b) {

@@ -1,16 +1,14 @@
 #include "common.h"
 #include "pvars/arachnoid.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 extern f32 g_orbit_enemy_start_z __attribute__((sda));
 extern f32 g_orbit_enemy_alt_z __attribute__((sda));
 extern f32 g_joba_orbit_accel __attribute__((sda));
 extern f32 g_joba_orbit_speed_limit __attribute__((sda));
 extern f32 g_joba_orbit_radius __attribute__((sda));
-extern f32 FastAddRotations(f32,f32);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
 extern f32 *arena_get_center_point(s32);
-extern void euler_rotation_basis(void *,void *);
 /* Spins the enemy around its anchor point, speeding up in one direction, and turns it to
    face along its orbit. */
 void joba_enemy_update_orbit(u8 *moby_arg) {

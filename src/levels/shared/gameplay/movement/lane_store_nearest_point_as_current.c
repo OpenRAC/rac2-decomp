@@ -3,11 +3,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern void FastVecSub(float *, const float *, const float *);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
-extern float fast_vec_dist(char *, char *);
 extern int *g_path_lists[];
 
 /* Same body as func_L23_00418DC0, with this function's own callees. */

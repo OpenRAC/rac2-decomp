@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
 
 
 extern int g_menu_input_flags[4];
@@ -12,11 +13,9 @@ extern int g_popup_row_spacing __attribute__((sda));
 
 extern void mem_store_two_floats_through_cell(char *, float, float);
 
-extern void prompt_bar_update(char *);
 
 extern int func_002A9588_1(int, int, int, int, int);
 
-extern void *widget_get_colors(char *);
 
 extern void func_00335E38_3(char *, float, float, float, float);
 

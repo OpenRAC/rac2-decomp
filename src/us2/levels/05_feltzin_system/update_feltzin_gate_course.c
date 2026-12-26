@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/text.h"
+#include "vector_math.h"
+
 #include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -37,25 +42,10 @@ extern GatePath *g_gate_l05_path_table[];
 extern u8 *g_feltzin_target_mobys;
 extern s32 g_current_map_index;
 extern u8 g_level_progress_flags[];
-extern void music_Unpause(void);
-extern void entry_init_all_registered(void);
-extern void hero_set_state_value_b(s32 a0);
-extern void hero_set_state_value_a(s32 a0);
-extern void DeleteMoby(void *moby);
-extern u8 **level_get_object_list(void);
-extern s32 level_get_saved_value(void);
-extern void entry_spawn_list_objects_with_flag(u8 *a0, s32 a1);
-extern u8 *level_find_object_by_class_id(s32 a0);
 extern s32 level_get_saved_value_b(u8 *a0);
 extern void UpdateFeltzinMissionReward_us2(u8 *actor, s32 mission);
 extern void feltzin_mission_handle_failure_us2(u8 *a0, s32 a1);
-extern void FastVecSub(void *dst, void *a, void *b);
-extern void FastVecCross(void *dst, void *a, void *b);
-extern void vec_scale_to_length(void *dst, void *src, f32 scale);
-extern f32 FastVecDot(void *a, void *b);
-extern f32 fast_vec_dist(void *a, void *b);
 extern void hero_add_clamped_stat(f32 a0);
-extern int snd_play_from_class_bank(s32 a0, s32 a1, void *a2, s32 a3);
 extern void effect_set_enabled(void *moby, s32 a1);
 extern void effect_set_color(void *moby, u32 color);
 extern char *pickup_spawn_if_not_taken(void *pos, s32 a1, s32 a2, s32 a3);

@@ -5,6 +5,7 @@
 #include "structs/hero.h"
 #include "pvars/damosel_orbit_boss_part.h"
 #include "structs/vector.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselTrailDrawVars {
@@ -24,10 +25,6 @@ extern u8 *D_L23_001B1484_2;
 extern s16 g_effect_sound_handle_a __attribute__((sda));
 
 extern s16 g_effect_sound_handle_b __attribute__((sda));
-
-extern void gfx_free_point_light(s32);
-
-extern void gfx_add_draw_callback_first(void *, void *);
 
 
 extern void effect_controller_init_link_table(void *);

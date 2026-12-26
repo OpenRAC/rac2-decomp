@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 
 /* Tuning words read by func_PAL_L08_003D7F30. */
@@ -21,16 +22,8 @@ extern int g_seesaw_ring_size_param __attribute__((sda));
 extern int g_frame_l08_counter MACRO_ADDR;
 extern char g_hero_position_vec[];
 
-extern int math_random_int_below(int);
-extern void vec_random_direction(void *, float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
 extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, int, int, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float IntToFloat(int);
-extern float math_fabs(float);
-extern int FastTweenColor(int, int, float);
 
 /* func_PAL_L08_003D7F30, the PAL copy of func_L08_003D3EF8: the same C, where 1/60 becomes
    0.02 and the ring colour's frame phase takes the 50 Hz scale, so its 255 becomes 212 and

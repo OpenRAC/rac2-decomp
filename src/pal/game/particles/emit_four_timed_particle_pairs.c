@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 
 /* func_PAL_00314678, the PAL copy of func_00313210: the same C, where the frame counts
@@ -17,14 +18,6 @@ typedef struct {
 
 /* The moby fields this unit reads. */
 
-extern void FastVecSub(float *out, float *a, float *b);
-extern void FastVecAdd(float *out, float *a, float *b);
-extern void vec_scale_to_length(float *out, float *vector, float scale);
-extern int FastDecTimer(short *timer);
-extern float IntToFloat(int value);
-extern float math_fabs(float value);
-extern int FloatToInt(float value);
-extern int FastTweenColor(unsigned int from, unsigned int to, float amount);
 extern unsigned char *part_spawn_fading(float *position, int color, int angle, int, int, int, int,
                                     float size);
 extern float g_camera_eye_state[];                              /* the camera position */
@@ -81,7 +74,7 @@ int emit_four_timed_particle_pairs_pal(Moby *self)
     int old_alpha;
     int color;
     int alpha;
-    unsigned char *particle;
+    Particle *particle;
 
     FastVecSub(position, g_camera_eye_state, self->position);
     vec_scale_to_length(position, position, -0.3f);
@@ -115,13 +108,13 @@ int emit_four_timed_particle_pairs_pal(Moby *self)
                                      g_spark_param_b, 0, 2, 1,
                                      ENTRY(g_spark_size_table, float_offset) * remaining);
             if (particle != 0)
-                particle[2] = g_particle_texture_table[62][0];
+                particle->texture = g_particle_texture_table[62][0];
             particle = part_spawn_fading(position, alpha | 0xFFFFFF,
                                      FloatToInt(ANGLE(float_offset)) & 255, g_spark_param_b,
                                      g_spark_param_a, 2, 1,
                                      ENTRY(g_spark_size_table, float_offset) * 0.7f * remaining);
             if (particle != 0)
-                particle[2] = g_particle_texture_table[62][0];
+                particle->texture = g_particle_texture_table[62][0];
             FastVecAdd(position, position, step);
         }
         float_offset += 4;

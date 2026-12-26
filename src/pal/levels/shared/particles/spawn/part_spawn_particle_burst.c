@@ -1,6 +1,6 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 
 /* func_PAL_L03_002EE460, the PAL copy of func_L03_002ECF08: the same C at 50 Hz (velocity * 0.02,
  * gravity 0.002, counts scaled by 5 and rounded over 6). */
@@ -10,7 +10,6 @@ extern void matrix_mul_vec3(void *, void *, void *);
 extern void vec_local_offset_to_world(float, float, float, void *, void *);
 extern int FloatToInt(float);
 extern int FastTweenColor(float, int, int);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 extern void vec_clear_128(void *);
 extern void FastVecAdd(void *, void *, void *);
 

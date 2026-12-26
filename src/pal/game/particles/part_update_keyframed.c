@@ -1,23 +1,14 @@
-#include "names.h"
-/* func_PAL_002C7598, the PAL copy of func_002C6868: the same C, where wrap (control- becomes scale - 1.0f) (({e}) * 1.2f); rename func_00282D30_12 becomes func_00282D30; rename func_00282CC0_17 becomes func_00282CC0; rename func_00283CE0_2 becomes func_00283CE0. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
+/* func_PAL_002C7598, the PAL copy of func_002C6868: the same C, where wrap (control- becomes scale - 1.0f) (({e}) * 1.2f); rename func_00282D30_12 becomes func_00282D30; rename func_00282CC0_17 becomes func_00282CC0; rename func_00283CE0_2 becomes func_00283CE0. */
 #include "structs/hero.h"
-extern float math_random_signed_float_range(float, float);
 /* Copy the xyz components and clear the fourth word. Adapted from RAC1. */
 
 extern int coll_process_hit(float, void *, int, int, int);
 
-extern int FastTweenColor(int,int,float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern unsigned char *g_part_tex_drifting, *g_part_tex_spark_trail_table;
-extern int color_tween(int, int, float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float math_random_angle(void);
-extern int gfx_pack_color_floats(float, float, float, float);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
 extern int func_001163B0(void);
 extern int color_decrease_alpha(void *, int);
 extern void moby_transform_joint_to_world(void *, int, void *);
@@ -67,10 +58,6 @@ struct T {
 
 /* func_002BF728 uses the quadword-copy profile in 002BF728-qcopy.c. */
 
-extern int math_random_int_below(int);
-extern void FastVecAdd(char *, char *, char *);
-extern float FastCos(float);
-extern float FastSin(float);
 /* Advances one object: the halfword at offset 10 is capped at 12 and, when the
    sub-object's float at 0x30 is below the object's float at 0x18, the word at
    offset 4 is cleared; the packed byte in that word is then rescaled by the
@@ -82,9 +69,6 @@ extern int CollLine(void *, void *, int, void *, void *);
 extern void *part_spawn_ripple(void *, float, void *, float, int);
 /* func_002BFE80 is defined in 002BFE80-dbg.c. */
 
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern float g_camera_eye_state[];
 /* func_002C01F8 is in 002BF6F0-c01f8-g8.c. */
 
@@ -95,25 +79,13 @@ extern float g_camera_eye_state[];
 
 /* Adapted from RAC1 effect_particle_updates.c; measured against RAC2 retail. */
 /* Updates one byte-addressed object by packing a converted short-ratio value with three bytes, applying the bound helper sequence to three stored floats, and accumulating one byte and one float. */
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
 extern int func_001163B0(void);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
 extern unsigned char *g_part_tex_drifting;
 
 void *part_spawn_ripple(void *position, float size, void *owner, float spin, int color);
 
 /* func_002C1B38 is in the -G8 sibling. */
 
-extern float math_fabs(float);
-
-extern void FastVecAdd(char *, char *, char *);
-extern float IntToFloat(int);
-extern float math_fabs(float);
-extern int FastTweenColor(int, int, float);
 
 /* func_002C1FC0 is defined in 002BF6F0-g8.c. */
 
@@ -121,9 +93,6 @@ extern int FastTweenColor(int, int, float);
 /* Move a particle while tweening its size and alpha, then apply gravity. */
 extern int coll_process_hit(float, void *, int, int, int);
 
-extern float IntToFloat(int);
-
-extern int gfx_pack_color_floats(float, float, float, float);
 
 #ifndef RAC2_T_VEC16_F5621621C
 #define RAC2_T_VEC16_F5621621C
@@ -138,7 +107,6 @@ extern int gfx_pack_color_floats(float, float, float, float);
    never reads them back. The words at offsets 0x20 and 0x34 are 32-bit in the
    object and the helpers take them as pointers, so they are cast on the way
    out. */
-extern int FloatToInt(float);
 
 /* A drifting spark: moves by its velocity, spins, slows its fall and fades over its last
    64 frames; it frees itself when the count runs out. */
@@ -146,7 +114,6 @@ extern int FloatToInt(float);
 
 /* rac1-decomp src/overlays/shared/alpha_fade_particle_updates.c: func_002C2FD8 */
 /* spawns particle type 0x3B from a position, colour index and flags */
-extern void FastVecAdd(char *, char *, char *);
 
 /* Creates a particle at POS moving by VEL; in mode 1 it also keeps its offset from the
    resident view origin. */
@@ -165,8 +132,6 @@ extern void FastVecAdd(char *, char *, char *);
 /* Updates an attached spark and emits children; mode 1 orbits its owner.
  * The interleaved prototype preserves each EE argument register bank. */
 /* Follows a selected attachment, randomizes its rotation, and fades by lifetime. */
-extern float math_random_signed_float_range(float, float);
-extern float IntToFloat(int);
 
 /* decrements a signed short counter and, at zero, rotates a 24-bit identifier beside it and reloads the counter; calls a helper when the identifier's top byte is clear */
 /* Pulls toward a target, blends colour by distance, then advances through
@@ -193,8 +158,6 @@ extern void func_002B9180_13(char *self);
 /* Adapted from RAC1 effect_particle_updates.c; measured against RAC2 retail. */
 /* func_002C6360 is in the -G8 sibling (its two globals are read through $gp). */
 
-extern float FastSin(float);
-extern int FloatToInt(float);
 
 /* func_002C65A0 is in 002BF6F0-c65a0.c. */
 
@@ -209,7 +172,6 @@ typedef struct {
     short reserved12;
     float scale;
 } ParticleKeyframes;
-extern int color_tween(int, int, float);
 
 /* Keyframed particle: moves with drag, then blends its colour and size between the keyframes
    by elapsed time. (PAL: 1.2f scaled drag) */
@@ -248,8 +210,6 @@ void part_update_keyframed_pal(char *self)
 extern float g_camera_eye_state[];
 extern int color_decrease_alpha(void *, int);
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* Follows the particle's target (or one of its joints): the alpha fades towards the limit
    while the target is shown and out otherwise; a missing or dying target fades the particle

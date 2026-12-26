@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
 /* Decode the compressed one-bit occlusion map into 0x8000 output bytes.
  * Adapted from OpenRAC/rac1-decomp src/game/menu.c:
  * decode_compressed_occlusion_map, GPL-3.0, revision
@@ -8,10 +9,6 @@
  * Destination retains the retail 16-byte alignment and 0x8000-byte extent
  * contract; input streams supply valid encoded run/span commands.
  */
-#include "common.h"
-
-extern void FastMemSet(void *, unsigned int, int);
-extern void FastMemCopy(void *, const void *, int);
 
 
 /* Expands the compressed occlusion map into 0x8000 bytes at `dst`, 0x400 at a time, using

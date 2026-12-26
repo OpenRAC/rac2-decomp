@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/audio.h"
 
-extern int snd_play_from_global_bank(int, int, void *);
 static inline void WrapLow(int *index, int last)
 {
     if (*index < 0)

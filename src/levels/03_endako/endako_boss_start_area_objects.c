@@ -5,6 +5,9 @@
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "pvars/endako_boss.h"
+#include "game/moby.h"
+#include "game/ui.h"
+#include "game/save.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EndakoRobotVars {
@@ -92,10 +95,6 @@ extern Entry *g_path_l03_entry_table[];
 /* func_L03_003F11A0 is in L03_003F11A0-g8.c. */
 
 extern void part_start_record_effect_by_index(s32, s32);
-extern void help_unlock_entry(s32);
-extern s32 moby_handle_request_slot_state(s32);
-extern void DeleteMoby(u8 *);
-extern int MemcardSave(s32, s32);
 
 /* Two flag bytes of the boot's state block, reached as members of one object: the stores
  * are then `lui $at ; sb` pairs that stay out of the call's delay slot, as in retail (a
@@ -139,7 +138,7 @@ void endako_boss_start_area_objects(Moby *entity) {
 /* Runs the boss's helper steps every frame and counts up its frame timer. */
 /* ticks the entity's sub-states, feeds the 0x95 counter to the engine and
  * re-arms its 200-second timer */
-void endako_boss_update_helpers(Moby *entity) {
+void endako_boss_update_parts(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
     u32 timer;
 
@@ -235,7 +234,6 @@ void endako_boss_remove_target(Moby *entity, s32 index) {
 /* func_L03_003F6E88 is defined in L03_003F6E88-g8.c. */
 
 
-extern MusicStreamState g_music_state;
 
 /* Starts a boss voice line unless one is already playing. */
 /* Picks the free voice slot the entity asks for, unless the engine is busy

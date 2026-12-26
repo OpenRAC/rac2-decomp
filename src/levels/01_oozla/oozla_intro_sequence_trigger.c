@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/audio.h"
+#include "game/moby.h"
 
 /* -mno-split-addresses unit: an absolute access that cc1 does not treat as small data stays one
    macro instruction (length 2, never in a delay slot), which the assembler expands with the
@@ -16,8 +18,6 @@ extern int g_oozla_intro_stage MACRO_ADDR;
    take it for small data. */
 extern unsigned char g_oozla_intro_done __attribute__((nosda));
 extern int g_flying_path_mode MACRO_ADDR;
-extern int snd_play_from_global_bank(int, unsigned int, void *);
-extern void value_set_entry_by_index(int, int);
 
 /* Once the level's mode word reaches 6 and the timer at D_L01_001AEC38 has run out, raises the
    one-shot flag and starts the sequence (mode 2 first rearms the timer to 0x42). A fresh
@@ -35,6 +35,6 @@ void oozla_intro_sequence_trigger(Moby *effect_object) {
         return;
     g_oozla_intro_done = 1;
     snd_play_from_global_bank(1, 0, 0);
-    value_set_entry_by_index(0x1233, -1);
+    msg_box_show_short_text_id(0x1233, -1);
     g_flying_path_mode = 1;
 }

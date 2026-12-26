@@ -2,16 +2,14 @@
 #include "pvars/barlow_effect_emitter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
 
-extern void FastVecScale(void *, void *, float);
 extern char *part_spawn_object_following_effect(void *, void *, unsigned int, int, int, int, int, int, float, float);
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int, int, unsigned char, void *);
 extern void SpawnParticleBurst(void *, void *, void *, void *, void *, int, unsigned char);
-extern void vec_local_offset_to_world(void *, void *, float, float, float);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void DeleteMoby(void *);
 extern float g_barlow_emitter_pieces_a[] SDATA(D_L04_001B1830);
 extern float g_barlow_emitter_pieces_b[] SDATA(D_L04_001B1828);
 extern float g_barlow_emitter_pieces_c[] SDATA(D_L04_001B1820);

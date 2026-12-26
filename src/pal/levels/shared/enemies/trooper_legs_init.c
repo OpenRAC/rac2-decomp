@@ -1,6 +1,7 @@
-#include "names.h"
-/* func_PAL_L09_003FC670, the PAL copy of func_L09_003F7CE0: the same C, where rename func_L02_0032B468 becomes func_PAL_L02_0032D5F8; rename func_002B3380 becomes func_PAL_002B3F18; rename func_L09_003F7518 becomes func_PAL_L09_003FBDF0. */
 #include "common.h"
+#include "game/hero.h"
+#include "game/collision.h"
+/* func_PAL_L09_003FC670, the PAL copy of func_L09_003F7CE0: the same C, where rename func_L02_0032B468 becomes func_PAL_L02_0032D5F8; rename func_002B3380 becomes func_PAL_002B3F18; rename func_L09_003F7518 becomes func_PAL_L09_003FBDF0. */
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 typedef struct { float data[12]; } InitBlock;
@@ -12,11 +13,9 @@ extern float g_trooper_limit_turn_a __attribute__((sda)),g_trooper_limit_turn_b 
 extern int FloatToInt(float),func_001163B0(void),math_random_int_range(int,int);
 extern u8 *part_spawn_flying_fragment_pal(void *,int,void *,void *,int,int,void *,void *,void *,float);
 extern void moby_set_controller_speed_limits(u8 *,float,float,float,float);
-extern float path_l01_compute_segment_lengths(void *);
 extern int part_spawn_damage_debris_pal(void *,void *,void *),enemy_select_path(void *,int,int);
 extern void moby_transform_joint_point(void *,int,void *), copy_matrix3x4(void *,void *), func_002A0F48(void *), mat_normalize_columns(void *), func_002A10E8(void *);
 extern void FastVecSub(void *,void *,void *),shared_counter_release(void *),moby_set_state(void *,int,int),enemy_set_animation_state_pal(void *,int,int,int);
-extern float coll_probe_ground_height_below(void *,int,float);
 /* Initialises a new trooper legs object: sets its tuning values, creates the linked torso and arm effect mobys, and starts its first path and animation (PAL). */
 void trooper_legs_init_pal(Moby *moby) {
     TrooperVars *vars=moby->pvars;

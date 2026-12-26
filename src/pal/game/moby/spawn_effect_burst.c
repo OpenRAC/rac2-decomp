@@ -1,19 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_PAL_0030F2B0, the PAL copy of func_0030DE88: the same C, where 15 becomes 12 (the 50 Hz scale of a
  * count), the spread is multiplied by 1.2 (6/5, per-frame speed at 50 Hz), and 0.3f is written in the product. */
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-
 extern float g_beam_particle_speed __attribute__((sda));
 
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_random_direction(void *, float, float);
-extern float math_fabs(float);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
 extern int beam_get_glow_color(void);
 extern void *part_spawn_ground_effect(void *, float, float, s32, s32, s32, s32, void *, float, s32);
 

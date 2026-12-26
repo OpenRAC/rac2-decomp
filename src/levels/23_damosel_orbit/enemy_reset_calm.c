@@ -1,9 +1,9 @@
 #include "common.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern int g_enemy_effect_param __attribute__((sda));
-extern void moby_play_anim_and_link(char *arg0, int arg1, int arg2, int arg3, int arg4, float arg5);
 extern void func_367150(int);
 
 /* Puts the enemy and its helper object back to their calm starting state and resets its health timer. */

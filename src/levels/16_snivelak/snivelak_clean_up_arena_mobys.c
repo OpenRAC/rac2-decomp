@@ -1,12 +1,10 @@
 #include "common.h"
+#include "game/moby.h"
 
 extern u8 *g_moby_instance_table[] __attribute__((sda));
 
 extern u8 *g_moby_instance_limit[] __attribute__((sda));
 
-extern u8 *moby_get_private_value_0(u8 *);
-
-extern void DeleteMoby(void *);
 
 /* Walks the level's entity list and reports the classes that need a second pass. */
 void snivelak_clean_up_arena_mobys(u8 *moby)
@@ -27,7 +25,7 @@ void snivelak_clean_up_arena_mobys(u8 *moby)
         }
         class_short = *(s16 *)(entity + 0xAA);
         if (class_short == 0xF35 || class_short == 0xEA3 || class_short == 0xEA4 || class_short == 0xEBB) {
-            record = moby_get_private_value_0(entity);
+            record = moby_get_target_info(entity);
             if (record != 0) {
                 if (*(u8 *)(record + 0xE) == 1) {
                     *(u16 *)(entity + 0xB6) = 0;

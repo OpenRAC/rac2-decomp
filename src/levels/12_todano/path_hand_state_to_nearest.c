@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_L12_00413CE0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
@@ -39,7 +40,6 @@ extern u16 D_L12_001B1840_h __asm__("D_L12_001B1840") __attribute__((sda));
 
 extern u8 *g_path_zone_table[];
 
-extern f32 vec_distance_xy(void *a, void *b);
 
 /* Hands the object's path state to the nearest eligible entity of its group. */
 void path_hand_state_to_nearest(Moby *moby)

@@ -2,10 +2,10 @@
 #include "structs/moby.h"
 #include "pvars/siberius_ship.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* Quadword copies, the spelling -frac2-qcopy lowers to lq/sq through address registers. */
 
-extern f32 fast_vec_dist(void *a, void *b);
 extern void ship_build_joint_pointers(u8 *a);
 extern void group_walk_entities(u8 *a);
 extern void boss_place_attached_parts(u8 *a);

@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 
 /* Moby.pvars of a fragment. */
@@ -15,7 +16,6 @@ typedef struct {
     /* 0x38 */ f32 gravity;
 } FragmentVars;
 
-extern void euler_rotation_basis(void *out, void *rotation);
 extern void func_002A0F48(Moby *moby);
 
 /* Spawns a fragment of a class that flies off, with the size and light of the moby it comes from. A life, velocity,

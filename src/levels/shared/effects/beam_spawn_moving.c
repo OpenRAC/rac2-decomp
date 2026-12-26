@@ -1,8 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/save.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
 typedef struct {
     char pad00[0x10];
     short frames, mode;
@@ -11,22 +15,11 @@ typedef struct {
     char *target;
     VecQuad velocity, origin;
 } BeamState;
-extern WeaponRow g_weapon_l00_table[];
 extern unsigned char g_beam_weapon_index[];
 extern unsigned int g_beam_spawn_slot_counter __attribute__((sda));
 extern char g_camera_l00_position[];
-extern int save_is_record_value(int, int);
-extern void vec_add_transformed_or_copy(void *, void *, void *);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern char *level_get_slot_body(int, int);
-extern void gravity_get_up_direction(char *, char *, int);
-extern void FastVecScale(void *, void *, float);
 extern void moby_build_axis_vectors(char *, char *);
 extern void trail_store_sample(void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int beam_test_segment_hit(char *, void *);
 
 /* Spawn and configure one moving beam effect. */

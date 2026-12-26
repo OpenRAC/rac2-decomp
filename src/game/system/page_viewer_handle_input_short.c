@@ -4,13 +4,12 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
+#include "game/audio.h"
 
 typedef struct { char reserved00[0x34]; int text; int f38; int timer; } MenuPanel;
 typedef struct { short text; short pad; } MenuText;
 
 extern MenuSystem g_menu_system;
-extern PadState g_pad_state;
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern int g_page_viewer_short_cursor __attribute__((sda));
 extern MenuPanel g_page_viewer_panel[];
 extern int g_page_viewer_short_index[];

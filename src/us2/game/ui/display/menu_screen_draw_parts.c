@@ -1,10 +1,7 @@
 #include "common.h"
 #include "structs/ui_us2.h"
-
-
-
-
-
+#include "game/particles.h"
+#include "game/text.h"
 
 
 extern void F6402b823_FUN_00336320(char *a);
@@ -67,18 +64,13 @@ char *gadget_screen_construct_us2(UiGadgetScreen *menu)
 
 /* func_US2_003463F8, the USA v2.00 copy of func_00345490: the same C with the text elements 0x10 larger,
    new string ids, and two text flags set. */
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
-extern void sprite_init(void *, void *, void *);
 extern void label_init_us2(void *, void *, void *);
-extern void icon_init(void *, void *, void *);
 extern int *widget_get_colors(void *);
-extern void sprite_set_image(void *, void *, int);
 extern void widget_set_visible(void *, int);
 extern void widget_set_scale(void *, float, float, float, float);
 extern void label_set_text(void *, void *);
 extern void label_set_alignment(void *, int);
-extern char *GetLocalizedString(int);
 extern int gadget_screen_update_us2(void *, int, void *);
 extern UiState *g_ui[] __attribute__((sda));
 extern char g_menu_widget_desc_first[];

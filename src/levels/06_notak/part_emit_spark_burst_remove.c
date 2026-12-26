@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/fragment_burst.h"
 #include "pvars/moby4070.h"
 #include "pvars/notak_linked_rotation.h"
@@ -8,6 +9,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/animation.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct NotakProjectileDrawVars {
@@ -16,47 +24,30 @@ typedef struct NotakProjectileDrawVars {
 } NotakProjectileDrawVars;
 
 extern u8 *g_moby_l06_table MACRO_ADDR;
-extern void cam_lock_entry(int);
 extern short g_trail_active_timers[] __attribute__((sda));
 extern short g_trail_alpha_timers[] __attribute__((sda));
 extern char g_trail_vertex_buffer[];
-extern float IntToFloat(int);
 extern void DrawNotakRibbonWithHalo(char *, int, int, int, float, float, float);
 extern void gfx_l06_draw_facing_glow_sprite(char *);
 
-extern float FastAddRotations(float, float);
 extern void func_002A0F48(char *);
 extern void func_003514C8(void *, int, void *);
 
 extern void part_spawn_masked_debris(char *, int, void *, int, float, float, float, float);
-extern SoundVoices g_sound_state;
 /* Keep this absolute address as one assembler macro under -G0. */
 extern char g_effect_vector[] __attribute__((sda));
 extern void moby_set_byte_on_group(int, int);
-extern void snd_stop_voice(int);
-extern int math_random_int_range(int, int);
-extern int fast_dec_word_timer(void *);
-extern float vec_distance_xy(void *, void *);
 extern void part_emit_facing(char *);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int,
                             float, float, int, int, int, int);
 
 extern char g_hero_l06_position[];
-extern void FastVecSub(float *, const float *, const float *);
-extern void vec_scale_to_length(char *, char *, float);
-extern int math_random_int_below(int);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-extern int FloatToInt(float);
 
 extern char *g_camera_l06_state_ptr[];
 
-extern char *moby_find_record_by_handle_id(int);
+extern char *cam_find_record(int);
 
-extern float coll_get_ground_height_under_object(char *);
-
-extern int cam_moby_update(char *);
 
 extern void moby_set_state(char *, int, int);
 
@@ -65,15 +56,6 @@ extern void DeleteMoby(char *);
 extern void SpawnExplosionEffects(void *, void *, int, int, int, int, int, int, int, int, int, int,
                           float, float, float, float, float, float, float);
 
-extern void vec_random_direction(float *, float, float);
-
-extern float math_fabs(float);
-
-extern float math_random_signed_float_range(float, float);
-
-extern float math_random_float_range(float, float);
-
-extern char *cam_moby_create(char *, int, int, int, char *, char *, float *, int, float, float);
 
 extern void flying_fragment_update(Moby *);
 
@@ -81,29 +63,14 @@ extern int GetFirstMobyInGroup(char **, int, int, int);
 
 extern int GetNextMobyInGroup(char **, char *, int, int);
 
-extern void anim_start_blended(char *, int, int, int);
-
-extern float math_step_value_toward_target(char *, char *, float, float, float, float);
 
 extern int math_blend_scaled_count(char *, char *, int, int, float, float);
 
-extern void FastVecScale(char *, char *, float);
-
-extern float vec_length_xy(char *);
-
-extern float FastDiffRots(float, float);
-
-extern float FastCos(float);
-
-extern float FastSin(float);
 
 extern void *moby_get_hit(char *, int, int);
 
 extern void part_spawn_debris_mask(char *, int, void *, int, float, float, float, float);
 
-extern int PlayMobySound(int, int, char *);
-
-extern void part_spawn_scaled_bolts(char *, int, float);
 
 extern float g_spark_burst_threshold __attribute__((sda));
 
@@ -117,7 +84,6 @@ extern int func_003A0948(int, int, char *);
 
 extern void func_00350388(char *);
 
-extern void matrix_mul_vec3(void *, void *, void *);
 extern double __extendsfdf2(float);
 extern void STUB_printf(char *, ...);
 extern char g_str_spark_burst_debug[];
@@ -144,7 +110,6 @@ void part_emit_spark_burst_remove(char *moby) {
     func_00350388(moby);
 }
 
-extern float FastAddRotations(float, float);
 extern void func_002A0F48(char *);
 
 /* Spawns a chained segment from the record at +0x68 and recurses while length remains. */
@@ -229,7 +194,7 @@ void part_emit_paired_spin(float *pos, int count) {
     float size, angle;
     int i;
     int sign;
-    char *particle;
+    Particle *particle;
     FastVecSub(direction, (float *)g_hero_l06_position, pos);
     vec_scale_to_length((char *)offset, (char *)direction, 0.3f);
     direction[2] = 0;
@@ -250,9 +215,9 @@ void part_emit_paired_spin(float *pos, int count) {
         pos[1] += math_random_signed_float_range(0, 0.15f);
         pos[2] += math_random_signed_float_range(0, 0.15f);
         particle = part_spawn_ground_effect(origin, 60, size * 0.1f, size, 0x7F801010, 0, sign, velocity, 0, 0.002f);
-        if (particle) particle[9] = FloatToInt(4.0f) + 0x70;
+        if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
         particle = part_spawn_ground_effect(origin, 60, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
-        if (particle) particle[9] = FloatToInt(4.0f) + 0x70;
+        if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
 
@@ -324,10 +289,7 @@ void actor_start_size_anim(Moby *moby)
 
 /* func_L06_00459D08 is defined in L06_00458138-g8.c. */
 
-extern int point_in_path_xy(void *, void *, int);
 extern int CollLine(void *, void *, int, void *, int);
-extern int coll_test_point(void *, int, void *, float);
-extern float fast_arc_tan(float, float);
 
 /* Sweeps for a free heading when a sweep is pending, else (or when none is free) faces the
    target. The found block before the sweep is what puts the flag test's fallback on its own
@@ -745,7 +707,7 @@ void object_set_kind_five_settings(float value_a, float value_b)
     char *settings;
 
     if (*(short *)(first + 0x86) != 5) {
-        target = moby_find_record_by_handle_id(5);
+        target = cam_find_record(5);
     } else {
         target = first;
     }

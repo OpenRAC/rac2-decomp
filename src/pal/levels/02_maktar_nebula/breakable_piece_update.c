@@ -2,22 +2,16 @@
 #include "pvars/breakable_piece.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 extern int g_hovering_object_count __attribute__((sda));
 extern float g_breakable_piece_speed_min __attribute__((sda));
 extern float D_L02_001B2020_1[8] __attribute__((sda));
 extern float g_breakable_piece_size_min __attribute__((sda));
 extern float D_L02_001B2040_1[4] __attribute__((sda));
-extern void moby_get_anim_entry_count(void *, void *, void *);
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
 extern void part_spawn_scaled_bolts_pal(void *, int, float);
-extern int PlayMobySound(int, int, void *);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern char *cam_moby_create_pal(char *, int, int, int, char *, char *, float *, float, float, int);
 extern void part_spawn_glow_fade_effects_pal(char *, char *, float, int, int, char *, float, int, int, float, float);
 extern void part_throw_spark_burst_pal(u8 *, float, float);

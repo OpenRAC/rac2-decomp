@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
 
 extern int g_menu_input_flags;
 extern int resident_vibration_screen_update(int);
@@ -20,7 +21,6 @@ int vibration_page_update_us2(void) {
 }
 
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
 void SetupGifPaging(long);
 void DoGifPaging(void);
 extern void SetupGifPaging(long arg0);

@@ -1,26 +1,19 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
-extern void FastVecSub(f32 *, const f32 *, const f32 *);
 extern void vec_transform_and_set_height(char *, char *, char *, char *, f32);
-extern void vec_scale_to_length(f32 *, f32 *, f32);
 extern void part_spawn_masked_debris_pal(void *, s32, void *, f32, f32, f32, f32, s32);
 extern s32 *g_path_zone_table[];
 extern s32 *g_path_zone_table[];
 extern s32 CollLine(void *from, void *to, s32 mode, void *self, s32 flags);
 extern s32 *g_path_zone_table[];
-extern f32 math_fabs(f32);
-extern f32 vec_distance_xy(void *, void *);
-extern s32 math_random_int_range(s32, s32);
-extern s32 PlayMobySound(s32, s32, void *);
 extern s32 g_spark_timer_min __attribute__((sda));
 extern u8 g_zone_event_flag;
-extern s32 math_random_int_below(s32);
-extern s32 FloatToInt(f32);
 extern u8 *SpawnSpinningSparkParticle(void *, f32, f32, f32, s32, void *, f32, u32, s32);
 
 /* Sets off the moby: spawns a small burst, adds one to the saved progress counter and plays a sound (PAL: 50 Hz timings). */
@@ -50,8 +43,5 @@ void linked_moby_trigger_burst_pal(u8 *moby) {
     }
     PlayMobySound(1, 0, self);
 }
-
-
-
 
 

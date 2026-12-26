@@ -1,13 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+
 #include "structs/moby.h"
 #include "pvars/homing_bomb.h"
 #include "structs/vector.h"
-extern void *moby_get_hit(u8 *, s32, s32);
 extern f32 moby_update_aim_target_strength_pal(u8 *, s32);
-extern f32 ApproachValue(f32 *, f32, f32);
-extern void moby_set_state(u8 *, u8, s32);
 extern f32 g_bomb_scale __attribute__((sda));
 typedef struct { u8 pad[0x20]; f32 angle; u8 pad24[12]; u32 flags; } SpinnerState;
 
@@ -38,13 +37,6 @@ void homing_bomb_tick_fuse_pal(Moby *moby)
 
 extern float g_bomb_rate __attribute__((sda));
 extern float g_bomb_elapsed_param __attribute__((sda));
-extern void FastVecSub(void *, void *, void *);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void euler_rotation_basis(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_clamp_length(float *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* The incoming second pointer is live at the first vector subtraction. */
 /* Steers the homing bomb toward the target point: eases its speed and turns it flat toward the target (PAL: 50 Hz timings). */

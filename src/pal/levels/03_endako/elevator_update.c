@@ -54,9 +54,9 @@ void elevator_l03_l02_update_pal(Moby *moby) {
             } else {
                 if (g_hero.ground_moby!=moby || g_hero.ground_distance>0.2f) data->latched=0;
                 if (data->direction) {
-                        if (ref_L02_003EB8F8_04(g_hero.motion.pos[2]-data->origin[2])<4.0f && ref_L02_003EB8F8_05((&g_hero.motion),moby->position)<24.0f) data->direction=0;
+                        if (ref_L02_003EB8F8_04(g_hero.motion.pos[2]-data->origin[2])<4.0f && ref_L02_003EB8F8_05((g_hero.motion.pos),moby->position)<24.0f) data->direction=0;
                     } else {
-                        if (ref_L02_003EB8F8_04(g_hero.motion.pos[2]-endpoint)<4.0f && ref_L02_003EB8F8_05((&g_hero.motion),moby->position)<24.0f) data->direction=1;
+                        if (ref_L02_003EB8F8_04(g_hero.motion.pos[2]-endpoint)<4.0f && ref_L02_003EB8F8_05((g_hero.motion.pos),moby->position)<24.0f) data->direction=1;
                     }
             }
         }
@@ -66,7 +66,7 @@ void elevator_l03_l02_update_pal(Moby *moby) {
             if (g_hero.motion.pos[2]<moby->position[2]-1.0f || *(float *)((u8 *)g_camera_l02_position + 8)<moby->position[2]) {
                 ref_L02_003EB8F8_06(delta_ptr,g_camera_l02_position,(char *)&g_elevator_stop_cuboids_abs[data->waypoint]+0x30);
                 ref_L02_003EB8F8_07(delta_ptr,delta_ptr,(char *)&g_elevator_stop_cuboids_abs[data->waypoint]+0x40);
-                if (ref_L02_003EB8F8_08((&g_hero.motion),data->waypoint) || (ref_L02_003EB8F8_04(delta[0])<1.0f && ref_L02_003EB8F8_04(delta[1])<1.0f)) {
+                if (ref_L02_003EB8F8_08((g_hero.motion.pos),data->waypoint) || (ref_L02_003EB8F8_04(delta[0])<1.0f && ref_L02_003EB8F8_04(delta[1])<1.0f)) {
                     if (moby->oclass==0xbf5) target+=5.0f; else target+=3.0f;
                 }
                 speed+=speed;

@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* KEPT: built with -g, for the nop that its line label puts before the divide. */
 #include "structs/particle.h"
 #include "structs/moby.h"

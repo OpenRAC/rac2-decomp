@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* A pair of floats: the level's tables of them at 0x1B0368 (the first halves,
    in the small data area) and at 0x1B036C (the second halves, absolute). */
@@ -18,11 +21,6 @@ extern VecQuad g_effect_packet_quad_table[] SDATA(D_L03_001B0390);
 extern s32 g_effect_packet_index_table[] SDATA(D_L03_001B03D0);
 extern f32 g_hero_l03_state_alias[];
 
-extern void vec_clear_128(VecQuad *moby);
-extern f32  fast_arc_tan(f32 moby, f32 a1);
-extern void euler_to_matrix(void *moby, void *a1);
-extern long long GetEffectTextureDescriptor(s32 moby);
-extern void draw_world_quad(void *moby, void *a1, s32 a2);
 
 /* Builds the actor's effect track: the aim, the four corners of the level's
    tables, and the two packed words the level keeps. */

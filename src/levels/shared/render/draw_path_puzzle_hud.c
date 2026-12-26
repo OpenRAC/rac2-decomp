@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/text.h"
+#include "game/math.h"
+#include "game/render.h"
 
 /* func_L03_003E3A00 draws the node puzzle's overlay: the route walked so far, a marker from the
    current node towards each neighbour already in the visited list, two labels, a pulsing
@@ -62,21 +66,8 @@ extern float g_path_puzzle_label_scale_table[] MACRO_ADDR;
 extern char g_str_path_puzzle_label_format[];
 
 extern void path_puzzle_draw_link_strip(u8 *, u32, u32, void *, void *, float, int);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_set_direction_with_complement(void *, void *, float);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void *image_table_find(void *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, u32, float, float, float, float, float);
-extern float IntToFloat(int);
-extern float FastSin(float);
-extern int FloatToInt(float);
-extern u32 FastTweenColor(u32, u32, float);
-extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, char *, ...);
-extern int text_draw_centered_medium(int, int, u64, char *, int);
 
 /* A size scaled for the display and rounded (hud_size, as in src/levels/08_tabora/
    L08_0041D808-g8.c): scaled_coord's test in its float form, on the display mode its caller

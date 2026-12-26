@@ -1,19 +1,12 @@
-#include "names.h"
-/* func_L02_003D52A8 in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections -g). */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+/* func_L02_003D52A8 in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections -g). */
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
 #include "structs/vector.h"
 
 extern float g_chainblade_ground_height;
-extern float fast_vec_dist(void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float fast_arc_tan(float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
 
 

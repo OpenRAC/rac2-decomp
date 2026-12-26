@@ -2,14 +2,10 @@
 #include "structs/voice.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
-extern void moby_set_state(void *, int, int);
-extern float math_fabs(float);
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
 typedef struct {
     char pad0[0x20];
     char x20[0x3C];
@@ -23,10 +19,7 @@ typedef struct {
     float local_z;
     int slot;
 } State;
-extern int PlayMobySound(int, int, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 extern void elevator_l02_l02_update_pal();
-extern SoundVoices g_sound_state;
 extern char *g_matrix_l02_record_table;
 extern float g_platform_rider_amplitude __attribute__((sda));
 extern float g_platform_rider_angle_speed __attribute__((sda));
@@ -79,5 +72,5 @@ void platform_rider_update_pal(Moby *moby) {
         break;
     }
     FastVecSub(offset, moby->position, pos);
-    mat_combine_and_store(state->x20, offset, vel, moby->rot);
+    moby_ride_from_poses(state->x20, offset, vel, moby->rot);
 }

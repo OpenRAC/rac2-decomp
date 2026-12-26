@@ -1,16 +1,17 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/ui.h"
+
 #include "pvars/swamp_monster_eye.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern void DeleteMoby(void *a0);
 extern u32 g_hit_l01_result[];
 extern u32 g_pHeroMoby[];
 extern s32 func_3120A8(void *a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5,
                       u32 a6, f32 f12, f32 f13);
 extern s32 func_355780(u32 a0, u32 a1, void *a2);
-extern void moby_set_state(void *a0, s32 a1, s32 a2);
 extern u8 *D_L01_001B255C_sda[] __attribute__((sda));
 extern u8 *g_path_l01_table[];
 extern u8 *g_moby_l01_table __attribute__((sda));
@@ -21,17 +22,9 @@ extern u8 g_cutscene_vars[];
 extern u8 *g_swamp_patrol_positions __attribute__((sda));
 extern u32 g_frame_counter __attribute__((sda));
 extern void anim_start_blended_pal(void *a0, s32 a1, s32 a2, s32 a3);
-extern s32 math_closest_point_on_polygon_edge(void *a0, void *a1, void *a2, s32 a3);
-extern s32 FloatToInt(f32 a0);
 extern s32 g_swamp_monster_thresholds[] __attribute__((sda));
 extern u16 *g_group_list_table[];
-extern void *moby_get_hit(void *, s32, s32);
 extern f32 moby_update_aim_target_strength_pal(void *, void *);
-extern u8 *moby_get_private_value_0(u8 *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern f32 IntToFloat(s32);
-extern void hud_start_overlay(s32, s32, f32);
 
 /* While the owner's kind (+0x95) is 5 or 6 and its timer (+0x20) is positive, finds the entity
    func_002A9640 names (only when the state's halfword at +0x26 is below 1) and its distance
@@ -73,7 +66,7 @@ void swamp_monster_apply_damage_pal(Moby *moby)
                     entity = D_L01_001B255C_sda[0] + ((*group_entry & 0x7FFF) << 8);
                     if (entity == 0)
                         break;
-                    record = moby_get_private_value_0(entity);
+                    record = moby_get_target_info(entity);
                     if (record != 0) {
                         *(u16 *)(record + 6) = effect_value;
                         *(f32 *)record = *(f32 *)record - strength;
@@ -121,7 +114,5 @@ void swamp_monster_apply_damage_pal(Moby *moby)
     if (moby->behavior >= 5 && moby->behavior <= 6)
         hud_start_overlay(1, 0, vars->info.health / IntToFloat(vars->info.max_health));
 }
-
-
 
 

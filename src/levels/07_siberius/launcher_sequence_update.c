@@ -1,34 +1,23 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/particles.h"
 
 /* func_L07_003EE708 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
 
-extern void DeleteMoby(int);
-extern float math_random_angle();
-extern void moby_set_state(char *, int, int);
-extern int IsPointInCuboid(char *, int);
 extern void path_reset_follower_to_point(char *);
-extern int flag_set_first_pending(char *);
 extern float SteerTowardTarget(char *);
-extern int moby_count_group_not_in_state(int, int);
-extern int fast_dec_word_timer(void *);
-extern int flag_is_third_pending_set(char *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int PlayMobySound(int, int, char *);
 extern void entity_launch_member_a(char *, void *, void *, char *, int);
 extern void entity_launch_member_b(char *, void *, void *, char *, int);
-extern float ApproachValue(void *, float, float);
-extern void *moby_get_hit(char *, int, int);
-extern float moby_update_aim_target_strength(char *, int);
 extern void part_spawn_masked_debris(char *, int, void *, int, float, float, float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern char *part_spawn_blast_effect_moby(char *, void *, void *, float);
 
 extern char g_hero_position[];
 extern char g_hero_position_block[];
@@ -121,7 +110,7 @@ c2:
 c3: {
     float distance;
     unsigned short *id_ptr;
-    char *member;
+    Moby *member;
     char launch_pos[16];
 
     distance = SteerTowardTarget(moby);
@@ -137,16 +126,16 @@ c3: {
                 member = g_moby_l07_array[0] + ((*id_ptr & 0x7FFF) << 8);
                 if (member == 0)
                     break;
-                if (*(unsigned char *)(member + 0x20) != 0xFE) {
-                    if (*(unsigned char *)(member + 0x20) != 0xFD) {
-                        switch (*(short *)(member + 0xAA)) {
+                if (member->state != 0xFE) {
+                    if (member->state != 0xFD) {
+                        switch (member->oclass) {
                         case 0xD29 /* moby class 3369 */:
                             PlayMobySound(0, 0, moby);
-                            entity_launch_member_a(member, launch_pos, member + 0x10, moby, pvars->f110);
+                            entity_launch_member_a(member, launch_pos, member->position, moby, pvars->f110);
                             break;
                         case 0xD2A /* moby class 3370 */:
                             PlayMobySound(0, 0, moby);
-                            entity_launch_member_b(member, launch_pos, member + 0x10, moby, pvars->f110);
+                            entity_launch_member_b(member, launch_pos, member->position, moby, pvars->f110);
                             break;
                         }
                     }

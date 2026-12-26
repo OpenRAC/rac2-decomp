@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -23,10 +25,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
-extern f32 square_root(f32);
-extern f32 math_fabs(f32);
 
 /* Solves a quadratic equation and returns how many real roots it has (0, 1 or 2), larger root first. */
 s32 math_solve_quadratic(f32 *root_high, f32 *root_low, f32 a, f32 b, f32 c) {

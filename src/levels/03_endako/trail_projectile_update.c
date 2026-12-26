@@ -3,28 +3,18 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 extern float g_trail_projectile_trace_length __attribute__((sda));
 extern char g_effect_descriptor_default[] __attribute__((sda));
 extern CollisionHit g_hero_ground_collision;
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern void vec_random_direction(void *, float, float);
-extern void *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
 extern int CollLine(void *, void *, int, void *, void *);
 extern void part_l00_spawn_spark_burst_3(void *, int, int);
-extern void moby_set_state(void *, int, int);
-extern int fast_dec_word_timer(void *);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float, float);
 extern void StepAngleTowardTarget(void *, int, float, float);
-extern float ApproachValue(void *, float, float);
-extern float FastAddRotations(float, float);
-extern void DeleteMoby(void *);
 
 /* Advances the trail, resolves a collision, then settles and fades the object. */
 void trail_l03_projectile_update(Moby *moby)

@@ -1,11 +1,11 @@
 #include "common.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 extern float g_tether_glow_angle_degrees __attribute__((sda));
-extern void AttachManipulator(int, int, char *);
-extern void build_axis_rotation_quaternion(char *, int, float);
-extern float fast_subtract_rotations(float, float);
 
 /* Attaches the glow manipulator on the first frame and spins it a little each frame. (PAL) */
 void tether_update_glow_pal(Moby *moby) {

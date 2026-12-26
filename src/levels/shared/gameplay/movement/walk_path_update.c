@@ -1,8 +1,11 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/collision.h"
 
 /* The private data of the object (Moby.pvars), as far as the code uses it. */
 typedef struct SpaceShipVars {
@@ -99,7 +102,6 @@ extern void func_002F3AB0(void *, void *, void *);
 extern float func_002F3C40(void *, void *);
 extern int WalkPathIsClear(Moby *, VecQuad *, VecQuad *);
 extern int space_ship_trace_safe_point_ahead(void *);
-extern void arena_push_point_out(void *, float);
 extern void lane_store_nearest_point_as_current(void *, int);
 extern void WalkPathPickNext(Moby *, int, int, float);
 extern void func_00321298(void *, void *, void *, void *);
@@ -115,7 +117,7 @@ void WalkPathUpdate(Moby *moby) {
     qcopy_nc(target, ship->target);
     qcopy_nc(flat, ship->target);
     arena_push_point_out(flat, 0.0f);
-    if (ship->target == &g_hero.motion) path_clear = ship->target_hit;
+    if (ship->target == g_hero.motion.pos) path_clear = ship->target_hit;
     else path_clear = WalkPathIsClear(moby, (VecQuad *)moby->position, (VecQuad *)ship->target);
     if (!path_clear && ship->state == 0) ship->state = 1;
     avoid_active = 1;
@@ -125,7 +127,7 @@ void WalkPathUpdate(Moby *moby) {
         }
     } else if (ship->state == 4) {
         if (path_clear) { ship->avoiding = 0; avoid_active = 0; }
-    } else if (ship->target == (&g_hero.motion) && ship->target_hit) {
+    } else if (ship->target == (g_hero.motion.pos) && ship->target_hit) {
         ship->avoiding = 0; avoid_active = 0;
     } else if (!ship->state && path_clear) {
         ship->avoiding = 0; avoid_active = 0;
@@ -217,12 +219,7 @@ void WalkPathUpdate(Moby *moby) {
     ship->angle = func_0032A758(moby, point, 0);
 }
 
-extern float fast_vec_dist(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, int, int);
-extern void arena_push_point_out(void *, float);
 
 /* Walks from FROM to TO in steps of 8 units, each point dropped by the placement helper, and
  * returns 1 when no segment of the walk hits anything. Points over 50 units apart fail. */
@@ -265,7 +262,6 @@ int WalkPathIsClear(Moby *moby, VecQuad *from, VecQuad *to) {
 
 /* func_L22_003A2A28 is defined in L22_003A2A28-qcopy-barrier.c. */
 
-extern int list_is_key_missing(int);
 
 /* Collects the set bit positions of VALUE, keeping those a null FLAG lets
  * through and, otherwise, those the shared table scan accepts. */
@@ -395,7 +391,7 @@ void WalkPathPickNext(Moby *moby, int mode, int skip_flagged, float lane_mask) {
         for (k = 0; k < count; k++) {
             rejected = 0;
             if (skip_flagged) rejected = mask_is_single_bit_set_and_valid(*(float *)(entry_points[k] + 12));
-            func_002F3AB0(to_first, &g_hero.motion, moby->position);
+            func_002F3AB0(to_first, g_hero.motion.pos, moby->position);
             func_002F3AB0(to_second, entry_points[k], moby->position);
             score = func_002F3B88(to_first, to_second);
             if ((best < score && !rejected) || count == 1) {
@@ -446,7 +442,6 @@ void WalkPathPickNext(Moby *moby, int mode, int skip_flagged, float lane_mask) {
 }
 
 
-
 typedef struct PathState {
     char pad[0x2A0];
     int ids[32];
@@ -460,11 +455,7 @@ typedef struct PathRec {
 } PathRec;
 extern VecQuad g_spawn_point;
 extern void pickup_reset_tables(char *);
-extern int math_random_int_below(int);
-extern void *memset(void *, int, unsigned int);
 extern void SpawnRandomKindAt(void *, int);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecScale(void *, void *, float);
 
 /* Picks seven different points at random from the 32 paths in ST->ids and spawns an object at
  * each one, skipping five of the paths, then probes the points of the other_id path, spawning
@@ -582,7 +573,6 @@ extern void func_002F3D60(void *, void *, float);
 extern void func_002F3AF0(void *, void *, float);
 extern void func_002F3A80(void *, void *, void *);
 extern void lane_find_nearest_point(void *, void *, void *, int);
-extern void arena_push_point_out(void *, float);
 
 /* Builds the sub-object's three local matrices around its fixed offset and
  * hands the result to the placement helper. */

@@ -1,13 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/pad.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 /* The resident flag is small data: this file is built with -G8. Its address
    differs from program to program, so it has no level in its name. */
 extern int g_menu_sounds_enabled __attribute__((sda));
-extern int snd_play_from_global_bank(int, int, int);
 
-extern PadState g_pad_state;
 extern int g_unlock_code_length __attribute__((sda));
 extern short g_unlock_code_input[] MACRO_ADDR;
 extern u8 g_unlock_code_table[];
@@ -16,8 +15,6 @@ extern u8 g_item_owned_flags[] MACRO_ADDR;
 extern u8 g_game_flag_table[];
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_unlock_code_entered MACRO_ADDR;
-extern void moby_mark_flag_and_append_to_list(int);
-extern void value_set_entry_by_index(int, int);
 
 /* Corresponds to RAC1 process_unlock_code_input. */
 /* Checks the secret button code the player enters. A full 20-press code is matched against the table and unlocks the matching extra. */
@@ -71,7 +68,7 @@ void process_unlock_code_input(void) {
             if (!g_item_enabled_flags[index80]) {
                 g_item_enabled_flags[index80] = 1;
                 snd_play_from_global_bank(1, 0, 0);
-                value_set_entry_by_index(0x1233, -1);
+                msg_box_show_short_text_id(0x1233, -1);
                 g_unlock_code_entered = 1;
             }
         }

@@ -1,26 +1,22 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 extern float g_beam_oscillator_table[4][32];
 extern float g_beam_network_attachment_points[5][4];
 extern float g_beam_network_anchor[4] MACRO_ADDR;
 extern float g_beam_network_phase_a __attribute__((sda));
 extern float g_beam_network_phase_b __attribute__((sda));
 extern float g_charge_minimum __attribute__((sda));
-extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void beam_update_wobble_points(int, float *, int);
-extern void get_moby_joint_matrices(void *, int, int *, void *);
 extern float FastSin(float), FastCos(float), FastAddRotations(float, float);
-extern void transform_vector(void *, void *, void *);
 extern void weapon_get_attachment_world_pos(char *, int, char *, char *);
 extern void beam_spawn_flare(int, int, int, int, float);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern void beam_draw_jittered_curve(void *, void *, void *, void *);
 extern void vec_compute_ring_normal(char *, void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern int func_001163B0(void);
 extern void part_l00_spawn_spark_spray(void *, int, float);
 

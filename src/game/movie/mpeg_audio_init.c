@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,9 +23,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
-extern void FastMemZero16(void *decoder, s32 a1);
 extern s32 snd_init_movie_sound(s32 decoder, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1);
 extern s32 g_movie_audio_buffer;
 

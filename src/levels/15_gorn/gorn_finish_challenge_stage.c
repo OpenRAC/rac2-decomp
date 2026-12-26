@@ -2,9 +2,13 @@
 #include "pvars/gorn_controller.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/save.h"
+#include "game/hero.h"
 
 extern char *g_moby_base;
-extern SoundVoices g_sound_state;
 
 typedef struct { char pad[0x270]; int id; } GornData;
 extern int g_challenge_mode MACRO_ADDR;
@@ -19,22 +23,17 @@ extern unsigned char g_extras_unlocked_flag;
 extern int g_pad_held_flags NOT_SDA;
 /* Absolute suffix view shared with func_L15_00432008. */
 extern int D_L15_001B1520_4[] MACRO_ADDR;
-extern void snd_stop_voice(int);
-extern int fast_dec_word_timer(void *);
-extern void FadeToBlack(int);
 extern void level_store_value_pair(int, void *);
 extern s32 gorn_reward_panel_draw(void);
 extern void snd_clamp_copy_volumes(void);
-extern int MemcardSave(int,int);
-extern void hero_set_state_value_c(int);
 extern void ResetGornStageCounters(void *);
 extern int request_begin_slot(int,int,int,int,int);
 /* Ends a Gorn challenge stage: stops its sound, pays the reward, shows the reward panel and then picks the next menu entry. */
 void gorn_finish_challenge_stage(Moby *moby, int stage_num)
 {
     GornControllerVars *vars = moby->pvars;
-    char *target_moby = g_moby_base + (vars->linked_moby << 8);
-    GornData *data = *(GornData **)(target_moby + 0x68);
+    Moby *target_moby = g_moby_base + (vars->linked_moby << 8);
+    GornData *data = target_moby->pvars;
     int sound_id = data->id;
     if (sound_id != -1) {
         VoicePoolRow *entry = VOICE_ROW(sound_id);

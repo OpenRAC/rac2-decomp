@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 struct RotorPath {
     int count;
     char pad04[12];
@@ -54,19 +55,13 @@ struct RotorObject {
 };
 extern struct RotorPath *g_path_l11_table[];
 extern int g_moby_l11_table __attribute__((sda));
-extern void FastVecSub(void *, const void *, const void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 #define ROTOR_RECORD(index) ((struct RotorObject *)(D_L11_001B359C + ((index) << 8)))
 #define LISTED_RECORD(obj, i) ROTOR_RECORD((obj)->state->records[i])
 extern int FastDecTimer(short *);
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern void moby_transform_joint_point(void *, int, void *);
 extern char *moby_find_active_in_group(int);
 extern void joba_shot_init(char *, void *, int, int, void *, void *, int, float, float);
-extern void vec_random_direction(float *, float, float);
 extern struct RotorPath *g_path_l11_table[];
-extern void vec_random_direction(float *out, float a, float b);
 
 /* Emits a projectile from the next enabled record, with a fifteen-frame delay. */
 void chain_creature_fire_projectile_pal(struct RotorObject *obj)

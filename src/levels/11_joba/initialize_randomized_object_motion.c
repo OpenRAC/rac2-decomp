@@ -1,11 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
-extern void moby_set_state(void *, int, int);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int FloatToInt(float);
 /* Measured object flags are a 16-bit field at +0x34. */
 typedef struct InitObjectFlags { char pad[0x34]; unsigned short flags; } InitObjectFlags;
 extern float g_l11_limit_min __attribute__((sda));

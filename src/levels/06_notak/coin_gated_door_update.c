@@ -5,7 +5,7 @@
 
 extern char g_request_l06_queue[];
 extern char g_str_coin_door_message[];
-extern unsigned char g_door_destroy_flag, g_challenge_mode_flag, g_unlocked_item_flags;
+extern unsigned char g_door_destroy_flag, g_challenge_mode_flag, g_cheats;
 extern unsigned char g_coin_door_flag NOT_SDA;
 extern int g_object_state_flags_c NOT_SDA, g_pad_held_flags NOT_SDA, g_coin_door_state;
 extern int g_player_bolts MACRO_ADDR;
@@ -45,7 +45,7 @@ void coin_gated_door_update(Moby *moby)
         else func_35A550(moby,1,-1);
         break;
     case 1:
-        if(func_360F58(((char *)&g_hero.motion),vars->cuboid_index)) {
+        if(func_360F58(((char *)g_hero.motion.pos),vars->cuboid_index)) {
             func_36F678(moby);
             func_3335E0(g_request_l06_queue,0x4a);
             func_333728(g_request_l06_queue);
@@ -145,7 +145,7 @@ void coin_gated_door_update(Moby *moby)
     active=0;
     if(moby->next_seq==2) {
         active=1;
-        if(func_32D7C0(moby->position,((char *)&g_hero.motion))<8.0f && func_32E6B8(moby->rot[2],func_32DC80(g_hero.motion.body_center[0]-moby->position[0],g_hero.motion.body_center[1]-moby->position[1]))<1.5707964897155762f) {
+        if(func_32D7C0(moby->position,((char *)g_hero.motion.pos))<8.0f && func_32E6B8(moby->rot[2],func_32DC80(g_hero.motion.body_center[0]-moby->position[0],g_hero.motion.body_center[1]-moby->position[1]))<1.5707964897155762f) {
             if(func_32D710(g_hero.motion.displacement)>0.01f) vars->look_frames=120;
             else func_32D238(&vars->look_frames);
         } else if(vars->look_frames) {vars->look_frames=0;qcopy(vars->look_target,g_hero.motion.body_center);}
@@ -169,6 +169,6 @@ void coin_gated_door_update(Moby *moby)
         else if(pitch< -0.523598849773407f) pitch= -0.523598849773407f;
         vars->pitch=pitch;vars->head_yaw=yaw*0.6f;vars->head_turn.goal[2]=yaw*0.4f;
     }
-    if(g_unlocked_item_flags) vars->talk_distance=2.75f;
+    if(g_cheats) vars->talk_distance=2.75f;
     joint_step(moby,vars,0,speed,0.3f);joint_step(moby,&vars->head_turn,1,speed,0.3f);
 }

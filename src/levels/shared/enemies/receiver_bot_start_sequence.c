@@ -2,9 +2,7 @@
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
 #include "structs/vector.h"
-
-
-
+#include "vector_math.h"
 
 
 /* func_L18_00427BE0 lives in L18_00427BE0-update-g8.c. */
@@ -69,7 +67,6 @@ void enemy_reset_timer_by_kind(Moby *moby) {
 }
 
 
-
 /* func_L18_00428F08 lives in L18_00428F08-g8.c. */
 
 
@@ -92,17 +89,6 @@ extern s32 g_frame_l18_counter;
 
 extern u8 g_emitter_offset_vectors[];
 
-extern s32 math_random_int_below(s32);
-
-extern void matrix_mul_vec3(void *, const void *, const void *);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern f32 FastAddRotations(f32, f32);
-
-extern f32 FastCos(f32);
-
-extern f32 FastSin(f32);
 
 /* Updates the spinning angles of two groups of parts and works out the rotation values for each. */
 void spinning_part_update_angles(Moby *moby) {

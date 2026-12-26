@@ -1,8 +1,9 @@
+#include "common.h"
+#include "vector_math.h"
 /* The -G8 sibling of L05_0037B6D0.c for func_L05_003CD1A8: the moby it remembers is reached
    through $gp. The list walk stores that global directly: the field accesses are struct
    references, so loop.c may keep the global in a register for the loop (retail's movz, the
    hoisted 0xFBF and the single store after the loop). */
-#include "common.h"
 #include "structs/moby.h"
 
 /* The parts of a moby this unit touches. */
@@ -13,9 +14,7 @@ extern Moby *g_active_effect_moby __attribute__((sda));
 extern Moby *g_moby_l05_list_head;
 
 extern Moby *CreateMoby(int);
-extern void vec_clear_128(float *);
-extern float math_random_angle(void);
-extern void moby_init_private_vars(Moby *);
+extern void space_pickup_init_glow(Moby *);
 
 /* Spawns a moby of class 0x946 at the caller's position with a random turn, remembers the
    last moby of class 0xFBF in the list the first time, and sets up the new moby's state. */
@@ -40,7 +39,7 @@ Moby *space_pickup_spawn(Moby *object)
                     g_active_effect_moby = m;
             }
         }
-        moby_init_private_vars(moby);
+        space_pickup_init_glow(moby);
         moby->scale = moby->pclass->scale;
         return moby;
     }

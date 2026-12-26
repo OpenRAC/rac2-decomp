@@ -1,14 +1,13 @@
 #include "common.h"
 #include "structs/pad.h"
+#include "game/ui.h"
 
 extern int g_save_menu_flags;
 extern int g_save_menu_screen;
-extern PadState g_pad_state;
 extern char g_menu_system[];
 extern char *ref_L00_002D55E0_00 __attribute__((sda));
 extern int resident_list_menu_set_selection_alt(int);
 extern int small_list_menu_get_selected_record(char *);
-extern void menu_start_action(int);
 
 /* Reads the buttons on a menu page: cancel goes back, other keys close it, and confirm sends the chosen entry to the menu request handler. (USA v2.00) */
 int title_page_update_us2(void)

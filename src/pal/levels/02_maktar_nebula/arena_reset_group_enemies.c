@@ -30,7 +30,7 @@ void arena_reset_group_enemies_pal(Moby *moby) {
     u32 index = (u32)state->crowd_list;
     u32 entry;
     short *entry_ptr;
-    char *member;
+    Moby *member;
     s16 type;
 
     if (index == 0xFF)
@@ -41,7 +41,7 @@ void arena_reset_group_enemies_pal(Moby *moby) {
     entry_ptr = (short *)entry;
     do {
         member = g_moby_l02_pool + ((*(u16 *)entry_ptr & 0x7FFF) << 8);
-        type = *(s16 *)(member + 0xAA);
+        type = member->oclass;
         switch (type) {
         case 0x9CA:
             enemy_release_effect_record(member);

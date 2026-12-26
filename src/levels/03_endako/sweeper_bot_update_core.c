@@ -1,18 +1,18 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/animation.h"
+#include "game/particles.h"
 /* func_L03_0041CA78 is a unit of its own: it reads level data through $gp (-G8) and its
    0x00000000FFFFFFFF sentinel needs the SN constant seed (addiu -1; dsrl32 0) selected by
    -Wa,--r5900-unsigned32-mask=sn (config/cflags.txt). The initialization stores are written
    in the order sched1 needs: stores whose value is reused later in the block come first. */
-#include "common.h"
 #include "pvars/endako_respawning_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
-extern void moby_set_state(void *,int,int);
-extern int PlayMobySound(int,int,void *);
-extern void DeleteMoby(void *);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern float g_sweeper_bot_speed_fast __attribute__((sda));
 extern float g_sweeper_bot_speed_slow __attribute__((sda));
 extern float g_sweeper_bot_rate_a __attribute__((sda));
@@ -24,20 +24,8 @@ extern u8 g_camera_pose_buffer[];
 extern u8 g_effect_descriptor_default[] MACRO_ADDR;
 extern int g_bot_hit_count, g_bot_unused_word, g_bot_hit_flag;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern int FloatToInt(float);
-extern void anim_start_blended(void *,int,int,int);
-extern int moby_apply_damage_to_object(void *,void *,int);
-extern void FastVecAdd(void *,void *,void *);
-extern void part_spawn_explosion_with_sparks(void *,void *,int,float,float);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,u8);
-extern int snd_play_from_global_bank(int,unsigned int,void *);
-extern void value_set_entry_by_index(int,int);
 extern void sweeper_bot_mark_stream(void *);
-extern void SetDeathBits(void *,int,int);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(void *);
 extern int weapon_select_aim_target(void *,int,void *,int,float,float);
 
 /* Sets up the sweeper bot on its first frame and handles its death when it is hit. */
@@ -109,7 +97,7 @@ void sweeper_bot_update_core(Moby *moby) {
             if(g_bot_hit_count>=10 && !g_item_enabled_flags[ITEM_PLASMA_COIL]) {
                 g_item_enabled_flags[ITEM_PLASMA_COIL]=1;
                 snd_play_from_global_bank(1,0,0);
-                value_set_entry_by_index(0x1233,-1);
+                msg_box_show_short_text_id(0x1233,-1);
                 g_bot_hit_flag=1;
             }
         }

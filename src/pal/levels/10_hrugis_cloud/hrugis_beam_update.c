@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "pvars/hrugis_beam.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -9,22 +13,7 @@ extern u8 *g_moby_pool_base[] __attribute__((sda));
 extern void hrugis_beam_init_pal(u8 *);
 extern void DrawHrugisBeamEffect(u8 *);
 extern void moby_l00_update_empty_2(void);
-extern void *state_get_stored_pointer_value();
-extern u8 *moby_get_motion_data(u8 *);
 extern void level_append_object(u8 *, void *, int, int);
-extern int moby_process_collision_hit(u8 *, int, int, int);
-extern f32 math_random_angle(void);
-extern f32 FastSin(f32);
-extern f32 FastCos(f32);
-extern f32 FastAddRotations(f32, f32);
-extern void moby_transform_joint_point(u8 *, int, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, f32);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void gfx_add_draw_callback_third(void *, void *);
 
 /* Updates the Hrugis beam: spins it around the line from the boss joint and keeps it drawn (PAL copy of hrugis_beam_update). */
 void hrugis_beam_update_pal(Moby *moby) {

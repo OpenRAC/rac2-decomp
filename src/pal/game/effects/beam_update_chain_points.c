@@ -4,6 +4,9 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 typedef struct {
     Vec4 start, end;
     void *target;
@@ -29,28 +32,7 @@ extern Vec4 g_chain_beam_points[2][20], g_chain_beam_end[], g_chain_beam_deltas[
 extern float g_chain_wave_offsets[], g_chain_wave_values[];
 extern char g_default_vector[] MACRO_ADDR;
 
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastSin(float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float IntToFloat(int);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern ThingInfo *moby_get_private_value_0(void *);
-extern float math_wrap_angle_to_pi(float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-extern float FastVecLength(void *);
-extern float FastCos(float);
 extern unsigned int beam_get_glow_color(void);
 
 /* Moves the twenty points of the beam chain so they trail from the start toward the locked target. The chain waves about and sheds spark particles (PAL copy). */
@@ -96,7 +78,7 @@ void beam_update_chain_points_pal(Actor *actor)
     if (target != 0) {
         info = 0;
         if (g_game_l00_mode != 2)
-            info = moby_get_private_value_0(target);
+            info = moby_get_target_info(target);
         qcopy(&goal, &((Thing *)beam->target)->pos);
         if (info != 0)
             goal.f[2] += info->height;

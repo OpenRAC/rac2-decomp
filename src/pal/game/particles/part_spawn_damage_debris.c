@@ -1,13 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+
 #include "structs/moby.h"
-extern void moby_get_anim_entry_count(void *,int *,int *);
-extern int FloatToInt(float);
 extern float math_random_signed_float_range(float,float),math_random_float_range(float,float);
 extern float FastAddRotations(float,float),FastCos(float),FastSin(float);
 extern void *cam_moby_create_pal(void *,int,int,int,void *,void *,void *,int,float,float);
-extern int snd_play_from_global_bank(int,int,int);
 extern struct {char pad[0x158];float angle;} g_active_camera __attribute__((nosda));
 extern float g_debris_param __attribute__((sda));
 extern void moby_fade_out_update_pal(unsigned char *);

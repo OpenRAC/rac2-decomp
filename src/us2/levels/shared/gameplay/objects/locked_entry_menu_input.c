@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+
 #include "structs/pad.h"
 extern int g_hud_timer_table_base[] __attribute__((sda));
 extern int g_feltzin_intro_done __attribute__((sda));
@@ -10,11 +10,9 @@ extern int g_feltzin_selected_entry __attribute__((sda));
 extern int g_feltzin_challenge_data __attribute__((sda));
 extern int D_L05_001B1350_4[] MACRO_ADDR;
 typedef struct { char pad_000[0x1A0]; union { unsigned long long held; unsigned int word[2]; } pad; } PadView;
-extern PadState g_pad_state;
 #define PAD ((PadView *)D_00138180)
 extern void ref_L05_0041ED18_00(void);
 extern void level_store_value_pair_us2(int, void *);
-extern int snd_play_from_global_bank(int, int, int);
 extern int request_begin_slot(int, int, int, int, int);
 
 /* A four-entry menu: up and down move the cursor (wrapping); accepting an entry needs the flags of

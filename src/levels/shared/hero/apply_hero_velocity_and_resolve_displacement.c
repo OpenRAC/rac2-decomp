@@ -1,28 +1,17 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(float *, float *, float);
-extern void FastVecSub(float *, float *, float *);
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/collision.h"
 
 
-
-extern void UpdateHeroAttachment(int, void *, void *);
-extern float cam_get_view_space_vector_length(void *);
 extern float cam_get_view_space_height(void *);
 extern void cam_set_view_space_vector_length(void *, void *, float);
-extern void cam_set_view_space_height(void *, void *, float);
-extern void cam_project_vector_onto_view_plane(void *, void *);
-extern void vec_clear_128(void *);
-extern void hero_resolve_collision_with_rewind(void);
 extern void Hero_ProbeGround(void);
-extern void EaseHeroPositionToGoal(void);
-extern float hero_get_speed_along_forward(void *);
 
 /* Moves the hero by its velocity, impulse and surface motion, then measures the
    resolved displacement and the speeds derived from it. */
@@ -152,24 +141,19 @@ void ApplyHeroVelocityAndResolveDisplacement(void) {
     }
 }
 
-extern float vec_length_xy(void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float fast_arc_tan(float,float);
 extern int coll_check_ground_below_point(void *,void *,int,float,float);
 extern int math_blend_scaled_count(float,void *,void *,int,float,int);
-extern float coll_probe_ground_height_below(void *,int,float);
 typedef struct { float fields[16]; float normal[4]; } CollisionResult;
 extern CollisionResult g_probe_hit;
 /* Accelerates obj toward target, probes the ground ahead and returns the collision flags. */
-int moby_move_toward_target(Moby *obj,u8 *cfg,float *target,void *out,float scale)
+int moby_move_toward_target(Moby *obj,MoveController *cfg,float *target,void *out,float scale)
 {
     Vec4 old;
     float move[4] __attribute__((aligned(16)));
     float test[4] __attribute__((aligned(16)));
     float probe[4] __attribute__((aligned(16)));
-    float accel=*(float *)(cfg + 0x1C)*scale;
-    float max=*(float *)(cfg + 0x24)*scale;
+    float accel=cfg->max_turn_speed*scale;
+    float max=cfg->braking*scale;
     float distance,step,height,first,second,speed;
     int flags=0,result;
     FastVecSub(move,target,obj->position);
@@ -177,65 +161,65 @@ int moby_move_toward_target(Moby *obj,u8 *cfg,float *target,void *out,float scal
     old.q=(VecQuad)((Vec4 *)obj->position)->q;
     step=accel*distance;
     if (accel<step) step=accel;
-    *(float *)(cfg + 0x10)+=step;
-    if (distance<*(float *)(cfg + 0x10)*10.0f) *(float *)(cfg + 0x10)-=*(float *)(cfg + 0x20)**(float *)(cfg + 0x10);
-    if (max<*(float *)(cfg + 0x10)) *(float *)(cfg + 0x10)=max;
-    else if (*(float *)(cfg + 0x10)<-max) *(float *)(cfg + 0x10)=-max;
-    if (*(int *)(cfg + 0x38)&4) {
-        move[0]=FastCos(*(float *)(cfg + 0x4C))**(float *)(cfg + 0x10);
-        move[1]=FastSin(*(float *)(cfg + 0x4C))**(float *)(cfg + 0x10);
+    cfg->max_slope+=step;
+    if (distance<cfg->max_slope*10.0f) cfg->max_slope-=cfg->accel*cfg->max_slope;
+    if (max<cfg->max_slope) cfg->max_slope=max;
+    else if (cfg->max_slope<-max) cfg->max_slope=-max;
+    if (cfg->flags&4) {
+        move[0]=FastCos(*(float *)((char *)cfg + 0x4C))*cfg->max_slope;
+        move[1]=FastSin(*(float *)((char *)cfg + 0x4C))*cfg->max_slope;
     } else {
-        move[0]=FastCos(obj->rot[2])**(float *)(cfg + 0x10);
-        move[1]=FastSin(obj->rot[2])**(float *)(cfg + 0x10);
+        move[0]=FastCos(obj->rot[2])*cfg->max_slope;
+        move[1]=FastSin(obj->rot[2])*cfg->max_slope;
     }
-    if (*(int *)(cfg + 0x38)&1) move[2]=0;
-    else { move[2]=*(float *)(cfg + 0x18); *(float *)(cfg + 0x18)-=0.0025f; }
+    if (cfg->flags&1) move[2]=0;
+    else { move[2]=cfg->turn_braking; cfg->turn_braking-=0.0025f; }
     height=obj->position[2]+0.04f;
     FastVecAdd(test,obj->position,move);
-    test[2]=obj->position[2]-*(float *)(cfg + 0x30);
-    if (coll_check_ground_below_point(test,obj,*(int *)(cfg + 0x38)&0x20,*(float *)(cfg + 0x8),*(float *)(cfg + 0xC))) {
+    test[2]=obj->position[2]-cfg->walk_angle;
+    if (coll_check_ground_below_point(test,obj,cfg->flags&0x20,cfg->max_step_up,cfg->max_step_down)) {
         step=fast_arc_tan(g_probe_hit.normal[2],vec_length_xy(g_probe_hit.normal));
         first=g_probe_hit.fields[10];
         if (step>0.5f) {
             if (vec_length_xy(move)>0.1f) {
                 vec_scale_to_length(probe,move,0.57f);
                 FastVecAdd(probe,probe,obj->position);
-                probe[2]=obj->position[2]-*(float *)(cfg + 0x30);
-                if (coll_check_ground_below_point(probe,obj,*(int *)(cfg + 0x38)&0x20,*(float *)(cfg + 0x8),*(float *)(cfg + 0xC))) {
+                probe[2]=obj->position[2]-cfg->walk_angle;
+                if (coll_check_ground_below_point(probe,obj,cfg->flags&0x20,cfg->max_step_up,cfg->max_step_down)) {
                     second=g_probe_hit.fields[10];
                     if (fast_arc_tan(g_probe_hit.normal[2],vec_length_xy(g_probe_hit.normal))>=0.5f) {
                         flags=0x22;
-                        if ((*(int *)(cfg + 0x38)&8) && second<height && first<height) flags=8;
+                        if ((cfg->flags&8) && second<height && first<height) flags=8;
                     }
                 } else {
                     flags=0x22;
-                    if ((*(int *)(cfg + 0x38)&8) && first<height) flags=8;
+                    if ((cfg->flags&8) && first<height) flags=8;
                 }
             }
         }
     } else {
         flags=0x22;
-        if (*(int *)(cfg + 0x38)&8) flags=8;
+        if (cfg->flags&8) flags=8;
     }
     if (!(flags&2)) {
         speed=vec_length_xy(move);
         FastVecScale(test,move,1.0f/speed);
-        result=math_blend_scaled_count(*(float *)(cfg + 0x4),obj,move,*(int *)(cfg + 0x0),*(float *)(cfg + 0x30),*(int *)(cfg + 0x38));
-        if (result&2) *(float *)(cfg + 0x18)=-0.01f;
+        result=math_blend_scaled_count(cfg->clearance,obj,move,*(int *)((char *)cfg + 0x0),cfg->walk_angle,cfg->flags);
+        if (result&2) cfg->turn_braking=-0.01f;
         if (result&1) {
             flags|=1;
             if (move[0]*test[0]+move[1]*test[1]<speed*0.2f) flags|=2;
             {
                 float ground=coll_probe_ground_height_below(obj->position,0,0.5f);
                 float old_height=old.f[2];
-                if (*(float *)(cfg + 0x8)<old_height-ground || *(float *)(cfg + 0xC)<ground-old_height) {
+                if (cfg->max_step_up<old_height-ground || cfg->max_step_down<ground-old_height) {
                     flags|=0x22;
                     ((Vec4 *)obj->position)->q=(VecQuad)old.q;
                 }
             }
         }
         qcopy(out,move);
-    } else if ((*(int *)(cfg + 0x38)^1)&1) *(float *)(cfg + 0x18)=-0.01f;
-    if (distance<*(float *)(cfg + 0x2C)) flags|=4;
+    } else if ((cfg->flags^1)&1) cfg->turn_braking=-0.01f;
+    if (distance<cfg->gravity) flags|=4;
     return flags;
 }

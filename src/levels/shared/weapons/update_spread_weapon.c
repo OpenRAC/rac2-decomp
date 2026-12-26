@@ -4,6 +4,14 @@
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/moby.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 typedef float Vec4[4] __attribute__((aligned(16)));
@@ -45,10 +53,7 @@ typedef struct {
 
 typedef struct { u8 pad0[0x28]; int id; u8 pad2C[0x28]; float rate; u8 pad58[0x18]; float damage; u8 pad74[0x6C]; } WeaponEntry;
 
-extern PadState g_pad_state;
-extern u8 g_item_slot_to_record[];
 extern u8 g_hero_weapon_id_index NOT_SDA;
-extern WeaponRow g_weapon_l00_table[];
 extern u8 g_spread_weapon_rumble_waves[];
 extern u8 g_default_vector[] MACRO_ADDR;
 typedef struct { u8 pad[0x160]; float f160; int pad164; int i168; int i16C; float f170; int pad174; int i178; } Shake;
@@ -66,38 +71,15 @@ extern float g_local_pos_z_offset __attribute__((sda));
 extern int g_effect_state_param __attribute__((sda));
 
 extern s32 FastDecTimer(s16 *);
-extern int fast_dec_word_timer(void *);
-extern int fast_dec_float_timer(void *);
 extern void ref_L00_003D1D28_00(int, int);
-extern int get_ammo(int);
-extern int weapon_spend_ammo(int, int);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
-extern void cancel_hero_item_animation(void);
-extern void start_equipped_item_animation(void);
-extern void anim_start_blended_with_flags(void *, int, int, int, int);
-extern int actuator_play_waves(void *);
-extern void actuator_end_looping_waves(int);
-extern float math_random_angle(void);
-extern float IntToFloat(int);
-extern int PlayMobySound(int, int, void *);
 extern void ref_L00_003D1D28_01(void *, void *);
 extern void RenderRadialRingAndQuad(u8 *);
 extern void lightning_update_arcs(u8 *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
 extern u8 *part_spawn_pulled_particle(void *, int, float, float, u32, int, int, void *, int, int, int, int);
 extern void InitEffectStrips(u8 *, void *, int);
 extern s32 coll_process_hit(f32, void *, s32, void *, s32);
-extern void QueueMobyImpact(u8 *, Hit *);
 extern int StartAttachedEffect(u8 *, int, u8 *);
-extern void euler_to_matrix(void *, void *);
-extern void copy_matrix3x4(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern float FastAddRotations(float, float);
 extern int weapon_fire_damage_ray(u8 *, void *, void *, Hit *);
 
 

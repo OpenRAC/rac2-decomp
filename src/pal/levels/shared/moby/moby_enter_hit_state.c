@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 extern char g_explosion_effect_desc[] __attribute__((sda));
-extern void moby_set_state(u8 *, u8, s32);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
-extern int snd_play_from_class_bank(int, int, char *, int);
 
 /* Enters the hit state once, optionally spawning the impact effect and sound. */
 s32 moby_enter_hit_state_pal(Moby *self, s32 effect) {

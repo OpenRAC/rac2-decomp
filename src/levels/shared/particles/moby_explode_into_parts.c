@@ -2,6 +2,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 
 /* The own data of the moby that breaks. */
@@ -12,11 +14,8 @@ typedef struct {
     /* 0x300 */ u8 attached_parts[4]; /* its size is not known */
 } BreakingMoby;
 
-extern void group_destroy_attached_parts(Moby *moby, void *parts);
-extern void SetDeathBits(Moby *moby, int, int);
 extern Moby *SpawnExplosion(void *position, int, int, int, int, int, int, int, float scale, float, int, int, int,
                             void *);
-extern int PlayMobySound(int sound, int, Moby *moby);
 extern void part_spawn_masked_debris(Moby *moby, int part_mask, void *velocity, float, float, float, float, int alpha);
 
 /* Destroys a moby: it explodes with a sound, and its parts fly away. */

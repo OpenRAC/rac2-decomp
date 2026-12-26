@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_L03_003E26C8 reads the starting timer through $gp, and its float tests branch to the
    label on the mtc1 hazard nop: a -G8 unit of its own with -frac2-hazard-labels. */
@@ -32,10 +34,6 @@ extern Vec4f g_puzzle_node_directions[14];
 extern int g_path_puzzle_adjacency[14][6];
 extern u16 g_path_puzzle_duration __attribute__((sda));
 extern f32 g_puzzle_rotation_quat[4] __attribute__((sda));
-extern void vec_scale_to_length(void *, void *, f32);
-extern f32 FastVecDot(void *, void *);
-extern void mat_get_euler_angles(void *, void *);
-extern void mat_build_rotation_from_angles(void *, void *);
 extern void func_001163A0(unsigned int);
 extern void path_puzzle_generate_route(u8 *);
 extern void SelectPathStepNodes(u8 *);

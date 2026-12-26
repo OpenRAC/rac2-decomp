@@ -1,8 +1,8 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern u8 g_hero[];
-extern float vec_distance_xy(void *, void *);
-extern float ApproachValue(float *, float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Sets the target values for the hero's three blend channels from what the hero is doing, then eases the channels toward those targets. */

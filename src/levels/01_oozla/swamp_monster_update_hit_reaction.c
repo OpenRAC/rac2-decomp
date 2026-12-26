@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/ui.h"
 
 
 typedef struct {
@@ -19,12 +22,8 @@ typedef struct {
     int f2fc;
 } C0s;
 
-extern int moby_apply_damage_to_object(void *, void *, int);
 extern int ApplyObjectReaction(void *, void *, void *, int);
 extern int weapon_select_aim_target(void *, int, int, int, float, float);
-extern void FastVecSub(void *, void *, void *);
-extern float IntToFloat(int);
-extern void hud_start_overlay(int, int, float);
 extern char *g_moby_l01_table __attribute__((sda));
 extern char *g_swamp_patrol_positions __attribute__((sda));
 extern float g_swamp_monster_hit_angle __attribute__((sda));

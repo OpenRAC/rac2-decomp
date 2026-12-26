@@ -1,5 +1,6 @@
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 /* What this file reads of the moby's own data. */
 typedef struct {
@@ -16,8 +17,6 @@ extern float g_ship_trail_random_offset SDATA(D_L05_001B1C34);
 extern float g_ship_trail_step_scale SDATA(D_L05_001B1C38);
 extern int g_ship_trail_step_count SDATA(D_L05_001B1C3C);
 
-extern void gfx_draw_billboard_quad(void *position, int texture, int color, int kind, float scale, float offset,
-                                    float angle);
 
 /* Draws a row of sprites from the place where the ship was hit, back along its direction; their size changes evenly
    along the row. */

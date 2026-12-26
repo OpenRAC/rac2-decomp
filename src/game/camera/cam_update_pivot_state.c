@@ -14,12 +14,12 @@ extern void FastVecScale(void *,void *,float),FastVecSub(void *,void *,void *),l
 extern void hero_copy_vector_to_out(int, VecQuad *);
 extern void cam_compute_offset(void *,int,float);
 /* Updates the camera pivot state each frame: follows the camera axis, runs the pivot state machine and writes the resulting vector to the output. */
-void cam_update_pivot_state(char *moby, void *result)
+void cam_update_pivot_state(Camera *moby, void *result)
 {
     Vec4 base_vec, temp_vec;
 
     CameraFollow *camera = g_camera_follow_state;
-    FollowCameraTarget *state = *(char **)(moby+0x70)+0x60;
+    FollowCameraTarget *state = moby->state_buf+0x60;
     char *axis;
     int mode, blocked;
     float scalar;
@@ -67,8 +67,8 @@ void cam_update_pivot_state(char *moby, void *result)
         if (state->mode!=FOLLOW_CAMERA_FATAL_FALL) {
             FollowCameraView *mode_data;
             state->mode=FOLLOW_CAMERA_FATAL_FALL;
-            qcopy(moby+0x40,moby);
-            mode_data=*(char **)(moby+0x70)+0x20;
+            qcopy(moby->type_data,moby);
+            mode_data=moby->state_buf+0x20;
             mode_data->blend_frames=g_cam_pivot_mode_value;
             mode_data->blend_rate=1.0f/IntToFloat(mode_data->blend_frames);
         }
@@ -103,7 +103,7 @@ void cam_update_pivot_state(char *moby, void *result)
     }
     case 3: case 5: case 6: case 7:
         lerp_vector(state->pos_up,state->move_to,state->move_from,(float)state->move_frames*state->move_rate);
-        if (!state->move_hit && coll_test_point(moby+0x30,18,0,0.2f)) {
+        if (!state->move_hit && coll_test_point(moby->pos,18,0,0.2f)) {
             qcopy(state->move_to,state->pos_up); state->move_hit=1;
         }
         qcopy(result,state->pos_up);

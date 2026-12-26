@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -23,7 +25,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/hero.h"
 
 /* func_US2_002CC908, the USA v2.00 copy of func_002CB950: the same C, where
@@ -37,10 +38,8 @@ extern s32 g_menu_action_callback_a;
 extern s32 g_menu_action_callback_b;
 extern s8 g_page_options[];
 extern s32 g_menu_flags[];
-extern void select_moby_context(s32);
 extern void request_set_setting_b(s32);
 extern s32 request_begin_slot(s32, s32, s32, s32, s32);
-extern s32 menu_send_request(s32, s8 *);
 
 /* Handles one of five menu commands by number. Some call an optional callback, others open a sub screen (USA v2.00: command 4 also sets a flag). */
 s32 menu_handle_command_us2(s32 command) {

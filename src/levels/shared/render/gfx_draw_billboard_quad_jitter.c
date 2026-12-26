@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* Quad vertices, basis vectors and the renderer packet share 16-byte vector storage. */
 typedef struct { Vec4 row[3]; Vec4 position; } Frame;
@@ -12,21 +15,8 @@ typedef struct {
 } RenderPacket;
 
 extern Vec4 g_jitter_billboard_quad_corners[4];
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void gfx_world_to_screen_unit(int, float *, float *);
-extern void FastVecCross(char *, char *, char *);
-extern void draw_world_quad(char *, int, int);
 extern char g_camera_l04_position[];
-extern void FastVecSub(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void euler_rotation_basis(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
 
 /* Draws a camera-facing quad, then redraws it with jittered projected screen UVs. */
 void gfx_draw_billboard_quad_jitter(Vec4 *position, float size, float offset, float roll,

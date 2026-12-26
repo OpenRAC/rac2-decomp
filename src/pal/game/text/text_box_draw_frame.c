@@ -1,10 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/gameplay.h"
 
 /* func_PAL_0033A248, the PAL copy of func_003384C0: the same C. */
-
-
-
 
 
  /* text width */
@@ -42,7 +40,6 @@ typedef struct {
     float fB0;
 } ViewState;
 extern ViewState g_view_params;
-extern void UpdateViewContext(void);
 extern int widget_get_id(void);
 extern void gfx_draw_scaled_object_two_axes(int, float, float, unsigned int, float, float, float);
 

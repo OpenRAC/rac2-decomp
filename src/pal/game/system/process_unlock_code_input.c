@@ -1,9 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
+
 #include "structs/pad.h"
-extern int snd_play_from_global_bank(int, int, int);
-extern PadState g_pad_state;
 extern int g_unlock_code_length __attribute__((sda));
 extern short g_unlock_code_input[] MACRO_ADDR;
 extern u8 g_unlock_code_table[];
@@ -12,7 +11,6 @@ extern u8 g_item_owned_flags[] MACRO_ADDR;
 extern u8 g_game_flag_table[];
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_unlock_code_entered MACRO_ADDR;
-extern void moby_mark_flag_and_append_to_list(int);
 extern void value_set_entry_by_index_pal(int, int);
 
 /* Corresponds to RAC1 process_unlock_code_input. */

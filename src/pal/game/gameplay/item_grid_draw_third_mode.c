@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/render.h"
+#include "game/ui.h"
 
-extern void DrawItemGrid(int *);
 extern char g_help_pending_entries[];
 extern int g_item_grid_third_mode_desc_a __attribute__((sda));
 extern int g_item_grid_third_mode_desc_b __attribute__((sda));
@@ -86,7 +87,6 @@ void item_grid_draw_first_mode_pal(UiItemScreen *menu)
     DrawItemGrid(params);
 }
 
-extern void widget_set_position(char *p, float x, float y, float zero, float zero2);
 extern float g_info_panel_counter_x0 __attribute__((sda));
 extern float g_info_panel_counter_x1 __attribute__((sda));
 extern float g_info_panel_counter_x2 __attribute__((sda));

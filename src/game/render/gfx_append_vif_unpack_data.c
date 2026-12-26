@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
 
 /* A -G0 unit of its own: retail loads D_001B22A8 absolutely (lui/lw) everywhere except the
    store in the call's delay slot, which the assembler turns into the one-instruction $gp form
@@ -7,7 +7,6 @@
 extern unsigned char *g_dma_packet_cursor __attribute__((sda));
 
 /* func_00282B50 is a quadword copy: (destination, source, byte count). */
-extern void FastMemCopy(void *destination, void *source, int bytes);
 
 /* Appends a four-word packet header to the buffer at D_001B22A8 (a tag with the quadword count,
    a zero word, a fixed word, and a word built from a0 and the count), then copies count

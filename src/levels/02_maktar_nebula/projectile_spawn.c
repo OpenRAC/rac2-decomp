@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
 /* func_L02_004216F0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -10,12 +12,7 @@
    -g gives the two nops retail has before its `div.s` (a -g unit's line labels). */
 
 
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
 extern void moby_rebuild_frame_from_transform(u8 *);
-extern int PlayMobySound(int, int, void *);
 extern float g_projectile_start_value __attribute__((sda));
 extern float g_projectile_l02_speed __attribute__((sda));
 extern float g_projectile_range __attribute__((sda));

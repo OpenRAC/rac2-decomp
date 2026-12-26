@@ -1,22 +1,19 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/particles.h"
+#include "game/ui.h"
 
 extern UiState *g_ui __attribute__((sda));
 extern char g_records_widget_data_a[];
 extern char g_records_widget_data_b[];
 
 extern void *image_table_find(int, int);
-extern void bar_init(void *, int, int, void *, void *);
 extern void bar_set_height(void *, int);
 extern void bar_set_max(void *, int);
 extern void bar_set_value(void *, int);
-extern void bar_set_fill_colors(void *, int, int);
-extern void bar_set_other_colors(void *, int, int);
 extern void bar_set_back_color(void *, unsigned int);
 extern void bar_set_unk_38(void *, int);
 extern void hud_init(void *, void *, void *);
-extern void icon_init(void *, void *, void *);
-extern int *widget_get_colors(void *);
 extern void *icon_get_frame(void *);
 extern void text_panel_init(void *, void *);
 

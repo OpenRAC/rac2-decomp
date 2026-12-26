@@ -1,21 +1,11 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 extern char g_camera_l02_position;
-extern float fast_vec_dist();
-extern void moby_update_ground_check();
-extern int FloatToInt(float);
-extern float FastAddRotations(float, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int FloatToInt(float);
-extern float FastAddRotations(float, float);
-extern void enemy_spawn_child_parts(void *, void *, int, int);
 extern void enemy_attach_turn_child_parts_pal(float, void *, void *, int, void *);
-extern void group_sync_counter(void *, void *);
-extern void *moby_get_hit(void *, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void actor_tear_down_pal(char *);
 extern void actor_update_loop_effect(char *);

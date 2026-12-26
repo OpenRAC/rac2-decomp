@@ -4,20 +4,18 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 extern char *g_moby_instance_table;
 
-extern SoundVoices g_sound_state;
 extern int g_beam_active_flag __attribute__((sda));
 extern int g_beam_done_flag __attribute__((sda));
 extern int g_beam_age_limit __attribute__((sda));
 extern int g_beam_blocked_flag __attribute__((sda));
-extern int IsPointInCuboid(void *, int);
-extern void snd_stop_voice(int);
-extern int moby_count_group_not_in_state(int, int);
 extern void start_vendor_beam_pulse(void *);
 extern int FastDecTimer(void *);
-extern int snd_play_from_class_bank(int, int, void *, int);
 extern void streak_effect_update(void *);
 extern void gfx_draw_electric_beam(void *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
@@ -45,14 +43,14 @@ static __inline__ void clear_link(SnivelakLightningBeamVars *pvars)
 void lightning_l16_beam_update(Moby *moby)
 {
     SnivelakLightningBeamVars *pvars = moby->pvars;
-    char *target;
+    Moby *target;
     int voice;
     VoicePoolRow *voice_record;
     if (moby->state != 0) {
         if (moby->state == 1) {
             target = g_moby_instance_table + pvars->linked_moby * 256;
-            if (target == 0 || *(unsigned char *)(target + 0x20) == 254 || *(unsigned char *)(target + 0x20) == 253) {
-                if (IsPointInCuboid((&g_hero.motion), pvars->cuboid_index)) {
+            if (target == 0 || target->state == 254 || target->state == 253) {
+                if (IsPointInCuboid((g_hero.motion.pos), pvars->cuboid_index)) {
                     clear_link(pvars);
                     moby->state = 2;
                     goto active;

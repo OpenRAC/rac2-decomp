@@ -1,14 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
+
 #include "pvars/falling_chunk.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 
 extern unsigned char *g_hit_result[];
-extern MusicStreamState g_music_state;
-extern int snd_resume_music_stream(void);
-extern void moby_set_byte_on_group(int, int);
 extern void STUB_printf(const char *, ...);
 extern char g_str_hero_under_falling_debug[];
 extern int g_surface_height_tiles[] __attribute__((sda));

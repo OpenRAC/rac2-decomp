@@ -1,6 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 typedef struct {
     u8 q[8];
@@ -14,9 +15,6 @@ typedef struct {
 extern f32 g_slim_ship_turn_rate __attribute__((sda));
 extern f32 g_slim_ship_accel __attribute__((sda));
 
-extern void moby_set_state(void *, int, int);
-extern void moby_update_ground_check(void *);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 
 /* Starts the object falling; when not quiet it first lifts the object a little and gives it a downward push. */
 void moby_start_drop(Moby *self, s32 quiet) {

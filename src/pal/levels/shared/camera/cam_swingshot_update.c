@@ -1,21 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
 typedef struct CameraGlobals {char pad[0x190];char *follow;} CameraGlobals;
 extern CameraGlobals D_L00_001B8C80_1;
 extern float math_step_spring_damper_stored(float, float, char *, float, float, float);
-extern void FastVecAdd(char *, char *, char *);
 extern f32 ApproachValue(char *,float,float);
-extern void FastVecSub(char *,char *,char *);
-extern void vec_scale_to_length(char *,char *,float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastVecDot(char *,char *);
-extern float FastVecLength(char *);
-extern float fast_arc_tan(float,float);
 extern int FastDecTimer(char *);
 extern int g_current_map_index MACRO_ADDR;
 extern short *g_turn_state_table[];

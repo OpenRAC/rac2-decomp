@@ -1,8 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-extern int FloatToInt(float value);
-extern void vec_scale_to_length(void *out, void *in, float scale);
-extern void FastVecCross(void *out, void *a, void *b);
+#include "vector_math.h"
 extern float g_projectile_speed_normal __attribute__((sda));
 extern float g_projectile_speed_alt __attribute__((sda));
 extern float g_projectile_range_normal __attribute__((sda));

@@ -1,14 +1,11 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/camera.h"
 
 extern char g_hero_l01_state_block[];
-extern void FastVecScale(void *, const void *, float);
-extern void FastVecAdd(void *, const void *, const void *);
-extern void FastVecSub(void *, const void *, const void *);
-extern void vec_scale_to_length(void *, const void *, float);
-extern void coll_push_vector_from_negative_axes(void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern float cam_get_view_space_angle(void *);
 extern float cam_get_view_space_height(void *);
 extern int math_solve_quadratic(float *, float *, float, float, float);
 extern char g_ground_normal[];

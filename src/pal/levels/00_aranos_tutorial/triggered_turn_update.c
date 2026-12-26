@@ -1,6 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/hero.h"
+#include "game/camera.h"
+
 #include "pvars/triggered2759.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,23 +17,8 @@ extern int g_current_map_index __attribute__((sda));
 extern int g_game_l00_mode __attribute__((sda));
 extern char *g_aranos_launch_poses __attribute__((sda));
 extern int g_turn_state_table[];
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void euler_rotation_basis(void *,void *);
-extern void euler_to_matrix(void *,void *);
-extern float FastAddRotations(float,float);
-extern float FastDiffRots(float,float);
-extern void moby_mark_table_entry_flagged(int);
-extern void moby_set_state(void *,int,int);
-extern int moby_count_group_not_in_state(int,int);
 extern void StepAngleTowardTarget(void *,int,float,float);
-extern int flag_set_first_pending(void *);
-extern void level_capture_checkpoint_state(void *,void *);
-extern int PlayMobySound(int,int,void *);
 extern void hero_reset_position_and_direction_pal(void *,void *,int,int);
-extern void hero_start_target_state(void *,int,float);
-extern void moby_set_flag_bit(void *,int);
-extern void cam_lock_entry(int);
 extern int cam_is_trigger_ready(int);
 
 /* Turns the object by a set angle when triggered, with a sound and an optional camera cut, then settles at the final angle (PAL copy). */

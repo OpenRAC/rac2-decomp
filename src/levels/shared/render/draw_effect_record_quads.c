@@ -2,6 +2,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/collision.h"
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct {
     float vertex[4][4];
@@ -20,21 +25,6 @@ extern short g_beam_quad_shape_table[][4][2] SDATA(D_L00_001AF6D8);
 extern short g_beam_quad_uv_table[][4][2] MACRO_ADDR;
 extern float g_quad_beam_directions[][4];
 extern float g_quad_beam_corner_uvs[][2];
-extern char *level_get_slot_body(int, int);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern int FloatToInt(float);
-extern float math_wrap_angle_to_pi(float);
-extern float FastSin(float);
-extern float math_fabs(float);
-extern int FastTweenColor(int, int, float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecCross(void *, void *, void *);
-extern float FastCos(float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void draw_world_quad(void *, void *, int);
 
 /* Builds and submits the two quads for each active effect record. */
 void DrawEffectRecordQuads(Moby *object)

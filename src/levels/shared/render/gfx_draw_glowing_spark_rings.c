@@ -2,7 +2,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 
 /* Tuning words read by func_L08_003CC4B8. */
@@ -23,16 +24,8 @@ extern int g_spark_ring_particle_param __attribute__((sda));
 extern int g_frame_l08_counter MACRO_ADDR;
 extern char g_hero_position_vec[];
 
-extern int math_random_int_below(int);
-extern void vec_random_direction(void *, float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
 extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, int, int, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float IntToFloat(int);
-extern float math_fabs(float);
-extern int FastTweenColor(int, int, float);
 
 /* The parameter block of the shared spawn routines (func_L04_003A1A78 and its siblings). */
 typedef struct {
@@ -55,7 +48,6 @@ extern int g_water_spawn_counts[2] __attribute__((sda));
 /* Kind 7 consumes seven halfwords; the full owner extent remains unknown. */
 extern int g_water_small_spawn_value_a __attribute__((sda));
 extern int g_water_small_spawn_value_b __attribute__((sda));
-extern void water_init_object(L08SpawnBlock *);
 
 /* Runs the shared spawn routines for the object, unless the level's player (the entity at
    g_hero.ship_moby, kind 0x45) is alive while the mode word at +0x2294 is 0x31. The count

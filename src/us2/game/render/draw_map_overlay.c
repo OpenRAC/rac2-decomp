@@ -14,6 +14,11 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "vector_math.h"
 
 /* Adapted from Lombyte's project (GPL-3.0): src/assembly/textbin/ui/map/draw_map_overlay.c. */
 typedef struct DmaTag { u32 tag, addr, vif0, vif1; } DmaTag;
@@ -134,23 +139,11 @@ extern f32 g_map_sprite_height_scale_b __attribute__((sda));
 extern f32 g_map_sprite_width_scale_c __attribute__((sda));
 extern f32 g_map_sprite_height_scale_c __attribute__((sda));
 extern void SetupGifPaging(s32);
-extern void DoGifPaging(void);
-extern void VU1_addGSregister(s32,s64);
-extern void gfx_set_scissor_clamped(s32,s32,s32,s32);
-extern s32 GetIconFrame(s32,s32);
 extern u64 GetFrameTexture(s32);
-extern void AppendScreenRectPacket(s32,s32,s32,s32,u64,s32);
-extern f32 FastAddRotations(f32,f32);
-extern void DrawRotatedSprite(f32,f32,f32,f32,f32,s32,s32,u64);
 extern void DrawHudSpriteSubpixel(s32,s32,s32,s32,s32,s32,s32);
 extern void text_format_localized_amount(s32,void *);
-extern void *memset(void *,s32,u32);
-extern void text_draw_window_medium(void *,u64,void *,s32);
-extern void text_draw_window_small(FontWindow *,u64,char *,s32);
-extern char *GetLocalizedString(s32);
 extern void map_draw_class_markers_us2(f32,f32,f32,f32,f32);
 extern s32 GetSpecialMapCoordinates(f32,f32,f32 *,f32 *,s32);
-extern void map_convert_world_to_map_position(f32,f32,f32 *,f32 *,s32);
 extern s32 moby_get_current_variant_index(void);
 
 /* UNK_NoMapAvailable */

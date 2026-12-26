@@ -2,11 +2,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
-extern float math_random_float_range(float, float);
-extern void FastVecScale(void *, void *, float);
 extern void part_spawn_spark_effect(Vec4 *, void *, float);
-extern unsigned char *part_spawn_bubble(Vec4 *, Vec4 *, float, float);
 
 /* Joint branches and velocity copy follow RAC1 emit_hero_randomized_motion_effects
  * in overlays/shared/hero_idle_and_animation.c (OpenRAC/rac1-decomp, GPL-3.0). */

@@ -1,13 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern int GetFirstMobyInGroup(u8 **out, int index, int activate, int reset);
-extern float fast_arc_tan(float x, float y);
-extern char *moby_get_private_value_4(u8 *object);
-extern char *moby_get_private_value_0(u8 *object);
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/ui.h"
 extern void STUB_printf(const char *format, ...);
-extern void update_moby_animation_state(u8 *object);
-extern void hero_copy_field_to_moby(u8 *object);
 extern void func_002A0F48(u8 *object);
 extern char g_str_pool_alloc_child_debug[];
 extern char g_str_pool_alloc_owner_debug[];
@@ -72,7 +69,7 @@ u8 *pool_alloc_owned_object(Moby *owner, VecQuad *position, float *direction)
         *(int *)(child + 0xf0) = 0;
         *(int *)(child + 0xf4) = 0;
         *(float *)(child + 0xf8) = fast_arc_tan(direction[0], direction[1]);
-        head_part = (u8 *)moby_get_private_value_4(child);
+        head_part = (u8 *)moby_get_hit_reaction(child);
         if (head_part != 0)
             *(VecQuad *)(head_part + 0x80) = *(VecQuad *)direction;
         else
@@ -90,10 +87,10 @@ u8 *pool_alloc_owned_object(Moby *owner, VecQuad *position, float *direction)
         child[0x6d] = 255;
         update_moby_animation_state(child);
         *(int *)(child + 0x98) = *(int *)(*(u8 **)(child + 0x24) + 0x10);
-        hero_copy_field_to_moby(child);
+        moby_copy_hero_light(child);
         func_002A0F48(child);
         result = child;
-        part = (u8 *)moby_get_private_value_0(result);
+        part = (u8 *)moby_get_target_info(result);
         if (part != 0) {
             *(int *)(part + 0x24) = 0;
             *(int *)(part + 0x20) = 0;

@@ -1,19 +1,18 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/impact.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+
 #include "pvars/barlow_effect_emitter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern void FastVecScale(void *, void *, float);
 extern char *part_spawn_object_following_effect(void *, void *, unsigned int, int, int, int, int, int, float, float);
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, unsigned char, void *);
 extern void part_spawn_particle_burst_l03_pal(void *, void *, void *, void *, void *, int, unsigned char);
-extern void vec_local_offset_to_world(void *, void *, float, float, float);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void DeleteMoby(void *);
 extern float g_barlow_emitter_pieces_a[] SDATA(D_L04_001B1830);
 extern float g_barlow_emitter_pieces_b[] SDATA(D_L04_001B1828);
 extern float g_barlow_emitter_pieces_c[] SDATA(D_L04_001B1820);
@@ -62,14 +61,8 @@ extern u8 *g_moby_l04_pool __attribute__((sda));
 extern float g_barlow_enemy_move_time __attribute__((sda));
 extern u8 g_barlow_enemy_data_block[8] __attribute__((sda));
 extern u8 g_camera_l04_position[];
-extern float coll_probe_ground_height_below(void *, int, float);
-extern int FloatToInt(float);
 extern void MoveCtl_Init(void *);
-extern int math_random_int_range(int, int);
-extern void hero_copy_field_to_moby(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void gadgetron_hound_flag_group(void *);
 extern int weapon_select_aim_target(void *, int, void *, int, float, float);
@@ -159,7 +152,7 @@ typedef struct {
 void barlow_enemy_update_common_pal(Moby *moby)
 {
     D0C0Vars *vars = moby->pvars;
-    u8 *hit;
+    Impact *hit;
     int result;
 
     moby->alpha = 128;
@@ -210,7 +203,7 @@ void barlow_enemy_update_common_pal(Moby *moby)
         vars->f120 = 0.5f;
         vars->h300 = math_random_int_range(100, 583);
         vars->i31C = 0;
-        hero_copy_field_to_moby(moby);
+        moby_copy_hero_light(moby);
         vars->f230 = moby->scale;
         vars->f220 = vars->f30;
         vars->b28 = 0;
@@ -226,7 +219,7 @@ void barlow_enemy_update_common_pal(Moby *moby)
         moby->shadow_range = 22;
     }
     hit = (u8 *)moby_get_hit(moby, 0x230000, 0);
-    if (hit && hit[0x28] == 8) {
+    if (hit && (hit->kind) == 8) {
         moby->state = 8;
         moby->command = 4;
     }

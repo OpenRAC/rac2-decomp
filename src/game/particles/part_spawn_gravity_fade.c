@@ -3,8 +3,8 @@
 #include "structs/particle.h"
 #include "structs/particles/fading_drift_alt.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
-extern int subtract_integer_with_clamp(int value);
 extern void part_update_spin_falling(Particle *particle);
 extern u8 *g_gravity_fade_particle_texture[];
 

@@ -1,6 +1,6 @@
-#include "names.h"
-/* Initialize the camera tracking parameters and resolve its initial target. */
 #include "common.h"
+#include "vector_math.h"
+/* Initialize the camera tracking parameters and resolve its initial target. */
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -20,8 +20,6 @@ typedef struct CamMobyVars {
 } CamMobyVars;
 
 extern int moby_get_joint_matrix(void *, void *, int, int);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_by_object_or_given(void *, void *, void *, int);
 extern void moby_get_joint_midpoint(void *, int, void *);
 /* Sets up a new camera object's tracking values and finds its first target position. */

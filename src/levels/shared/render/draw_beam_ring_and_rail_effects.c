@@ -4,6 +4,8 @@
  */
 #include "common.h"
 #include "structs/vector.h"
+#include "game/render.h"
+#include "vector_math.h"
 typedef struct { Vec4 vertex[4]; int color[4]; float uv[8]; u64 primitive, texture, mode, flags; } SurfacePacket;
 extern float g_ribbon_core_scroll_u __attribute__((sda)), g_ribbon_core_scroll_speed __attribute__((sda));
 extern int g_ribbon_l00_draw_param_a __attribute__((sda)), g_ribbon_l00_draw_param_b __attribute__((sda));
@@ -15,10 +17,7 @@ extern Vec4 g_lightning_ribbon_inner_points[], g_lightning_ribbon_outer_points[]
 extern char g_camera_l00_position[];
 extern void DrawScrollingRibbonColored(void *, int, int, float, float, float, int, int);
 extern void DrawLightningArcSparks2(void *), DrawBeamOriginCameraFacingQuads(void *);
-extern u64 GetEffectTextureDescriptor(int);
 extern void FastVecSub(void *, void *, void *), FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void draw_world_quad(void *, void *, int);
 /* Draws the beam effect: two glowing ribbons, the lightning sparks, the beam origin quads and a ring of scrolling surface quads around the beam. */
 void DrawBeamRingAndRailEffects(void *object)
 {

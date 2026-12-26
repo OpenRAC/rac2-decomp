@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern unsigned char g_ship_settings_byte_a;
 extern unsigned char g_ship_settings_byte_b;

@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* These four resident thunks need the -mno-split-addresses profile to come out exact:
  * without it this cc1 schedules the constant's `lui` between retail's `lui $v0,%hi` /

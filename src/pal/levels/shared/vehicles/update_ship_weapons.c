@@ -1,8 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
 /* func_PAL_L05_00449FF0, the PAL copy of func_L05_00443D08: the same C, where the five weapon
    timers are scaled to 50 Hz as they are stored, the 1/60 step becomes 0.02, the frame counts
    5, 7, 8 and 10 become 4, 6, 7 and 8, and the first three timer globals are read as ints. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -39,12 +39,10 @@ extern void FastVecSub(void *,void *,void *),FastVecAdd(void *,void *,void *),ve
 /* The sound call and the four spawners below return a value this function ignores. Declaring them
    void changes the code: their call_value is what ends the zero register's dependence on the later
    `v0 = 5`, which orders each clear's por after its constant and keeps the upgrade test in v1. */
-extern int PlayMobySound(int,int,void *);
 extern void slot_subtract_value_clamped(int,int);
 extern char *moby_spawn_shot_effect_pal(void *,void *,float,void *,int,int,int,int,int);
 extern char *feltzin_shot_create_pal(void *,void *,int,void *,int),*moby_spawn_directed_effect_pal(void *,void *,int,void *,int),*projectile_spawn_with_target_pal(void *,void *,int,void *,int,int),*projectile_l05_spawn_pal(void *,void *,int,void *,int);
 extern int snd_play_from_class_bank(int,int,void *,int),actuator_play_waves(void *);
-extern void snd_stop_voice(int);
 /* Fires the ship's weapons for one frame: a pair of shots on input bit 0x40, four weapons on
    input bit 0x20, each behind its own timer, and a held weapon on 0x80, whose ammunition
    recharges every third frame while it is released. */
@@ -53,7 +51,7 @@ void UpdateShipWeapons_pal(Moby *moby, char *ship)
     Vec4 vec_a, vec_b, vec_c, vec_d, vec_e, vec_f;
     char *driver_state = *(char **)((u8 *)ship + 0x70);
     UpdateShipWeaponsVars *vars = moby->pvars;
-    char *shot;
+    Moby *shot;
     int mode, index;
 
     if (*(short *)((u8 *)driver_state + 0xd8) && (g_feltzin_mission_index & 1))
@@ -74,7 +72,7 @@ void UpdateShipWeapons_pal(Moby *moby, char *ship)
         PlayMobySound(3, 0, moby);
         shot = moby_spawn_shot_effect_pal(moby, &vec_c, -1.0f, &vec_d, 0x2020ff, 0x20207f, 0, mode, 0);
         if (shot) {
-            char *shot_vars = *(char **)((u8 *)shot + 0x68);
+            char *shot_vars = shot->pvars;
             *(int *)((u8 *)shot_vars + 0x28) = 0;
             *(float *)((u8 *)shot_vars + 0x10) += *(float *)((u8 *)driver_state + 0x30);
             *(float *)((u8 *)shot_vars + 0x14) += *(float *)((u8 *)driver_state + 0x34);
@@ -92,7 +90,7 @@ void UpdateShipWeapons_pal(Moby *moby, char *ship)
         FastVecSub(&vec_d, &vec_b, &vec_e);
         shot = moby_spawn_shot_effect_pal(moby, &vec_e, 1.0f, &vec_d, 0x2020ff, 0x20207f, 0, mode, 0);
         if (shot) {
-            char *shot_vars = *(char **)((u8 *)shot + 0x68);
+            char *shot_vars = shot->pvars;
             *(int *)((u8 *)shot_vars + 0x28) = 0;
             *(float *)((u8 *)shot_vars + 0x10) += *(float *)((u8 *)driver_state + 0x30);
             *(float *)((u8 *)shot_vars + 0x14) += *(float *)((u8 *)driver_state + 0x34);

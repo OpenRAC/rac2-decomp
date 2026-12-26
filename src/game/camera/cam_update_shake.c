@@ -1,19 +1,11 @@
 #include "common.h"
 #include "structs/camera.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 typedef struct {float amplitude, offset; int frames, longest;} CameraShake;
 extern CameraSystem g_active_camera;
 extern float g_camera_shake_frequency __attribute__((sda));
-extern int fast_dec_word_timer(void *);
-extern float IntToFloat(int);
-extern float FastNormalizeAngle(float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_set_direction_with_complement(void *, void *, float);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 /* Shakes the camera for a short time, fading out as the frames run down. */
 void cam_update_shake(CameraShake *shake, int mode)
 {

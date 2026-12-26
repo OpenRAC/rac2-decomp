@@ -1,11 +1,13 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/pad.h"
-extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
-extern int GetIconFrame(int, int);
-extern void hud_draw_sprite(int, int, int, int, int, int);
+#include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/audio.h"
 extern int g_menu_panel_fill_color __attribute__((sda));
 
 /* Draws a small check box at the given spot, with a tick mark inside when it is on. */
@@ -18,7 +20,6 @@ void DrawMenuCheckBox(int x, int y, int show)
 }
 
 extern int g_menu_highlight_fade_frames __attribute__((sda));
-extern int FastTweenColor(int, int, float);
 /* Gives a highlight color that fades from one color to another as a timer counts up. */
 int menu_blend_highlight_color(int start, int first, int second)
 {
@@ -38,7 +39,6 @@ int menu_blend_highlight_color(int start, int first, int second)
 extern void menu_stream_chunk_table_init(int);
 extern char *menu_stream_chunk_claim_free(int);
 extern void menu_clear_block_fields(void);
-extern void menu_clear_counter(void);
 extern void popup_set_flag_on(void *);
 extern volatile int g_menu_panel_active;
 extern UiState *g_ui __attribute__((sda));
@@ -57,9 +57,7 @@ int save_slot_list_enter(char *object)
 }
 
 extern void SetupGifPaging(int);
-extern void DoGifPaging(void);
 extern unsigned long long load_texture_file(int);
-extern void DrawTexturedQuad(int, char *, int, int, int, int, int, int, unsigned long long, unsigned long long);
 extern int g_menu_texture_a_width __attribute__((sda));
 extern char *g_menu_texture_a_data;
 extern int g_menu_texture_a_height;
@@ -131,9 +129,6 @@ extern char g_str_save_slot_thousands_fmt[] NOT_SDA;
 extern char g_str_save_slot_score_millions_fmt[] NOT_SDA;
 extern char g_str_save_slot_date_fmt[] NOT_SDA;
 
-extern void text_draw_medium(int, int, long, char *, int);
-extern int text_draw_centered_medium(int, int, u64, char *, int);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, char *, ...);
 
 /* Draws the four save slots with play time, extra count, score and date, or an empty-slot message. */
@@ -257,7 +252,6 @@ typedef struct {
 } PagePreview;
 
 extern char g_map_overlay_state[];
-extern PadState g_pad_state;
 
 extern PagePreview g_page_preview;
 extern u8 g_page_planet_missions[];
@@ -270,13 +264,6 @@ extern int g_vram_frame_base __attribute__((sda));
 extern char g_loader_movie[];
 
 extern int map_find_table_index(int);
-extern void map_set_current_and_refresh(int);
-extern int snd_play_from_global_bank(int, int, void *);
-extern int menu_update_entry_states(void);
-extern int menu_list_active_entries(int *, int *, int *, int);
-extern void menu_restore_saved_screen_image(int);
-extern int req_push_queue(char *, int);
-extern int req_launch_queued(char *);
 
 /* Handles buttons on the page list: moves between pages and rows, goes back, or opens the page's own screen. */
 int mission_list_update(PageMenu *menu)

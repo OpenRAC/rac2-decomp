@@ -91,4 +91,6 @@ typedef struct MusicStreamState {
     MusicStreamChannel transition; /* 0x8C: the bridge */
 } MusicStreamState; /* 0xB0 */
 
+extern MusicStreamState g_music_state;
+
 #endif /* MUSIC_H */

@@ -2,11 +2,8 @@
 #include "pvars/combat_actor.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern float fast_arc_tan(float, float);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
 
 /* Moves the actor's effect point to a spot around the target position at arg1: the heading from
    the target to the actor plus up to a quarter turn either way, at a distance of 8 plus or minus

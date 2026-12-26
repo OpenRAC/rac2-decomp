@@ -1,14 +1,13 @@
+#include "common.h"
 #include "structs/camera_view.h"
-#include "names.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 #define GLOW_TEXTURE 44
 
 extern CameraPosition g_camera_l00_state[];
-extern void gfx_init_quad_packet_state(void *quad, int texture, int adds, int); /* sets clamp, tex0, tex1 and alpha */
-extern void euler_to_matrix(void *matrix, void *angles);
-extern void draw_world_quad(void *quad, void *matrix, int);
 
 /* Draws a flickering glow at a position, facing the camera, 0.25 units nearer to it and turned at random. It is three
    quads over each other, each half as big as the one before: a faint one, one in the colour, and a white one. */

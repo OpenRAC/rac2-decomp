@@ -1,15 +1,16 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/particle_emitter4075.h"
-
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/math.h"
 
 extern float g_spark_burst_threshold __attribute__((sda));
 extern float g_level_float_param __attribute__((sda));
-extern void *moby_get_hit(char *, int, int);
 extern void part_l01_spawn_ring_of_sparks(char *, int, float, float, float, float);
-extern int PlayMobySound(int, int, char *);
 
 /* When hit, bursts into a spray of pieces and removes itself. */
 void burst_on_hit_update_pal(Moby *moby)
@@ -38,14 +39,8 @@ void burst_on_hit_update_pal(Moby *moby)
 }
 
 
-
-
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern int cam_moby_update(char *);
-extern void moby_set_state(char *, int, int);
-extern void DeleteMoby(char *);
 extern void flying_fragment_update(unsigned char *);
 
 /* A fragment flying through the air; it fades out and is removed. */
@@ -69,22 +64,15 @@ void flying_fragment_update_pal(Moby *moby)
     }
 }
 
-extern SoundVoices g_sound_state;
 /* Keep this absolute address as one assembler macro under -G0. */
 extern char g_effect_vector[] __attribute__((sda));
 extern int func_0035CBA0(char *, int, int);
-extern void moby_set_byte_on_group(int, int);
 extern int func_003A0948(int, int, char *);
-extern void FastVecAdd(void *, void *, void *);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int,
                                    float, float, int, int, int, int);
 extern void part_spawn_masked_debris_pal(char *, int, void *, int, float, float, float, float);
 extern void part_spawn_scaled_bolts_pal(char *, int, float);
 extern void func_00350388(char *);
-extern int math_random_int_range(int, int);
-extern float vec_distance_xy(void *, void *);
-extern int fast_dec_word_timer(void *);
-extern void snd_stop_voice(int);
 extern void part_emit_facing_pal(char *);
 
 /* func_PAL_L06_00461504, the PAL copy of func_L06_0045C3E8: the same C, where the three
@@ -151,6 +139,5 @@ void particle_l06_emitter_update_pal(Moby *moby)
     }
     moby->hit_slot = 0xFF;
 }
-
 
 

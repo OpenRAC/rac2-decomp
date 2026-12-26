@@ -4,20 +4,17 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
-extern SoundVoices g_sound_state;
 typedef struct { unsigned char prefix[0x80]; Vector position; } PlayerPosition;
 extern char *g_hit_l06_result;
 extern int g_game_l06_frame_counter MACRO_ADDR;
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
-extern int hero_is_current_selected_id(void *);
-extern void moby_set_state(void *, int, int);
-extern int coll_test_point(void *, int, void *, float);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Raise and lower a platform while maintaining its motion sound. */
 void rising_l06_platform_update(Moby *moby)
@@ -132,5 +129,5 @@ stop:
         moby->glow_color = mid | brightness;
     }
     FastVecSub(delta, moby->position, oldPosition);
-    mat_combine_and_store(&state->ride, delta, oldRotation, moby->rot);
+    moby_ride_from_poses(&state->ride, delta, oldRotation, moby->rot);
 }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/text.h"
 
 /* Rotated sprite construction follows RAC1 draw.c (GPL-3.0). */
 typedef struct { unsigned int tag, addr, vif0, vif1; } QuadDmaTag;
@@ -150,7 +151,6 @@ void gfx_call_frame_helper_zero(void)
 /* func_0027C540: defined in 0027B948-g8.c. */
 
 
-
 /* Defined in 0027C878-g8.c. */
 
 extern int g_world_draw_callback_count[] __attribute__((sda));
@@ -264,9 +264,6 @@ extern float FastCos(float);
 
 extern int FastTweenColor(float, int, int);
 
-extern char *GetLocalizedString(int);
-
-extern int text_draw_centered_medium(int, int, long, unsigned char *, int);
 
 /* Draws a line of text that slowly changes colour back and forth. */
 void text_draw_pulsing(void)
@@ -307,9 +304,6 @@ extern volatile unsigned char g_language[] __attribute__((sda));
 extern unsigned char g_toggle_option_b[] __attribute__((sda));
 extern int g_screen_width[] __attribute__((sda));
 extern unsigned char g_str_pulsing_window_text[];
-extern void FontSetWindow(unsigned short *, int, int, int, int, int, int, int, int);
-extern void text_draw_window_medium(unsigned short *, unsigned long, unsigned char *, int);
-extern void text_draw_medium(int, int, unsigned long, unsigned char *, int);
 extern unsigned int func_001157AC(unsigned char *);
 extern void gfx_draw_rounded_box(int, int, int, int, int, int);
 

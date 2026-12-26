@@ -6,23 +6,19 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "game/collision.h"
 
 /* The bodies that reach a global through $gp live in this -G8 sibling of
    L06_0033BDC0.c; the declarations carry the sda attribute so that cc1 emits
    the one-instruction $gp form the retail code has. */
 
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int,
-                               int, int, int);
-extern void moby_compute_local_point(char *, float *, float, float, float);
 extern void part_emit_rings(char *);
-extern void DeleteMoby(void *);
-extern void anim_start_immediate();
-extern float FastDiffRots(float, float);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern int PlayMobySound(int, int, char *);
 
 extern float g_spark_explode_param_c __attribute__((sda));
 extern float g_spark_explode_param_b __attribute__((sda));
@@ -68,9 +64,6 @@ void spark_burst_on_hit_update(char *moby_in)
    level's step, and it is retired when its angle has turned too far */
 extern void oscillating_height_update(char *a0);
 
-extern SoundVoices g_sound_state;
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern void snd_stop_voice(int);
 
 /* a moby that wakes up: it takes the level's step, and it gives its handle
    back when the moby it is attached to is gone */
@@ -80,7 +73,7 @@ void parent_linked_sound_update(char *moby_in)
     Moby *moby = moby_in;
     ParentLinkedSoundVars *vars;
     char *parent_vars;
-    char *parent_moby;
+    Moby *parent_moby;
     VoicePoolRow *sound_slot;
     int parent_index;
     int sound_handle;
@@ -105,7 +98,7 @@ void parent_linked_sound_update(char *moby_in)
         parent_moby = g_moby_l06_table[0] + (parent_index << 8);
         if (parent_moby == 0)
             break;
-        parent_vars = *(char **)(parent_moby + 0x68);
+        parent_vars = parent_moby->pvars;
         moby->position[2] = *(float *)(parent_vars + 0) * vars->height_scale
                                + vars->base_z;
         if (*(float *)(parent_vars + 0) != vars->last_amount) {
@@ -150,12 +143,7 @@ void parent_linked_sound_update(char *moby_in)
 extern void *D_L06_002E1DA0[];
 extern void InitializePathMobyGroup(int);
 extern void UpdatePathMobySpacing(char *);
-extern int coll_point_inside_region(void *, int);
-extern int fast_dec_word_timer(void *);
-extern int math_random_int_below(int);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void euler_rotation_basis(void *, void *);
-extern void part_l01_spawn_spark_burst(float *, float *, int, int, int, float, float, float);
 
 extern int g_moby_l06_group_count __attribute__((sda));
 extern char *D_L06_001B281C_abs[3] __attribute__((sda));
@@ -180,9 +168,9 @@ void group_switch_update(char *moby_in)
     Moby *s1 = moby_in;
     GroupSwitchVars *vars;
     unsigned short *member_id;
-    char *member;
+    Moby *member;
     VoicePoolRow *sound_slot;
-    char *member2;
+    Moby *member2;
     unsigned short *member_id2;
     int variant;
     unsigned int state;
@@ -204,8 +192,8 @@ state_armed:
             member = D_L06_001B281C_abs[0] + ((*member_id & 0x7FFF) << 8);
             if (member == 0)
                 break;
-            *(unsigned char *)(member + 0x31) = 0;
-            *(unsigned short *)(member + 0x34) |= 1;
+            member->in_view = 0;
+            member->flags |= 1;
         }
         moby_set_state(s1, 4, -1);
     }
@@ -246,8 +234,8 @@ state_wait_exit:
             member2 = D_L06_001B281C_abs[0] + ((*member_id2 & 0x7FFF) << 8);
             if (member2 == 0)
                 break;
-            *(unsigned char *)(member2 + 0x31) = 1;
-            *(unsigned short *)(member2 + 0x34) &= 0xFFFE;
+            member2->in_view = 1;
+            member2->flags &= 0xFFFE;
         }
         moby_set_state(s1, 1, -1);
     }

@@ -1,27 +1,24 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/saur_beast.h"
 #include "pvars/tribe_fighter.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/moby.h"
 
-extern void gfx_update_color_fade(u8 *a0, void *a1);
-
-extern int FastDecTimer(void *a0);
 
 extern void anim_start_blended(u8 *a0, u32 a1, u32 a2, u32 a3);
 
-extern void moby_update_eased_node(u8 *a0, void *a1, f32 f12, f32 f13, s32 a2);
+extern void joint_turn_update(u8 *a0, void *a1, f32 f12, f32 f13, s32 a2);
 
-extern void value_set_and_smooth(u8 *a0, void *a1, f32 f12, s32 a2, s32 a3);
+extern void joint_turn_set_cheat_scale(u8 *a0, void *a1, f32 f12, s32 a2, s32 a3);
 
 extern void *g_group_id_lists[];
 
 extern u8 *g_moby_l11_table[] __attribute__((sda));
 
-extern f32 FastCos(f32 a0);
-
-extern f32 FastSin(f32 a0);
-
-extern void FastVecAdd(f32 *a0, f32 *a1, f32 *a2);
 
 extern void saur_beast_draw_beam_quad(u8 *a0, f32 *a1);
 
@@ -32,15 +29,7 @@ extern void saur_beast_draw_beam_quad_overlay(u8 *a0, f32 *a1);
 
 /* func_L11_004295A0 lives in L11_00425F10-g8.c (it reaches level globals through $gp). */
 
-extern float FastVecLength(void *);
-extern void FastVecSub(void *, void *, void *);
-extern int ComputeRegionRouteHeading(void *, void *, void *, void *, int, void *, void *, f32, f32);
 extern f32 math_approach_target_with_direction_mode(void *, f32, f32, f32, f32, void *, int);
-extern f32 FastDiffRots(f32, f32);
-extern float math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
-extern f32 ApproachValue(f32 *, f32, f32);
-extern void vec_scale_to_length(void *, void *, f32);
-extern int moby_move_over_ground(void *, void *, void *, f32, f32, f32, f32, int);
 
 /* Same body as func_L04_00450D50, with this function's own callees. */
 /* Walks the object toward a target point while turning to face it. Returns 1 once it has arrived or has been stuck too long. */
@@ -94,8 +83,8 @@ void saur_beast_prepare_two_stage_anim(Moby *moby) {
     FastDecTimer(&vars->info.hit_timer);
     if (moby->state_time <= 0xFFFE)
         (moby->state_time)++;
-    moby_update_eased_node(moby, &vars->joint4_turn, 0.03f, 0.3f, 4);
-    value_set_and_smooth(moby, &vars->joint4_turn, 3.5f, 4, 1);
+    joint_turn_update(moby, &vars->joint4_turn, 0.03f, 0.3f, 4);
+    joint_turn_set_cheat_scale(moby, &vars->joint4_turn, 3.5f, 4, 1);
 }
 
 /* Finds the Joba Tribesman and the other group member in the object's id list and alerts them; the tribesman also counts a kill when this object's health is gone. */
@@ -103,7 +92,7 @@ void MarkGroupClassCF5CF6Members(Moby *object) {
     void *list;
     u16 *id_ptr;
     Moby *record;
-    u8 *owner;
+    TribeFighterVars *owner;
     u8 *base;
 
     if ((object->group) == 0xFF)
@@ -118,26 +107,22 @@ void MarkGroupClassCF5CF6Members(Moby *object) {
         record = base + ((*id_ptr & 0x7FFF) << 8);
         if ((s8)record->state >= 0 && record->oclass == 0xCF6 /* moby class 3318 */) {
             owner = record->pvars;
-            *(u16 *)(owner + 0x266) = 1;
-            (*(u32 *)(owner + 0x560))++;
+            owner->was_hit = 1;
+            (owner->bump_count)++;
         }
         if ((s8)record->state >= 0 && record->oclass == MOBY_CLASS_JOBA_TRIBESMAN) {
             owner = record->pvars;
-            *(u16 *)(owner + 0x266) = 1;
-            (*(u32 *)(owner + 0x560))++;
+            owner->was_hit = 1;
+            (owner->bump_count)++;
             if (*(f32 *)((char *)object + 0x20) <= 0.0f)
-                (*(u32 *)(owner + 0x584))++;
+                (*(u32 *)((char *)owner + 0x584))++;
         }
     } while (*(s16 *)id_ptr++ >= 0);
 }
 
 extern char g_camera_l11_position[];
 extern float func_002A7878_range(float, float) __asm__("func_002A7878");
-extern int math_random_int_below(int);
-extern float math_random_signed_float_range(float, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-extern int FloatToInt(float);
 
 /* Emits paired particles with opposite spin and randomized velocities. */
 void part_l11_spawn_paired_sparks(float *pos, int count) {
@@ -145,7 +130,7 @@ void part_l11_spawn_paired_sparks(float *pos, int count) {
     float size, angle;
     int i;
     int sign;
-    char *particle;
+    Particle *particle;
     FastVecSub(direction, (float *)g_camera_l11_position, pos);
     vec_scale_to_length((char *)offset, (char *)direction, 0.3f);
     direction[2] = 0;
@@ -166,9 +151,9 @@ void part_l11_spawn_paired_sparks(float *pos, int count) {
         pos[1] += math_random_signed_float_range(0, 0.15f);
         pos[2] += math_random_signed_float_range(0, 0.15f);
         particle = part_spawn_ground_effect(origin, 60, size * 0.1f, size, 0x7F207F7F, 0, sign, velocity, 0, 0.002f);
-        if (particle) particle[9] = FloatToInt(4.0f) + 0x70;
+        if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
         particle = part_spawn_ground_effect(origin, 60, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
-        if (particle) particle[9] = FloatToInt(4.0f) + 0x70;
+        if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
 

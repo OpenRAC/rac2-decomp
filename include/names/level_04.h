@@ -472,7 +472,7 @@
 #define g_hero_state_float_rows                 D_L04_00276A20
 #define g_hero_l04_state_data_table             D_L04_00276BB0
 #define g_hero_l04_blend_table                  D_L04_00276C10
-#define g_item_l04_record_table                 D_L04_0027B470
+#define g_weapon_l04_table                      D_L04_0027B470
 #define g_barlow_hint_state                     D_L04_00296748
 #define g_menu_l04_entry_callback               D_L04_0029FEE0
 #define g_menu_l04_source_entries               D_L04_002A4420
@@ -580,12 +580,12 @@
 #define water_timer_update                      func_L04_003C6FE8
 #define math_add_to_running_total               func_L04_003C70C8
 #define UpdateChildMobyStream                   func_L04_003C8380
-#define object_set_linked_states                func_L04_003E22B0
+#define barlow_creature_start_paired_anims      func_L04_003E22B0
 #define SelectRandomOtherLiveSlot               func_L04_003E2338
 #define barlow_creature_update                  func_L04_003E2438
 #define barlow_enemy_update_core                func_L04_003E4C00
-#define object_update_age_timer                 func_L04_003E51F0
-#define object_release_linked                   func_L04_003E5250
+#define barlow_creature_tick_timers             func_L04_003E51F0
+#define barlow_creature_release_target          func_L04_003E5250
 #define moby_l04_set_group_alert_flag           func_L04_003E5298
 #define object_draw_linked_beam                 func_L04_003E5318
 #define gfx_draw_tether_beam_red                func_L04_003E53D0

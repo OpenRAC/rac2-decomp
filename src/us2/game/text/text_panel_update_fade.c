@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
+#include "game/particles.h"
 
 /* func_US2_00339740, the USA v2.00 copy of func_00338810: the same fade, with a
    new step before the layout: while the widest row is 470 or more, take the
    next smaller scale from func_US2_003396E8 and measure the rows again. */
-extern int *widget_get_colors(void *);
 
-extern void sprite_set_frame(void *, float);
 
 extern int text_measure_width_small_scaled(u8 *, int, float);
 

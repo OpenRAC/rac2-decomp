@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+
 #include "pvars/emitter.h"
 #include "pvars/emitter_alt.h"
 #include "pvars/emitter_burst.h"
@@ -10,15 +13,9 @@ extern s32 g_moby_array __attribute__((sda));
 extern f32 g_emitter_spawn_fraction __attribute__((sda));
 extern s32 g_active_emitter_count __attribute__((sda));
 extern char g_str_effect_name[] MACRO_ADDR;
-extern char *moby_get_hit(s32 a, s32 b, s32 c);
-extern void moby_set_state(char *moby, s32 a1, s32 a2);
 extern void part_spawn_masked_debris_pal(char *moby, f32 f12, f32 f13, s32 a1, char *a2,
                         f32 f14, f32 f15, s32 a3);
 extern void part_spawn_scaled_bolts_pal(char *moby, s32 a1, f32 f12);
-extern int PlayMobySound(s32 moby, s32 a1, char *a2);
-extern s32 flag_set_first_pending(char *moby);
-extern s32 fast_dec_word_timer(char *moby);
-extern void DeleteMoby(char *moby);
 
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
    until its timer runs out (PAL version). */
@@ -42,12 +39,12 @@ void emitter_update_pal(Moby *moby) {
         moby->hit_slot = MOBY_NO_HIT;
         target_id = vars->child_index;
         if (target_id > 0) {
-            char *target = (char *)(g_moby_array + (target_id << 8));
+            Moby *target = (char *)(g_moby_array + (target_id << 8));
 
             if (target == 0) {
                 return;
             }
-            target_state = *(u8 *)(target + 0x20);
+            target_state = target->state;
             if (target_state == 0xFE || (target_state == 0xFD || target_state == 3)) {
                 moby_set_state(moby, 2, -1);
             }
@@ -82,7 +79,6 @@ void emitter_update_pal(Moby *moby) {
     }
 }
 
-extern void vec_local_offset_to_world(char *,void *,float,float,float);
 extern void SpawnExplosionEffects_pal(char *,float,float,float,float,float,float,float,char *,void *,int,int,int,int,int,int,int,int,int);
 
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
@@ -108,12 +104,12 @@ void emitter_burst_update_pal(Moby *moby) {
         moby->hit_slot = MOBY_NO_HIT;
         target_id = vars->child_index;
         if (target_id > 0) {
-            char *target = (char *)(g_moby_array + (target_id << 8));
+            Moby *target = (char *)(g_moby_array + (target_id << 8));
 
             if (target == 0) {
                 return;
             }
-            target_state = *(u8 *)(target + 0x20);
+            target_state = target->state;
             if (target_state == 0xFE || (target_state == 0xFD || target_state == 3)) {
                 moby_set_state(moby, 2, -1);
             }
@@ -174,12 +170,12 @@ void emitter_alt_update_pal(Moby *moby) {
         moby->hit_slot = MOBY_NO_HIT;
         target_id = vars->child_index;
         if (target_id > 0) {
-            char *target = (char *)(g_moby_array + (target_id << 8));
+            Moby *target = (char *)(g_moby_array + (target_id << 8));
 
             if (target == 0) {
                 return;
             }
-            target_state = *(u8 *)(target + 0x20);
+            target_state = target->state;
             if (target_state == 0xFE || (target_state == 0xFD || target_state == 3)) {
                 moby_set_state(moby, 2, -1);
             }

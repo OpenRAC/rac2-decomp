@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaGfxDraw2Vars {
@@ -21,17 +23,9 @@ extern unsigned int g_beam_strips_l11_middle_color __attribute__((sda));
 extern unsigned int g_beam_strips_l11_outer_color __attribute__((sda));
 extern unsigned int g_beam_strips_l11_inner_color __attribute__((sda));
 extern Vec4 g_beam_l11_camera_position;
-extern u64 GetEffectTextureDescriptor(int);
 extern int func_001163B0(void);
-extern float math_random_float_range(float,float);
 /* The packet initialiser: a different copy of the same body in each level. */
 extern void ref_L11_00459F30_3(void *);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecCross(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void transform_vector(void *,void *,void *);
-extern void draw_world_quad(void *,int,int);
 
 /* Build the three textured strips around the effect's two endpoints. */
 /* Draws the crackling energy strips between the two ends of a beam effect. */

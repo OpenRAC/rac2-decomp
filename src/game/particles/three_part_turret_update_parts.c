@@ -2,6 +2,9 @@
 #include "structs/voice.h"
 #include "structs/three_part_turret.h"
 #include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/render.h"
 
 /* The part of a voice of g_sound_state that this file reads. */
 typedef struct {
@@ -13,15 +16,8 @@ typedef struct {
 
 #define VOICE_SIZE 112
 
-extern void math_build_axis_angle_quat(void *out, void *axis, float angle);
 extern int g_turret_random_range SDATA(D_001AFAFC);
 extern void part_spawn_spark_pairs(void *position, int count);
-extern int snd_is_voice_playing_for_owner(void *owner, int voice);
-extern int PlayMobySound(int sound, int unk_flags, void *moby);
-extern void snd_stop_voice(int voice);
-extern void gfx_update_color_fade(void *moby, void *fade);
-extern int FastDecTimer(void *timer);
-extern SoundVoices g_sound_state;
 
 /* Spins the three rotors of the enemy and throws sparks off them, with a sound that goes on, while it is awake. When it
    is not, the sound stops. */

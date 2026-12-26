@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -34,36 +39,13 @@ typedef struct {
     char pad00[0x24];
     float fade_rate;
 } PickupDef;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern int g_item_ammo_counts[];
 extern int g_game_time;
 extern int g_pickup_time;
 extern int g_ground_check_inhibit;
-extern void vec_store_helper(void *);
-extern void vec_clear_128(void *);
 extern int cam_moby_update_pal(void *);
-extern float fast_vec_dist(void *, void *);
-extern int fast_dec_word_timer(void *);
-extern float math_fabs(float);
-extern float vec_distance_xy(void *, void *);
-extern float gravity_get_center_distance(void *);
 extern unsigned int stub_empty_7(int, int);
 extern void value_forward_three_args_pal(int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int subtract_integer_with_clamp(int);
-extern int PlayMobySound(int, int, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern f32 ApproachValue(void *, float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void DeleteMoby(void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_set_direction_with_complement(void *, void *, float);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 extern int spheres_intersect(void *, void *);
 
 /* Award ammo on collection, then move and rotate the pickup into the hero. */
@@ -102,13 +84,13 @@ void UpdateWeaponAmmoPickup_pal(Moby *object)
         if (data->f5C || changed) {
             if (fast_dec_word_timer(&data->f7C)) {
                 if (math_fabs(object->position[2] - g_hero.motion.pos[2]) > g_hero.reach_height ||
-                    vec_distance_xy(object->position, (&g_hero.motion)) > g_hero.reach_distance)
+                    vec_distance_xy(object->position, (g_hero.motion.pos)) > g_hero.reach_distance)
                     allow = 0;
             }
         } else {
             allow = 0;
             if (math_fabs(object->position[2] - g_hero.motion.pos[2]) < g_hero.reach_height &&
-                vec_distance_xy(object->position, (&g_hero.motion)) < g_hero.reach_distance)
+                vec_distance_xy(object->position, (g_hero.motion.pos)) < g_hero.reach_distance)
                 data->f7C = 3;
         }
         if (g_item_ammo_counts[data->weapon] >= g_weapon_table[g_item_slot_to_record[data->weapon]].max_ammo)

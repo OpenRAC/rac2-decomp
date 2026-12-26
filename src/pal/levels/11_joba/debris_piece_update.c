@@ -1,17 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
-extern void FastVecAdd(f32 *a0, f32 *a1, f32 *a2);
-extern f32 FastAddRotations(f32 a0, f32 a1);
-extern f32 math_fabs(f32 a0);
-extern s32 fast_dec_word_timer(void *a0);
-extern s32 fast_dec_byte_timer(void *a0);
-extern void DeleteMoby(void *a0);
 extern f32 g_debris_velocity_scale __attribute__((sda));
-extern s32 math_random_int_range(s32 low, s32 high);
-extern f32 math_random_float_range(f32 low, f32 high);
 extern s32 g_ribbon_l11_point_count __attribute__((sda));
 extern f32 g_ribbon_jitter __attribute__((sda));
 extern f32 g_ribbon_direction_min __attribute__((sda));
@@ -21,14 +15,11 @@ extern f32 g_ribbon_width_max __attribute__((sda));
 extern f32 g_ribbon_height_min __attribute__((sda));
 extern f32 g_ribbon_height_max __attribute__((sda));
 extern f32 g_ribbon_offset_scale __attribute__((sda));
-extern f32 math_random_signed_float_range(f32 low, f32 high);
-extern f32 math_random_angle(void);
 extern s32 func_001163B0(void);
-extern s32 FloatToInt(f32 value);
 extern s32 g_debris_lifetime_base __attribute__((sda));
 extern f32 g_debris_l11_scale_factor __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
-extern WeaponRow g_item_l11_record_table[];
+extern WeaponRow g_weapon_l11_table[];
 
 /* Scales the state's vector by the level's factor, clamps its timer to the state's
    limit, and runs the two animation angles through the engine's wrap function. */
@@ -63,7 +54,6 @@ void debris_l11_piece_update_pal(u8 *object) {
 }
 
 extern void func_002A0F48(void *moby);
-extern void hero_copy_field_to_moby(void *moby);
 typedef struct {
     u8 pad[4];
     u8 enabled;
@@ -123,7 +113,7 @@ Moby *debris_l11_spawn_piece_pal(void *unused, f32 *position, f32 *motion) {
             obj->scale += obj->scale;
         vars->minFall = math_random_float_range(-1.2f, -0.4f) * 0.020000001f;
         func_002A0F48(obj);
-        hero_copy_field_to_moby(obj);
+        moby_copy_hero_light(obj);
     }
     return obj;
 }

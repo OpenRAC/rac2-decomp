@@ -1,8 +1,10 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "pvars/snivelak_aiming_and_debris.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
-extern void moby_set_state(void *, s32, s32);
 extern s32 g_snivelak_attach_rotation __attribute__((sda));
 extern s32 g_snivelak_attach_offset __attribute__((sda));
 extern s32 g_snivelak_voice_cue_count __attribute__((sda));
@@ -11,19 +13,11 @@ extern u32 g_current_map_index[1];
 extern float g_snivelak_angle_limit __attribute__((sda));
 extern float g_snivelak_angle_rate __attribute__((sda));
 extern char g_camera_l16_position[];
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern s32 FloatToInt(float);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
 extern void gfx_update_color_fade_pal(void *, void *);
-extern void *moby_get_hit(void *, s32, s32);
 extern s32 FastDecTimer(void *);
 extern float moby_update_aim_target_strength_pal(void *, void *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
-extern void DeleteMoby(void *);
 extern void SetDeathBits_pal(void *, s32, s32);
-extern s32 math_random_int_range(s32, s32);
 extern u8 *g_linked_node_state_ptr __attribute__((nosda));
 extern s32 g_frame_l16_counter[] __attribute__((sda));
 extern s32 moby_pack_handle(void *);
@@ -37,7 +31,7 @@ extern u8 g_turret_aim_vector[] __attribute__((nosda));
 s32 snivelak_boss_update_pal(Moby *moby)
 {
     SnivelakAimingAndDebrisVars *vars;
-    u8 *effect_slot;
+    Impact *effect_slot;
     float speed_rate_a;
     float speed_rate_b;
     float zero;
@@ -85,19 +79,19 @@ s32 snivelak_boss_update_pal(Moby *moby)
             moby->shadow_range = 0x16;
         }
     }
-    math_update_wrapped_angle_offset(moby, &vars->bob_phase, &vars->bob_offset, g_snivelak_angle_limit,
+    moby_bob(moby, &vars->bob_phase, &vars->bob_offset, g_snivelak_angle_limit,
                   g_snivelak_angle_rate * 0.0003490659f, -1.0f);
     gfx_update_color_fade_pal(moby, &vars->reaction.fade.timer);
     effect_slot = moby_get_hit(moby, 0x10000, 0);
     if (FastDecTimer(&vars->info.hit_timer) == 0)
         effect_slot = 0;
     if (effect_slot != 0) {
-        float effect_strength = *(float *)(effect_slot + 0x2C);
+        float effect_strength = effect_slot->damage;
 
         if (vars->reaction.own_class_damage != 0.0f
-            && *(u8 **)(effect_slot + 0x20) != 0
-            && moby->oclass == *(s16 *)(*(u8 **)(effect_slot + 0x20) + 0xAA))
-            *(float *)(effect_slot + 0x2C) = effect_strength * vars->reaction.own_class_damage;
+            && effect_slot->source != 0
+            && moby->oclass == *(s16 *)(*(u8 **)((char *)effect_slot + 0x20) + 0xAA))
+            effect_slot->damage = effect_strength * vars->reaction.own_class_damage;
         moby->hit_slot = MOBY_NO_HIT;
     }
     damage = moby_update_aim_target_strength_pal(moby, effect_slot);

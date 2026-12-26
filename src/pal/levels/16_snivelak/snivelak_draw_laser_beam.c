@@ -1,6 +1,9 @@
 /* func_PAL_L16_004176B0, the PAL copy of func_L16_00412560: the same C, where rename func_002C16C0 becomes func_PAL_002C23B8; rename func_002C6DD8 becomes func_PAL_002C7B18; scale func_002A7820(D_L16_001B1840_GP, D_L16_001B1840[1]). */
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LaserBeamVars {
@@ -46,17 +49,12 @@ extern void vec_set_length_xy(void *, void *, float), vec_scale_to_length(void *
 extern void FastVecCross(void *, void *, void *), FastVecScale(void *, void *, float);
 extern void make_hit_descriptor(char *, int, int, float, BeamDamageData *);
 extern int CollLine(void *, void *, int, void *, void *);
-extern u32 FastTweenColor(u32, u32, float);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, int, int);
 extern int math_random_int_range(int, int), FloatToInt(float);
 extern float math_random_signed_float_range(float, float), math_random_float_range(float, float);
-extern void lerp_vector(void *, void *, void *, float);
 /* Particle calls consume six/three GPR inputs and five/one FP inputs.
  * Both return their allocated pointer or null; this caller ignores those results. */
 extern void *part_spawn_cloud_pal(void *, void *, int, int, int, int, float, float, float, float, float);
 extern void *part_spawn_trail_2_pal(void *, void *, int, float);
-extern void vec_random_direction(void *, float, float);
 
 /* Draws the boss's laser beam from its body to its target, hurts whatever it hits and sprays sparks along the beam. */
 void snivelak_draw_laser_beam_pal(Moby *moby)
@@ -74,7 +72,7 @@ void snivelak_draw_laser_beam_pal(Moby *moby)
     float velocity[4] __attribute__((aligned(16)));
     float sample[4] __attribute__((aligned(16)));
     LaserBeamVars *state = moby->pvars;
-    u8 *object;
+    Moby *object;
     int j, k, texture, seed;
     float size, speed;
     float *pos;
@@ -102,7 +100,7 @@ void snivelak_draw_laser_beam_pal(Moby *moby)
     transform_vector(start, muzzle, bone);
     object = state->unk_24C;
     if (object) {
-        qcopy(target, (object + 0x10));
+        qcopy(target, (object->position));
         target[2] = turret_get_horizontal_speed((char *)object);
     } else qcopy(target, state->unk_210);
     FastVecSub(end, moby->position, target);

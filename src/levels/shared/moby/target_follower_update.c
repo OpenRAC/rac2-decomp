@@ -1,8 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/particles.h"
 
 
 typedef struct Vec {
@@ -47,27 +50,9 @@ extern Vec g_follower_color_vec __attribute__((sda));
 extern s32 g_follower_scatter_params[2] __attribute__((sda));
 extern s32 g_follower_scatter_params_b[2] __attribute__((sda));
 
-extern void moby_init_child_from_parent(void *, void *);
-extern void BuildObjectAttachmentTransforms(void *, void *, s32, s32, s32, s32, s32, s32);
 extern void level_set_record_payload_by_key(void *, int, int, void *);
-extern void vec_clear_128(void *);
-extern float fast_arc_tan(float, float);
-extern void *moby_get_hit(void *, s32, s32);
-extern void euler_rotation_basis(void *, void *);
-extern float math_fabs(float);
-extern void ScatterObjectPieces(void *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
-extern s32 math_random_int_range(s32, s32);
-extern void part_spawn_bolt_pickups(void *, s32, s32, s32, s32, s32, float);
-extern s32 snd_play_from_class_bank(s32, s32, void *, s32);
 extern void part_spawn_random_spark_rays(char *, char *, float, float);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern s32 PlayMobySound(s32, s32, void *);
-extern void DeleteMoby(void *);
-extern s32 fast_bsphere_check(void *, float);
-extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
-extern void moby_scale_owner_words_by_angles(void *, void *, void *, float, float, float);
-extern float FastAddRotations(float, float);
-extern void moby_update_attached_transforms(void *, void *);
 
 /* Per-frame update of the moby class 2503 object: it waits for its group, spawns a helper moby,
    then follows the target and blows up when hit. */
@@ -180,9 +165,9 @@ void target_l00_follower_update(Moby *self)
         if (fast_bsphere_check(st, 500.0f) == -1)
             return;
         if (st->x34 > 0.0f)
-            math_update_wrapped_angle_offset(self, &st->x20, &st->x24, st->x30, st->x34 * 0.000290888245f, -1.0f);
+            moby_bob(self, &st->x20, &st->x24, st->x30, st->x34 * 0.000290888245f, -1.0f);
         if (st->x3C > 0.0f)
-            moby_scale_owner_words_by_angles(self, &st->x28, &st->x2C, st->x38 * 0.017453294f, st->x3C * 0.000290888245f,
+            moby_wobble(self, &st->x28, &st->x2C, st->x38 * 0.017453294f, st->x3C * 0.000290888245f,
                           0.0058177654f);
         self->rot[2] = FastAddRotations(self->rot[2], st->spin * 0.000290888245f);
         st->angle = FastAddRotations(st->angle, st->spin * 0.000290888245f);

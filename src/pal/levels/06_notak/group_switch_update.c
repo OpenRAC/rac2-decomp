@@ -1,26 +1,20 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/collision.h"
+
 #include "pvars/group_switch.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/vector.h"
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int,
                                int, int, int);
-extern void moby_compute_local_point(char *, float *, float, float, float);
-extern float FastAddRotations(float, float);
-extern int PlayMobySound(int, int, char *);
-extern SoundVoices g_sound_state;
 extern void *D_L06_002E1DA0[];
 extern void initialize_path_moby_group_pal(int);
 extern void update_path_moby_spacing_pal(char *);
-extern int coll_point_inside_region(void *, int);
-extern int fast_dec_word_timer(void *);
-extern int math_random_int_below(int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void euler_rotation_basis(void *, void *);
 extern void part_l01_spawn_spark_burst_pal(float *, float *, int, int, int, float, float, float);
 extern int g_moby_l06_group_count __attribute__((sda));
 extern char *D_L06_001B281C_abs[3] __attribute__((sda));
@@ -43,7 +37,7 @@ void group_switch_update_pal(char *moby)
     char *s1 = moby;
     GroupSwitchVars *state;
     unsigned short *id_ptr;
-    char *member;
+    Moby *member;
     VoicePoolRow *sound_slot;
     char *member_b;
     unsigned short *id_ptr_b;
@@ -67,8 +61,8 @@ c1:
             member = D_L06_001B281C_abs[0] + ((*id_ptr & 0x7FFF) << 8);
             if (member == 0)
                 break;
-            *(unsigned char *)(member + 0x31) = 0;
-            *(unsigned short *)(member + 0x34) |= 1;
+            member->in_view = 0;
+            member->flags |= 1;
         }
         moby_set_state(s1, 4, -1);
     }

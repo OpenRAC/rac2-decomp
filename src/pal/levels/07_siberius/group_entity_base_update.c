@@ -1,16 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/siberius_group_entity.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern int FloatToInt(float);
-extern void moby_set_state(char *, int, int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(char *);
-extern int PlayMobySound(int, int, char *);
 extern int moby_apply_damage_to_object_pal(char *, void *, int);
 extern void entity_set_group_alert_a(char *);
 extern void entity_handle_death_or_respawn_pal(char *);
@@ -19,7 +18,6 @@ extern int weapon_select_aim_target(char *, int, void *, int, float, float);
 extern float g_group_entity_accel_step __attribute__((sda));
 extern float g_group_entity_speed_limit __attribute__((sda));
 extern char g_hero_position_block[];
-extern SoundVoices g_sound_state;
 
 /* In state 0, set up the object's state block (offsets in ascending order, with +0x98 first and
    +0x30 last, as retail's store schedule requires). Then: within 24 units of D_L07_001B9200 while
@@ -94,10 +92,6 @@ typedef struct {
 extern f32 g_group_entity_accel_step __attribute__((sda));
 extern f32 g_group_entity_speed_limit __attribute__((sda));
 extern f32 g_tracked_height_offset __attribute__((sda));
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void math_approach_target_with_braking(void *, float, float, float, float);
 extern int moby_turn_toward_target_and_step_pal(void *, float *, float);
 
 /* Follow the camera height between the moby's home and the hero, never under the floor. */

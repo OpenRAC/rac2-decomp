@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "pvars/ranged_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -264,7 +263,7 @@ void ranged_l15_enemy_update_us2(Moby *moby) {
         break;
     case 17:
         if (flag_set_first_pending((u8 *)moby) && moby->next_seq) anim_start_blended(moby, 0, 0, 20);
-        if (IsPointInCuboid((Vec4 *)&g_hero.motion, ((RangedEnemyVars *)state)->cuboid_index_324) || ((RangedEnemyVars *)state)->aim.found == 1) { moby_set_state((u8 *)moby, 18, -1); break; }
+        if (IsPointInCuboid((Vec4 *)g_hero.motion.pos, ((RangedEnemyVars *)state)->cuboid_index_324) || ((RangedEnemyVars *)state)->aim.found == 1) { moby_set_state((u8 *)moby, 18, -1); break; }
         break;
     case 18:
         path = g_path_l15_table[((RangedEnemyVars *)state)->path_2];
@@ -289,7 +288,7 @@ void ranged_l15_enemy_update_us2(Moby *moby) {
         break;
     case 19:
         if (flag_set_first_pending((u8 *)moby) && moby->next_seq) anim_start_blended(moby, 0, 0, 20);
-        if (((RangedEnemyVars *)state)->cuboid_index_32C == -1 || IsPointInCuboid((Vec4 *)&g_hero.motion, ((RangedEnemyVars *)state)->cuboid_index_32C) || ((RangedEnemyVars *)state)->aim.found == 1) { moby_set_state((u8 *)moby, 20, -1); break; }
+        if (((RangedEnemyVars *)state)->cuboid_index_32C == -1 || IsPointInCuboid((Vec4 *)g_hero.motion.pos, ((RangedEnemyVars *)state)->cuboid_index_32C) || ((RangedEnemyVars *)state)->aim.found == 1) { moby_set_state((u8 *)moby, 20, -1); break; }
         break;
     case 20:
         if (flag_set_first_pending((u8 *)moby)) {

@@ -1,6 +1,5 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
 
 /* func_PAL_L00_002D6E48, PAL's own: whether the global state is 98, 99 or 100. */
 

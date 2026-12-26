@@ -2,16 +2,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 
 extern float g_beam_particle_speed __attribute__((sda));
 
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_random_direction(void *, float, float);
-extern float math_fabs(float);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
 extern int beam_get_glow_color(void);
 extern void *part_spawn_ground_effect(void *, float, float, s32, s32, s32, s32, void *, float, s32);
 

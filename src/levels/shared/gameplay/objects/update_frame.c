@@ -1,8 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "game/hero.h"
+#include "game/particles.h"
+#include "game/collision.h"
 /* Per-frame level update: the resident block through a pointer, the tail through fresh
    pointers (retail re-derives them from the kept %hi), the mode word as a macro load. */
 
-#include "common.h"
 #include "structs/hero.h"
 
 extern int g_hero_l01_control_mode MACRO_ADDR;
@@ -11,7 +13,6 @@ extern void hero_update_subsystems(void);
 extern void func_2C7CA8(void);
 extern void UpdateHeroInputAndHistory(void);
 extern void hero_read_input_command_flags(void);
-extern int ProbeLedgeGrab(char *a0, char *a1, char *a2);
 extern void hero_l01_update_state_transitions(void);
 extern void func_2C8628(void);
 extern void hero_clear_objects_flag_bit(void);
@@ -23,24 +24,19 @@ extern void UpdateHeroPitchAndYawEasingTargets(void);
 extern void UpdateHeroAutoAimAngles(void);
 extern void UpdateHeroIdleRandomRotationTargets(void);
 extern void ClampHeroControlAndUpdateEffects(void);
-extern void UpdateHeroGlowAndExtraManipulators(void);
 extern void UpdateHeroTiltPoseTargets(void);
 extern void func_2A7740(void);
 extern void func_2AB028(void);
-extern void part_spawn_effect_from_record(int a0);
 extern void hero_update_items_and_flags(void);
 extern void hero_update_lock_on_weapon_fire(void);
 extern void hero_play_voice_line_for_progress(void);
 extern void hero_update_items_frame(void);
-extern int hero_is_action_allowed(void);
 extern void func_2A9520(void);
 extern void func_2A9310(void);
 extern void hero_update_stat_trackers(void);
-extern void hero_update_collection_progress(void);
 extern void hero_check_targeting_triggers(void);
 extern void UpdateHeroAimAndTransitions(void);
 extern int hero_is_in_swing_or_grind_mode(void);
-extern void coll_clear_map_bits_around_pos(void *a0);
 extern void func_30F444(int a0);
 extern void weapon_update_equipped_effect(void);
 extern void func_2AB328(void);
@@ -101,7 +97,7 @@ void game_update_frame(void) {
         Hero *hero_block = &g_hero;
         if ((hero_block->state.control_mode != 0x16 && hero_block->state.control_mode != 0x1F
              && hero_block->state.current != HERO_STATE_RIDE) || hero_is_in_swing_or_grind_mode() != 0)
-            coll_clear_map_bits_around_pos(&g_hero.motion);
+            coll_clear_map_bits_around_pos(g_hero.motion.pos);
     }
     {
         Hero *hero_block = &g_hero;

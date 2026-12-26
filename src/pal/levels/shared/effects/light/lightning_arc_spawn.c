@@ -1,8 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/wave_line.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_PAL_L00_00417ED0, the PAL copy of func_L00_00412FF8: the same C, except that D_L00_001B13DC
  * is read as a word, held in a offset across the -1 store, and scaled to 50 Hz. */
@@ -12,9 +13,6 @@ extern int g_lightning_arc_value __attribute__((sda));
 extern int g_lightning_arc_flags __attribute__((sda));
 extern char g_lightning_arc_point_buffers[];
 extern char g_lightning_arc_state_buffers[];
-extern void euler_rotation_basis(char *dst, char *src);
-extern void FastVecScale(float *dst, char *src, float scale);
-extern void FastVecAdd(char *dst, char *src, float *offset);
 extern void wave_line_reset_effect_pal(char *moby);
 
 /* Creates a lightning arc object for an owner and gives it one of four reusable sets of points (PAL: 50 Hz timer). */

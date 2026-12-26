@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/audio.h"
 
 typedef float HitVector[4] __attribute__((aligned(16)));
 typedef struct {
@@ -17,10 +20,7 @@ extern WeaponDamageClass ref_L00_003AB388_0[];
 extern char *g_collision_result_moby;
 extern char *ref_L00_003AB388_2[];
 extern void *g_active_tether_object MACRO_ADDR;
-extern void QueueMobyImpact(void *,void *);
-extern int weapon_start_health_drain(void *,int,void *);
 extern int coll_process_hit(void *,int,void *,void *,float);
-extern int PlayMobySound(int,int,void *);
 extern char *SpawnExplosion(void *, float, float, int, int, int, int, int, int, int, int, int, int, void *);
 extern void func_3251D0();
 extern void func_2EE178(void *,void *,float);

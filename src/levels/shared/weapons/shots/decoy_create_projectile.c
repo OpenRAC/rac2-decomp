@@ -2,15 +2,13 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
 typedef struct { int active; unsigned char kind; char pad05[0xDB]; } WeaponRecord;
 typedef struct { short count; short index[31]; } ProjectileList;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern ProjectileList g_decoy_moby_index_list MACRO_ADDR;
 extern s32 D_L00_001B1E9C_base __asm__("D_L00_001B1E9C") MACRO_ADDR;
 extern s16 D_L00_001B1FF0_list[] __asm__("D_L00_001B1FF0") MACRO_ADDR;
 extern int part_alloc_effect_slot(void *, int, float, float, float);
-extern void hero_copy_field_to_moby(u8 *);
 extern void func_002A0F48(char *);
 extern void RemoveMobyFromIndexList(int, unsigned short *), AddMobyToIndexList(int, short *, short);
 /* Separate predicates match the weapon pool's two active families. */
@@ -60,7 +58,7 @@ char *decoy_create_projectile(char *position, char *direction) {
         *(int *)(state + 0x2C) = 0;
         *(int *)(state + 0x28) = 0;
         *(int *)(state + 0x20) = part_alloc_effect_slot(actor, 0, 1.0f, 1.0f, 1.0f);
-        hero_copy_field_to_moby((u8 *)actor);
+        moby_copy_hero_light((u8 *)actor);
         *(unsigned char *)(state + 7) = 250;
         *(short *)(state + 0xC) = 4;
         *(short *)(state + 0xE) = 15;

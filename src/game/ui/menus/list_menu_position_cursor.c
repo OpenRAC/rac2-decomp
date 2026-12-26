@@ -1,5 +1,10 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/particles.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 extern float g_list_menu_cursor_y_step __attribute__((sda));
 extern float g_list_menu_cursor_y_base;
@@ -39,7 +44,6 @@ extern float g_list_menu_item_x_offset __attribute__((sda));
 extern float g_list_menu_item_y_offset;
 extern float g_list_menu_scales[2] __attribute__((sda));
 extern int option_list_get_count(void *);
-extern void sprite_set_frame(void *, float);
 extern void list_menu_noop_hook(void *);
 /* Updates the list menu each frame and returns the selected entry. */
 int list_menu_update(UiListMenu *self, int arg)
@@ -60,14 +64,11 @@ int list_menu_update(UiListMenu *self, int arg)
     list_menu_noop_hook(self);
     return self->selected;
 }
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[];
 extern UiState *g_ui[] __attribute__((sda));
 extern float g_small_list_value_float __attribute__((sda));
-extern void sprite_init(void *, void *, void *);
 extern int *widget_get_colors(void *);
-extern void sprite_set_image(void *, void *, int);
 extern void option_list_init(void *, void *);
 extern int small_list_menu_set_selected(void *, int);
 /* Sets up a small list menu: its position, two panels and its scrolling list. */
@@ -105,9 +106,7 @@ void small_list_menu_init(UiSmallListMenu *object, UiPool *argument)
 }
 extern char g_menu_widget_desc_third[], g_menu_frame_desc[], g_menu_small_icon_desc[];
 extern int g_small_list_menu_data __attribute__((sda));
-extern void icon_init(void *, void *, void *);
 extern void icon_set(void *, int, int);
-extern void *memset(void *, int, int);
 extern void option_list_set_selected(void *, int);
 extern void widget_set_scale(void *, float, float, float, float);
 /* Sets up a level object: it allocates the pair of positions at +0x180 and puts
@@ -158,9 +157,7 @@ extern float g_small_list_text_x_offset __attribute__((sda));
 extern int g_menu_input_flags[];
 extern int small_list_menu_get_selected(void *);
 extern int *widget_get_colors(void *);
-extern void sprite_draw(void *);
 extern void option_list_draw_rows(void *);
-extern int math_ping_pong_blend_values(int, int, int, int, int);
 
 /* Draws every row of the list menu and highlights the selected row. */
 void small_list_menu_draw_rows(UiSmallListMenu *self)

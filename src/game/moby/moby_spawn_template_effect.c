@@ -1,14 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
 /* func_00312B70: func_002A0F48 takes the object alone (every caller passes one argument);
  * the three 16-byte copies are qcopy(), and the head stores are in the order whose
  * schedule loads the descriptor pointer after the flag stores, as retail does. */
-#include "common.h"
 #include "pvars/animated_point_light.h"
 #include "structs/moby.h"
 
-
 extern void func_002A0F48(char *);
-extern void hero_copy_field_to_moby(char *);
 
 /* Spawns object 0x27F at the given position and fills its descriptor from a template record. */
 char *moby_spawn_template_effect(char *tmpl, void *pos, int value, void *origin)
@@ -64,7 +62,7 @@ char *moby_spawn_template_effect(char *tmpl, void *pos, int value, void *origin)
         d->unk_1C = *(unsigned char *)(tmpl + 0x49);
         d->unk_64 = -1;
         func_002A0F48(obj);
-        hero_copy_field_to_moby(obj);
+        moby_copy_hero_light(obj);
     }
     return obj;
 }

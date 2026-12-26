@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/text.h"
+#include "game/gameplay.h"
 
 /* func_PAL_002D5A04, the PAL copy of func_002D4E48: the same C, where func_00300968 becomes the
    seven-argument func_00300A00 (1.0f added, 0.0f in a local), and strings 0x2D62, 0x2D4F become
@@ -14,12 +16,7 @@ extern int g_popup_right_text_offset_x __attribute__((sda));
 extern int g_popup_right_text_offset_y;
 extern float g_menu_alpha_scale;
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
-extern void *image_table_find(int, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern char *GetLocalizedString(int);
-extern int text_draw_centered_small(long long, long long, long long, char *, long long);
-extern void text_draw_right_aligned_small(long long, long long, long long, char *, long long);
 
 int moves_page_draw_pal(void)
 {

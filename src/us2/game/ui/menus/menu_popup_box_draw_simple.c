@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/gameplay.h"
 
 /* func_US2_002D5D10, the v2.00 copy of func_002D50F0. */
 extern void SetupGifPaging(s32);
-extern void DoGifPaging(void);
 extern void text_draw_centered_small(s32, s32, u64, s32, s32);
 extern char *GetLocalizedString(s32);
 extern void gfx_draw_scaled_object_two_axes(s32, s32, f32, f32, f32, f32, f32);

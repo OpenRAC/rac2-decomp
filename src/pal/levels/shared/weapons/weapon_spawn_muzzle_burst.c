@@ -1,11 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 /* func_PAL_L00_003CD388, the PAL copy of func_L00_003C94D8: the same C at 50 Hz, where the speeds
  * and rates scale by 6/5 and the count by 5/6.  A unit of its own for -fno-sched-interblock (retail
  * has no interblock motion in the first loop).  tailW has a lifetime of more than one insn, so
  * loop.c hoists it on its first pass; the 0.05f and 0.5f stores then fit the second pass's
  * threshold.  The second loop counts up: loop.c reverses it, and the reversed counter's 9 lands
  * after the hoisted divisor 6, which is retail's order. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -22,20 +23,8 @@ extern float g_muzzle_burst_speed_max __attribute__((sda));
 extern float g_muzzle_burst_life_min __attribute__((sda));
 extern float g_muzzle_burst_life_max __attribute__((sda));
 extern float g_muzzle_burst_size __attribute__((sda));
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void math_apply_axis_rotation_to_quat(void *,void *,void *,float);
-extern float math_random_float_range(float,float);
-extern float FastAddRotations(float,float);
-extern void FastVecScale(void *,void *,float);
 typedef struct { int kind, color, pad08, color2; BurstVec position, previous, velocity; } BurstParticle;
 extern BurstParticle *part_spawn_streak_effect(void *,void *);
-extern float math_fabs(float);
-extern void math_build_axis_angle_quat(void *,void *,float);
-extern void vec_rotate_by_quaternion(void *,void *,void *);
-extern float math_random_signed_float_range(float,float);
-extern int FloatToInt(float);
-extern void FastVecSub(void *,void *,void *);
 extern char *part_spawn_cloud_pal(void *,void *,int,int,int,int,float,float,float,float,float);
 void weapon_spawn_muzzle_burst_pal(Moby *object)
 {

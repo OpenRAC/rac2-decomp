@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -23,7 +25,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/hero.h"
 
 /* The resident table already holds the retail label addresses. The unused
@@ -33,10 +34,8 @@ extern void *g_menu_command_jump_table[];
 extern s32 g_menu_action_callback_a;
 extern s32 g_menu_action_callback_b;
 extern s8 g_page_options[];
-extern void select_moby_context(s32);
 extern void request_set_setting_b(s32);
 extern s32 request_begin_slot(s32, s32, s32, s32, s32);
-extern s32 menu_send_request(s32, s8 *);
 
 /* Handles one of five menu commands by number. Some call an optional callback, others open a sub screen. */
 s32 menu_handle_command(s32 command) {

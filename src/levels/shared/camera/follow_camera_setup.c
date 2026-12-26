@@ -1,9 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_L00_004233F8 (follow_camera_setup): own unit for -G8 with the
  * quadword-copy profile. Counterpart: RAC1 src/overlays/shared/follow_camera.c,
  * follow_camera_setup; the state layout here follows RAC2's measured offsets.
  */
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern int g_camera_setup_state_a SDATA(D_L00_001B1580), g_camera_setup_state_b SDATA(D_L00_001B1584);
@@ -15,15 +15,9 @@ extern int g_camera_default_tracker_word;
 typedef struct { unsigned char pad0[0x86]; short mode; } CameraControl;
 extern CameraControl *g_camera_control_ptr[];
 
-extern void vec_clear_128(void *);
 extern void cam_follow_init_from_hero(unsigned char *);
-extern float IntToFloat(int);
 extern void cam_init_state_vectors(char *);
 extern void cam_follow_update_orientation(int);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecLength(void *);
 
 typedef struct {
     short h0, h2;
@@ -78,13 +72,13 @@ void follow_camera_setup(CameraOwner *owner)
     TrackerState *tracker;
     float distance;
     unsigned char *initialPosition = &g_hero.motion;
-    unsigned char *hero;
+    Hero *hero;
     g_camera_setup_state_a = 0;
     g_camera_setup_state_b = 0;
     qcopy(camera, initialPosition);
     hero = initialPosition - 0x80;
     camera->fB0 = 1.5f;
-    camera->iC0 = *(int *)(hero + 0x2290);
+    camera->iC0 = ((int)hero->moby);
     camera->bC4 = 0;
     camera->bD6 = 0;
     camera->fE0 = 0.2f;
@@ -172,7 +166,7 @@ void follow_camera_setup(CameraOwner *owner)
     if (owner->handoff == 2) {
         cam_follow_init_from_hero((unsigned char *)owner);
         *(VecQuad *)(owner->previous) = *(VecQuad *)owner;
-        if (g_camera_control_ptr[0]->mode == 7 && *(short *)(hero + 0x34C) == 0)
+        if (g_camera_control_ptr[0]->mode == 7 && hero->frames_off_ground == 0)
             orientation->h0 = 0;
         else {
             orientation->h0 = g_camera_default_frame_count;

@@ -1,7 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 /* func_US2_002A7AA8, the USA v2.00 copy of func_002A6C58: the same C, where flag 0x1000 skips the extra-bolts draw. */
 typedef struct {
@@ -28,10 +29,7 @@ extern int g_hero_health_percent;
 extern void moby_count_kill_or_event(Moby *, int);
 extern void STUB_printf(char *, int, int, int);
 extern int stat_scale_by_nibble_lookup(char *, int, int);
-extern char *moby_get_private_value_0(Moby *);
 extern void level_forward_value_b_us2(int);
-extern float fast_vec_dist(void *, void *);
-extern int FloatToInt(float);
 extern void moby_spawn_bolt_pickups(Moby *, int, int, int, int, int, float);
 
 /* Gives out the reward when an enemy or crate is destroyed: counts the kill, works out the bolts and scatters them (USA v2.00). */
@@ -66,7 +64,7 @@ void SetDeathBits_us2(Moby *moby, int flags, int spawn_arg)
             if (((unsigned short)moby->uid & 1) ? (n >> 4) & 8 : n & 8) reward = stat_scale_by_nibble_lookup(g_reward_scale_table_b, (short)count, moby->uid);
             else reward = stat_scale_by_nibble_lookup(g_reward_scale_table_a, (short)count, moby->uid);
         }
-        info = moby_get_private_value_0(moby);
+        info = moby_get_target_info(moby);
         if (info && (unsigned char)info[0x17] != 255) {
             if (slot >= 0) {
                 total = 0;
@@ -119,7 +117,7 @@ void SetDeathBits_us2(Moby *moby, int flags, int spawn_arg)
     bolts += extra;
     dropflags = flags & 0x100 ? 5 : 1;
     if (g_hero.quick_drops || (flags & 0x200)) dropflags |= 2;
-    if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP && fast_vec_dist((&g_hero.motion), moby->position) < 4.0f) dropflags |= 2;
+    if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP && fast_vec_dist((g_hero.motion.pos), moby->position) < 4.0f) dropflags |= 2;
     if (flags & 0x400) dropflags |= 0x10;
     dropflags |= 8;
     if (g_hero_health_percent <= 99) dropflags |= 2;

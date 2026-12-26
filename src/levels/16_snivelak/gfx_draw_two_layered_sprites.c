@@ -1,9 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef signed int s32;
-typedef unsigned char u8;
-typedef float f32;
+#include "common.h"
+#include "vector_math.h"
 
 /* The four words the two passes hand to func_L16_003E7248, all read through $gp. */
 extern int g_effect_texture_a __attribute__((sda));
@@ -14,9 +10,6 @@ extern int g_ground_effect_texture_a __attribute__((sda));
 
 extern int g_ground_effect_texture_b __attribute__((sda));
 
-extern s32 math_random_int_range(s32, s32);
-
-extern f32 math_random_angle(void);
 
 extern void DrawLayeredBeam(u8 *, int, f32, int, int, f32, f32, int, u8 *);
 

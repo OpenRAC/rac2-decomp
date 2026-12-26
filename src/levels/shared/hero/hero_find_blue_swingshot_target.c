@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 /* func_L00_002C40C0 (544 bytes, 25 places), in its own -G8 unit: the list head
  * D_L00_001B1EA8 is read through $gp, and this function's view of g_hero differs
  * from the HeroProbeState declared in L00_002C2DE8-g8.c. The byte and flag tests read
@@ -6,14 +8,11 @@
  * while a test shortened to QImode/HImode loads and extends separately. Those two insns
  * decide loop.c's hoisting (threshold * savings * lifetime >= loop insns): 0x99D moves in
  * the first loop pass, then the ((HeroSelectionState *)g_hero) copy, 1 and 0x1D in the rerun, as in retail. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
 extern unsigned char *g_moby_l00_list_head __attribute__((sda));
-extern int flag_is_third_pending_set(void *);
 extern float hero_score_target_by_heading(char *, float, float, int *, float, float);
-extern float vec_distance_xy(void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
 
 /* Looks through the object list for the best Blue Swingshot Target in front of the hero. It remembers
@@ -46,7 +45,7 @@ int hero_find_blue_swingshot_target(void)
             if (g_hero.state.control_mode == HERO_MODE_GRIND) heading = g_hero.rail_dir_yaw;
             score = hero_score_target_by_heading((char *)node, heading, 30.0f, &blocked, horizontal, vertical);
             if (blocked != 0) continue;
-            if (vec_distance_xy((&g_hero.motion), node->position) < 4.0f) continue;
+            if (vec_distance_xy((g_hero.motion.pos), node->position) < 4.0f) continue;
             active = node->in_view;
             if (active == 0) score += 10.0f;
             if (score < closest) { closest = score; best = node; }
@@ -54,7 +53,7 @@ int hero_find_blue_swingshot_target(void)
     }
     if (best) {
         g_hero.pull_target = best;
-        qcopy(first, (&g_hero.motion));
+        qcopy(first, (g_hero.motion.pos));
         first[2] += 0.5f;
         qcopy(second, best->position);
         if (!CollLine(first, second, 2, 0, 0)) g_hero.pull_target_in_sight = 1;

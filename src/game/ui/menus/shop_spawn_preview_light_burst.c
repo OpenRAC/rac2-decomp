@@ -1,10 +1,9 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "vector_math.h"
 
 extern int g_vector_parent_moby __attribute__((sda));
 extern int moby_get_parent_transformed_point(int, int, int, int);
-
 
 
 /* func_00300048 lives in the boot and in every level, but the vector it scales, the
@@ -101,7 +100,6 @@ extern float g_disturb_grid_params;
 extern float g_surface_box_origin_y;
 extern float g_surface_box_cell_x;
 extern float g_surface_box_cell_y;
-extern int FloatToInt(float value);
 
 /* The three coordinates arrive scaled by 1024 and are truncated to the grid
    the boxes are laid out in.  The walk returns the index of the first box

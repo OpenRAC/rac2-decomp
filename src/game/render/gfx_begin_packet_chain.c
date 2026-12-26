@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartSpawnVars {
@@ -38,14 +40,8 @@ extern char g_default_effect_vector[16] __attribute__((sda));
 extern u8 *g_particle_texture_pointers[];
 extern s32 g_game_time[4] __attribute__((sda));
 
-extern s32 math_random_int_below(s32);
 extern void *part_spawn_ground_effect(char *, float, float, s32, s32, float, s32, s32, char *, s32);
 extern char *part_spawn_fading(char *, s32, s32, s32, s32, s32, s32, float);
-extern void vec_random_direction(void *, float, float);
-extern void FastVecAdd(void *, void *, char *);
-extern float math_random_float_range(float, float);
-extern s32 math_random_int_range(s32, s32);
-extern s32 FastTweenColor(s32, s32, float);
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
 
 /* Spawns the object's trail puff; when not suppressed and flag one of the resident word is set it also emits the tinted streak. */
@@ -54,7 +50,7 @@ void part_spawn_trail_puff(Moby *obj, s32 quiet)
     Vec4 zero;
     Vec4 vec;
     PartSpawnVars *rec = obj->pvars;
-    char *puff;
+    Particle *puff;
     char *pos;
     s32 tint, color;
 
@@ -64,7 +60,7 @@ void part_spawn_trail_puff(Moby *obj, s32 quiet)
     pos = obj->position;
     puff = part_spawn_fading(pos, g_trail_puff_effect_id, rec->color, 0, 0, 2, 0, g_trail_puff_lifetime);
     if (puff != 0)
-        puff[2] = *g_particle_texture_pointers[0x98E];
+        puff->texture = *g_particle_texture_pointers[0x98E];
     if (quiet == 0 && (g_game_time[0] & 1)) {
         vec_random_direction(&vec, 0.0f, 0.05f);
         FastVecAdd(&vec, &vec, pos);

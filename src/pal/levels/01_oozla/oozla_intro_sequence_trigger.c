@@ -1,12 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+
 #include "structs/moby.h"
 extern int g_oozla_intro_timer __attribute__((sda));
 extern int g_oozla_intro_stage MACRO_ADDR;
 extern unsigned char g_oozla_intro_done __attribute__((nosda));
 extern int g_flying_path_mode MACRO_ADDR;
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern void value_set_entry_by_index_pal(int, int);
 
 /* Once the level's mode word reaches 6 and the timer at D_L01_001AEC38 has run out, raises the

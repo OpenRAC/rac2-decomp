@@ -3,6 +3,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/animation.h"
 
 /* func_PAL_L00_003BCEB8, the PAL copy of func_L00_003B9310: the same C, where the
    delay tunings are scaled to 50 Hz (D_L00_001AFCE4 is a word here), a scaled timer is
@@ -13,8 +16,6 @@
 
 
 typedef struct { float v[4]; } AimVector __attribute__((aligned(16)));
-extern SoundVoices g_sound_state;
-extern PadState g_pad_state;
 typedef struct {
     unsigned char pad0[0x60];
     float pitch, f64, yaw;
@@ -51,24 +52,20 @@ extern void FastMemSet(void *,int,int);
 extern void moby_collect_special_into_table(void),moby_save_and_clear_values(void),moby_restore_saved_values(void);
 extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *);
 extern int FastDecTimer(short *);
-extern unsigned char *moby_get_private_value_0(void *);
 extern unsigned char *SelectCurrentOrPreferredTarget(void *,void *,float,float,float,float,float,void *);
 extern int CollLine(void *,void *,int,void *,int),fast_dec_word_timer(int *);
 extern float vec_distance_xy(void *,void *),fast_vec_dist(void *,void *),math_fabs(float);
-extern void snd_stop_voice(int);
 extern void hud_add_moby_marker(void *,float,unsigned int,void *,int,float,int,float,int);
 extern void FastVecSub(void *,void *,void *),vec_scale_to_length(void *,void *,float);
 extern void matrix_from_basis_rows(void *,void *),transform_vector(void *,void *,void *);
 extern float fast_arc_tan(float,float),FastAddRotations(float,float),vec_length_xy(void *);
-extern void moby_update_eased_node(void *,void *,int,float,float);
 extern s32 hero_l00_set_move_state_pal(int,int);
 extern void start_equipped_item_animation_pal(void),cancel_hero_item_animation_pal(void),gfx_add_draw_callback_first(void (*)(void),void *);
 extern void target_tether_draw_beam_pal(void);
-extern int PlayMobySound(int,int,void *);
 
 /* Handles the targeting and lock-on beam of the player's grabbing tool. It picks targets, tracks
  * them, aims the tool and handles the charge sound and button. (PAL: 50 Hz timings) */
-void target_lock_on_update_pal(unsigned char *object,AimState *state)
+void target_lock_on_update_pal(Moby *object,AimState *state)
 {
     AimVector target, origin, direction, temp;
     unsigned char matrix[64] __attribute__((aligned(16)));
@@ -106,7 +103,7 @@ void target_lock_on_update_pal(unsigned char *object,AimState *state)
     if (old) {
         unsigned char *descriptor;
         entry=old;
-        descriptor=moby_get_private_value_0(entry);
+        descriptor=moby_get_target_info(entry);
         if (descriptor) {
             FastVecScale(&direction,entry+0xe0,*(float *)((u8 *)descriptor + 0x10));
             FastVecAdd(&target,entry+0x10,&direction);
@@ -128,7 +125,7 @@ void target_lock_on_update_pal(unsigned char *object,AimState *state)
                 Moby *hit=g_collision_result.hit;
                 if (hit && hit->state!=254 && hit->state!=253 && hit->oclass==MOBY_CLASS_RECEIVER_BOT) {
                     entry=hit->pvars;
-                    if ((*(unsigned char *)((u8 *)entry + 0x3b1)&0x80) && (*(float *)((u8 *)entry + 0x3e4)==0.0f || vec_distance_xy(&origin,object+0x10)<*(float *)((u8 *)entry + 0x3e4)))
+                    if ((*(unsigned char *)((u8 *)entry + 0x3b1)&0x80) && (*(float *)((u8 *)entry + 0x3e4)==0.0f || vec_distance_xy(&origin,object->position)<*(float *)((u8 *)entry + 0x3e4)))
                         candidate=g_collision_result.hit;
                 }
             }
@@ -144,7 +141,7 @@ void target_lock_on_update_pal(unsigned char *object,AimState *state)
                     }
                     state->target=candidate; state->handle=-1;
                     state->targetId=(unsigned short)candidate->oclass; state->height.bits=0; state->delay=(g_target_lock_delay * 5 + 2) / 6;
-                    newDescriptor=moby_get_private_value_0(candidate);
+                    newDescriptor=moby_get_target_info(candidate);
                     if (newDescriptor) {
                         state->height.value=*(float *)((u8 *)newDescriptor + 0x10);
                         FastVecScale(&temp,state->target+0xe0,*(float *)((u8 *)newDescriptor + 0x10));
@@ -165,7 +162,7 @@ void target_lock_on_update_pal(unsigned char *object,AimState *state)
         vec_scale_to_length(&state->direction,&state->direction,1.0f);
     }
     {
-        matrix_from_basis_rows(matrix,object+0xc0);
+        matrix_from_basis_rows(matrix,object->rot_rows);
         transform_vector(&direction,&state->direction,matrix);
         if (g_hero.vehicle_mode!=4) {
             g_target_lock_aim_angles.yaw=FastAddRotations(1.5707964f,fast_arc_tan(direction.v[0],direction.v[1]));
@@ -177,7 +174,7 @@ void target_lock_on_update_pal(unsigned char *object,AimState *state)
     }
     if (state->mode==1 && g_hero.state.current!=HERO_STATE_VISIBOMB && g_hero.state.current!=HERO_STATE_RIDE) {
         if (g_hero.state.current==HERO_STATE_LOOK) hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON,1);
-        if (g_hero.vehicle_mode!=4) moby_update_eased_node(object,&g_target_lock_aim_angles,g_hero.vehicle_mode==4?5:0,g_target_lock_aim_acceleration*1.44f,g_target_lock_aim_damping*1.44f);
+        if (g_hero.vehicle_mode!=4) joint_turn_update(object,&g_target_lock_aim_angles,g_hero.vehicle_mode==4?5:0,g_target_lock_aim_acceleration*1.44f,g_target_lock_aim_damping*1.44f);
         if (g_hero.grounded_frames && !g_hero.air_frames && !g_target_lock_disabled && !g_hero.item_use_locked && (g_pad_state.held&g_hero.items[0].button_mask) && (g_hero.items[0].ready_frames>=13 || g_hero.vehicle_mode==4)) {
             if (!state->held) {
                 if (g_hero.vehicle_mode!=4) {

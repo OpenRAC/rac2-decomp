@@ -1,14 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/render.h"
+
 #include "structs/moby.h"
-extern void moby_set_state(void *, int, int);
 extern void spawn_effect_particle_ring_pal(char *);
 extern void moby_position_effect_children(char *);
-extern float ApproachValue(float *, float, float);
-extern void moby_set_light_color(void *, int);
-extern void DeleteMoby(void *);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern float g_glow_effect_params __attribute__((sda));
 extern float g_glow_approach_rate[] __attribute__((sda));
 extern void DrawEffectQuad(char *);

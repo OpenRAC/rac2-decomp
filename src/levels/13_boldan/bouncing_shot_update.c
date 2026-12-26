@@ -1,10 +1,15 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BouncingShotVars {
@@ -20,18 +25,7 @@ extern unsigned char g_bouncing_weapon_index;
 extern int g_shot_l13_model_id __attribute__((sda));
 extern Collision g_collision_l13_result;
 extern WeaponRow g_weapon_l13_table[];
-extern void FastVecAdd(char *, char *, char *);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecScale(void *, void *, float);
-extern void part_spawn_random_bubble(void *);
-extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern void reflect_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int fast_dec_word_timer(char *);
-extern void table_clear_entry_flag(int);
-extern void part_spawn_big_explosion(void *, void *, void *);
-extern void part_l00_spawn_impact_burst(void *, void *, void *);
 
 /* Moves a bouncing shot, checks what it hits, and on impact starts a bounce or a bigger burst after enough hits. */
 void bouncing_l13_shot_update(Moby *obj) {
@@ -41,7 +35,7 @@ void bouncing_l13_shot_update(Moby *obj) {
     } frame;
     BouncingShotVars *ctx = obj->pvars;
     char *position = obj->position;
-    char *hit;
+    Moby *hit;
     Collision *collision;
 
     frame.velocity.q = 0;
@@ -72,11 +66,11 @@ void bouncing_l13_shot_update(Moby *obj) {
         hit = collision->hit;
         if (hit) {
             Collision *reread;
-            char *model;
-            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != 0xC0) || ctx->timer < 0x122) {
+            Moby *model;
+            if ((hit != g_hero.moby && hit->oclass != 0xC0) || ctx->timer < 0x122) {
                 reread = &g_collision_l13_result;
                 model = reread->hit;
-                if (*(int *)(model + 0x64) != g_shot_l13_model_id || *(short *)(model + 0xAA) == 0x336) {
+                if (((int)model->update) != g_shot_l13_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
                         void *source = &reread->point;
@@ -103,7 +97,7 @@ void bouncing_l13_shot_update(Moby *obj) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
     if (obj->command) {
-        table_clear_entry_flag(ctx->unk_1C);
+        effect_slot_free(ctx->unk_1C);
         if (ctx->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else

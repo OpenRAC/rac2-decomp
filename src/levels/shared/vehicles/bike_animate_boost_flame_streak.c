@@ -6,6 +6,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/animation.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BikeVars {
@@ -47,47 +52,24 @@ typedef struct RacerVars {
     /* 0x714 */ s32 sound;
 } RacerVars;
 
-extern void anim_start_immediate(void *, int, int);
 extern unsigned char *g_racer_moby_list __attribute__((sda));
 
 extern signed char *g_moby_l04_pool __attribute__((sda));
 extern void racer_release_sound_handles(int, unsigned char *);
 extern float func_0033BBE0(void);
 extern float func_0033BB78(float, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern void add_vectors(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
 /* Integer and float arguments keep their order within each EE register bank. */
 extern void *part_spawn_ground_effect(void *, int, unsigned int, int, int, void *, float, float, float, int);
 
-extern void FastVecSub(void *, void *, void *);
 extern float func_L00_002EE290(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 extern unsigned char *g_route_path_table[];
-extern float fast_vec_dist(void *, void *);
 extern int g_game_tick_counter[] __attribute__((sda));
 extern int g_pad_pressed_flags;
 extern float g_projection_scale_float;
-extern float FastSin(float);
-extern float FastCos(float);
-extern float ApproachValue(void *, float, float);
-extern int fast_dec_word_timer(void *);
-extern int fast_dec_byte_timer(void *);
-extern void moby_update_transform_history_followers(void *, int);
-extern void level_init_pending_slot(void *, void *);
-extern void level_append_record_to_table(void *, float, int, int);
-extern void level_release_slot_list(void *);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int PlayMobySound(int, int, void *);
-extern int snd_set_slot_field(int, int);
+extern void moby_trail_add_copy(void *, float, int, int);
 extern void UpdateViewContext(void);
-extern int GetFirstMobyInGroup(void *, int, int, int);
-extern int GetNextMobyInGroup(void *, void *, int, int);
 extern void set_identity_matrix(void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void transform_vector(void *, void *, void *);
 typedef struct {
     unsigned char pad[0x1a8];
     int primary;
@@ -120,9 +102,7 @@ void bike_animate_boost_flame_streak(Moby *moby) {
                       0x17);
 }
 
-extern float math_fabs(float);
 extern float math_approach_with_velocity(void *, void *, float, float, float, float, int);
-extern void anim_start_blended(void *, int, int, int);
 extern void func_002A05A8(void *);
 extern void func_002A0F48(void *);
 extern void *moby_spawn_at_parent_pose(void *, int, float);
@@ -130,7 +110,6 @@ extern int vec_apply_scaled_value(void *, float);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void bike_animate_boost_flame_streak(Moby *);
 extern void *part_spawn_object_following_effect(void *, void *, unsigned int, float, int, int, float, int, int, int);
-extern void FastVecSub(void *, void *, void *);
 extern float func_L00_002EE290(void *);
 extern void EmitTrailEffects(void *, void *, void *, float);
 /* Animates the racer bike each frame: leans it into turns, keeps its child effect object in place and starts the spark effects when it is close to its target. */
@@ -198,24 +177,11 @@ void racer_update_bike_lean(Moby *moby, EnemyHoverbikeVars *vars)
 
 extern int FastDecTimer(void *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
 extern void reflect_vector(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastVecLength(void *);
-extern int FloatToInt(float);
-extern void euler_rotation_basis(void *, void *);
 extern void part_l00_spawn_explosion_burst(void *, void *, float, float, int);
 extern char *SpawnExplosion(void *, float, float, int, int, int, int, int, int, int, int, int, int, int);
-extern void DeleteMoby(void *);
 extern int coll_test_point(void *, int, float, void *);
-extern void math_build_axis_angle_quat(void *, void *, float);
 extern void quaternion_to_matrix(void *, void *);
-extern void mat_get_euler_angles(void *, void *);
 extern float g_scratch_direction_quad[];
 extern void racer_draw_trail(void *);
 
@@ -354,7 +320,7 @@ void part_refresh_active_records(void)
 void racer_reset_state(Moby *moby, int keep)
 {
     HoverbikeRacerVars *vars = moby->pvars;
-    unsigned char *other_moby;
+    Moby *other_moby;
     unsigned char *linked_racer;
     qzero((unsigned char *)vars + 0x2b0);
     vars->unk_2B8 = 1.0f;
@@ -419,8 +385,8 @@ void racer_reset_state(Moby *moby, int keep)
         *(s32 *)&vars->race_distance = 0;
         vars->anim_frame = 0;
     }
-    for (other_moby = g_racer_moby_list; other_moby; other_moby = *(unsigned char **)(other_moby + 0x28)) {
-        unsigned short type = *(unsigned short *)(other_moby + 0xaa);
+    for (other_moby = g_racer_moby_list; other_moby; other_moby = other_moby->next) {
+        unsigned short type = other_moby->oclass;
         if ((unsigned int)(type - 0xb3d /* moby classes 2877-2880 */) < 4 || (short)type == 0x27f /* moby class 639 */ ||
             (short)type == 0x70 /* moby class 112 */ || (short)type == 0x7a /* moby class 122 */) {
             DeleteMoby(other_moby);
@@ -542,11 +508,6 @@ void racer_draw_glow_effects(Moby *moby)
     }
 }
 
-extern void FastVecScale(void *, void *, float);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern float IntToFloat(int);
 
 /* The five floats come first and the two ints last: the floats then go to
    f12-f16 and the ints to a1 and a2, and the int argument is set up after
@@ -623,9 +584,7 @@ void racer_emit_exhaust_particles(Moby *moby)
 
 /* func_L04_0040DCA8 is defined in L04_0040DCA8-quad.c. */
 
-extern SoundVoices g_sound_state;
 
-extern void snd_stop_voice(int handle);
 
 /* Releases the callback records this moby still holds: every handle slot that is set
    names a record of the callback table, and the one that belongs to this moby is
@@ -707,7 +666,7 @@ void racer_release_sound_handles(int moby_address, BatchA_A04_u8 *vars_arg)
 /* Inlining puts the literal rate straight into $f12, so each call loads it again. */
 static inline void CallL00_00322AC0(void *state, float rate, int level, int slot)
 {
-    level_append_record_to_table(state, rate, level, slot);
+    moby_trail_add_copy(state, rate, level, slot);
 }
 
 /* Updates the racer boost each frame: collects nearby boost pickups, charges the boost, and keeps the boost flame, sound and camera zoom going. */
@@ -738,7 +697,7 @@ void racer_update_boost(Moby *moby)
         ApproachValue(&vars->unk_27C, 0.16666669f, 0.00555555569008f);
         ApproachValue(&vars->view_angle, 97.0f, 0.5666667f);
         if (vars->timer_278) fast_dec_word_timer(&vars->timer_278);
-        moby_update_transform_history_followers((unsigned char *)vars + 0x4e0, 1);
+        moby_trail_update((unsigned char *)vars + 0x4e0, 1);
         state = (unsigned char *)vars + 0x4e0;
     } else {
         if ((moby->state == 3 || (g_pad_pressed_flags & 10)) && vars->timer_338 < 30 && vars->unk_33C > 0) {
@@ -758,7 +717,7 @@ void racer_update_boost(Moby *moby)
                 if (vars->unk_27C <= 0.016666668f) *(int *)(childState + 0x1c0) = 0;
             }
             if (!vars->unk_640) {
-                level_init_pending_slot(moby, (unsigned char *)vars + 0x4e0);
+                moby_trail_start(moby, (unsigned char *)vars + 0x4e0);
                 CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 64, 1);
                 CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 48, 2);
                 CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 32, 3);
@@ -769,11 +728,11 @@ void racer_update_boost(Moby *moby)
         state = (unsigned char *)vars + 0x4e0;
         if (fast_dec_word_timer(&vars->timer_338)) {
             active = 0.0f;
-            level_release_slot_list(state);
+            moby_trail_end(state);
             vars->unk_640 = 0;
         } else {
             active = 1.0f;
-            moby_update_transform_history_followers(state, 1);
+            moby_trail_update(state, 1);
         }
         ApproachValue(&vars->unk_27C, active * 0.10000001f, 0.00138888892252f);
         if (vars->unk_27C < 0.0f) vars->unk_27C = 0.0f;
@@ -842,7 +801,7 @@ void racer_update_boost(Moby *moby)
                     if (vars->unk_27C <= 0.016666668f) *(int *)(childState + 0x1c0) = 0;
                 }
                 if (!vars->unk_640) {
-                    level_init_pending_slot(moby, (unsigned char *)vars + 0x4e0);
+                    moby_trail_start(moby, (unsigned char *)vars + 0x4e0);
                     CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 64, 1);
                     CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 48, 2);
                     CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 32, 3);

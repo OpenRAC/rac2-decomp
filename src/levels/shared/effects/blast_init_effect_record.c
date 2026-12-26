@@ -1,19 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 typedef struct { VecQuad pos; VecQuad dir; float target[4]; int owner, kind, busy; float scale; int state, count, pad[2]; } EffectRecord;
 extern EffectRecord *g_blast_effect_records;
 
-extern void vec_scale_to_length(char *a, char *b, float c);
 
-extern void FastVecCross(char *a, char *b, char *c);
-
-extern float math_random_angle(void);
 extern char *AllocateOwnedEffectParticle(char *, int, float, float, int);
-extern void FastVecAdd(void *, void *, void *);
 
-extern float FastAddRotations(float a, float b);
 
 /* Takes a free blast record for the owner and fills it, then adds 48 pieces around it. */
 void blast_init_effect_record(Moby *owner, int kind, void *target_pos, void *start_vec, float scale)

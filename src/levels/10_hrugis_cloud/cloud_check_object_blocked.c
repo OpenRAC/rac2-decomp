@@ -1,10 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/cloud_body.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-
+#include "vector_math.h"
+#include "game/math.h"
 
 extern int func_337518(int a0, char *a1, int a2);
 
@@ -62,9 +61,6 @@ extern void func_32AF78(void *a0);
 /* func_L10_00424448 is defined in L10_00424448-g8.c. */
 
 /* func_L10_0042B500 is defined in L10_00424028-cloud-g8.c. */
-
-extern f32 FastAddRotations(f32, f32);
-extern f32 fast_subtract_rotations(f32, f32);
 
 
 /* Two-state update of a cloud body with a kind-0x11CD partner. State 0 sets the body up

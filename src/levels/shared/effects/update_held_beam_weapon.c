@@ -8,52 +8,38 @@
 #include "structs/hit_info.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/moby.h"
 
 typedef struct { unsigned char pad[0x38]; int sound; unsigned char tail[4]; } UpdateArc;
 typedef struct { unsigned char pad[0x30]; int active; unsigned char tail[0xC]; } UpdatePoint;
 typedef struct { unsigned char pad[0x514]; int active; unsigned char tail[0x18]; } UpdateBeam;
 
-extern PadState g_pad_state;
-extern u8 g_item_slot_to_record[];
 extern SoundVoices g_sound_state NOT_SDA;
-extern WeaponRow g_weapon_record_table[] NOT_SDA;
+extern WeaponRow g_weapon_l07_table[] NOT_SDA;
 extern unsigned char *g_hit_object_list[];
 extern unsigned char *g_update_point_list __attribute__((sda));
 extern unsigned char *g_update_arc_list __attribute__((sda));
 extern unsigned char *g_update_beam_list __attribute__((sda));
 extern int g_hero_l07_lock_flag;
 extern int g_game_l07_mode_state;
-extern void table_clear_entry_flag(int);
-extern int AcquireEntitySlot(void *, int, void *);
-extern unsigned char *level_get_slot_body(int, int);
 extern unsigned char *mem_align_up_sixteen_alt(void *);
-extern void snd_stop_voice(int);
-extern void anim_start_blended_with_flags(void *, int, int, int, int);
-extern int fast_dec_word_timer(void *);
-extern int get_ammo(int);
-extern int weapon_spend_ammo(int, int);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int PlayMobySound(int, int, void *);
-extern void anim_start_blended(void *, int, int, int);
 extern int coll_process_hit(float, void *, int, void *, int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
-extern void QueueMobyImpact(void *, void *);
 extern int StartAttachedEffect(void *, int, void *);
 extern s32 hero_l07_set_move_state(int, int);
-extern void vec_clear_128(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_compute_object_to_target(void *, void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void AppendVectorRingEntry(void *, void *, void *, int);
 extern void lava_gun_update_blobs(void *);
 extern void lava_gun_update_ring_entries(void *);
 extern void part_l00_update_effect_slots_2(void *);
-extern void gfx_add_draw_callback_third(void *, void *);
 extern void ref_L07_00416510_00(void);
 
 
@@ -74,7 +60,7 @@ void UpdateHeldBeamWeapon(Moby *object)
         for (; i < 35; i++) {
             unsigned char *entry = g_update_arc_list + i * 0x40;
             if (*(int *)(entry + 0x38) >= 0) {
-                table_clear_entry_flag(*(int *)(entry + 0x38));
+                effect_slot_free(*(int *)(entry + 0x38));
                 *(int *)(entry + 0x38) = -1;
             }
         }
@@ -141,7 +127,7 @@ void UpdateHeldBeamWeapon(Moby *object)
                     vec_scale_to_length(&delta, &delta, 1.0f);
                     vec_scale_to_length(&request, &request, 1.0f);
                     make_hit_descriptor(&request, object, 0x910000,
-                        (&g_weapon_record_table[g_item_slot_to_record[ITEM_LAVA_GUN]])->damage, &delta);
+                        (&g_weapon_l07_table[g_item_slot_to_record[ITEM_LAVA_GUN]])->damage, &delta);
                     request.push.q = delta.q;
                     request.has_push = 1;
                     request.push.f[3] = HIT_PUSH_MARK;

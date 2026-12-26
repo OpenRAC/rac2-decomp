@@ -1,17 +1,15 @@
 #include "common.h"
 #include "pvars/damosel_sliding_platform.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 extern int g_platform_move_frames __attribute__((sda));
 extern float g_platform_move_distance __attribute__((sda));
 extern int g_platform_wait_frames __attribute__((sda));
 extern u8 *g_moby_l18_table[] __attribute__((sda));
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void moby_set_state(u8 *, int, int);
-extern int flag_set_first_pending(u8 *);
-extern int snd_play_from_class_bank(int, int, u8 *, int);
 extern void part_spawn_trail_particles(u8 *);
 
 /* Slides the object out and back by a fixed step each frame, moving a linked object

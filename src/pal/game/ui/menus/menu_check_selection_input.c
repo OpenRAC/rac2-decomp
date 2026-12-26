@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* SPDX-License-Identifier: GPL-3.0-only
  * OpenRAC nonmatching d43c3b99b984fb63556c844a21ee99e8e31d2deb; nonmatching/game/func_PAL_002D5C20.c
  */
@@ -27,7 +27,6 @@
  */
 /* func_PAL_002D5C20, the PAL copy of func_002D5048: the same C, where the D_001A7BB4 store goes
    through the table D_PAL_001ABB58. */
-#include "common.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
 
@@ -38,7 +37,6 @@ typedef struct {
     char reserved1c[0x118];
     int fallback;
 } CallbackState;
-extern PadState g_pad_state;
 extern MenuSystem g_menu_system;
 extern unsigned char g_language;
 extern int g_menu_selection_input_state __attribute__((nosda));

@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
 
 /* Moby.pvars of the class that is spawned here. The names are (assumed): its update function was not read. */
@@ -19,7 +20,6 @@ typedef struct {
 #define DEBRIS_SMALL 0 /* half to three quarters of its size */
 #define DEBRIS_SPECIAL 2 /* like 1, but is_special is set */
 
-extern void set_moby_color(Moby *moby, int red, int green, int blue);
 extern void func_002A0F48(Moby *moby);
 
 /* Spawns a spinning piece of debris that flies off for a given time. It returns the moby, or 0 when there is no

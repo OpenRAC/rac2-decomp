@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/breakable_object4484.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -9,18 +11,10 @@ extern int g_breakable_piece_lifetime __attribute__((sda));
 extern float g_breakable_piece_spread_range[2] __attribute__((sda));
 extern float g_breakable_piece_speed_range[2] __attribute__((sda));
 extern float g_breakable_piece_offset[4] __attribute__((sda));
-extern void FastVecScale(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_local_offset_to_world(void *, void *, float, float, float);
 extern void vec_local_to_world(void *, void *, float, float, float);
 extern void *part_spawn_object_following_effect(void *, void *, int, int, int, int, int, int, float, float);
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, int, int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
-extern float math_random_float_range(float, float);
-extern void DeleteMoby(void *);
 
 /* Breakable object: lights up its corners, breaks into pieces when its effect slot is hit, then explodes (PAL: 50 Hz speeds). */
 void breakable_l18_object_update_pal(Moby *obj) {

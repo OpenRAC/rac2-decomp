@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/protopet.h"
-extern s32 FloatToInt(float);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-extern void moby_set_state(u8 *, s32, s32);
+#include "game/moby.h"
+#include "vector_math.h"
 extern void protopet_reset_to_idle(u8 *);
 extern s32 moby_set_table_entry_byte(u8 *, s32, s32);
 extern u8 *g_moby_l18_table MACRO_ADDR;

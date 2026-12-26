@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 /* Work record of the cloud objects: velocity at +0x00, the spawner's argument, a timer
    and the index of the start point in D_L10_002BABF0. */
@@ -14,12 +17,7 @@ typedef struct {
 } CloudWork;
 
 
-extern int math_random_int_below(int);
-extern Moby *CreateMoby(int);
-extern void set_moby_color(Moby *, int, int, int);
 extern char g_cloud_start_points[];
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
 extern Moby *g_cloud_boss_actor __attribute__((sda));
 extern Moby *g_cloud_object_list;
 

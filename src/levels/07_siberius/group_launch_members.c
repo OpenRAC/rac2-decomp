@@ -2,8 +2,8 @@
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern void vec_scale_to_length(void *, void *, float);
 extern void *level_build_spawn_record(void *, void *, void *, void *, void *, void *, int, int, int);
 extern void turret_start_swinging(char *);
 extern char *group_pick_random_active_entity(int);
@@ -15,7 +15,7 @@ void group_launch_members(Moby *moby)
     float start[4];
     float velocity[4];
     float offset[4];
-    char *member;
+    Moby *member;
 
     moby_transform_joint_to_world(moby, 0, start);
     *(VecQuad *)offset = 0;
@@ -25,6 +25,6 @@ void group_launch_members(Moby *moby)
         member = group_pick_random_active_entity(vars->group_180);
         if (member == 0) break;
         turret_start_swinging(member);
-        level_build_spawn_record(member, start, velocity, member + 0x10, offset, member + 0xF0, 0x5A, 0, 0);
+        level_build_spawn_record(member, start, velocity, member->position, offset, member->rot, 0x5A, 0, 0);
     }
 }

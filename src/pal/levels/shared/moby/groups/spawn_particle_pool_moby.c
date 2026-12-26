@@ -9,6 +9,8 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 
 /* Measured partial layouts (moby fields named after rac1-decomp's Moby); original types and
@@ -56,8 +58,6 @@ extern L00PoolTrail *g_pool_trails MACRO_ADDR;
 extern int sheepinator_is_mode_four(void);
 extern Moby *CreateMoby(int);
 extern int part_alloc_effect_slot(void *, float, float, float, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern char *mem_round_up_to_16(char *);
 extern void part_spawn_pool_particle(void *);
 
 /* Unless func_L00_003CBBD0 reports the table full, creates a 0xA9B moby at position, takes the

@@ -6,6 +6,12 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/moby.h"
 
 /* func_PAL_L22_003AF154: a 16-byte vector with a whole-quadword view, and the 0x28-byte impact
    request func_002A8C00 fills (attacker 0x10, flags 0x14, damage 0x1C, enabled 0x20 and the
@@ -31,32 +37,17 @@ extern float g_hero_busy_amount_a MACRO_ADDR;
 extern int g_frame_l09_counter MACRO_ADDR;
 extern u8 *g_collision_hit_object NOT_SDA;
 extern float g_default_particle_vec[] MACRO_ADDR;
-extern float math_random_float_range(float lo, float hi);
-extern void vec_scale_to_length(void *dst, void *src, float scale);
-extern float FastAddRotations(float angle, float step);
-extern float FastVecLength(void *v);
-extern float math_random_angle(void);
 extern int func_001163B0(void);
-extern int fast_dec_word_timer(void *a0);
-extern void FastVecAdd(void *dst, void *a, void *b);
-extern void FastVecSub(void *dst, void *a, void *b);
-extern void matrix_mul_vec3(void *dst, void *src, void *matrix);
-extern void FastVecScale(void *dst, void *src, float scale);
-extern void math_apply_axis_rotation_to_quat(void *dst, void *src, void *matrix, float angle);
 extern void *part_spawn_cloud_pal(void *position, void *velocity, int a2, int a3, int color, int t1,
                            float f12, float f13, float f14, float f15, float f16);
-extern void *part_spawn_trailing_spark(void *a0, void *a1, int a2, int a3, int a4, int a5, float f12);
 extern void make_hit_descriptor(void *impact, int attacker, int flags, float damage, void *direction);
 extern int CollLine(void *from, void *to, int a2, void *object, Impact *impact);
-extern int coll_test_point(void *position, int a1, void *object, float radius);
 extern int coll_process_hit(void *position, int a1, void *target, Impact *impact,
                          float scale);
 extern void SpawnExplosionEffects_pal(void *owner, void *direction, void *position, float radius, float damage,
                           int sparks, int flashes, int smoke, float glow, float white, float cutoff,
                           float scale, int sound, float blast, int shake, int debris, int quality,
                           int channels, int flags);
-extern int PlayMobySound(int a0, int a1, void *object);
-extern void DeleteMoby(void *object);
 
 /* Moves a projectile along its velocity (state = object +0x68, velocity at state +0x00),
    spinning +0xF0. Unless the level is busy on an odd frame it leaves a drifting trail particle

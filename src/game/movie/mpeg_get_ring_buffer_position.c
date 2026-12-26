@@ -1,11 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern int mpeg_vobuf_is_empty(void *a0);
 
-typedef int s32;
 
-typedef unsigned char u8;
 
 /* Returns zero when a helper reports non-zero, otherwise combines three fields of the pointed-to block (a difference plus a third term, taken modulo that third term) scaled by a constant and added to the first field. */
 int mpeg_get_ring_buffer_position(volatile int *queue)

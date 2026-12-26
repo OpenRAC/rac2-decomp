@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,7 +23,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/music.h"
 
 extern void snd_stop_sound(int);
@@ -31,7 +31,6 @@ extern void snd_PauseVAGStream(int);
 extern void snd_ContinueVAGStream(int);
 extern void snd_GetVAGStreamTimeRemaining_CB(int, s8 *, long);
 extern void snd_IsVAGStreamBuffered_CB(int, s8 *, long);
-extern int FastDecTimer(s16 *);
 extern s8 music_channel_ready_callback[], request_store_result_once[], music_remaining_time_callback[];
 
 /* Looks after one channel: stops it, pauses it or lets it go on, and asks the driver whether it is loaded, how much is

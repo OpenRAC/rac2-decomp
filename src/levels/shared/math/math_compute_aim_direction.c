@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_L00_0037FA90 is a unit of its own: the 16-byte constant the level copies into
    the local vector needs the opt-in grouped quadword-copy profile (-frac2-qcopy,
@@ -12,20 +13,11 @@
    the level's limit decides the near or the far branch. */
 
 
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastCos(float);
-extern void FastVecCross(void *, void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void FastVecScale(void *, void *, float);
 
 extern VecQuad g_hero_l00_position;
 /* The input at +0x230 and the lower vector share this measured data block. */
 extern char g_camera_l00_position[0x240];
-
 
 
 /* Works out a smooth aim direction from the level's stored vectors, bending it toward a fixed direction when it is close, or straight to it otherwise. */

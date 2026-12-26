@@ -1,31 +1,22 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
 extern char g_identity_l14_matrix[] __attribute__((sda));
 extern char *D_L14_001B259C_gp SDATA(D_L14_001B259C);
 extern char *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda));
-extern int moby_count_group_not_in_state(int, int);
-extern float vec_distance_xy(void *, void *);
-extern int flag_is_third_pending_set(void *);
-extern int IsPointInCuboid(void *, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_test_point(void *, float, int, void *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
-extern void DeleteMoby(void *);
 extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
 extern u8 g_moby_group_flags[];
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u8 g_lift_scene_flag;
-extern int IsPointInCuboid(void *, int);
-extern void DeleteMoby(void *);
-extern float FastSin(float);
 extern unsigned char *g_group_entity_lists[];
 typedef struct {
     int linked[4];
@@ -92,8 +83,8 @@ void prison_gate_update_pal(PrisonEntity *self)
         }
 
         if (vec_distance_xy(&self->pos, g_hero.motion.pos) < 6.0f && flag_is_third_pending_set(self) &&
-            !IsPointInCuboid(&g_hero.motion, state->f14) &&
-            !IsPointInCuboid(&g_hero.motion, state->f18)) {
+            !IsPointInCuboid(g_hero.motion.pos, state->f14) &&
+            !IsPointInCuboid(g_hero.motion.pos, state->f18)) {
             self->mode = 1;
             self->f78 = 0x24C102;
             if (self->anim != 1)
@@ -112,7 +103,7 @@ void prison_gate_update_pal(PrisonEntity *self)
                     other->flags &= 0xFFBC;
                 } while ((group = (short)*list++) >= 0);
             }
-        } else if (IsPointInCuboid(&g_hero.motion, state->f14)) {
+        } else if (IsPointInCuboid(g_hero.motion.pos, state->f14)) {
             self->mode = 5;
         }
 
@@ -175,7 +166,7 @@ void prison_gate_update_pal(PrisonEntity *self)
         }
     }
 
-    if (self->mode == 3 && IsPointInCuboid(&g_hero.motion, state->f14)) {
+    if (self->mode == 3 && IsPointInCuboid(g_hero.motion.pos, state->f14)) {
         self->mode = 4;
         if (self->anim != 3)
             anim_start_blended_pal(self, 3, 0, 0);

@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
-extern void moby_transform_joint_point(char *,int,float *);
-extern void transform_vector(float *,float *,float *);
 /* Integer and FP arguments retain their order in the separate EE banks. */
 extern void gfx_draw_camera_facing_flash_b(int, char *, float, int, int, int);
 extern short *g_moby_group_lists[];

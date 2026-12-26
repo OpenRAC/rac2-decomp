@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/hero.h"
 
 /* func_PAL_L12_004294CC, the PAL copy of func_L12_00424078: the same C, where the period in word 8
    is scaled to 50 Hz and the frame counter is read with lui/lw instead of through $gp. The scale
@@ -16,9 +19,6 @@ extern int g_frame_l12_counter;
 extern char g_str_pulsing_light_debug_a[], g_str_pulsing_light_debug_b[];
 extern void STUB_printf(void *, int);
 extern void func_L12_0031E1D0(void *, int, int);
-extern int moby_count_group_not_in_state(int, int);
-extern float IntToFloat(int);
-extern int PulseColor(int, int, float);
 
 static inline int pulse_colour(int *vars) {
     int period = ((s32)(vars[8]) * 5 + 2) / 6;

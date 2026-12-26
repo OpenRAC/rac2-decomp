@@ -1,15 +1,14 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/text.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
 
 /* func_PAL_0033CB00, the PAL copy of func_0033ABD8: the same C, where rename func_003369A8 becomes func_PAL_00338688; swap locals *record *vel278; swap locals *rec198 *vel280. */
 
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
-extern void sprite_init(void *, void *, void *);
 extern void label_init_pal(void *, void *, void *);
 extern int *widget_get_colors(void *);
-extern void sprite_set_image(void *, void *, int);
-extern char *GetLocalizedString(int);
 extern UiState *g_ui[] __attribute__((sda));
 /* Binds the screen to its owner: allocates the 16-byte position block, initialises the four
    76-byte and nine 72-byte widgets by name ("0".."3", "title", "missions", ...), sets their
@@ -25,7 +24,6 @@ extern void widget_set_position(char *, float, float, float, float);
 extern UiState *g_ui[] __attribute__((sda));
 extern char g_circle_menu_icon_data[];
 extern int *widget_get_colors(void *);
-extern char *GetLocalizedString(int);
 
 /* Draws the selection list: two fixed sprites, then one sprite per entry placed around the stored
    position (the radius at +0x204 scales the cosine and the sine of the entry's angle), and for the
@@ -38,13 +36,9 @@ extern char *GetLocalizedString(int);
    cursor sprite (self + 4) reaches its virtual call through a variable: these decide which
    induction variable and which register the compiler picks. */
 
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
-extern void sprite_init(void *, void *, void *);
 extern void label_init_pal(void *, void *, void *);
 extern int *widget_get_colors(void *);
-extern void sprite_set_image(void *, void *, int);
-extern void *memset(void *, int, int);
 extern char g_circle_menu_header_data[], g_circle_menu_icon_data[];
 extern int g_prompt_bar_slot_colors[2] __attribute__((sda));
 

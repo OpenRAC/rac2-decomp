@@ -2,6 +2,10 @@
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 
 typedef struct { int paths[5]; } PlatformPathRow;
 typedef struct {
@@ -60,26 +64,15 @@ typedef struct { u8 pad[0x464]; u8 collected[0]; } L17SaveState;
 extern L17SaveState g_level_l17_save_state;
 extern int g_pad_held_flags NOT_SDA;
 extern u8 g_platform_l17_sound_flag_2[];
-extern SoundVoices g_sound_state;
 extern int ride_platform_is_carrying(void *);
 extern void table_set_entry_field(void *, int);
-extern unsigned char *effect_create_timed(void *, void *, int, u32, int, int, int, float);
-extern float fast_arc_tan(float, float);
-extern void DeleteMoby(void *);
 extern void ride_platform_select_entry(void *);
 extern int ride_platform_move_along_path(void *, int, void *);
 extern int platform_move_along_path_with_sound(void *, int, void *);
 extern int platform_is_object_under_player(void *);
 extern void platform_attach_path_to_transform(void *);
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
-extern int TryClaimNotice(int, int, int);
-extern float fast_vec_dist(void *, void *);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern void snd_stop_voice(int);
 extern void platform_update_bob_sway(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 static __inline__ void stopSound(u8 *object, PlatformVars *data)
 {
@@ -210,7 +203,7 @@ void UpdateRidePlatform(u8 *object)
                      g_platform_turn_rate * 4.848137450608192e-06f, 0.20943954586982727f, 0);
         exitRow = (PlatformPathRow *)pvars->exitPaths;
         if (exitRow->paths[moby->choice] != -1 &&
-            fast_vec_dist(&moby->position, (&g_hero.motion)) > 15.0f) {
+            fast_vec_dist(&moby->position, (g_hero.motion.pos)) > 15.0f) {
             moby->state = 7;
             pvars->point = 1;
         } else if (exitRow->paths[moby->choice] == -1 && g_hero.ground_moby != (char *)object)
@@ -257,5 +250,5 @@ updateSound:
     }
     platform_update_bob_sway(object);
     FastVecSub(&delta, &moby->position, &oldPosition);
-    mat_combine_and_store(pvars->motion, &delta, &oldRotation, &moby->rotation);
+    moby_ride_from_poses(pvars->motion, &delta, &oldRotation, &moby->rotation);
 }

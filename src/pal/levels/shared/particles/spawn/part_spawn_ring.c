@@ -1,7 +1,10 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/mining_vehicle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 /* func_PAL_L08_004239F0, the PAL copy of func_L08_0041E790, written as func_PAL_L08_003CA1C8: 1/60 becomes 1/50, the
  * three func_00283CF0 arguments take the 50 Hz scale, and the acceleration address sits in a local set
@@ -20,11 +23,7 @@ extern float g_ring_speed_min_divisor __attribute__((sda)), g_ring_rise_min_divi
 extern float g_ring_boost_scale __attribute__((sda)), g_ring_height_offset __attribute__((sda));
 extern int GetCollHitMaterial(void), func_001163B0(void);
 extern float math_random_float_range(float, float), FastCos(float), FastSin(float);
-extern float FastVecLength(void *);
 extern void matrix_mul_vec3(void *, void *, void *), vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int FloatToInt(float);
-extern unsigned char *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 /* Emit two-ended particles from a transformed disk around the object. */
 /* Spawns a burst of small particles that fly outward from a point in a ring, rising and shrinking as they go (PAL: 50 Hz speeds). */
@@ -39,7 +38,7 @@ void part_spawn_ring_pal(Moby *object, void *position, int count,
     int n;
     float component, length, magnitude;
     int kind, duration, size;
-    unsigned char *particle;
+    Particle *particle;
     Vec4 *acceleration;
 
     if (!GetCollHitMaterial()) {
@@ -76,7 +75,7 @@ void part_spawn_ring_pal(Moby *object, void *position, int count,
         particle = part_spawn_trail(&frame.offset, &frame.velocity, &frame.acceleration, start_color, end_color,
                                kind, duration, size, -1);
         if (particle && (func_001163B0() & 1))
-            particle[3] = 0x48;
+            particle->blend = 0x48;
         } while (--n != 0);
     }
 }

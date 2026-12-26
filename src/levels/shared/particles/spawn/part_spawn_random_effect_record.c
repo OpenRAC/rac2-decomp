@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
 #include "structs/particle.h"
 #include "structs/particles/spinning_frame.h"

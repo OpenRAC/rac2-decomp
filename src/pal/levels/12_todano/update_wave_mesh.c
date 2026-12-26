@@ -1,6 +1,7 @@
-#include "names.h"
-/* func_PAL_L12_00425F20, the PAL copy of func_L12_00420B78: the same C, where wrap data[5] (({e}) * 8.0f); lit 8.0f becomes 9.6f. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/collision.h"
+/* func_PAL_L12_00425F20, the PAL copy of func_L12_00420B78: the same C, where wrap data[5] (({e}) * 8.0f); lit 8.0f becomes 9.6f. */
 #include "pvars/wave_mesh.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -23,12 +24,8 @@ typedef struct {
 extern L12Corner g_barrier_corner_table[][4];
 
 /* The 144-byte packet func_00281DE8 starts and func_00280B90 submits. */
-extern int coll_point_inside_region(void *point, int index);
 extern void gfx_add_draw_callback_first(void (*callback)(u8 *), void *object);
 extern void gfx_add_draw_callback_third(void (*callback)(u8 *), void *object);
-extern float FastSin(float angle);
-extern float math_random_float_range(float low, float high);
-extern float vec_distance_xy(void *a, void *b);
 
 void DrawScrollingTwoPassQuadMesh(u8 *object);
 
@@ -61,7 +58,7 @@ void UpdateWaveMesh_pal(Moby *object)
         }
         break;
     case 1:
-        if (coll_point_inside_region(&g_hero.motion, data->cuboid))
+        if (coll_point_inside_region(g_hero.motion.pos, data->cuboid))
             return;
         gfx_add_draw_callback_first(DrawScrollingTwoPassQuadMesh, object);
         g_water_wave_state_id = 1;

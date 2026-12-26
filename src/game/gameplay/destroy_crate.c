@@ -1,6 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 typedef Moby CrateMoby;
 
@@ -30,19 +35,9 @@ extern int g_hero_health_percent;
 extern int g_nanotech_last_time __attribute__((sda)), g_nanotech_cooldown __attribute__((sda));
 extern char *g_turret_target_moby;
 
-extern int subtract_integer_with_clamp(int);
-extern int snd_play_from_class_bank(int index, int value, char *object, int kind);
-extern int PlayMobySound(int index, int a1, char *a2);
-extern int moby_is_in_special_class_range(void *);
-extern void raise_kernel_trap(void);
 extern char *part_spawn_flash(char *pos, int spin, int color, float spread, float low, float high,
                            float accel, float size);
-extern void FastVecSub(void *out, void *a, void *b);
-extern float math_step_int_toward_target(int *, int, int);
-extern int moby_transform_point_by_attachment(char *, char *, char *, char *);
 extern void part_spawn_masked_debris(char *self, int mask, float *arg2, float, float, float, float, unsigned char);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *out, void *a, void *b);
 extern char *SpawnExplosion(void *position, int flash, int n0, int n1, int n2, int n3, int n4,
                            int orient, float size, float distance, int mode, int extra, int flags,
                            char *owner);

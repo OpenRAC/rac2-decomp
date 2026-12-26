@@ -2,6 +2,10 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/pad.h"
+#include "game/save.h"
+#include "game/audio.h"
+#include "game/text.h"
+#include "game/ui.h"
 
 /* Purchase confirmation states of the shop menu. Needs -G64 (gp-relative runtime menu parameters). */
 typedef struct { int value; int pad[3]; } PurchaseRow;
@@ -12,18 +16,11 @@ typedef union {
     struct { char prefix[0x148]; PurchaseRow rows[0]; } cost;
 } PurchaseModel;
 extern PurchaseModel g_purchase_menu_model;
-extern PadState g_pad_state;
 /* Retail rereads this byte between its bit test and update at 003742B0/003742C4. */
 extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 /* Runtime menu parameters; the element count belongs to the selected menu. */
 extern int g_spawn_second_mode_table[] SDATA(D_L00_001AD4F0);
 extern void ref_L00_00373F48_00(void);
-extern int save_count_items_above_baseline(void);
-extern int PlayMobySound(int, int, char *);
-extern char *GetLocalizedString(int);
-extern void shop_set_message_text(void *);
 extern int level_try_spend_counter(int);
 extern void level_spawn_on_second_mode(int);
 extern void BuildShopChannelList(void);

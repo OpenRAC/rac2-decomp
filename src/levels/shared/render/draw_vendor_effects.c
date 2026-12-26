@@ -1,4 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "vector_math.h"
 /*
  * func_L01_003801B8: draw callback of the light-beam moby (RAC1's draw_vendor_effects,
  * func_L00_002A62D0). Draws four scrolling-UV quads of the beam from the corner tables, then
@@ -10,7 +13,6 @@
  * lists (haifa-sched.c sched_analyze_1). That keeps the second camera read below the copies,
  * as retail has it.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -40,10 +42,6 @@ extern float g_beam_corner_vertices[][4];
 extern float g_beam_l01_uv_table[][2];
 extern int g_beam_color_table[];
 
-extern void euler_rotation_basis(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, int, int);
 
 /* Draw callback of the light-beam moby: draws four quads of the beam with scrolling texture
    coordinates, then a glow quad that grows and fades with a repeating phase. */

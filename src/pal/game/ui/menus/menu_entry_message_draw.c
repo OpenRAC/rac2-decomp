@@ -1,11 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
+#include "game/text.h"
+#include "game/gameplay.h"
 extern s8 *g_active_menu_object;
 extern s8 g_menu_source_entries[];
 extern void SetupGifPaging(s32);
-extern void DoGifPaging(void);
-extern int text_draw_centered_small(s32, s32, u64, s32, s32);
-extern char *GetLocalizedString(s32);
 
 /* Shows a message in the middle of the screen. With no item chosen it shows one line, otherwise two lines for the chosen item. */
 s32 skill_point_level_draw_pal(s8 *menu) {

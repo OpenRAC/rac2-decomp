@@ -1,11 +1,10 @@
 #include "structs/particle.h"
 #include "structs/particles/drift.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #define DRIFT_FADE_TIME 20 /* frames */
 
-extern void vec_transform_or_copy(void *out, void *vector);
-extern float math_square(float value);
 
 /* Updates a flying particle: it changes its colour, size and speed over its life, and stops after a set distance.
    Then it fades out over 20 more frames. */

@@ -3,6 +3,9 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 typedef struct PickupMoby PickupMoby;
 typedef struct {
@@ -49,16 +52,12 @@ extern int g_current_map_index SDATA(D_001A79F0);
 extern float g_moby_scale_mult_a SDATA(D_001AE8B0), g_moby_scale_mult_b SDATA(D_001AE8B4);
 extern float g_moby_scale_mult_c SDATA(D_001AE8B8), g_moby_scale_mult_d SDATA(D_001AE8BC);
 extern float g_moby_scale_mult_e SDATA(D_001AE8C0), g_moby_scale_mult_f SDATA(D_001AE8C4), g_moby_scale_mult_g SDATA(D_001AE8C8);
-extern int math_random_int_below(int);
-extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
 extern int CollLine(void *,void *,int,int,int);
-extern void vec_clear_128(void *);
 extern float fast_arc_tan(float,float),vec_length_xy(void *),vec_distance_xy(void *,void *),FastVecLength(void *),math_fabs(float);
-extern char *moby_get_private_value_2(void *);
+extern char *moby_get_ride(void *);
 extern int moby_get_attachment_rotation_angles(void *,void *,void *,void *,void *,void *);
 extern float math_random_angle(void),math_random_float_range(float,float),IntToFloat(int);
-extern int FloatToInt(float);
 extern void moby_set_light_color(void *,void *),get_moby_color(void *,int *,int *,int *);
 extern void gfx_pack_render_command_fields(void *,int,int,int,int),set_moby_color(void *,int,int,int);
 extern void quaternion_to_rotation_basis(void *,void *),multiply_matrix3x3(void *,void *,void *),reflect_vector(void *,void *,void *);
@@ -69,9 +68,7 @@ extern void quaternion_nlerp(void *,void *,void *,float),lerp_vector(void *,void
 extern int pickup_start_fly_to_target_pal(void *,void *,float,float);
 extern void DeleteMoby(void *),part_spawn_trail_puff_pal(void *,int),transform_vector(void *,void *,void *);
 extern void vec_clamp_length(void *,float), matrix_mul_vec3(void *,void *,void *), euler_rotation_basis(void *,void *);
-extern f32 ApproachValue(void *,float,float);
 extern void CollectBolts_pal(void *);
-extern int PlayMobySound(int,int,void *);
 
 /* Update a bolt pickup through initialization, falling, hopping, idle and collection. */
 void UpdateBoltPickupMoby_pal(PickupMoby *pickup)
@@ -103,7 +100,7 @@ void UpdateBoltPickupMoby_pal(PickupMoby *pickup)
             vec_clear_128(vars->rotation);
             vars->rotation[2]=fast_arc_tan(g_collision_hit.normal.f[0],g_collision_hit.normal.f[1]);
             vars->rotation[1]=fast_arc_tan(g_collision_hit.normal.f[2],vec_length_xy(g_collision_hit.normal.f));
-            if((PickupMoby *)g_collision_hit.moby&&moby_get_private_value_2((PickupMoby *)g_collision_hit.moby)) {
+            if((PickupMoby *)g_collision_hit.moby&&moby_get_ride((PickupMoby *)g_collision_hit.moby)) {
                 PickupMoby *surface=(PickupMoby *)g_collision_hit.moby;
                 vars->surface=surface;
                 moby_get_attachment_rotation_angles(pickup,surface,vars->position,vars->rotation,vars->position,vars->rotation);
@@ -168,7 +165,7 @@ void UpdateBoltPickupMoby_pal(PickupMoby *pickup)
             else if(fast_arc_tan(scratch.ground.vector[2],vec_length_xy(scratch.ground.vector))<0.78539824f&&fast_arc_tan(g_collision_hit.normal.f[2],vec_length_xy(g_collision_hit.normal.f))<0.78539824f) {
                 pickup->state=2;
                 vars->hopLength=vars->hopRemaining=FloatToInt((math_random_float_range(30,40)*5.0f+2.0f)*0.16666667f);
-                if((PickupMoby *)g_collision_hit.moby&&moby_get_private_value_2((PickupMoby *)g_collision_hit.moby)) {
+                if((PickupMoby *)g_collision_hit.moby&&moby_get_ride((PickupMoby *)g_collision_hit.moby)) {
                     PickupMoby *surface=(PickupMoby *)g_collision_hit.moby;
                     vars->surface=surface;
                     moby_get_attachment_rotation_angles(pickup,surface,vars->position,vars->rotation,vars->position,vars->rotation);

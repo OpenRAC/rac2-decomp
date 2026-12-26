@@ -2,13 +2,9 @@
 #include "structs/moby.h"
 #include "pvars/linked.h"
 #include "pvars/smolg_linked_moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern void euler_rotation_basis(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void transform_vector(void *, void *, void *);
 extern int coll_process_hit(void *, int, void *, int, float);
 extern void *func_001153D4(void *, const void *, unsigned int);
 extern void moby_queue_hit_default_push(void *, void *, int, void *, float);

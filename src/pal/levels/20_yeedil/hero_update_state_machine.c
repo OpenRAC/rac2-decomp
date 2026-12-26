@@ -1,6 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/particles.h"
+#include "game/ui.h"
+#include "vector_math.h"
+
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/pad.h"
@@ -12,12 +19,9 @@ typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i
 #include "structs/hero.h"
 #include "structs/hit_info.h"
 #define M2C_BITWISE(type, expr) ((type)(expr))
-extern PadState g_pad_state;
 extern u8 g_pad_pressed_flags[];
 extern f32 g_hero_l20_speed_scale_table[];
 extern u8 g_hero_state_flags[];
-extern u8 g_item_slot_to_record[];
-extern SoundVoices g_sound_state;
 extern char g_drive_velocity_view[];
 extern char g_progress_statistics[];
 extern u8 g_hero_state_machine_word[];
@@ -41,80 +45,34 @@ extern u8 g_hero_speed_blend_value[];
 extern u8 g_hero_l20_signed_scalar[];
 extern Rec2C g_hero_l20_action_table[];
 extern u8 g_hero_l20_blend_table[];
-extern WeaponRow g_item_l20_record_table[];
+extern WeaponRow g_weapon_l20_table[];
 extern s32 CollLine(s32, s32, s32, s32, s32);
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
-extern void FadeToBlack(s32);
-extern s32 fast_dec_word_timer(s32);
 extern s32 FastDecTimer(s32);
-extern f32 square_root(f32);
-extern f32 math_fabs(f32);
-extern void vec_clear_128(s32);
-extern void FastVecAdd(s32, s32, s32);
-extern void FastVecSub(s32, s32, s32);
-extern void FastVecScale(s32, s32, f32);
-extern f32 FastVecDot(s32, s32);
-extern void FastVecCross(s32, s32, s32);
-extern f32 FastVecLength(s32);
-extern f32 vec_length_xy(s32);
-extern f32 fast_vec_dist(s32, s32);
-extern f32 vec_distance_xy(s32, s32);
-extern void vec_scale_to_length(s32, s32, f32);
-extern void vec_set_length_xy(s32, s32, f32);
-extern void matrix_mul_vec3(s32, s32, s32);
-extern void transform_vector(s32, s32, s32);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
-extern f32 fast_arc_tan(f32, f32);
-extern void euler_to_matrix(s32, s32);
-extern void matrix_from_basis_rows(s32, s32);
-extern f32 FastAddRotations(f32, f32);
-extern f32 fast_subtract_rotations(f32, f32);
-extern f32 FastDiffRots(f32, f32);
-extern s32 FloatToInt(f32);
-extern void gauge_popup_show(s32, s32, s32, f32);
 extern void func_002A0F48(s32);
-extern s32 math_random_int_below(s32);
-extern s32 math_random_int_range(s32, s32);
-extern f32 math_random_float_range(f32, f32);
-extern f32 math_random_signed_float_range(f32, f32);
 extern s32 math_solve_quadratic(s32, s32, f32, f32, f32);
 extern void make_hit_descriptor(s32, s32, s32, f32, s32);
 extern int coll_sweep_from_object(s32, s32, s32, f32, f32, f32, s32, s32, s32);
 extern void moby_queue_hit(s32, s32, s32, s32, s32, f32);
-extern f32 ApproachValue(s32, f32, f32);
 extern f32 math_spring_float_to_goal(s32, s32, f32, f32, f32, f32);
 extern f32 vec_spring_to_target(s32, s32, s32, f32, f32, f32);
-extern f32 math_shortest_angle_delta(s32, f32, f32);
 extern void StepAngleTowardTarget(s32, s32, f32, f32);
 extern f32 math_approach_with_velocity(s32, f32, s32, f32, f32, f32, s32);
-extern s32 moby_is_in_special_class_range(s32);
-extern void vec_clamp_length(s32, f32);
-extern void vec_build_spherical_offset(s32, f32, f32, f32);
 extern void part_spawn_white_flash_pal(s32, s32, s32, f32);
 extern void *part_spawn_bubble_pal(s32, s32, f32, f32);
-extern void snd_stop_voice(s32);
-extern s32 PlayMobySound(s32, s32, s32);
 extern void RippleDisturb(s32, s32, void *, f32, f32, f32, f32);
 extern void pad_clamp_stick_to_unit_range(s32, s32, f32);
 extern float AdjustHeroAnimationSpeedForTargetFrame(f32, f32, f32, f32);
-extern f32 math_blend_table_entries_by_clock(s32, s32);
 extern void hero_start_pose_offset(f32, f32, f32);
-extern void part_spawn_jittered_after_delay(s32, s32);
 extern void part_emit_hero_side_particles_pal(s32, s32);
 extern void part_emit_hero_trail_spark_pal(s32, s32);
 extern void EmitHeroRandomizedMotionEffects_pal(s32, s32, s32);
 extern void part_emit_hero_dust_and_debris_pal(s32, s32, s32);
 extern void EmitHeroTimedEffects_pal(void);
-extern void cam_set_limits_first(f32, f32);
-extern void cam_set_limits_second(f32, f32);
-extern void cam_set_limits_third(f32, f32);
-extern void cam_set_limits_fourth(f32, f32);
 extern void ProbeHeroAirborneWallContact_pal(void);
 extern s32 hero_find_ledge_grab_pal(s32, s32, s32);
 extern s32 hero_slot_item_id(s32);
 extern void hero_update_turn_from_anim_pal(void);
-extern s32 math_is_below_plane_within_depth(f32);
 extern void hero_resolve_stick_direction(f32, s32);
 extern void hero_update_target_speed_pal(void);
 extern void hero_rotate_matrix(f32, f32, f32);
@@ -138,7 +96,6 @@ extern void hero_shrink_vector_by_amount(f32);
 extern void hero_steer_reference_point_pal(void);
 extern f32 hero_get_direction_angle_delta(s32, s32);
 extern s32 hero_play_sound(s32, s32);
-extern void snd_update_slot_object(s32, s32, s32);
 extern void hero_try_surface_push_response(f32, f32, f32);
 extern void part_emit_effects_at_nearby_mobys_pal(s32, s32);
 extern void part_emit_hero_radial_particles_pal(void);
@@ -150,23 +107,10 @@ extern void hero_apply_mode_transform(s32, s32, f32);
 extern void hero_build_relative_point(s32, s32, f32, f32, f32);
 extern void hero_apply_mode_transform_reversed(s32, s32, f32);
 extern void cam_offset_point_by_side_direction(s32, s32, f32);
-extern void cam_offset_point_in_view_space(s32, s32, f32);
-extern void cam_project_vector_onto_view_plane(s32, s32);
-extern f32 cam_get_view_space_vector_length(s32);
 extern f32 cam_get_view_space_height(s32);
-extern void cam_set_view_space_height(s32, s32, f32);
 extern void cam_set_view_space_vector_length(s32, s32, f32);
-extern s32 actuator_play_pattern(s32);
 extern s32 func_L00_002EE4D8(s32, s32, f32);
-extern s32 math_lerp_int(s32, s32, f32);
-extern void level_init_pending_slot(s32, s32);
-extern void level_append_record_to_table(s32, s32, s32, f32);
-extern void moby_update_transform_history_followers(s32, s32);
-extern void vec_add_offset(s32, s32, f32, f32, f32);
-extern s32 math_update_angle_and_blend(s32, s32, s32, f32);
-extern f32 ReadPadFloatHistory(s32);
-extern void *part_spawn_two_point_effect(s32, s32, f32);
-extern s32 path_advance_index(s32, s32, s32, s32);
+extern void moby_trail_add_copy(s32, s32, s32, f32);
 extern s32 Spline_AdvanceByDistance(s32, s32, s32, s32, s32, f32);
 extern s32 find_nearest_path_point(s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern void UpdateHeroAimTarget(f32, f32, f32);
@@ -1731,13 +1675,13 @@ block_224:
         }
         if ((g_hero.state_timer == 7) && (g_hero.motion.platform_speed < 0.40000004f)) {
             pval_25 = &g_hero.trail;
-            level_init_pending_slot((s32) g_hero.moby, (s32) pval_25);
-            level_append_record_to_table((s32) pval_25, 0x30, 2, 0.0f);
-            level_append_record_to_table((s32) pval_25, 0x17, 4, 0.0f);
-            level_append_record_to_table((s32) pval_25, 0xC, 6, 0.0f);
+            moby_trail_start((s32) g_hero.moby, (s32) pval_25);
+            moby_trail_add_copy((s32) pval_25, 0x30, 2, 0.0f);
+            moby_trail_add_copy((s32) pval_25, 0x17, 4, 0.0f);
+            moby_trail_add_copy((s32) pval_25, 0xC, 6, 0.0f);
         }
         selected = (g_hero.state_timer > lim2) ? 5 : 0;
-        moby_update_transform_history_followers((s32) (&g_hero.trail), selected);
+        moby_trail_update((s32) (&g_hero.trail), selected);
         if (g_hero.on_ice_ground != 0) {
             ival_43 = g_hero.state_timer;
             if ((ival_43 > lim) && (ival_43 < 0xe) && (g_hero.motion.forward_speed < 0.17000002f)) {
@@ -1992,7 +1936,7 @@ block_224:
             FastVecScale((s32) ((VecQuad*)vec_20), (s32)g_hero.motion.displacement, 7.0f);
             for (ival_64 = 0; ival_64 < ival_29; ival_64++) {
                 if (moby_is_in_special_class_range(((s32 *)g_special_moby_table)[ival_64]) != 0) {
-                    moby_queue_hit(((s32 *)g_special_moby_table)[ival_64], (s32) g_hero.moby, 0x10000, (s32) &g_hero.motion, (s32) ((VecQuad*)vec_20), 1.0f);
+                    moby_queue_hit(((s32 *)g_special_moby_table)[ival_64], (s32) g_hero.moby, 0x10000, (s32) g_hero.motion.pos, (s32) ((VecQuad*)vec_20), 1.0f);
                 }
             }
         }
@@ -2126,7 +2070,7 @@ block_224:
         }
         pval_20 = (void *)g_hero.items[0].item_id;
         local_int_11c = 0;
-        ival_27 = ((&g_item_l20_record_table[g_item_slot_to_record[(s32)pval_20]])->hold_type != 0);
+        ival_27 = ((&g_weapon_l20_table[g_item_slot_to_record[(s32)pval_20]])->hold_type != 0);
         if ((s32)pval_20 == 0xD) {
             ival_27 = 0;
         }
@@ -2439,7 +2383,7 @@ block_807:
         }
         vec_scale_to_length((s32) vec_40, (s32) vec_40, 0.2f);
         FastVecAdd((s32) vec_50, (s32)g_hero.motion.pos, (s32) vec_40);
-        if ((hero_find_ledge_grab_pal((s32)&g_hero.motion, (s32)g_hero.motion.rot, 0) != 0) && (hero_find_ledge_grab_pal((s32) vec_50, (s32)g_hero.motion.rot, (s32)((VecQuad*)vec_00)) != 0)) {
+        if ((hero_find_ledge_grab_pal((s32)g_hero.motion.pos, (s32)g_hero.motion.rot, 0) != 0) && (hero_find_ledge_grab_pal((s32) vec_50, (s32)g_hero.motion.rot, (s32)((VecQuad*)vec_00)) != 0)) {
             FastVecSub((s32)g_hero.motion.velocity, (s32)((VecQuad*)vec_00), (s32)g_hero.motion.pos);
             ival_76 = FloatToInt(g_hero.anim_frame) * 4;
             ival_80 = (s32)g_hero_state_machine_bytes;
@@ -2739,10 +2683,10 @@ block_807:
         }
         ival_93 = g_hero.state.current;
         if ((ival_93 == HERO_STATE_PACK_LONG_JUMP) || (ival_93 == HERO_STATE_THRUSTER_JUMP)) {
-            moby_update_transform_history_followers((s32) (&g_hero.trail), (g_hero.state_timer < 0xb) ? 0 : 2);
+            moby_trail_update((s32) (&g_hero.trail), (g_hero.state_timer < 0xb) ? 0 : 2);
         }
         if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP) {
-            moby_update_transform_history_followers((s32) (&g_hero.trail), (g_hero.state_timer < 0xc) ? 0 : 2);
+            moby_trail_update((s32) (&g_hero.trail), (g_hero.state_timer < 0xc) ? 0 : 2);
         }
         if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP) {
             if (g_hero.state_timer >= 8) {
@@ -2753,7 +2697,7 @@ block_807:
                         FastVecScale((s32) ((VecQuad*)vec_10), (s32) g_hero.motion.displacement, 7.0f);
                         for (ival_65 = 0; ival_65 < ival_34; ival_65++) {
                             if (moby_is_in_special_class_range(((s32 *)g_special_moby_table)[ival_65]) != 0) {
-                                moby_queue_hit(((s32 *)g_special_moby_table)[ival_65], (s32) g_hero.moby, 0x10000, (s32) &g_hero.motion, (s32) ((VecQuad*)vec_10), 1.0f);
+                                moby_queue_hit(((s32 *)g_special_moby_table)[ival_65], (s32) g_hero.moby, 0x10000, (s32) g_hero.motion.pos, (s32) ((VecQuad*)vec_10), 1.0f);
                             }
                         }
                     }
@@ -3075,7 +3019,7 @@ block_807:
         }
         vec_scale_to_length((s32) vec_40, (s32) vec_40, 0.2f);
         FastVecAdd((s32) vec_50, (s32)g_hero.motion.pos, (s32) vec_40);
-        if ((hero_find_ledge_grab_pal((s32)&g_hero.motion, (s32)g_hero.motion.rot, 0) != 0) && (hero_find_ledge_grab_pal((s32) vec_50, (s32)g_hero.motion.rot, (s32)((VecQuad*)vec_00)) != 0)) {
+        if ((hero_find_ledge_grab_pal((s32)g_hero.motion.pos, (s32)g_hero.motion.rot, 0) != 0) && (hero_find_ledge_grab_pal((s32) vec_50, (s32)g_hero.motion.rot, (s32)((VecQuad*)vec_00)) != 0)) {
             FastVecSub((s32)g_hero.motion.velocity, (s32)((VecQuad*)vec_00), (s32)g_hero.motion.pos);
             vec_scale_to_length((s32)g_hero.motion.velocity, (s32)g_hero.motion.velocity, g_hero_l20_speed_scale_table[FloatToInt(g_hero.anim_frame)] * 0.5f);
             break;

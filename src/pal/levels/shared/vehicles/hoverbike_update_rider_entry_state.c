@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "pvars/hoverbike_racer.h"
 #include "structs/moby.h"
 #include "structs/hero.h"

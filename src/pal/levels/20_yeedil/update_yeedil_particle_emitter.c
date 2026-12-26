@@ -1,21 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/yeedil_particle_emitter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern float g_glow_trail_drift __attribute__((sda));
-extern int fast_dec_word_timer(int *);
-extern float vec_distance_xy(void *, void *);
-extern float ApproachValue(float *, float, float);
-extern void DeleteMoby(void *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
-extern int math_random_int_below(int);
 extern void *part_spawn_hero_relative(void *, void *, int, u8, u8, int, float);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void part_draw_glow_trail(void *);

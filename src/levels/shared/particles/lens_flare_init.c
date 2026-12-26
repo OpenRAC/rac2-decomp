@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #define FLARE_COUNT 12
 #define FLARE_BASE_COLOR 0x706080
@@ -16,7 +17,6 @@ typedef struct {
     f32 size[16];
 } LensFlare;
 
-extern float FastNormalizeAngle(float value);
 extern LensFlare g_lens_flare_2;
 
 /* Sets up the lens flare of an owner, once only: a large grey glow at the light and eleven others with random colours,

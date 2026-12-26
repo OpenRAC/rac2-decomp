@@ -31,7 +31,6 @@ typedef struct {
 } HeroFrame;
 
 
-extern PadState g_pad_state;
 extern void func_L00_002EDD78(void *);
 extern int hero_get_movement_mode(void);
 extern float func_L00_002EE268(void *);

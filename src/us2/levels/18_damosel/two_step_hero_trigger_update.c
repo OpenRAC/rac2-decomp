@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "pvars/two.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -8,15 +10,12 @@
 
 extern s32 FastDecTimer(s16 *timer);
 extern s32 subtitle_request_voice_line_us2(s32 key, s32 selection);
-extern s32 IsPointInCuboid(void *point, s32 index);
-extern s32 snd_play_from_global_bank(s32 index, s32 value, void *object);
 extern void value_set_entry_by_index_us2(s32 first, s32 second);
 extern u16 g_two_step_trigger_flag;
 extern u8 g_map_overlay_flag[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern u32 g_two_step_trigger_step[] __attribute__((sda));
 extern s32 func_001163B0(void);
-extern s32 FloatToInt(float);
 extern u8 *g_orbiting_effect_type_table;
 
 /* Watches the hero in two steps, first for one action and then for another, and then triggers an event with a sound (USA v2.00 copy). */
@@ -53,7 +52,7 @@ void two_step_hero_trigger_update_us2(Moby *entity) {
     }
     case 1: {
         Hero *block = &g_hero;
-        if ((u32)block->state.current == 0x3E) {
+        if ((u32)block->state.current == HERO_STATE_GRIND_HURT) {
             state->substate = 0;
         } else if (IsPointInCuboid(block->motion.pos, state->cuboid_index_04) != 0) {
             if (g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] == 0) {

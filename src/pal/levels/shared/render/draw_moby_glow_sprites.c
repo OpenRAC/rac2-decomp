@@ -2,6 +2,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 typedef float V4[4] __attribute__((aligned(16)));
 
@@ -59,29 +64,8 @@ extern f32 g_glow_edge_value_c __attribute__((sda));
 extern VecQuad g_billboard_corner_table[];
 extern char g_camera_l00_position[];
 
-extern void gfx_project_world_point_to_screen(void *, void *);
 extern void gfx_world_to_screen_unit(void *, void *, void *);
-extern u64 GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, int, int);
-extern void gfx_init_quad_packet_state(void *, s32, s32, s32);
 extern int FastDecTimer(void *);
-extern float math_fabs(float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float cubic_hermite_scalar(float, float, float, float, float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void gravity_get_up_direction(void *, void *, int);
-extern float FastVecLength(void *);
-extern void VU1_addGSregister(unsigned int, unsigned long long);
 
 /* result, packed, x and y start at zero: flow deletes those stores, but gcse counts them. They take the unit to 1450
  * RTL insns and 725 hash buckets, the first size at which sp+0x54 takes a lower PRE register than sp+0x1B0 and the

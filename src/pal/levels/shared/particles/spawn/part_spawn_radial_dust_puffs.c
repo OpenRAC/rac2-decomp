@@ -1,17 +1,11 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 /* func_PAL_L01_003C0D50, the PAL copy of func_L01_003BD178: the same C, where the 60 Hz step 1/60
    becomes 0.020000001f and the three random lifetimes take the 50 Hz scale, here in float. */
 
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int FloatToInt(float);
-extern char *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 extern int func_001163B0(void);
 
 /* Spawns a burst of dust puffs around a point, flying outward and slightly up (PAL: 50 Hz speeds and lifetimes). */
@@ -21,7 +15,7 @@ void part_spawn_radial_dust_puffs_pal(char *moby, void *position, int count,
 {
     float offset[4], velocity[4], accel[4];
     int life1, life2, life3;
-    char *particle;
+    Particle *particle;
 
     {
         int i;
@@ -48,7 +42,7 @@ void part_spawn_radial_dust_puffs_pal(char *moby, void *position, int count,
             life3 = FloatToInt((math_random_float_range(30.0f, 60.0f) * 5.0f + 2.0f) * 0.16666667f);
             particle = part_spawn_trail(offset, velocity, accel, 0x50204050, 0x7F7F7F, life1, life2, life3, -1);
             if (particle && (func_001163B0() & 1))
-                particle[3] = 0x48;
+                particle->blend = 0x48;
         }
     }
 }

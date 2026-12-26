@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
@@ -35,7 +34,7 @@ void beam_effect_update_us2(void *object) {
         if (moby->state == 1 || moby->state == 3) {
             hero_move_state = g_hero.state.current;
             if ((u32)(hero_move_state - 0xB) < 4
-                || (hero_move_state == HERO_STATE_LEDGE_JUMP && ((u8 *)g_hero.moby)[0x42] == ((u8 *)g_hero.moby)[0x43]
+                || (hero_move_state == HERO_STATE_LEDGE_JUMP && g_hero.moby->seq == g_hero.moby->next_seq
                     && g_hero.anim_frame >= 6.0f && g_hero.anim_frame <= 16.0f)) {
                 if (!g_hero.past_jump_apex) flag = 1;
             }

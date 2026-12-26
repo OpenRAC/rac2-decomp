@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,17 +24,13 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "pvars/hero_lightning_burst.h"
 #include "structs/moby.h"
 #include "structs/trail_node.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 
-
 /* FastDecTimer for a 32-bit timer. */
-extern s32 fast_dec_word_timer(void *timer);
-extern void moby_get_facing_direction(void *position, void *out);
 
 /* Updates the trail nodes of an owner: they fade, spin and drift, and each one is removed when its time is over. */
 void part_update_trail_nodes(Moby *owner)

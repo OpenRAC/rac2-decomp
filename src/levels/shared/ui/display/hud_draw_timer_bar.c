@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/text.h"
+#include "game/render.h"
 
 /* -G8 for the HUD layout words. Incomplete sda arrays keep the resource pointer and the screen
    width as plain absolute loads. The early return sets v0 in the first branch's delay slot, and
@@ -15,11 +18,7 @@ extern s32 g_timer_bar_half_gap __attribute__((sda)), g_timer_bar_y __attribute_
 extern s32 g_timer_bar_width __attribute__((sda)), g_timer_bar_height __attribute__((sda));
 extern s32 g_timer_text_y __attribute__((sda)), g_timer_bar_y_offset __attribute__((sda));
 extern char g_str_l18_timer_format[];
-extern void *image_table_find(u8 *, s32);
 extern void gfx_draw_scaled_object_two_axes(char *, s32, float, float, float, float, float);
-extern float IntToFloat(s32);
-extern s32 FastTweenColor(s32, s32, float);
-extern void gfx_draw_screen_rectangle(s32, s32, s32, s32, s32, void *);
 extern s32 sprintf(char *, char *, ...);
 extern void FontPrintCenterScaled(s32, s32, s64, char *, s32, float);
 /* Draws the on-screen timer bar and countdown number when the player is in this special mode. Returns 1 if it drew. */

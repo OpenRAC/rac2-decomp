@@ -1,10 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_PAL_L12_004075B8, the PAL copy of func_L12_00402B48: the same C at 50 Hz (0.02f steps, the
    0-255 phase scaled by 5/6 so its range is 212). */
-#include "common.h"
 #include "structs/moby.h"
 extern void vec_scale_to_length(void *,void *,float),FastVecAdd(void *,void *,void *);
-extern int math_random_int_below(int);
 extern u8 g_hero_prev_position[];
 extern void FastVecSub(void *,void *,void *),matrix_mul_vec3(void *,void *,void *);
 extern float g_sparkle_trail_velocity_a __attribute__((sda)),g_sparkle_trail_velocity_b __attribute__((sda)),g_sparkle_trail_delta_a __attribute__((sda)),g_sparkle_trail_delta_b __attribute__((sda));
@@ -16,10 +15,8 @@ extern float g_sparkle_trail_base_offset __attribute__((sda)),g_sparkle_trail_st
 extern int g_sparkle_trail_fade_param_a __attribute__((sda)),g_sparkle_trail_fade_param_b __attribute__((sda));
 extern float g_sparkle_trail_local_offset[4] __attribute__((sda));
 extern int g_frame_l12_counter MACRO_ADDR;
-extern void vec_random_direction(void *,float,float);
 extern void *part_spawn_hero_relative(void *,void *,int,int,int,int,float);
 extern float IntToFloat(int),math_fabs(float);
-extern int FastTweenColor(int,int,float);
 extern unsigned char *part_spawn_fading(void *,int,int,int,int,int,int,float);
 extern void func_00282E70(void *,void *,void *);
 

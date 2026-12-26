@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
-extern void *sprite_construct(void *);
-extern char *label_construct(char *);
 extern void *bar_construct(void *);
 extern void *icon_construct(void *);
-extern void *sprite_construct(void *);
-extern char *label_construct(char *);
 extern void *bar_construct(void *);
 extern void *icon_construct(void *);
 
@@ -29,9 +29,6 @@ typedef struct {
     char reserved08[2];
 } MenuEntry;
 extern MenuEntry D_001FCE0[];
-extern int snd_play_from_global_bank(int, unsigned int, void *);
-extern void *memset(void *, int, unsigned int);
-extern void widget_set_position(void *, float, float, float, float);
 
 /* func_00340D68 is in 0033F030-grid-g8.c. */
 

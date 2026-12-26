@@ -1,11 +1,10 @@
 #include "common.h"
+#include "vector_math.h"
 
 extern void STUB_printf(const char *, ...);
 extern const char g_str_l06_debug_message[];
 extern char *g_path_list[];
 extern float g_aim_direction[];
-extern void vec_scale_to_length(void *, const void *, float);
-extern void FastVecAdd(void *, const void *, const void *);
 extern unsigned char *effect_create_timed(void *, void *, int, int, float, unsigned char, short, unsigned char);
 
 /* Walks along a stored path and puts a marker at each point, or the point number as digits. */

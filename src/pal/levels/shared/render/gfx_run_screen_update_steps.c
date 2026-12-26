@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/hero.h"
 extern void LoadPackSingleTexture();
 extern void gfx_send_gs_register_packet();

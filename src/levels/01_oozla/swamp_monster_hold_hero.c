@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/hero.h"
 
 extern char g_str_swamp_monster_hold_debug[];
 extern int g_oozla_intro_stage[] __attribute__((sda));
-extern void set_hero_animation(int, int, float);
-extern s32 SetHeroMoveState(int, int);
 extern void STUB_printf(const char *, ...);
 extern void FastVecSub(void *, void *, void *), vec_clamp_length(void *, float);
 extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);

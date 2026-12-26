@@ -1,6 +1,4 @@
-#include "names.h"
-typedef unsigned char u8;
-typedef unsigned long u64;
+#include "common.h"
 extern int text_measure_width_small(u8 *, int);
 extern int text_measure_width_medium(u8 *, int);
 extern int text_measure_width_large(u8 *, int);

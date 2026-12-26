@@ -1,7 +1,12 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "pvars/decaying_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/particles.h"
 
 
 typedef struct {
@@ -11,21 +16,9 @@ typedef struct {
 
 extern void level_list_add_key(ObjectView *);
 
-extern void gfx_update_color_fade(char *, char *);
-
-extern void *moby_get_hit(char *, int, int);
 
 extern int FastDecTimer(void *);
 
-extern f32 moby_update_aim_target_strength(char *, char *);
-
-extern int part_spawn_damage_debris(char *, char *, char *);
-
-extern void vec_scale_to_length(f32 *, char *, f32);
-
-extern void FastVecAdd(f32 *, f32 *, f32 *);
-
-extern void DeleteMoby(char *);
 
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int,
                           f32, f32);
@@ -36,7 +29,7 @@ void decaying_enemy_update(char *a0)
     Moby *self = a0;
     DecayingEnemyVars *ctl;
     unsigned char state;
-    char *child;
+    Impact *child;
     Moby *obj;
     f32 vec[4];
     f32 tmp1[4];
@@ -55,22 +48,22 @@ void decaying_enemy_update(char *a0)
         if (FastDecTimer(&ctl->info.hit_timer) == 0)
             child = 0;
         if (child != 0) {
-            scale = *(f32 *)(child + 0x2C);
+            scale = child->damage;
             if (ctl->reaction.own_class_damage != 0.0f) {
-                obj = *(char **)(child + 0x20);
+                obj = child->source;
                 if (obj != 0 && self->oclass == obj->oclass)
-                    *(f32 *)(child + 0x2C) = scale * ctl->reaction.own_class_damage;
+                    child->damage = scale * ctl->reaction.own_class_damage;
             }
         } else {
             child = (char *)moby_get_hit(self, 0x10000, 0);
             if (child != 0) {
-                scale = *(f32 *)(child + 0x2C);
+                scale = child->damage;
                 scale *= 0.5f;
-                *(f32 *)(child + 0x2C) = scale;
+                child->damage = scale;
                 if (ctl->reaction.own_class_damage != 0.0f) {
-                    obj = *(char **)(child + 0x20);
+                    obj = child->source;
                     if (obj != 0 && self->oclass == obj->oclass)
-                        *(f32 *)(child + 0x2C) = scale * ctl->reaction.own_class_damage;
+                        child->damage = scale * ctl->reaction.own_class_damage;
                 }
             }
         }

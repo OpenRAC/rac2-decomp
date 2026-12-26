@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 extern int *g_level_data_ptr MACRO_ADDR;
 extern int g_hud_bank_buffer_size_a[];
@@ -10,11 +12,9 @@ extern HudBankArena g_hud_group_size_table MACRO_ADDR;
 extern char g_str_hud_alloc_file[], g_str_hud_bank_a[], g_str_hud_bank_b[], g_str_hud_bank_c[], g_str_hud_bank_d[];
 extern int g_loader_memory[];
 extern void *hud_alloc_mem(int, int, char *, int);
-extern void FastMemCopy(void *, void *, int);
 extern void hud_unpack_bank_data(int, void *);
 extern int gfx_alloc_buffer_slot(void *, int, int, char *);
 extern void Hud_SendResidentBank(int, void *, int);
-extern void FlushCache(int);
 extern void LinkHudBank(int, void *);
 
 /* RAC1 loaders.c hud_load_banks supplies the arena layout and bank sequence. */

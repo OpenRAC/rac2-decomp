@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
 extern int g_oozla_intro_stage MACRO_ADDR;
@@ -12,14 +15,8 @@ extern float g_swamp_beast_angular_accel_param __attribute__((sda));
 extern float g_swamp_beast_angular_speed_param __attribute__((sda));
 extern float g_swamp_beast_angular_step_param __attribute__((sda));
 extern float level_get_water_height_pal(void);
-extern int FloatToInt(float);
-extern int math_random_int_range(int,int);
-extern void moby_set_controller_speed_limits(u8 *,float,float,float,float);
-extern float path_l01_compute_segment_lengths(unsigned char *);
-extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern float coll_probe_ground_height_below(void *,int,float);
-extern void *moby_spawn_linked_helper(u8 *,void *,u32,float,float);
+extern void *hit_relay_create(u8 *,void *,u32,float,float);
 
 /* Sets up a swimming creature when it appears: fixes its water height, speeds, turn rates and starting animation (PAL version). */
 void swamp_beast_init_state_pal(Moby *moby)
@@ -110,7 +107,7 @@ next:
         moby_set_state(moby,6,3);
     }
     qcopy((((u8 *)state->home)), moby->position);
-    moby_spawn_linked_helper(moby,moby->position,5,0.2f,2.0f);
+    hit_relay_create(moby,moby->position,5,0.2f,2.0f);
     *(int *)&state->attack_distance = 0;
     state->aim_target = state->near_record;
 }

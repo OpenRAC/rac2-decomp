@@ -1,16 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/particles.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 typedef struct { char pad0[0xc]; short light; short timer; } FlashState;
 typedef struct { float color[4]; float position[4]; } LightRecord;
 extern LightRecord g_light_table[];
-extern float IntToFloat(int);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int part_l00_alloc_effect_slot_2(void *, float, float, float, float, float);
-extern void gfx_free_point_light(int);
 extern int FastDecTimer(void *);
 
 /* Drives a short light flash from a countdown timer: while the timer is 13 or more the

@@ -1,6 +1,10 @@
-#include "names.h"
-/* func_PAL_L02_003DD308, the PAL copy of func_L02_003D91A0: the same C, where rename func_002A96A0 becomes func_PAL_002AA108; rename func_002AB800 becomes func_PAL_002AC290; rename func_L02_003D9728 becomes func_PAL_L02_003DD890; rename func_L02_003D9E68 becomes func_PAL_L02_003DDFD0. */
 #include "common.h"
+#include "structs/impact.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+/* func_PAL_L02_003DD308, the PAL copy of func_L02_003D91A0: the same C, where rename func_002A96A0 becomes func_PAL_002AA108; rename func_002AB800 becomes func_PAL_002AC290; rename func_L02_003D9728 becomes func_PAL_L02_003DD890; rename func_L02_003D9E68 becomes func_PAL_L02_003DDFD0. */
 #include "structs/moby.h"
 #include "pvars/brawler_legs.h"
 
@@ -8,15 +12,9 @@ extern int g_moby_l02_pool[] __attribute__((sda));
 /* Read-only view: these loads may pass the state stores, as in retail. */
 extern const int D_L02_001B359C_1[] __attribute__((sda));
 extern int g_boss_damage_totals[];
-extern int FloatToInt(float);
-extern void get_moby_color(char *, void *, void *, void *);
-extern void FastMemSet(void *, int, int);
 extern void brawler_switch_off_actor(char *);
-extern void *moby_get_hit(char *, int, int);
 extern float moby_update_aim_target_strength_pal(char *, void *);
 extern void gfx_start_color_fade_pal(int, char *);
-extern void moby_set_state(char *, int, int);
-extern void moby_copy_joint_transform_to_object(char *, char *, int, int);
 extern int weapon_select_aim_target(char *, int, int, int, float, float);
 extern void chainblade_advance_health_phase(char *);
 extern void arena_set_current_boss(void *, void *);
@@ -39,7 +37,7 @@ void walker_boss_update_damage_pal(Moby *self) {
     char *part;
     char *owner;
     char *attacker;
-    char *damage;
+    Impact *damage;
     Moby *source;
     float amount;
     if (self->state == 0) {
@@ -78,8 +76,8 @@ void walker_boss_update_damage_pal(Moby *self) {
     }
     damage = moby_get_hit(self, 0x10000, 0);
     amount = moby_update_aim_target_strength_pal(self, damage);
-    if (damage && *(char **)(damage + 0x20)) {
-        source = *(char **)(damage + 0x20);
+    if (damage && damage->source) {
+        source = damage->source;
         if (source->oclass == 0xC89 || source->oclass == 0xBFE)
             amount *= 0.35f;
     }

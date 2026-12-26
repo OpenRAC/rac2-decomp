@@ -3,6 +3,8 @@
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 extern const float g_joba_boss_group_damage_trigger __attribute__((sda));
 extern const s32 g_joba_boss_group_losses_trigger __attribute__((sda));
@@ -10,9 +12,6 @@ extern float g_joba_boss_hero_damage_trigger __attribute__((sda));
 extern float g_joba_boss_low_health_fraction __attribute__((sda));
 extern s32 g_joba_boss_action_cooldown __attribute__((sda));
 extern s32 g_player_stats;
-extern MusicStreamState g_music_state;
-extern s32 fast_dec_word_timer(void *);
-extern s32 math_random_int_below(s32);
 extern int arena_queue_voice_line(char *, int);
 
 /* Collects the actions the Joba boss may use now and starts a random one after a random cooldown. */

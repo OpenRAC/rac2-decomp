@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 typedef struct Scene {
     u8 pad00[0x30];
     s32 mode;
@@ -18,10 +18,6 @@ extern u8 g_scene_target_data[];
 extern u8 g_scene_marker_dest[];
 extern u8 g_scene_marker_data[64] __attribute__((sda));
 extern u8 g_view_origin_vec[];
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
 
 /* During the cutscene frames, moves the four scene markers onto the marker object and points the camera target at the scene object (PAL copy of hrugis_update_scene_markers). */
 void hrugis_update_scene_markers_pal(void) {

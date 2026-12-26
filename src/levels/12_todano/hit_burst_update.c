@@ -3,6 +3,14 @@
 #include "pvars/zone_color_pulse.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
 
 
 /* The callee reads component bounds through +0x18 and two-float ranges.
@@ -16,12 +24,6 @@ extern f32 g_burst_offset_y __attribute__((nosda));
 extern f32 g_burst_offset_z __attribute__((nosda));
 extern char g_burst_piece_params_d[];
 
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
-extern s32 PlayMobySound(s32, s32, s32);
-extern void DeleteMoby(void *);
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int, int, unsigned char, int);
-extern void vec_local_offset_to_world(void *, void *, float, float, float);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
 /* Waits until the hero hits it, then shows a flash, a burst of sparks and a sound before removing itself. */
@@ -58,10 +60,6 @@ extern u8 *g_moby_list_start MACRO_ADDR;
 extern s32 g_frame_l12_counter __attribute__((sda));
 extern u8 *g_tracked_object_ptr __attribute__((nosda));
 extern u8 *g_second_tracked_object __attribute__((nosda));
-extern float IntToFloat(int);
-extern int PulseColor(int, int, float);
-extern int IsPointInCuboid(void *, int);
-extern void moby_set_flag_bit(u8 *, s32);
 extern int second_tracked_object_is_open(void);
 
 /* Pulses the colour of a linked moby. When the hero walks into its zone, it turns the linked moby off and wakes up a third one. */
@@ -112,12 +110,6 @@ extern s32 g_explosion_piece_effect __attribute__((sda));
 extern f32 g_explosion_piece_table_c[] SDATA(D_L12_001B2280);
 extern f32 g_explosion_piece_table_b[] SDATA(D_L12_001B2288);
 extern f32 g_explosion_piece_offsets[] SDATA(D_L12_001B22B0);
-extern int math_random_int_range(int, int);
-extern int cam_moby_update(unsigned char *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern void mem_copy_aligned(void *, void *, int);
 
 /* Counts down a short timer, then blows up with an explosion and sound and drops a smaller piece of debris. */
 void timed_explosion_debris_update(Moby *self)

@@ -1,20 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 extern int g_group_count[] __attribute__((sda));
 extern char *g_group_l20_member_table[] __attribute__((sda));
 extern char *g_group_l20_id_lists[];
 extern int g_turret_light_color __attribute__((sda));
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void moby_set_light_color(void *, int);
-extern int math_random_int_below(int);
-extern void moby_set_state(void *, int, int);
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float math_random_angle(void);
 
 /* Wakes an idle turret from a group of objects, places it at a position facing a direction, and returns it (or null if none is free). */
 char *turret_spawn_from_group_pal(int parent, int group_index, float *position, float *direction) {

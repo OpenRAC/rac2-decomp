@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+
 #include "pvars/receiver_bot.h"
 #include "structs/moby.h"
 
@@ -8,9 +9,7 @@ extern int g_enemy_timer_threshold __attribute__((sda));
 extern int g_enemy_timer_min __attribute__((sda));
 extern int g_enemy_timer_max __attribute__((sda));
 extern f32 g_enemy_smooth_time __attribute__((sda));
-extern int math_random_int_range(int, int);
 extern int FastDecTimer(void *);
-extern int fast_dec_word_timer(void *);
 extern void value_set_and_smooth_pal(char *, char *, int, int, float);
 
 /* Runs every frame for the enemy: counts down its timers, and counts up two frame counters (PAL: 50 Hz timings). */

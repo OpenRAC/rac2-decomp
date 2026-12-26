@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/render.h"
 
 typedef struct { unsigned char count[4]; int groups, runs; } RenderHeader;
 extern int g_loader_memory[];
@@ -12,9 +15,6 @@ extern int load_read_disc_sectors_blocking(int, int, int);
 extern int g_tex_pack_range_index __attribute__((sda));
 extern char g_tex_pack_data_buffer[];
 extern int g_particle_texture_table[];
-extern int log2dim(int);
-extern void mem_copy_aligned(void *, void *, int);
-
 
 
 extern void load_release_class_cache_slot(int *, int);
@@ -26,13 +26,8 @@ extern void gfx_flush_light_part_indices(int);
 extern void CreatePointLight(int);
 
 typedef struct { long w[12]; } GsLoadImage __attribute__((aligned(16)));
-extern void gfx_wait_for_dma_status_bits(unsigned long);
-extern short snd_pump_music_and_disc_read(int);
-extern int load_read_disc_with_pause(void *, int, int);
 extern int func_00126288(GsLoadImage *, short, short, short, short, short, short, short);
-extern void FlushCache(int);
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
-extern int gfx_wait_paths_idle(int, unsigned short);
 /* The disc table of contents: sectors are relative to base. */
 typedef struct { int sector, size, sector2, size2; } DiscPack;
 typedef struct { int sector, size; } DiscFile;
@@ -57,16 +52,12 @@ typedef struct {
 extern DiscToc g_copy_setup_data;
 extern unsigned long long g_tex_fill_table[] __attribute__((sda));
 
-extern void snd_release_command_batches(void);
-extern int snd_Pump(void);
-extern int snd_CheckLoadInProgress(int);
 extern int snd_StreamSafeCdBreak(void);
 extern int sceCdGetError(void);
 extern void snd_print_status(void);
 extern void snd_load_first_bank(void);
 extern void snd_load_bank_entry(int);
 /* The callee at 0x00132828 (the catalogue names it func_00132818). */
-extern void snd_ResolveBankXREFS(void);
 /* As in RAC1: the disc wait-frame count, a flag set once the load has
    been stepped back, and a mode word that is 1 until then. */
 extern int g_cd_error_retry_count __attribute__((sda));
@@ -124,7 +115,6 @@ typedef unsigned char BatchA_A02_u8;
 typedef int BatchA_A02_s32;
 
 typedef struct { char _0[0x10]; BatchA_A02_u8 n; char _11[3]; BatchA_A02_s32 off; char _18[4]; BatchA_A02_s32 ent[1]; } BatchA_A02_Blk;
-
 
 
 extern int F46b43b72_FUN_002B7B18(int value, char *target);
@@ -359,7 +349,6 @@ void tex_load_level_pack(void *level)
 /* func_00292408 is in 00292408.c. */
 
 
-
 typedef struct { int off, size; } UploadPair;
 typedef struct { char p0[0x3e24]; int base; char p1[0x48f0-0x3e28]; UploadPair entries[1]; } UploadTable;
 extern UploadTable upload_table __asm__("D_0014B540");
@@ -535,7 +524,6 @@ void tex_relocate_render_groups(RenderHeader *base, char *textures, unsigned cha
 }
 
 
-
 /* Copies four header bytes and turns two stored offsets into real addresses. */
 void load_copy_header_relocate_pointers(u8 *dest, u8 *src) {
     *(u8 *)(dest + 4) = *(u8 *)(src + 0);
@@ -682,8 +670,6 @@ typedef struct {
     int parts[0x46];       /* 0x74 */
 } PartsState;
 extern PartsState parts_state __asm__("D_001B8840");
-extern int load_start_disc_read(int, int, int);
-extern void FadeToBlack(int);
 
 /* Loads a set of parts from the disc into the record buffer and points each part at its data. */
 void load_parts_set_from_disc(int index, int flag)
@@ -741,7 +727,6 @@ void load_clear_class_cache_table(void)
 
 
 /* func_00294130 is matched in 00291758-g8.c (-G8 small data). */
-
 
 
 extern s32 load_start_disc_entry(int, int, int, int);

@@ -2,6 +2,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
 
 /* func_PAL_L04_00400108 has a unit of its own because it needs -g: retail pads its first
    division (lo's div.s) against the statement's line label, see the div.s floor in
@@ -19,18 +22,6 @@ typedef struct {
 } L04_DomeVars;
 
 extern int g_game_tick_counter MACRO_ADDR;
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void euler_to_matrix(void *, void *);
-extern float FastNormalizeAngle(float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float fast_fmod(float, float);
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
-extern float math_random_float_range(float, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
 
 /* Draws the shield dome: ten rings of sixteen quads over the upper sphere, fading in at the
    seam, then three rings of a jagged band of twenty-eight quads around its base. */

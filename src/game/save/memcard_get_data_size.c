@@ -4,7 +4,6 @@
 
 
 
-extern MemoryCardState g_memcard_state;
 extern void *memcpy(void *, const void *, unsigned int);
 
 
@@ -151,7 +150,7 @@ void level_forward_pair(int first, int second) {
 extern void meter_show(void *, int);
 
 /* Passes a value on to another part of the level object, if one is loaded. */
-void level_forward_value_b(int value) {
+void hud_meter_show(int value) {
     if (g_ui[0] != 0)
         meter_show(&g_ui[0]->hud.hud.meter, value);
 }

@@ -1,8 +1,10 @@
+#include "common.h"
 #include "structs/glow_rings.h"
-#include "names.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 /* The parts of the bolt's own data that this file reads. */
 typedef struct {
@@ -12,8 +14,6 @@ typedef struct {
 
 #define BOLT_STATE_1 1 /* in this state the middle of its bounding sphere is used, not a joint */
 
-extern float moby_get_anim_value(Moby *moby);
-extern int fast_dec_word_timer(void *timer); /* FastDecTimer for a 32-bit timer */
 /* KEPT: the float last: retail sets up the arguments in that order. */
 extern Particle *part_spawn_fading(void *position, int color, u8 spin, int texture_type, int blends, int life,
                                    int follows_hero, float size);

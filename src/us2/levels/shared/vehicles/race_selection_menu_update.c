@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
@@ -24,12 +24,10 @@ extern char *g_moby_l04_pool, *g_race_bike_child_moby __attribute__((sda));
 typedef struct { int head; int flags; char rest[56]; } SelectEntry;
 extern struct { SelectEntry entry[5]; } g_race_challenge_table NOT_SDA;
 extern void snd_PauseAllSoundsInGroup(int), snd_ContinueAllSoundsInGroup(int);
-extern int snd_Pump(void);
 extern void music_Pause(int), music_Unpause(void);
 extern void racer_reset_state(char *, int);
 extern int hero_l04_set_move_state_us2(int,int);
 extern void racer_release_sound_handles(char *, char *), racer_release_link_state(char *,char *);
-extern int snd_play_from_global_bank(int,int,void *);
 extern int race_get_course_win_count(int);
 /* Five-entry selection: pad bits 0x8000/0x2000 move D_L04_001B0904 with wraparound;
    0x840 takes the entry if its flag is set or func_L04_0040A1D0 of the previous entry

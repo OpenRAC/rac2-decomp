@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/text.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaMenuDrawVars {
@@ -10,14 +12,9 @@ typedef struct JobaMenuDrawVars {
 } JobaMenuDrawVars;
 
 extern void joba_menu_draw_help_prompts(char *, int);
-extern char *GetLocalizedString(int);
-extern long long GetEffectTextureDescriptor(int);
 extern void FontPrintScaled(float, float, long long, char *, float, int, long long, char *);
-extern void FontSetWindow(char *, int, int, int, int, int, int, int, int);
 extern int arena_get_challenge_flag_index(int);
 extern unsigned int func_001157AC(char *);
-extern void text_draw_window_large(char *, long long, char *, int);
-extern void text_draw_window_small(char *, long long, char *, int);
 extern int sprintf(char *, char *, ...);
 
 extern float g_header_box_title_scale __attribute__((sda));

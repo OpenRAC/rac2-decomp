@@ -1,9 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 /* func_PAL_L02_003D9808, the PAL copy of func_L02_003D5748: the same C, where outbound and inbound
    take 0.7142857f and 0.5555555f, the 50 Hz scale (x * 5.0f + 2.0f) * 0.16666667f is applied to outbound
    and outbound + 5.0f in the phase tests and terms, 0.2916667f becomes 0.058333337f, 1.1666667f becomes
    1.4000001f and 1.5000001f becomes 1.8000001f. */
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
 #include "structs/vector.h"
@@ -13,18 +16,9 @@ extern float g_chainblade_throw_trajectory[] SDATA(D_L02_001B0190);
 extern float g_chainblade_chain_offset_a __attribute__((sda));
 extern float g_chainblade_chain_offset_b __attribute__((sda));
 extern float g_chainblade_ground_height;
-extern void moby_transform_joint_point(char *, int, char *);
-extern void copy_matrix3x4(void *, void *);
-extern void mat_normalize_columns(void *);
-extern float FastCos(float);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void moby_copy_joint_transform_to_object(char *, char *, int, int);
 extern void func_002A10E8(char *);
 extern void chainblade_free_effect_trail(char *);
 extern char *chainblade_spawn_effect_trail(void *, void *, float);
-extern int FloatToInt(float);
 /* NOTE REVIEW: typed int/FP interleaving (AGENTS.md): each bank's order, the stack arguments and the return
  * match 0032C700-explosion.c. Floats-first is the order the matched callers L16_0041EE90-g8.c,
  * shared/L00_003AB388-hit.c, shared/L00_003F5390-g8.c and shared/L04_00402D90.c use; it puts the

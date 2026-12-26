@@ -1,9 +1,11 @@
 #include "common.h"
-#include "include_asm.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 extern int g_moby_destroy_flag __attribute__((sda));
 
-extern void DeleteMoby(int);
 
 /* Run the shared per-object pass once a level latch is set. */
 /* Per-frame update for moby class 3361: removes the object once the level flag is set. */
@@ -13,20 +15,6 @@ void moby_destroy_when_level_flag(int moby)
         DeleteMoby(moby);
 }
 
-extern char *moby_get_private_value_2(char *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float square_root(float);
-extern float FastVecDot(void *, void *);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void vec_clamp_length(void *, float);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern void mat_combine_and_store(void *, void *, void *, void *);
-extern float vec_distance_xy(void *, void *);
 extern float g_spin_x_rate __attribute__((sda));
 extern float g_spin_y_rate __attribute__((sda));
 extern float g_bob_l07_amplitude __attribute__((sda));
@@ -42,13 +30,7 @@ extern float g_turn_accel_limit __attribute__((sda));
 /* Steer the object's anchor toward its target (relative to the attached object when there is
    one) with a speed-limited, frame-scaled step, update the angular state, and return the
    remaining distance to the target (the caller compares it with 3.0). */
-extern char *CreateMoby(int id);
-extern void moby_init_child_from_parent(void *, void *);
-extern float math_random_angle(void);
-extern void euler_rotation_basis(void *, void *);
-extern void vec_set_length_xy(void *, void *, float);
 extern float weapon_compute_shot_launch_speed(float *a, float *b, float *out, float d, float e);
-extern void matrix_from_basis_rows(void *, void *);
 extern float g_debris_l07_gravity __attribute__((sda));
 extern float g_debris_speed __attribute__((sda));
 extern float g_debris_l07_scale_factor __attribute__((sda));

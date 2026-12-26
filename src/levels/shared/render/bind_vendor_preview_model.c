@@ -2,6 +2,9 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/ui.h"
 
 /* Partial layouts measured from the resource and pose accesses. */
 typedef struct { int resource; int pad[5]; } PreviewResource24;
@@ -18,14 +21,9 @@ typedef union {
 } state;
 } PreviewModel;
 extern PreviewModel g_purchase_menu_model;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern PreviewPose g_preview_pose_table[];
 extern unsigned char g_language_settings[] __attribute__((sda));
 extern int menu_try_start_toc_entry(int, int);
-extern void moby_init_instance(unsigned char *, int);
-extern void gfx_pack_render_command_fields(void *, int, int, int, int);
-extern void update_moby_animation_state(unsigned char *);
 extern void func_002A0F48(unsigned char *);
 
 /* Once the selected preview resource is loaded: binds it to the preview object and sets its pose. */

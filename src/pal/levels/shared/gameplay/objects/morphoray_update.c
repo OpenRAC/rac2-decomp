@@ -6,6 +6,14 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "game/render.h"
+#include "game/animation.h"
 
 typedef struct { float x,y,z,w; } __attribute__((aligned(16))) Vec;
 typedef struct { char pad[0x360]; unsigned short kills, pad362; unsigned int best, levels; } Stats;
@@ -15,9 +23,6 @@ typedef struct { float pos[4]; char *target; float total, left; short timer, see
     char pad20[0x44-0x20]; int delay; float yaw,pitch; } Ray;
 extern Stats g_statistics_table;
 typedef struct { unsigned char pad0[0x10]; unsigned char current; unsigned char pad11[0x48-0x11]; unsigned char equipped; } Inventory;
-extern u8 g_item_slot_to_record[];
-extern SoundVoices g_sound_state;
-extern WeaponRow g_weapon_l00_table[];
 extern char g_camera_l00_state[];
 extern Light g_light_table[];
 extern int g_frame_counter MACRO_ADDR, g_current_map_index MACRO_ADDR;
@@ -32,34 +37,14 @@ extern float g_sheepinator_l00_drain_rate_2 __attribute__((sda));
 extern float g_sheepinator_gauge_fraction __attribute__((sda));
 extern int g_sheepinator_l00_beam_reset_2 __attribute__((sda));
 extern int g_collection_progress_flag;
-extern float moby_get_anim_value(void *);
-extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
 extern s32 hero_l00_set_move_state_pal(int,int);
-extern void copy_matrix3x4(void *,void *);
-extern void matrix_from_basis_rows(void *,void *);
-extern void transform_vector(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern float fast_arc_tan(float,float);
-extern float vec_length_xy(void *);
 extern char *sheepinator_find_target(void *,void *,void *,void *);
-extern char *moby_get_private_value_0(void *);
-extern float IntToFloat(int);
-extern void gauge_popup_show(int,int,int,float);
-extern int snd_play_from_global_bank(int,int,void *);
 extern void value_set_entry_by_index_pal(int,int);
-extern int PlayMobySound(int,int,void *);
 extern void *dark_sheep_spawn_from_object_pal(void *);
 extern void sheepinator_update_beam_shape_pal(void *);
 extern int gfx_add_point_light(void *,float,float,unsigned int);
-extern void vec_scale_to_length(void *,void *,float);
-extern int snd_is_voice_playing_for_owner(void *,int);
-extern void gfx_free_point_light(int);
-extern void snd_stop_voice(int);
-extern void anim_start_blended_with_flags(void *,int,int,int,int);
 
 /* Updates the Black Sheepinator (moby class 3757): while the button is held, it fires the beam, locks onto a target and turns it into a sheep when the charge runs out. (PAL: 50 Hz timings) */
 void morphoray_update_pal(Moby *object)
@@ -131,7 +116,7 @@ clear_target:
         }
         if (target || state->delay) {
             if (target) {
-                info=moby_get_private_value_0(target);
+                info=moby_get_target_info(target);
                 if (target!=state->target && !state->delay) {
                     state->target=target;
                     state->total=IntToFloat(*(short *)((u8 *)info + 4));

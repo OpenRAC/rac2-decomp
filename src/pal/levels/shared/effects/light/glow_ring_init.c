@@ -3,8 +3,9 @@
 #include "pvars/rotating_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern int math_random_int_below(int);
 
 /* func_PAL_L04_003FA088, the PAL copy of func_L04_003F5F30: the same C, where the alpha steps take PAL's 50 Hz scale. */
 void glow_l04_ring_init_pal(Moby *moby) {
@@ -33,14 +34,6 @@ void glow_l04_ring_init_pal(Moby *moby) {
 }
 
 extern unsigned char g_glow_ring_pulse_away_point[];
-extern void FastVecSub(float *, void *, float *);
-extern void vec_scale_to_length(float *, float *, float);
-extern void FastVecAdd(float *, float *, float *);
-extern int fast_dec_word_timer(void *);
-extern float IntToFloat(int);
-extern float math_fabs(float);
-extern int FastTweenColor(unsigned int, unsigned int, float);
-extern int FloatToInt(float);
 extern void *part_spawn_fading(void *, void *, int, int, int, int, int, float);
 typedef struct { char pad[0x14]; float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 

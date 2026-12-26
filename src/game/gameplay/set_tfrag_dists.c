@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 /* Converts the three tfrag LOD distances to fixed point and builds the 4x4 blend matrix
    that fades between them (rac1's set_tfrag_dists). Retail compiles this with -g (the
    nop pairs before div.s). */
@@ -6,8 +8,6 @@ extern float g_lod_range_scales[3];
 extern int g_lod_range_fixed[3];
 extern float g_range_scale[];
 extern float g_projection_matrix[4][4];
-extern int FloatToInt(float);
-extern void FastMemZero16(void *, int);
 
 /* Sets up the distances at which terrain detail changes, and the blending numbers used to fade between the three detail levels. */
 void SetTfragDists(void)

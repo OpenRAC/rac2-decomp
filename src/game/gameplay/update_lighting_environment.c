@@ -1,6 +1,7 @@
 /* The -G16 sibling of 00290A40.c: func_002914B8 reaches its sixteen-byte default
    ambient colour D_001A9190 through $gp, which needs -G16 and -Wa,-G16. */
 #include "common.h"
+#include "vector_math.h"
 
 typedef struct {
     float color[3];
@@ -29,11 +30,6 @@ extern float g_camera_yaw __attribute__((nosda));
 extern LightEnvironment g_light_environment;
 extern DynamicLight g_dynamic_lights[8];
 extern DynamicLightState g_dynamic_light_states[8];
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float fast_vec_dist(void *, void *);
-extern float math_fabs(float);
 extern void CreatePointLight(int);
 extern void gfx_refresh_light_parts(int);
 

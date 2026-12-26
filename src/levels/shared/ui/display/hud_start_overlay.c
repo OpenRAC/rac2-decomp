@@ -1,6 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
+#include "common.h"
 
 extern int g_hud_overlay_timer __attribute__((sda));
 extern float g_hud_overlay_fade __attribute__((sda));

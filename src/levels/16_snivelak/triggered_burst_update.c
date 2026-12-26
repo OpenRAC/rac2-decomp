@@ -1,17 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "vector_math.h"
 
-extern void moby_set_state(char *, s32, s32);
-extern void *moby_get_hit(char *, u32, s32);
 extern char g_particle_template[] __attribute__((sda));
 extern void part_spawn_masked_debris(f32, f32, f32, f32, char *, s32, char *, s32);
-extern int PlayMobySound(s32, s32, char *);
 extern void part_spawn_scaled_bolts(char *, s32, f32);
-extern void vec_local_offset_to_world(char *, char *, f32, f32, f32);
-extern void matrix_mul_vec3(char *, char *, char *);
 extern void part_l01_spawn_spark_burst(f32, f32, f32, char *, char *, s32, u32, s32);
-extern void DeleteMoby(char *);
 
 /* Waits for activation, emits a burst and removes the spent object. */
 void triggered_l16_burst_update(Moby *self) {

@@ -2,6 +2,7 @@
 #include "structs/particle.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 /* The parts of the hero that this file reads. */
 
@@ -12,8 +13,6 @@
 extern void func_002AF000_1(char *out, float length, float yaw, float pitch);
 extern char g_hero_position[]; /* the position in g_hero */
 extern int g_current_map_index __attribute__((sda));
-extern Particle *part_spawn_scaling(void *position, void *velocity, unsigned int color, int end_color, int life,
-                                    int size_start, int size_gain, int adds);
 
 /* Throws ten growing puffs up and away from the hero in all directions, from the ground except on Notak. */
 void part_emit_hero_radial_particles(void)

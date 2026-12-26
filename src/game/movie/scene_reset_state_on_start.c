@@ -1,5 +1,10 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/save.h"
 
 
 extern char g_scene_music_state[];
@@ -8,9 +13,6 @@ extern short g_scene_reset_flag;
 
 extern void func_002B72E8_1();
 
-extern s32 UpdateSoundVoices();
-
-extern void subtitle_clear_state();
 
 extern void level_transition_scene_start();
 
@@ -62,9 +64,6 @@ extern List g_scene_playback_state;
 extern int g_current_map_index MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_small_data_value MACRO_ADDR;
-extern void gfx_select_packet_buffer_setup(void);
-extern void load_select_segment_update_world(int);
-extern int MemcardSave(int, int);
 
 /* Opens the list: rebases its range on the loaded block and, for the current program, lays
    out the first page (80 or 96 rows a page). */
@@ -125,13 +124,11 @@ void ship_draw_engine_flames(void *object)
 
 /* func_002E8190 is matched in 002E7018-g8.c (-G8 small data). */
 
-extern void VU1_addGSregister(unsigned int, unsigned long long);
-extern void DrawTexturedQuad(int, char *, int, int, int, int, int, int, unsigned long long, unsigned long long);
 extern char *g_screen_height __attribute__((sda));
 extern unsigned long long g_fade_strip_packet __attribute__((sda));
 
 /* Draws a fading overlay strip across the screen with the given see-through amount. */
-void gfx_draw_fade_strip(int alpha)
+void hud_draw_planet_name(int alpha)
 {
     unsigned long long color;
     unsigned long long packet;
@@ -152,13 +149,11 @@ void gfx_draw_fade_strip(int alpha)
 /* func_002E8BA8 is matched in 002E8BA8-g8.c. */
 
 
-
 /* func_002E9268 is in 002E9268.c. */
 
 extern short g_transition_mode;
 extern int g_render_layer_flags __attribute__((sda));
 extern void gfx_render_frame_all_layers(void);
-extern void RenderFrame(void);
 extern void transition_render_scene(void);
 
 /* Draws the background of the transition screen for the current transition type. */
@@ -181,9 +176,7 @@ void transition_draw_background(void)
 
 
 extern void snd_BankLoadFromEE_CB(void *, void (*)(int, long), long long);
-extern void FlushCache(int);
 extern int sceGsSyncV(int);
-extern int snd_Pump(void);
 extern void snd_store_result(int, long);
 
 /* Starts a background load and waits until it reports back. */
@@ -205,8 +198,6 @@ void load_run_async_and_wait(void *arg, int *status) {
 
 /* D_001B8840 is declared above func_002E7090 (List2E7090). */
 extern char g_copy_setup_data[];
-extern int load_start_disc_read(int, int, int);
-extern s16 snd_pump_music_and_disc_read(int);
 
 /* Loads the data for one chunk of the current scene. */
 int scene_load_chunk_data(int index)

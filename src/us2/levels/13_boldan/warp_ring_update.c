@@ -3,6 +3,10 @@
  * Each sound keeps its own call: jump2 cross-jumps them, and a selected value before one call becomes a movn. */
 #include "common.h"
 #include "structs/hero.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 typedef struct { float acceleration, deceleration, speed; } MotionSettings_L13;
 typedef struct {
@@ -35,16 +39,9 @@ extern int g_arena_state_flag;
 extern int g_saved_map_index __attribute__((sda));
 extern int g_level_l13_once_flag __attribute__((sda));
 extern void l13_claim_notice_by_kind_us2(Ring_L13 *);
-extern int PlayMobySound(int, int, Ring_L13 *);
-extern void hero_start_target_state(float *, int, float);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
-extern int hero_get_target_state_kind(void);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
-extern void data_set_small_value_and_refresh(int, int);
 extern void DrawMobyRadiusRing(void *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
-extern float ApproachValue(float *, float, float);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 
 /* Updates a warp ring: when the hero targets it and presses the button, it carries the hero to the paired ring (or shows why it is locked) and animates the ring's glow. (USA v2.00) */
 void warp_ring_update_us2(Ring_L13 *object)

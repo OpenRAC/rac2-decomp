@@ -2,6 +2,8 @@
 #include "structs/moby.h"
 #include "pvars/vaporizer_bolt.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 /* func_PAL_L00_003FAD60, the PAL copy of func_L00_003F6900: the same C, where scale func_002A7820(D_L00_001B09C4, D_L00_001B09C8). */
 typedef struct {
@@ -13,13 +15,6 @@ typedef struct {
     float angle, scale;
     int tail;
 } EffectRecord64;
-extern char *level_get_slot_body(int, int);
-extern char *level_get_slot_header(int, int);
-extern int math_random_int_range(int, int);
-extern float IntToFloat(int);
-extern float math_random_angle(void);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
 extern int g_vaporizer_spark_lifetime_min __attribute__((sda));
 extern int g_vaporizer_spark_lifetime_max __attribute__((sda));
 extern float g_vaporizer_spark_spin_min __attribute__((sda));

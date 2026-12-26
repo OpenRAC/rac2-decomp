@@ -1,23 +1,17 @@
-#include "names.h"
-/* func_PAL_L22_004123B0, the PAL copy of func_L22_0040D638: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; scale D_L22_001B119C. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+/* func_PAL_L22_004123B0, the PAL copy of func_L22_0040D638: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; scale D_L22_001B119C. */
 #include "pvars/flying_enemy.h"
 #include "structs/moby.h"
 
 typedef union { unsigned int q __attribute__((mode(TI))); float f[4]; } Vec;
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern int math_random_int_below(int);
-extern void gravity_get_up_direction(void *,void *,int);
-extern void moby_set_controller_speed_limits(void *,float,float,float,float);
-extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern int coll_test_point(void *,int,int,float);
 extern int lane_pick_random_point_away_from_ship(void *,int,float);
-extern void arena_push_point_out(void *,float);
-extern float fast_vec_dist(void *,void *);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
-extern void vec_negate_and_forward(void *,void *,int);
 extern char *g_space_ship_owner_moby;
 extern short g_space_ship_mode;
 extern int g_flying_enemy_spawn_count, g_flying_enemy_spawn_blocked;

@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/save.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/maktar_nebula_swing_platform.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -12,31 +17,12 @@ extern float g_swing_platform_angle_step __attribute__((sda));
 extern int g_frame_l02_counter;
 typedef struct { unsigned char pad[3]; unsigned char active; } OwnerFlagView;
 extern OwnerFlagView g_game_flag_table __attribute__((nosda));
-extern SoundVoices g_sound_state;
 extern void swing_platform_init_group(void *);
-extern int flag_is_third_pending_set(void *);
-extern int MemcardSave(int, int);
-extern int PlayMobySound(int, int, void *);
 extern void group_set_moby_states_from_mode(void *);
-extern float math_fabs(float);
 extern int swing_platform_is_leading(void *);
-extern void moby_set_state(void *, int, int);
-extern int flag_set_first_pending(void *);
-extern void euler_rotation_basis(void *, void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern float FastAddRotations(float, float);
 extern int group_are_mobys_settled(void *);
-extern void snd_stop_voice(int);
 extern void group_reset_moby_hit_points(void *);
-extern float ApproachValue(float *, float, float);
-extern void vec_scale_to_length(void *, void *, float);
 extern int group_update_effect_mobys(void *, void *);
-extern float FastVecDot(void *, void *);
 extern void gfx_add_draw_callback_first(void (*)(char *), void *);
 extern void gfx_draw_energy_sheet(char *);
 typedef union { int i[0x20]; float f[0x20]; } PlatState;

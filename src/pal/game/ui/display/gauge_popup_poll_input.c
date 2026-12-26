@@ -1,9 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
 extern int g_game_l00_mode;
 extern int g_gauge_popup_timer __attribute__((sda));
 extern int g_gauge_popup_result __attribute__((sda));
-extern int fast_dec_word_timer(void *);
 extern void level_clear_table_entry(int);
 
 /* Checks for a button press while the gauge pop-up is shown and, if so, asks the pop-up system to close it. */

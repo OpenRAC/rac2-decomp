@@ -1,19 +1,12 @@
 #include "common.h"
 #include "pvars/bot.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_PAL_L03_003C8BE8, the PAL copy of func_L03_003C4BD8: the same C, with the timers scaled
    to 50 Hz. */
 
-extern int fast_dec_word_timer(void *);
-
-extern float math_random_signed_float_range(float, float);
-
-extern float math_random_float_range(float, float);
-
-extern int math_random_int_range(int, int);
-
-extern int math_random_int_below(int);
 
 /* The level's own copy of the object's tilt routine (func_L03_003C4A10), at another address
    in every level that has it. */

@@ -1,12 +1,10 @@
 #include "common.h"
 #include "pvars/patrol_drone.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 extern int FastDecTimer(unsigned short *);
-extern int math_random_int_below(int);
-extern float FastAddRotations(float, float);
-extern void math_update_wrapped_angle_offset(unsigned char *, unsigned char *, unsigned char *, float, float, float);
-extern void moby_scale_owner_words_by_angles(unsigned char *, unsigned char *, unsigned char *, float, float, float);
 extern float math_spring_float_to_goal(unsigned char *, unsigned char *, float, float, float, float);
 
 /* Feeds the sub-object two measured channel ramps, then, only in state 1 and
@@ -17,8 +15,8 @@ extern float math_spring_float_to_goal(unsigned char *, unsigned char *, float, 
 void sub_object_update_turn_ramps_pal(unsigned char *moby) {
     Moby *self = moby;
     PatrolDroneVars *vars = self->pvars;
-    math_update_wrapped_angle_offset(moby, &vars->pitch_offset, &vars->pitch_speed, 0.25f, 0.06f, -1.0f);
-    moby_scale_owner_words_by_angles(self, &vars->roll_offset, &vars->roll_speed, 0.15f, 0.05f, 0.025f);
+    moby_bob(moby, &vars->pitch_offset, &vars->pitch_speed, 0.25f, 0.06f, -1.0f);
+    moby_wobble(self, &vars->roll_offset, &vars->roll_speed, 0.15f, 0.05f, 0.025f);
     if (self->state != 1)
         return;
     if (FastDecTimer((unsigned short *)&vars->turn_delay) != 0) {

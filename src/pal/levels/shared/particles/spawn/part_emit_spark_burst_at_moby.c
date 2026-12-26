@@ -1,20 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "pvars/spark_records.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern void gravity_get_up_direction(void *, void *, int);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_angle(void);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern void vec_scale_to_length(void *, void *, float);
 extern void *part_spawn_spinning_particle_pal(float, void *, void *, int, int, int, int, float, int, int, int);
-extern void *part_spawn_object_relative_particle(void *, void *, void *, void *, int);
 extern char g_spark_burst_particle_def_c __attribute__((sda));
 extern char g_spark_burst_particle_def_a __attribute__((sda));
 extern char g_spark_burst_particle_def_b __attribute__((sda));

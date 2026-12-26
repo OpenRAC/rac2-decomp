@@ -1,6 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-extern void vec_scale_to_length(void *, void *, float);
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 typedef struct {
     float direction[4];
     char *owner;
@@ -13,9 +13,6 @@ typedef struct {
     float one;
 } ParticleE3;
 extern ParticleE3 *g_glow_ring_entries __attribute__((section(".data")));
-extern float math_random_float_range(float, float);
-extern int fast_dec_word_timer(void *);
-extern int math_random_int_range(int, int);
 extern int func_001163B0(void);
 /* Every frame, slowly turns the glow ring entries that belong to this object. When an entry's timer runs out it picks a new random direction. */
 void glow_ring_update_entries(char *object)

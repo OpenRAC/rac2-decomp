@@ -1,12 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "structs/ui_pal.h"
 #include "structs/menu.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/ui.h"
 
 /* func_PAL_002D6058, the PAL copy of func_002D5480: the same C, where the object offset 0x3BE08
    becomes 0x3C210 and the callees are PAL's own. */
 extern UiState *g_ui[] __attribute__((sda));
-extern void menu_clear_counter(void);
 extern void tab_screen_set_tables_pal(char *, char *, char *, char *);
 extern void tab_screen_switch_tab_pal(char *, int);
 extern char g_help_rows[], g_options_rows[], g_special_rows[];
@@ -42,7 +43,6 @@ int load_prompts_update_pal(void) {
     return 0;
 }
 
-#include "common.h"
 extern void resident_popup_draw(void);
 
 /* Draws a menu page between the start and end of screen drawing (PAL). */
@@ -112,7 +112,6 @@ int title_options_page_enter_pal(void)
 
 
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
 void SetupGifPaging(long);
 void DoGifPaging(void);
 extern void SetupGifPaging(long arg0);
@@ -142,12 +141,9 @@ extern int g_current_map_index __attribute__((sda));
 extern volatile unsigned char g_mission_active_flag __attribute__((sda));
 extern int g_selected_map_index;
 extern int g_map_overlay_state[];
-extern void FadeToBlack(int);
 extern void menu_set_pause_scale_inverse(float);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern int stub_empty_24(void);
 extern int stub_empty_24(void);
-extern void data_set_small_value_and_refresh(int, int);
 extern int request_begin_slot(int, int, int, int, int);
 extern int menu_update_info_panel_pal(int);
 extern int stub_empty_23(void);
@@ -218,7 +214,6 @@ extern void *g_menu_request_jump_table[];
 extern void menu_clear_confirm_pending(void);
 extern void settings_store_four(int, int, int, int);
 extern void menu_set_size_limits(int, int);
-extern void snd_play_menu_sound_if_enabled(int, int);
 
 /* Handles a request by type (0 and 1 do nothing): the others set a state code and its parameters in
    the block at D_001F2840, change the flags of D_001A7424 or call the helpers. Types 6 to 11 store 0

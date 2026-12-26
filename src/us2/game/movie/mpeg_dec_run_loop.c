@@ -1,9 +1,7 @@
-#include "names.h"
+#include "common.h"
 /* func_US2_00352868, the USA v2.00 copy of func_00351B20: the same C, where rename func_0034FE18 becomes func_US2_00350B60; rename mpeg_set_output_buffer becomes func_0012F948. */
 
-typedef int s32;
 
-typedef unsigned char u8;
 
 /* func_003512B8 : rounds a field to a multiple of 2048 under a semaphore */
 extern s32 WaitSema(s32);
@@ -15,7 +13,6 @@ extern s32 WaitSema(s32 a0);
 
 extern void SignalSema(s32 a0);
 
-typedef unsigned int u32;
 
 extern int voBufIsFull(unsigned char *);
 

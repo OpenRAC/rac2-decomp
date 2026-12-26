@@ -1,9 +1,9 @@
 #include "common.h"
 #include "pvars/taxi.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
 
 extern int g_current_map_index;
-extern int TryClaimNotice(int, int, int);
 
 /* Picks the message to show for an event (0 to 4), depending on the current level and a value in the moby data. */
 void hud_show_event_notice(Moby *moby, unsigned event) {

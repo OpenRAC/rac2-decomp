@@ -2,35 +2,22 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
 
-extern float FastVecDot(void *, void *);
-extern float ApproachValue(float *, float, float);
 extern int g_hero_l07_lock_flag MACRO_ADDR;
-extern void vec_scale_to_length(void *, void *, float);
-extern void vec_clear_128(void *);
-extern int GetCollHitMaterial(void);
 extern int CollLine(void *, void *, int, void *, void *);
-extern void FastVecScale(void *, void *, float);
 extern int g_current_map_index __attribute__((sda));
 extern int g_hero_l07_busy_flag __attribute__((sda));
 extern CollisionHit g_collision_l07_result;
-extern int hero_is_in_special_kind_or_mode(void);
-extern void BuildOffsetVectorPair(void *, void *, int, float, float);
 extern int func_L00_002E2048(void);
-extern float coll_get_ground_height_at_position(float *, void *);
-extern int moby_is_in_special_class_range(char *);
-extern char *moby_get_private_value_0(unsigned char *);
-extern char *moby_get_private_value_2(unsigned char *);
-extern float gravity_get_center_distance(char *);
-extern float fast_vec_dist(void *, void *);
 extern void func_001290E0(void *, void *);
-extern float cam_get_view_space_angle(void *);
-extern float fast_arc_tan(float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_compute_flat_direction_from_point(char *, char *, int);
-extern void hero_compute_angles_to_local_dir(void *, float *);
 extern void hero_build_relative_offset(float *, float, float, int, float);
-extern float math_fabs(float);
 /* This entry is +0x24 inside the catalogued ASM extent, not a new function identity. */
 
 typedef struct GroundView {
@@ -175,10 +162,10 @@ void hero_l07_update_ground_contact(void)
                 unsigned char *record;
                 if (moby_is_in_special_class_range((char *)(unsigned char *)g_collision_l07_result.moby))
                     g_hero.on_no_walk_moby = 1;
-                record = (unsigned char *)moby_get_private_value_0((unsigned char *)g_collision_l07_result.moby);
+                record = (unsigned char *)moby_get_target_info((unsigned char *)g_collision_l07_result.moby);
                 if (record && (*(unsigned short *)(record + 0x1e) & 8))
                     g_hero.on_no_walk_moby = 1;
-                record = (unsigned char *)moby_get_private_value_2((unsigned char *)g_collision_l07_result.moby);
+                record = (unsigned char *)moby_get_ride((unsigned char *)g_collision_l07_result.moby);
                 if (record && (*(unsigned int *)(record + 0x3c) & 8))
                     g_hero.on_no_walk_moby = 1;
             }

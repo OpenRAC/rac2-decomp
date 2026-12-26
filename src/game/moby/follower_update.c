@@ -1,33 +1,22 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 extern unsigned char *g_camera_state_ptr;
-extern char *moby_get_motion_data(unsigned char *);
-extern int follower_get_state(unsigned char *);
 extern void follower_clamp_range_spawn_sparks(unsigned char *);
 extern void follower_check_hazard_contact(unsigned char *);
 extern void follower_move_toward_target(unsigned char *);
 extern void follower_limit_speed(unsigned char *);
 extern void UpdateBankedOrientation(unsigned char *);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecCross(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void follower_set_push_vector(unsigned char *,void *);
-extern int follower_has_reached_target(unsigned char *);
 extern s64 follower_try_place_at_saved_spot(unsigned char *);
-extern void follower_set_state(unsigned char *,int);
 extern int func_001163B0(void);
-extern float math_random_float_range(float,float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern float FastAddRotations(float,float);
-extern int fast_bsphere_check(void *,float);
-extern int math_random_int_range(int,int);
 extern void moby_release_motion_slot(unsigned char *);
 extern void follower_start_random_push(unsigned char *);
 extern void follower_start_push_from_target(unsigned char *);
 /* Per-frame update of a follower object: runs its helper steps, then acts on its state (flying out, orbiting, waiting, riding its target, being collected or dying). */
-void follower_update(unsigned char *owner)
+void follower_update(Moby *owner)
 {
     Vec4 move_vec, extra_vec, frame[3], zero, up, basis[3], test, rotated;
     unsigned char *vars = (unsigned char *)moby_get_motion_data(owner);
@@ -39,9 +28,9 @@ void follower_update(unsigned char *owner)
     up.q = 0;
     zero.f[2] = 1.0f;
     up.f[0] = 1.0f;
-    qcopy(vars+0xB0,owner+0x10);
+    qcopy(vars+0xB0,owner->position);
     if (follower_get_state(owner) != 8)
-        FastVecAdd(owner+0x10,vars+0x90,owner+0x10);
+        FastVecAdd(owner->position,vars+0x90,owner->position);
     follower_clamp_range_spawn_sparks(owner);
     follower_check_hazard_contact(owner);
     follower_move_toward_target(owner);
@@ -73,11 +62,11 @@ void follower_update(unsigned char *owner)
         vec_scale_to_length(&basis[1],&basis[1],1.0f);
         FastVecCross(basis,&basis[2],&basis[1]);
         matrix_mul_vec3(&move_vec,&move_vec,basis);
-        FastVecAdd(owner+0x10,*(unsigned char **)(vars + 0x120)+0x10,&move_vec);
+        FastVecAdd(owner->position,*(unsigned char **)(vars + 0x120)+0x10,&move_vec);
         follower_set_push_vector(owner,&move_vec);
         if(follower_try_place_at_saved_spot(owner)) follower_set_state(owner,9);
         if(!follower_has_reached_target(owner)) break;
-        qcopy(&test,owner+0x10);
+        qcopy(&test,owner->position);
         test.f[3]=5.0f;
         if(fast_bsphere_check(&test,256.0f)==-1) {
             moby_release_motion_slot(owner);
@@ -85,7 +74,7 @@ void follower_update(unsigned char *owner)
         }
         break;
     case 9:
-        qcopy(&test,owner+0x10);
+        qcopy(&test,owner->position);
         test.f[3]=5.0f;
         if(fast_bsphere_check(&test,256.0f)==-1) {
             moby_release_motion_slot(owner);

@@ -1,16 +1,15 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/particles.h"
+#include "game/text.h"
+#include "game/moby.h"
 
 extern void option_list_set_row_places(void *, int, int);
-extern void sprite_set_frame(void *, float);
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[];
 extern UiState *g_ui[] __attribute__((sda));
 extern float g_small_list_value_float __attribute__((sda));
-extern void sprite_init(void *, void *, void *);
 extern int *widget_get_colors(void *);
-extern void sprite_set_image(void *, void *, int);
 extern void option_list_init(void *, void *);
 extern int small_list_menu_set_selected(void *, int);
 
@@ -54,7 +53,6 @@ extern float g_small_list_row_spacing __attribute__((sda));
 extern float g_small_list_text_x_offset __attribute__((sda));
 extern int g_menu_input_flags[];
 extern int small_list_menu_get_selected_pal(void *);
-extern void sprite_draw(void *);
 extern void option_list_draw_rows_pal(void *);
 extern int math_ping_pong_blend_values_pal(int, int, int, int, int);
 

@@ -7,8 +7,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
 typedef struct { float f0,f4,f8,f12,f16,f20; u8 f24,f25; s16 f26; u8 f28,f29,f30,f31,pad32[16]; s16 f48,f50; int f52,f56,f60; } PoolRecord64;
-extern SoundVoices g_sound_state;
 typedef struct { u16 count, pad; u32 time, levels; } SubtitleHistory;
 extern SubtitleHistory g_subtitle_history[];
 extern u32 g_current_map_index[] __attribute__((sda));
@@ -27,23 +32,10 @@ extern float g_effect_field_a __attribute__((sda)),g_effect_field_b __attribute_
 extern float g_effect_angle_degrees __attribute__((sda));
 extern VecQuad g_effect_quad_pad __attribute__((sda));
 typedef struct { s32 target_index, object_index, pad8; float rate; float velocity[4], position[4]; s32 sound, pad34, active, pad3C; PoolRecord64 *effect; } LaunchState;
-extern void DeleteMoby(void *);
-extern float fast_arc_tan(float,float);
-extern void moby_set_state(u8 *,s32,s32);
 extern void moby_get_launch_target_pos(u8 *,void *);
-extern int PlayMobySound(int,int,char *);
-extern float vec_distance_xy(void *,void *);
-extern float vec_length_xy(void *);
-extern float square_root(float);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_set_length_xy(void *,void *,float);
-extern float FastVecDot(void *,void *);
 extern PoolRecord64 *cam_alloc_override_slot_pal(int);
-extern void cam_end_override(u8 *);
 extern void part_spawn_sparkle_in_triangle_pal(u8 *);
-extern float vec_distance_squared_xy(void *,void *);
 extern int subtitle_request_voice_line_pal(int,int);
-extern void snd_stop_voice(s32);
 void UpdateTargetedHeroLauncher_pal(Moby *object)
 {
     float difference[4],value,distance,rate,multiplier;

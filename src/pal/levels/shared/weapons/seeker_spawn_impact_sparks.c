@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
-extern int math_random_int_below(int);
-extern int FloatToInt(float);
 extern char *part_spawn_spinning_spark_pal(void *, int, void *, float, float, unsigned int, float, float, int);
 extern char g_default_vector[] __attribute__((section(".sdata")));
 
@@ -50,9 +49,7 @@ typedef struct {
     char tail[0x8C];
 } AngleRecord;
 extern unsigned char g_seeker_weapon_index[];
-extern WeaponRow g_weapon_l00_table[];
 extern char g_cam_follow_matrix[];
-extern void vec_scale_to_length(void *, void *, float);
 extern void vec_compute_object_to_target(void *, void *, void *, int, float);
 extern char *effect_spawn_owned_moby_pal(void *, void *, void *, void *);
 
@@ -81,8 +78,5 @@ char *hero_fire_effect_from_facing_pal(char *position, char *moby) {
     }
     return effect_spawn_owned_moby_pal(position, velocity, moby, target);
 }
-
-
-
 
 

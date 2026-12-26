@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 extern unsigned int g_beam_l13_body_texture __attribute__((sda));
 extern unsigned int g_beam_l13_core_texture __attribute__((sda));
@@ -28,14 +30,6 @@ extern int g_beam_quad_flags __attribute__((sda));
 extern float g_beam_quad_size __attribute__((sda));
 extern float g_camera_l13_position[];
 extern void ref_L13_0040DFC0_00(void *);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void draw_world_quad(void *, int, int);
-extern float math_random_angle(void);
-extern void gfx_draw_billboard_quad(void *, int, int, int, float, float, float);
 
 /* Draws layered beam quads with scrolling texture coordinates and an end glow. */
 void gfx_draw_scrolling_beam(u8 *unused, int ua, float uf, int ub, int uc,

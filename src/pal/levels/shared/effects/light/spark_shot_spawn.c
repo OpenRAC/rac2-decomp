@@ -2,6 +2,8 @@
    becomes 75. */
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 typedef struct {
     f32 velocity[4];
@@ -11,9 +13,6 @@ typedef struct {
     s32 value;
 } SpawnVars;
 
-extern void moby_init_child_from_parent(u8 *, u8 *);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 vec_length_xy(void *);
 extern f32 g_spark_shot_speed_scale __attribute__((sda));
 
 u8 *spark_shot_spawn_pal(u8 *owner, void *position, f32 *velocity, s32 value)

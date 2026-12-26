@@ -1,12 +1,9 @@
-#include "include_asm.h"
-
-
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/path_enemy.h"
 #include "structs/moby.h"
 extern char g_path_zone_table[];
-extern f32 fast_arc_tan(f32 a, f32 b);
 extern int moby_step_controller_pal(char *a, char *b, f32 c);
 
 /* Aim pass over the slot the 0x110 record names: measure the two position differences,

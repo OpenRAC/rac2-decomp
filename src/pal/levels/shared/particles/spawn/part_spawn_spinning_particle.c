@@ -1,19 +1,10 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-typedef struct {
-    unsigned char b0, b1, b2, b3;
-    int color;
-    unsigned char seed, alpha;
-    unsigned short size;
-    float life;
-    union { VecQuad q; float f[4]; } position;
-    float payload[8];
-} Particle;
 extern Particle *part_alloc(int);
-extern int FloatToInt(float);
 extern int func_001163B0(void);
-extern float IntToFloat(int);
 extern unsigned char *g_spinning_particle_bytes;
 
 /* Spawns a spinning particle at position with the given velocity, colour and size. */
@@ -24,17 +15,17 @@ Particle *part_spawn_spinning_particle_pal(float life,float rotation,VecQuad *po
     particle=part_alloc(0x5b);
     if(particle) {
         float *out;
-        particle->position.q=*position;
-        particle->position.f[3]=IntToFloat(weight);
+        (*(VecQuad *)particle->position)=*position;
+        particle->position[3]=IntToFloat(weight);
         particle->color=color;
-        particle->alpha=FloatToInt(4.0f)-96;
-        if(flags!=-1) particle->b3=flags; else particle->b3=0x48;
-        particle->b1=0;
-        particle->life=life;
-        particle->seed=func_001163B0();
-        if(texture==-1) particle->b2=*g_spinning_particle_bytes; else particle->b2=g_spinning_particle_bytes[texture];
-        out=particle->payload;
-        particle->size=size;
+        particle->draw_range=FloatToInt(4.0f)-96;
+        if(flags!=-1) particle->blend=flags; else particle->blend=0x48;
+        particle->shape=0;
+        particle->size=life;
+        particle->spin=func_001163B0();
+        if(texture==-1) particle->texture=*g_spinning_particle_bytes; else particle->texture=g_spinning_particle_bytes[texture];
+        out=particle->data;
+        particle->timer=size;
         *(short *)((char*)out+0x18)=size;
         out[7]=life;
         *(int *)(out+4)=color;

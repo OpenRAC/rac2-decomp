@@ -1,7 +1,8 @@
 #include "common.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 extern int r1_D_0015EDC4 __attribute__((sda));
-extern int snd_Pump(void);
 
 /* Lets the command batches go and sends them. */
 void snd_release_command_batches(void) {
@@ -12,7 +13,6 @@ void snd_release_command_batches(void) {
 extern int g_snd_quiet_flag __attribute__((sda));
 extern char g_str_snd_busy_message[];
 extern void printf(const void *, ...);
-extern void FlushCache(int);
 extern int sif_rpc_is_handle_valid(const void *);
 extern int sceSifCallRpc(const void *, int, int, int *, int, int *, int, int, int);
 extern int *g_snd_command_buffers[2] __attribute__((sda));

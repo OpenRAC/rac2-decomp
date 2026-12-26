@@ -1,14 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 extern float g_hero_linked_object_values __attribute__((sda));
 extern char g_hero_linked_object_params[];
 extern int g_control_mode_option;
 extern float g_cam_rotation_param;
 extern int g_hero_locked_flag;
-extern void FastVecAdd(char *, char *, char *);
-extern float FastAddRotations(float, float);
 extern void TranslateObjectAndView_pal(char *, float *);
 extern void cam_follow_update_pal(char *);
 extern void cam_follow_update_collision(char *);

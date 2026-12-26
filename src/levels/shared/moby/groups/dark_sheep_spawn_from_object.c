@@ -1,8 +1,11 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 typedef struct {
     u8 pad00[4];
@@ -41,20 +44,9 @@ typedef struct {
 extern s32 g_hero_action_blocked_flag[] __attribute__((sda));
 extern s32 g_hero_locked_flag[] __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
-extern WeaponRow g_weapon_l00_table[];
 
-extern void vec_clear_128(void *);
-extern void copy_matrix_rotation(void *, void *);
 extern Moby *CreateMoby(int);
-extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
-extern void SetDeathBits(void *, int, int);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern Link *moby_get_private_value_0(void *);
-extern void mat_get_euler_angles(float *, float *);
-extern float fast_arc_tan(float, float);
 extern short g_dark_sheep_moby_index_list[] __attribute__((sda));
 extern void AddMobyToIndexList(void *, short *, short);
 
@@ -103,7 +95,7 @@ Moby *dark_sheep_spawn_from_object(Moby *self) {
         if (m->flags & 0x1000) {
             SetDeathBits(self, 0, 3);
         }
-        link = moby_get_private_value_0(self);
+        link = moby_get_target_info(self);
         if (link != 0 && link->mode == 1) {
             link->mode = 2;
         } else {

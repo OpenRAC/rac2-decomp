@@ -3,6 +3,11 @@
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 /* The instance data of the bobbing object. */
 typedef struct {
@@ -26,8 +31,6 @@ typedef struct {
 } BobberVars;
 
 
-
-
 /* The frame counter is an incomplete array: it keeps its absolute address
    load, while the complete tuning scalars use GP addressing. The -g profile
    keeps retail's div.s hazards. */
@@ -37,28 +40,11 @@ extern float g_motion_bob_amplitude __attribute__((sda));
 extern float g_motion_sway_amplitude __attribute__((sda));
 extern float g_motion_sway_period __attribute__((sda));
 extern float g_motion_tilt_period __attribute__((sda));
-extern SoundVoices g_sound_state;
 extern char g_effect_color_params[] MACRO_ADDR;
 
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastAddRotations(float, float);
-extern float vec_distance_xy(void *, void *);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern int FloatToInt(float);
-extern int fast_dec_word_timer(int *);
-extern int PlayMobySound(int, int, void *);
-extern void *moby_get_hit(void *, int, int);
-extern float IntToFloat(int);
-extern void math_update_wrapped_angle_offset(void *, float *, float *, float, float, float);
-extern void moby_scale_owner_words_by_angles(void *, float *, float *, float, float, float);
-extern void snd_stop_voice(int);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int,
                           int, int, int, float, float);
 extern void part_spawn_masked_debris(void *, int, void *, int, float, float, float, float);
-extern void part_spawn_scaled_bolts(void *, int, float);
-extern void DeleteMoby(void *);
 
 /* Rests at a low and a high height in turn, easing each move along a cosine,
    while bobbing, swaying and spinning; plays its sound while the hero is near
@@ -149,9 +135,9 @@ void UpdateBobbingSpinningObject(Moby *moby)
     }
 
     /* The periods are in seconds: 0.00029088825 is one degree per second, in radians per frame. */
-    math_update_wrapped_angle_offset(moby, &vars->bobPhase, &vars->bobOffset, g_motion_bob_amplitude,
+    moby_bob(moby, &vars->bobPhase, &vars->bobOffset, g_motion_bob_amplitude,
                   360.0f / g_motion_bob_period * 0.00029088825f, moby->position[2]);
-    moby_scale_owner_words_by_angles(moby, &vars->swayPhase, &vars->tiltPhase, g_motion_sway_amplitude,
+    moby_wobble(moby, &vars->swayPhase, &vars->tiltPhase, g_motion_sway_amplitude,
                   360.0f / g_motion_sway_period * 0.00029088825f,
                   360.0f / g_motion_tilt_period * 0.00029088825f);
     moby->rot[2] = FastAddRotations(moby->rot[2], vars->spinSpeed);

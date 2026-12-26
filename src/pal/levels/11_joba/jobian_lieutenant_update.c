@@ -1,43 +1,30 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/math.h"
+
 #include "pvars/tribe_fighter.h"
 #include "structs/moby.h"
 
 extern void *g_group_id_lists[];
 extern u8 *g_moby_l11_table;
 extern s32 g_active_rider_count;
-extern f32 coll_probe_ground_height_below(void *, s32, f32);
-extern s32 FloatToInt(f32);
-extern s32 path_build_route_nodes(void *, s32, void *, s32);
 extern void STUB_printf(void *, ...);
 extern char g_str_jobian_lieutenant_debug[];
-extern f32 math_random_signed_float_range(f32, f32);
-extern s32 math_random_int_below(s32);
-extern void moby_set_flag_bit(void *, s32);
-extern void moby_set_controller_speed_limits(void *, f32, f32, f32, f32);
 extern char g_str_debug_lieutenant[];
 extern char g_camera_l11_position[];
 extern s32 g_enemy_spawn_enabled, g_tribe_group_limit, g_arena_progress_level;
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *, s32, s32);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern void func_002A0F48(void *);
-extern void moby_copy_joint_transform_to_object(void *, void *, s32, s32);
-extern f32 fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern void moby_transform_joint_point(void *, s32, void *);
 extern void func_PAL_002A0F68(void *);
-extern void copy_matrix3x4(void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, f32);
-extern void mat_normalize_columns(void *);
 extern void func_002A10E8(void *);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, f32, f32, s32);
 extern s32 moby_apply_damage_to_object_pal(void *, void *, s32);
 extern void part_l11_spawn_paired_sparks_pal(void *, s32);
 extern void gfx_start_color_fade_pal(void *, void *);
 extern void MarkGroupClassCF5CF6Members(void *);
-extern s32 moby_count_group_not_in_state(s32, s32);
 extern s32 hero_check_distance_zones(void *, void *, s32, s32, f32, f32, s32);
 extern void SetDeathBits_pal(void *, s32, s32);
 extern char g_camera_l11_position[];

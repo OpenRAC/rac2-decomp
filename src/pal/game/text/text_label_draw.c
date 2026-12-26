@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/render.h"
 
 extern int label_get_width(void *);
-extern unsigned long GetEffectTextureDescriptor(int);
 extern void FontPrintScaled_pal(float x, float y, unsigned long color, char *text, int characterLimit,
         float scale, unsigned long texture, char *metrics);
 extern float text_calc_fit_scale(char *text, int length, int maxWidth, float minScale);

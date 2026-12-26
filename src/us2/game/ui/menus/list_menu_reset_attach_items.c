@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/text.h"
+#include "game/ui.h"
 
-extern void *pool_alloc_cell(void *);
-extern void *ui_use_cell(int, int);
 extern void label_init_us2(void *, void *, void *);
 extern char g_list_menu_attach_widget_defaults[];
 
@@ -59,7 +59,6 @@ void option_list_set_rows_us2(UiOptionList *object,f32 *records) {
 void menu_set_words_b8_bc_us2(UiOptionList *a0, s32 a1, s32 a2) { a0->first_y = a1; a0->row_height = a2; }
 
 
-
 /* Sets the menu position pair (x, y) and clears the two words after it. */
 void option_list_set_position_us2(UiOptionList *object,f32 x,f32 y) {
  (object->position)[0]=x;
@@ -67,10 +66,6 @@ void option_list_set_position_us2(UiOptionList *object,f32 x,f32 y) {
  ((s32 *)object->position)[2]=0;
  ((s32 *)object->position)[3]=0;
 }
-
-
-
-
 
 
 /* func_US2_00348E70 is built from 00348E70-menu.c. */
@@ -100,6 +95,5 @@ char *menu_page_destruct_us2(UiChoiceList *page)
     }
     return page;
 }
-
 
 

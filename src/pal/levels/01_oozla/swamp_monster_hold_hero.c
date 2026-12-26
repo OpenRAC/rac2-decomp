@@ -1,8 +1,6 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
 
 /* func_PAL_L01_003C4768, the PAL copy of func_L01_003C08A0: the same C, without the func_0026FEB8
  * call, with 8.0f for 10.0f and 0.080000006f for 0.06666667f (the 50 Hz scale). */

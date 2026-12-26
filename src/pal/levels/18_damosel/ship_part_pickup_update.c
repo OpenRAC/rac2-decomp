@@ -1,6 +1,7 @@
-#include "names.h"
-/* func_PAL_L18_004450C8, the PAL copy of func_L18_0043FC70: the same C, where rename func_002B0A18 becomes func_PAL_002B1588; rename func_00288E18 becomes func_PAL_00289730. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+/* func_PAL_L18_004450C8, the PAL copy of func_L18_0043FC70: the same C, where rename func_002B0A18 becomes func_PAL_002B1588; rename func_00288E18 becomes func_PAL_00289730. */
 #include "pvars/ship_part_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,8 +13,6 @@ extern u8 g_game_flag_table[];
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 *g_moby_l18_table;
 extern float FastAddRotations(float, float), math_random_float_range(float, float), math_random_angle(void), math_random_signed_float_range(float, float), vec_distance_xy(void *, void *);
-extern int math_random_int_below(int);
-extern void moby_set_state(void *, int, int);
 extern void vec_build_spherical_offset(void *, float, float, float), DeleteMoby(void *), value_set_entry_by_index_pal(int, int);
 extern int subtitle_request_voice_line_pal(int, int);
 extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float, float, float, int);

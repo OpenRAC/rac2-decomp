@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+
 #include "structs/vector.h"
 #include "structs/moby.h"
 extern int g_oozla_intro_timer MACRO_ADDR;
@@ -11,18 +15,9 @@ extern float D_L01_001B208C_gp[] SDATA(D_L01_001B208C);
 extern float D_L01_001B1640_gp[] SDATA(D_L01_001B1640);
 extern float g_breakable_effect_offset_y_alt[] NOT_SDA;
 extern float g_breakable_offset_z[] NOT_SDA;
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
-extern void FastVecScale(void *, void *, float);
 extern void part_spawn_masked_debris_pal(void *, int, float *, unsigned char, float, float, float, float);
-extern void vec_local_offset_to_world(void *, void *, float, float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void part_l01_spawn_spark_burst_pal(float *, float *, int, int, int, float, float, float);
 extern void part_spawn_scaled_bolts_pal(void *, int, float);
-extern int PlayMobySound(int, int, void *);
-extern int flag_set_first_pending(void *);
-extern int fast_dec_word_timer(int *);
-extern void DeleteMoby(void *);
 typedef struct { int blocked, timer; } DestructionState;
 
 /* Counts itself in D_L01_001AEC38 until a hit (func_002A9640, mask 0x4010000)

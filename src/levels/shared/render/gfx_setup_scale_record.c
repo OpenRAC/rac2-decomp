@@ -1,13 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 extern char *g_scale_record_table __attribute__((section(".sdata")));
 extern char *g_moby_pool_base __attribute__((section(".sdata")));
 extern char *g_tie_class_table[];
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastVecLength(void *);
 extern float math_max_float(float, float);
-extern void scale_vector(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 /* Sets up a size and scale record from a matrix block, and can mark it as done. */
 void gfx_setup_scale_record(int index, int flag)
 {

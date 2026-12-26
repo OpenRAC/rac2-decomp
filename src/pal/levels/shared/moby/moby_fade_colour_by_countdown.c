@@ -1,13 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/aranos_projectile_falling.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern int fast_dec_word_timer(int *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 extern VecQuad g_lens_flare_quads[4] SDATA(D_L00_001AECC0);
 
 /* Fades the object's colour from white toward the base colour as its countdown runs out. */

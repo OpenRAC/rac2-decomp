@@ -1,6 +1,8 @@
-#include "names.h"
-/* func_L08_0042A980 needs -G64: the 64-byte corner template is addressed through $gp. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+/* func_L08_0042A980 needs -G64: the 64-byte corner template is addressed through $gp. */
 #include "structs/hero.h"
 
 extern f32 g_slot_positions[][16];
@@ -9,17 +11,6 @@ extern f32 g_hero_position_vec[];
 extern f32 g_beam_end_positions[][4] __attribute__((sda));
 extern f32 g_beam_l08_corner_table[4][4] __attribute__((sda));
 
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecScale(void *, void *, f32);
-extern void transform_vector(void *, void *, void *);
-extern s64 GetEffectTextureDescriptor(s32);
-extern void draw_world_quad(void *, s32, s32);
-extern f32 math_random_float_range(f32, f32);
-extern f32 math_random_signed_float_range(f32, f32);
-extern s32 level_is_resident_flag_clear(void);
 
 /* Draws a glowing sparkle at each end of a beam slot. */
 void DrawGlowBillboardPair(s32 unused, s32 index)

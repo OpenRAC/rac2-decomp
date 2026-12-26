@@ -1,11 +1,18 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/spider_bot.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/collision.h"
+#include "game/camera.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartVars {
@@ -13,15 +20,6 @@ typedef struct PartVars {
     /* 0x04 */ f32 unk_04;
 } PartVars;
 
-extern long long GetEffectTextureDescriptor(int id);
-extern float math_random_angle(void);
-extern void FastVecScale(char *dst, char *src, float scale);
-extern float fast_arc_tan(float x, float y);
-extern float vec_distance_xy(char *p, float *v);
-extern void euler_to_matrix(float *matrix, float *quat);
-extern void FastVecSub(float *off, float *v, char *p);
-extern void vec_scale_to_length(float *dst, float *src, float angle);
-extern void draw_world_quad(char *pkt, float *matrix, int mode);
 /* Camera position used by the facing-vector helpers. */
 typedef struct {
     char pad_000[0x140];
@@ -34,9 +32,6 @@ extern signed char g_active_camera[];
 
 extern void func_00282C88_1(float *buf);
 
-extern float FastVecLength(float *buf);
-
-extern void mat_build_rotation_from_angles(void *, float *);
 
 /* func_0031F210 is in 0031F210-ribbon.c. */
 
@@ -44,27 +39,12 @@ extern void mat_build_rotation_from_angles(void *, float *);
 
 /* func_003202E8 is in 0031F210-g8.c. */
 
-extern void moby_set_state(unsigned char *, unsigned char, int);
 extern void func_002A0F48(void *);
 extern void group_alert_peers_type_a(char *);
 extern void robot_destroy_child_cleanup(Moby *);
-extern void vec_clear_128(void *);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern int CollLine(void *, void *, int, char *, int);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void anim_start_blended(char *, int, int, int);
-extern int moby_count_group_not_in_state(int, int);
 extern int weapon_select_aim_target(char *, int, float, float, int, int);
 extern void part_spawn_explosion_with_sparks(char *, void *, int, float, float);
-extern void SetDeathBits(char *, int, int);
-extern void moby_update_ground_check(char *);
-extern void moby_transform_joint_point(char *, int, float *);
-extern void transform_vector(void *, void *, void *);
-extern void FastVecAdd(float *, float *, float *);
-extern int moby_apply_damage_to_object(char *, void *, int);
-extern float fast_vec_dist(void *, void *);
 extern float g_coll_hit_position[];
 extern char *g_vec_record_table MACRO_ADDR;
 extern char g_camera_eye_state[];
@@ -197,7 +177,6 @@ int robot_init_check_health(Moby *object)
     return 0;
 }
 
-extern void DeleteMoby(void *);
 extern void group_alert_peers_type_a(char *);
 
 /* Removes the enemy's attached child object, then runs the shared cleanup. */
@@ -212,10 +191,7 @@ void robot_destroy_child_cleanup(Moby *object)
     group_alert_peers_type_a(object);
 }
 
-extern void gfx_update_color_fade(char *, char *);
-extern int FastDecTimer(void *);
-extern void moby_update_eased_node(void *, void *, int, float, float);
-extern void value_set_and_smooth(char *, char *, int, int, float);
+extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
 
 /* Does per-frame upkeep for the enemy: counts its timers down, moves its two limb chains and adds one to its age. */
 void robot_update_timers_limbs(Moby *object)
@@ -226,11 +202,11 @@ void robot_update_timers_limbs(Moby *object)
     first = &data->left_turn;
     FastDecTimer(&data->alert_timer);
     FastDecTimer(&data->action_delay);
-    moby_update_eased_node(object, first, 5, 0.03f, 0.3f);
-    moby_update_eased_node(object, &data->right_turn, 6, 0.03f, 0.3f);
+    joint_turn_update(object, first, 5, 0.03f, 0.3f);
+    joint_turn_update(object, &data->right_turn, 6, 0.03f, 0.3f);
     if (object->state_time < 65535)
         (object->state_time)++;
-    value_set_and_smooth(object, first, 5, 1, 2.5f);
+    joint_turn_set_cheat_scale(object, first, 5, 1, 2.5f);
 }
 
 /* func_00321FE0 is in the -G8 sibling. */
@@ -326,12 +302,6 @@ void gfx_draw_camera_facing_flash(int unused, char *pos, int color, int first, i
     draw_world_quad(packet, matrix, 0);
 }
 
-extern void moby_transform_joint_point(char *, int, float *);
-extern void FastVecAdd(float *, float *, float *);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern void vec_add_random_offset(float *, float);
 /* Integer and FP arguments keep their order in the separate EE banks. */
 extern int coll_sweep_from_object(char *, float *, float, int, float, float, int, int, int);
 extern void *part_spawn_gravity_fade(float *, float *, float, float, float, int, int, int, int, int, int);
@@ -353,7 +323,7 @@ void part_spawn_joint_hit_effects(char *object, float *position, int joint, floa
     float drift[4] __attribute__((aligned(16)));
     int i, j;
     float start, end, gravity;
-    unsigned char *particle;
+    Particle *particle;
 
     moby_transform_joint_point(object, joint, matrix);
     qcopy(axis, matrix + 4);
@@ -384,15 +354,15 @@ void part_spawn_joint_hit_effects(char *object, float *position, int joint, floa
         particle = part_spawn_cloud(near, drift, 15, 60, 0x606060, 3,
                                  105000.0f, 21000.0f, 1.0f, -0.0002f, 0.0f);
         if (particle) {
-            particle[2] = *g_particle_texture_table[23];
-            particle[3] = 0x44;
+            particle->texture = *g_particle_texture_table[23];
+            particle->blend = 0x44;
             if (math_random_int_range(0, 1)) {
                 unsigned char *payload;
                 unsigned short alpha;
-                particle[3] = 0x48;
+                particle->blend = 0x48;
                 alpha = 127;
-                *(unsigned int *)(particle + 4) = 0x70707F;
-                payload = particle + 0x20;
+                particle->color = 0x70707F;
+                payload = particle->data;
                 payload[0x11] = 0x70;
                 payload[0x12] = 0x70;
                 payload[0x13] = 0x70;
@@ -402,8 +372,6 @@ void part_spawn_joint_hit_effects(char *object, float *position, int joint, floa
     }
 }
 
-extern int cam_moby_update(char *);
-extern void moby_set_state(unsigned char *, unsigned char, int);
 /* Updates a short-lived effect: waits for its animation, then fades out and removes itself. */
 void part_update_fading_debris(Moby *object)
 {
@@ -428,7 +396,6 @@ void part_update_fading_debris(Moby *object)
 
 /* func_003248A8 is in 0031F210-init.c. */
 
-extern void group_destroy_attached_parts(char *, char *);
 extern void group_alert_peers_type_b(char *);
 
 /* Removes the enemy's attached child object, then runs the shared cleanup. */
@@ -555,8 +522,6 @@ void enemy_record_position_trail(Moby *object) {
 
 /* func_00325B28 is in the -G8 sibling. */
 
-extern void moby_init_child_from_parent(void *, void *);
-extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
 extern void func_002A0F48(void *);
 
 /* Creates the two child parts of the enemy and attaches them to it. */

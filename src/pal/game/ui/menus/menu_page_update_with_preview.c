@@ -2,13 +2,12 @@
 #include "structs/menu.h"
 #include "structs/ui_pal.h"
 #include "structs/pad.h"
+#include "game/ui.h"
 
-extern PadState g_pad_state;
 extern MenuSystem g_menu_system;
 extern UiState *g_ui __attribute__((sda));
 extern int resident_list_page_update(int);
 extern int list_page_get_selected_record(int);
-extern void menu_start_action(int);
 
 /* Handles input for a menu page with a preview: confirms or closes, passes buttons on, and starts the action of the selected record on X (PAL). */
 int old_options_page_update_pal(void)

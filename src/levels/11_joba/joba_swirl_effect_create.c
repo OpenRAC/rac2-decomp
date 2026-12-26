@@ -1,10 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
 extern void part_l11_spawn_spark_ring(void *, int);
-extern int snd_play_from_class_bank(int, int, char *, int);
 
 extern float g_swirl_effect_scale __attribute__((sda));
 extern int g_swirl_effect_arg __attribute__((sda));

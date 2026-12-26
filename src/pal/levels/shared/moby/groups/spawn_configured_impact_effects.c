@@ -6,16 +6,11 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/collision.h"
 
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
-extern void gravity_get_up_direction(void *, void *, int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern void vec_scale_to_length(void *, void *, float);
 extern int coll_process_hit(void *, int, float, void *, void *);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern float math_random_signed_float_range(float, float);
 extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 
 /* Emits impact effects using the current selection's effect configuration. */

@@ -1,11 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern float IntToFloat(int);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern int math_random_int_range(int, int);
 
 extern void ref_L00_00412230_00(void *, void *, void *, void *, void *, float);
 extern void ref_L00_00412230_01(void *, int, void *, int);

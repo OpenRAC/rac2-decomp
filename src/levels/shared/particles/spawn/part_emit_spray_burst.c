@@ -2,11 +2,11 @@
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
 /* KEPT: built with -fno-gcse, which holds the two constants of the random offset in registers. */
 
 
-extern void add_vectors(void *out, void *a, void *b);
 extern Particle *part_spawn_ground_effect(void *position, int life, int color, int turn, int spin_speed,
                                           void *velocity, int carry, f32 end_size, f32 start_size, f32 gravity);
 

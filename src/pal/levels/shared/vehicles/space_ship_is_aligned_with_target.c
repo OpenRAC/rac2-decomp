@@ -2,10 +2,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/space_ship.h"
+#include "vector_math.h"
 
 extern float g_space_ship_threshold __attribute__((sda));
 extern float g_ship_align_turn_threshold __attribute__((sda));
-extern f32 math_fabs(f32 f);
 
 /* Says whether the ship is lined up well enough with its target to carry on. */
 s32 space_ship_is_aligned_with_target_pal(Moby *obj) {

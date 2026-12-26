@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,14 +22,12 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
 
 extern void ref_L00_002A6708_00(s32, void *);
 
 
-extern SoundVoices g_sound_state;
 
 /* Goes through nine tracked slots. If a slot still points at a live entry it runs a cleanup on it, then marks the slot as empty. */
 void hero_clear_tracked_slots(void) {

@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+
 #include "structs/hero.h"
 typedef struct {
     char pad[0x114];
@@ -13,18 +18,8 @@ typedef struct {
 extern int g_hero_tick_counter;
 extern char *g_target_l00_list[];
 extern CameraAngles g_hero_item_attach_records;
-extern char *moby_get_private_value_0(void *);
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float math_fabs(float);
 extern void hero_build_relative_point(float, float, float, void *, int);
-extern void hero_apply_mode_transform_reversed(void *, void *, float);
 extern int CollLine(void *, void *, int, int, int);
-extern void cam_set_limits_third(float, float);
-extern void cam_set_limits_second(float, float);
-extern void cam_set_limits_fourth(float, float);
 
 /* Select an unobstructed target and update the clamped pitch/yaw aim angles. */
 void UpdateHeroAutoAimAngles_pal(void)
@@ -32,7 +27,8 @@ void UpdateHeroAutoAimAngles_pal(void)
     float a[4], b[4];
     int special = 0;
     int mode;
-    char *obj, *info, *best;
+    char *info, *best;
+    Moby *obj;
     int i;
     float distance, angle, score, priority, bestScore, bestPriority;
     float yaw, pitch;
@@ -54,19 +50,19 @@ void UpdateHeroAutoAimAngles_pal(void)
             obj = g_target_l00_list[0];
             best = 0;
             for (i = 0; obj != 0; obj = g_target_l00_list[++i]) {
-                info = moby_get_private_value_0(obj);
+                info = moby_get_target_info(obj);
                 if (!info)
                     continue;
-                distance = vec_distance_xy((&g_hero.motion), obj + 0x10);
+                distance = vec_distance_xy((g_hero.motion.pos), obj->position);
                 if ((unsigned char)info[0x28] < distance)
                     continue;
-                angle = fast_arc_tan(*(float *)(obj + 0x10) - g_hero.motion.pos[0],
-                                     *(float *)(obj + 0x14) - g_hero.motion.pos[1]);
+                angle = fast_arc_tan(obj->position[0] - g_hero.motion.pos[0],
+                                     obj->position[1] - g_hero.motion.pos[1]);
                 angle = FastDiffRots(angle, g_hero.motion.rot[2]);
                 if (angle > 1.9198623895645142f)
                     continue;
-                pitch = vec_distance_xy(obj + 0x10, (&g_hero.motion));
-                pitch = fast_arc_tan(pitch, g_hero.motion.pos[2] - *(float *)(obj + 0x18));
+                pitch = vec_distance_xy(obj->position, (g_hero.motion.pos));
+                pitch = fast_arc_tan(pitch, g_hero.motion.pos[2] - obj->position[2]);
                 pitch = math_fabs(pitch);
                 if (pitch > 1.047197699546814f)
                     continue;
@@ -88,20 +84,21 @@ void UpdateHeroAutoAimAngles_pal(void)
         }
         if (g_hero.look_target) {
             hero_build_relative_point(0, 0, 1.2f, a, 1);
-            qcopy(b, ((char *)g_hero.look_target) + 0x10);
+            qcopy(b, g_hero.look_target->position);
             hero_apply_mode_transform_reversed(b, b, 0.5f);
             if (CollLine(a, b, 2, 0, 0))
                 g_hero.look_target = 0;
         }
     }
     if (g_hero.look_target || special) {
-        char *target, *targetInfo;
+        char *targetInfo;
+        Moby *target;
 
         target = g_hero.look_target;
         if (special)
             target = g_hero.aim_target;
-        qcopy(a, target + 0x10);
-        targetInfo = moby_get_private_value_0(target);
+        qcopy(a, target->position);
+        targetInfo = moby_get_target_info(target);
         if (targetInfo) {
             if (special)
                 a[2] += *(float *)(targetInfo + 0x10);

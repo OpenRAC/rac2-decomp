@@ -5,24 +5,20 @@
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/audio.h"
 
 typedef struct {
     char pad[0x54];
     float rate;
     char rest[0x88];
 } Entry;
-extern PadState g_pad_state;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern char g_meteor_gun_muzzle[] __attribute__((sda));
 extern void meteor_gun_draw_glow(void);
 extern int fast_dec_word_timer(void *), fast_dec_float_timer(void *);
 extern int weapon_spend_ammo(int, int), get_ammo(int);
-extern void anim_start_blended_with_flags(char *, int, int, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern int PlayMobySound(int, int, char *);
-extern int AcquireEntitySlot(char *, int, void *);
-extern unsigned char *level_get_slot_body(int, int);
 extern void vec_clear_128(void *), matrix_mul_vec3(void *, void *, void *);
 extern char *projectile_spawn_small_pal(char *, int, void *, void *);
 extern void ref_L00_003EA540_00(void *, char *);
@@ -34,7 +30,7 @@ void meteor_gun_update_pal(Moby *self)
     int scratch[4];
     MeteorGunVars *vars = self->pvars;
     int ready = 1;
-    char *shot;
+    Moby *shot;
 
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown))
@@ -70,7 +66,7 @@ void meteor_gun_update_pal(Moby *self)
                 anim_start_blended_pal(self, 2, 0, 0);
             self->anim_speed = 2.0f;
             if (shot)
-                *(char **)(shot + 0xB8) = self;
+                shot->parent = self;
             {
                 int selected = g_item_slot_to_record[ITEM_LAVA_GUN];
                 Entry *entry = (Entry *)&g_weapon_l00_table[selected].is_weapon;

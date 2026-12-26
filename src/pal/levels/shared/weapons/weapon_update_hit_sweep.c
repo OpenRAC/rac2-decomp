@@ -2,15 +2,12 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern char g_area_hit_targets[];
-extern float IntToFloat(int);
-extern float math_lerp_float(float,float,float);
 extern int coll_process_hit(float, void *, int, void *, int);
-extern void moby_queue_knockback_for_nodes(void *,void *,void *,int,int,int,int,int,float,float,float);
-extern void DeleteMoby(void *);
 
 /* Each frame, tests a growing area in front of the weapon for a hit and applies damage, then removes the object after 12 frames (PAL). */
 void weapon_update_hit_sweep_pal(Moby *object)

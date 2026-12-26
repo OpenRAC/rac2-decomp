@@ -4,15 +4,18 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
 
-extern void moby_set_state(char *, int, int);
-extern int IsPointInCuboid(char *, int);
-extern void anim_start_blended(char *, int, int, int);
 extern void STUB_printf(char *);
-extern float fast_arc_tan(float, float);
 
 extern int follower_init_and_check_hits(char *);
-extern int moby_dispatch_action_by_kind(char *, char *);
 /* Callers set a mode in $a1 after the four floats; each EE register bank keeps its order. */
 extern int actor_move_toward_goal(char *, float, float, float, float, int);
 extern char g_str_path_gunner_debug[];
@@ -21,43 +24,13 @@ extern char *g_path_list[];
 extern void DrawPath(void *, int, unsigned int, int, int, float);
 extern int vec_find_point_nearest_wanted_distance(void *, void *, float);
 extern int Spline_AdvanceByDistance(void *, void *, int *, float *, int, float);
-extern unsigned char *effect_create_timed(void *, void *, int, unsigned int, int, int, int, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void euler_rotation_basis(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern float FastVecLength(void *);
-extern float IntToFloat(int);
-extern float math_wrap_angle_to_pi(float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern float FastAddRotations(float, float);
 extern int actor_move_local_axes(char *, int, void *, void *, float, float, float, float,
                             float, float, float, float, float, float);
-extern void moby_transform_joint_point(void *, int, void *);
-extern void moby_update_eased_node(void *, void *, int, float, float);
-extern float moby_get_anim_value(void *);
-extern void *part_spawn_spinning_effect_moby(void *, void *, void *, int, int, float);
-extern char *part_spawn_blast_effect_moby(void *, void *, void *, float);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
-extern void vec_random_direction(void *, float, float);
-extern float math_fabs(float);
-extern char *cam_moby_create(void *, int, int, int, void *, void *, void *, unsigned char, float, float);
 extern void moby_fade_out_update(void);
-extern void SetDeathBits(void *, int, int);
-extern void DeleteMoby(void *);
 extern void actor_tick_timers_spawn_dust(void *);
 extern char g_up_vector[] MACRO_ADDR;
 extern char g_hero_l06_position[];
 extern char g_effect_vector[] MACRO_ADDR;
-extern SoundVoices g_sound_state;
 extern char *g_region_table MACRO_ADDR;
 extern int g_game_l06_frame_counter MACRO_ADDR;
 
@@ -298,7 +271,7 @@ void path_gunner_update(Moby *moby)
                 FastVecScale(offset, offset, 0.0f);
                 FastVecAdd(offset, offset, vars->aim.position);
                 vars->joint1_turn.goal[1] = fast_arc_tan(vec_distance_xy(vars->aim.position, target), target[2] - vars->aim.position[2]);
-                moby_update_eased_node(moby, &vars->joint1_turn, 1, 0.03f, 0.3f);
+                joint_turn_update(moby, &vars->joint1_turn, 1, 0.03f, 0.3f);
                 if (distance < vars->blast_scale * 20.0f) {
                     if (moby->next_seq != 4) {
                         moby->anim_speed = 0.5f;
@@ -336,7 +309,8 @@ void path_gunner_update(Moby *moby)
         }
         case 8: {
             float local[4], direction[4], velocity[4];
-            char *rec, *effect;
+            VoicePoolRow *rec;
+            char *effect;
             int i;
             /* Retail reads sp+0x10 here without initializing it on this path. */
             FastVecSub(direction, g_hero_l06_position, local);
@@ -345,7 +319,7 @@ void path_gunner_update(Moby *moby)
             PlayMobySound(3, 0, moby);
             if (vars->sound != -1) {
                 rec = VOICE_ROW(vars->sound);
-                if ((char *)((VoicePoolRow *)rec)->voice.moby == moby && ((VoicePoolRow *)rec)->voice.state)
+                if ((char *)rec->voice.moby == moby && rec->voice.state)
                     snd_stop_voice(vars->sound);
             }
             vars->sound = -1;

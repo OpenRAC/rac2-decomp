@@ -1,14 +1,12 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/text.h"
+#include "game/particles.h"
 
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
-extern void sprite_init(void *, void *, void *);
 extern void label_init(void *, void *, void *);
 extern void label_set_alignment(void *, int);
 extern int *widget_get_colors(void *);
-extern void sprite_set_image(void *, void *, int);
-extern char *GetLocalizedString(int);
 extern void label_set_text(void *, int);
 extern int list_screen_layout(void *, int);
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[], g_menu_widget_desc_third[], g_menu_widget_desc_fourth[], g_menu_hud_label_desc[];
@@ -18,13 +16,9 @@ extern UiState *g_ui[] __attribute__((sda));
 extern char g_list_screen_flag_bytes[8] __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
 extern int *widget_get_colors(void *);
-extern char *GetLocalizedString(int);
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
-extern void sprite_init(void *, void *, void *);
 extern void label_init(void *, void *, void *);
 extern int *widget_get_colors(void *);
-extern void sprite_set_image(void *, void *, int);
 
 /* Binds the screen to its owner: allocates the 16-byte position block, initialises the four
    76-byte and nine 72-byte widgets by name ("0".."3", "title", "missions", ...), sets their

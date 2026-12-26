@@ -1,6 +1,7 @@
 /* Spawn setup; the cached class-0xFBF moby is accessed through $gp. */
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* The parts of a moby this unit touches. */
 
@@ -10,8 +11,6 @@ extern Moby *g_homing_pickup_target __attribute__((sda));
 extern Moby *g_moby_l05_list_head;
 
 extern Moby *CreateMoby(int);
-extern void vec_clear_128(float *);
-extern float math_random_angle(void);
 extern void glow_l05_ring_init_state(Moby *);
 
 /* Spawns a moby of class 0x10CF at the caller's position with a random turn, remembers the

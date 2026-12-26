@@ -3,10 +3,16 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "vector_math.h"
+#include "game/ui.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 /* func_L00_002D5940 is here rather than in L00_002D3798.c because its tuning floats are read
    through $gp (-G8). */
-
 
 
 typedef struct {
@@ -50,7 +56,7 @@ typedef struct {
 extern char g_cam_follow_matrix[], g_camera_l00_position[], g_hero_l00_position[];
 extern VecQuad g_hero_saved_vector;
 /* Incomplete sda arrays are read with the assembler's lui/load macro, as in retail. */
-extern unsigned char g_cheat_flags[] __attribute__((sda));
+extern unsigned char g_cheat_mirrored_levels[] __attribute__((sda));
 extern int g_frame_l00_counter[] __attribute__((sda));
 extern float g_turn_rate_table[] __attribute__((sda));
 extern const float g_turn_rate_scale __attribute__((sda));
@@ -59,10 +65,6 @@ extern float g_hero_item_time_scale __attribute__((sda)), g_hero_item_step_scale
 extern int hero_is_slot_item_wrench(int);
 extern void func_002A0F48(void *);
 extern char *level_get_table_entry_address(int);
-extern int hero_is_action_allowed(void);
-extern void copy_matrix_rotation(void *, void *);
-extern f32 ApproachValue(float *, float, float);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern float FastAddRotations(float, float), FastSin(float);
 extern void transform_vector(void *, void *, void *), FastVecAdd(void *, void *, void *);
 extern void euler_to_matrix(void *, void *), multiply_matrix3x3(void *, void *, void *);
@@ -71,8 +73,6 @@ extern void matrix_mul_vec3(void *, void *, void *), lerp_vector(void *, void *,
 extern void quaternion_nlerp(void *, void *, void *, float), quaternion_to_rotation_basis(void *, void *);
 extern void FastVecScale(void *, void *, float), vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, int, int);
-extern float fast_vec_dist(void *, void *);
-extern void copy_matrix3x4(void *, void *);
 
 /* Places the hero's held object (g_hero.object): from the weapon's mount offset and
    rotation, a turning bob angle, the blend from the transition pose while blend < 1, and a
@@ -111,7 +111,7 @@ void UpdateHeroHeldObject(void) {
     base_matrix[15] = 1.0f;
     qcopy_nc(offset, mount_data);
     offset[0] += g_hero.held_offset;
-    if (g_cheat_flags[0] && !hero_is_action_allowed())
+    if (g_cheat_mirrored_levels[0] && !hero_is_action_allowed())
         offset[1] = -offset[1];
 
     /* Turn rate in degrees per second (FE4 while moving, FE0 otherwise) to radians per frame. */
@@ -136,7 +136,7 @@ void UpdateHeroHeldObject(void) {
                       g_hero_item_time_scale * 0.016666667f, g_hero_item_step_scale * 0.00027777778f,
                       g_hero_item_time_scale * 0.016666667f);
         matrix_mul_vec3(point, ((float *)(g_hero.view_offset)), ((Hero5940 *)&g_hero));
-        FastVecAdd(point, point, (&g_hero.motion));
+        FastVecAdd(point, point, (g_hero.motion.pos));
         lerp_vector(obj->position, point, obj->position, g_hero.item_mode_blend);
         mat_build_rotation_from_angles(a, obj->rot);
         quaternion_nlerp(blended_quat, ((float *)(g_hero.view_start_quat)), a, g_hero.item_mode_blend);
@@ -183,7 +183,6 @@ void UpdateHeroHeldObject(void) {
 /* func_L00_002D5EB8 */
 extern unsigned char g_player_stats[] __attribute__((sda));
 extern unsigned char g_collection_progress_flags[] MACRO_ADDR;
-extern u8 g_item_slot_to_record[];
 extern int g_collection_progress_flag;
 extern unsigned short g_subtitle_history __attribute__((section(".data")));
 extern int g_help_entry_state[];
@@ -203,14 +202,8 @@ typedef struct {
     char pad70[0x70];
 } Entry1269;
 
-extern WeaponRow g_weapon_l00_table[];
 extern int math_sum_table_entries_under_limit(int *, int *, int *);
-extern void hud_queue_hint_message(int, int);
 extern void effect_controller_spawn(void);
-extern void module_l00_call_handler_with_arg_4(int);
-extern void value_set_entry_by_index(int, int);
-extern int snd_play_from_global_bank(int, int, void *);
-extern int flag_is_byte_set(void);
 extern int menu_count_chain_entries_after_head(int);
 extern void gfx_set_screen_pair_run_effect(int, int);
 extern void menu_advance_chain_entry(int);
@@ -277,7 +270,7 @@ void hero_update_collection_progress(void)
                 hud_queue_hint_message(0x9A9, 0);
             effect_controller_spawn();
             module_l00_call_handler_with_arg_4(0x168);
-            value_set_entry_by_index(0x1235, -1);
+            msg_box_show_short_text_id(0x1235, -1);
             snd_play_from_global_bank(6, 0, 0);
         }
         g_hero.health.hp = count;
@@ -361,7 +354,7 @@ void hero_update_collection_progress(void)
     if (all_complete && !g_player_stats[0x7A]) {
         g_player_stats[0x7A] = 1;
         snd_play_from_global_bank(1, 0, 0);
-        value_set_entry_by_index(0x1233, -1);
+        msg_box_show_short_text_id(0x1233, -1);
         g_collection_progress_flag = 1;
     }
 }

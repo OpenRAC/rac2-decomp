@@ -1,9 +1,10 @@
 #include "common.h"
 #include "pvars/challenge_controller.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
 
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 typedef struct {
     s32 lo;
@@ -26,11 +27,7 @@ extern f32 D_L02_001AFE70_gp[] SDATA(D_L02_001AFE70);
 extern f32 g_spark_dir_a[] __attribute__((sda));
 extern f32 g_spark_dir_b[] __attribute__((sda));
 
-extern int fast_dec_word_timer(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void part_spawn_spark_burst_line(void *, void *, void *, int, int, int, int, float);
-extern int math_random_int_range(int, int);
-extern int snd_play_from_class_bank(int, int, char *, int);
 
 /* Every so often throws out a burst of sparks from the object and plays a sound, then picks a new random wait time. */
 void spark_emitter_update(Moby *self)

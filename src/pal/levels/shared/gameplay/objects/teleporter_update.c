@@ -1,6 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/camera.h"
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 extern void moby_increment_saved_switch_counter(char *), moby_hide_with_linked_parts(char *);
@@ -18,23 +26,9 @@ extern float g_teleporter_step_rate_a SDATA(D_L01_001AF588);
 extern float g_teleporter_step_rate_b SDATA(D_L01_001AF58C);
 extern float g_teleporter_step_rate_c SDATA(D_L01_001AF590);
 extern void DrawShrinkingMobyRings(char *);
-extern int IsPointInCuboid(void *, int);
 extern void moby_show_with_linked_parts(char *), level_apply_table_entry(char *), moby_position_carried_objects(char *);
-extern void moby_set_state(char *, int, int);
-extern float FastAddRotations(float, float);
-extern int PlayMobySound(int, int, char *);
-extern void hero_start_target_state(void *, int, float);
 extern int coll_sweep_from_object(char *, void *, int, int, int, int, float, float, float);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern int hero_get_target_state_kind(void);
 extern void hero_set_move_state_by_speed(void);
-extern void gfx_add_draw_callback_first(void *, char *);
-extern float ApproachValue(void *, float, float);
-extern void load_scene_chunk(int, int);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
-extern void cam_reset_entry(int);
-extern void script_queue_keyed_request(int, int);
-extern int flag_set_first_pending(char *);
 typedef struct {
  int target, event, unlock, unk0C, unk10;
  char *children[3];
@@ -62,7 +56,7 @@ completed:
  }
 flags_checked:
  done=!!done;
- if (vars->event!=-1 && !done && IsPointInCuboid(&g_hero.motion,vars->event)) {
+ if (vars->event!=-1 && !done && IsPointInCuboid(g_hero.motion.pos,vars->event)) {
   done=1; moby_increment_saved_switch_counter(moby); moby_show_with_linked_parts(moby);
   if (moby->state==5) moby_set_state(moby,1,-1);
  }

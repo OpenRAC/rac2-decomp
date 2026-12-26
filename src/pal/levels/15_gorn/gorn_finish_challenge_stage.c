@@ -1,12 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/save.h"
+#include "game/hero.h"
+
 #include "pvars/gorn_controller.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 
 extern char *g_moby_base;
-extern SoundVoices g_sound_state;
 typedef struct { char pad[0x270]; int id; } GornData;
 extern int g_challenge_mode MACRO_ADDR;
 extern int g_challenge_menu_data __attribute__((sda));
@@ -19,14 +22,9 @@ extern int g_gorn_finished_stage_num, g_player_bolts;
 extern unsigned char g_extras_unlocked_flag;
 extern int g_pad_held_flags NOT_SDA;
 extern int D_L15_001B1520_4[] MACRO_ADDR;
-extern void snd_stop_voice(int);
-extern int fast_dec_word_timer(void *);
-extern void FadeToBlack(int);
 extern void level_store_value_pair_pal(int, void *);
 extern s32 gorn_reward_panel_draw_pal(void);
 extern void snd_clamp_copy_volumes(void);
-extern int MemcardSave(int,int);
-extern void hero_set_state_value_c(int);
 extern void ResetGornStageCounters(void *);
 extern int request_begin_slot(int,int,int,int,int);
 

@@ -2,6 +2,7 @@
 #include "pvars/enemy_hoverbike.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* This body reads a small-data word through $gp. */
 
@@ -12,7 +13,6 @@ extern char ref_L04_00400D48_00[];
 extern u8 *g_route_path_table[];
 extern struct { s32 pad; s32 flags; u8 rest[56]; } g_race_challenge_table[];
 extern s32 ref_L04_00400D48_02(u8 *a0, u8 *a1, s32 a2);
-extern f32 IntToFloat(s32 value);
 extern void L04_UpdatePath(float, float, u8 *, u8 *, u8 *, u8 *) __asm__("func_002C96F8");
 
 /* Picks a route and the nearest point on it for a racing hoverbike, then points its steering at that spot. */
@@ -79,7 +79,6 @@ typedef struct {
     int routes[10];             /* 0x6E0 */
 } RacerVarsBBC;
 
-extern void FastVecSub(void *out, void *a, void *b);
 extern float func_L00_002EE290(void *v);
 extern char ref_L04_00400AB0_00[];     /* an absolute symbol: 4 in level 04 */
 

@@ -1,13 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/arachnoid.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-extern void FastVecSub(void *, void *, void *);
-extern float vec_get_heading_angle(void *, void *, int);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
+#include "vector_math.h"
+#include "game/math.h"
 
 /* Picks the target point (the state's +0x80 point in mode 1, otherwise the 0x189EA0
    point) and reports the heading towards it and the two distances to it. */

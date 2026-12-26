@@ -2,6 +2,11 @@
 #include "pvars/wandering_creature.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/moby.h"
 
 extern u8 *g_moby_l02_pool;
 extern int g_frame_l02_counter;
@@ -11,15 +16,7 @@ extern float g_level_float_param_b __attribute__((sda));
 extern float g_level_float_param_c __attribute__((sda));
 extern float g_level_float_param_d __attribute__((sda));
 extern int moby_is_state_at_least_2(u8 *);
-extern int fast_bsphere_check(float *, float);
 extern void moby_start_idle_anim_variant(u8 *);
-extern int flag_set_first_pending(u8 *);
-extern int math_random_int_below(int);
-extern void anim_start_blended(u8 *, int, int, int);
-extern void moby_set_state(u8 *, int, int);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float FastAddRotations(float, float);
 
 /* Hand-adapted from func_L11_00474920. */
 extern float g_wandering_creature_state_2_score __attribute__((sda));

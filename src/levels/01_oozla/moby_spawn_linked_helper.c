@@ -6,7 +6,7 @@
 extern void func_002A0F48(void *);
 
 /* Spawns a helper object linked to a parent object and puts it at the given position. Returns the new object, or nothing if it could not be made. */
-void *moby_spawn_linked_helper(Moby *parent, void *position, u32 param, f32 size_scale, f32 extra_value) {
+void *hit_relay_create(Moby *parent, void *position, u32 param, f32 size_scale, f32 extra_value) {
     Moby *spawned = (u8 *)CreateMoby(0x660 /* moby class 1632 */);
     RelayHelperVars *vars;
 

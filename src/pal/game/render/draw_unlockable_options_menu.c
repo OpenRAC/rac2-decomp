@@ -1,28 +1,22 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/save.h"
+
 #include "structs/ui_pal.h"
 #include "enums/item_id.h"
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
-extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern char *GetLocalizedString(int);
-extern int text_draw_centered_small(int, int, u64, char *, int);
-extern int text_draw_centered_medium(int, int, u64, char *, int);
 extern int func_001157AC(char *);
 extern UiState *g_ui;
 extern int g_screen_width;
 extern float g_menu_alpha_scale;
-extern void gfx_disable_screen_flag(void);
-extern void gfx_enable_screen_flag(void);
-extern int save_count_nonzero_flags(void);
 extern int sprintf(char *, char *, ...);
-extern void text_draw_medium(int, int, u64, char *, int);
 extern int g_unlockable_options_cursor __attribute__((sda));
 extern int g_menu_title_y_b __attribute__((sda));
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
-extern unsigned char g_unlocked_item_flags[] MACRO_ADDR;
+extern unsigned char g_cheats[] MACRO_ADDR;
 extern char g_str_localized_text_fmt[];
 extern char g_str_count_fmt[];
 typedef struct {
@@ -81,7 +75,7 @@ enabled:
             color = 0x80F0F0F0;
             if (i == g_unlockable_options_cursor) color = 0x7029A1FF;
             text_draw_medium(0x2B, y, color, GetLocalizedString(g_unlockable_shop_table[i].text), -1);
-            text_draw_centered_medium(0x195, y, color, GetLocalizedString(g_unlocked_item_flags[g_unlockable_shop_table[i].index] ? 0xBD7 : 0xBD8), -1);
+            text_draw_centered_medium(0x195, y, color, GetLocalizedString(g_cheats[g_unlockable_shop_table[i].index] ? 0xBD7 : 0xBD8), -1);
         }
 next:
         y += 19;

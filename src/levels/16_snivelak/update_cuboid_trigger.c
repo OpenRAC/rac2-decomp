@@ -2,12 +2,11 @@
 #include "pvars/cuboid_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 extern char *g_moby_instance_table;
 
-extern void moby_set_state(char *, int, int);
-extern int IsPointInCuboid(char *, int);
-extern int moby_count_group_not_in_state(int, int);
 
 /* Waits for its linked object or trigger, then wakes the eight targets it lists. */
 void UpdateCuboidTrigger(Moby *obj) {
@@ -28,7 +27,7 @@ void UpdateCuboidTrigger(Moby *obj) {
     case 1:
         linked_moby = g_moby_instance_table + (vars->linked_moby << 8);
         if (linked_moby == 0 || *(u8 *)(linked_moby + 0x20) == 0xFE || *(u8 *)(linked_moby + 0x20) == 0xFD) {
-            if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index) != 0) {
+            if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) != 0) {
                 for (i = 0; i < 8; i++) {
                     if (((int *)vars)[4 + i] != -1) {
                         Moby *entry = g_moby_instance_table + (((int *)vars)[4 + i] << 8);

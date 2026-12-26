@@ -1,14 +1,13 @@
-#include "names.h"
-/* Applies trigger and timer commands to the object, its parent and its two linked parts. */
 #include "common.h"
+#include "game/collision.h"
+#include "game/moby.h"
+/* Applies trigger and timer commands to the object, its parent and its two linked parts. */
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "structs/hero.h"
-extern int coll_point_inside_region(void *, int);
 extern int trooper_legs_count_with_value(void *, int);
 extern int FastDecTimer(void *);
 extern void STUB_printf(const char *, ...);
-extern int moby_fuse_linked_objects(void *, void *, void *, char **, int);
 extern char g_str_enemy_activation_debug[];
 extern int g_frame_l09_counter[] __attribute__((sda));
 /* Turns the enemy and its linked parts on or off when a trigger or timer says so. */
@@ -17,7 +16,7 @@ int enemy_process_activation(Moby *obj)
     TrooperVars *s = obj->pvars;
     if (s->update_dist && obj->update_dist == 255) obj->update_dist = s->update_dist;
     if (s->show_area != -1 && !obj->behavior) {
-        if (!coll_point_inside_region(&g_hero.motion, s->show_area)) {
+        if (!coll_point_inside_region(g_hero.motion.pos, s->show_area)) {
             if (!s->hidden) s->command = -2;
             else if (s->command == -2) s->command = 0;
         } else if ((!s->starts_unseen || ((s->wake_flags^1) & 1)) && !s->command) s->command = 1;

@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -29,17 +32,8 @@ extern char g_route_frame_delta[] __attribute__((sda));
 extern char g_route_frame_forward[] __attribute__((sda));
 extern char g_route_frame_side[] __attribute__((sda));
 
-extern void FastVecSub(void *, void *, void *);
 extern float func_L00_002EE290(void *);
-extern float math_fabs(float);
-extern float FastVecDot(void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern void set_identity_rotation_rows(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 extern void func_001290E0(void *, void *);
-extern float math_closest_point_on_segment(void *, void *, void *, void *);
 
 /* Rebuilds the frame at D_L04_001B3190 from a segment, keeping the previous direction
    when the new one is degenerate or reversed. */

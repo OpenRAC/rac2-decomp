@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* func_PAL_L00_00369AF8, the PAL copy of func_L00_00367308: the same C, where word 31 becomes 6
  * and two copied timers take the 50 Hz scale. */

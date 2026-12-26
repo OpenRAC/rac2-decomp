@@ -1,5 +1,5 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
 /* func_002B4B70 returns -1 when D_0018C2EC is zero; otherwise 1 when the stack D_001B1D50 (depth
  * D_001AA100) is empty or D_001A8BB8 is not -2; otherwise it stores its two arguments in
  * D_001AA0F8 and D_001AA0FC, pops the top word of the stack into D_001A8BB8, clears D_001AA104 and

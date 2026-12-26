@@ -4,8 +4,14 @@
 #include "structs/weapon_row.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/save.h"
+#include "game/ui.h"
+#include "game/text.h"
 
-extern void UpdateViewContext(void);
 
 extern int g_frame_counter_a;
 
@@ -38,7 +44,6 @@ extern short g_frame_counter_short_d;
 extern short g_collectible_flags;
 
 
-
 /* Resident record reached through a fixed core symbol: the retail body keeps
    the base in a register and addresses every field by displacement. */
 #ifndef RAC2_T_RESIDENT138180_F2144BF3D
@@ -54,7 +59,6 @@ typedef struct {
 } PadInputView;
 #endif
 
-extern PadState g_pad_state;
 
 extern s32 g_level_idle_frame_counts[];
 
@@ -145,17 +149,14 @@ typedef struct { u8 pad[0xB0]; f32 scale; } CamView;
 extern CamList g_scene_playback_state;
 extern CamView g_view_params;
 extern CameraSystem g_active_camera;
-extern u8 g_unlocked_item_flags;
+extern u8 g_cheats;
 extern f32 g_cutscene_camera_scale;
 extern f32 g_cutscene_camera_blend;
 extern f32 g_camera_shake_states[12];
-extern void UpdateViewContext(void);
 extern void func_00129178(f32 *);
 extern void pad_vib_routine_f(f32 *, f32 *, f32);
 extern void pad_vib_routine_g(f32 *, f32 *, f32);
 extern void pad_vib_routine_e(f32 *, f32 *, f32);
-extern void vec_scale_to_length(f32 *, f32 *, f32);
-extern void FastVecSub(f32 *, f32 *, f32 *);
 extern void cam_update_shake(f32 *, int);
 
 /* Sets the camera to the current cutscene camera key: position, turn and zoom. */
@@ -174,7 +175,7 @@ u8 cutscene_apply_camera_key(void)
     kind = key->kind;
     scale = key_values[3];
     g_view_params.scale = scale;
-    if (g_unlocked_item_flags != 0)
+    if (g_cheats != 0)
         g_view_params.scale = scale * g_cutscene_camera_scale;
     UpdateViewContext();
     qcopy(g_active_camera.pos, key);
@@ -191,7 +192,7 @@ u8 cutscene_apply_camera_key(void)
     g_active_camera.matrix[0][2] = -basis[10];
     g_active_camera.matrix[1][2] = -basis[2];
     g_active_camera.matrix[2][2] = basis[6];
-    if (g_unlocked_item_flags != 0 && (blend = g_cutscene_camera_blend) != 0.0f) {
+    if (g_cheats != 0 && (blend = g_cutscene_camera_blend) != 0.0f) {
         qcopy(offset, ((float *)g_active_camera.matrix[0]));
         vec_scale_to_length(offset, offset, blend);
         FastVecSub(g_active_camera.pos, g_active_camera.pos, offset);
@@ -213,7 +214,6 @@ void game_set_stored_value_pair(int first, int second) {
 
 extern float g_mode_fade_scale __attribute__((sda));
 extern float g_screen_fade;
-extern void FadeToBlack(int);
 
 /* Publishes the slow-down factor and, while the frame rate is below one, asks
    for the six-frame path. */
@@ -250,7 +250,6 @@ extern char g_copy_setup_data[];
    passes the entry's second file (sector relative to the base, size), the entry itself,
    D_001A7BB4 or 0 when D_001BAD40[0] is set, and whether n is 0xBF. */
 extern int g_request_flag_table[];
-extern int cutscene_map_id_to_index(int);
 extern void req_mark_queued_in_flag_table(void *);
 
 /* Starts movie `movie_id`: marks it in the request flag table and passes its sector, size and
@@ -283,14 +282,11 @@ void mpeg_start_movie_from_toc(int movie_id)
 
 extern int g_loader_state_word;
 extern int g_movie_music_stream;
-extern SoundVoices g_sound_state;
 extern int g_movie_state_flags[];
 extern int g_requested_game_mode;
 extern void (*g_movie_end_callback)(int);
 extern int ref_L00_002F5EF8_01;
 extern void snd_start_music_stream_no_loop(int, int, int);
-extern void music_Unpause(void);
-extern void gfx_reset_packet_buffer(void);
 
 /* Runs when a movie ends: brings back the music and screen, then calls the waiting callback. */
 void mpeg_resume_after_movie(void)
@@ -336,21 +332,12 @@ extern int g_movie_play_flag;
 extern int g_movie_play_mode __attribute__((sda));
 extern int g_movie_next_size __attribute__((sda));
 extern int g_movie_chunk_state[];
-extern MemoryCardState g_memcard_state;
 extern char g_str_movie_name[];
 extern void resident_msg_box_init_short_alt(int, int);
 extern void req_flush_queue(void *);
-extern int request_end_slot(int,int);
-extern void gfx_wait_for_dma_status_bits(int);
 extern int func_00126288(void *,short,short,short,short,short,short,short);
-extern void FlushCache(int);
 extern int sceGsExecLoadImage(void *,void *);
-extern int gfx_wait_paths_idle(int,int);
-extern void snd_clear_all_voices(void);
-extern void snd_wait_for_music_idle(void);
-extern int snd_CheckLoadInProgress(int);
 extern void mc_update_state(void);
-extern int load_read_disc_with_pause(char *,int,int);
 extern int mpeg_play_movie_2(void *,void *,char *,char *,int,int);
 extern int req_pop_queue(void *,int *,int *);
 extern int sceGsSyncVCallback(void *);
@@ -464,7 +451,6 @@ extern void func_288CB0(int, int);
 void menu_flag_current_entry(void) { char *base = (char *)((u8 *)&g_pad_state + 0x1260); int index = *(int *)(base + 0x148); if (index != -1) { if (*(short *)(base + index * 0xA0 + 0x18) >= 0) *(int *)(base + 0x17C) = 1; } func_288CB0(0, 0); }
 
 
-
 /* func_002F6510: the copied records have the measured 0xE0-byte extent. */
 typedef union {
     VecQuad raw[14];
@@ -473,9 +459,6 @@ typedef union {
 typedef struct { int type; char pad[12]; int locked; int active; } F6510Row;
 typedef struct { char pad[0x80]; int selected; char pad84[0xBC]; F6510Row rows[1]; } F6510State;
 extern F6510State g_purchase_menu_model;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
-extern int help_copy_record_at_depth(void *, int, int);
 
 /* Returns the price of the selected shop entry: a weapon upgrade's cost, or a table price. */
 int GetSelectedShopItemPrice(void)
@@ -514,11 +497,9 @@ int GetSelectedShopItemPrice(void)
 extern unsigned char g_movie_channel_flags[] MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
-extern WeaponRow g_weapon_table[];
 typedef struct { char pad[0x140]; int rows[96][4]; int count; } F73StateType;
 extern F73StateType D_0021F240_rows __asm__("D_0021F240");
 extern int shop_row_field_matches_value(int owner, int key, int channel);
-extern int flag_is_byte_set(void);
 extern int g_movie_state_words[];
 
 /* Works out which weapon upgrades can be bought and adds a row to the shop list for each one. */
@@ -619,10 +600,7 @@ extern Five g_shop_close_table;
 extern HeroMenu g_hero_moby_default;
 extern int g_equipment_bits;
 extern unsigned short g_hero_texture_bits;
-extern void gfx_select_packet_buffer_setup(void);
-extern int PlayMobySound(int, int, void *);
 extern void tex_load_level_pack(int);
-extern char *GetLocalizedString(int);
 extern void resident_msg_box_init_short_alt(int, int);
 extern void load_disc_table_entry_for_draw(int);
 extern void LoadDiscTableTexture(int);
@@ -673,8 +651,6 @@ void shop_close_sub_menu(void)
 extern int g_shop_right_hold_timer, g_shop_left_hold_timer;
 extern int g_shop_prev_buttons __attribute__((sda));
 extern int g_item_ammo_counts[];
-extern void set_animation_parameter(int, unsigned int);
-extern int GetSelectedShopItemPrice(void);
 extern void shop_close_sub_menu(void);
 
 typedef struct { int id, kind; int fields[4]; } ShopRow_93;
@@ -802,8 +778,6 @@ void shop_run_menu_input(void)
 typedef struct { u8 u, v; signed char top, adv; } Glyph;
 
 extern Glyph g_font_glyphs_medium[];
-extern u64 GetEffectTextureDescriptor(int);
-extern float IntToFloat(int);
 extern void EmitTexturedRectangle(float, float, float, float, int, int, int, int, u32 *, u64);
 
 /* Prints up to `limit` characters of `text` from (x, y) at `scale`, in the large font, fading

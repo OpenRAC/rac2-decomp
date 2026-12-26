@@ -1,9 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/gold_bolt4688.h"
 #include "structs/moby.h"
-extern f32 math_random_angle(void);
 extern u32 g_pHeroMoby[];
 extern f32 g_spin_rate_x __attribute__((sda));
 extern f32 g_spin_rate_y __attribute__((sda));

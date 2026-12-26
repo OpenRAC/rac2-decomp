@@ -1,18 +1,11 @@
 #include "common.h"
+#include "vector_math.h"
 
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern int coll_test_point(void *, float, int, void *);
 extern float g_collision_hit[], g_coll_hit_position[], g_coll_hit_point[];
 extern float coll_get_ground_height_under_object(void *);
-extern float math_fabs(float);
-extern float vec_distance_xy(void *, void *);
 extern void func_001290E0(void *, void *);
-extern void FastVecScale(void *, void *, float);
 
 /* Adjusts a moby's proposed new position so that it stays on the ground: refuses height changes
    over max_step, slides along walls at least max_slope steep, and (unless flag bit 1 is set)

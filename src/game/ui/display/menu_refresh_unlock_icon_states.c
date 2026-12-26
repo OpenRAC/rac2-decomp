@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 typedef struct { unsigned char value; } ResidentFlag;
 extern ResidentFlag g_unlock_flag_a;

@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -19,24 +23,13 @@ typedef struct LiftL14ProjectionUpdateVars {
 } LiftL14ProjectionUpdateVars;
 
 typedef struct { char pad[0x38]; float height; char tail[0x44]; } Projection;
-extern SoundVoices g_sound_state;
-extern void moby_set_state();
-extern void mat_combine_and_store(void *, void *, void *, void *);
-extern float math_fabs(float);
-extern int IsPointInCuboid(void *, int);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
-extern void DeleteMoby(void *);
 extern void gfx_draw_moby_edge_lines(char *, int);
 extern void lift_clamp_group_riders_pal(char *);
 extern int group_is_linked_to_owner(char *), group_is_misaligned(char *);
-extern int TryClaimNotice(int, int, int);
 extern unsigned int g_pad_held_flags NOT_SDA;
 extern Projection *g_platform_projection_table __attribute__((sda));
 extern Projection *D_L14_001B268C_gp SDATA(D_L14_001B268C);
 extern char g_identity_l14_matrix[] __attribute__((sda));
-extern float vec_distance_xy(void *, void *);
 
 /* Move between the initial height and the projection-table height, updating
  * the collision displacement and keeping the movement sound active. */
@@ -76,7 +69,7 @@ void lift_l14_projection_update_pal(Moby *self) {
              * compiler share the floating-point branch, as retail does. */
             if (state->unk_7C) {
                 if (g_hero.motion.pos[2] - state->original_height > -0.25f) {
-                    if (vec_distance_xy((&g_hero.motion), self->position) < 24.0f)
+                    if (vec_distance_xy((g_hero.motion.pos), self->position) < 24.0f)
                         active = 1;
                 }
             } else {
@@ -101,7 +94,7 @@ void lift_l14_projection_update_pal(Moby *self) {
         speed = 0.0016000001f;
         blocked = 0;
         if (state->unk_7C && g_hero.motion.pos[2] < self->position[2] - 1.0f &&
-            IsPointInCuboid((&g_hero.motion), state->cuboid_index)) {
+            IsPointInCuboid((g_hero.motion.pos), state->cuboid_index)) {
             blocked = 1;
             target += 1.5f;
             speed = 0.0032000002f;
@@ -113,14 +106,14 @@ void lift_l14_projection_update_pal(Moby *self) {
             gfx_draw_moby_edge_lines(self, 0);
             {
                 char *collision = (char *)state + 0x20;
-                mat_combine_and_store(collision, g_identity_l14_matrix, self->rot, self->rot);
+                moby_ride_from_poses(collision, g_identity_l14_matrix, self->rot, self->rot);
             }
         } else {
             math_step_value_toward_target(&self->position[2], &state->unk_74, target, 0.00080000004f, speed, 0.20000002f);
             velocity.q = 0;
             velocity.f[2] = state->unk_74;
             delta.q = velocity.q;
-            mat_combine_and_store((char *)state + 0x20, &delta, self->rot, self->rot);
+            moby_ride_from_poses((char *)state + 0x20, &delta, self->rot, self->rot);
         }
         break;
     }

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/gameplay.h"
 
 extern float g_hud_float_params[];
-extern void UpdateViewContext(void);
 extern void text_panel_draw(char *);
 extern void ui_nop_d(char *);
 

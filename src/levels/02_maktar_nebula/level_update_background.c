@@ -3,14 +3,15 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/armed_enemy.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
 
-extern void gfx_resident_table_reset(void);
 
 extern void gfx_update_all_view_transforms(void);
 
-extern void gfx_link_packet_chain(void);
-
-extern void VU1_addGSregister(unsigned int, unsigned long);
 
 extern void sky_update_effects(void);
 
@@ -26,15 +27,6 @@ extern int g_level_background_ptr;
    92-of-96-byte candidate is recorded in nonmatching/levels/func_L02_003CB090.c
    (residue: branch-likely + which register gets the absolute address). */
 
-extern int IsPointInCuboid(void *point, int index);
-
-extern void FastVecSub(float *out, const float *a, const float *b);
-
-extern void matrix_mul_vec3(float *out, const float *a, const float *b);
-
-extern void timer_start_countdown(int a0, float a1);
-
-extern void hero_reset_position_and_direction(int a0, int a1, int a2, int a3);
 
 extern char g_camera_l02_position[];
 
@@ -62,7 +54,7 @@ void grab_target_update_highlight(Moby *self) {
     float offset[4];
 
     if (state->is_lit == 0) {
-        if (IsPointInCuboid(&g_hero.motion, state->cuboid_index) != 0) {
+        if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0) {
             FastVecSub(offset, (float *)g_camera_l02_position,
                           (float *)(g_matrix_l02_record_table + (state->cuboid_index << 7) + 0x30));
             matrix_mul_vec3(offset, offset, (float *)(g_matrix_l02_record_table + (state->cuboid_index << 7) + 0x40));
@@ -73,7 +65,7 @@ void grab_target_update_highlight(Moby *self) {
         }
     } else {
         if (g_grab_highlight_level >= 1.0f) {
-            hero_reset_position_and_direction((int)&g_hero.motion,
+            hero_reset_position_and_direction((int)g_hero.motion.pos,
                               (int)(g_matrix_l02_record_table + (state->cuboid_index << 7) + 0x70), 0, 1);
             g_hero.move_lock_timer = 10;
         }
@@ -112,7 +104,6 @@ extern int weapon_select_aim_target(char *, int, float, float, int, int);
 
 extern int arena_take_enemy_quota(int, short);
 
-extern float vec_distance_xy(void *, void *);
 
 /* Pairs the actor with a partner: keeps the one it already has (state +0x2E0, mode +0x2F6),
    or picks the nearest free 0x9CA entity of its group and links the two.

@@ -2,19 +2,16 @@
 #include "pvars/destructible_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 extern char g_destructible_burst_params_c[8] __attribute__((sda));
 extern char g_destructible_burst_params_b[8] __attribute__((sda));
 extern char g_destructible_burst_params_a[8] __attribute__((sda));
 extern s32 g_destructible_burst_group_bit __attribute__((sda));
 extern Vec4f g_destructible_burst_points[];
-extern s32 fast_dec_word_timer(char *);
-extern void moby_set_state(char *, s32, s32);
-extern void *moby_get_hit(char *, u32, s32);
-extern void part_explode_object_into_pieces(char *, char *, char *, char *, s32, s32, s32, s32, s32, s32, s32);
-extern void vec_local_offset_to_world(char *, char *, f32, f32, f32);
 extern char *SpawnExplosion(char *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
-extern void DeleteMoby(char *);
 
 /* Alternates its hit color, then emits the three configured destruction bursts. */
 void destructible_burst_update(Moby *self) {

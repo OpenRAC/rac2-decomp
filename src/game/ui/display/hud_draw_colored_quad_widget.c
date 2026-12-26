@@ -1,14 +1,12 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
 
 
 extern int g_hud_quad_enabled __attribute__((sda));
 
 extern int g_hud_quad_color __attribute__((sda));
 
-extern int GetIconFrame(int a, int b);
-
-extern void hud_draw_sprite_gradient(int a, int b, int c, int d, int e, int *p);
 
 /* Draws a coloured quad for a UI element if it is visible, using the element's colour and corner points. */
 void icon_draw(UiIcon *widget)

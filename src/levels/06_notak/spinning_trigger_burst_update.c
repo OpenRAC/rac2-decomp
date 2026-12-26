@@ -1,14 +1,13 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "pvars/spinning_trigger.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
-extern void moby_set_state(char *, int, int);
-extern void *moby_get_hit(void *, int, int);
 extern void mat_apply_offset_to_object(void *, float, float, float);
 extern void part_spawn_masked_debris(char *, int, char *, float, float, float, float, int);
-extern int PlayMobySound(int, int, char *);
-extern void DeleteMoby(char *);
 
 /* A rotating trigger that waits to be hit, remembers if a certain object hit it, then bursts and removes itself. */
 void spinning_trigger_burst_update(Moby *obj)
@@ -16,7 +15,7 @@ void spinning_trigger_burst_update(Moby *obj)
     int stateId = obj->state;
     SpinningTriggerVars *vars = obj->pvars;
     float vec[4];
-    char *hit;
+    Impact *hit;
     char *hitMoby;
 
     switch (stateId) {
@@ -28,7 +27,7 @@ void spinning_trigger_burst_update(Moby *obj)
         mat_apply_offset_to_object(obj, 0.0f, 0.0f, -(vars->spin_speed * 0.0002908882452175021f));
         hit = moby_get_hit(obj, 0x4010000, 0);
         if (hit != 0) {
-            hitMoby = *(char **)(hit + 0x20);
+            hitMoby = hit->source;
             if (hitMoby != 0 && *(short *)(hitMoby + 0xAA) == 0x12C4 /* moby class 4804 */) {
                 vars->state_id = stateId;
             }

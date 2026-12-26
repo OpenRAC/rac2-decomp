@@ -1,18 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_L03_0043AD30 (512 bytes, 12 places), in its own -G8 -g unit: D_L03_001B21B8 is small
  * data, D_00138284 is read by lui/lwc1 (an incomplete array), and each angle's dot product is
  * its own statement. Under -g the second one leaves a line label right after the call's delay
  * slot, and the division there gets retail's two-nop floor (docs/build/compiler-notes.md, division
  * label floor after a call). The size window is written as retail's negated tests. */
 
-#include "include_asm.h"
-#include "names.h"
-#include "names.h"
 
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef int s32;
-typedef float f32;
 
 /* The angle limits, the reference axis and the slot field the elevation accumulates into. */
 extern f32 g_stick_axis_y[];
@@ -23,11 +17,6 @@ extern u8 g_hero_l03_state_alias[];
 
 extern f32 g_aim_candidate_level_step __attribute__((sda));
 
-extern f32 math_fabs(f32);
-
-extern f32 FastVecDot(float *, float *);
-
-extern f32 FastVecLength(float *);
 
 extern f32 FastArcSin(f32);
 

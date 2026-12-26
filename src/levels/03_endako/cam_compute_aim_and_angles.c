@@ -3,18 +3,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* The camera's 128-byte matrices, reloaded through an absolute macro access each time. */
 extern char *g_linked_effect_records[] __attribute__((sda));
 extern char g_camera_pose_buffer[];
 
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void vec_clear_128(void *);
-extern f32 vec_length_xy(void *);
-extern float fast_arc_tan(float, float);
 
 /* Works out where the moby should aim and which angles it needs to face a target seen through the camera. */
 void cam_compute_aim_and_angles(Moby *self, f32 *aim, f32 *angles)

@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
+#include "game/text.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 typedef struct { int ids[2]; } OptionPair;
 typedef struct { int ids[3]; } OptionTriple;
@@ -17,13 +21,7 @@ extern int g_camera_screen_label_x_fourth __attribute__((sda));
 extern int g_camera_screen_label_y_fourth[] __attribute__((sda));
 extern int g_invert_aim_option, g_ship_steer_option, g_control_mode_option;
 extern unsigned char g_display_mode_flag;
-extern void prompt_bar_draw(void *);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
-extern int text_draw_centered_medium(int, int, unsigned long, char *, int);
-
-
-
 
 
 /* Resident shared table reached through $gp (small-data symbol). */
@@ -44,10 +42,6 @@ extern void func_0033B030_3(u8 *, f32, f32, f32, f32, f32, f32);
 extern void func_0033B0A8_2(u8 *, f32);
 
 extern int UpdateFourOptionMenuInput(u8 *, s32);
-extern void prompt_bar_update(void *);
-extern void prompt_bar_set_position(void *, float, float);
-extern int snd_play_from_global_bank(int, int, void *);
-extern void UpdateViewContext(void);
 
 /* Sets up the four-option menu: its button prompt bar, labels and position. */
 void camera_screen_init(UiToggleScreen *self, UiPool *arg) {

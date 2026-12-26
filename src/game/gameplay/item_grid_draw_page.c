@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/render.h"
 
 /* Build the menu descriptor, retaining its default initialization before overrides. */
 typedef struct { unsigned int lo; unsigned int hi; } Word2_462A8;
 
-extern void DrawItemGrid(int *);
 
 extern char g_menu_item_table_second[];
 

@@ -4,14 +4,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 /* func_002D16C8 needs 20-byte menu table in small data (-G32) and quadword copy (-frac2-qcopy). */
 
 
 extern MenuSystem g_menu_system;
-extern PadState g_pad_state;
-extern int snd_play_from_global_bank(int, unsigned int, void *);
-extern void select_moby_context(int);
 extern int g_extras_menu_cursor __attribute__((sda));
 extern int g_extras_menu_enabled_flags[5] __attribute__((sda));
 extern short g_sequence_active_flag[];

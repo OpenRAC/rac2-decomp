@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 typedef float Vector[4] __attribute__((aligned(16)));
 
 extern float g_fragment_fan_angle __attribute__((sda));
@@ -16,19 +18,7 @@ extern float g_fragment_speed_max __attribute__((sda));
 extern float g_fragment_size_min __attribute__((sda));
 extern float g_fragment_size_max __attribute__((sda));
 extern float g_fragment_spawn_param_a __attribute__((sda));
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern void FastVecScale(void *, void *, float);
 extern char *part_spawn_streak_effect(void *, void *);
-extern float math_fabs(float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern void FastVecSub(void *, void *, void *);
 extern char *part_spawn_cloud_pal(void *, void *, unsigned int, int, int, int, float, float, float, float, float);
 
 /* Emit a rotating fan of fragments followed by smoke particles. */

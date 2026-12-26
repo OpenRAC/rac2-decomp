@@ -1,6 +1,11 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 
 /* Per-frame Todano scene update: flag, refresh or rotate the tracked objects, register the
    tuning callback, then, in mode 5, emit effects at the two emitters and run the current event.
@@ -50,24 +55,10 @@ extern int g_scene_spawn_param_f[] __attribute__((sda));
 extern int g_scene_spawn_param_i[] __attribute__((sda));
 extern int g_scene_spawn_param_h[] __attribute__((sda));
 
-extern void anim_start_startup_animations(void);
-extern void UpdateEquipmentPieces(void *);
-extern void math_store_angle_update_result(void *, void *, unsigned int, unsigned int, float);
 extern void gfx_add_draw_callback_first(void (*)(void), void *);
 extern void todano_refresh_scene_tuning(void);
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern char *part_spawn_scaling(void *, void *, unsigned int, int, int, int, int, int);
-extern void DeleteMoby(void *);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern char *part_spawn_blast_effect_moby(void *, void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_add_random_offset(void *, float);
-extern void FastVecSub(void *, void *, void *);
 extern unsigned char *part_l00_spawn_spinning(void *, void *, int);
 
 /* Todano cutscene scene update (runs every frame). It marks and refreshes the scene objects,

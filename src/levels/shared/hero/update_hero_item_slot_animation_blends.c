@@ -1,6 +1,8 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 typedef struct ItemAnimSlot {
  unsigned char pad0[6];
  unsigned char flags[2];
@@ -55,11 +57,7 @@ typedef struct { char data[0x600]; } LargeBufferAED68;
 typedef struct { char data[0x400]; } SmallBufferAED68;
 extern LargeBufferAED68 g_item_large_anim_buffers[];
 extern SmallBufferAED68 g_item_small_anim_buffers[];
-extern float ApproachValue(float *,float,float);
-extern void release_moby_animation_slot(void *,void *);
 extern ItemAnimSlot *allocate_moby_animation_slot(void *,int);
-extern void AdvanceAndDecodeAnimationFrames(void *,void *);
-extern unsigned long math_l00_return_argument(int);
 extern int hero_get_item_aim_adjustment(int,float *);
 extern int hero_get_value_or_default(void *,int);
 /* Maintains the two extra animation slots the hero layers on for held items: each fades in or

@@ -2,17 +2,14 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/audio.h"
 
 extern const VecQuad g_exhaust_effect_offsets[3];
 extern unsigned char g_exhaust_effect_params_a[], g_exhaust_effect_params_b[];
 extern int g_exhaust_fade_timer __attribute__((sda));
-extern SoundVoices g_sound_state;
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_add_random_offset(void *, float);
 extern float func_0033BB18(float, float);
-extern void *part_spawn_object_relative_particle(void *, void *, void *, void *, int);
-extern void snd_stop_voice(int);
 
 /* `object` is a late copy of the parameter and `m` a copy of that copy: gcse's copy
    propagation follows one copy per pass, so its PRE pass hashes the addresses off

@@ -1,14 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern int FloatToInt(float);
-extern void moby_set_state(unsigned char *, int, int);
-extern float vec_distance_xy(void *, void *);
-extern void moby_set_flag_bit(unsigned char *, int);
-extern void moby_mark_table_entry_flagged(unsigned int);
 extern void hero_exit_vehicle_mode_pal(int);
 typedef struct {
     char reserved00[0xBC];

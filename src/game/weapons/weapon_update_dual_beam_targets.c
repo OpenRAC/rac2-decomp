@@ -5,6 +5,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/moby.h"
 
 typedef struct { u16 count; u16 pad; u32 maximum; u32 levels; } Statistics;
 
@@ -19,11 +20,8 @@ typedef struct {
     int sound;
 } DualBeamState;
 
-extern PadState g_pad_state;
-extern SoundVoices g_sound_state;
 extern float g_beam_scale_factor NOT_SDA;
 extern u8 g_tesla_claw_weapon_index[];
-extern WeaponRow g_weapon_table[];
 typedef struct { float color[3]; float pad; float pos[3]; float radius; } Light;
 extern Light g_dynamic_lights[];
 extern int g_tether_reset_flag __attribute__((sda)), g_tether_timer __attribute__((sda));
@@ -37,7 +35,6 @@ extern s16 gfx_add_point_light(void *, int, float, float);
 extern int PlayMobySound(int, int, char *), snd_is_voice_playing_for_owner(void *, int);
 extern float fast_arc_tan(float, float), FastDiffRots(float, float), fast_vec_dist(void *, void *), IntToFloat(int);
 extern void gravity_get_up_direction(void *, void *, int), FastVecScale(void *, void *, float), FastVecAdd(void *, void *, void *);
-extern char *moby_get_private_value_0(char *);
 extern void matrix_mul_vec3(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 extern void InitializeElectricWaterBoltEffect(char *), lock_on_update_tether_chain(char *), beam_draw_ribbons(void *);
 extern void gfx_register_overlay_draw_callback(void (*)(void *), void *), snd_stop_voice(int);
@@ -103,7 +100,7 @@ void weapon_update_dual_beam_targets(Moby *actor) {
             if (beam->target && beam->targetReady) {
                 limit = 50;
                 beam->targetAge++;
-                entry = moby_get_private_value_0(beam->target);
+                entry = moby_get_target_info(beam->target);
                 if (entry && *(short *)(entry + 4) == 1) limit = 5;
                 if (beam->targetAge >= limit) {
                     beam->target = 0;
@@ -113,7 +110,7 @@ void weapon_update_dual_beam_targets(Moby *actor) {
             if (beam->secondary && beam->secondaryReady) {
                 limit = 50;
                 beam->secondaryAge++;
-                entry = moby_get_private_value_0(beam->secondary);
+                entry = moby_get_target_info(beam->secondary);
                 if (entry && *(short *)(entry + 4) == 1) limit = 5;
                 if (beam->secondaryAge >= limit) {
                     beam->secondary = 0;

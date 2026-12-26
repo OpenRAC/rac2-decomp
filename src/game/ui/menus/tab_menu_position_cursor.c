@@ -1,10 +1,13 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/particles.h"
 
 extern float g_tab_screen_cursor_step_y __attribute__((sda));
 extern float g_tab_screen_cursor_base_y;
 extern float g_tab_screen_cursor_offset_x __attribute__((sda));
-extern void widget_set_position(void *, float, float, float, float);
 
 /* Moves the tab cursor to the spot for the selected tab. */
 void tab_screen_position_cursor(UiTabScreen *self)
@@ -22,11 +25,7 @@ extern float g_tab_screen_list_offset_x __attribute__((sda));
 extern float g_tab_screen_list_offset_y;
 extern float g_tab_screen_list_setting_first __attribute__((sda));
 extern float g_tab_screen_list_setting_second __attribute__((sda));
-extern void option_list_set_position(void *, float, float);
 extern void option_list_set_row_places(void *, int, int);
-extern void *option_list_update(void *, int);
-extern int option_list_get_selected(void *);
-extern int math_ping_pong_blend_values(int, int, int, int, int);
 /* Updates the scrolling list of the selected tab and plays a sound when the choice changes. */
 void tab_screen_update_list(UiTabScreen *self, int arg)
 {
@@ -53,9 +52,7 @@ extern int g_tab_screen_tab_values __attribute__((sda));
 extern char g_tab_screen_records[];
 extern void option_list_set_selected(void *, int);
 extern void option_list_set_rows(unsigned char *, float *);
-extern char *GetLocalizedString(int);
 extern void label_set_text(void *, unsigned int);
-extern void sprite_set_frame(void *, float);
 
 /* Switches the menu to one of its three tabs and sets up the text, icon and entries for it. */
 void tab_screen_switch_tab(UiTabScreen *self, int idx)

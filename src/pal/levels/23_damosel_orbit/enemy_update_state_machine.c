@@ -5,6 +5,9 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/collision.h"
 
 /* func_PAL_L23_003C2268 is a unit of its own: it reads $gp (hence -g8) and has a switch.
    Two return types decide its bytes, and both are the callees' real ones:
@@ -53,21 +56,14 @@ extern void child_update_orientation_pal(char *),moby_tick_timers(char *);
 extern void gfx_draw_pulsing_beam(void *);
 extern void enemy_snap_to_ground_pal(char *,int);
 extern void path_following_update_pal(u8 *);
-extern float gravity_get_center_distance(char *);
-extern void FastVecSub(void *,void *,void *);
 extern float moby_measure_step_angle(char *,VecQuad *,char *);
 extern float fast_vec_dist(void *,void *),FastVecLength(void *);
 extern int IsPathClear(void *,void *,void *);
 extern void mothership_project_point_onto_surface(char *,float);
 extern unsigned long moby_dispatch_action_by_kind(void *,SDataCallDispatchContext *);
-extern void snd_stop_voice(int);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float);
-extern int snd_play_from_class_bank(int,int,char *,int);
 extern void stored_object_forward(int,int);
 extern int flag_set_first_pending(u8 *),flag_set_second_pending(u8 *);
-extern int snd_start_in_slot(int,int,int);
 extern void moby_play_anim_and_link_pal(char *,int,int,int,int,float);
 extern void hero_launch_hit_effect_pal(char *,float,int,int);
 extern void moby_set_state(u8 *,s32,int);
@@ -98,14 +94,14 @@ void enemy_update_state_machine_pal(Moby *moby)
         moby_clear_selected((char *)moby);
     if (moby->state!=13) {
         vars->height=gravity_get_center_distance(moby->position);
-        FastVecSub(difference,(&g_hero.motion),moby->position);
+        FastVecSub(difference,(g_hero.motion.pos),moby->position);
         if (moby_measure_step_angle((char *)moby,(VecQuad *)difference,0)<=0.7853982f) facing=1;
-        distance=fast_vec_dist((&g_hero.motion),moby->position);
+        distance=fast_vec_dist((g_hero.motion.pos),moby->position);
         range=g_enemy_range;
         vars->distance=distance;
         vars->sees_hero=0;
         if (distance<range)
-            vars->sees_hero=IsPathClear(moby,moby->position,(&g_hero.motion));
+            vars->sees_hero=IsPathClear(moby,moby->position,(g_hero.motion.pos));
         qcopy(vars->goal, moby->position);
         mothership_project_point_onto_surface(vars->goal,0.0f);
     }
@@ -132,9 +128,9 @@ void enemy_update_state_machine_pal(Moby *moby)
                 qcopy(difference, moby->position);
                 mothership_project_point_onto_surface((char *)difference,0.0f);
                 index=boss_pick_random_ready_attack();
-                if (index!=-1) stored_object_forward((int)(&g_hero.motion),index);
+                if (index!=-1) stored_object_forward((int)(g_hero.motion.pos),index);
             }
-            qcopy(moby->position, (&g_hero.motion));
+            qcopy(moby->position, (g_hero.motion.pos));
             mothership_project_point_onto_surface(moby->position,(-g_mothership_surface_radius)*2.0f);
         }
         if ((flags & 1UL) == 1UL) moby_reset_idle_clear_links((char *)moby);
@@ -206,7 +202,7 @@ void enemy_update_state_machine_pal(Moby *moby)
         if (flag_set_second_pending(moby)) {
             vars->unk_250=167;
             vars->attack_delay=g_enemy_timer_float_base+math_random_float_range(0.0f,g_enemy_timer_float_base*0.5f);
-            vars->target=(char *)(&g_hero.motion);
+            vars->target=(char *)(g_hero.motion.pos);
         }
         if (!moby->in_view) vars->attack_delay=g_enemy_timer_float_idle;
         else if (vars->attack_delay==g_enemy_timer_float_idle)
@@ -226,7 +222,7 @@ void enemy_update_state_machine_pal(Moby *moby)
             moby_set_state(moby,5,0); vars->unk_250=0;
         } else if (vars->distance>g_enemy_chase_time_limit ||
                    ((unsigned int)(moby->next_seq-5)<2 && vars->distance>g_enemy_chase_time_limit-2.0f)) {
-            vars->target=(char *)(&g_hero.motion); path_following_update_pal(moby);
+            vars->target=(char *)(g_hero.motion.pos); path_following_update_pal(moby);
         } else {
             moby_play_anim_and_link_pal((char *)moby,3,0,8,1,1.0f); moby_call_helper_with_blocks_pal((char *)moby);
         }
@@ -249,7 +245,7 @@ void enemy_update_state_machine_pal(Moby *moby)
         moby_transform_joint_to_world(vars->target_moby,1,vars->start_pos);
         moby_transform_joint_to_world(vars->target_moby,0,vars->target_pos);
         if ((int)moby->state_time>g_enemy_high_health_threshold) {
-            vars->target=(char *)(&g_hero.motion);
+            vars->target=(char *)(g_hero.motion.pos);
             if (vars->distance<g_enemy_min_state_time) moby_set_state(moby,10,2);
             path_following_update_pal(moby);
         }

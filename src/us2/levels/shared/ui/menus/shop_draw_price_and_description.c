@@ -1,18 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/ui.h"
 
 extern char g_purchase_menu_model[];
 extern float g_menu_slide_scale __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 extern int g_is_pal_video __attribute__((sda));
-extern char *GetLocalizedString(int);
-extern void text_draw_right_aligned_medium(int, int, unsigned long long, unsigned char *, int);
-extern int GetIconFrame(int, int);
-extern void hud_draw_sprite_gradient(int, int, int, int, int, unsigned int *);
-extern void text_format_number_with_separators(char *, int);
-extern void text_draw_medium(int, int, unsigned long long, unsigned char *, int);
 extern unsigned int level_get_native_table_entry(int);
-extern int text_draw_centered_medium(int, int, unsigned long long, unsigned char *, int);
 
 /* Draws the selected item's price with a bolt icon (in red when too expensive) and the item's name below. */
 void shop_draw_price_and_description_us2(void) {

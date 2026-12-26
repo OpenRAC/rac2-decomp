@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/impact.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/audio.h"
+
 #include "pvars/snivelak.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -9,23 +13,12 @@ extern u8 g_game_flag_table[];
 extern u8 *g_moby_instance_table[] __attribute__((sda));
 extern u8 *g_snivelak_target __attribute__((sda));
 extern int g_snivelak_divisor __attribute__((sda));
-extern SoundVoices g_sound_state;
 extern void SetMobyAndGroupsEnabled(u8 *, int);
-extern void DeleteMoby(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void moby_init_child_from_parent(u8 *, u8 *);
-extern void FastMemSet(void *, int, int);
 extern void snivelak_copy_position_pair_after_setup(u8 *);
-extern void moby_set_state(u8 *, u8, int);
 extern void anim_play_on_self_or_child(u8 *, int, int, float);
 extern void snivelak_clean_up_arena_mobys(u8 *);
-extern void *moby_get_hit(void *, unsigned int, int);
-extern float math_interpolate_between_limits(int, int, float, float);
 extern void gfx_start_color_fade_pal(int, char *);
 extern float moby_update_aim_target_strength_pal(u8 *, void *);
-extern float ApproachValue(float *, float, float);
-extern void snd_stop_voice(int);
 extern void snivelak_play_voice_cues_pal(u8 *);
 extern int weapon_select_aim_target(u8 *, int, void *, void *, float, float);
 
@@ -34,7 +27,8 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
 {
     SnivelakVars *state = moby->pvars;
     Moby *child;
-    u8 *attacker, *damage;
+    u8 *attacker;
+    Impact *damage;
     u8 **arms;
     u8 *speech;
     int i, threshold, sound;
@@ -96,12 +90,12 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
     if (!damage) damage = moby_get_hit(state->first_light, 0x10000, 0);
     if (!damage) damage = moby_get_hit(state->second_light, 0x10000, 0);
     if (damage) {
-        *(float *)(damage + 0x2c) *= math_interpolate_between_limits(0, 20, 0.5f, 1.5f);
-        if (moby->behavior == 3) *(float *)(damage + 0x2c) *= 0.333f;
-        attacker = *(u8 **)(damage + 0x20);
+        damage->damage *= math_interpolate_between_limits(0, 20, 0.5f, 1.5f);
+        if (moby->behavior == 3) damage->damage *= 0.333f;
+        attacker = damage->source;
         if (attacker && *(short *)(attacker + 0xaa) != 0xea7) {
-            *(float *)(damage + 0x2c) *= 0.2f;
-            if (*(short *)(attacker + 0xaa) == MOBY_CLASS_LAVA_GUN) *(float *)(damage + 0x2c) *= 0.05f;
+            damage->damage *= 0.2f;
+            if (*(short *)(attacker + 0xaa) == MOBY_CLASS_LAVA_GUN) damage->damage *= 0.05f;
         }
         else gfx_start_color_fade_pal((int)moby, (char *)((u8 *)state + 0x50));
         amount = moby_update_aim_target_strength_pal(moby, damage);

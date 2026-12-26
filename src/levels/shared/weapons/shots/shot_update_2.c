@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
 typedef struct {
     char pad00[0x30];
     float velocity[4];
@@ -16,17 +20,9 @@ typedef struct {
     int enabled;
 } ShotState;
 extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern int coll_test_point(void *, int, float, void *);
-extern int PlayMobySound(void *, int, void *);
-extern int FloatToInt(float);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
-                         float, float, float, float, int, float, int, int, int, int, int);
 extern int coll_process_hit(void *, int, void *, void *, float);
-extern int fast_dec_word_timer(void *);
-extern void DeleteMoby(void *);
 extern void projectile_update_orientation(void *);
 
 /* Moves a shot, tests it against the level and its targets, and explodes it on contact or timeout. */

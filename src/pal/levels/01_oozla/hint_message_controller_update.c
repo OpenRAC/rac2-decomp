@@ -2,6 +2,11 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "game/audio.h"
 /* func_PAL_L01_003ED6B0, the PAL copy of func_L01_003E8ED8: the same C, with its timers at 50 Hz. */
 typedef struct {
     s32 area[7];
@@ -115,19 +120,12 @@ extern HintFlags g_game_flag_table;
 extern u8 *g_swamp_patrol_positions __attribute__((sda)), *g_moby_l01_table __attribute__((sda));
 extern Moby *g_hint_moby_list __attribute__((sda));
 extern u32 g_frame_counter MACRO_ADDR;
-extern s32 math_random_int_below(s32);
-extern s32 IsPointInCuboid(void *, s32);
 extern s32 moby_is_state_one(void *);
 extern s32 level_get_table_entry_short(s32);
-extern s32 fast_dec_word_timer(void *);
-extern f32 fast_vec_dist(void *, void *);
 extern void hero_reset_position_and_direction_pal(void *, void *, s32, s32);
-extern void state_set_flag_one(void);
 extern void subtitle_begin_close(void);
 extern void trigger_subtitle_in_cuboid_pal(s32, s32, s32, s32, s32);
-extern void hud_queue_hint_message(s32, s32);
 extern s32 subtitle_request_voice_line_pal(s32, s32);
-extern s32 snd_resume_music_stream(void);
 /* Each frame: tests the hero's position against the cuboids listed in the moby's pvars (IsPointInCuboid)
    and, from those and the saved counters, starts the numbered messages and scene dialogues. */
 void hint_message_controller_update_pal(Moby *moby) {
@@ -185,18 +183,18 @@ void hint_message_controller_update_pal(Moby *moby) {
     if ((!g_progress_statistics.f6c || (u32)(((s32)g_frame_counter * 5 + 2) / 6 - g_progress_statistics.f70) > 90000U) &&
         ((g_subtitle_history.f98 & (1U << g_current_map_index)) < 1U))
         subtitle_request_voice_line_pal(0x9b5, 12);
-    if (!g_subtitle_history.f9c && IsPointInCuboid((&g_hero.motion), vars->area[0]) && !g_progress_statistics.fc)
+    if (!g_subtitle_history.f9c && IsPointInCuboid((g_hero.motion.pos), vars->area[0]) && !g_progress_statistics.fc)
         subtitle_request_voice_line_pal(0x9b6, 13);
-    if (IsPointInCuboid((&g_hero.motion), vars->area[1]) && !g_subtitle_history.fa8)
+    if (IsPointInCuboid((g_hero.motion.pos), vars->area[1]) && !g_subtitle_history.fa8)
         subtitle_request_voice_line_pal(0x9b7, 14);
-    if (IsPointInCuboid((&g_hero.motion), vars->area[2])) {
+    if (IsPointInCuboid((g_hero.motion.pos), vars->area[2])) {
         if (vars->messageActive)
             subtitle_begin_close();
         vars->messageActive = 0;
     }
-    if (IsPointInCuboid((&g_hero.motion), vars->area[4]))
+    if (IsPointInCuboid((g_hero.motion.pos), vars->area[4]))
         g_subtitle_history.fc0 = 0xffff;
-    if (g_item_owned_flags[ITEM_DYNAMO] && IsPointInCuboid((&g_hero.motion), vars->repeatArea) && !g_subtitle_history.fc0) {
+    if (g_item_owned_flags[ITEM_DYNAMO] && IsPointInCuboid((g_hero.motion.pos), vars->repeatArea) && !g_subtitle_history.fc0) {
         if (g_subtitle_history.fc4 + g_subtitle_history.fc2 >= ((s32)g_frame_counter * 5 + 2) / 6 - 2U) {
             g_subtitle_history.fc2++;
             if (g_subtitle_history.fc2 >= 150) {
@@ -209,60 +207,60 @@ void hint_message_controller_update_pal(Moby *moby) {
             g_subtitle_history.fc2 = 0;
         }
     }
-    if (g_item_owned_flags[ITEM_TRACTOR_BEAM] && IsPointInCuboid((&g_hero.motion), vars->lateArea) &&
+    if (g_item_owned_flags[ITEM_TRACTOR_BEAM] && IsPointInCuboid((g_hero.motion.pos), vars->lateArea) &&
         (u32)(((s32)g_frame_counter * 5 + 2) / 6 - g_subtitle_history.fe8) > 3000U)
         subtitle_request_voice_line_pal(0x9bc, 19);
-    if (IsPointInCuboid((&g_hero.motion), vars->completeArea0) ||
-        IsPointInCuboid((&g_hero.motion), vars->completeArea1)) {
+    if (IsPointInCuboid((g_hero.motion.pos), vars->completeArea0) ||
+        IsPointInCuboid((g_hero.motion.pos), vars->completeArea1)) {
         g_game_flag_table.flag9b = 1;
         g_subtitle_history.fe4 = 0xffff;
     }
-    if (!g_subtitle_history.fb4 && IsPointInCuboid((&g_hero.motion), vars->area[3]) && g_progress_statistics.f18c < 100)
+    if (!g_subtitle_history.fb4 && IsPointInCuboid((g_hero.motion.pos), vars->area[3]) && g_progress_statistics.f18c < 100)
         subtitle_request_voice_line_pal(0x9b8, 15);
-    if (!g_subtitle_history.fcc && IsPointInCuboid((&g_hero.motion), vars->area[5]) && g_progress_statistics.f198 < 3)
+    if (!g_subtitle_history.fcc && IsPointInCuboid((g_hero.motion.pos), vars->area[5]) && g_progress_statistics.f198 < 3)
         subtitle_request_voice_line_pal(0x9ba, 17);
-    if (!g_subtitle_history.fd8 && IsPointInCuboid((&g_hero.motion), vars->area[6]) && !g_progress_statistics.f0)
+    if (!g_subtitle_history.fd8 && IsPointInCuboid((g_hero.motion.pos), vars->area[6]) && !g_progress_statistics.f0)
         subtitle_request_voice_line_pal(0x9bb, 18);
-    if (g_hero.state.current == HERO_STATE_DYING && IsPointInCuboid((&g_hero.motion), vars->weaponArea) &&
+    if (g_hero.state.current == HERO_STATE_DYING && IsPointInCuboid((g_hero.motion.pos), vars->weaponArea) &&
         !g_subtitle_history.f2b8 && !g_game_flag_table.flags7b.bits.bit1)
         g_progress_statistics.f1bc = 0;
-    if (IsPointInCuboid((&g_hero.motion), vars->weaponArea) &&
+    if (IsPointInCuboid((g_hero.motion.pos), vars->weaponArea) &&
         (!g_progress_statistics.f1bc || (u32)(((s32)g_frame_counter * 5 + 2) / 6 - g_progress_statistics.f1c0) > 60000U) &&
         g_hero.state.current != HERO_STATE_STAND_STILL && g_hero.state.current != HERO_STATE_DYING &&
         ((g_game_flag_table.flags7b.value ^ 1) & 1) && fast_dec_word_timer(&vars->messageTimer) &&
         g_subtitle_history.f2c0 >= 0)
         subtitle_request_voice_line_pal(0x9e3, 0x3a);
-    if (IsPointInCuboid((&g_hero.motion), vars->weaponArea) && g_hero.locked_on_frames)
+    if (IsPointInCuboid((g_hero.motion.pos), vars->weaponArea) && g_hero.locked_on_frames)
         g_game_flag_table.flags7b.bits.bit1 = 1;
-    if (IsPointInCuboid((&g_hero.motion), vars->exitArea))
+    if (IsPointInCuboid((g_hero.motion.pos), vars->exitArea))
         g_game_flag_table.flags7b.bits.bit0 = 1;
-    if (!IsPointInCuboid((&g_hero.motion), vars->departureArea))
+    if (!IsPointInCuboid((g_hero.motion.pos), vars->departureArea))
         vars->departed = 1;
     if (!g_map_visited_flags[2] && vars->departed)
         trigger_subtitle_in_cuboid_pal(0x9e4, 0x3b, 1, vars->messageArg, -1);
     if (!g_subtitle_history.f48) {
         for (scan_moby = g_hint_moby_list; scan_moby; scan_moby = scan_moby->next) {
-            if (scan_moby->oclass == 0x326 && fast_vec_dist(scan_moby->position, (&g_hero.motion)) < 10.0f &&
+            if (scan_moby->oclass == 0x326 && fast_vec_dist(scan_moby->position, (g_hero.motion.pos)) < 10.0f &&
                 !g_hint_scene.key0 && g_hint_scene.key == -1 && !g_subtitle_history.f48 &&
                 !moby_is_state_one(scan_moby)) {
                 if (g_hero.health.hp < g_player_stats)
                     subtitle_request_voice_line_pal(0x9af, 6);
-                else if (fast_vec_dist(scan_moby->position, (&g_hero.motion)) < 1.0f && !g_subtitle_history.f2e8)
+                else if (fast_vec_dist(scan_moby->position, (g_hero.motion.pos)) < 1.0f && !g_subtitle_history.f2e8)
                     subtitle_request_voice_line_pal(0x9e7, 0x3e);
             }
         }
     }
     if (level_get_table_entry_short(3) == 2 && level_get_table_entry_short(1) != 2 && !(g_game_flag_table.flags75 & 2) &&
-        IsPointInCuboid((&g_hero.motion), vars->missionArea)) {
+        IsPointInCuboid((g_hero.motion.pos), vars->missionArea)) {
         g_game_flag_table.flags75 |= 2;
         hud_queue_hint_message(0xa3c, 0x93);
     }
     for (i = 0; i < 11; i++) {
-        if (IsPointInCuboid((&g_hero.motion), vars->dialogueAreas[i]))
+        if (IsPointInCuboid((g_hero.motion.pos), vars->dialogueAreas[i]))
             break;
     }
     in_dialogue_area = i < 11;
-    if (IsPointInCuboid((&g_hero.motion), vars->specialArea)) {
+    if (IsPointInCuboid((g_hero.motion.pos), vars->specialArea)) {
         if (vars->lastDialogue != 4 && !g_music_state.busy && g_music_state.key == -1) {
             s32 key = vars->specialDialogue;
             g_music_state.selection = 0;

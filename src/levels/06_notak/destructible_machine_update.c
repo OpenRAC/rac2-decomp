@@ -2,22 +2,16 @@
 #include "pvars/destructible_machine.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 extern void part_spawn_radial_emitters(char *);
 extern void part_spawn_debris_pieces(char *);
 extern void object_ring_spin_update(char *);
-extern void *moby_get_hit(char *, int, int);
-extern int moby_count_group_not_in_state(int, int);
-extern void moby_set_state(char *, int, int);
-extern int flag_set_first_pending(char *);
-extern void set_moby_color(char *, int, int, int);
-extern int PlayMobySound(int, int, char *);
-extern int fast_dec_word_timer(char *);
-extern int snd_play_from_global_bank(int, int, int);
-extern void value_set_entry_by_index(int, int);
 extern char *part_spawn_shockwave_burst(char *, int, int, int, int, int, int, int, int, int, int, float);
-extern void part_spawn_scaled_bolts(char *, int, float);
-extern void DeleteMoby(char *);
 extern int g_machine_hit_counter;
 extern int g_machine_hit_flag[] __attribute__((sda));
 /* This word is written through GP in state 0 and absolutely in state 4. */
@@ -82,7 +76,7 @@ void destructible_machine_update(Moby *obj)
             if (!g_item_enabled_flags[ITEM_DECOY_GLOVE]) {
                 g_item_enabled_flags[ITEM_DECOY_GLOVE] = 1;
                 snd_play_from_global_bank(1, 0, 0);
-                value_set_entry_by_index(0x1233, -1);
+                msg_box_show_short_text_id(0x1233, -1);
                 g_machine_destroyed_flag = 1;
             }
             part_spawn_shockwave_burst(obj->position, 1, 25, 20, 20, 20, 45, 1, 1, 1, 1, 7);

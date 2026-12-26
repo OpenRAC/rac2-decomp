@@ -2,6 +2,9 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/pad.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/save.h"
 
 /* func_PAL_L00_003776E8, the PAL copy of func_L00_00374C18: the same C with two more calls, where the
    arguments 10 and 180 become 8 and 150 at 50 Hz. */
@@ -61,32 +64,22 @@ typedef struct {
 extern PurchaseMenuState g_purchase_menu_model[];
 extern float g_shop_blend_factor __attribute__((sda));
 extern int g_frame_counter_first, g_frame_counter_second, g_previous_pad_pressed;
-extern PadState g_pad_state;
 typedef struct {
     int pad[0x4B40 / 4];
     struct { int value; char pad[16]; } entries[0];
 } MenuResourceTable;
 extern MenuResourceTable g_copy_setup_data[];
 extern short g_load_entry_index NOT_SDA;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern void module_l00_call_handler_with_arg_2(int);
 extern s16 snd_pump_music_and_disc_read_pal(int);
-extern int ForceClaimNotice(int, int, int);
-extern void LoadClassIntoFreeCacheSlot(int);
 extern void SwitchCachedDiscAsset_pal(int);
 extern void game_reset_frame_counters(void),moby_update_visible_objects(void),snd_run_callbacks(void);
 extern void hero_l00_update_frame_2_pal(void);
 extern void part_update_all(void),UpdateLightingEnvironment(void),game_update_idle_frame_counters_pal(void);
-extern int request_end_slot(int,int);
 extern int hud_update_record_timers_pal(int);
 extern void object_copy_vector_to_selected(void *),cam_set_state_rotation(void *);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
 extern float func_L00_002EDCF0(float);
-extern float FastAddRotations(float,float);
 extern void func_002A0F48(void *);
-extern void FastVecScale(void *,void *,float);
 extern void BindVendorPreviewModel(void),PrepareVendorSelectionPreview_pal(void);
 extern void menu_dispatch_by_mode_pal(void),shop_dispatch_purchase_confirm_pal(void);
 extern void module_l00_call_handler_with_arg_3(int),module_l00_call_handler_with_arg(int,int),module_call_table_handler(int);

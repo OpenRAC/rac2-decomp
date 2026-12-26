@@ -2,13 +2,11 @@
 #include "pvars/aranos_linked_pair.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-#include "include_asm.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 extern unsigned char *g_moby_array_base __attribute__((sda));
-extern void moby_set_state(char *, int, int);
 extern void part_spawn_masked_debris(char *, int, void *, unsigned char, float, float, float, float);
-extern int PlayMobySound(int, int, char *);
-extern void DeleteMoby(char *);
 
 /* Waits until the two linked objects are gone, then plays a spark effect and removes itself. */
 void linked_pair_watcher_update(Moby *obj) {

@@ -1,6 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
+#include "common.h"
 
 typedef struct AnalysisOwner {
     unsigned char prefix_00[0x68];

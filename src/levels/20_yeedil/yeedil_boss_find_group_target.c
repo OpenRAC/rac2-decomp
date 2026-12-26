@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
-extern int moby_is_first_state(char *);
 extern unsigned int moby_get_targeted_flag(char *);
-extern int moby_is_state_six(char *);
-extern float vec_distance_xy(void *, void *);
 extern char *g_group_l20_member_table;
 extern unsigned short *g_group_l20_id_lists[];
 extern int g_group_count __attribute__((sda));

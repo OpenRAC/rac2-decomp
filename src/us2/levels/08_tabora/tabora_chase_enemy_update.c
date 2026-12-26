@@ -1,8 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
 /* func_US2_L08_003DB3BC, the USA v2.00 copy of func_L08_003D9F68: the same C, where case 11 passes
    B(state,0x40C)==2?0x1000:0 instead of 0 as the second argument of the call, and that callee is
    this release's own func_US2_002A7AA8 (v1.01 func_002A6C58, 1856 -> 1880 bytes). */
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
@@ -11,7 +11,6 @@ extern int math_random_int_below(int),math_random_int_range(int,int),func_001163
 extern int moby_l08_is_linked_running(int),moby_l08_is_linked_gone_2(int),moby_l08_is_linked_gone(int),moby_l08_is_linked_running_or_gone(int);
 extern void STUB_printf(void *,int,int),anim_start_blended(void *,int,int,int),moby_set_state(void *,int,int);
 extern int SelectNearestListedMoby(void *,void *,float,float,int,int,int,int);
-extern int fast_dec_word_timer(void *);
 extern int moby_step_at_own_position(void *);
 extern void DeleteMoby(void *);
 extern float moby_get_anim_value(void *);
@@ -24,7 +23,6 @@ extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *),ve
 extern int CollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float);
 extern void reflect_vector(void *,void *,void *),FastVecScale(void *,void *,float);
 extern float vec_distance_xy(void *,void *),fast_arc_tan(float,float),FastDiffRots(float,float);
-extern s32 math_closest_point_on_polygon_edge(void *,void *,void *,int);
 extern u8 g_str_debug_object_ids[];
 extern CollisionHit g_collision_l08_result;
 extern u8 *g_path_list_table[];
@@ -106,9 +104,9 @@ void tabora_chase_enemy_update_us2(Moby *object)
         qcopy_nc(old,object->position);FastVecAdd(object->position,object->position,state+0xD0);
         *(float *)((u8 *)state + 0xD8)-=0.0027222223579883575f;object->position[2]+=1.5f;
         if(CollLine(old,object->position,0,object,0)) {
-            u8 *hit_moby=(u8 *)g_collision_l08_result.moby;
+            Moby *hit_moby=(u8 *)g_collision_l08_result.moby;
             if(hit_moby) {
-                if(*(s16 *)((u8 *)hit_moby + 0xAA)==0x945 || *(s16 *)((u8 *)hit_moby + 0xAA)==0x9C6) goto no_ray_response;
+                if(hit_moby->oclass==0x945 || hit_moby->oclass==0x9C6) goto no_ray_response;
             }
             FastVecSub(delta,old,g_collision_l08_result.point.f);
             vec_scale_to_length(delta,delta,1.5f);FastVecAdd(object->position,object->position,delta);

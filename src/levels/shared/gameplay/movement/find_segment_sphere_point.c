@@ -1,12 +1,6 @@
 #include "common.h"
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float fast_vec_dist(void *, void *);
-extern float square_root(float);
-extern float FastVecLength(void *);
-extern float math_fabs(float);
+#include "vector_math.h"
+#include "game/gameplay.h"
 /* Chooses a point on the segment near the sphere, breaking ties by reference distance. */
 float FindSegmentSpherePoint(float radius, float *out, float *reference, float *point, float *start, float *end)
 {

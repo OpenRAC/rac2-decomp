@@ -1,23 +1,22 @@
 #include "common.h"
 #include "pvars/endako_path_actor.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
 
 extern u8 *g_moby_record_base __attribute__((sda));
 extern s32 g_endako_boss_forced_behaviour __attribute__((sda));
 extern u32 g_endako_boss_initial_timer __attribute__((sda));
-extern int math_random_int_below(int id);
-extern int fast_dec_word_timer(void *target);
 extern int FastDecTimer(void *target);
-extern void moby_update_eased_node(void *entity, void *target, int a, float f0, float f1);
 extern void vec_transform_by_object_or_given(void *entity, void *out, void *target, int a);
 extern u8 *part_spawn_spinning_spark_pal(void *p, float f0, float f1, float f2, int z, void *local,
                          float f3, int v, int t);
-extern int FloatToInt(float f);
 extern void value_set_and_smooth_pal(void *entity, float *target, float f, int a, int b);
 extern float g_particle_fire_blend_scale __attribute__((sda));
 extern f32 g_robot_speed_scale __attribute__((sda));
 extern f32 g_robot_turn_scale __attribute__((sda));
-extern s32 flag_is_third_pending_set();
 typedef struct {
     s32 a;
     s32 b;
@@ -49,8 +48,8 @@ void part_fire_blend_particles_pal(Moby *moby) {
     fast_dec_word_timer(&state->attack_delay);
     FastDecTimer(&state->look_delay);
     FastDecTimer(&state->timer);
-    moby_update_eased_node(moby, &state->joint0_turn, 0, 0.0432f, 0.43200004f);
-    moby_update_eased_node(moby, &state->joint1_turn, 1, 0.0432f, 0.43200004f);
+    joint_turn_update(moby, &state->joint0_turn, 0, 0.0432f, 0.43200004f);
+    joint_turn_update(moby, &state->joint1_turn, 1, 0.0432f, 0.43200004f);
     timer = moby->state_time;
     if (timer <= 0xFFFE)
         moby->state_time = timer + 1;

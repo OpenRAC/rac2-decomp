@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EntityL01AgeAndBlendVars {
@@ -9,10 +11,7 @@ typedef struct EntityL01AgeAndBlendVars {
     /* 0x10 */ f32 unk_10[4];
 } EntityL01AgeAndBlendVars;
 
-extern void FastVecAdd(u8 *, u8 *, u8 *);
 extern f32 g_moby_hit_radius_scale __attribute__((sda));
-extern f32 FastAddRotations(f32, f32);
-extern void DeleteMoby(u8 *);
 
 /* Same body as func_L03_0042B930, with this function's own callees. */
 void entity_l01_age_and_blend_pal(Moby *moby) {

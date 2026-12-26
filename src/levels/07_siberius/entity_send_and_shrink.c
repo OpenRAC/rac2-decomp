@@ -1,17 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
-extern void moby_set_state(unsigned char *, int, int);
-
-extern void FastVecSub(void *, void *, void *);
 
 extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
 
-extern void vec_scale_to_length(void *, void *, float);
 
 /* Sends an idle entity to a new spot and shrinks it to a tenth of its size, ready to be
    launched. */
-void entity_send_and_shrink(Moby *entity, char *new_pos, char *home_pos, char *platform)
+void entity_send_and_shrink(Moby *entity, char *new_pos, char *home_pos, Moby *platform)
 {
     char *ptr;
     unsigned short flags;
@@ -31,7 +29,7 @@ void entity_send_and_shrink(Moby *entity, char *new_pos, char *home_pos, char *p
     entity->unk_7F = 0;
 
     if (platform != 0) {
-        FastVecSub(ptr + 0x220, home_pos, platform + 0x10);
+        FastVecSub(ptr + 0x220, home_pos, platform->position);
         vec_transform_by_object_or_given(platform, ptr + 0x220, ptr + 0x220, 0);
     }
     flags = entity->flags;

@@ -1,12 +1,10 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
 
 extern int *widget_get_colors(void *);
 extern void widget_set_visible(void *, int);
-extern void sprite_init(void *, void *, void *);
-extern void sprite_set_image(void *, int, int);
-extern void sprite_set_frame(void *, float);
-extern void *memset(void *, int, unsigned int);
 extern char g_str_text_bracket_name[];
 extern char g_str_text_top_name[];
 extern UiState *g_ui[] __attribute__((sda));
@@ -109,9 +107,6 @@ void msg_box_init_long_us2(UiTextBox *screen, int text, int requested_duration)
     strncpy((void *)((int)screen + 8324), text, 255);
     layout_text_box_lines_us2((void *)text_box, 2, duration, 255.0f, 80.0f);
 }
-
-
-
 
 
 /* Copies the short message text into the box and lays it out; a duration of -1 means the default 180 frames. */

@@ -1,5 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/audio.h"
+#include "game/particles.h"
 
 extern unsigned int g_save_menu_flags __attribute__((sda));
 extern int g_level_game_mode __attribute__((sda));
@@ -8,14 +11,9 @@ typedef struct Object {
     void (*field64)(struct Object *);
 } Object;
 extern Object *g_level_update_object __attribute__((sda));
-extern void SetBackgroundColor(int a, int b, int c);
 extern int request_begin_slot(int a, int b, int c, int d, int e);
-extern void game_reset_frame_counters(void);
-extern int UpdateSoundVoices(void);
-extern void part_update_all(void);
 extern void level_count_active_records(void);
 extern unsigned int ref_L00_0036FA68_00(void);
-extern void game_update_idle_frame_counters(void);
 extern void subtitle_update_state_machine(void);
 
 /* Runs the level's tick chain once: the three-argument engine reset, a gate on the resident

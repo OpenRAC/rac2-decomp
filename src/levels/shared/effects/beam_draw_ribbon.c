@@ -1,21 +1,15 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 typedef union { VecQuad bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct { float vertices[4][4]; unsigned int colors[4]; float uv[4][2]; u64 registers[4]; } __attribute__((aligned(16))) BeamQuad;
 
-extern u64 GetEffectTextureDescriptor(int);
 /* Levels 05, 10, 15 and 25 call a distinct copy of the point helper. */
 extern void ref_L00_003A2668_00(Vec4f *, int);
 extern void gfx_reset_draw_quad(char *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, int, int);
-extern float IntToFloat(int);
-extern void FastVecCross(char *, char *, char *);
 extern float g_camera_l00_position[4];
 
 /* Draw a two-layer ribbon along a sequence of sampled beam points. */

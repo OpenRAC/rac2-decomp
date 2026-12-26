@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/endako_boss.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 /* func_PAL_L03_003FAB20, the PAL copy of func_L03_003F62C8: the same C, where scale D_L03_001B1058. */
 
@@ -12,8 +14,6 @@
 extern s32 g_endako_boss_forced_behaviour __attribute__((sda));
 extern u32 g_endako_boss_initial_timer __attribute__((sda));
 
-extern void moby_set_state(void *entity, int a, int b);
-extern int math_random_int_below(int id);
 
 /* The engine's particle and light helpers, called with the level's own copies. */
 /* The level's own float, reached through $gp. */

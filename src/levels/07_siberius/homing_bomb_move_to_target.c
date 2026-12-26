@@ -2,15 +2,10 @@
 #include "structs/moby.h"
 #include "pvars/homing_bomb.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 extern float g_bomb_rate __attribute__((sda));
 extern float g_bomb_elapsed_param __attribute__((sda));
-extern void FastVecSub(void *, void *, void *);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void euler_rotation_basis(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_clamp_length(float *, float);
-extern void FastVecAdd(void *, void *, void *);
 /* The incoming second pointer is live at the first vector subtraction. */
 /* Moves the homing bomb toward a target point with smooth speed changes and turns it to face the way it moves. */
 void homing_bomb_move_to_target(Moby *self, float *target)

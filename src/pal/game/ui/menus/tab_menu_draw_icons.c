@@ -1,10 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
 
-extern void widget_set_position(void *, float, float, float, float);
-extern void icon_set(void *, int, int);
-extern int *widget_get_colors(void *);
-extern void icon_draw(void *);
 extern float g_tab_screen_icon_offset_x __attribute__((sda));
 extern float g_tab_screen_icon_offset_y;
 extern float g_tab_screen_icon_spacing __attribute__((sda));

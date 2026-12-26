@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "pvars/todano_lift.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -9,18 +13,6 @@
 
 extern u8 *g_path_waypoint_table MACRO_ADDR;
 extern int g_pad_held_flags NOT_SDA;
-extern SoundVoices g_sound_state;
-extern void moby_set_state(u8 *object, int animation, int frame);
-extern int flag_is_third_pending_set(u8 *object);
-extern float math_fabs(float x);
-extern int TryClaimNotice(int channel, int message, int mode);
-extern float vec_distance_xy(void *a, void *b);
-extern int IsPointInCuboid(void *point, int index);
-extern float math_step_value_toward_target(float *value, float *velocity, float target, float minimum, float acceleration, float maximum);
-extern void snd_stop_voice(int index);
-extern int PlayMobySound(int index, int kind, char *object);
-extern void FastVecSub(void *out, void *a, void *b);
-extern void mat_combine_and_store(void *matrix, void *offset, void *a, void *b);
 
 /* Moves a lift between two heights and plays a sound while it moves. It carries the hero standing on it. (USA v2.00) */
 void UpdateTodanoLift_us2(Moby *object)
@@ -53,18 +45,18 @@ void UpdateTodanoLift_us2(Moby *object)
                     data->direction = (data->direction + 1) & 1;
             } else if (data->direction) {
                 if (math_fabs(g_hero.motion.pos[2] - data->start_position[2]) < 4.0f &&
-                    vec_distance_xy((&g_hero.motion), object->position) < 24.0f)
+                    vec_distance_xy((g_hero.motion.pos), object->position) < 24.0f)
                     data->direction = 0;
             } else {
                 if (math_fabs(g_hero.motion.pos[2] - reference) < 4.0f &&
-                    vec_distance_xy((&g_hero.motion), object->position) < 24.0f)
+                    vec_distance_xy((g_hero.motion.pos), object->position) < 24.0f)
                     data->direction = 1;
             }
         }
         rate = 0.003888888983055949f;
         if (data->direction) {
             if (g_hero.motion.pos[2] < object->position[2] - 1.0f &&
-                IsPointInCuboid((&g_hero.motion), data->cuboid_index)) {
+                IsPointInCuboid((g_hero.motion.pos), data->cuboid_index)) {
                 target += 3.0f;
                 rate = 0.007777777966111898f;
             } else {
@@ -87,5 +79,5 @@ void UpdateTodanoLift_us2(Moby *object)
         }
     }
     FastVecSub(&displacement, object->position, &oldPosition);
-    mat_combine_and_store(&data->ride, &displacement, object->rot, object->rot);
+    moby_ride_from_poses(&data->ride, &displacement, object->rot, object->rot);
 }

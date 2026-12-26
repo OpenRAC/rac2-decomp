@@ -1,13 +1,12 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/camera.h"
 
 
-extern void hero_resolve_stick_direction(int, float);
 extern char *SelectBestEligibleTarget(float, float, float, float, float *, int, int);
-extern float fast_arc_tan(float, float);
-extern void FastVecSub(float *, char *, float *);
-extern void cam_set_view_space_height(float *, float *, float);
 
 /* Unless the hero state is 0x20 or a target is already active, selects the best eligible target from the
  * hero position and yaw (or, when the value at 0x24B8 exceeds 0.5, from the alternate position and yaw after

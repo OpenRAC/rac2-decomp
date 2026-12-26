@@ -1,16 +1,14 @@
 #include "common.h"
 #include "pvars/path_enemy.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "vector_math.h"
 
 extern float g_path_enemy_rate __attribute__((sda));
 extern float g_path_enemy_scale_factor __attribute__((sda));
 extern u8 g_hero_prev_position[];
 
-extern void moby_set_state(char *, int, int);
-extern void anim_start_blended(char *, int, int, int);
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(char *);
 
 /* Sets up the path enemy on its first frame and every frame scales it and hides it if the hero is close. */
 void path_enemy_init_scale(Moby *moby) {

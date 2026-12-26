@@ -2,10 +2,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/hero.h"
 
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 
-extern void FastVecAdd(void *out, void *a, void *b);
 extern char g_owned_particle_trails[][0x30];
 
 #define PARTICLE_TRAIL_COUNT 100
@@ -55,12 +58,8 @@ typedef struct {
 extern CollisionResult ref_003054E8_00; /* linker name of g_collision_hit (assumed) */
 extern WeaponRecord ref_003054E8_02[]; /* linker name of g_weapon_table (assumed) */
 extern u8 g_item_slot_to_record[];
-extern int fast_dec_float_timer(float *timer); /* counts a frame off a float timer; true when it has run out (assumed) */
 extern int CollLine(void *from, void *to, int flags, void *skip, void *hit);
-extern void vec_scale_to_length(void *out, void *vector, float length);
 extern void make_hit_descriptor(char *hit, int source, int flags, float damage, Quad16 *push);
-extern void QueueMobyImpact(Moby *target, void *hit);
-extern int weapon_start_health_drain(Moby *target, int weapon, int owner);
 extern void part_spawn_impact_burst(void *position, int count);
 
 /* Moves the shots of an owner. One that hits a creature or a target hurts it; every hit makes a burst of sparks and ends

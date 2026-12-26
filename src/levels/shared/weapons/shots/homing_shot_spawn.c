@@ -4,24 +4,16 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/math.h"
 extern char g_camera_l00_position[];
 extern void func_002A0F48(void *);
-extern void FastVecScale(char *, char *, float);
-extern float math_random_angle(void);
 extern unsigned char g_kilonoid_weapon_index;
-extern WeaponRow g_weapon_l00_table[];
 extern char g_hero_l00_position[];
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern char *moby_get_private_value_0(void *);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void vec_add_transformed_or_copy(void *, void *, void *);
 extern void moby_pulse_axis_scale(void *);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern float math_random_float_range(float, float);
 
 /* Allocate a projectile and initialize its position, velocity and random phases. */
 /* Creates a homing shot and sets its start place, speed and target. */
@@ -61,7 +53,7 @@ char *homing_l00_shot_spawn(char *position, Moby *source, Moby *target)
             } else {
                 if(target) {
                     qcopy(&scratch_a,target->position);
-                    info=moby_get_private_value_0(target);
+                    info=moby_get_target_info(target);
                     if(info) {
                         gravity_get_up_direction(target->position,&scratch_b,1);
                         FastVecScale((char *)&scratch_b,(char *)&scratch_b,*(float *)(info+0x10));
@@ -83,7 +75,7 @@ char *homing_l00_shot_spawn(char *position, Moby *source, Moby *target)
         object->state=0;
         state->target=target;
         if(target) {
-            info=moby_get_private_value_0(target);
+            info=moby_get_target_info(target);
             if(info) *(unsigned short *)(info+0x1E)|=0x80;
         }
         state->speed=0.0f;

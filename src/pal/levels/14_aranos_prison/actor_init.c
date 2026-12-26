@@ -1,12 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
-extern int path_build_route_nodes(char *, int, void *, int);
-extern int math_random_int_below(int);
-extern void moby_set_state(char *, int, int);
 typedef struct {
     unsigned char pad00[0x20];
     float f20;

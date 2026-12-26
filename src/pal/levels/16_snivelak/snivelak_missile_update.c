@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/collision.h"
+
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,16 +11,13 @@ typedef struct { float progress[3]; u8 gap4C[4]; float rate[3]; } MissileTiming;
 typedef struct {
     Vec4 point[4]; MissileTiming timing; u8 gap5C[12]; int sound;
 } MissileState;
-extern SoundVoices g_sound_state;
 extern float g_camera_l16_position[4] NOT_SDA;
 extern int g_snivelak_state;
 extern u8 *g_aim_target_moby NOT_SDA;
 extern float g_snivelak_shot_angles[3] __attribute__((sda));
 extern float g_snivelak_shot_times[3] __attribute__((sda));
 extern float g_snivelak_missile_progress_limit __attribute__((sda));
-extern int PlayMobySound(int, int, void *);
 extern void snd_stop_voice(int), anim_start_blended_pal(void *, int, int, int);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float), vec_scale_to_length(void *, void *, float);
 extern float fast_arc_tan(float, float), math_random_signed_float_range(float, float), math_random_float_range(float, float);
@@ -29,7 +28,6 @@ extern u8 *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, in
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
 extern void DeleteMoby(void *), moby_set_state(void *, int, int);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int coll_test_point(void *, int, void *, float);
 extern char *part_spawn_blast_effect_moby_pal(void *, void *, void *, float);
 extern int coll_sweep_from_object(void *, void *, float, int, int, float, float, int, int);
 

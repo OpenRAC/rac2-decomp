@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 
 extern char *g_snowfall_moby __attribute__((sda));
@@ -59,21 +60,12 @@ extern int g_followed_point_vec __attribute__((sda));
 
 /* The object the level object names. */
 
-extern void vec_fast_to_int_helper(void *src, Vec2 *dst);
-
-extern void quaternion_to_rotation_basis(Vec2 *src, Vec2 *dst);
-
-extern void matrix_mul_vec3(Vec2 *out, Vec2 *in, Vec2 *mat);
-
-extern void FastVecScale(Vec2 *out, Vec2 *in, f32 scale);
-
-extern void FastVecAdd(Vec2 *out, Vec2 *in, Vec2 *add);
 
 /* Places four marker points around the level object, scaled and turned to match the object it follows. */
 void moby_build_followed_points(void) {
     Vec2 mat[3];
     Vec2 buf[3];
-    void *obj;
+    Moby *obj;
     int idx;
     f32 scale;
     L07Mat *g;
@@ -103,14 +95,14 @@ void moby_build_followed_points(void) {
             p = g->m;
             q = (Vec2 *)&g_followed_point_vec;
 
-            vec_fast_to_int_helper((u8 *)((Moby *)obj)->cur_frame_data + 0x10, buf);
+            vec_fast_to_int_helper((u8 *)obj->cur_frame_data + 0x10, buf);
             quaternion_to_rotation_basis(buf, mat);
-            scale = ((Moby *)obj)->scale / (((Moby *)obj)->pclass)->scale;
+            scale = obj->scale / (obj->pclass)->scale;
 
             for (i = 0; i < 4; i++) {
                 matrix_mul_vec3(p, q, mat);
                 FastVecScale(p, p, scale);
-                FastVecAdd(p, p, (Vec2 *)((u8 *)obj + 0x10));
+                FastVecAdd(p, p, (Vec2 *)(obj->position));
                 p++;
                 q++;
             }

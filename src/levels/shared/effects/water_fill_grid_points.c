@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,7 +22,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
 extern f32 g_water_grid_start_x_offset;
 extern f32 g_water_grid_start_y_offset;

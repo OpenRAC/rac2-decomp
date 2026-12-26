@@ -1,8 +1,7 @@
-#include "names.h"
+#include "common.h"
 /* func_L03_003E3750 (172 bytes, 8 levels): whether a1 is one of the targets the
    controller's current entry names: kinds 1 and 2 keep one target per step, kind 3 two
    fixed ones (only at step 0). */
-#include "common.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */

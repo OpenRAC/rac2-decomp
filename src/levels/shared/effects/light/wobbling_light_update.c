@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 /* D_L05_001B34E0 is read both ways: its first float through $gp (the _gp view, also the address passed to
    func_002833F0), the other fields absolutely. */
@@ -12,14 +15,6 @@ extern Rotation g_wobbling_light_rotation;
 extern Rotation D_L05_001B34E0_gp SDATA(D_L05_001B34E0);
 extern Vec4f g_light_spot_sum;
 extern float g_light_spot_count;
-extern float FastAddRotations(float, float);
-extern void vec_clear_128(void *);
-extern void euler_rotation_basis(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void divide_vector_xyz(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* Moves a small light next to the object with a wobble. When other objects have added to the shared light spot it also places a brighter, larger light there. */
 void wobbling_light_update(Moby *object)

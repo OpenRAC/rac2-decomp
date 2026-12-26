@@ -1,7 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
-
+#include "game/hero.h"
+#include "game/math.h"
 
 typedef struct {
     u8 pad0[0x28];
@@ -11,11 +11,6 @@ typedef struct {
 
 extern u8 g_item_slot_to_record[];
 extern Entry g_weapon_l00_table[];
-extern s32 hero_slot_item_id(s32);
-extern void cancel_hero_item_animation(void);
-extern int hero_l00_set_move_state(int a0, int a1);
-extern void set_hero_animation(void *, int, f32);
-extern void vec_clamp_length(float *, float);
 
 /* Tries to start the hero's grab onto the nearby object, and returns 1 when it started. */
 int hero_try_start_grab(void)

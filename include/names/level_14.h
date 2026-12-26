@@ -192,7 +192,7 @@
 #define g_ribbon_buffers                   D_L14_002594F0
 #define g_spark_quad_angles                D_L14_00260270
 #define g_spark_quad_progress              D_L14_002602F0
-#define g_item_l14_materials               D_L14_002686F0
+#define g_weapon_l14_table                 D_L14_002686F0
 #define g_level_record_source              D_L14_00284690
 #define g_level_record_dest                D_L14_00284708
 #define g_menu_l14_entry_callback          D_L14_0028D1D0
@@ -206,7 +206,7 @@
 #define level_init_scene                   func_L14_00304280
 #define level_process_mob_list             func_L14_00304588
 #define moby_copy_pos_rot                  func_L14_00328E70
-#define moby_pass_pos_rot_to_helper        func_L14_00328E90
+#define moby_record_ride                   func_L14_00328E90
 #define menu_fill_selection_entries        func_L14_0035F510
 #define mat_build_basis_from_vecs          func_L14_00390DF8
 #define gfx_build_transformed_rows         func_L14_00390EC0
@@ -264,7 +264,7 @@
 #define moby_send_colors_to_linked         func_L14_003E51B0
 #define moby_set_child_fade_colors         func_L14_003E5218
 #define scrolling_l14_texture_update       func_L14_003F0D50
-#define moby_bind_small_data_words         func_L14_003F0E68
+#define moby_draw_fading_quads             func_L14_003F0E68
 #define coll_reset_box_record              func_L14_003F0E98
 #define gfx_draw_fading_quads              func_L14_003F0F38
 #define help_prompt_update                 func_L14_003F4F98

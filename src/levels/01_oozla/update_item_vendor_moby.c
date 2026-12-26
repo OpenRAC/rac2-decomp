@@ -1,7 +1,18 @@
 #include "common.h"
+#include "enums/cheat.h"
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/text.h"
+#include "game/animation.h"
+#include "game/ui.h"
+#include "game/camera.h"
+#include "game/save.h"
 
 /* A unit of its own: the jump table and float constants are this function's .rodata, and its
    global declarations differ from the ones the rest of L01_003CAFE0.c depends on. */
@@ -30,12 +41,11 @@ typedef struct PurchaseMoby {
 } PurchaseMoby;
 
 extern u8 g_removal_trigger_flag[] MACRO_ADDR;
-extern u8 g_unlocked_item_flags[] MACRO_ADDR;
+extern u8 g_cheats[] MACRO_ADDR;
 extern s32 g_player_bolts[] MACRO_ADDR;
 extern u8 g_level_flag_byte;
-extern u8 g_item_slot_to_record[];
 extern s32 g_pad_held_flags;
-extern WeaponRow g_action_table[];
+extern WeaponRow g_weapon_l01_table[];
 extern u8 g_cutscene_vars[];
 extern u8 *g_swamp_patrol_positions[] MACRO_ADDR;
 extern s32 g_hero_l01_control_mode MACRO_ADDR;
@@ -48,45 +58,9 @@ extern struct {
     s32 busy;
 } D_L01_001B22A0 MACRO_ADDR;
 
-extern void part_spawn_effect_on_matching_things(void *, s32, s32, f32);
-extern void moby_set_state(void *, s32, s32);
-extern void moby_reset_vars_defaults(void *);
+extern void cutscene_scale_joint_of_class(void *, s32, s32, f32);
 extern void func_002A0F48(void *);
-extern void hero_copy_field_to_moby(void *);
-extern s32 IsPointInCuboid(void *, s32);
-extern s32 req_push_queue(void *, s32);
 extern void level_apply_index_for_key(void *);
-extern s32 req_launch_queued(void *);
-extern s32 game_is_either_mode_two(void);
-extern void hero_reset_position_and_direction(void *, void *, s32, s32);
-extern s32 hero_is_reachable_for_count(void *, s32, f32);
-extern void module_call_table_handler(s32);
-extern void text_print_localized_formatted(s32, s32, s32);
-extern void moby_set_byte_on_group(s32, s32);
-extern void help_unlock_entry(s32);
-extern int moby_handle_request_slot_state(s32);
-extern void value_set_entry_by_index(s32, s32);
-extern int subtitle_request_voice_line(s32, s32);
-extern void cam_lock_entry(s32);
-extern int MemcardSave(s32, s32);
-extern void DeleteMoby(void *);
-extern s32 FastDecTimer(void *);
-extern f32 math_random_float_range(f32, f32);
-extern s32 FloatToInt(f32);
-extern void anim_start_blended(void *, s32, s32, s32);
-extern f32 vec_distance_xy(void *, void *);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 FastDiffRots(f32, f32);
-extern f32 FastVecLength(void *);
-extern s32 fast_dec_word_timer(void *);
-extern f32 FastAddRotations(f32, f32);
-extern void vec_build_spherical_offset(void *, f32, f32, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern f32 fast_subtract_rotations(f32, f32);
-extern f32 vec_length_xy(void *);
-extern void moby_update_eased_node(void *, void *, s32, f32, f32);
-extern void moby_copy_joint_transform_to_object(void *, void *, s32, s32);
 
 #define STATE_CHILD (*(u8 **)(state + 0x128))
 
@@ -94,7 +68,7 @@ extern void moby_copy_joint_transform_to_object(void *, void *, s32, s32);
    the first call. */
 static __inline__ void TurnJoint(void *moby, void *joint, s32 index, f32 rate)
 {
-    moby_update_eased_node(moby, joint, index, rate, 0.3f);
+    joint_turn_update(moby, joint, index, rate, 0.3f);
 }
 
 /* An item vendor: offers the current item table entry, compares its cost with D_001A79F8, takes
@@ -111,14 +85,14 @@ void UpdateItemVendorMoby(PurchaseMoby *moby)
     s32 active;
     u64 flag;
 
-    part_spawn_effect_on_matching_things(moby, 0, 0xB1A, 2.5f);
+    cutscene_scale_joint_of_class(moby, 0, 0xB1A, 2.5f);
     switch (moby->state) {
     case 0:
         if (g_removal_trigger_flag[0])
             goto remove_self;
         flag = g_level_flag_byte;
         if (flag >> 7) {
-            if (g_player_bolts[0] < (&g_action_table[g_item_slot_to_record[0x2E]])->price)
+            if (g_player_bolts[0] < (&g_weapon_l01_table[g_item_slot_to_record[0x2E]])->price)
                 moby_set_state(moby, 3, -1);
             else
                 moby_set_state(moby, 4, -1);
@@ -133,11 +107,11 @@ void UpdateItemVendorMoby(PurchaseMoby *moby)
             *(u16 *)(STATE_CHILD + 0x32) = moby->field32;
             STATE_CHILD[0x31] = 1;
             func_002A0F48(STATE_CHILD);
-            hero_copy_field_to_moby(STATE_CHILD);
+            moby_copy_hero_light(STATE_CHILD);
         }
         break;
     case 1:
-        if (IsPointInCuboid(&g_hero.motion, *(s32 *)(state + 0x120)) && req_push_queue(g_cutscene_vars, 0x27)) {
+        if (IsPointInCuboid(g_hero.motion.pos, *(s32 *)(state + 0x120)) && req_push_queue(g_cutscene_vars, 0x27)) {
             level_apply_index_for_key(moby);
             req_launch_queued(g_cutscene_vars);
             moby_set_state(moby, 2, -1);
@@ -161,28 +135,28 @@ void UpdateItemVendorMoby(PurchaseMoby *moby)
             moby->flags &= 0xFFFE;
             *(u16 *)(STATE_CHILD + 0x34) &= 0xFFFE;
             STATE_CHILD[0x31] = 1;
-            if (g_player_bolts[0] < (&g_action_table[g_item_slot_to_record[0x2E]])->price)
+            if (g_player_bolts[0] < (&g_weapon_l01_table[g_item_slot_to_record[0x2E]])->price)
                 moby_set_state(moby, 3, -1);
             else
                 moby_set_state(moby, 4, -1);
         }
         break;
     case 3:
-        if ((&g_action_table[g_item_slot_to_record[0x2E]])->price < g_player_bolts[0]) {
+        if ((&g_weapon_l01_table[g_item_slot_to_record[0x2E]])->price < g_player_bolts[0]) {
             moby_set_state(moby, 4, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27AE, (&g_action_table[g_item_slot_to_record[0x2E]])->price, -1);
+            text_print_localized_formatted(0x27AE, (&g_weapon_l01_table[g_item_slot_to_record[0x2E]])->price, -1);
             level_apply_index_for_key(moby);
         }
         break;
     case 4:
-        if (g_player_bolts[0] < (&g_action_table[g_item_slot_to_record[0x2E]])->price) {
+        if (g_player_bolts[0] < (&g_weapon_l01_table[g_item_slot_to_record[0x2E]])->price) {
             module_call_table_handler(180);
             moby_set_state(moby, 3, -1);
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27AC, (&g_action_table[g_item_slot_to_record[0x2E]])->price, -1);
+            text_print_localized_formatted(0x27AC, (&g_weapon_l01_table[g_item_slot_to_record[0x2E]])->price, -1);
             level_apply_index_for_key(moby);
             if ((g_pad_held_flags & 0x10) && req_push_queue(g_cutscene_vars, 40)) {
                 req_launch_queued(g_cutscene_vars);
@@ -208,11 +182,11 @@ void UpdateItemVendorMoby(PurchaseMoby *moby)
             STATE_CHILD[0x31] = 1;
             moby_set_byte_on_group(moby->group, 1);
             if (!g_removal_trigger_flag[0]) {
-                g_player_bolts[0] = g_player_bolts[0] - (&g_action_table[g_item_slot_to_record[0x2E]])->price;
+                g_player_bolts[0] = g_player_bolts[0] - (&g_weapon_l01_table[g_item_slot_to_record[0x2E]])->price;
                 module_call_table_handler(180);
                 help_unlock_entry(46);
                 moby_handle_request_slot_state(46);
-                value_set_entry_by_index(0x1226, -1);
+                msg_box_show_short_text_id(0x1226, -1);
                 subtitle_request_voice_line(0x9BC, 19);
                 if (*(s32 *)(state + 0x12C) != -1)
                     cam_lock_entry(*(s32 *)(state + 0x12C));
@@ -281,7 +255,7 @@ remove_self:
         *(f32 *)(state + 0x68) = yaw * 0.6f;
         *(f32 *)(state + 0xE8) = yaw * 0.4f;
     }
-    if (g_unlocked_item_flags[0])
+    if (g_cheats[CHEAT_BIG_HEAD_NPCS])
         *(f32 *)(state + 0x70) = 2.75f;
     TurnJoint(moby, state, 0, turnRate);
     TurnJoint(moby, state + 0x80, 1, turnRate);

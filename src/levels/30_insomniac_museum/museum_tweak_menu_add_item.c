@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 #include "structs/moby.h"
 extern unsigned char g_tweak_item_types[] __attribute__((sda));
 extern void *g_tweak_item_ptrs[];

@@ -3,6 +3,8 @@
 #include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/collision.h"
 
 /* func_PAL_L23_0041D738 is a unit of its own: it stores the $gp datum D_L23_001B1410 (-G8 by the
    file name) and calls func_L23_0041BFF0, which L23_00416388-g8.c defines.
@@ -16,11 +18,7 @@ extern float g_boss_drift_active_flag __attribute__((sda));
 extern void mothership_project_point_onto_surface(char *, float);
 extern int mothership_check_clear_path(char *, char *, char *);
 extern void mothership_pick_nearest_path_point(char *, int);
-extern float fast_vec_dist(char *, char *);
-extern float coll_project_point_on_segment(float *, const float *, const float *, const float *);
 extern void SelectMaskedEncounterTarget(char *, Mask, int, int);
-extern void FastVecSub(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
 extern void mothership_disable_part_flags(char *);
 extern int moby_copy_vector_to_child(char *, VecQuad *);
 extern void mothership_restore_part_flags(char *);

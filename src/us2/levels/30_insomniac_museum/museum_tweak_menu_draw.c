@@ -2,13 +2,16 @@
 #include "pvars/museum_projectile.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "include_asm.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/math.h"
 
 extern void func_37BB30(int, unsigned long long);
 extern void func_302298(int, int, int, int, int, int);
 extern void func_2F0670(int, int, unsigned long long, char *, int);
 extern int sprintf(char *, char *, ...);
-extern char *GetLocalizedString(int);
 extern int g_museum_menu_box_left __attribute__((sda));
 extern int g_museum_menu_line_height __attribute__((sda));
 extern int g_museum_menu_label_x __attribute__((sda));
@@ -24,22 +27,13 @@ extern char g_str_museum_menu_float_format[];
 extern void *g_tweak_item_ptrs[];
 extern char *g_tweak_item_labels[];
 extern unsigned char g_tweak_item_types[] __attribute__((sda)) NOT_SDA;
-extern void moby_set_state(void *, int, int);
-extern int IsPointInCuboid(void *, int);
-extern int ForceClaimNotice(int, int, int);
 extern long g_pad_pressed_flags __attribute__((nosda));
-extern int flag_set_first_pending(void *);
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, char *, int, int, int);
 extern unsigned int g_beam_l30_quad_color;
 extern float g_beam_l30_spin_degrees;
 extern int math_is_value_within_step_us2(void *, float);
-extern void moby_transform_joint_point(void *, int, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void vec_scale_to_length(void *, void *, float);
 extern char *museum_projectile_spawn(void *, void *, void *, int, float);
-extern void DeleteMoby(void *);
 extern char g_str_museum_tweak_label_a[];
 extern char g_str_museum_tweak_label_b[];
 extern char g_str_museum_tweak_label_c[];
@@ -160,12 +154,12 @@ void museum_projectile_tester_update_us2(Moby *obj) {
         moby_set_state(obj,1,-1);
         break;
     case 1:
-        if (st->cuboid_index_04 != -1 && IsPointInCuboid(&g_hero.motion,st->cuboid_index_04)) {
+        if (st->cuboid_index_04 != -1 && IsPointInCuboid(g_hero.motion.pos,st->cuboid_index_04)) {
             ForceClaimNotice(1,0x1338,1);
             { long buttons = g_pad_pressed_flags;
               if ((buttons & 3) == 3) moby_set_state(obj,2,-1); }
         }
-        if (st->cuboid_index_08 != -1 && IsPointInCuboid(&g_hero.motion,st->cuboid_index_08)) {
+        if (st->cuboid_index_08 != -1 && IsPointInCuboid(g_hero.motion.pos,st->cuboid_index_08)) {
             ForceClaimNotice(1,0x1343,1);
             { long buttons = g_pad_pressed_flags;
               if ((buttons & 3) == 3) moby_set_state(obj,3,-1); }

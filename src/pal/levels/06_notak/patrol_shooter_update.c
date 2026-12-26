@@ -1,46 +1,30 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/audio.h"
 /* func_PAL_L06_00422184, the PAL copy of func_L06_0041DED8: the same C with its timers and animation
    lengths scaled to 50 Hz, and 0.1666667f becoming 0.20000002f. */
-#include "common.h"
 #include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
 
-extern int PlayMobySound(int, int, char *);
-extern void moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern int FloatToInt(float);
-extern float fast_arc_tan(float, float);
-extern float math_random_angle(void);
 extern void actor_init_and_check_hits_pal(char *);
 extern void actor_choose_idle_anim_pal(char *);
-extern int math_random_int_range(int, int);
-extern int moby_dispatch_action_by_kind(char *, char *);
 extern void SetDeathBits_pal(char *, int, int);
 extern void func_L06_004294A0(char *, int, int);
-extern float FastDiffRots(float, float);
 extern int *g_path_list[];
 
 extern int FastDecTimer(char *);
 extern void part_emit_spark_burst_remove_pal(char *);
-extern void FastVecAdd(char *, char *, char *);
-extern void FastVecSub(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
 extern int actor_find_path_area_point(char *, char *);
 extern int actor_steer_toward_goal_pal(char *, char *, float, float, float, float);
-extern float moby_get_anim_value(char *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float coll_probe_ground_height_below(char *, int, float);
-extern int coll_test_point(char *, int, char *, float);
 extern char *g_hit_l06_result;
-extern float vec_distance_xy(char *, char *);
-extern float math_random_signed_float_range(float, float);
 extern int math_is_value_within_step_pal(char *, float);
 extern void *g_child_slot_used[6];
 extern void part_spawn_colored_burst_pal(float *, int);
 extern char *moby_spawn_child_in_slot_pal(char *, float *, float *, int, float);
-extern void lerp_vector(void *, void *, void *, float);
-extern float fast_vec_dist(void *, void *);
 extern int coll_sweep_from_object(char *, void *, int, int, int, int, float, float, float);
 extern void actor_aim_body_at_target_pal(char *);
 
@@ -224,8 +208,8 @@ void patrol_shooter_update_pal(Moby *obj)
             target[2] = 0.0f;
             FastVecAdd((char *)pos, (char *)target, (char *)pos);
             if (coll_test_point((char *)pos, 0, obj, 0.5f)) {
-                char *hit_obj = g_hit_l06_result;
-                if (hit_obj && *(short *)(hit_obj + 0xAA) == 0xFDC)
+                Moby *hit_obj = g_hit_l06_result;
+                if (hit_obj && hit_obj->oclass == 0xFDC)
                     part_emit_spark_burst_remove_pal(hit_obj);
             }
         }

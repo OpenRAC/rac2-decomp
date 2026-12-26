@@ -1,8 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 /* func_PAL_L03_003E66F8, the PAL copy of func_L03_003E21B0: the same C, where the four timers are
    words scaled to 50 Hz, the rates become 0.2f and 0.02f, and the limits 900 and 100. */
 
-#include "common.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -30,19 +34,10 @@ extern int g_path_puzzle_step_count __attribute__((sda)), g_path_puzzle_timer_ma
 extern int g_path_puzzle_duration __attribute__((sda));
 extern int g_path_puzzle_limit __attribute__((sda));
 extern float g_path_puzzle_drain_rate __attribute__((sda));
-extern void moby_set_state(u8 *, int, int);
-extern float ApproachValue(float *, float, float);
-extern void snd_stop_voice(int);
 extern void path_puzzle_init_pal(u8 *), ComputePathPuzzleTurn(u8 *),UpdateChoicePath(u8 *),path_puzzle_animate_turn_pal(u8 *),path_puzzle_choose_next_node(u8 *),path_puzzle_update_glow_color_pal(u8 *),moby_set_flag_on(u8 *);
 extern int path_puzzle_select_node_from_stick(u8 *);
 extern int subtitle_request_voice_line_pal(int,int);
-extern int PlayMobySound(int,int,u8 *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int snd_set_voice_pitch_bend(int,int);
-extern int flag_set_first_pending(u8 *);
 extern int request_end_slot(int,int),FastDecTimer(short *);
-extern void DeleteMoby(u8 *);
 extern void DrawPathPuzzleHud(u8 *);
 extern void gfx_add_draw_callback_first(void (*)(u8 *),u8 *);
 

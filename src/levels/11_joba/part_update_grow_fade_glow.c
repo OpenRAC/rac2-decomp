@@ -1,16 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
-extern s32 FloatToInt(f32 value);
-extern void vec_scale_to_length(void *out, void *in, f32 scale);
-extern void FastVecAdd(void *out, void *a, void *b);
 extern void part_spawn_particle_burst(void *moby);
-extern void moby_set_state(void *moby, s32 state, s32 arg);
-extern void DeleteMoby(void *moby);
 extern void gfx_add_draw_callback_third(void (*callback)(void *), void *moby);
-extern s32 flag_set_first_pending(void *moby);
-extern s32 FastTweenColor(s32 from, s32 to, f32 t);
-extern f32 IntToFloat(s32 value);
 extern void gfx_draw_random_ribbon(void *moby);
 extern void gfx_draw_facing_quad(void *moby);
 extern f32 g_glow_start_scale __attribute__((sda));

@@ -2,6 +2,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
 
 /* func_PAL_L23_0042F560 is a unit of its own: it reads its globals through $gp (-G8) and needs
  * -frac2-hazard-labels (see config/cflags.txt). */
@@ -86,27 +89,6 @@ extern VecQuad g_star_quad_vertices[];
 
 extern float g_star_quad_uvs[][2];
 
-extern float FastAddRotations(float, float);
-
-extern float FastSin(float);
-
-extern float FastCos(float);
-
-extern float FastNormalizeAngle(float);
-
-extern float math_random_float_range(float, float);
-
-extern long long GetEffectTextureDescriptor(s32);
-
-extern void VU1_addGSregister(u32, u64);
-
-extern void FastVecScale(void *, void *, float);
-
-extern void euler_rotation_basis(void *, void *);
-
-extern void multiply_matrix3x3(void *, void *, void *);
-
-extern void draw_world_quad(void *, void *, s32);
 
 /* updates the spin state at +0x68 and draws 72 quads of four corners each (corner positions from
    one table, uv from another; the colour and two GS words sit in the packet), the packet's matrix

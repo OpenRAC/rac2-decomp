@@ -1,12 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/large_spark_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float IntToFloat(int);
 extern int g_large_spark_trail_lifetime __attribute__((sda));
 extern void ref_L00_003FCA40_00(void *);
 extern void ref_L00_003FCA40_01(void *, void *);

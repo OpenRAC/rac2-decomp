@@ -1,19 +1,12 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 extern void vec_fast_helper_e(void *, unsigned long long);
-extern void scale_vector(void *, void *, float);
 extern void vec_copy_helper_b(void *, void *, void *);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern float math_random_angle(void);
-extern void vec_clear_128(void *);
 extern void part_update_effect_records(void *);
 extern void part_add_effect_record(void *, void *);
-extern void gfx_draw_billboard_quad(void *, unsigned int, unsigned int, int, float, float, float);
 extern float g_thruster_offset_a __attribute__((sda));
 extern float g_thruster_offset_b __attribute__((sda));
 typedef struct { char pad[0x34]; int frame; } Frame7B;

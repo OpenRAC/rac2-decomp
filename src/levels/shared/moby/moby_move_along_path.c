@@ -3,10 +3,12 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
 
 extern char *g_path_list[];
 extern u8 g_sound_flag_bytes[];
-extern SoundVoices g_sound_state;
 extern float g_path_wait_seconds __attribute__((sda));
 extern float g_path_speed_scale __attribute__((sda));
 extern float g_path_pitch_rate __attribute__((sda));
@@ -14,18 +16,7 @@ extern float g_path_yaw_rate __attribute__((sda));
 extern float g_path_turn_rate __attribute__((sda));
 extern float g_path_roll_rate __attribute__((sda));
 extern float g_path_speed_factor __attribute__((sda));
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float vec_length_xy(void *);
-extern float fast_vec_dist(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float fast_arc_tan(float, float);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern float math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern void snd_stop_voice(int);
 
 /* Moves a moby along a numbered path one point at a time, turning and tilting it, and plays a hum while it moves. Returns 1 when it reaches the end. */
 int moby_move_along_path(Moby *moby, int path, int *sound)

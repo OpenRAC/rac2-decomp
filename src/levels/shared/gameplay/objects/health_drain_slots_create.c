@@ -1,10 +1,15 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/vaporizer_bolt.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDrawVars {
@@ -44,9 +49,6 @@ extern float g_vaporizer_chain_phase __attribute__((sda));
 
 extern float g_vaporizer_chain_phase_step __attribute__((sda));
 
-extern char *level_get_slot_body(int a0, int a1);
-
-extern float FastAddRotations(float a0, float a1);
 
 extern void vaporizer_set_chain_joint_offset(char *rec, int index);
 
@@ -114,13 +116,6 @@ extern float g_sphere_quad_corner_scale __attribute__((sda));
 extern Vec4 g_quad_sphere_vertices[];
 extern short g_quad_sphere_quad_indices[][4][2];
 extern float g_quad_sphere_uvs[][2];
-extern long long GetEffectTextureDescriptor(int id);
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void gravity_get_up_direction(char *, char *, int);
-extern void draw_world_quad(void *packet, void *frame, int mode);
 
 /* Draws a ball made of 64 textured quads around the object, a larger and flatter version than the next function. */
 void gfx_draw_quad_sphere_large(Moby *object)
@@ -234,10 +229,6 @@ void gfx_draw_quad_sphere_small(Moby *object)
     }
 }
 
-extern float IntToFloat(int);
-extern float math_wrap_angle_to_pi(float);
-extern float math_random_float_range(float,float);
-extern float math_random_signed_float_range(float,float);
 extern float g_vaporizer_joint_angle_min __attribute__((sda));
 extern float g_vaporizer_joint_angle_max __attribute__((sda));
 extern float g_vaporizer_joint_angle_step __attribute__((sda));
@@ -298,30 +289,15 @@ extern float g_lightning_burst_angles[137][2];
 extern char *g_area_hit_targets[];
 extern Light g_light_table[];
 extern int g_lightning_burst_object __attribute__((sda));
-extern float math_random_angle(void);
-extern float IntToFloat(int);
-extern float math_square(float);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern void FastVecSub(Vec4 *, const Vec4 *, const Vec4 *);
-extern void vec_scale_to_length(Vec4 *, const Vec4 *, float);
 extern int CollLine(Vec4 *, Vec4 *, int, char *, int);
 extern void part_claim_lightning_bolt(char *, Vec4 *, int);
 extern void part_claim_debris_piece(char *);
-extern int fast_dec_word_timer(int *);
 extern int coll_process_hit(Vec4 *, int, char *, HitInfo *, float);
 extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
-extern void QueueMobyImpact(char *, HitInfo *);
 /* Retail passes the object in $a0 although the matched definition in src/game/hero/hero_check_hit_by_object.c
    takes no parameters, so this caller declares it without a prototype. */
 extern void math_init_random_direction_table();
 extern void part_init_trail_sparkle_pairs(void *);
-extern void DeleteMoby(void *);
-extern void gfx_free_point_light(int);
-extern float FastCos(float);
-extern int FloatToInt(float);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void euler_rotation_basis(Vec4 *, const Vec4 *);
 extern void part_update_debris_pieces(int);
 extern void part_update_trail_nodes(s8 *);
 extern void part_update_lightning_bolts(char *);

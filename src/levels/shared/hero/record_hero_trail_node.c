@@ -1,6 +1,6 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
 /* Small-data unit of func_L00_003B0DA0. Its flags (config/cflags.txt) are its own:
    -frac2-hazard-labels keeps the k loop's guard label on the padding before the first
@@ -19,7 +19,6 @@ extern float g_chain_min_gap __attribute__((sda));
 extern float g_chain_limit_distance __attribute__((sda));
 extern int g_chain_max_count __attribute__((sda));
 extern float g_chain_range __attribute__((sda));
-extern float fast_vec_dist(void *, void *);
 extern void node_free_effect_object(int);
 extern int path_find_between_nodes(unsigned char, unsigned char, unsigned char *);
 extern void trail_spawn_group_burst(float, float, float);

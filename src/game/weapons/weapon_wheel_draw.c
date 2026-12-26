@@ -1,16 +1,13 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "structs/weapon_row.h"
+#include "vector_math.h"
 
 /* Weapon wheel. One scratch int holds the colour and then the name's length: the reassignment is why cprop leaves retail's copy into the colour register. */
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float FastAddRotations(float,float);
 extern void hud_select_ring_slot(void *,int,float);
 extern int hud_is_open_done(void);
 extern int hud_screen_position(void *,int *,int *);
 extern int sprintf(char *,char *,...);
-extern unsigned int FastTweenColor(unsigned int,unsigned int,float);
 extern int text_draw_centered_small(int,int,unsigned int,char *,int);
 extern char *GetLocalizedString(int);
 extern unsigned int func_001157AC(const char *);
@@ -19,11 +16,9 @@ extern char **g_radial_menu_pages;
 extern int g_radial_menu_page_index __attribute__((sda));
 extern int g_notice_owner __attribute__((sda));
 extern UiState *g_ui __attribute__((sda));
-extern u8 g_item_slot_to_record[];
 extern int g_weapon_menu_slots[] MACRO_ADDR;
 extern int g_item_ammo_counts[];
 typedef struct { int active; char reserved04[0x44]; short localizedName; char reserved4A[0x3E]; unsigned short sellsAmmo; char reserved8A[4]; unsigned short ammoCapacity; char reserved90[0x50]; } WheelWeaponRecord;
-extern WeaponRow g_weapon_l00_table[];
 extern char g_str_ammo_format[];
 /* Draws the weapon wheel: highlights the selected slot and prints its ammo count and name. */
 int weapon_wheel_draw(char *menu)

@@ -3,6 +3,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/snivelak_turret.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 /* func_L16_004165B0 is defined in L16_004165B0-fx-g8.c. */
 
@@ -72,11 +75,7 @@ s32 turret_get_model_index(Moby *moby) {
 extern void func_00315728(char *, char *, s32, char *, f32);
 extern void func_00315948(char *, char *);
 
-extern f32 FastAddRotations(f32, f32);
-extern f32 fast_subtract_rotations(f32, f32);
-extern s32 fast_dec_float_timer(char *);
 extern void gfx_submit_subobject_angle_scale(char *);
-extern void moby_set_state(char *, s32, s32);
 
 /* Controls the timed rotation cycle and restores the original settings. */
 void rotation_cycle_update(Moby *self) {

@@ -1,11 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "pvars/spark_particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void set_moby_color(void *, int, int, int);
-extern float math_random_float_range(float, float);
 extern void func_002A0F48(void *);
 
 /* Creates a small spinning debris effect at a position, moving in the given direction for a given time (PAL copy). */

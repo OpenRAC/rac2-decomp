@@ -1,13 +1,11 @@
-#include "names.h"
-/* Two bursts of particles, some moby and camera helpers, and the widgets that menus are made of. */
 #include "common.h"
+/* Two bursts of particles, some moby and camera helpers, and the widgets that menus are made of. */
 #include "structs/ui_pal.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-
 
 /* ---- Bursts ---- */
 

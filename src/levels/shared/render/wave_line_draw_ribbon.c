@@ -4,6 +4,10 @@
 #include "pvars/wave_line_draw.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 /* func_L00_00413358 and func_L00_00413918 read their tuning values through $gp, hence -G8; they
  * are built with -g like the original, whose line notes give the two nops before a division. */
@@ -26,15 +30,6 @@ extern float g_wave_ribbon_outline_scale __attribute__((sda));
 extern int g_wave_ribbon_second_alpha __attribute__((sda));
 extern char g_camera_l00_state[];
 
-extern long GetEffectTextureDescriptor(int id);
-extern void FastVecSub(void *dst, void *a, void *b);
-extern void vec_scale_to_length(void *dst, void *src, float length);
-extern void FastVecCross(void *dst, void *a, void *b);
-extern void FastVecScale(void *dst, void *src, float scale);
-extern void transform_vector(void *dst, void *src, void *frame);
-extern void draw_world_quad(void *packet, int a, int b);
-extern float IntToFloat(int value);
-extern float cubic_hermite_scalar(float a, float b, float c, float d, float t);
 
 /* Draws a two-layer ribbon through count points, one quad per segment. */
 void wave_line_draw_ribbon(Moby *object, Vec4 *points, int alpha, int alpha2, int count)
@@ -203,7 +198,6 @@ typedef struct {
 } BoltState;
 
 extern unsigned char g_wave_line_weapon_index[];
-extern WeaponRow g_weapon_l00_table[];
 extern char g_default_vector[] MACRO_ADDR;
 extern char ref_L00_00413358_00[];
 extern float g_wave_ribbon_noise_min __attribute__((sda));
@@ -217,20 +211,7 @@ extern float g_wave_ribbon_phase3_spread __attribute__((sda));
 extern float g_wave_ribbon_wave_amplitude __attribute__((sda));
 extern float g_wave_ribbon_wave_gain __attribute__((sda));
 
-extern float fast_vec_dist(void *a, void *b);
-extern float FastSin(float angle);
-extern float FastCos(float angle);
-extern float FastAddRotations(float angle, float delta);
-extern float fast_subtract_rotations(float angle, float delta);
-extern float math_wrap_angle_to_pi(float angle);
-extern float math_random_signed_float_range(float centre, float range);
-extern float math_random_float_range(float low, float high);
-extern float math_random_angle(void);
 extern int FastDecTimer(void *timer);
-extern int math_random_int_range(int low, int high);
-extern int math_random_int_below(int range);
-extern void vec_build_spherical_offset(void *dst, float length, float a, float b);
-extern void QueueMobyImpact(void *target, void *hit);
 extern void ref_L00_00413358_01(void *callback, void *object);
 /* The float arguments sit among the others so that the bank order stays that of the callee. */
 extern char *part_spawn_ground_effect(void *position, int size, int color, int mode, float life, float secondLife,

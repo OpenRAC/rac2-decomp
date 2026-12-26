@@ -2,6 +2,11 @@
 #include "pvars/hanging_object.h"
 #include "structs/voice.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 /* A moby class header, as far as func_L10_00417CE0 writes it. */
 typedef struct {
@@ -60,29 +65,9 @@ typedef struct {
     Moby *follower;             /* 0x18: the class 0x134F moby that follows it */
 } AttachedVars;
 
-extern void vec_clear_128(void *);
-extern Moby *CreateMoby(s32 oClass);
-extern void set_identity_rotation_rows(void *);
-extern void moby_transform_joint_to_world(Moby *moby, s32 joint, f32 *position);
-extern void AttachManipulator(Moby *moby, s32 joint, Manipulator *manip);
 extern void func_002A0F48(Moby *moby);
 
 
-extern u8 *moby_get_motion_data(u8 *);
-extern f32 FastSin(f32);
-extern f32 FastCos(f32);
-extern void FastVecAdd(void *, void *, void *);
-
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, f32);
-
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void moby_transform_joint_point(u8 *, s32, void *);
-extern f32 fast_vec_dist(void *, void *);
-extern f32 FastVecDot(void *, void *);
-extern f32 FastArcSin(f32);
-extern f32 FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, f32);
 extern u8 g_view_origin_vec[];
 
 extern u32 *func_0037BA88(u8 *arg0);
@@ -117,11 +102,8 @@ extern void part_spawn_large_tail_trail(u8 *arg0);
 extern void hrugis_init_flying_piece(u8 *arg0);
 extern void hrugis_start_timed_effect(u8 *arg0);
 extern void part_spawn_small_tail_trail(u8 *arg0);
-extern void *state_get_stored_pointer_value(void);
 extern void moby_l00_update_empty_4(void);
 extern void level_append_object(s32 a0, s32 a1, s32 a2, s32 a3);
-extern s32 moby_process_collision_hit(u8 *arg0, s32 a1, s32 a2, s32 a3);
-extern s32 snd_play_from_class_bank(s32 index, s32 value, u8 *object, s32 kind);
 extern void func_00308AF8(u8 *a0);
 extern void func_0037DFB8(u8 *a0);
 extern void func_0037D7A0(u8 *a0, s32 a1, f32 f12);
@@ -133,7 +115,6 @@ extern u8 *g_moby_pool_base;
 extern u8 g_group_state_buffer[];
 extern u8 g_effect_l10_record_table[];
 extern u8 g_mission_state[];
-extern SoundVoices g_sound_state;
 extern s32 g_unused_sda_word_a __attribute__((sda));
 extern s32 g_unused_sda_word_b __attribute__((sda));
 
@@ -151,7 +132,6 @@ extern void *r1_D_0012F86C_0037CC20 NOT_SDA;
 int hrugis_get_boss_difficulty(void) {
     return (int)r1_D_0012F86C_0037CC20;
 }
-
 
 
 /* Sets up the beam moby: starts it in state 1, always drawn, and scaled up from its class. */
@@ -227,7 +207,6 @@ void hrugis_update_sway_speed(u8 *moby) {
         break;
     }
 }
-
 
 
 /* func_L10_00417A38 uses the profile in L10_003170D0-qcopy.c. */
@@ -489,10 +468,6 @@ void snd_stop_moby_effect(u8 *moby) {
     *(s32 *)(vars + 0x26C) = -1;
 }
 
-extern f32 math_random_float_range(f32, f32);
-extern f32 math_random_angle(void);
-extern void vec_build_spherical_offset(void *, f32, f32, f32);
-extern void FastVecAdd(void *, void *, void *);
 extern u8 *g_spot_record_table __attribute__((sda));
 
 /* Sets up a small flying piece: puts it at a random spot around the chosen marker. */
@@ -562,10 +537,6 @@ extern void pulsing_light_init(u8 *arg0);
 extern void pulsing_light_draw_group_glows(u8 *arg0);
 extern void moby_noop_callback(void);
 extern s32 level_get_pending_value(void);
-extern u8 *moby_get_motion_data(u8 *arg0);
-extern f32 math_random_angle(void);
-extern f32 FastCos(f32 f12);
-extern s32 FastTweenColor(s32 a0, s32 a1, f32 f12);
 
 /* State 0 waits for func_L00_00367720, then sets the object up (with an optional
    callback pair); state 1 sets flag 0x1000 only in level 10 while
@@ -574,7 +545,6 @@ extern s32 FastTweenColor(s32 a0, s32 a1, f32 f12);
 extern f32 func_00309B38(f32 f12, f32 f13);
 extern void pulsing_light_init(u8 *arg0);
 extern u8 func_L10_00423780(void);
-extern s32 FastTweenColor(s32 a0, s32 a1, f32 f12);
 extern void moby_noop_callback(void);
 extern void pulsing_light_draw_group_glows(u8 *arg0);
 extern s32 g_current_map_index[] __attribute__((sda));

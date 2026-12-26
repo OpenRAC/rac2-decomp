@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawIndexedRibbonSegmentsVars {
@@ -8,20 +11,11 @@ typedef struct DrawIndexedRibbonSegmentsVars {
     /* 0x10 */ s32 unk_10;
 } DrawIndexedRibbonSegmentsVars;
 
-extern u64 GetEffectTextureDescriptor(int);
 extern int g_blend_field_a __attribute__((sda)), g_blend_field_b __attribute__((sda)), g_blend_field_c __attribute__((sda)), g_blend_field_d __attribute__((sda)), g_blend_field_e __attribute__((sda));
 extern int g_frame_color __attribute__((sda));
 extern float g_carrier_height_offset_c __attribute__((sda));
 extern char *g_moby_l17_pool MACRO_ADDR;
 extern char g_tether_origin_pos[];
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void add_vectors(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void draw_world_quad(void *, int, int);
 
 /* Draws successive textured ribbon segments from the indexed anchor. */
 void DrawIndexedRibbonSegments(Moby *obj)

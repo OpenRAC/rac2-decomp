@@ -14,6 +14,7 @@
 #include "structs/particles/growing_fading.h"
 #include "structs/particles/falling_smoke.h"
 #include "vector_math.h"
+#include "game/audio.h"
 
 /* ---- Particles ---- */
 
@@ -44,7 +45,6 @@ typedef struct {
 
 #define COUNT_MAX 32000 /* where update_count stops */
 
-extern MemoryCardState g_memcard_state;
 extern int g_save_menu_flags __attribute__((sda));
 extern int g_load_progress_counter __attribute__((sda));
 extern s32 g_weapon_wheel_slot_seven[] __attribute__((sda));
@@ -55,7 +55,6 @@ extern void menu_enter_pause_mode_three(void);
 extern void menu_enter_pause_mode_four(void);
 extern void menu_update_pause_widgets_us2(void);
 extern void menu_handle_pause_fade_timer(void);
-extern int UpdateSoundVoices(void);
 extern void moby_update_visible_objects(void);
 extern void menu_close_and_save_choices_us2(void);
 

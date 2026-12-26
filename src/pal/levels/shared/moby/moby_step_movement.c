@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/hopping_enemy.h"
 #include "structs/moby.h"

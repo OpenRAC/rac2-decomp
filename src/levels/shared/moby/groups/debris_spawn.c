@@ -1,14 +1,8 @@
 #include "common.h"
+#include "pvars/debris_piece2.h"
 #include "structs/moby.h"
-extern void euler_rotation_basis(void *, void *);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *, void *, float);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void vec_random_direction(void *, float, float);
+#include "vector_math.h"
+#include "game/math.h"
 extern void func_002A0F48(void *);
 
 /* Spawns a piece of flying debris from a parent moby with random speed, spin and lifetime. */
@@ -16,7 +10,7 @@ unsigned char *debris_spawn(Moby *parent, int kind, void *position, void *rotati
 {
     float scratch[4];
     Moby *debris = CreateMoby(kind);
-    unsigned char *debris_vars;
+    DebrisPiece2Vars *debris_vars;
     float angle, speed, unit;
     if (debris) {
         float ratio = parent->scale / parent->pclass->scale;
@@ -31,15 +25,15 @@ unsigned char *debris_spawn(Moby *parent, int kind, void *position, void *rotati
         debris->update_dist = 255;
         debris->draw_dist = 128;
         debris->collision = 0;
-        if (lifetime == 0) *(short *)(debris_vars + 0x30) = FloatToInt(math_random_float_range(60.0f, 120.0f));
-        else *(short *)(debris_vars + 0x30) = lifetime;
-        *(int *)(debris_vars + 0x34) = flags;
-        *(short *)(debris_vars + 0x32) = 0;
-        if (*(float *)(debris_vars + 0x38) == 0.0f) *(float *)(debris_vars + 0x38) = math_random_float_range(10.0f, 15.0f) * 0.00027777778f;
-        else *(float *)(debris_vars + 0x38) = gravity;
+        if (lifetime == 0) debris_vars->timer = FloatToInt(math_random_float_range(60.0f, 120.0f));
+        else debris_vars->timer = lifetime;
+        debris_vars->flags = flags;
+        debris_vars->bounces = 0;
+        if (debris_vars->gravity == 0.0f) debris_vars->gravity = math_random_float_range(10.0f, 15.0f) * 0.00027777778f;
+        else debris_vars->gravity = gravity;
         if (width != 0.0f) {
-            *(float *)(debris_vars + 0x3c) = width;
-            *(int *)(debris_vars + 0x34) |= 4;
+            *(float *)((char *)debris_vars + 0x3c) = width;
+            debris_vars->flags |= 4;
         }
         if (FastVecLength(velocity) == 0.0f) {
             angle = math_random_angle();
@@ -53,16 +47,16 @@ unsigned char *debris_spawn(Moby *parent, int kind, void *position, void *rotati
         } else qcopy(debris_vars, velocity);
         if (FastVecLength(spin) == 0.0f) {
             vec_random_direction(scratch, 0.052359886f, 0.10471977f);
-            qcopy((debris_vars + 0x10), scratch);
-        } else qcopy((debris_vars + 0x10), spin);
+            qcopy((debris_vars->angles), scratch);
+        } else qcopy((debris_vars->angles), spin);
         if (FastVecLength(scale) == 0.0f && ((float *)scale)[3] == 0.0f) {
             float scale_factor;
             qcopy(scratch, (debris->pclass->bsphere));
             scale_factor = debris->scale * 0.0009765625f;
             FastVecScale(scratch, scratch, scale_factor);
             scratch[3] = scratch[3] * scale_factor;
-            qcopy((debris_vars + 0x20), scratch);
-        } else qcopy((debris_vars + 0x20), scale);
+            qcopy((debris_vars->probe_offset), scratch);
+        } else qcopy((debris_vars->probe_offset), scale);
         func_002A0F48(debris);
     }
     return debris;

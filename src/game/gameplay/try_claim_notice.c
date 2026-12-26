@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/text.h"
 
 /* The single on-screen notice slot: D_001A8C64 is its owner (0 = free), D_001B1D48 the text id.
  * A global that is both read and written here is reached under two names (the `_1` alias for the
@@ -10,7 +11,6 @@ extern int g_hero_style_state MACRO_ADDR;
 extern int g_hero_style_state_gp __attribute__((sda));
 extern int g_notice_text_id MACRO_ADDR;
 extern int g_notice_text_id_store MACRO_ADDR;
-extern char *GetLocalizedString(int);
 extern void resident_msg_box_init_long(int, int);
 
 /* Tries to take the notice slot for an owner and show a text. */

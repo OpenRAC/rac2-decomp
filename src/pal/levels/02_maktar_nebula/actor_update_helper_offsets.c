@@ -3,33 +3,29 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/camera.h"
 
 extern s32 g_group_max_index[] __attribute__((sda));
 extern f32 g_cutscene_camera_time __attribute__((sda));
 extern f32 g_cutscene_camera_angle __attribute__((sda));
-extern s32 moby_is_state_six(char *);
 extern s32 moby_is_state_one_cleared_vars(char *);
-extern s32 math_random_int_below(s32);
-extern s32 moby_has_free_child_slot_state2(char *);
 extern s32 arena_is_entity_far_from_hero(char *);
-extern f32 vec_distance_xy(char *, char *);
 extern unsigned char g_game_flag_table[0x100];
 extern int arena_get_challenge_save_index(int);
 extern int arena_start_announcer_message(char *, int);
 extern s32 g_frame_l02_counter;
-extern s32 math_random_int_range(s32, s32);
 extern s32 arena_start_announcer_message(char *, s32);
 extern u8 g_game_flag_table[];
 extern u8 g_item_slot_to_record[];
-extern s32 PadPressedWithin(s32, s32, s32 *);
 extern s32 arena_get_challenge_save_index(s32);
-extern s32 flag_is_byte_set(void);
 extern const s32 g_actor_idle_message_count_limit __attribute__((sda));
 extern s32 g_actor_message_delay_base __attribute__((sda));
 extern s32 g_player_stats;
-extern s32 fast_dec_word_timer(void *);
 extern void *cam_alloc_override_slot_pal(s32);
-extern void cam_end_override(void *);
 extern f32 g_helper_offset_a_x __attribute__((sda));
 extern f32 g_helper_offset_a_y __attribute__((sda));
 extern f32 g_helper_offset_a_z __attribute__((sda));
@@ -56,14 +52,14 @@ void actor_update_helper_offsets_pal(Moby *moby) {
         if (cam_slot == 0) {
             vars->camera = cam_alloc_override_slot_pal(5);
         } else {
-            u8 *target_moby = (void *)vars->boss;
+            Moby *target_moby = (void *)vars->boss;
 
             if (target_moby != 0) {
-                if (*(s16 *)(target_moby + 0xAA) == MOBY_CLASS_CHAINBLADE) {
+                if (target_moby->oclass == MOBY_CLASS_CHAINBLADE) {
                     cam_slot->x = g_helper_offset_b_x;
                     (((Vec3f *)vars->camera))->y = g_helper_offset_b_y;
                     (((Vec3f *)vars->camera))->z = g_helper_offset_b_z;
-                } else if (*(s16 *)(target_moby + 0xAA) == MOBY_CLASS_B2_BRAWLER_LEGS) {
+                } else if (target_moby->oclass == MOBY_CLASS_B2_BRAWLER_LEGS) {
                     cam_slot->x = g_helper_offset_c_x;
                     (((Vec3f *)vars->camera))->y = g_helper_offset_c_y;
                     (((Vec3f *)vars->camera))->z = g_helper_offset_c_z;

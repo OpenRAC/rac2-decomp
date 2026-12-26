@@ -2,22 +2,17 @@
 #include "structs/moby_blocks.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 /* func_L13_0040A3B0 is a unit of its own: it needs the opt-in clear profile
    (-frac2-zero-ti-barrier, docs/build/compiler-notes.md), as its level-0 twin func_L00_003BFF68 does. */
 
 
-extern float vec_get_heading_angle(char *a0, void *out, char *a2);
-
 /* The four floats are declared before the two other arguments, which sets the order this caller
    evaluates them in (the registers are the same either way), as for func_L00_003BFF68. */
 extern float math_approach_target_with_direction_mode(void *out, float f12, float f13, float f14, float f15, char *in, int a2);
 
-extern void euler_rotation_basis(void *out, void *in);
-
-extern void multiply_matrix3x3(char *a0, char *a1, void *a2);
-
-extern float math_fabs(float f);
 
 /* Copies the caller's 16-byte block into a stack scratch area, runs the starter on it, then
    fills the scratch area's upper half from the state block's 0xB4 float and the pair helper

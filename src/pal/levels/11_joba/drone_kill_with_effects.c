@@ -1,27 +1,19 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/tumbling_fighter.h"
 #include "structs/moby.h"
 
-extern int PlayMobySound(int, int, char *);
-extern float math_random_float_range(float, float);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
 extern void func_PAL_002A0F68(char *);
 extern char *SpawnExplosion_pal(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern int snd_play_from_class_bank(int, int, void *, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void func_PAL_002A0F68(char *);
-extern void moby_set_state(void *, int, int);
-extern void vec_random_direction(float *, float, float);
 extern void drone_kill_with_effects(char *);
-extern void vec_random_direction(float *out, float a, float b);
-extern float math_random_float_range(float a, float b);
 extern void part_spawn_masked_debris_pal(char *self, int mask, float *arg2, unsigned char arg3,
                            float f0, float f1, float f2, float f3);
-extern int PlayMobySound(int index, int a1, char *a2);
-extern void moby_detach_manipulator(char *list, char *node);
 
 /* Spawns the object's jitter effect while its flag byte is set, then retires the state. */
 void drone_kill_with_effects_pal(Moby *obj)

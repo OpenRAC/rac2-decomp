@@ -1,9 +1,7 @@
-#include "names.h"
-
+#include "common.h"
 
 extern unsigned int g_current_map_index_word[] __attribute__((sda));
 
-typedef int s32;
 
 extern s32 g_current_map_index_signed;
 

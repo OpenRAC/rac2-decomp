@@ -5,6 +5,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/hero.h"
+#include "game/audio.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartSpawnVars {
@@ -84,55 +90,20 @@ extern char *g_moby_record_table __attribute__((sda));
 
 extern int moby_get_kind_slot(u8 *object);
 
-extern int path_follow_nodes(char *object, unsigned int entry);
-
-extern int path_set_follower_nodes(void *object, void *entry, int count, int value);
 
 extern int vec_find_point_nearest_wanted_distance(char *object, char *entry, float base);
 
-extern float path_l01_compute_segment_lengths(void *entry);
 
 extern int AdvancePointAlongPolyline(char *object, unsigned int entry, void *out, int current, int direction, float step);
 
-extern void FastVecAdd(char *first, char *second, char *third);
-
-extern void FastVecCross(char *first, char *second, char *third);
-
-extern void vec_scale_to_length(char *dst, char *src, float x);
-
-extern float math_random_angle(void);
-
-extern void math_build_axis_angle_quat(void *a, void *b, float f);
-
-extern void FastVecScale(char *a, char *b, float f);
-
-extern void lerp_vector(char *dst, char *src, char *extra, float f);
-
-extern void vec_rotate_by_quaternion(char *a, char *b, char *c);
-
-extern float fast_subtract_rotations(float a, float b);
-
-extern void gfx_add_draw_callback_first(char *table, char *object);
 
 extern char g_projectile_draw_callback[];
 
 extern void sprite_reset_large_record(void *p);
 
-extern long long GetEffectTextureDescriptor(int id);
-
-extern int math_random_int_range(int lo, int hi);
-
-extern float fast_arc_tan(float x, float y);
 
 extern float func_00282E80_1(char *a, char *b);
 
-extern float math_random_angle(void);
-
-extern void euler_to_matrix(void *dst, void *src);
-
-extern float math_random_float_range(float lo, float hi);
-
-extern void draw_world_quad(void *dst, void *src, int flag);
 
 extern char D_L09_001BF98C0[];
 
@@ -178,9 +149,6 @@ extern int func_002B6228_1(char *object, unsigned int entry, int value, int flag
 
 extern int FastDecTimer(void *p);
 
-extern int fast_dec_byte_timer(void *p);
-
-extern int PlayMobySound(int a, int b, char *c);
 
 extern void SetDeathBits(char *a, int b, int c);
 
@@ -189,21 +157,14 @@ extern void DeleteMoby(void *entry);
 extern char *SpawnExplosion(void *p, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
                           float f1, float f2, int s1, int s2, int s3, int s4);
 
-extern float fast_vec_dist(char *a, char *b);
 
 extern void moby_update_ground_check(void *object);
 
 extern char g_camera_l09_position[];
 
-extern int fast_dec_word_timer(void *a0);
-
-extern void get_moby_color(char *object, int *out0, int *out1, int *out2);
-
-extern void set_moby_color(char *object, int a, int b, int c);
 
 extern void DeleteMoby(void *entry);
 
-extern float vec_distance_xy(char *a, int b);
 
 extern int func_L09_0033E690_1(char *object, int index, float value);
 
@@ -348,7 +309,7 @@ void part_spawn_targeted_spark_quad(Moby *object)
 {
     LOC local;
     PartSpawnVars *frame;
-    char *data;
+    HoverTankVars *data;
     float len;
     float scale;
     int color;
@@ -363,10 +324,10 @@ void part_spawn_targeted_spark_quad(Moby *object)
     local.k0 = local.k1 = local.k2 = local.k3 = color;
     data = D_L09_001BF98C0;
     local.v220 = 0.0f;
-    local.f216 = fast_arc_tan(*(float *)(data + 0x140) - object->position[0],
-                               *(float *)(data + 0x144) - object->position[1]);
-    len = func_00282E80_1(object->position, data + 0x140);
-    local.f212 = -fast_arc_tan(len, *(float *)(data + 0x148) - object->position[2]);
+    local.f216 = fast_arc_tan(data->aim.position[0] - object->position[0],
+                               data->aim.position[1] - object->position[1]);
+    len = func_00282E80_1(object->position, &data->aim);
+    local.f212 = -fast_arc_tan(len, data->aim.position[2] - object->position[2]);
     local.v208 = math_random_angle();
     euler_to_matrix(&local.m00, &local.v208);
     local.v192 = object->position[0];
@@ -387,7 +348,7 @@ void part_spawn_targeted_trail_sparks(Moby *object)
     LOC local;
     float pos[3];
     PartSpawnVars *frame = object->pvars;
-    char *data;
+    HoverTankVars *data;
     float len;
     float scale;
     int color;
@@ -405,10 +366,10 @@ void part_spawn_targeted_trail_sparks(Moby *object)
     local.v220 = 0.0f;
     local.k0 = local.k1 = local.k2 = local.k3 = color + 0x103080;
     data = g_hero_l09_aux_state;     /* the level's target point: three floats at +0x140 */
-    local.f216 = fast_arc_tan(*(float *)(data + 0x140) - pos[0],
-                               *(float *)(data + 0x144) - pos[1]);
-    len = func_00282E80_1(pos, data + 0x140);
-    local.f212 = -fast_arc_tan(len, *(float *)(data + 0x148) - pos[2]);
+    local.f216 = fast_arc_tan(data->aim.position[0] - pos[0],
+                               data->aim.position[1] - pos[1]);
+    len = func_00282E80_1(pos, &data->aim);
+    local.f212 = -fast_arc_tan(len, data->aim.position[2] - pos[2]);
     local.v208 = math_random_angle();
     euler_to_matrix(&local.m00, &local.v208);
     local.v192 = pos[0];

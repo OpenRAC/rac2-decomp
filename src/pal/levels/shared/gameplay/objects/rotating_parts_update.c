@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 /* func_PAL_L00_003EF3D8, the PAL copy of func_L00_003EB0C0: the same C at 50 Hz (rates scale
    by 6/5), where the entry count goes from 80 to 79 and the freed last slot, entries + 79 * 0x50,
@@ -11,17 +13,11 @@ extern void BuildObjectAttachmentTransforms(char *, void *, int, int, int, int, 
 
 extern void DeleteMoby(char *);
 
-extern void euler_rotation_basis(void *, void *);
 
-extern float FastSin(float);
+extern void moby_bob(char *, void *, void *, float, float, float);
 
-extern void math_update_wrapped_angle_offset(char *, void *, void *, float, float, float);
+extern void moby_wobble(char *, float, void *, float, void *, float);
 
-extern void moby_scale_owner_words_by_angles(char *, float, void *, float, void *, float);
-
-extern void multiply_matrix3x3(void *, void *, void *);
-
-extern void mat_get_euler_angles(void *, void *);
 
 extern void moby_update_attached_transforms(char *, void *);
 
@@ -85,10 +81,10 @@ void rotating_parts_update_pal(Moby *self)
         if (g_tutorial_points != vars->level)
             break;
         if (vars->firstStep > 0.0f)
-            math_update_wrapped_angle_offset(self, &vars->firstAngle, &vars->firstVelocity, vars->firstSpeed,
+            moby_bob(self, &vars->firstAngle, &vars->firstVelocity, vars->firstSpeed,
                           vars->firstStep * 0.0003490659f, vars->height);
         if (vars->secondStep > 0.0f) {
-            moby_scale_owner_words_by_angles(self, vars->secondSpeed * 0.01745329424738884f, &vars->secondAngle,
+            moby_wobble(self, vars->secondSpeed * 0.01745329424738884f, &vars->secondAngle,
                           vars->secondStep * 0.0003490659f, &vars->secondVelocity, 0.0069813184f);
             if (vars->update)
                 euler_rotation_basis(self->rot_rows, self->rot);

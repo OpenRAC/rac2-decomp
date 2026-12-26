@@ -1,7 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
-
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 typedef struct {
     u8 pad00[0x30];
@@ -19,11 +20,6 @@ extern MobList g_l14_mob_list;
    makes of it there. */
 extern int g_current_map_index __attribute__((sda));
 
-extern void anim_start_startup_animations(void);
-
-extern void UpdateEquipmentPieces(void *);
-
-extern void math_store_angle_update_result(void *, void *, int, int, float);
 
 extern void moby_copy_group_word_to_members(void);
 

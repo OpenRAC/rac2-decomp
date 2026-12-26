@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosEntityApplyVars {
@@ -10,9 +11,6 @@ typedef struct AranosEntityApplyVars {
     /* 0x37C */ s32 unk_37C;
 } AranosEntityApplyVars;
 
-
-extern void moby_set_state(char *, int, int);
-extern int route_check_points(int, char *, char *);
 
 /* hands an active entity a corrected world position: when its state check passes, switches it
    to state 7 and copies the position into its state block */

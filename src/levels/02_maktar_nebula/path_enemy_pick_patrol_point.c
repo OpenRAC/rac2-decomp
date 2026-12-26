@@ -2,6 +2,9 @@
 #include "pvars/path_follower_ai.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 /* func_L02_003CAE68 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. */
@@ -11,15 +14,6 @@ extern u16 *g_entity_group_lists[];
 extern u8 *D_L02_001B359C_1[] __attribute__((sda));
 extern int g_group_max_index __attribute__((sda));
 
-extern void lerp_vector(Vec4f *, Vec4f *, Vec4f *, float);
-extern float fast_vec_dist(Vec4f *, Vec4f *);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(char *, char *, Vec4f *);
-extern void path_clamp_move_to_area(Vec4f *, char *, char *, int, float);
-extern float math_closest_point_on_segment(Vec4f *, char *, char *, u8 *);
-extern float vec_distance_xy(void *, u8 *);
 
 /* Builds the actor's target point: the path's middle point plus an offset of `len` (the distance
    from that middle point to the path's first point) at a random angle (func_002A7940), adjusted by

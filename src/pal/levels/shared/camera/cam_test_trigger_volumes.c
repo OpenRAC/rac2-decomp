@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/camera.h"
+#include "game/collision.h"
+#include "game/math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -8,9 +10,6 @@ extern char *g_camera_def_table __attribute__((section(".sdata")));
 extern char *g_follow_camera_object;
 extern float math_fabs(float);
 extern float vec_distance_xy(char *, char *);
-extern int IsPointInCuboid(char *, int);
-extern int coll_point_inside_record_volume(char *, int);
-extern int coll_is_point_inside_unit_sphere(char *, int);
 typedef struct { char pad[0x30]; char pos[16]; char rest[0x40]; } Entry_b0898;
 extern Entry_b0898 *g_aranos_launch_poses __attribute__((section(".sdata")));
 
@@ -34,16 +33,16 @@ int cam_test_trigger_volumes_pal(char *trigger)
     }
     if ((unsigned int)(g_hero.state.current - 0x62) >= 2 && g_hero.motion.flat_speed > 0.020000001f) return 0;
     if (*(int *)(params + 0xC) >= 0) {
-        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy((&g_hero.motion), g_aranos_launch_poses[*(int *)(params + 0xC)].pos) < 3.0f) return 1;
-        if (IsPointInCuboid(&g_hero.motion, *(int *)(params + 0xC))) return 1;
+        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy((g_hero.motion.pos), g_aranos_launch_poses[*(int *)(params + 0xC)].pos) < 3.0f) return 1;
+        if (IsPointInCuboid(g_hero.motion.pos, *(int *)(params + 0xC))) return 1;
     }
     if (*(int *)(params + 0x10) >= 0) {
-        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy((&g_hero.motion), g_aranos_launch_poses[*(int *)(params + 0x10)].pos) < 3.0f) return 1;
-        if (coll_point_inside_record_volume(&g_hero.motion, *(int *)(params + 0x10))) return 1;
+        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy((g_hero.motion.pos), g_aranos_launch_poses[*(int *)(params + 0x10)].pos) < 3.0f) return 1;
+        if (coll_point_inside_record_volume(g_hero.motion.pos, *(int *)(params + 0x10))) return 1;
     }
     if (*(int *)(params + 8) >= 0) {
-        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy((&g_hero.motion), g_aranos_launch_poses[*(int *)(params + 8)].pos) < 3.0f) return 1;
-        if (coll_is_point_inside_unit_sphere(&g_hero.motion, *(int *)(params + 8))) return 1;
+        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy((g_hero.motion.pos), g_aranos_launch_poses[*(int *)(params + 8)].pos) < 3.0f) return 1;
+        if (coll_is_point_inside_unit_sphere(g_hero.motion.pos, *(int *)(params + 8))) return 1;
     }
     *(short *)(params + 0x26) = 1;
     return 0;
@@ -63,16 +62,8 @@ extern void FastVecSub(char *, char *, char *);
 extern float FastVecDot(char *, char *), FastVecLength(char *);
 extern void FastVecScale(char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
-extern int cam_claim_request_slot(char *);
-extern int cam_release_request_slot(char *);
 extern int cam_test_trigger_volumes_pal(char *);
 extern int g_pad_pressed_flags;
-extern void follow_camera_set_distance(int, float, float);
-extern void follow_camera_no_pull_back(void);
-extern void follow_camera_set_height(float, float);
-extern void follow_camera_set_look_height(int, float, float);
-extern void follow_camera_set_auto_pitch(float);
-extern void set_follow_camera_orbit_clamp_mode(int);
 extern void follow_camera_set_view_offset_pal(float, float, float);
 
 /* Initializes and updates the aim - camera volume, including follow - camera offsets. */
@@ -119,7 +110,7 @@ run:
         position[1] = ((Row *)g_camera_def_table)[camera->def_index].position[1];
         position[2] = ((Row *)g_camera_def_table)[camera->def_index].position[2];
         position[3] = 0.0f;
-        FastVecSub(to_position, (char *)position, (char *)(&g_hero.motion));
+        FastVecSub(to_position, (char *)position, (char *)(g_hero.motion.pos));
         height = FastVecDot(to_position, (char *)(g_hero.gravity_dir));
         FastVecScale(gravity_offset, (char *)(g_hero.gravity_dir), height);
         FastVecSub(horizontal, to_position, gravity_offset);
@@ -146,13 +137,13 @@ run:
         *(float *)(reset + 0x28) = *(float *)(params + 0x44);
         follow->look_height = *(float *)(params + 0x40);
         FastVecScale(gravity_offset, (char *)(g_hero.gravity_dir),  - tail->height);
-        FastVecAdd(state->target.origin, (char *)(&g_hero.motion), gravity_offset);
+        FastVecAdd(state->target.origin, (char *)(g_hero.motion.pos), gravity_offset);
         FastVecSub(tail, (char *)position, state->target.origin);
         qcopy(state->orbit.eased_offset, tail);
         FastVecScale(gravity_offset, (char *)(g_hero.gravity_dir),  - follow->look_height);
-        FastVecAdd(state->target.look, (char *)(&g_hero.motion), gravity_offset);
+        FastVecAdd(state->target.look, (char *)(g_hero.motion.pos), gravity_offset);
         qcopy(state->target.eased_look, state->target.look);
-        qcopy(follow, (char *)(&g_hero.motion));
+        qcopy(follow, (char *)(g_hero.motion.pos));
         qcopy(state->target.eased, follow);
         qcopy(state, camera_position);
         qcopy(state->collision.eye, camera_position);
@@ -196,9 +187,9 @@ extern void UpdateVolumeAimCamera_pal(Camera *);
    entry's own pointer at +0x1C) and clears its flag half-word at +0x26 and its word at
    +0x20, but only when the entry is still idle, the global gate allows it and the extra
    check accepts the owner. */
-int cam_update_entry_reset_pal(char *trigger)
+int cam_update_entry_reset_pal(Camera *trigger)
 {
-    char *params = *(char **)(g_camera_def_table + *(short *)(trigger + 0x84) * 0x20 + 0x1C);
+    char *params = *(char **)(g_camera_def_table + trigger->def_index * 0x20 + 0x1C);
 
     if (*(short *)(params + 0x26) != 0) {
         return 0;

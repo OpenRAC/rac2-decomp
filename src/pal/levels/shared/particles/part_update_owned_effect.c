@@ -1,7 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 /* func_PAL_L00_003EAE90, the PAL copy of func_L00_003E6C10: the same C, where the
    fade threshold 38 becomes 32, the fade length is scaled to 50 Hz and 30/55 become 25/46.
@@ -20,18 +22,6 @@ typedef struct {
     char *owner;
 } Effect;
 extern Effect *g_blast_l00_pool MACRO_ADDR;
-extern void vec_clear_128(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int FastTweenColor(int, int, float);
-extern float math_square(float);
-extern float math_ease_out_quad(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastAddRotations(float, float);
-extern int math_random_int_range(int, int);
-extern int fast_dec_word_timer(void *);
-extern void gravity_get_up_direction(void *, void *, int);
 
 /* Updates every effect record owned by an object: fades, moves and spins them, then frees them when they are done (PAL: 50 Hz timings). */
 void part_update_owned_effect_pal(char *owner)

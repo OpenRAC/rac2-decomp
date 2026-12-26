@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/impact.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -24,21 +29,9 @@ extern float g_target_l03_angle_degrees __attribute__((sda));
 extern char g_vec4_offset_table[] SDATA(D_L03_001B0470);
 extern int g_current_map_index MACRO_ADDR;
 extern int g_frame_l03_counter;
-extern char *moby_get_hit(char *, int, int);
-extern void moby_set_state(char *, int, int);
 extern void value_set_entry_by_index_pal(int, int);
-extern int PlayMobySound(int, int, char *);
-extern void set_vector_unit_z(void *);
-extern void vec_set_length_xy(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_set_direction_with_complement(void *, void *, float);
 extern void cam_moby_init_tracking_pal(char *, int, int, void *, void *, u8, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void mat_get_euler_angles(void *, void *);
 extern void part_spawn_masked_debris_pal(char *, int, void *, u8, float, float, float, float);
-extern void vec_random_direction(void *, float, float);
 extern void trash_can_debris_update_pal(char *);
 extern int math_random_int_below(int), cam_moby_update_pal(char *);
 extern char *cam_moby_create_pal(char *, int, int, int, void *, void *, void *, u8, float, float);
@@ -55,7 +48,7 @@ void collision_triggered_spawner_update_pal(Moby *obj)
     float temporary[4] __attribute__((aligned(16)));
     float angles[4] __attribute__((aligned(16)));
     CollisionTriggeredSpawnerUpdateVars *vars = obj->pvars;
-    char *collision = moby_get_hit(obj, 0x10000, 0);
+    Impact *collision = moby_get_hit(obj, 0x10000, 0);
     int i, dialogue;
     float value;
 
@@ -89,7 +82,7 @@ void collision_triggered_spawner_update_pal(Moby *obj)
         PlayMobySound(0, 0, obj);
         set_vector_unit_z(velocity);
         if (collision)
-            vec_set_length_xy(target, collision + 0x10, g_target_approach_speed * 0.020000001f);
+            vec_set_length_xy(target, collision->push, g_target_approach_speed * 0.020000001f);
         else
             vec_set_length_xy(target, (g_hero.rot_matrix), g_target_approach_speed * 0.020000001f);
         target[2] = g_target_height_speed * 0.020000001f;
@@ -141,7 +134,7 @@ void collision_triggered_spawner_update_pal(Moby *obj)
     case 4:
         return;
     }
-    if (collision && *(float *)(collision + 0x2C) >= 3.0f) {
+    if (collision && collision->damage >= 3.0f) {
         moby_set_state(obj, 4, -1);
         obj->collision = 0;
         obj->flags = (obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & ~0x1000;

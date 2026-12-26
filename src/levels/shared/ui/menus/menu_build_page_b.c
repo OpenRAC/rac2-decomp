@@ -1,13 +1,8 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
+#include "game/text.h"
 
-extern void prompt_bar_init(char *p, void *argument, void *table);
-extern char *GetLocalizedString(int);
-extern void prompt_bar_set_texts(char *p, int a, int b, int c);
-extern void prompt_bar_set_text_offsets(char *p, float a, float b, float c, float d, float e, float f);
-extern void prompt_bar_set_spacing(char *p, float f);
-extern int *ui_use_cell(int size, int count);
-extern void *pool_alloc_cell(void *argument);
 
 extern int menu_update_two_part_flags_b(char *object, int flags);
 extern int menu_update_two_part_flags_c(char *object, int flags);

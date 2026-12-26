@@ -1,16 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern void vec_random_direction(void *, float, float);
-extern int math_random_int_below(int);
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float IntToFloat(int);
-extern float math_fabs(float);
-extern int FastTweenColor(int, int, float);
 extern unsigned char *part_spawn_fading(void *, int, int, int, int, int, int, float);
 extern Vec4 g_camera_l01_position;
 extern int g_oozla_intro_stage;

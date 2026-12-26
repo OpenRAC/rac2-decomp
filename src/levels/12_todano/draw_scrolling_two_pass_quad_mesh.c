@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/collision.h"
 
 
 extern int g_quad_l12_packet_texture_id __attribute__((sda));
@@ -37,12 +39,8 @@ typedef struct {
 
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void draw_world_quad(void *, void *, int);
-extern int coll_point_inside_region(void *point, int index);
 extern void gfx_add_draw_callback_first(void (*callback)(u8 *), void *object);
 extern void gfx_add_draw_callback_third(void (*callback)(u8 *), void *object);
-extern float FastSin(float angle);
-extern float math_random_float_range(float low, float high);
-extern float vec_distance_xy(void *a, void *b);
 
 /* Draws the water-like mesh twice with scrolling texture. */
 void DrawScrollingTwoPassQuadMesh(Moby *object)
@@ -115,7 +113,7 @@ void UpdateWaveMesh(Moby *object)
         }
         break;
     case 1:
-        if (coll_point_inside_region(&g_hero.motion, data->cuboid))
+        if (coll_point_inside_region(g_hero.motion.pos, data->cuboid))
             return;
         gfx_add_draw_callback_first(DrawScrollingTwoPassQuadMesh, object);
         g_water_wave_state_id = 1;

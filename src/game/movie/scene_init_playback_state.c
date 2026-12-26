@@ -1,5 +1,5 @@
-#include "include_asm.h"
 #include "common.h"
+#include "game/render.h"
 typedef struct { char pad00[0x20]; short active; short slot; } Sel52C00;
 
 extern Sel52C00 g_hero_moby_default;
@@ -21,7 +21,6 @@ typedef struct {
 extern World g_scene_start_loader_ranges;
 extern State g_scene_start_playback_record;
 
-extern void gfx_select_packet_buffer_setup(void);
 extern void level_transition_scene_start(int);
 
 /* Starts a scene: resets the fade, sets up its memory block and marks the scene as running. */

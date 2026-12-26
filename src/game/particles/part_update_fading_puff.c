@@ -1,8 +1,8 @@
 #include "structs/particle.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
+#include "game/math.h"
 
-extern void vec_transform_or_copy(void *out, void *vector);
 
 /* Returns the fraction remaining / lifetime. */
 static __inline__ float ParticleLifetimeFraction(float remaining, float lifetime)

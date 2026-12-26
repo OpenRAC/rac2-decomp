@@ -9,6 +9,9 @@
 #include "structs/particles/fading_drift_alt.h"
 #include "structs/particles/growing_fading.h"
 #include "vector_math.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 typedef union {
     VecQuad q;
@@ -37,7 +40,6 @@ extern void func_00300190_1(void *out, void *position); /* vec_transform_or_copy
 extern float func_00282C48_4(float value); /* math_fabs */
 
 /* Turns a vector along with what the hero stands on (assumed). */
-extern void shop_trigger_current_state_effect(void *out, void *vector);
 
 /* Updates a particle that fades in or out while it drifts and falls. It is removed when its life runs out. */
 void part_l00_update_fading_effect_2(Particle *particle)
@@ -358,10 +360,8 @@ extern void *tab_screen_get_selected_value(int tabs); /* a text */
 extern MenuEntry *tab_screen_get_selected_entry(int tabs);
 extern int list_page_get_selected_record(int page); /* a MenuEntry * */
 extern int list_menu_get_selected_record(int list); /* a MenuEntry * */
-extern void menu_start_action(MenuAction *action);
 
 extern void SetupGifPaging(long arg);
-extern void DoGifPaging(void);
 /* KEPT: the same two by other linker names, which are part of the object. */
 extern void func_0027C540_1(long arg); /* SetupGifPaging */
 extern void func_0027C540_2(long arg); /* SetupGifPaging */
@@ -1052,7 +1052,6 @@ int stub_l00_return_one(void)
     return 1;
 }
 
-extern void FastMemSet(void *memory, unsigned int value, int size);
 extern char g_level_work_area[];
 extern char g_controller_level_state[];
 extern char g_work_area_clear_buffer[] __attribute__((sda));

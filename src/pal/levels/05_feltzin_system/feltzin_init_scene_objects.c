@@ -1,20 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/moby.h"
 
 /* func_PAL_L05_003168F8, the PAL copy of func_L05_00314E28: the same C with the 50 Hz timers and
    speeds rescaled, plus a D_001A79F0 != 0x33 guard on the 0xFA0 effect. */
 
-extern void vec_fast_to_int_helper(char *, char *);
-extern void quaternion_to_rotation_basis(char *, char *);
-extern void anim_start_startup_animations(void);
 extern void update_equipment_pieces_pal(char *);
-extern void math_store_angle_update_result(char *, char *, int, int, float);
-extern void moby_compute_local_point(char *, char *, float, float, float);
 extern char *moby_spawn_large_explosion_pal(char *, int, int, int, int, int, int, int, int, int, int, float);
-extern int math_random_int_below(int kind);
-extern float math_random_signed_float_range(float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern char *moby_spawn_shot_effect_pal(char *, char *, char *, int, int, int, int, int, float);
 
 typedef struct {

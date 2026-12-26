@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/ui.h"
-
+#include "game/particles.h"
 
 
 extern void F624a0727_FUN_00336A78(char *target);
@@ -24,7 +24,6 @@ extern int Ffb202470_FUN_0033AB50(char *p);
 void prompt_bar_set_extras_enabled(UiPromptBar *bar, s32 enabled) { bar->extras_enabled = enabled; }
 
 extern void widget_set_position(void *, float, float, float, float);
-extern void sprite_set_frame(void *, float);
 
 /* Moves the icons and text of the button prompt bar to the bar position each frame. */
 void prompt_bar_update(UiPromptBar *object) {

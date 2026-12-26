@@ -1,37 +1,25 @@
-#include "names.h"
-/* func_PAL_L05_0041E5C8, the PAL copy of func_L05_00419888: the same C, where rename func_L05_0041A218 becomes func_PAL_L05_0041EF70; rename func_L05_00419F10 becomes func_PAL_L05_0041EC50. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/render.h"
+/* func_PAL_L05_0041E5C8, the PAL copy of func_L05_00419888: the same C, where rename func_L05_0041A218 becomes func_PAL_L05_0041EF70; rename func_L05_00419F10 becomes func_PAL_L05_0041EC50. */
 #include "pvars/feltzin_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 
-extern void FastVecAdd(void *a, void *b, void *c);
-
-extern float fast_vec_dist(void *, void *);
-
-extern int snd_play_from_class_bank(int, int, char *, int);
-
-extern void DeleteMoby(void *);
-
 /* Same shape as func_L05_004260B8, on its own data slot and with its own tail. */
 /* Turns the object towards the global target and clamps its aim cone; a target within
    half a unit takes the fast path, the rest the slow one (an angle step and an update). */
 extern void stub_l05_empty_pal(void *);
-extern int fast_dec_word_timer(void *);
-extern float vec_distance_xy(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int GetCollHitMaterial(void);
 extern void part_spawn_sprite_pair_burst_pal(void *, int, u32, void *);
-extern float coll_project_point_on_segment(void *, void *, void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
 extern int coll_process_hit(void *, int, void *, void *, float);
-extern void QueueMobyImpact(void *, HitInfo *);
 extern void light_spot_add_nearby_object(void *);
-extern void gfx_add_draw_callback_third(void *, void *);
 extern void gfx_draw_energy_blast(void *);
 extern char g_projectile_target_pos[], g_camera_l05_state[];
 extern u8 *g_nearby_l05_mobys[];

@@ -1,7 +1,6 @@
-#include "ps2_hw.h"
-#include "names.h"
-#include "include_asm.h"
+#include "common.h"
 #include "enums/item_id.h"
+#include "game/gameplay.h"
 
 extern int func_00115DA8_1(char *, char *, ...);
 
@@ -46,7 +45,6 @@ void text_format_number_with_separators(char *dst, int value)
 /* func_002FA880 is matched in 002F9BC0-vendor-g8.c. */
 
 
-
 extern volatile int g_special_items_bought_flags[] __attribute__((sda));
 extern void shop_mark_item_owned(int);
 
@@ -63,7 +61,6 @@ void shop_mark_bought_special_items_owned(void)
 }
 
 
-extern void load_request_disc_read_break(void);
 extern int g_shop_preview_vendor_state[];
 
 /* Stops the shop preview and clears its two active flags. */

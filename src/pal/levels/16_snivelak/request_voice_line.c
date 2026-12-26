@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/save.h"
+#include "vector_math.h"
+
 #include "pvars/snivelak.h"
 #include "structs/music.h"
 #include "structs/moby.h"
@@ -33,18 +38,12 @@ extern s32 func_313EA0(s32);
 extern u8 *g_beam_definition_table[] __attribute__((sda));
 extern u8 g_snivelak_boss_state;
 extern void RequestVoiceLine(u8 *, s32);
-extern s32 fast_dec_word_timer(void *);
 extern u8 *g_path_l16_table[];
-extern s32 FloatToInt(float);
-extern s32 moby_apply_damage_to_object(void *, void *, s32);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 extern u8 *g_moby_instance_table[] __attribute__((sda));
 extern s32 g_group_id_limit[] __attribute__((sda));
-extern MusicStreamState g_music_state;
 extern int g_snivelak_anim_params[];
 extern void STUB_printf(void *);
-extern void *moby_get_hit(void *, s32, s32);
-extern s32 coll_test_point(void *, s32, void *, float);
 
 /* Asks the engine to load voice line idx, from the first table below 20 and the second from 20 up,
    unless a load is active or pending or that line is already the current one. The arms are written
@@ -74,7 +73,6 @@ void RequestVoiceLine_pal(Moby *moby, s32 idx)
     }
 }
 
-extern s32 math_random_int_below(s32);
 extern void snd_play_unplayed_voice_line(u8 *, s32, s32);
 extern void RequestVoiceLine_pal(Moby *, s32);
 
@@ -106,12 +104,7 @@ void snd_play_unplayed_voice_line_pal(Moby *moby, s32 start, s32 end)
     RequestVoiceLine_pal(moby, start + index);
 }
 
-extern void moby_set_state(void *, s32, s32);
 extern void part_start_record_effect_by_index_pal(s32, s32);
-extern void script_queue_keyed_request(s32, s32);
-extern void moby_set_flag_bit(void *, s32);
-extern void level_capture_checkpoint_state(void *, void *);
-extern int MemcardSave(s32, s32);
 extern void snd_play_unplayed_voice_line_pal(Moby *, s32, s32);
 extern void snivelak_clean_up_arena_mobys(u8 *);
 extern void SetMobyAndGroupsEnabled(u8 *, s32);
@@ -150,9 +143,7 @@ void snivelak_finish_boss_intro_state_pal(Moby *moby)
     moby_set_state(moby, 2, 1);
 }
 
-extern void DeleteMoby(void *);
 extern void moby_spin_group_entities(void *, float);
-extern void moby_mark_flag_and_append_to_list(s32);
 
 /* Cleans up the boss and its parts when the fight ends, then frees the object. */
 void snivelak_clean_up_boss_and_free_pal(Moby *moby) {
@@ -161,7 +152,7 @@ void snivelak_clean_up_boss_and_free_pal(Moby *moby) {
     g_snivelak_boss_state = 2;
     moby_spin_group_entities(g_moby_instance_table[0] + (state->unk_190 << 8), 0.0f);
     part_start_record_effect_by_index_pal(state->unk_188, state->unk_18C);
-    level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+    level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
     moby_mark_flag_and_append_to_list(0x11);
     if (state->unk_1F0 != 0)
         DeleteMoby((void *)state->unk_1F0);
@@ -174,18 +165,10 @@ void snivelak_clean_up_boss_and_free_pal(Moby *moby) {
     DeleteMoby(moby);
 }
 
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern float g_camera_l16_position[];
 extern u16 *g_group_l16_id_lists[];
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 extern char *part_spawn_blast_effect_moby_pal(void *, void *, void *, float);
 extern int coll_sweep_from_object(void *, void *, s32, s32, s32, s32, float, float, float);
-extern void mat_get_euler_angles(void *, void *);
-extern void vec_random_direction(void *, float, float);
-extern float math_random_float_range(float, float);
 extern char *cam_moby_create_pal(void *, s32, s32, s32, void *, void *, void *, s32, float, float);
 
 /* State 0: moves by the state's velocity and frees itself when the state's timer (+0x30)

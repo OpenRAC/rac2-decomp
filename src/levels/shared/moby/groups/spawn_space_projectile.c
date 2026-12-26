@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 
 /* One entry of the space-level projectile pool (see func_L05_0037A218). */
@@ -15,9 +16,6 @@ typedef struct {
 extern L05Projectile g_projectile_table[];
 extern u8 *func_L05_00379CA0(u8 *);
 extern void moby_transform_joint_to_world(u8 *, int, float *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
 extern void EmitParticlePairBurst(void *, int, int, int);
 
 /* Takes the first free pool entry for OBJECT: its target is joint JOINT of OTHER (or of

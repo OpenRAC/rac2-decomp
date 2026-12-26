@@ -2,6 +2,11 @@
 #include "structs/moby.h"
 #include "pvars/banner.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/render.h"
 
 extern s32 g_frame_l18_counter __attribute__((sda));
 extern s32 g_banner_x __attribute__((sda));
@@ -11,23 +16,11 @@ extern s32 g_banner_pulse_color_b __attribute__((sda));
 extern f32 g_banner_angle_offset_base __attribute__((sda));
 extern f32 g_banner_angle_speed_deg __attribute__((sda));
 extern char g_camera_l18_position[];
-extern f32 math_random_angle(void);
 extern void ribbon_init_emitters_pal(u8 *);
-extern void moby_set_state(u8 *, s32, s32);
-extern f32 IntToFloat(s32);
-extern f32 FastCos(f32);
-extern s32 PulseColor(s32, s32, f32);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern f32 FastVecDot(void *, void *);
-extern f32 math_fabs(f32);
-extern s32 math_lerp_int_fraction(s32, s32, f32);
 extern void banner_pick_table_vectors_pal(u8 *);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void ribbon_draw_with_bursts(u8 *);
 extern void probe_place_at_height(u8 *);
 extern void part_emit_fade_burst(u8 *);
-extern void math_update_wrapped_angle_offset(u8 *, f32 *, f32 *, f32, f32, f32);
 
 /* Starts the banner object: on its first frame seeds the phase and copies its position, then
    every frame while it is live turns the frame counter into a phase over 60 frames, eases the
@@ -74,5 +67,5 @@ void banner_update_pal(Moby *moby) {
         gfx_add_draw_callback_first(probe_place_at_height, moby);
         gfx_add_draw_callback_first(part_emit_fade_burst, moby);
     }
-    math_update_wrapped_angle_offset(moby, &vars->phase, (f32 *)(&vars->bob_offset), g_banner_angle_offset_base, g_banner_angle_speed_deg * 0.0003490659f, vars->position[2]);
+    moby_bob(moby, &vars->phase, (f32 *)(&vars->bob_offset), g_banner_angle_offset_base, g_banner_angle_speed_deg * 0.0003490659f, vars->position[2]);
 }

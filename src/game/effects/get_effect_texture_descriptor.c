@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 typedef unsigned long TextureBits;
 typedef struct {

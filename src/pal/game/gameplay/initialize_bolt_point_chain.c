@@ -1,7 +1,6 @@
-#include "names.h"
+#include "common.h"
 /* func_PAL_0030DEC0, the PAL copy of func_0030CAD0: the same C, where the D_001AF040 copy is scaled for 50 Hz
    after the two stores of zero, and D_001B24A0 and D_001B24A4 trade sda and absolute access. */
-#include "common.h"
 #include "structs/moby.h"
 extern short g_lock_on_param_c[] MACRO_ADDR;
 extern short g_lock_on_param_d[] MACRO_ADDR;

@@ -1,6 +1,8 @@
 #ifndef VECTOR_MATH_H
 #define VECTOR_MATH_H
 
+#include "common.h"
+
 /* The vector and number helpers most of the game calls. A vector is four floats; w is often unused. */
 
 extern void FastVecAdd(void *out, void *a, void *b);

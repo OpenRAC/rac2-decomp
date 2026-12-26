@@ -322,7 +322,7 @@
 #define g_hero_l20_action_float_table      D_L20_00268F20
 #define g_hero_l20_action_data             D_L20_002690B0
 #define g_hero_l20_blend_table             D_L20_00269110
-#define g_item_l20_record_table            D_L20_0026D970
+#define g_weapon_l20_table                 D_L20_0026D970
 #define g_menu_l20_entry_callback          D_L20_002923E0
 #define g_cutscene_scene_word              D_L20_00294F98
 #define g_menu_l20_source_entries          D_L20_00296920

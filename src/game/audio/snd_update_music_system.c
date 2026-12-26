@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/music.h"
+#include "game/math.h"
 
-extern MusicStreamState g_music_state;
-extern int fast_dec_word_timer(void *);
 extern void snd_start_music_stream_no_loop(int,int,int),snd_queue_music_transition_stream(int,int,int),snd_start_music_stream(int,int,int);
 extern int snd_start_music_transition(int,int,int,int);
 extern void snd_play_stream_by_id(int,int,int,int);

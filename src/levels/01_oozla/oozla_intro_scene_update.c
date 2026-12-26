@@ -2,6 +2,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/animation.h"
 
 /* The clear proves an 80-byte state span; this view covers that span. */
 typedef struct TrailCamera {
@@ -28,16 +32,8 @@ typedef struct SceneManager {
 extern SceneManager g_ship_trail_state;
 extern TrailCamera g_trail_camera;
 
-extern void anim_start_startup_animations(void);
-extern void UpdateEquipmentPieces(char *);
-extern void math_store_angle_update_result(char *, float *, int, int, float);
-extern void FastMemSet(void *, unsigned int, int);
-extern void euler_rotation_basis(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void InitializeBoltPointChain(char *);
 extern void beam_update_chain_points(char *);
-extern void beam_draw_ribbons_level(void *);
 extern void ship_build_trail_mesh(void *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);

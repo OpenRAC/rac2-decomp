@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern int mpeg_dec_get_queued_bytes(unsigned char *);
 extern int mpeg_has_no_pictures_decoded(void *);

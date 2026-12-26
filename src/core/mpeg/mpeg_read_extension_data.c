@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -23,7 +23,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
 struct T44 { s32 f[11]; };
 extern s8 g_mpeg_extension_table[];

@@ -1,7 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
 /* func_PAL_L00_0040E9F0, the PAL copy of func_L00_00409E48: the same C, where 1.0f / 60.0f becomes
    0.020000001f; 300 becomes 250. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -9,16 +10,7 @@
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_angle(void);
-extern char *moby_get_private_value_0(void *);
 extern void moby_get_offset_point(void *, void *);
 extern void func_002A0F48(void *);
 extern void AddMobyToIndexList(void *, void *, int);
@@ -27,7 +19,6 @@ extern int part_alloc_effect_slot(void *, int, float, float, float);
 extern int g_shot_record_next_index __attribute__((sda));
 extern unsigned char g_targeted_weapon_index __attribute__((nosda));
 
-extern WeaponRow g_weapon_l00_table[];
 
 typedef struct ProjectileState {
     /* 0x00 */ float last_target[3];
@@ -76,7 +67,7 @@ extern char g_shot_history_points[];
 extern char g_homing_moby_index_list[] MACRO_ADDR;
 
 /* Spawns a projectile (moby 0xED7) from owner at position, aimed at target or along the view. */
-char *aimed_projectile_spawn_pal(Moby *owner, void *position, char *target, void *color, float height)
+char *aimed_projectile_spawn_pal(Moby *owner, void *position, Moby *target, void *color, float height)
 {
     Vector aim, offset, side_offset, forward_offset, trace_end, trace_direction;
     ProjectileObject *projectile = (ProjectileObject *)CreateMoby(0xed7);
@@ -99,13 +90,13 @@ char *aimed_projectile_spawn_pal(Moby *owner, void *position, char *target, void
         scale = (&g_weapon_l00_table[g_targeted_weapon_index])->shot_speed * (0.020000001f);
         qcopy(projectile->position, position);
         if (target) {
-            FastVecScale(offset, target + 0xe0, height);
-            FastVecAdd(aim, target + 0x10, offset);
+            FastVecScale(offset, target->rot_rows[2], height);
+            FastVecAdd(aim, target->position, offset);
         } else {
             qzero(aim);
         }
 
-        if (((Hero *)&g_hero)->state.current == 29) {
+        if (((Hero *)&g_hero)->state.current == HERO_STATE_LOOK_WITH_WEAPON) {
             qcopy(projectile->forward, g_cam_follow_matrix[0]);
             qcopy(projectile->right, g_cam_follow_matrix[1]);
             qcopy(projectile->up, g_cam_follow_matrix[2]);
@@ -164,7 +155,7 @@ char *aimed_projectile_spawn_pal(Moby *owner, void *position, char *target, void
         qcopy(state->forward, projectile->forward);
         qcopy(state->color, color);
         if (target) {
-            target_vars = moby_get_private_value_0(target);
+            target_vars = moby_get_target_info(target);
             if (target_vars) {
                 *(unsigned short *)(target_vars + 0x1e) |= 0x80;
                 if (*(unsigned char *)(target_vars + 0xb))
@@ -173,9 +164,9 @@ char *aimed_projectile_spawn_pal(Moby *owner, void *position, char *target, void
         }
         state->life = 250;
         if (target) {
-            float *target_position = (float *)(target + 0x10);
+            float *target_position = (float *)(target->position);
 
-            state->last_target[0] = *(float *)(target + 0x10);
+            state->last_target[0] = target->position[0];
             state->last_target[1] = target_position[1];
             state->last_target[2] = target_position[2] + height;
             state->height = height;

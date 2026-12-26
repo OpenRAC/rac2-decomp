@@ -1,22 +1,18 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+
 #include "pvars/breakable_object4327.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void vec_local_offset_to_world(void *, void *, float, float, float);
 extern u8 *moby_create_configured(void *, void *, int, void *, int, int);
-extern void FastVecScale(void *, void *, float);
 extern void *part_spawn_object_following_effect(void *, void *, int, int, int, int, int, int, float, float);
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, int, int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, int, int, int, int, float, float, float, float, int, int, int, int, int, float, float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void part_spawn_glow_fade_effects_pal(void *, void *, int, int, void *, float, float, float, float, int, int);
 extern void part_l00_spawn_spark_burst_pal(void *, void *, void *, int, int, float, float, float, float, float);
-extern void DeleteMoby(void *);
 extern int g_break_group_index __attribute__((sda));
 extern float g_break_piece_params_b[2] __attribute__((sda));
 extern float g_break_piece_params_c[2] __attribute__((sda));

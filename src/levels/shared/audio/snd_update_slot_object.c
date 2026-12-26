@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/voice.h"
+#include "game/audio.h"
 
 typedef struct {
     u8 pad0[0x242C];
@@ -7,8 +8,6 @@ typedef struct {
     int want[9];
 } Owner;
 extern Owner g_hero;
-extern SoundVoices g_sound_state;
-extern int PlayMobySound(int index, int mode, void *object);
 
 /* Keeps a sound slot playing the wanted object, starting a new sound if it changed or stopped. */
 void snd_update_slot_object(int index, int wanted, int handle)

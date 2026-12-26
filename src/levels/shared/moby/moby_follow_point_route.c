@@ -3,31 +3,20 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/audio.h"
 
-extern void *state_get_stored_pointer_value(void);
 extern void moby_init_effect_from_table(void *);
 extern void level_append_object(int, int, int, int);
 extern void moby_reset_counters_and_flag(void *);
-extern char *moby_get_motion_data(void *);
-extern void follower_set_state(void *, unsigned int);
-extern void follower_set_push_vector(void *, void *);
-extern int follower_has_reached_target(void *);
-extern void moby_update_movement_state(void *);
-extern void moby_check_player_in_view_and_range(void *, int, float);
-extern float fast_vec_dist(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern int fast_dec_word_timer(void *);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
 extern void part_l05_spawn_tail_trail_marks(void *);
 extern int g_route_l05_flag __attribute__((sda));
 extern int g_gate_l05_path_index NOT_SDA;
 extern char *g_gate_l05_path_table[];
 extern char *g_feltzin_target_mobys MACRO_ADDR;
-extern SoundVoices g_sound_state;
 
 typedef struct { u8 pad[0x11C]; int mode; } Movement;
 /* Moves the object along a route of points each frame and restarts it from the route start
@@ -36,7 +25,7 @@ void moby_follow_point_route(Moby *actor)
 {
     Vec4 direction, facing;
     PointRouteVars *state = actor->pvars;
-    u8 *movement;
+    Movement *movement;
     char *path;
     int one, mode;
     if (actor->state == 0) {
@@ -50,7 +39,7 @@ void moby_follow_point_route(Moby *actor)
         return;
     }
     movement = (u8 *)moby_get_motion_data(actor);
-    if (*(int *)(movement + 0x110) == 0)
+    if (*(int *)((u8 *)movement + 0x110) == 0)
         return;
     path = g_gate_l05_path_table[g_gate_l05_path_index];
     one = 1;
@@ -61,9 +50,9 @@ void moby_follow_point_route(Moby *actor)
         qcopy(actor->position, path + 0x10);
         state->route_point = 2;
         follower_set_push_vector(actor, path + 0x20);
-        FastVecSub(movement + 0x90, movement + 0x60, actor->position);
-        vec_scale_to_length(movement + 0x90, movement + 0x90, 1.0f);
-        *(int *)(movement + 0x130) = 2000000;
+        FastVecSub((u8 *)movement + 0x90, (u8 *)movement + 0x60, actor->position);
+        vec_scale_to_length((u8 *)movement + 0x90, (u8 *)movement + 0x90, 1.0f);
+        *(int *)((u8 *)movement + 0x130) = 2000000;
     } else if (follower_has_reached_target(actor) != 0) {
         int next = state->route_point;
         if (next >= *(int *)path)
@@ -71,25 +60,25 @@ void moby_follow_point_route(Moby *actor)
         else {
             state->route_point = next + 1;
             follower_set_push_vector(actor, path + (next * 16 + 16));
-            *(int *)(movement + 0x130) = 2000000;
+            *(int *)((u8 *)movement + 0x130) = 2000000;
         }
     }
     if (g_route_l05_flag == 0) {
         moby_update_movement_state(actor);
         moby_check_player_in_view_and_range(actor, 1, 32.0f);
     }
-    mode = *(int *)(movement + 0x110);
+    mode = *(int *)((u8 *)movement + 0x110);
     if (mode == 1) {
         if (state->target_index != -1) {
             u8 *other;
-            ((Movement *)movement)->mode = mode;
+            movement->mode = mode;
             other = (u8 *)g_feltzin_target_mobys + (state->target_index << 8);
-            *(u8 **)(movement + 0x120) = other;
+            *(u8 **)((u8 *)movement + 0x120) = other;
             if (fast_vec_dist(other + 0x10, actor->position) < 15.0f) {
                 float alignment;
-                FastVecSub(&direction, actor->position, *(u8 **)(movement + 0x120) + 0x10);
+                FastVecSub(&direction, actor->position, *(u8 **)((u8 *)movement + 0x120) + 0x10);
                 vec_scale_to_length(&direction, &direction, 1.0f);
-                vec_scale_to_length(&facing, *(u8 **)(movement + 0x120) + 0xC0, 1.0f);
+                vec_scale_to_length(&facing, *(u8 **)((u8 *)movement + 0x120) + 0xC0, 1.0f);
                 alignment = FastVecDot(&facing, &direction);
                 if (alignment > 0.4f) {
                     if (fast_dec_word_timer(&state->timer) != 0) {

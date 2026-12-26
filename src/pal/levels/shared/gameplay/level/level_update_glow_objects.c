@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/particles.h"
 
 
 extern int g_game_l00_mode __attribute__((sda));
@@ -81,7 +82,6 @@ void level_update_glow_objects_pal(char *arg0)
 }
 
 
-extern void part_spawn_effect_from_record(char *);
 extern void update_hero_item_mobys(char *);
 
 /* One-shot spawn: arms the state word, and when the slot is free asks the allocator for a

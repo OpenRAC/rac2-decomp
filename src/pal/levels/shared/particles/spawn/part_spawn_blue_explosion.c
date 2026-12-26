@@ -2,6 +2,10 @@
 #include "structs/vector.h"
 #include "structs/camera.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 /* func_PAL_L05_0042E518, the PAL copy of func_L05_00428AC8: the same C, where emitter
  * counts and lifetimes take the 50 Hz scale, per-frame rates become 6/5 (0.00405556 becomes
@@ -17,23 +21,6 @@ typedef struct Cam_00435CE8 Cam_00435CE8;
 extern CameraSystem g_camera_l05_state;
 extern u8 *g_part_tex_l05_by_type[] NOT_SDA;
 /* Integer and FP arguments retain their respective EE ABI bank order. */
-extern u8 *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern float fast_arc_tan(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern void part_spawn_random_direction_effect(void *, float, float);
-extern float FastAddRotations(float, float);
-extern u8 *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
-extern void FastVecScale(void *, void *, float);
-extern void math_build_axis_angle_quat(void *, int, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern u8 *part_spawn_trail_2(void *, void *, int, float);
-extern char *part_spawn_shockwave_ring(void *, void *, void *, int, int, int, int, int, float);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
-                         float, float, float, float, int, float, int, int, int, int, int);
-extern void vec_build_spherical_offset(float *, float, float, float);
 typedef struct BurstPayload {
     u8 pad00[4];
     int kind;
@@ -50,7 +37,6 @@ typedef struct BurstParticle {
     BurstPayload payload;
 } BurstParticle;
 extern u8 *SpawnSpinningSparkParticle(void *, float, float, int, void *, int, float, float, int);
-extern float IntToFloat(int);
 typedef struct BurstSettings {
     u8 pad00[0x14];
     float scale;

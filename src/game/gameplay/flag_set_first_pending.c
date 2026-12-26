@@ -3,7 +3,8 @@
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/math.h"
 
 
 extern float func_00282E80_1(char *, float *);
@@ -32,10 +33,6 @@ s32 flag_is_third_pending_set(Moby *moby) {
     return moby->pending_flags & 4;
 }
 
-extern float vec_distance_xy(char *, float *);
-extern float fast_vec_dist(char *, char *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
 extern int g_ground_check_inhibit __attribute__((sda));
 
 /* Rates how good a target is to aim at: its distance, made worse when it is off to the side, and worse again for the player. */
@@ -75,7 +72,6 @@ int weapon_is_target_in_range(Moby *moby, char *point, float maxRange, float max
 }
 
 
-
 typedef struct {
     int reserved;
     int value;
@@ -94,12 +90,6 @@ typedef struct {
     float angles[4];
     VecQuad change[4];
 } PoseWorkspace;
-extern void euler_to_matrix(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void multiply_matrix(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void mat_get_euler_angles(float *, float *);
 
 /* Turns the object by the given angles so that a chosen point stays where it is, moving the object to make up for it. */
 void moby_rotate_about_point(Moby *self, VecQuad *point, float x, float y, float z)
@@ -150,13 +140,9 @@ int request_is_current_slot(int value) {
 /* func_002B4B70 is matched in 002B4B70-g8.c. */
 
 
-
 /* func_002B4C18 is matched in 002B3868-g8.c (small data through $gp). */
 
 extern char *moby_get_controller(void *);
-extern float FastAddRotations(float, float);
-extern int FastDecTimer(short *);
-extern int math_random_int_range(int, int);
 extern int moby_step_controller(void *, void *, float);
 
 /* Turns toward the target by a limited angle (with an optional side-to-side swing), then runs the movement step. */

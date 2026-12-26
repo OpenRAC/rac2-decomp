@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 /* Camera id/state fields are independently observed at the same offsets
  * as the public RAC1 Camera prefix (origin/main 1d8228cc). */
 typedef struct {
@@ -17,16 +18,8 @@ typedef struct {
 
 extern void func_00282CF0_2(void *b, void *c, void *d);
 
-extern void FastVecAdd(void *c, void *c2, void *s);
-
-extern void FastVecScale(void *dst, void *src, float k);
 
 extern float func_00282DB0_1(char *local, char *p);
-
-extern void vec_clear_128(void *a);
-
-
-
 
 
 /* Sets up the follow camera from the hero's position and facing. It starts the camera just behind the hero. */

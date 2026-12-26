@@ -2,6 +2,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
 /* Reconstructed from retail; standalone all-placement checks pass in all three releases.
  * The lead must still verify strict linked builds. */
@@ -11,17 +15,6 @@ typedef struct {
     VecQuad matrix[3];
 } LocalF3E0;
 
-extern void euler_rotation_basis(void *, void *);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastSin(float);
-extern void FastVecScale(void *, void *, float);
-extern float FastCos(float);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void DeleteMoby(void *);
 extern char *g_blast_moby __attribute__((sda));
 
 /* Creates a blast moby (class 3301) at the given spot, stores its direction, turns it to match

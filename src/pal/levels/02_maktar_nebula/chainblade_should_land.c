@@ -1,12 +1,8 @@
-#include "names.h"
-/* func_PAL_L02_003D8E08, the PAL copy of func_L02_003D4D68: the same C, where scale 0x384 - *(short *)(state + 0x32A). */
 #include "common.h"
+#include "vector_math.h"
+/* func_PAL_L02_003D8E08, the PAL copy of func_L02_003D4D68: the same C, where scale 0x384 - *(short *)(state + 0x32A). */
 #include "pvars/chainblade.h"
 #include "structs/moby.h"
-
-extern float vec_distance_xy(char *, void *);
-
-extern int math_random_int_below(int);
 
 extern float g_chainblade_debris_offset_a[4] SDATA(D_L02_001B02C0);
 extern float g_chainblade_debris_offset_b[4] SDATA(D_L02_001B0200);

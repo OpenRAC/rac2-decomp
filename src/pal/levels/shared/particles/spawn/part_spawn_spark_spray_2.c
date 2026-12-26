@@ -1,17 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
 extern char g_camera_l00_position[];
-extern void FastVecSub(char *, char *, char *);
-extern float fast_arc_tan(float, float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern float FastAddRotations(float, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
 extern void *part_spawn_cloud_pal(float *, float *, int, int, unsigned int, int,
                           float, float, float, float, float);
-extern float math_random_float_range(float, float);
 
 /* Fifteen times over: take the angle of the constant vector at D_L00_001B8DC0 and the point,
    build a direction from a random step and a random magnitude, jitter the point by a random

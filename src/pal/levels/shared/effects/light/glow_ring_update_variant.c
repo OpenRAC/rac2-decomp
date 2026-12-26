@@ -1,16 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern unsigned char g_glow_ring_pulse_away_point[];
-extern void FastVecSub(float *, void *, float *);
-extern void vec_scale_to_length(float *, float *, float);
-extern void FastVecAdd(float *, float *, float *);
-extern int fast_dec_word_timer(void *);
-extern float IntToFloat(int);
-extern float math_fabs(float);
-extern int FastTweenColor(unsigned int, unsigned int, float);
-extern int FloatToInt(float);
 extern void *part_spawn_fading(void *, void *, int, int, int, int, int, float);
 typedef struct { char pad[0x10]; float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 

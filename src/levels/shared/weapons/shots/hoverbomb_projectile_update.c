@@ -6,6 +6,8 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "enums/item_id.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 extern void gravity_get_up_direction(void *,void *,int);
 extern void part_steer_effect_direction(int,void *,int);
@@ -15,11 +17,9 @@ extern void lerp_vector(void *,void *,void *,float),reflect_vector(void *,void *
 extern float FastVecLength(void *),FastVecDot(void *,void *);
 extern float IntToFloat(int),FastAddRotations(float,float),FastSin(float),math_fabs(float);
 extern int FastDecTimer(void *),fast_dec_word_timer(void *),math_random_int_below(int);
-extern void LerpVector4(void *,void *,void *,float);
 extern char *SpawnSpinningSparkParticle(void *,float,float,float,int,void *,float,unsigned int,int);
 extern int CollLine(void *,void *,int,void *,int),coll_test_point(void *,int,int,float);
-extern int PlayMobySound(int,int,void *);
-extern void snd_stop_voice(int),cam_flag_entry_for_hero_mode(void),table_clear_entry_flag(int),DeleteMoby(void *),vec_transform_or_copy(void *,void *),part_queue_ground_shadow(void *,float);
+extern void snd_stop_voice(int),cam_flag_entry_for_hero_mode(void),effect_slot_free(int),DeleteMoby(void *),vec_transform_or_copy(void *,void *),part_queue_ground_shadow(void *,float);
 extern void projectile_damage_nearby_on_hit(void *,void *,void *,int);
 extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,int,int,int,int,float,float);
 typedef struct { char pad0[10]; union { short lifetime; unsigned char bytes[2]; } age; } Particle9C58;
@@ -33,7 +33,6 @@ typedef struct {
  int held,pressed;
 } PadState;
 extern PadState g_pad_state;
-extern SoundVoices g_sound_state;
 extern int g_active_tether_object __attribute__((sda));
 /* Updates the Hoverbomb projectile: it flies with a wobble, bounces off what it hits and can be
    steered with the pad. Pressing the button again, letting go after 20 frames of steering, or
@@ -130,6 +129,6 @@ void hoverbomb_projectile_update(Moby *moby)
  }
  if(moby->position[0]<2 || moby->position[0]>1021 || moby->position[1]<2 || moby->position[1]>1021 || moby->position[2]<2 || moby->position[2]>1021) {
 destroy:
-   table_clear_entry_flag(vars->effect_slot);DeleteMoby(moby);
+   effect_slot_free(vars->effect_slot);DeleteMoby(moby);
  } else {vec_transform_or_copy(moby->position,moby->position);part_queue_ground_shadow(moby,0.5f);}
 }

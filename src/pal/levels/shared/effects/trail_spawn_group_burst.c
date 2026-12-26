@@ -5,6 +5,9 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
 /* func_PAL_L00_003B4DC0: a burst of particles and glows where a consumed trail
  * group ends (flags in config/cflags.txt: the zeroed vectors are por/sq). */
 typedef struct { unsigned int tag; unsigned char enabled; unsigned char tail[0xDB]; } EffectMaterial;
@@ -17,15 +20,7 @@ extern char g_camera_l00_position[] __attribute__((nosda));
 extern EffectSix g_burst_effect_a __attribute__((nosda));
 extern EffectSix g_burst_effect_b __attribute__((nosda));
 
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern int FloatToInt(float);
 extern int coll_process_hit(void *, int, int, int, float);
-extern void moby_queue_knockback_for_nodes(int, void *, void *, int, int, int, int, int, float, float, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern int gfx_swap_packed_color_channels(unsigned int, int);
 extern void swap_color_channel_words(int *, int *, int *, int);
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
 extern char *part_create_explosion(int, void *, void *, int, unsigned char, unsigned char,

@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -51,19 +53,10 @@ typedef struct {
     short path_constrain_pending;
 } PlayerView;
 extern int g_hero_l03_block_flag __attribute__((sda));
-extern void vec_clear_128(void *);
-extern void hero_check_timed_condition(void);
-extern float FastVecDot(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void cam_offset_point_in_view_space(VecQuad *, VecQuad *, float);
 extern void hero_build_relative_point(float *, int, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int coll_test_point(float, void *, int, void *);
 extern int func_L00_002E0200(float, void *, int, void *, float);
 extern int coll_process_triangles(void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* Moves the hero out of any wall or moby it overlaps, returning -1 if the push was too big. (PAL) */
 int hero_l03_push_out_of_collision_pal(int mode)
@@ -109,7 +102,7 @@ int hero_l03_push_out_of_collision_pal(int mode)
     FastVecAdd((VecQuad *)g_hero.motion.pos, (VecQuad *)g_hero.motion.pos, &offset);
     for (i = 0; i < 8; ++i) {
         if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-            if (!coll_test_point(0.54f, (VecQuad *)&g_hero.motion, 0xd24, g_hero.moby)) break;
+            if (!coll_test_point(0.54f, (VecQuad *)g_hero.motion.pos, 0xd24, g_hero.moby)) break;
         } else {
             PlayerView *player = (((PlayerView *)&g_hero));
             if (player->gravity_mode || facing_up) {

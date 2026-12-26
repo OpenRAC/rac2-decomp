@@ -1,7 +1,7 @@
 #include "common.h"
 #include "pvars/smasher_robot.h"
 #include "structs/moby.h"
-extern void mat_build_rotation_from_angles(void *a0, float *a1);
+#include "game/math.h"
 
 /* Moves the robot's arm history forward one step and stores its current arm position and target. */
 void smasher_robot_advance_arm_history(Moby *object)

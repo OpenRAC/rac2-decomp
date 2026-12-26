@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/vector.h"
 extern f32 ref_L18_00437BA8_00(f32);
 extern f32 ref_L18_00437BA8_01(f32);

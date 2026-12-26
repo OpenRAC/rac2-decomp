@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,13 +23,11 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
 extern s8 *g_dma_packet_cursor;
 extern s8 *g_clear_color_packet;
 extern s8 *g_gfx_packet_cursor;
 extern void func_0029D0E0(s8 *p);
-extern void gfx_append_vu1_preset_a(void);
 
 /* Wraps the draw list in end markers so the graphics chip can finish the queued work. */
 void DoGifPaging(void) {

@@ -1,15 +1,7 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern void FastVecSub(char *, char *, char *);
-extern float FastVecLength(char *);
-extern void FastVecCross(char *, char *, char *);
-extern float FastVecDot(char *, char *);
-extern float FastArcSin(float);
-extern float math_step_spring_damper_stored(int, float, float, float, float, float);
-extern float FastSin(float);
-extern void vec_scale_to_length(char *, char *, float);
-extern float FastCos(float);
-extern void vec_rotate_by_quaternion(char *, char *, char *);
 
 /* Turns a facing vector part of the way toward a target, easing the turn, and can give back the rotation used. */
 void vec_turn_toward_target(char *origin, char *forward, char *target, int mode, float turn_param_a, float turn_param_b, float turn_param_c, char *side_vec, float close_range,

@@ -2,16 +2,15 @@
 #include "structs/moby.h"
 #include "pvars/backdrop.h"
 #include "structs/vector.h"
+#include "game/render.h"
 typedef struct { Vec4 position[4]; unsigned int color[4]; float uv[8]; char draw[32]; } GornLayer;
 extern char *g_moby_base;
 extern Vec4 g_backdrop_basis_vectors[];
 extern int g_backdrop_fade_layers_enabled;
-extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void vec_scale_to_length(float, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern int FloatToInt(float);
-extern void draw_world_quad(void *, void *, int);
 /* Draws the backdrop's scrolling translucent layers on one quad, with alpha set by the tracked
    moby's height. Two layers are always drawn; two more only while that moby is below height 465
    and the fade layers are enabled. */

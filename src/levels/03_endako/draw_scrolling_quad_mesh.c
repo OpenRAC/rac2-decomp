@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/render.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawScrollingQuadMeshVars {
@@ -9,9 +11,6 @@ typedef struct DrawScrollingQuadMeshVars {
 
 /* The level's copies of three boot routines: the texture word of a texture id, a vector
  * scaled into the packet, and the packet's submission. */
-extern u64 GetEffectTextureDescriptor(s32 texture);
-extern void FastVecScale(void *dst, void *src, f32 scale);
-extern void draw_world_quad(void *packet, s32 a, s32 b);
 
 /* The quad set's draw settings, all reached through $gp: the four selectors and the fixed
  * value of the packet's blend word, the texture id, the colour and the vertex scale. */

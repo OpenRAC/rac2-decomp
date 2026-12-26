@@ -11,7 +11,7 @@ typedef struct Spawner3098Vars {
     /* 0x000 */ MobyBlocks blocks;
     /* 0x020 */ TargetInfo info;
     /* 0x050 */ u8 pad_050[0x10];
-    /* 0x060 */ MobyFall fall;
+    /* 0x060 */ Knockback knock;
     /* 0x0C0 */ f32 target_position[4];
     /* 0x0D0 */ u8 pad_0D0[0x30];
     /* 0x100 */ Moby *target;

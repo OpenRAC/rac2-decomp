@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/vector.h"
 extern void Fc3cb9262_FUN_00282CC0(char *a, char *b, char *c);
 extern int Fc3cb9262_FUN_00283CF0(float f);

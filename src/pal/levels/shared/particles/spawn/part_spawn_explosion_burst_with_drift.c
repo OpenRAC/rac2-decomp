@@ -4,6 +4,9 @@
 #include "common.h"
 #include "pvars/parented_explosion.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef float Vec4[4] __attribute__((aligned(16)));
@@ -18,26 +21,8 @@ extern float g_default_vector[4] MACRO_ADDR;
 extern CameraView g_camera_l00_state;
 extern EffectTables g_part_tex_l00_by_type;
 
-extern u8 *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern float fast_arc_tan(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
-extern u8 *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
-extern void FastVecScale(void *, void *, float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern u8 *part_spawn_trail_2(void *, void *, int, float);
-extern char *part_spawn_shockwave_ring(void *, void *, void *, int, int, int, int, int, float);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, int, int, int, int, int, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
 extern u8 *SpawnSpinningSparkParticle(void *, float, float, int, void *, int, int, float, float);
-extern float IntToFloat(int);
 
 /* Sets off an explosion with fire, sparks, smoke and a shockwave. All the pieces also drift with the given speed (PAL: 50 Hz speeds and lifetimes). */
 void part_spawn_explosion_burst_with_drift_pal(Moby *object, void *unused, float *drift)

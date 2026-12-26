@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -24,19 +27,12 @@ typedef struct { float color[4]; float pos[3]; float radius; } Light;
 extern Light g_dynamic_lights[];
 extern int g_beam_reset_flag __attribute__((sda));
 extern int gfx_add_point_light(void *, int, float, float);
-extern int fast_dec_word_timer(void *);
 extern void beam_draw_ribbons_level_pal(void *);
 extern void stub_empty_11(void);
 extern void spawn_effect_burst_pal(void *, int);
 extern void gfx_free_point_light(int), matrix_mul_vec3(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *), initialize_bolt_point_chain_pal(void *), beam_update_chain_points_pal(void *);
 extern void stub_empty_11(void);
-extern void gfx_register_overlay_draw_callback(void *, void *);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
-extern float IntToFloat(int);
-extern void stub_empty_10(void);
 
 /* Maintains the beam's endpoint, light fade and looping sound state. */
 void beam_actor_update_pal(Moby *actor) {

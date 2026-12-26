@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
 /* func_00285030 (680 bytes, 28 places): builds a textured sprite packet from the draw state
  * table D_001A6480. -G8 sibling of 00284FC0.c.
  * Own unit: -O2 -G8 -ffunction-sections -frac2-sched-defer-const (config/cflags.txt). 0xE and
@@ -8,14 +9,12 @@
  * (any generally worded opt-in rule that makes a function match); forced on for every USA
  * v1.01 unit it changes 163 functions.
  */
-#include "common.h"
 
 typedef struct { unsigned long lo : 9; unsigned long hi : 55; } TexBits;
 typedef struct { u8 p0[0x160]; s16 h160; s16 h162; s16 h164; s16 h166; u8 p168[4]; u16 h16C; s16 h16E; } DrawState;
 extern DrawState g_screen_adjust_offsets[];
 extern s32 g_dma_packet_cursor[] MACRO_ADDR;
 extern long g_quad_texture;
-extern void FastMemZero16();
 extern int sceGsSetDefDrawEnv(void *, short, short, short, short, short);
 
 /* Builds the drawing packet for a picture used as a screen-sized sprite. It records the picture size and where it lives in video memory. */

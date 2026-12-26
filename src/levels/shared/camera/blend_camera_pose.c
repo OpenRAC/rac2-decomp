@@ -2,23 +2,18 @@
 #include "pvars/spinning_object.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/camera.h"
 
 typedef struct { VecQuad rotation[3], source[3], quaternion, angles; float position[4] __attribute__((aligned(16))); } BlendWorkspace;
 /* Integer and FP arguments retain their order within the EE ABI register banks. */
 extern float math_step_value_toward_target(float *,float,float *,float,float,float);
 extern void euler_rotation_basis(void *,void *);
-extern float fast_arc_tan(float,float);
-extern float vec_length_xy(void *);
 extern float math_move_angle_toward_target(float,float,float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
 extern void quaternion_nlerp(void *,void *,void *,float);
 extern void quaternion_to_rotation_basis(void *,void *);
 extern void mat_get_euler_angles(float *,float *);
-extern void object_copy_vector_to_selected(void *);
-extern void cam_set_state_rotation(void *);
 extern float g_cam_blend_start_rotation[4] MACRO_ADDR;
 extern float g_cam_blend_end_rotation[4] MACRO_ADDR;
 extern float g_cam_blend_start_offset[4] MACRO_ADDR;

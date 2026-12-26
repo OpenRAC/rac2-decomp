@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TodanoGfxDrawVars {
@@ -17,8 +18,6 @@ extern WaterWaveFace g_water_wave_face_uvs[] __attribute__((sda));
 extern VecQuad g_water_wave_matrix[4] __attribute__((sda));
 extern UV12 g_water_wave_uv_x[4] __attribute__((sda));
 extern UV12 g_water_wave_uv_y[] __attribute__((sda));
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void draw_world_quad(void *, int, int);
 
 /* Draws the two water-wave strips using the wave offsets kept by the wave moby. */
 void gfx_draw_water_wave_strips(Moby *obj) {

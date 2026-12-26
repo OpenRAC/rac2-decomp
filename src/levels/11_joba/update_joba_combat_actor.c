@@ -2,6 +2,11 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 
 /* Separate unit for GP-relative tuning and the state-machine jump table.
  * Unsplit GCSE edges share the goal pointer; disabling CSE jump following retains
@@ -45,25 +50,10 @@ extern float g_fighter_hit_param_c SDATA(D_L11_001B1D80);
 extern float g_fighter_hit_param_d SDATA(D_L11_001B1D84);
 extern float g_fighter_hit_param_e SDATA(D_L11_001B1D88);
 extern float g_fighter_hit_param_f SDATA(D_L11_001B1D8C);
-extern void moby_set_state(void *, int, int);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(void *, void *);
-extern float vec_distance_squared_xy(void *, void *);
-extern float math_random_float_range(float, float);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern void anim_start_blended(void *, int, int, int);
-extern float moby_get_anim_value(void *);
-extern float FastDiffRots(float, float);
-extern int flag_set_second_pending(void *);
-extern int flag_set_first_pending(void *);
 extern char *arena_get_center_point(void *);
 extern int arena_is_point_in_polygon(void *, void *);
 extern int arena_get_group_index(void *);
-extern int math_random_int_below(int);
 extern void fighter_pick_goal_near_target(void *, void *);
-extern int moby_l01_turn_toward_target(void *, void *);
-extern int moby_dispatch_action_by_kind(void *, void *);
-extern void moby_set_anim_type_three(void *, int, int);
 extern void part_queue_moby_for_glow(void *, int, void (*)(char *));
 extern void fighter_choose_action(void *);
 extern void fighter_reset_to_idle(char *);
@@ -72,11 +62,7 @@ extern void fighter_count_frame_check_contact(void *);
 extern int joba_turn_toward_group_entity(void *);
 extern void joba_fighter_walk_dust(void *, void *);
 extern float MobySpringTurn(void *, float, float, float, float *, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void joba_damage_objects_in_radius(void *, int, float, float, float, float, float, float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
 extern int coll_test_hit_at_bone(void *, float, float, int, int, float, int, int, int);
 
 /* Per-frame update of the Joba fighter (moby class 3577): it walks toward its goal or the player, charges, and swings at close range. */

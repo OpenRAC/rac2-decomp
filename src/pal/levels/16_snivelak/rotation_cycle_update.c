@@ -1,12 +1,11 @@
 #include "common.h"
 #include "pvars/rotation_cycle.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
-extern f32 FastAddRotations(f32, f32);
-extern f32 fast_subtract_rotations(f32, f32);
-extern s32 fast_dec_float_timer(char *);
 extern void rotation_cycle_apply_wobble_pal(char *);
-extern void moby_set_state(char *, s32, s32);
 
 /* func_PAL_L16_00421AFC, the PAL copy of func_L16_0041C7A0: the same C, where the two rates are scaled for 50 Hz. */
 void rotation_cycle_update_pal(Moby *self) {

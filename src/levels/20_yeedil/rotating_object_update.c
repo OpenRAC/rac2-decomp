@@ -4,26 +4,17 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/hero.h"
 
 typedef struct PoolRecord64 PoolRecord64;
-extern SoundVoices g_sound_state;
-extern void moby_set_state(unsigned char *, unsigned char, int);
-extern void moby_init_child_from_parent(void *, void *);
-extern int flag_set_first_pending(unsigned char *);
-extern int fast_dec_word_timer(int *);
-extern float FastAddRotations(float, float);
-extern int PlayMobySound(int, int, char *);
-extern void snd_stop_voice(int);
-extern int hero_is_current_selected_id(int);
-extern PoolRecord64 *cam_alloc_override_slot(int);
-extern void cam_end_override(unsigned char *);
 extern void object_fill_settings_block(char *);
-extern void FastVecSub(void *, const void *, const void *);
-extern void mat_combine_and_store(void *, const void *, const void *, const void *);
 extern void glow_flicker_update(void *, float *, int);
-extern void DeleteMoby(void *);
-extern void FastVecScale(void *, const void *, float);
-extern void FastVecAdd(void *, const void *, const void *);
 extern void func_002A0F48(void *);
 extern Vec4 g_camera_l20_position;
 
@@ -105,7 +96,7 @@ clone_failed:
         state->has_camera = 0;
     }
     FastVecSub(&delta, moby->position, &oldPosition);
-    mat_combine_and_store(&state->ride, &delta, &oldRotation, moby->rot);
+    moby_ride_from_poses(&state->ride, &delta, &oldRotation, moby->rot);
     child = (void *)state->child;
     if (child) {
         glow_flicker_update(child, (float *)(&state->glow_phase), moby->state == 2);

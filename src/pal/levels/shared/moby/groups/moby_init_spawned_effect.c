@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -17,12 +18,7 @@ typedef struct MobyInitSpawnedEffectVars {
 
 extern char *g_feltzin_enemy_table __attribute__((sda));
 extern int g_feltzin_challenge_state[];
-extern char *moby_get_motion_data(char *object);
 extern void moby_init_spawned_sub_object_pal(char *object, int flag);
-extern float math_random_float_range(float a, float b);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(char *dst, float a, float b, float c);
-extern void FastVecAdd(char *dst, char *src, char *src2);
 
 /* Spawns the object's effect: marks the object, takes one record of the shared
    128-byte table by the global index and gives it a random position. */

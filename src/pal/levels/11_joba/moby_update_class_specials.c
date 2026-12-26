@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/moby.h"
 extern s8 *g_joba_moby_list_head;
 extern s8 ref_L11_00447360_01[];

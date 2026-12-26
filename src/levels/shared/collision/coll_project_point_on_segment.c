@@ -1,20 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
 /* func_L00_0031BDC0 is a unit of its own: it needs -ffast-math, the flag that lets the
    fold turn the clamp into the retail's `max.s` and `min.s` (the float MIN/MAX class of
    docs/build/compiler-notes.md). The flag changes every other body of a shared unit, so the
    function lives here alone. */
 
-typedef float f32;
 
-extern void FastVecSub(f32 *, const f32 *, const f32 *);
-
-extern f32 FastVecDot(const f32 *, const f32 *);
-
-extern void FastVecScale(f32 *, const f32 *, f32);
-
-extern void FastVecAdd(f32 *, const f32 *, const f32 *);
 
 /* Projects the first vector on the segment the second one draws, clamps the ratio
    between zero and one and moves the result onto the destination vector. */

@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern int g_current_game_mode;
 extern int g_hud_state __attribute__((section(".sdata")));

@@ -1,8 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "game/camera.h"
 /* func_PAL_L18_003FDE80, the PAL copy of func_L18_003F9DA0: the same C, where func_L00_002D70A0
    becomes func_PAL_L00_002D7850. */
-#include "include_asm.h"
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/damosel_group_trigger.h"
 
@@ -18,7 +17,6 @@ extern const float g_color_c_r __attribute__((sda));
 extern const float g_color_c_g __attribute__((sda));
 extern const float g_color_c_b __attribute__((sda));
 extern void *cam_alloc_override_slot_pal(s32);
-extern void cam_end_override(void *);
 
 /* While D_L18_001C9D40 is clear: allocates the vector at +0x80 of the object's state block
    (func_PAL_L00_002D7850(5)) when it has none, else sets it to the constant triple of MODE (1, 2 or

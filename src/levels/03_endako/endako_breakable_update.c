@@ -2,17 +2,15 @@
 #include "pvars/endako_breakable.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
-extern void vec_scale_to_length(void *, void *, float);
 extern void *part_spawn_object_following_effect(void *, void *, u32, int, int, int, int, int, float, float);
 extern void moby_set_state(void *, int, int);
 extern void *moby_get_hit(void *, u32, int);
-extern void part_explode_object_into_pieces(void *, float *, float *, float *, int, int, int, int, int, u8, void *);
-extern void part_spawn_scaled_bolts(void *, int, float);
 extern void moby_compute_local_point(void *, void *, float, float, float);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, int, int, int, int, int, int, float, float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void SpawnTintedEffects(float, void *, void *, int, int, void *, u32, int, float, float, float);
 extern void DeleteMoby(void *);
 

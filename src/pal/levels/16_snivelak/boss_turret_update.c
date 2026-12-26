@@ -1,21 +1,16 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+
 #include "pvars/snivelak_aiming_and_debris.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern int fast_dec_word_timer(void *);
 extern void snivelak_sync_child(u8 *);
-extern void AttachManipulator(u8 *, s32, void *);
-extern void build_axis_rotation_quaternion(void *, s32, float);
-extern float fast_subtract_rotations(float, float);
 extern void make_hit_descriptor(void *, u8 *, s32, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_fabs(float);
-extern void QueueMobyImpact(s32, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float vec_distance_xy(void *, void *);
 extern u8 g_hero_l16_moby[];
 
 /* Updates the boss turret each frame: animates it and shoots at the hero when he is lined up (PAL). */
@@ -25,7 +20,7 @@ void boss_turret_update_pal(Moby *moby)
     float pos[4];
     u8 query[0x30];
     SnivelakAimingAndDebrisVars *state;
-    u8 *hero;
+    Hero *hero;
     state = moby->pvars;
     fast_dec_word_timer(&state->call_delay);
     if (moby->state_time < 0xFFFF) ++moby->state_time;
@@ -41,8 +36,8 @@ void boss_turret_update_pal(Moby *moby)
         vec_scale_to_length(delta, moby->rot_rows, -1.3f);
         FastVecAdd(pos, delta, pos);
         hero = g_hero_l16_moby;
-        if (math_fabs(*(float *)(hero + 0x88) - pos[2]) < 0.1f &&
-            vec_distance_xy(pos, hero + 0x80) < 9.1f)
-            QueueMobyImpact(*(s32 *)(hero + 0x2290), query);
+        if (math_fabs(hero->motion.pos[2] - pos[2]) < 0.1f &&
+            vec_distance_xy(pos, &hero->motion) < 9.1f)
+            QueueMobyImpact(((s32)hero->moby), query);
     }
 }

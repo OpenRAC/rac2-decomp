@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 typedef struct {
     char pad00[0x20];
@@ -15,9 +16,7 @@ typedef struct {
 extern int g_reticle_screen_params[] __attribute__((sda));
 extern Marks g_hud_reticle_marks;
 extern void DrawTargetReticle_pal(void);
-extern void gfx_project_world_point_to_screen(void *, void *);
 extern void gfx_draw_screen_sprite(void *, float, float);
-extern float IntToFloat(int);
 
 void hud_draw_reticle_and_markers_pal(void) {
     float base[4] __attribute__((aligned(16)));

@@ -3,19 +3,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 typedef struct { VecQuad position,angles,delta; } MovingPathWorkspace;
 extern char *g_path_l16_table[];
 extern char g_str_path_missing_warning[];
 extern void STUB_printf(const char *,...);
-extern void moby_set_state(unsigned char *,int,int);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern float fast_vec_dist(void *,void *);
-extern float vec_distance_xy(void *,void *);
-extern float math_fabs(float);
-extern void mat_combine_and_store(void *,void *,void *,void *);
 /* Moves an object along a path of points, waits, then walks back along the path in reverse. */
 void path_l16_follower_update(Moby *object)
 {
@@ -56,7 +50,7 @@ void path_l16_follower_update(Moby *object)
         path=g_path_l16_table[state->path];
 
         if(g_hero.motion.pos[2]<object->position[2]) {
-            if(vec_distance_xy(object->position,&g_hero.motion)<3.0f && math_fabs(object->position[2]-g_hero.motion.pos[2])<2.5f) goto skipMovement;
+            if(vec_distance_xy(object->position,g_hero.motion.pos)<3.0f && math_fabs(object->position[2]-g_hero.motion.pos[2])<2.5f) goto skipMovement;
         }
         {
             FastVecSub(&local.delta,path+state->path_point*0x10,object->position);
@@ -73,5 +67,5 @@ void path_l16_follower_update(Moby *object)
     }
     ((s16)object->state_time)++;
     FastVecSub(&local.delta,object->position,&local.position);
-    mat_combine_and_store(&state->ride,&local.delta,&local.angles,object->rot);
+    moby_ride_from_poses(&state->ride,&local.delta,&local.angles,object->rot);
 }

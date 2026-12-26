@@ -1,15 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/elevator_platform.h"
 #include "structs/moby.h"
 
-extern float math_fabs(float a);
-extern void matrix_from_basis_rows(void *dst, void *src);
-extern void FastVecSub(void *dst, void *a, void *b);
 extern void vec_transform_by_object_or_given(void *a, void *b, void *c, void *d);
-extern void matrix_mul_vec3(void *dst, void *a, void *mtx);
-extern void FastVecAdd(void *dst, void *a, void *b);
 extern void entity_apply_corrected_pos(char *e, void *v);
 extern unsigned short *g_group_entity_lists[];
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
@@ -24,7 +20,7 @@ void lift_clamp_group_riders_pal(Moby *self) {
     float off[4];
     ElevatorPlatformVars *state = self->pvars;
     unsigned short *p;
-    unsigned char *e;
+    Moby *e;
     int clamped;
 
     matrix_from_basis_rows(mtx, self->rot_rows);
@@ -35,10 +31,10 @@ void lift_clamp_group_riders_pal(Moby *self) {
         e = g_moby_l14_pool + ((*p & 0x7FFF) << 8);
         if (e == 0)
             break;
-        if (e[0x20] != 0xFE) {
-            if (e[0x20] != 0xFD) {
+        if ((e->state) != 0xFE) {
+            if ((e->state) != 0xFD) {
                 if (entity_is_flag_set((char *)e) != 0) {
-                    FastVecSub(off, e + 0x10, self->position);
+                    FastVecSub(off, e->position, self->position);
                     clamped = 0;
                     vec_transform_by_object_or_given(self, off, off, mtx);
                     if (math_fabs(off[0]) > 1.0f) {

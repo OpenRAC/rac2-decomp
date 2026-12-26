@@ -2,6 +2,10 @@
 #include "pvars/muckdweller.h"
 #include "structs/moby.h"
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 #include "common.h"
 
@@ -10,16 +14,7 @@
 
 extern int g_oozla_intro_stage;
 extern float level_get_water_height(void);
-extern void *moby_spawn_scaled_effect(float *, float);
-extern void set_moby_color(void *, int, int, int);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern void *part_spawn_ripple(void *, void *, int, float, float);
-extern void *part_spawn_water_drop(void *, void *, int, int);
 extern float g_water_l01_height[];
 
 /* Same body as func_L01_003B4200, with this function's own callees. */

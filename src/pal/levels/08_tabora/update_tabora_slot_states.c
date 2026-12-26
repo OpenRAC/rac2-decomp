@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/moby.h"
 extern s32 g_beam_slot_state[] MACRO_ADDR;
 extern s32 g_beam_slot_key[] MACRO_ADDR;

@@ -1,8 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef float f32;
-typedef int s32;
+#include "common.h"
 
 extern f32 math_smooth_step(f32 value);
 

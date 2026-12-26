@@ -5,9 +5,9 @@
 #include "structs/vector.h"
 #include "structs/particles/owner_orbiting.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 
-extern void *moby_get_private_value_0(Moby *moby);
 extern u8 *g_owned_particle_byte; /* the picture */
 
 /* Spawns a particle that circles its owner when it comes near; owner may be 0. turn is 0 for upright, 1 for an
@@ -43,7 +43,7 @@ Particle *part_spawn_owned_particle(float end_size, float start_size, VecQuad *p
         orbit->owner = owner;
         orbit->unk_1C = 0;
         if (owner) {
-            char *values = moby_get_private_value_0(owner);
+            char *values = moby_get_target_info(owner);
 
             if (values) {
                 orbit->unk_1C = *(float *)(values + 0x10);

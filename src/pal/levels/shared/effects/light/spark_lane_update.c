@@ -2,6 +2,10 @@
 #include "pvars/spark_lane.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/text.h"
 
 /* func_PAL_L22_003CD550, the PAL copy of func_L22_003C9880: the same C, where the rate
  * becomes 1/50, the phase step 0.0003490659f, the 1080 window 900, and every read of the
@@ -23,18 +27,9 @@ typedef struct {
 } SubtitleHistory;
 extern SubtitleHistory g_subtitle_history[];
 
-extern void moby_set_state(void *, int, int);
-extern f32 math_random_float_range(f32 low, f32 high);
-extern int PlayMobySound(int index, int a1, char *a2);
-extern int subtitle_request_voice_line(int, int);
-extern f32 FastVecDot(void *, void *);
 extern void spark_emit_random_pal(char *);
 extern void spark_lane_draw(u8 *);
 extern void gfx_add_draw_callback_first(void (*)(u8 *), void *);
-extern f32 FastAddRotations(f32, f32);
-extern f32 FastSin(f32);
-extern int FastTweenColor(int, int, f32);
-extern f32 fast_vec_dist(void *a0, void *a1);
 
 /* Per-frame update for moby class 2489: sets up four flickering lanes, reacts to the player being near, throws sparks and pulses its colour. (PAL: 50 Hz timings) */
 void spark_lane_update_pal(Moby *obj)

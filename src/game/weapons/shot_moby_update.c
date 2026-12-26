@@ -4,6 +4,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/collision.h"
+#include "game/render.h"
+#include "game/save.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShotMobyVars {
@@ -26,42 +34,18 @@ typedef struct { char *item; } Candidate;
 
 extern char g_nearby_mobys[];
 extern const QueryParams g_shot_query_params;
-extern u8 g_item_slot_to_record[];
 extern char g_coll_hit_position[];
-extern SoundVoices g_sound_state;
-extern WeaponRow g_weapon_table[];
 extern int g_shot_moby_initialized SDATA(D_001AFDF4);
 
-extern void vec_transform_or_copy(void *, void *);
-extern void part_steer_effect_direction(int, void *, int);
-extern void FastVecAdd(void *, void *, void *);
-extern s32 snd_set_voice_pitch_bend(int, int);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void vec_clear_128(void *);
-extern void gravity_get_dir_at_object(void *, void *, int);
-extern void part_spawn_hit_sparks(void *, int, int);
 extern int StartAttachedEffect(void *, int, int);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void QueueMobyImpact(void *, void *);
 extern void spark_spawn_targeted(void *, void *, int);
 extern void part_spawn_spark_burst(void *);
 extern void spark_destroy_moby_free_slot(void *);
-extern void snd_stop_voice(int);
 extern void spark_update_targeted(void *);
 extern void glow_ring_update_entries(void *);
-extern void table_clear_entry_flag(int);
-extern void DeleteMoby(void *);
-extern void gfx_register_overlay_draw_callback(void *, void *);
-extern int math_random_int_range(int, int);
 extern int coll_process_hit(void *, int, void *, int, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern int coll_test_point(void *, int, void *, float);
-extern int fast_dec_word_timer(void *);
-extern int PlayMobySound(int, int, void *);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int save_is_record_value(int, int);
-extern char *moby_get_private_value_0(void *);
 extern char *SelectBestTargetInCone(void *, void *, float, float, int *, void *, int, void *,
                            float, float, float, int, void *);
 
@@ -93,7 +77,7 @@ void shot_moby_update(Moby *moby)
         hit_count = coll_process_hit(moby->position, 0, moby, 0, 0.45f);
         for (i = 0; i < hit_count; i++) {
             target = ((Candidate *)g_nearby_mobys)[i].item;
-            target_data = moby_get_private_value_0(target);
+            target_data = moby_get_target_info(target);
             if (target->oclass == MOBY_CLASS_PLASMA_COIL || target == g_hero.moby
                 || !((s16)target->flags & 0x1000))
                 continue;
@@ -143,7 +127,7 @@ void shot_moby_update(Moby *moby)
     case 2: {
         char *info;
         if (pvars->target) {
-            info = moby_get_private_value_0(pvars->target);
+            info = moby_get_target_info(pvars->target);
             if (info) {
                 gravity_get_dir_at_object(pvars->target, temp.v, 1);
                 FastVecScale(temp.v, temp.v, *(float *)(info + 0x10));
@@ -174,7 +158,7 @@ void shot_moby_update(Moby *moby)
                 g_shot_moby_initialized = 1;
                 PlayMobySound(3, 0, moby);
             }
-            info = moby_get_private_value_0(pvars->target);
+            info = moby_get_target_info(pvars->target);
             if (info) {
                 gravity_get_dir_at_object(pvars->target, temp.v, 1);
                 FastVecScale(temp.v, temp.v, *(float *)(info + 0x10));
@@ -206,7 +190,7 @@ void shot_moby_update(Moby *moby)
     spark_update_targeted(moby);
     glow_ring_update_entries(moby);
     if (!save_is_record_value(pvars->unk_40, pvars->unk_3C)) {
-        table_clear_entry_flag(pvars->unk_44);
+        effect_slot_free(pvars->unk_44);
         DeleteMoby(moby);
     } else {
         gfx_register_overlay_draw_callback((void *)part_spawn_spark_burst, moby);

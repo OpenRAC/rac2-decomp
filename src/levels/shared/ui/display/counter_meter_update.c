@@ -1,11 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/counter_meter.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-
 
 /* the object last armed, the frame counter and the mode word */
 extern u8 *g_counter_meter_current __attribute__((sda));

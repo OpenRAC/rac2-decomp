@@ -5,6 +5,9 @@
 #include "common.h"
 #include "pvars/part_l16_spawn_explosion_burst.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef float Vec4[4] __attribute__((aligned(16)));
@@ -19,26 +22,10 @@ extern float g_particle_template[4] MACRO_ADDR;
 extern CameraView g_camera_l16_state;
 extern EffectTables g_part_tex_l16_by_type;
 
-extern u8 *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern float fast_arc_tan(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
-extern u8 *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
-extern void FastVecScale(void *, void *, float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
 extern u8 *part_spawn_trail_2_pal(void *, void *, int, float);
 extern char *part_spawn_shockwave_ring_pal(void *, void *, void *, int, int, int, int, int, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, int, int, int, int, int, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
 extern u8 *part_spawn_spinning_spark_pal(void *, float, float, int, void *, int, int, float, float);
-extern float IntToFloat(int);
 
 /* Spawns the explosion burst of a Snivelak flash: fire glows, sparks, trails and shockwave rings (PAL: 50 Hz timings). */
 void part_l16_spawn_explosion_burst_pal(Moby *object, void *unused)

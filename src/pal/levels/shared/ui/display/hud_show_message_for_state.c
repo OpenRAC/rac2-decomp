@@ -1,8 +1,8 @@
 #include "common.h"
 #include "pvars/teleporter.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
 
-extern int TryClaimNotice(int, int, int);
 
 /* Shows the hud message that matches the object's state value. */
 void hud_show_message_for_state_pal(Moby *moby) {

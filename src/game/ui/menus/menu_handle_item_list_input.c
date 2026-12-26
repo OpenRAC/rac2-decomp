@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/menu.h"
+#include "game/audio.h"
 
 
 /* 0x18-byte rows; the halfword at +0xA is shown for the selected row. */
@@ -31,7 +32,6 @@ extern unsigned short g_kill_event_counts[][2];
 extern TableRow g_item_menu_table[];
 extern MenuCounter g_menu_counter_2;
 extern MenuSelection g_menu_selection;
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 
 /* Handles the left and right buttons on the item list menu and picks the nearest rows that have items. */
 int monsterpedia_page_update(void)

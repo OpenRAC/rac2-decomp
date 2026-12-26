@@ -1,21 +1,19 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 extern u8 *g_moby_l18_table MACRO_ADDR;
 extern int g_moby_l18_table_base __attribute__((sda));
 extern int g_enemy_timer_reset_value __attribute__((sda));
 extern int g_receiver_wander_timer __attribute__((sda));
-extern void vec_scale_to_length(void *, void *, float);
-extern void add_vectors(void *, void *, void *);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
 extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
 extern void enemy_update_wander_heading_pal(void *, void *, void *);
-extern float vec_distance_xy(void *, void *);
 extern int ref_L18_00428AE8_01(void *, int);
-extern int moby_set_path(void *, int, int);
 extern int moby_toggle_anim_helper(void *);
 extern void moby_start_or_forward_anim_pal(void *, int, int, float);
-extern void moby_set_state(void *, int, int);
 extern int enemy_try_notice_player_pal(void *);
 extern int func_001163B0(void);
 extern void SetDeathBits_pal(void *, int, int);

@@ -1,18 +1,13 @@
 #include "common.h"
 #include "pvars/glow.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
 
-extern int math_random_int_below(int);
-extern void DeleteMoby(char *);
-extern void moby_set_state(char *, int, int);
 extern float g_effect_fade_value_b;
 extern char g_cam_follow_matrix[];
-extern int cam_moby_update(char *);
-extern int subtract_integer_with_clamp(int);
-extern float math_fabs(float);
-extern float FastVecDot(char *, char *);
-extern int FastTweenColor(unsigned int, int, float);
-extern void set_moby_color(char *, int, int, int);
 
 /* Fades the glow object in and out: opens it when its trigger fires, retires it after two ticks of its counter, and keeps its colour pulsing. */
 /* Per-frame update of the moby of class 358. */

@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 extern UiState *g_ui;
 extern int g_screen_width;
 extern int g_extras_menu_title_y __attribute__((sda));
@@ -8,12 +11,7 @@ extern int g_extras_menu_enabled_flags[] SDATA(D_001ABA40);
 extern int g_extras_menu_text_ids[] MACRO_ADDR;
 extern float g_menu_alpha_scale;
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
-extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern char *GetLocalizedString(int);
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
-extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
 
 /* Draws the five-entry Extras page: a title, a framed list and the entries, highlighting the cursor row. */
 int random_stuff_page_draw(void)

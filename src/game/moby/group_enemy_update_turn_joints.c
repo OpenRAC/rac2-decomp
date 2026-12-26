@@ -1,21 +1,21 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 /* Moby fields used by the update. */
 
 
 extern void gfx_update_color_fade(void *, void *);
-extern int FastDecTimer(void *);
-extern void moby_update_eased_node(void *, void *, int, float, float);
-extern void value_set_and_smooth(void *, void *, int, int, float);
-extern float FastAddRotations(float, float);
+extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
 extern void enemy_attach_turn_child_parts(void *, float, void *, int, void *);
 /* The incomplete sda array retains the retail absolute address macro. */
 extern char g_default_effect_vector[] __attribute__((sda));
 extern void gfx_draw_beam_quad_between_points_2(void);
 extern void gfx_register_overlay_draw_callback(void (*)(void), void *);
-extern void group_sync_counter(void *, void *);
 
 /* Steer the object toward its turn target and update its joint chains. */
 void group_enemy_update_turn_joints(Moby *object)
@@ -32,12 +32,12 @@ void group_enemy_update_turn_joints(Moby *object)
     FastDecTimer(&data->alert_timer);
     FastDecTimer(&data->action_delay);
     FastDecTimer(&data->info.hit_timer);
-    moby_update_eased_node(object, &data->left_turn, 7, 0.03f, 0.3f);
-    moby_update_eased_node(object, &data->right_turn, 8, 0.03f, 0.3f);
+    joint_turn_update(object, &data->left_turn, 7, 0.03f, 0.3f);
+    joint_turn_update(object, &data->right_turn, 8, 0.03f, 0.3f);
     if (object->state_time < 65535)
         object->state_time++;
     if (object->state == 4 || object->state == 5 || object->behavior == 2 || object->state == 10)
         gfx_register_overlay_draw_callback(gfx_draw_beam_quad_between_points_2, object);
     group_sync_counter(object, &data->glow_frame);
-    value_set_and_smooth(object, &data->left_turn, 7, 1, 2.5f);
+    joint_turn_set_cheat_scale(object, &data->left_turn, 7, 1, 2.5f);
 }

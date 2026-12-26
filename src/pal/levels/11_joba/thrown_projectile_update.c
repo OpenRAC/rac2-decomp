@@ -1,26 +1,20 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 /* func_PAL_L11_00439ADC, the PAL copy of func_L11_00434580: the same C, where the spin step 1
  * becomes 1.2f (also the distance test), 0.06666667f becomes 0.080000006f, 1.66666675f becomes
  * 2.0000002f and the particle counts 15, 10, 20 become 12, 8, 17 (the 50 Hz scale of each).
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/thrown_projectile.h"
 #include "structs/vector.h"
 
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern float vec_distance_xy(void *,void *);
 extern void make_hit_descriptor(void *,void *,int,void *,float);
 extern int CollLine(void *,void *,int,void *,void *);
-extern int flag_is_third_pending_set(void *);
 extern void part_l11_spawn_impact_burst_pal(float *,int);
-extern void moby_set_flag_bit(void *,int);
-extern void DeleteMoby(void *);
-extern float math_random_float_range(float,float);
-extern int math_random_int_range(int,int);
 extern void *part_spawn_ground_effect(void *,int,float,float,unsigned int,int,int,void *,float,int);
-extern void gfx_add_draw_callback_third(void *,void *);
 extern char g_aim_position[];
 extern char g_identity_l11_matrix[16] MACRO_ADDR;
 extern unsigned int g_thrown_projectile_spark_color_a __attribute__((sda));

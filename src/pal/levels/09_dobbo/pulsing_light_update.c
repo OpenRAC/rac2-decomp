@@ -1,22 +1,16 @@
-#include "names.h"
-/* func_PAL_L09_0039EEE0, the PAL copy of func_L09_0039BA18: the same C, where the start delay and each frame length get the 50 Hz scale. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/particles.h"
+/* func_PAL_L09_0039EEE0, the PAL copy of func_L09_0039BA18: the same C, where the start delay and each frame length get the 50 Hz scale. */
 #include "pvars/pulsing_light.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 extern int FastDecTimer(unsigned short *);
-extern int fast_dec_word_timer(char *);
-extern float IntToFloat(int);
-extern int fast_bsphere_check(void *, float);
-extern float math_random_float_range(float, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(char *, char *, char *);
 extern unsigned char *g_moby_record_table MACRO_ADDR;
-extern void gfx_free_point_light(int);
-extern void DeleteMoby(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern int part_l00_alloc_effect_slot_2(void *, float, float, float, float, float);
 extern unsigned char g_sound_effect_table[];
 
 

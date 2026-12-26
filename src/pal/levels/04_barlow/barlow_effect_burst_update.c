@@ -2,6 +2,8 @@
 #include "pvars/barlow_effect_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 extern u8 *g_moby_l04_group_lists[];
 extern u8 *g_moby_l04_pool __attribute__((sda));
@@ -14,18 +16,14 @@ extern u8 g_barlow_burst_scatter_a[8] __attribute__((sda));
 extern u8 g_barlow_burst_scatter_b[8] __attribute__((sda));
 extern u8 g_barlow_burst_scatter_c[8] __attribute__((sda));
 extern s32 g_barlow_burst_scatter_param __attribute__((sda));
-extern void moby_set_state(void *moby, s32 a1, s32 a2);
-extern void *moby_get_hit(void *moby, s32 a1, s32 a2);
 extern void ScatterObjectPieces_pal(void *moby, void *a1, void *a2, void *a3, s32 a4, s32 a5, s32 a6,
                               s32 a7, s32 a8, s32 a9, s32 a10);
 extern void part_spawn_scaled_bolts_pal(void *moby, s32 a1, f32 f12);
-extern void vec_local_offset_to_world(void *moby, void *a1, f32 f12, f32 f13, f32 f14);
 extern void SpawnExplosionEffects_pal(void *o, void *a, void *b, f32 f0, f32 f1, s32 i0, s32 i1, s32 i2,
                           f32 f2, f32 f3, f32 f4, f32 f5, s32 i3, f32 f6, s32 i4, s32 i5, s32 i6,
                           s32 i7, s32 i8);
-extern void DeleteMoby(void *moby);
 extern s32 g_game_l04_mode;
-extern u8 g_unlocked_item_flags;
+extern u8 g_cheats;
 extern u8 g_effect_reset_byte_a;
 extern u8 g_effect_reset_byte_b;
 extern f32 g_effect_scale_x;

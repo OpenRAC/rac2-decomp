@@ -1,6 +1,6 @@
-#include "include_asm.h"
-#include "structs/moby.h"
 #include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
 
 /* Own unit: -G8 for the small-data scale factors, -fno-sched-spec for the loop. */
 
@@ -8,9 +8,6 @@ extern char g_vehicle_probe_vectors_b[];
 extern char g_vehicle_gravity_direction[] __attribute__((section(".sdata")));
 extern float g_ridden_vehicle_probe_radius __attribute__((sda));
 extern float g_ridden_vehicle_probe_lift __attribute__((sda));
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* Fills the eight-vector table D_00237700 from the object's two axis rows
    (+0xC0, +0xD0): entries 4-7 are row0, -row0, -row1, row1, entries 0-3 the

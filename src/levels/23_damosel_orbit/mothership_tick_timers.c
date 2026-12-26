@@ -2,6 +2,8 @@
 #include "structs/moby.h"
 #include "pvars/mothership.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselPartResetVars {
@@ -15,7 +17,6 @@ typedef struct DamoselPartResetVars {
 
 /* func_L23_004177F8 is matched in L23_004177F8-g8.c. */
 
-extern int fast_dec_word_timer(char *);
 
 extern int FastDecTimer(char *);
 
@@ -155,7 +156,6 @@ s32 mothership_call_helper_return_true(void) {
     return 1;
 }
 
-extern float math_fabs(float);
 
 /* Relatches the first measure when the incoming one has moved at least a tenth away. */
 void mothership_relatch_first_measure(Moby *moby, float *newMeasure) {
@@ -179,7 +179,6 @@ void mothership_clear_measure_flags(Moby *moby) {
 
 /* Returns the new value in $f0. Declared void, the call leaves $f0 free and the measure
  * reloaded right after it takes $f0 where retail has $f1. */
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 
 /* Springs the second measure toward its target, doubles the word at +0x74, and latches the
  * measure once it is within a tenth of the target. */

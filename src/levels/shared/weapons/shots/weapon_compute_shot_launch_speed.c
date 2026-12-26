@@ -1,8 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-
-extern void FastVecSub(float *, const float *, const float *);
-extern float vec_length_xy(const float *);
+#include "common.h"
+#include "vector_math.h"
 
 /* Works out how long a shot takes to reach a target and the upward speed it needs to get there. */
 float weapon_compute_shot_launch_speed(const float *pos, const float *target, float *outTime, float speed, float gravity) {

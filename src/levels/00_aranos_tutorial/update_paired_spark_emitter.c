@@ -2,6 +2,9 @@
 #include "pvars/paired_spark_emitter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 typedef struct {
     int color;
@@ -10,15 +13,8 @@ typedef struct {
     unsigned char alpha, brightness;
 } ExhaustTail;
 
-extern int math_random_int_below(int);
-extern int fast_dec_word_timer(char *);
-extern int FloatToInt(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 /* The integer and FP argument banks retain their independent EE ABI order. */
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
-extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
-extern void moby_scale_owner_words_by_angles(void *, void *, void *, float, float, float);
 extern float g_exhaust_angle_a __attribute__((sda));
 extern float g_exhaust_angle_b __attribute__((sda));
 extern float g_exhaust_rate_a __attribute__((sda));
@@ -128,9 +124,9 @@ void UpdatePairedSparkEmitter(Moby *obj) {
         }
     }
     if ((unsigned char)obj->state == 2) {
-        math_update_wrapped_angle_offset(obj, &ctx->bob_phase, ctx, g_exhaust_angle_a,
+        moby_bob(obj, &ctx->bob_phase, ctx, g_exhaust_angle_a,
             g_exhaust_angle_b * 0.00029088825f, ctx->base_height);
-        moby_scale_owner_words_by_angles(obj, &ctx->roll_phase, &ctx->pitch_phase,
+        moby_wobble(obj, &ctx->wobble_phase, &ctx->wobble_turn,
             g_exhaust_angle_degrees * 0.017453294f, g_exhaust_rate_a * 0.00029088825f,
             g_exhaust_rate_b * 0.00029088825f);
         {

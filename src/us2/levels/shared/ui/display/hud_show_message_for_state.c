@@ -1,8 +1,8 @@
 #include "common.h"
 #include "pvars/teleporter.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
 
-extern int TryClaimNotice(int, int, int);
 
 /* Shows the help message that matches the moby's state value (USA v2.00). */
 void hud_show_message_for_state_us2(Moby *moby) {

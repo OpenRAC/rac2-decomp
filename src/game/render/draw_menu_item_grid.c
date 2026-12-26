@@ -1,10 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/weapon_row.h"
-extern void VU1_addGSregister(unsigned int, unsigned long long);
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 extern void SetupGifPaging(int);
-extern void DoGifPaging(void);
 
 extern int g_grid_cell_width __attribute__((sda)), g_grid_cell_height __attribute__((sda)), g_grid_cell_gap __attribute__((sda));
 extern int g_menu_panel_fill_color __attribute__((sda));
@@ -12,16 +12,11 @@ extern int g_frame_counter_3;
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern unsigned char g_game_flag_table[];
 extern unsigned int help_find_record_marker_by_class(unsigned int);
-extern int subtract_integer_with_clamp(int);
-extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
 extern void hud_draw_sprite_subpixel_no_color(int, int, int, int, int, int);
 
 extern MenuSystem g_menu_system;
-extern u8 g_item_slot_to_record[];
 typedef struct { unsigned char pad[4]; unsigned char purchased; unsigned char pad05[7]; int slot; unsigned char pad10[0x3C-0x10]; unsigned short icon; unsigned char pad3E[224-0x3E]; } GridItem;
-extern WeaponRow g_weapon_table[];
 extern void menu_row_icon_draw(char *, short *, int, int, int, int);
-extern int GetIconFrame(int, int);
 
 /* Draws a grid of item icons with a pulsing frame on the highlighted one. */
 int DrawMenuItemGrid(char *object)

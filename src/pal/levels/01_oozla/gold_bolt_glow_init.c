@@ -1,12 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
-
-
+#include "common.h"
 
 /* func_PAL_L01_0041BFF0, the PAL copy of func_L01_00416B30: the same data, where each timer goes through the
  * 50 Hz scale, so it counts up. */
 
-#include "common.h"
 #include "pvars/gold_bolt4688.h"
 #include "structs/moby.h"
 

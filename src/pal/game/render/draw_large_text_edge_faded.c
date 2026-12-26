@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/render.h"
+#include "vector_math.h"
 
 /* func_PAL_002FA720, the PAL copy of func_002F97A0: the same C, where the 0x80..0xa7 test is taken
    before the colours are stored, its arm comes first, and the grey arm masks `tint` in place. */
@@ -10,8 +12,6 @@ extern Shop g_vendor_menu_state;
 typedef struct { u8 u, v; signed char top, adv; } Glyph;
 
 extern Glyph g_font_glyphs_medium[];
-extern u64 GetEffectTextureDescriptor(int);
-extern float IntToFloat(int);
 extern void EmitTexturedRectangle(float, float, float, float, int, int, int, int, u32 *, u64);
 
 /* Prints up to `limit` characters of `text` from (x, y) at `scale`, in the large font, fading

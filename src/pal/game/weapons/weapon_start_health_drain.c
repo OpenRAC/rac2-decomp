@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "game/gameplay.h"
 
 /* func_PAL_00335DD0, the PAL copy of func_00334160: the same C, where the timer and the effect
    value take the 50 Hz scale, 0.0016666668f becomes 0.002f, and slot->state is cleared before the
@@ -23,16 +24,13 @@ typedef struct {
 typedef struct { int active; unsigned char type; char pad[0x47]; short map; char pad2[0x92]; } Weapon1271;
 typedef struct { float cost,a; int frames; float b; } Effect1271;
 typedef struct { int timer,color,alpha; float zero,a,b; char *object; int state,owner,active; char pad[8]; } Slot1271;
-extern WeaponRow g_weapon_table[];
 extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
-extern u8 g_item_slot_to_record[];
 extern Effect1271 g_health_drain_table[2][119];
 extern Slot1271 g_health_drain_slots[30];
 typedef struct { char pad[0xb8]; int owner; } Attacker341;
 extern Attacker341 *g_health_drain_attacker __attribute__((sda));
-extern float *moby_get_private_value_0(void *);
+extern float *moby_get_target_info(void *);
 extern int moby_find_entry_index_by_id(int);
-extern void get_moby_color(void *,int *,int *,int *);
 extern void FastVecScale(void *,void *,float),vec_scale_to_length(void *,void *,float);
 extern void make_hit_descriptor(void *,void *,int,void *,float),QueueMobyImpact(void *,void *);
 static __inline__ int IsSpecial1271(int id)
@@ -78,7 +76,7 @@ int weapon_start_health_drain_pal(Moby *object,int id,int owner)
         if((signed char)object->state<0) return 1;
         if(!object->collision) return 1;
         {
-            float *health=moby_get_private_value_0(object);
+            float *health=moby_get_target_info(object);
             if(!health || *health<=0.0f) return 1;
         }
         if(moby_find_entry_index_by_id((int)object)!=-1) return 1;
@@ -91,7 +89,7 @@ int weapon_start_health_drain_pal(Moby *object,int id,int owner)
                     slot->timer=((s32)(g_health_drain_table[mode][id].frames*60) * 5 + 2) / 6;
                     slot->a=g_health_drain_table[mode][id].a; slot->b=((g_health_drain_table[mode][id].b) * 5.0f + 2.0f) * 0.16666667f;
                     slot->object=object;slot->owner=owner;
-                    health=moby_get_private_value_0(object);
+                    health=moby_get_target_info(object);
                     *health-=g_health_drain_table[mode][id].cost;
                     {
                     int colored=0;

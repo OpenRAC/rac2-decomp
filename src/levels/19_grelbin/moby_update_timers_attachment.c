@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/homing_collectible.h"
 #include "pvars/warp_trigger.h"
@@ -6,6 +5,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/animation.h"
+#include "game/math.h"
 
 extern float g_attachment_timer_param __attribute__((sda));
 
@@ -70,7 +74,7 @@ void warp_trigger_update(Moby *moby)
         }
         break;
     case 1:
-        if (func_31E128(&g_hero.motion, vars->cuboid_index) != 0) {
+        if (func_31E128(g_hero.motion.pos, vars->cuboid_index) != 0) {
             if (func_2F1940(g_request_l19_queue, 0x96) != 0) {
                 func_2F1940(g_request_l19_queue, 0x14);
                 func_2F1940(g_request_l19_queue, 0x97);
@@ -98,7 +102,7 @@ void warp_trigger_update(Moby *moby)
                 id = moby->mission;
                 if ((g_moby_group_flags[id + (g_current_map_index[0] << 4)] & 0x80) == 0)
                     func_30FC48(id);
-                func_356928(&g_hero.motion, g_hero.motion.rot);
+                func_356928(g_hero.motion.pos, g_hero.motion.rot);
                 func_309FB8(0, -1);
             } else {
                 func_309FB8(0, -1);
@@ -119,19 +123,8 @@ typedef struct { u8 pad0[0x1C]; int pendingBolts; } PlayerStats;
 extern PlayerStats g_player_stats MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_warp_triggered_flags[] MACRO_ADDR;
-extern void anim_start_blended(void *, int, int, int);
 extern void EmitGrelbinGlowSprites(void *);
-extern float vec_distance_xy(void *, void *);
-extern float math_fabs(float);
-extern float vec_length_xy(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void clamp_vector_length(void *, void *, float);
-extern void DeleteMoby(void *);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern int snd_play_from_global_bank(int, int, void *);
 extern int text_sum_subtitle_lengths(void);
-extern void value_set_entry_by_index(int, int);
 
 /* A pickup that floats until the hero is close, then flies to the hero, shrinks, and adds a bolt when it arrives. */
 void UpdateHomingCollectible(Moby *object)
@@ -201,7 +194,7 @@ void UpdateHomingCollectible(Moby *object)
             if (!text_sum_subtitle_lengths() && !g_item_enabled_flags[ITEM_COMMANDO_SUIT]) {
                 g_item_enabled_flags[ITEM_COMMANDO_SUIT] = 1;
                 snd_play_from_global_bank(1, 0, 0);
-                value_set_entry_by_index(0x1233, -1);
+                msg_box_show_short_text_id(0x1233, -1);
                 g_warp_triggered_flags[0] = 1;
             }
             DeleteMoby(object);

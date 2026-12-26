@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 /* func_L00_003F9368: scale the object with its parent and emit its two trail effects. */
 
@@ -8,11 +10,8 @@
 #define RAC2_T_QUAD_3F9368
 #endif
 
-extern void moby_set_state(void *, int, int);
-extern float FastAddRotations(float, float);
 
 /* The bodies the retail calls reach, at 0x2D5940 and 0x33E220 in level 00. */
-extern void FastVecScale(void *, void *, float);
 extern void *part_spawn_object_following_effect(void *, void *, int, int, int, float, float, int, int, int);
 
 /* Grows the object with its parent and spawns two glowing trails each frame. */

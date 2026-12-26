@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 extern s32 g_explosion_particle_trim;
 extern s32 g_001AFC6C __attribute__((sda));
 extern f32 g_explosion_speed_a __attribute__((sda));

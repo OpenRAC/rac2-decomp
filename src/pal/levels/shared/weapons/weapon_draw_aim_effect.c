@@ -1,7 +1,5 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+
 typedef struct AnalysisOwner {
     unsigned char prefix_00[0x68];
     void *context_68;

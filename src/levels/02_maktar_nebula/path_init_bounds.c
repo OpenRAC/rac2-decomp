@@ -1,14 +1,9 @@
 #include "common.h"
 #include "pvars/maktar_path_follower.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 extern char *g_route_polygons[];
-extern void vec_clear_128(void *);
-extern float vec_distance_xy(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float fast_vec_dist(void *, void *);
-extern int FloatToInt(float);
 
 /* Prepares the actor's path (built with -g: the line labels pad the two divisions with nops).
    The table entry the state names holds a count and 16-byte points from +0x10: the fourth float

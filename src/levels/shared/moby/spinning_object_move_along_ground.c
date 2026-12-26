@@ -3,22 +3,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/hero.h"
 
 typedef struct { VecQuad difference, local, previous, velocity, lateral; } MotionWorkspace;
 
 extern float g_spinning_move_length __attribute__((sda));
-extern void hero_resolve_stick_direction(int,float);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecCross(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
 extern void vec_transform_by_object_or_given(char *,char *,char *,char *);
-extern void vec_set_length_xy(void *,void *,float);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern float FastVecDot(void *,void *);
-extern float ApproachValue(float *,float,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastMemZero16(void *,int);
-extern void vec_clamp_length(float *,float);
 /* Moves a spinning object across the ground, pushing it along with the player's facing and tracking how much it has spun. */
 void spinning_object_move_along_ground(Moby *object)
 {

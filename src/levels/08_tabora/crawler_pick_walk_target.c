@@ -2,15 +2,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/crawler.h"
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
 extern int func_001163B0(void);
 extern char *g_path_segment_list;
 extern char *g_moby_array[] __attribute__((sda));
-extern s32 math_closest_point_on_polygon_edge(void *, void *, void *, int);
-extern int coll_test_point_against_shapes(void *, int, int, int, int);
 
 /* Picks the next point the Spitting Dune Crawler wants to walk to, following its path or wandering around the hero. */
 void crawler_pick_walk_target(Moby *object)

@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/impact.h"
+#include "game/math.h"
+#include "game/collision.h"
+
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -21,7 +23,6 @@ typedef struct {
     int flag;
 } Global;
 extern char g_turret_debris_vectors[];
-extern SoundVoices g_sound_state;
 extern int g_snivelak_voice_cue_count, g_pad_held_flags __attribute__((nosda));
 extern unsigned short g_turret_stage_value __attribute__((nosda)), g_turret_target_id __attribute__((nosda));
 extern char *g_moby_instance_table;
@@ -30,26 +31,23 @@ extern int g_snivelak_turret_timer __attribute__((sda));
 extern int g_turret_local_offset __attribute__((sda));
 extern float g_turret_angle_offset __attribute__((sda)), g_turret_hero_range __attribute__((sda));
 extern void DeleteMoby(char *), moby_set_state(char *, int, int);
-extern float coll_get_ground_distance_below(char *, char *, char *);
 extern void matrix_mul_vec3(char *, char *, char *), FastVecAdd(char *, char *, char *);
 extern int subtitle_request_voice_line_pal(int, int);
 extern int flag_set_first_pending(char *), PlayMobySound(int, int, char *);
 extern void hero_reset_position_and_direction_pal(char *, char *, int, int), SetCamera5Pose(char *, char *, int, int, int);
 extern float math_fabs(float), vec_distance_xy(char *, char *), fast_arc_tan(float, float), FastAddRotations(float, float), fast_subtract_rotations(float, float), FastDiffRots(float, float);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern f32 math_approach_target_with_direction_mode(float *, float *, float, float, float, float, int);
 extern void snd_stop_voice(int), turret_set_camera_matrices(char *), FireAlternatingMuzzleShot_pal(char *), cam_update_turret_follow(char *), UpdateSnivelakSteering_pal(char *), turret_reset_camera_state(char *), turret_explode_into_debris_pal(char *);
 extern void hud_add_moby_marker(char *, unsigned, int, int, int, int, float, float, float);
 extern char *moby_get_hit(char *, int, int);
 extern void AdjustPlayerHealth_pal(int), module_l00_call_handler_with_arg_4_pal(int);
-extern f32 ApproachValue(float *, float, float);
 extern int FloatToInt(float);
 
 /* Updates the turret the player can climb into: waiting, being used, aiming, firing and being destroyed (PAL). This is the per-frame update of moby class 4334. */
 void snivelak_turret_update_pal(Moby *moby) {
     char seat_pos[16];
     SnivelakTurretVars *vars = moby->pvars;
-    char *hit;
+    Impact *hit;
     float angle;
     int state;
     Global *hero;
@@ -147,9 +145,9 @@ void snivelak_turret_update_pal(Moby *moby) {
     hit = moby_get_hit(moby, 1, 0);
     if (!hit)
         return;
-    if (*(char **)((u8 *)hit + 0x20) && *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa) == 0x12be)
+    if (hit->source && hit->source->oclass == 0x12be)
         ApproachValue(&vars->strength, 0.0f, 1.0f);
-    if (*(char **)((u8 *)hit + 0x20) && (*(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa) == 0xf79 || *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa) == 0x9b0 || vars->strength == 0.0f)) {
+    if (hit->source && (hit->source->oclass == 0xf79 || hit->source->oclass == 0x9b0 || vars->strength == 0.0f)) {
         moby->flags = (moby->flags | 0x41) & 0xefff;
         moby->collision = 0;
         if ((unsigned)(moby->state - 2) < 2)
@@ -157,8 +155,8 @@ void snivelak_turret_update_pal(Moby *moby) {
         moby_set_state(moby, 6, -1);
         moby->hit_slot = 0xff;
         turret_explode_into_debris_pal(moby);
-    } else if ((!*(char **)((u8 *)hit + 0x20) || *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa) != 0xea7) && moby->state == 3 && g_hero.state.current == HERO_STATE_RIDE && g_hero.invulnerable_frames == 0) {
-        AdjustPlayerHealth_pal(FloatToInt(*(float *)((u8 *)hit + 0x2c)));
+    } else if ((!hit->source || hit->source->oclass != 0xea7) && moby->state == 3 && g_hero.state.current == HERO_STATE_RIDE && g_hero.invulnerable_frames == 0) {
+        AdjustPlayerHealth_pal(FloatToInt(hit->damage));
         if (g_hero.health.hp == 0) {
             turret_reset_camera_state(moby);
             moby_set_state(moby, 4, -1);

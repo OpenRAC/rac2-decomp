@@ -1,4 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/render.h"
+#include "game/math.h"
 /* func_PAL_L23_00422D10, the PAL copy of func_L23_0041DA48: the same C, where rename func_L00_0030DD70 becomes func_PAL_L00_0030FBC0; rename func_0029CC50 becomes func_PAL_0029D5E8; rename func_0029B888 becomes func_PAL_0029C220; rename func_L00_0030CF60 becomes func_PAL_0029C7F0. */
 /* Level 23 encounter HUD: three backing sprites, two EAA4 icons, the two ratio bars, the
  * EAA5 icon with its counter text and up to two counter icons, a pending prompt message and the
@@ -13,7 +17,6 @@
  * instruction, but retail allocates and schedules those sites as if a block ended there. The
  * plain conversion and a one-pass group were measured at each site and do not match.
  */
-#include "common.h"
 #include "structs/hero.h"
 
 typedef unsigned long long U64;
@@ -75,19 +78,11 @@ extern int g_hud_icon_d_height __attribute__((sda));
 extern int g_hud_icon_d_offset_x __attribute__((sda));
 extern int g_hud_draw_counter __attribute__((sda));
 
-extern void *image_table_find(unsigned char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern int GetIconFrame(int, int);
-extern void hud_draw_sprite_gradient(int, int, int, int, int, int *);
-extern void gfx_draw_screen_rectangle(int, int, int, int, int, void *);
 extern int sprintf(char *, char *, ...);
 extern int func_001157AC(char *);
-extern int text_draw_centered_medium(int, int, U64, unsigned char *, int);
-extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9_pal(int, int);
 extern void resident_msg_box_init_localized_pal(int, int, int);
-extern int fast_dec_word_timer(void *);
-extern void FontSetWindow(unsigned short *, int, int, int, int, int, int, int, int);
 extern void level_forward_draw_args_pal(int, int, int, int, int, int, int, int, int, int);
 extern void menu_draw_top_panel_pal(void);
 

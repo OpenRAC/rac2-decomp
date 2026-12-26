@@ -602,7 +602,7 @@
 #define g_level_byte_buffer                         D_L01_0025D170
 #define g_hero_anim_timing_table                    D_L01_0025EC90
 #define g_hero_anim_float_curves                    D_L01_0025EE20
-#define g_action_table                              D_L01_002637A0
+#define g_weapon_l01_table                          D_L01_002637A0
 #define g_water_packet_template                     D_L01_0026A050
 #define g_hint_scene                                D_L01_0027EAC8
 #define g_ship_trail_mesh                           D_L01_0027F810
@@ -684,7 +684,7 @@
 #define moby_push_out_of_wall                       func_L01_0031B300
 #define PulseColor                                  func_L01_0031BC68
 #define glow_flicker_update                         func_L01_003208D0
-#define part_spawn_effect_on_matching_things        func_L01_003209F8
+#define cutscene_scale_joint_of_class               func_L01_003209F8
 #define moby_l01_turn_toward_target                 func_L01_00321178
 #define moby_start_effect_from_entry                func_L01_00322288
 #define script_queue_keyed_request                  func_L01_00323310
@@ -696,7 +696,7 @@
 #define level_apply_index_for_key                   func_L01_003246D0
 #define level_find_key_in_pair_table                func_L01_003246F8
 #define part_l01_spawn_glow                         func_L01_0032EF38
-#define part_l01_spawn_burst_2                      func_L01_00331CA0
+#define part_spawn_weather                          func_L01_00331CA0
 #define part_l01_update_falling                     func_L01_00331E08
 #define CreateAttachedType57Effect                  func_L01_00333FA8
 #define path_l01_compute_segment_lengths            func_L01_003377C8
@@ -716,7 +716,7 @@
 #define moby_apply_trigger_settings_to_list         func_L01_003909E0
 #define UpdateSpatialTrigger                        func_L01_00390A50
 #define moby_copy_owner_visibility                  func_L01_00390C60
-#define part_flash_matching_things                  func_L01_00394148
+#define cutscene_scale_big_heads                    func_L01_00394148
 #define UpdateCameraPoseTrigger                     func_L01_00394240
 #define teleporter_start_arrival                    func_L01_00397110
 #define platinum_bolt_update                        func_L01_003973A0
@@ -737,8 +737,8 @@
 #define UpdateWeatherParticles                      func_L01_00399510
 #define path_flying_target_update                   func_L01_003A5BB8
 #define OozlaSpawnSplashParticles                   func_L01_003A6028
-#define moby_spawn_linked_helper                    func_L01_003A6280
-#define hit_relay_helper_update                     func_L01_003A6350
+#define hit_relay_create                            func_L01_003A6280
+#define hit_relay_update                            func_L01_003A6350
 #define hero_get_clamped_stick_tilt                 func_L01_003A6448
 #define gfx_draw_vehicle_beam                       func_L01_003A64F0
 #define moby_move_with_collision                    func_L01_003A65B0

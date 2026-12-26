@@ -1,16 +1,14 @@
-#include "names.h"
-/* func_PAL_L12_0041B520, the PAL copy of func_L12_004163E8: the same C, where rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_L12_0041E8F8 becomes func_PAL_L12_00423C50; rename func_002B0A68 becomes func_PAL_002B15D8; scale D_L12_001B18F0; scale D_L12_001B18F0 / 2. */
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+/* func_PAL_L12_0041B520, the PAL copy of func_L12_004163E8: the same C, where rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_L12_0041E8F8 becomes func_PAL_L12_00423C50; rename func_002B0A68 becomes func_PAL_002B15D8; scale D_L12_001B18F0; scale D_L12_001B18F0 / 2. */
 #include "structs/moby.h"
 
 extern s32 linked_moby_is_finished(u8 *);
 extern void linked_moby_trigger_burst_pal(u8 *);
-extern s32 fast_dec_word_timer(s32 *);
-extern void moby_set_state(u8 *, u8, s32);
-extern void DeleteMoby(void *);
 extern u8 *SpawnExplosion_pal(void *, s32, s32, s32, s32, s32, s32, s32,
                           f32, f32, s32, s32, s32, void *);
-extern void vec_scale_to_length(f32 *, void *, f32);
 extern void part_spawn_masked_debris_pal(f32, f32, f32, f32, char *, s32, f32 *, u8);
 
 /* level 12 data reached through $gp (small-data) */

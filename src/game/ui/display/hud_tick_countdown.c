@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 
 extern unsigned int g_hud_countdown_timer __attribute__((sda));

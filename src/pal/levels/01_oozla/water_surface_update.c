@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 #include "structs/moby.h"
 typedef struct OwnedData {
@@ -15,10 +16,7 @@ typedef struct OwnedData {
     VecQuad f140;
 } OwnedData;
 extern void STUB_printf(void *, int, int);
-extern float vec_distance_xy(void *, void *);
 extern float level_get_water_height_pal();
-extern float math_random_angle(void);
-extern void moby_set_state(void *, int, int);
 extern void moby_init_controller_params_pal(void *, void *, int, int, void *, int, int, int, void *, void *, int);
 extern void moby_update_sway_pal(void *, void *, int);
 extern char g_camera_l01_position[];

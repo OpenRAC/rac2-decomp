@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
 /* func_L08_0032F898 sits in its own unit: it needs common.h's quadword helpers, which the
    parent file L08_002D90C8.c does not include. */
@@ -12,7 +13,6 @@ extern short g_active_moby_indices[] __attribute__((sda));
 extern char *g_moby_array[] __attribute__((sda));
 
 extern int func_L08_0032E920(void *, int, int, int, int);
-extern float vec_distance_xy(void *, void *);
 
 /* Picks the listed moby of class 0xCB, 0x76C or 0xEB0 in state 3 nearest to input+0x10
    and closer than `minimum`; one at or beyond `limit` must also pass func_L08_0032E920.
@@ -31,7 +31,7 @@ int SelectNearestListedMoby(Moby *center, char *out_data, int plane_list_index, 
     if (g_hero.state.control_mode == HERO_MODE_CUTSCENE || g_hero.state.current == HERO_STATE_STAND_STILL) {
         selected = 0;
         result = 2;
-    } else if (!func_L08_0032E920(&g_hero.motion, plane_list_index, corner_box_index, face_box_index, edge_box_index)) {
+    } else if (!func_L08_0032E920(g_hero.motion.pos, plane_list_index, corner_box_index, face_box_index, edge_box_index)) {
         if (limit < vec_distance_xy(center->position, g_hero.motion.pos)) {
             selected = 0;
             result = 2;

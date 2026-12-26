@@ -1,10 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef signed short s16;
+#include "common.h"
 
 /* The bound of the object bank, read through $gp in the third test's delay slot. */
 extern u32 g_moby_l20_list_end __attribute__((sda));

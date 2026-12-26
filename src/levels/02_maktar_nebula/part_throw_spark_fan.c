@@ -1,20 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 /* func_L02_0042E680 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
 
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern int FastTweenColor(int, int, float);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
-extern void vec_add_random_offset(void *, float);
 extern int g_spark_fan_colors_a[2] __attribute__((sda));
 extern int g_spark_fan_colors_b[2] __attribute__((sda));
 

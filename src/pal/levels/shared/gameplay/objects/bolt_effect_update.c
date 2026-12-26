@@ -5,20 +5,18 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern Collision g_thrown_l08_coll_result;
 extern WeaponRow g_thrown_l08_weapon_table[];
-extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_range(int, int);
-extern void reflect_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(char *, char *, char *);
 
 typedef struct {
     float dir[4];                 /* 0x00 */
@@ -46,7 +44,6 @@ typedef struct {
     float fF4, fF8;               /* 0xF4 */
 } MobyView;
 
-extern float fast_vec_dist(void *, void *);
 extern void func_002A0F48(void *);
 
  /* GetEffectTex(int, int) */
@@ -82,8 +79,6 @@ extern void moby_set_visibility_flags(void *, s32, s32, s32);
    callee-saved register across the call). */
 /* Splits a four-float vector: two components give an angle, 0x45AFDF66 marks an
    already-resolved vector. */
-extern float FastCos(float);
-extern float FastSin(float);
 /* The float varargs entry: 2.95.3 spills $a2-$a3, $t0-$t3 (eight bytes each)
    and $f12-$f18; the work is done by the shared worker on that save area. */
 /* func_L08_00363320 is in L08_00363320-g8.c. */
@@ -93,13 +88,7 @@ extern Collision g_bouncing_l08_coll_result;
 MobyView *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int life);
 
 extern Vec4 g_bolt_effect_bounds_center, g_bolt_effect_hit_point, g_bolt_effect_hit_normal;
-extern int PlayMobySound(int, int, void *);
-extern float vec_distance_xy(void *, void *);
-extern void FastVecSub(void *, void *, void *);
 extern int FastDecTimer(short *);
-extern void DeleteMoby(void *);
-extern float FastVecLength(void *);
-extern u8 *part_spawn_velocity_particle(void *, void *, int, int, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern int coll_process_hit(void *, float, int, void *, void *);
 /* Updates a flying bolt effect moby: moves it, plays a near-miss sound, and bursts into sparks when it hits something. */

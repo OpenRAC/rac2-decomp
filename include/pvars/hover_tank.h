@@ -23,8 +23,8 @@ typedef struct HoverTankVars {
     /* 0x348 */ u8 pad_348[0x8];
     /* 0x350 */ s32 path_index;
     /* 0x354 */ s32 state_flag;
-    /* 0x358 */ f32 roll_phase;
-    /* 0x35C */ f32 pitch_phase;
+    /* 0x358 */ f32 wobble_phase;
+    /* 0x35C */ f32 wobble_turn;
     /* 0x360 */ f32 bob_phase;
     /* 0x364 */ f32 bob_offset;
     /* 0x368 */ u8 timer_368;

@@ -1,21 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern char g_camera_move_state[];
 extern float g_cam_vehicle_spring_stiffness __attribute__((sda)), g_cam_vehicle_spring_damping __attribute__((sda));
 extern float g_cam_vehicle_turn_factor_idle __attribute__((sda)), g_cam_vehicle_turn_factor_straight __attribute__((sda));
 extern float g_cam_vehicle_turn_limit __attribute__((sda)), g_cam_vehicle_turn_divisor __attribute__((sda));
-extern float math_step_spring_damper_clamped(void *,float,float,float,float,float);
-extern float math_fabs(float);
-extern void math_apply_axis_rotation_to_quat(void *,void *,void *,float);
-extern float FastVecDot(void *,void *);
-extern float FastVecLength(void *);
-extern void FastVecCross(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern float fast_arc_tan(float,float);
-extern float FastAddRotations(float,float);
-extern float fast_subtract_rotations(float,float);
 /* Updates the camera turn for a vehicle from forward and turn input. It smooths the speed and bends the camera's direction toward the turn. */
 void cam_vehicle_update_turn(char *obj,float forward,float turn)
 {

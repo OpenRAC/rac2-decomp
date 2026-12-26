@@ -1,5 +1,4 @@
 /* func_PAL_L02_003D06F0, the PAL copy of func_L02_003CC7B0: the same C, where 300 becomes 250. */
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"

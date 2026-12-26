@@ -1,6 +1,9 @@
 #include "common.h"
 #include "pvars/robot_guard.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/moby.h"
 
 
 extern u16 g_moby_init_state_value __attribute__((sda));
@@ -11,15 +14,6 @@ void moby_init_state_byte(Moby *moby) {
     ((RobotGuardVars *)moby->pvars)->wait_timer = g_moby_init_state_value;
 }
 
-extern float FastAddRotations(float, float);
-
-extern float FastSin(float);
-
-extern int FastTweenColor(int, int, float);
-
-extern void moby_transform_joint_point(char *, int, void *);
-
-extern void gfx_add_draw_callback_first(void *, void *);
 
 extern void group_draw_entity_glows(Moby *);
 
@@ -97,11 +91,6 @@ void pulsing_group_update(Moby *moby) {
     }
 }
 
-extern void FastVecScale(void *dst, void *src, float value);
-
-extern void transform_vector(void *, void *, void *);
-
-extern void gfx_l00_draw_billboard_quad(void *, int, float, float);
 
 /* Here the group count is read bare, so it takes a second name sized over 8 bytes (its .extern
    re-sizes the symbol after func_L12_00428040's $gp reads). The vector's address is $gp-relative.
@@ -149,8 +138,6 @@ void group_draw_entity_glows(Moby *moby) {
     }
 }
 
-extern int math_random_int_range(int, int);
-extern float math_random_angle(void);
 extern void ref_L12_00429D60_00(void *, int, float, int, float, float, int, int, void *);
 extern float g_flare_scale __attribute__((sda));
 extern float g_flare_far_scale_mult __attribute__((sda));

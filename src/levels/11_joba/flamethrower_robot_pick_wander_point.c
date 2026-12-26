@@ -2,12 +2,8 @@
 #include "pvars/joba_turret_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-
-extern float fast_arc_tan(float f12, float f13);
-extern float math_random_float_range(float f12, float f13);
-extern float FastCos(float f12);
-extern float FastSin(float f12);
 
 /* Picks a spot near a point for the flamethrower robot to walk to, a little off to one side of the line between them. */
 void flamethrower_robot_pick_wander_point(Moby *object, VecQuad *point)

@@ -1,11 +1,10 @@
-#include "names.h"
+#include "common.h"
 /*
  * A unit of its own because the moby pool and count are single-instruction macro loads of plain
  * scalars here (MACRO_ADDR), while L16_00403900.c declares the pool as an array. A fixed scalar
  * read does not alias the struct-member stores to part->flags, so loop.c hoists those reads out
  * of the later walks. The $gp form in retail is only the assembler's delay-slot macro load.
  */
-#include "common.h"
 #include "structs/moby.h"
 
 typedef struct GroupPartModel {

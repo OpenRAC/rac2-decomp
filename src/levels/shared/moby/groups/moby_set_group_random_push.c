@@ -1,13 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* Run the object's cache-slot list: for every record, hand the slot (offset from the cache
    pointer, read again at each site) to the engine with a random vector. The cache pointer is
    an sda word so each use is the assembler macro form (lui + lw), never hoisted. */
-typedef unsigned char u8;
 
 extern char *moby_get_motion_data(unsigned char *);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void follower_set_push_vector(void *, float *);
 
 extern short *g_spawn_list_table[];

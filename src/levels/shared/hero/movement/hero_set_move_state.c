@@ -1,9 +1,20 @@
+#include "common.h"
+#include "pvars/swingshot_node.h"
+#include "game/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/animation.h"
+#include "game/particles.h"
 /* func_L22_002C9898 (22_dobbo_orbit, and 23_damosel_orbit's copy): the F3 hero state entry, ported from the
  * L13/L03 ports of func_L19_002C44F8 with the 0x56-0x5F states and the 7-group's 0x5B arms added.
  * States 0x59/0x5A clear their two quadwords with qzero_nc() (common.h, rac1-decomp's clobber-free qzero): the
  * bare volatile asm makes cse flush its table, so retail's fresh `lui` rebuilds the hero base after the clears.
  */
-#include "common.h"
+#include "enums/cheat.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -22,8 +33,6 @@ typedef struct {
     Moby *src;             /* 324 */
     int count;            /* 328 */
 } List;
-extern s32 PlayMobySound(s32, s32, u8 *);
-extern void FastMemSet(unsigned int *, unsigned int, int);
 extern u8 g_hero_animation_lookup[8] __attribute__((sda));
 extern u8 g_hero_action_state_data[8] __attribute__((sda));
 extern s32 g_hero_anim_records[][11];
@@ -33,69 +42,15 @@ extern f32 g_hero_action_float_param __attribute__((sda));
 extern f32 g_hero_action_float_param_b __attribute__((sda));
 extern f32 g_hero_l22_action_float_table[][25];
 extern s32 g_hero_anim_records[][11];
-extern f32 math_fabs(f32);
 extern int Spline_AdvanceByDistance(s32, f32 *, s32 *, f32 *, s32, f32);
-extern f32 FastVecDot(void *, void *);
-extern f32 FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void vec_clear_128(VecQuad *);
-extern s32 math_random_int_range(s32, s32);
-extern f32 math_random_signed_float_range(f32, f32);
-extern void *moby_get_hit(void *, u32, s32);
-extern void vec_clamp_length(float *, float);
-extern s32 math_l00_return_argument(s32);
-extern void hero_clear_slot_records(void);
-extern u32 hero_get_slot_object(s32);
-extern s32 hero_is_in_special_kind_or_mode(void);
-extern f32 hero_get_recent_float(int);
-extern void cancel_hero_item_animation(void);
-extern void hero_reset_speeds_and_vectors(void);
-extern s32 moby_is_class_71(u8 *);
-extern void hero_scale_saved_vectors(f32);
-extern f32 hero_get_direction_angle_delta(void *, int);
-extern int hero_play_sound(int, int);
-extern int hero_classify_input_direction(void);
-extern void hero_select_anim_frame(s32, s32);
-extern f32 cam_get_view_space_vector_length(char *);
-extern void cam_set_view_space_height(CameraVector128 *, CameraVector128 *, float);
-extern int actuator_play_pattern(unsigned int);
-extern void actuator_stop_all(void);
-extern void level_init_pending_slot(void *, char *);
-extern void level_append_record_to_table(List *, int, int, float);
-extern void level_release_slot_list(SmallSlotReset128Owner *);
-extern int snd_start_in_slot(int, int, int);
+extern void moby_trail_add_copy(List *, int, int, float);
 extern void text_play_mode_message(int);
-extern s32 enemy_get_kind_index(u8 *);
-extern void enemy_reset_timer_by_kind(u8 *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, f32);
-extern f32 vec_length_xy(void *);
-extern f32 fast_vec_dist(void *, void *);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 FastAddRotations(f32, f32);
-extern f32 FastDiffRots(f32, f32);
-extern s32 FloatToInt(f32);
-extern void anim_start_blended(void *, int, int, int);
 /* These calls use side effects only; their original scalar return contracts remain unqualified. */
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void RippleDisturb(void *, s32, u32, f32, f32, f32, f32);
-extern void AdjustPlayerHealth(int);
-extern void hero_play_footstep_sound_dust(int, int, int, int);
-extern void hero_clear_tracked_slots(void);
-extern void part_emit_hero_dust_and_debris(int, int, int);
-extern void hero_create_item_slot_objects(int, int);
-extern void hero_resolve_stick_direction(int, f32);
-extern void hero_l00_select_aim_target(f32, f32, f32);
-extern void hero_setup_attached_object_transform(void);
-extern int hero_try_start_grab(void);
-extern void set_hero_animation(int, int, f32);
-extern void UpdateHeroAimTarget(f32, f32, f32);
 extern s32 shop_get_entry_for_state(int);
 extern u32 g_frame_counter;
 extern s32 g_is_pal_video;
-extern u8 g_unlocked_item_flags[8];
+extern u8 g_cheats[8];
 extern u8 g_hero_l18_anim_index_table[8] __attribute__((sda));
 extern u8 g_hero_l18_action_data_table[8] __attribute__((sda));
 extern s32 g_hero_l18_state_records[][11];
@@ -124,7 +79,11 @@ s32 hero_l22_set_move_state(s32 action, s32 animate) {
     f32 dir[4];
     f32 pos[4];
     Moby *hero_moby;
-    u8 *hit_10, *hit_29, *hit_44, *hit_45, *hit_52;
+    u8 *hit_52;
+    SwingshotNodeVars *hit_29;
+    Moby *hit_45;
+    Moby *hit_44;
+    Moby *hit_10;
     s32 previous_substate;
     u8 was_airborne;
     u8 surface_type;
@@ -170,7 +129,7 @@ s32 hero_l22_set_move_state(s32 action, s32 animate) {
         g_hero.quick_drops = 0;
         g_hero.hide_item = 0;
         g_hero.glow_pulse_level = 0;
-        level_release_slot_list((SmallSlotReset128Owner *)(&g_hero.trail));
+        moby_trail_end((SmallSlotReset128Owner *)(&g_hero.trail));
     }
     /* A change of action stops the vibration, but not while 0x1FA counts down: the 50 ticks
      * after the wrench slam's rumble starts as it strikes the ground. */
@@ -247,12 +206,12 @@ s32 hero_l22_set_move_state(s32 action, s32 animate) {
     case HERO_STATE_WATER_SURFACE_ENTRY:
         g_hero.state.control_mode = HERO_MODE_WATER_SURFACE; g_hero.item_select_blocked = 1; g_hero.camera_id = HERO_CAMERA_FOLLOW; g_hero.splash_effect_timer = 0;
         if (g_hero.state.prev_control_mode == HERO_MODE_SWIM) {
-            part_emit_hero_dust_and_debris(3, 10, 0);
+            part_emit_hero_splash(3, 10, 0);
             if (g_water_surface) RippleDisturb(g_water_surface, g_water_l22_ripple_state, 0, g_hero.motion.pos[0], g_hero.motion.pos[1], 0.4f, 0.3f);
         } else if (g_hero.motion.displacement[2] < -0.00833333376795f) {
             selected_9 = FloatToInt(math_fabs(g_hero.motion.displacement[2]) * 300.0f);
             if (selected_9 > 40) selected_9 = 40;
-            part_emit_hero_dust_and_debris(3, selected_9, 1);
+            part_emit_hero_splash(3, selected_9, 1);
             if (g_water_surface) RippleDisturb(g_water_surface, g_water_l22_ripple_state, 0, g_hero.motion.pos[0], g_hero.motion.pos[1], 0.5f, -0.4f);
             g_hero.splash_effect_timer = 75;
         }
@@ -269,7 +228,7 @@ s32 hero_l22_set_move_state(s32 action, s32 animate) {
         g_hero.state.control_mode = HERO_MODE_HURT; g_hero.camera_id = HERO_CAMERA_FOLLOW;
         hero_scale_saved_vectors(0.5f); g_hero.item_select_blocked = 1; (*(VecQuad *)g_hero.motion.velocity = *(VecQuad *)g_hero.motion.displacement);
         hit_10 = moby_get_hit(g_hero.moby, 1, 0);
-        if (hit_10) AdjustPlayerHealth(FloatToInt(*(f32 *)(hit_10 + 0x2C)));
+        if (hit_10) AdjustPlayerHealth(FloatToInt(hit_10->scale));
         else AdjustPlayerHealth(1);
         g_hero.invulnerable_frames = 77;
         if (animate) {
@@ -461,14 +420,14 @@ s32 hero_l22_set_move_state(s32 action, s32 animate) {
         g_hero.swing_length_vel = 0; g_hero.item_use_locked = 1; g_hero.swing_target_moby = g_hero.swing_target;
         g_hero.swing_hooked = 0; g_hero.swing_anim_dir = 0; g_hero.swing_push_speed = 0; g_hero.swing_yaw_vel = 0;
         hit_29 = g_hero.swing_target->pvars;
-        g_hero.swing_rest_length = *(f32 *)(hit_29 + 4);
-        if (*(f32 *)(hit_29 + 0x10) == g_hero.swing_length_vel) *(f32 *)(hit_29 + 0x14) = *(f32 *)(hit_29 + 0xC);
-        else *(f32 *)(hit_29 + 0x14) = *(f32 *)(hit_29 + 0x10);
+        g_hero.swing_rest_length = hit_29->length;
+        if (hit_29->first_max_speed == g_hero.swing_length_vel) hit_29->swing_max_speed = hit_29->max_speed;
+        else hit_29->swing_max_speed = hit_29->first_max_speed;
         g_hero.swing_rope_spring_k = 0.025f; g_hero.swing_rope_damping = 0.33f; g_hero.swing_rope_max_speed = 0.1833333373f;
         vec_clear_128((VecQuad *)g_hero.motion.rot_spring_vel); g_hero.grapple_lockout_timer = 40;
-        if (*(f32 *)(hit_29 + 0x24) != 0.0f) g_hero.swing_rope_spring_k = *(f32 *)(hit_29 + 0x24);
-        if (*(f32 *)(hit_29 + 0x28) != 0.0f) g_hero.swing_rope_damping = *(f32 *)(hit_29 + 0x28);
-        if (*(f32 *)(hit_29 + 0x2C) != 0.0f) g_hero.swing_rope_max_speed = *(f32 *)(hit_29 + 0x2C);
+        if (hit_29->rope_spring != 0.0f) g_hero.swing_rope_spring_k = hit_29->rope_spring;
+        if (hit_29->rope_damping != 0.0f) g_hero.swing_rope_damping = hit_29->rope_damping;
+        if (hit_29->rope_max_speed != 0.0f) g_hero.swing_rope_max_speed = hit_29->rope_max_speed;
         g_hero.swing_yaw = fast_arc_tan(g_hero.swing_target_moby->position[0] - g_hero.motion.pos[0],
                                     g_hero.swing_target_moby->position[1] - g_hero.motion.pos[1]);
         g_hero.swing_length = fast_vec_dist(g_hero.motion.pos, g_hero.swing_target_moby->position);
@@ -613,7 +572,7 @@ s32 hero_l22_set_move_state(s32 action, s32 animate) {
         }
         (*(VecQuad *)g_hero.motion.velocity = *(VecQuad *)g_hero.motion.resolved_velocity);
         if (g_hero.state.current != HERO_STATE_WATER_JUMP && g_hero.in_water && g_hero.motion.pos[2] < g_hero.water_surface_z + 0.5f)
-            part_emit_hero_dust_and_debris(3, 0x10, 0);
+            part_emit_hero_splash(3, 0x10, 0);
         if (g_hero.state.current == HERO_STATE_QUICKSAND_JUMP) hero_play_sound(8, 0);
         {
         f32 c510, c514, c4A4;
@@ -643,10 +602,10 @@ s32 hero_l22_set_move_state(s32 action, s32 animate) {
         else if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP) {
             g_hero.takeoff_frame = 5; g_hero.jump_capsule_bottom = 0.6f; g_hero.apex_anim_frame = 18.0f; g_hero.target_anim_frame = 30.0f; g_hero.jump_land_anim_frame = 12.0f; g_hero.jump_height = g_hero_action_float_param; g_hero.jump_height_max = g_hero_action_float_param + 0.5f; g_hero.jump_height_start = g_hero_action_float_param; g_hero.jump_rise_frames = 15; g_hero.jump_max_frames = 400; g_hero.fall_start_distance = 300.0f; g_hero.jump_gravity = g_hero_action_float_param_b * 0.0002777777845f; g_hero.glide_min_frames = 1200; g_hero.fall_delay_frames = 1200; g_hero.air_stick_speed = 0.11666667461395264f;
             if (g_current_map_index == 16) g_hero.air_stick_speed = 0.0f;
-            level_init_pending_slot(g_hero.moby, (char *)(&g_hero.trail));
-            level_append_record_to_table((List *)(&g_hero.trail), 70, 2, 0.0f);
-            level_append_record_to_table((List *)(&g_hero.trail), 35, 4, 0.0f);
-            level_append_record_to_table((List *)(&g_hero.trail), 17, 6, 0.0f);
+            moby_trail_start(g_hero.moby, (char *)(&g_hero.trail));
+            moby_trail_add_copy((List *)(&g_hero.trail), 70, 2, 0.0f);
+            moby_trail_add_copy((List *)(&g_hero.trail), 35, 4, 0.0f);
+            moby_trail_add_copy((List *)(&g_hero.trail), 17, 6, 0.0f);
 
         }
         else if (g_hero.state.current == HERO_STATE_WATER_JUMP) {
@@ -733,10 +692,10 @@ s32 hero_l22_set_move_state(s32 action, s32 animate) {
             actuator_play_pattern(20);
             g_hero.jump_height_max = 0.9f; g_hero.jump_height = 0.4f; g_hero.jump_height_start = 0.4f;
             if (g_hero.motion.platform_speed < 0.3333333433f) {
-                level_init_pending_slot(g_hero.moby, (char *)(&g_hero.trail));
-                level_append_record_to_table((List *)(&g_hero.trail), 40, 2, 0.0f);
-                level_append_record_to_table((List *)(&g_hero.trail), 20, 4, 0.0f);
-                level_append_record_to_table((List *)(&g_hero.trail), 10, 6, 0.0f);
+                moby_trail_start(g_hero.moby, (char *)(&g_hero.trail));
+                moby_trail_add_copy((List *)(&g_hero.trail), 40, 2, 0.0f);
+                moby_trail_add_copy((List *)(&g_hero.trail), 20, 4, 0.0f);
+                moby_trail_add_copy((List *)(&g_hero.trail), 10, 6, 0.0f);
             }
             g_hero.can_chain_high_jump = 1; g_hero.long_jump_speed = 0.19166667759418488f;
             if (g_hero.ground_distance > 1.4f) g_hero.long_jump_speed = 0.094999998807907104f;
@@ -771,9 +730,9 @@ s32 hero_l22_set_move_state(s32 action, s32 animate) {
             actuator_play_pattern(20); g_hero.fall_start_distance = 4.5f; g_hero.jump_max_frames = 120;
             g_hero.air_stick_speed = 0.031666666269302368f; g_hero.glide_min_frames = 37;
             if (g_hero.motion.platform_speed < 0.3333333433f) {
-                level_init_pending_slot(g_hero.moby, (char *)(&g_hero.trail));
-                level_append_record_to_table((List *)(&g_hero.trail), 40, 3, 0.0f);
-                level_append_record_to_table((List *)(&g_hero.trail), 20, 5, 0.0f);
+                moby_trail_start(g_hero.moby, (char *)(&g_hero.trail));
+                moby_trail_add_copy((List *)(&g_hero.trail), 40, 3, 0.0f);
+                moby_trail_add_copy((List *)(&g_hero.trail), 20, 5, 0.0f);
             }
             g_hero.can_chain_high_jump = 1;
 
@@ -851,7 +810,7 @@ s32 hero_l22_set_move_state(s32 action, s32 animate) {
         else if (g_hero.state.current == HERO_STATE_HELI_JUMP) { set_hero_animation(21, 0, 5.0f); break; }
         else if (g_hero.state.current == HERO_STATE_HIGH_JUMP) {
             s32 anim = g_hero.high_jump_dir + 28;
-            if (g_unlocked_item_flags[5]) { if (anim == 28) anim = 29; else if (anim == 29) anim = 28; }
+            if (g_cheats[CHEAT_MIRRORED_HERO]) { if (anim == 28) anim = 29; else if (anim == 29) anim = 28; }
             if (g_hero.state.prev_control_mode == HERO_MODE_JUMP) { set_hero_animation(anim, 1, 4.0f); g_hero.takeoff_frame = 1; break; }
             set_hero_animation(anim, 0, 5.0f); break;
         }
@@ -1004,7 +963,7 @@ s32 hero_l22_set_move_state(s32 action, s32 animate) {
         hero_scale_saved_vectors(0.5f); actuator_play_pattern(18); g_hero.hurt_glow_timer = 45;
         (*(VecQuad *)g_hero.motion.velocity = *(VecQuad *)g_hero.motion.resolved_velocity); vec_clamp_length(g_hero.motion.velocity, 0.1166666746f);
         hit_44 = moby_get_hit(g_hero.moby, 1, 0);
-        if (hit_44) AdjustPlayerHealth(FloatToInt(*(f32 *)(hit_44 + 0x2C)));
+        if (hit_44) AdjustPlayerHealth(FloatToInt(hit_44->scale));
         else AdjustPlayerHealth(1);
         g_hero.invulnerable_frames = 77;
         if (!animate) break;
@@ -1015,7 +974,7 @@ s32 hero_l22_set_move_state(s32 action, s32 animate) {
         g_hero.state.control_mode = HERO_MODE_HURT; g_hero.camera_id = HERO_CAMERA_FOLLOW; hero_scale_saved_vectors(0.5f);
         g_hero.item_use_locked = 1; actuator_play_pattern(18);
         hit_45 = moby_get_hit(g_hero.moby, 8, 0);
-        if (hit_45) AdjustPlayerHealth(FloatToInt(*(f32 *)(hit_45 + 0x2C)));
+        if (hit_45) AdjustPlayerHealth(FloatToInt(hit_45->scale));
         else AdjustPlayerHealth(1);
         g_hero.invulnerable_frames = 77;
         if (!animate) break;
@@ -1196,7 +1155,7 @@ s32 hero_l22_set_move_state(s32 action, s32 animate) {
         set_hero_animation(shop_get_entry_for_state(0), 0, 10.0f); break;
     case HERO_STATE_RIDE:
         g_hero.state.control_mode = HERO_MODE_NO_CONTROL; g_hero.camera_id = HERO_CAMERA_FOLLOW; g_hero.item_select_blocked = 1;
-        g_hero.tilt_disabled = 1; g_hero.item_use_locked = 1; level_release_slot_list((SmallSlotReset128Owner *)(&g_hero.wrench_trail));
+        g_hero.tilt_disabled = 1; g_hero.item_use_locked = 1; moby_trail_end((SmallSlotReset128Owner *)(&g_hero.wrench_trail));
         if (!animate) break;
         set_hero_animation(shop_get_entry_for_state(0), 0, -1.0f); break;
     case HERO_STATE_BEAM_HELD:
@@ -1214,7 +1173,7 @@ s32 hero_l22_set_move_state(s32 action, s32 animate) {
         break;
     case 0x60: case HERO_STATE_CUTSCENE:
         g_hero.state.control_mode = HERO_MODE_CUTSCENE; g_hero.item_use_locked = 1;
-        level_release_slot_list((SmallSlotReset128Owner *)(&g_hero.wrench_trail)); cancel_hero_item_animation();
+        moby_trail_end((SmallSlotReset128Owner *)(&g_hero.wrench_trail)); cancel_hero_item_animation();
         if (animate) set_hero_animation(shop_get_entry_for_state(0), 0, -1.0f);
         break;
     default:

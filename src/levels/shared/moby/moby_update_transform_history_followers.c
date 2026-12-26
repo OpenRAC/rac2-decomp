@@ -4,6 +4,8 @@
  * RAC2 adds per-follower blending and optional source-basis propagation. */
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/ui.h"
 
 typedef struct { float f[4]; } HistoryVector __attribute__((aligned(16)));
 typedef struct { VecQuad rows[3]; } HistoryBasis;
@@ -33,17 +35,13 @@ typedef struct {
     HistoryMoby *source;
     int followersUsed, active;
 } TransformHistory;
-extern void level_release_slot_list(void *);
-extern void update_moby_animation_state(unsigned char *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
+extern void moby_trail_end(void *);
 extern void func_002A0F48(void *);
 
 /* 322AC0 independently bounds followersUsed to four; each persistent history
  * record has stride 0x150 and each ring contains eight complete 16-byte samples. */
 /* Records the source object's position each frame and makes the follower objects trail behind it with a delay, fading them out when asked. */
-void moby_update_transform_history_followers(TransformHistory *history, int fade)
+void moby_trail_update(TransformHistory *history, int fade)
 {
     HistoryMoby *source, *follower;
     int head, i, sample, done;
@@ -51,7 +49,7 @@ void moby_update_transform_history_followers(TransformHistory *history, int fade
         return;
     source = history->source;
     if (!source || source->state == 0xFE || source->state == 0xFD) {
-        level_release_slot_list(history);
+        moby_trail_end(history);
         return;
     }
     head = history->head;
@@ -111,6 +109,6 @@ void moby_update_transform_history_followers(TransformHistory *history, int fade
             }
         }
         if (done)
-            level_release_slot_list(history);
+            moby_trail_end(history);
     }
 }

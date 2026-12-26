@@ -3,6 +3,8 @@
 #include "structs/effect_slot.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 
 extern int g_ground_check_inhibit MACRO_ADDR;
@@ -11,8 +13,6 @@ extern int g_hero_effect_inhibit MACRO_ADDR;
 extern int D_001A8CA4_gp SDATA(D_001A8CA4) __attribute__((sda));
 
 /* Which way is up at a position (assumed: it also gives the direction of gravity). */
-extern void gravity_get_up_direction(void *position, void *out, int mode);
-extern void multiply_quaternions(void *out, void *a, void *b);
 
 /* Turns a direction by as much as the up direction turned since the last call, times the weight of the effect slot.
    Its length and its fourth value stay. */

@@ -1,10 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 /* func_002E35E0 in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections
  * -fmove-all-movables). The loop's first pass needs the constant 3 and the copy addresses hoisted
  * together: with the default heuristic the 56-insn loop leaves 3 for the second pass, which gives
  * it the shortest life and $s1 instead of the copy source.
  */
-#include "common.h"
 
 extern char *g_sky_definition_bytes;
 extern char g_sky_shell_matrix[] __attribute__((sda));
@@ -12,14 +15,6 @@ extern char g_sky_shell_position[] __attribute__((sda));
 extern char g_sky_shell_matrix_translation[] __attribute__((sda));
 extern float g_sky_shell_base_yaw __attribute__((sda));
 extern int g_vram_zbuffer_address;
-extern void gfx_resident_table_reset(void);
-extern void set_identity_matrix(void *);
-extern void vec_clear_128(void *);
-extern float FastAddRotations(float, float);
-extern void euler_to_matrix_ee(void *, void *);
-extern void gfx_process_view_entry(int);
-extern void gfx_link_packet_chain(void);
-extern void VU1_addGSregister(int, unsigned long long);
 
 /* Builds the transform for each view, hands each to the view routine, then finishes the render setup. */
 void cam_build_view_transforms(void)

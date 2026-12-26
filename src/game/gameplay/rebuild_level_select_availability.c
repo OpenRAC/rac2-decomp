@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/gameplay.h"
 
 typedef struct {
     int count;
@@ -11,7 +12,6 @@ extern LevelSelect g_pause_cinema_controller;
 extern unsigned char g_map_visited_flags[] __attribute__((sda));
 extern unsigned char g_mission_active_flag[] __attribute__((sda));
 extern int g_menu_text_id_table[];
-extern void data_set_small_value_and_refresh(int, int);
 extern void menu_ring_list_step_backward(s32 *);
 extern void menu_ring_list_step_forward(s32 *);
 extern s32 menu_is_index_allowed(s32);

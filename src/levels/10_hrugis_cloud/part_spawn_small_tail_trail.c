@@ -1,18 +1,13 @@
-#include "include_asm.h"
-#include "structs/moby.h"
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/particles.h"
 
 extern s32 g_small_tail_particle_first __attribute__((sda));
 extern s32 g_small_tail_particle_second __attribute__((sda));
 extern s32 g_small_tail_particle_third __attribute__((sda));
 
-extern void matrix_mul_vec3(void *, void *, char *);
-extern void FastVecAdd(void *, void *, char *);
-extern void vec_add_random_offset(void *, float);
-extern float math_random_float_range(float, float);
-extern void *part_spawn_object_relative_particle(char *, void *, void *, void *, s32);
 
 /* Spawns three trail marks at the object's tail. */
 void part_spawn_small_tail_trail(Moby *obj)

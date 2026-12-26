@@ -2,15 +2,12 @@
 #include "pvars/three_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
-extern void DeleteMoby(void *);
 extern void *part_spawn_object_following_effect(float *, u8 *, int, int, int, int, int, int, float, float);
 extern void part_l00_spawn_spark_burst(u8 *, float *, float *, int, int, float, float, float, float, float);
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int, int, int, int);
-extern char *moby_l00_spawn_child(u8 *, int, int);
 extern float g_effect_explode_params_c __attribute__((sda));
 extern float g_effect_explode_params_b __attribute__((sda));
 extern float g_effect_explode_params_a __attribute__((sda));

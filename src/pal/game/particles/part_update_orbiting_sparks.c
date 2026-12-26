@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/thrown_burst.h"
 #include "structs/moby.h"
 
@@ -12,11 +13,7 @@ typedef struct DrawObjectSpriteEffectsVars {
     /* 0x58 */ s32 alpha;
 } DrawObjectSpriteEffectsVars;
 
-extern void vec_scale_to_length(float *, float *, float);
 extern char g_spark_records[];
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Moves the owner's spark records around it and frees each one after it has turned a full circle. */
 void part_update_orbiting_sparks_pal(Moby *owner)
@@ -44,9 +41,6 @@ void part_update_orbiting_sparks_pal(Moby *owner)
     } while (--remaining >= 0);
 }
 
-extern float IntToFloat(int);
-extern float math_ease_out_quad(float);
-extern int math_random_int_range(int, int);
 extern void DrawParticleGlows(char *);
 extern void gfx_draw_facing_sprite(char *, int, int, float, char *, int, char *, float);
 extern void gfx_draw_facing_sprite_near_cam(char *, int, int, float, float, int, int, float);

@@ -2,10 +2,10 @@
 #include "pvars/table_positioned.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
 extern char *g_positioned_entry_table[];
 extern char *g_moby_group_entries MACRO_ADDR;
-extern void moby_set_state(void *, int, int);
 
 /* when the object is idle, retargets it at its state's table entry: takes the slot's limit
    and the entry's position, restarts the timer and switches to state 1 */

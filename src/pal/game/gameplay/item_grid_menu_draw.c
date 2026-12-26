@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
+#include "game/particles.h"
 
 /* func_003478F0 (1,452 bytes, 28 places): the menu grid. The layout scalars are declared yb, xs,
  * xb, ys; the row address is `(short *)((row << 2) * 10 + (int)ids)`, a pointer cast that only
@@ -18,13 +19,11 @@ typedef struct {int x,y;} MenuIntegerPair;
 typedef struct {short a,b,c,id,e;} MenuGridEntry;
 extern MenuGridEntry g_item_grid_entries[];
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
-extern u8 g_item_slot_to_record[];
 extern int g_help_entry_state[],g_item_ammo_counts[];
 typedef struct { char pad0[0x3c]; unsigned short icon; char pad3e[0x2e]; int max; char pad70[0x18]; unsigned short ammo; char pad8a[0x56]; } MenuWeaponRecord;
 extern WeaponRow ref_PAL_00349AB8_04[];
 extern void bar_set_max(void *,int),bar_set_value(void *,int);
 extern void shop_choose_item_colors(int,int *,int *,int *);
-extern void bar_set_fill_colors(void *,int,int);
 extern void bar_draw(void *);
 extern int stub_empty_19(void *);
 extern void *ref_PAL_00349AB8_05[];

@@ -5,6 +5,16 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/text.h"
+#include "game/render.h"
 
 typedef union { u8 b[0x200]; s32 i[0x80]; } GameState;
 typedef union { u8 b[0x70]; s32 i[0x1C]; char *p[0x1C]; } SoundSlot;
@@ -31,8 +41,6 @@ typedef struct { f32 radius, spread, power, reserved; f32 position[4]; } MuzzleL
 typedef struct { u8 pad[0x54]; f32 rate; u8 tail[0x88]; } WeaponEntry;
 typedef struct { u8 b[0x10]; } TargetRecord;
 
-extern PadState g_pad_state;
-extern SoundVoices g_sound_state;
 extern u16 g_trigger_id_word[];
 extern u8 g_beam_weapon_index[];
 
@@ -50,38 +58,12 @@ extern f32 g_fast_math_ratio[];
 extern char g_camera_l00_position[];
 extern char *g_hit_l00_result[];
 extern MuzzleLight g_light_table[];
-extern WeaponRow g_weapon_l00_table[];
 extern TargetRecord g_scoped_weapon_rumble_waves[];
 
-extern void cam_set_value_target(int, int, float, float, float, float);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern int CollLine(void *, void *, int, int, void *);
-extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(void *);
-extern int fast_dec_float_timer(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float fast_arc_tan(float, float);
-extern float IntToFloat(int);
-extern int subtitle_request_voice_line(int, int);
 extern int gfx_add_point_light(float, void *, u32, float);
-extern void gfx_free_point_light(s32);
-extern void anim_start_blended(void *, int, int, int);
-extern void anim_start_blended_with_flags(void *, int, int, int, int);
-extern float *moby_get_private_value_0(void *);
-extern int moby_is_in_special_class_range(void *);
-extern void snd_stop_voice(s32);
-extern int PlayMobySound(int, int, void *);
-extern void start_equipped_item_animation(void);
-extern s32 hero_l00_set_move_state(int, int);
-extern int weapon_spend_ammo(int, int);
-extern int get_ammo(int);
-extern int actuator_play_waves(TargetRecord *);
-extern void actuator_end_looping_waves(int);
-extern int AcquireEntitySlot(void *, int, int *);
-extern char *mem_round_up_to_16(char *);
-extern char *level_get_slot_body(int, int);
-extern int *level_get_slot_header(int, int);
 extern void gfx_update_frame_time_scales(int);
 extern void beam_fire_with_muzzle_flash(void *);
 extern void beam_clear_particle_pool(int);
@@ -140,12 +122,12 @@ void UpdateScopedWeapon(Moby *moby)
             vec_scale_to_length(muzzle, g_camera_l00_position + 0x230, 128.0f);
             FastVecAdd(muzzle, muzzle, g_camera_l00_position);
             if (CollLine(g_camera_l00_position, muzzle, 0x10, (s32)g_hero.moby, 0) != 0) {
-                u8 *hit = (u8 *)g_hit_l00_result[0];
-                if (hit != 0 && hit[0x31] != 0) {
-                    float *health = moby_get_private_value_0(hit);
+                Moby *hit = (u8 *)g_hit_l00_result[0];
+                if (hit != 0 && (hit->in_view) != 0) {
+                    float *health = moby_get_target_info(hit);
                     if (moby_is_in_special_class_range(hit) != 0
-                        || (health != 0 && *health > 0.0f && *(u8 **)(hit + 0x24) != 0
-                            && *(s16 *)(*(u8 **)(hit + 0x24) + 0x46) == 5)) {
+                        || (health != 0 && *health > 0.0f && hit->pclass != 0
+                            && *(s16 *)(*(u8 **)((char *)hit + 0x24) + 0x46) == 5)) {
                         st->target = (char *)hit;
                         st->locked = 1;
                     }

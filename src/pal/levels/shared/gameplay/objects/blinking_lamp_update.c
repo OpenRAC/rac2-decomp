@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -12,7 +12,6 @@ typedef struct BlinkingLampVars {
 } BlinkingLampVars;
 
 extern int FastDecTimer(void *p);
-extern int FastTweenColor(int a0, int a1, float f12);
 
 /* Toggle the lamp and hand the new state to the colour routine. */
 void blinking_lamp_update_pal(Moby *moby) {

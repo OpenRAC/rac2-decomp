@@ -1,13 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 extern char *g_feltzin_target_mobys;
 extern int g_level_object_list[];
 extern int g_level_object_data[];
 extern int g_spawn_list_table[];
-extern char *moby_get_motion_data(char *object);
-extern int level_get_saved_value(void);
-extern void moby_init_spawned_sub_object(char *object, int flag);
 
 /* Offers the entry to every registered object with the same id, then walks the entry's list
    and offers each object it names to the handler. */

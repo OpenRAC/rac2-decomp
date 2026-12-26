@@ -1,16 +1,18 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/math.h"
 /* func_00333048: an explosion's sparks, pushed particles, ring effect and area hit.
  * In the hit loop the packet's vector is normalized before func_002A8C00 fills it, as
  * retail does at +0x36C: nothing writes sp+0x40 before that call (the slot is not shared),
  * and func_002A8C00 overwrites the whole vector from `direction` without reading it, so the
  * normalize result is dead. Its own -G8 unit (default -O2 -G8 -ffunction-sections).
  */
-#include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
-extern void vec_scale_to_length(void *, void *, float);
 
 typedef struct {
     int model;
@@ -32,33 +34,16 @@ typedef struct {
     char pad24[0xC];
 } HitInfo;
 
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern char g_active_camera[];
 extern short g_explosion_moby_index_list[] __attribute__((sda));
 extern int g_turret_target_moby;
 extern char *g_nearby_mobys[];
 extern float g_explode_hurt_distance_a __attribute__((sda));
 extern float g_explode_hurt_distance_b __attribute__((sda));
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern int math_random_int_range(int, int);
-extern float math_random_signed_float_range(float, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern void part_spawn_growing_puff(void *, void *, int, int, int, float);
-extern float fast_arc_tan(float, float);
-extern int FloatToInt(float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
 extern unsigned char *part_spawn_floating_dust(void *, void *, int);
-extern void RemoveMobyFromIndexList(void *, short *);
 extern void *SpawnExplosion(void *, float, float, int, int, int, int, int, int, int, int, int, int, int);
 extern int coll_process_hit(void *, int, void *, int, float);
-extern void FastVecSub(void *, void *, void *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void QueueMobyImpact(void *, void *);
-extern void DeleteMoby(void *);
 
 /* The class slot table: D_00139568 maps a slot to its class record. */
 static inline int func_00333048_kind(int index)

@@ -1,10 +1,10 @@
 #include "common.h"
 #include "pvars/goal_controller.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern void *g_sheep_board_tiles[24];
 
-extern void DeleteMoby(void *arg);
 
 /* Removes the two Synthenoids and the 24 sheep that the board created. */
 void sheep_board_destroy_objects(Moby *owner)

@@ -1,17 +1,9 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "structs/particle.h"
+#include "vector_math.h"
 
 extern char *flare_spawn_pal(float *p, float a, int b, int c, int d, int e, int f, int g, int h, int i, int j);
-extern void FastVecSub(char *local, char *first, char *second);
-extern float fast_arc_tan(float a, float b);
-extern void FastVecScale(char *dst, char *src, float scale);
-extern float math_random_float_range(float a, float b);
-extern float math_random_signed_float_range(float a, float b);
-extern int FloatToInt(float f);
-extern float IntToFloat(int v);
-extern float FastAddRotations(float a, float b);
-extern void vec_build_spherical_offset(float *p, float a, float b, float c);
 extern char *part_spawn_spinning_spark_pal(char *p, float fa, float fb, float fc, float fd, int v, char *local,
                             unsigned int color, int flag);
 extern char *part_spawn_cloud_pal(float *out, float *dir, int a, int b, unsigned int color, int id,
@@ -33,7 +25,7 @@ void part_spawn_smoke_and_sparks_pal(float *position, int unused, int flag)
     int id;
     int i;
     unsigned int color;
-    char *particle;
+    Particle *particle;
     char *q;
 
     if (flag != 0) {
@@ -55,14 +47,14 @@ void part_spawn_smoke_and_sparks_pal(float *position, int unused, int flag)
         out[2] = position[2] + math_random_signed_float_range(0.0f, 0.2f);
         particle = part_spawn_spinning_spark_pal((char *)out, 0.0f, 1.0f, 1.01f, random_value, id, (char *)dir, 0x7F202020, 0);
         if (particle != 0) {
-            q = particle + 32;
-            *(unsigned char *)(particle + 3) = 0x44;
-            *(short *)(particle + 0xA) = 0x4B;
-            *(unsigned char *)(particle + 9) = FloatToInt(4.0f) + 0x40;
+            q = particle->data;
+            particle->blend = 0x44;
+            particle->timer = 0x4B;
+            particle->draw_range = FloatToInt(4.0f) + 0x40;
             *(float *)(q + 0x1C) = IntToFloat(4);
             *(int *)(q + 4) = 3;
             *(unsigned char *)(q + 0xA) = 0x30;
-            *(unsigned char *)(q + 0xB) = *(unsigned char *)(particle + 0xA);
+            *(unsigned char *)(q + 0xB) = *(unsigned char *)((char *)particle + 0xA);
         }
         scale = math_random_float_range(1.0f, 2.0f);
         pitch = math_random_float_range(0.0f, 1.396263599395752f);
@@ -75,7 +67,7 @@ void part_spawn_smoke_and_sparks_pal(float *position, int unused, int flag)
                           math_random_float_range(0.25f, 0.7f) * 210000.0f, 500.0f, 1.0f, 0.0f, 0.0f);
         if (particle != 0) {
             char *tbl = g_part_tex_by_type;
-            *(unsigned char *)(particle + 2) = *(unsigned char *)(*(char **)(tbl + 0x184) + 6);
+            particle->texture = *(unsigned char *)(*(char **)(tbl + 0x184) + 6);
         }
     }
 }

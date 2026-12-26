@@ -1,6 +1,8 @@
-#include "names.h"
-/* func_PAL_0031D2E8, the PAL copy of func_0031BCC8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50. */
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+/* func_PAL_0031D2E8, the PAL copy of func_0031BCC8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50. */
 #include "pvars/three_part_turret.h"
 #include "structs/moby.h"
 
@@ -24,23 +26,14 @@
 extern void three_part_turret_alert_group(char *);
 extern unsigned short *g_moby_group_lists[];
 extern char *g_moby_pool_start;
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern char g_coll_hit_position[];
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern char *g_vec_record_table;
 extern float g_turret_part_scale __attribute__((sda));
 extern void func_002A0F48(void *);
-extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
-extern void moby_transform_joint_point(void *, int, void *);
-extern void vec_clear_128(void *);
-extern void transform_vector(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern int g_moby_group_count __attribute__((sda));
-extern int moby_count_group_not_in_state(int, int);
 extern int hero_check_distance_zones(void *, int *, int, int, void *, float, float);
 
 /* Per-frame setup and upkeep of the three-part turret: first-frame setup, part transforms, health and group alerts (PAL: 50 Hz timings). */

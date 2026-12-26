@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawObjectSpriteEffectsVars {
@@ -9,11 +11,6 @@ typedef struct DrawObjectSpriteEffectsVars {
     /* 0x58 */ s32 alpha;
 } DrawObjectSpriteEffectsVars;
 
-extern float IntToFloat(int);
-extern float FastCos(float);
-extern int FloatToInt(float);
-extern float math_ease_out_quad(float);
-extern int math_random_int_range(int, int);
 extern void DrawParticleGlows(char *);
 extern void gfx_draw_facing_sprite(char *, int, int, float, char *, int, char *, float);
 extern void gfx_draw_facing_sprite_near_cam(char *, int, int, float, float, int, int, float);

@@ -1,12 +1,10 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 typedef struct { char pad[12]; int state; int pad10; int handle; char rest[200]; } RequestRow224;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern short g_sequence_active_flag;
-extern int load_is_class_cached(int);
-extern void LoadClassIntoFreeCacheSlot(int);
 /* Finds the request slot for an index and records the index by the slot state. It starts the
    request if it is idle. Returns 1 if the slot was handled. */
 int moby_handle_request_slot_state(int index)

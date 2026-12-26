@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/audio.h"
 
 /* func_PAL_L17_003CBDF4, the PAL copy of func_L17_003C7C70: the same C at 50 Hz. It has a unit of its own: it needs -G8 for its $gp tuning values and -g,
    which gives the nop pairs retail has before each division, and its jump table is this
@@ -18,12 +19,11 @@ extern float g_tilt_platform_tilt_seconds __attribute__((sda));
 extern float g_tilt_platform_return_seconds __attribute__((sda));
 extern float g_tilt_platform_scale_a __attribute__((sda));
 extern float g_tilt_platform_drop_height __attribute__((sda));
-extern void math_update_wrapped_angle_offset(void *,void *,void *,float,float,float),moby_scale_owner_words_by_angles(void *,void *,void *,float,float,float);
+extern void moby_bob(void *,void *,void *,float,float,float),moby_wobble(void *,void *,void *,float,float,float);
 extern int hero_is_current_selected_id(void *),flag_set_first_pending(void *),fast_dec_word_timer(void *),FloatToInt(float);
 extern void moby_set_state(void *,int,int);
-extern int PlayMobySound(int,int,void *);
 extern float IntToFloat(int),math_wrap_angle_to_pi(float),FastSin(float),FastCos(float),FastAddRotations(float,float),FastNormalizeAngle(float);
-extern void FastVecSub(void *,void *,void *),mat_combine_and_store(void *,void *,void *,void *);
+extern void FastVecSub(void *,void *,void *),moby_ride_from_poses(void *,void *,void *,void *);
 typedef struct {
     u8 pad00[0x3e];
     u16 flags3e;
@@ -62,8 +62,8 @@ void tilting_platform_update_pal(UpdateObject *obj)
     state->flags8c|=1;
     state->flags3e|=8;
     obj->flags34|=0x20;
-    math_update_wrapped_angle_offset(obj,&state->angle_a,&state->angle_b,g_tilt_platform_amplitude,first_rate*rate_scale,-1.0f);
-    moby_scale_owner_words_by_angles(obj,&state->sway_angle_a,&state->sway_angle_b,g_tilt_platform_sway_amp,(360.0f/g_tilt_platform_sway_period)*rate_scale,(360.0f/g_tilt_platform_tilt_period)*rate_scale);
+    moby_bob(obj,&state->angle_a,&state->angle_b,g_tilt_platform_amplitude,first_rate*rate_scale,-1.0f);
+    moby_wobble(obj,&state->sway_angle_a,&state->sway_angle_b,g_tilt_platform_sway_amp,(360.0f/g_tilt_platform_sway_period)*rate_scale,(360.0f/g_tilt_platform_tilt_period)*rate_scale);
     switch(obj->mode) {
     case 0:
         state->origin.q=*(VecQuad *)oldpos;
@@ -165,6 +165,6 @@ void tilting_platform_update_pal(UpdateObject *obj)
     }
     if(obj->mode<3) {
         FastVecSub(pos,&obj->position,oldpos);
-        mat_combine_and_store((u8 *)state+0x50,pos,oldrot,&obj->rotation);
+        moby_ride_from_poses((u8 *)state+0x50,pos,oldrot,&obj->rotation);
     }
 }

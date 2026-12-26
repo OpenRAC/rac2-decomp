@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/robot_guard.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 extern char *g_path_zone_table[];
 extern float g_enemy_height_limit SDATA(D_L12_001B0B14);
 extern float g_robot_guard_climb_speed SDATA(D_L12_001B0A54);
 extern char g_str_debug_ground_height[];
-extern int moby_l01_turn_toward_target(void *, void *);
-extern float fast_arc_tan(float, float);
 extern void StepAngleTowardTarget(void *, float, float, int);
 extern float coll_probe_ground_height_below(float, void *, int);
 extern double __extendsfdf2(float);

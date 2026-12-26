@@ -1,13 +1,13 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/electrolyzer.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
 typedef struct {Vec4 position,angles;} PartialCameraPose;
 extern PartialCameraPose g_camera_l00_position;
-extern PadState g_pad_state;
 typedef struct { short vector[4]; int active; } PartialCameraLock;
 extern PartialCameraLock g_partial_camera_lock __attribute__((sda));
 extern int g_hero_locked_flag;
@@ -15,8 +15,6 @@ extern Vec4 g_camera_offset_vector MACRO_ADDR;
 extern float g_electrolyzer_turn_step __attribute__((sda));
 extern void moby_set_state(unsigned char *,int,int),cam_set_mode_state(int);
 extern void level_start_timed_object_once(void);
-extern s32 hero_l00_set_move_state(int,int);
-extern int ForceClaimNotice(int,int,int);
 extern void euler_rotation_basis(float *,float *),vec_scale_to_length(void *,void *,float),FastVecAdd(void *,void *,void *);
 extern float ApproachValue(float *,float,float),fast_vec_dist(void *,void *),FastVecDot(void *,void *),math_fabs(float),fast_arc_tan(float,float);
 extern void gravity_get_up_direction(void *,void *,int),FastVecCross(void *,void *,void *),vec_set_direction_with_complement(void *,void *,float);

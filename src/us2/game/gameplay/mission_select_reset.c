@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* func_US2_0029CA88, the USA v2.00 copy of func_0029BCC8: the same C. */
 
 extern int g_menu_level_choice;

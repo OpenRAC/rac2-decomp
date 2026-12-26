@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/space_ship.h"
 #include "structs/moby.h"

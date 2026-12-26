@@ -1,20 +1,16 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/path_hazard.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 extern char *g_path_l17_table[];
 extern int g_flash_frame_counter[] __attribute__((sda));
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void func_PAL_002A0F68(void *);
 extern void func_002A0F48(void *);
-extern float FastSin(float);
-extern float FastCos(float);
 typedef struct {
     int count;                   
     u8 pad04[0x10 - 0x04];
@@ -115,16 +111,9 @@ int PlacePathFollowerChainAtStart_pal(ChainMoby *moby)
     return 1;
 }
 
-extern void anim_sample_key_track(float, float, void *, int *, float *, void *);
-extern float IntToFloat(int);
-extern float vec_distance_xy(void *, void *);
-extern float FastVecLength(void *);
 extern float math_approach_target_with_direction_mode(void *, float, void *, int, float, float, float);
 extern float func_002AAA00_pitch(void *, float, void *, float, float, float, int)
     __asm__("func_002AAA00");
-extern void FastVecSub(void *, void *, void *);
-extern void vec_set_length_xy(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* Samples the leader's path, then positions and turns each linked follower
    relative to the preceding object's transformed attachment point. */

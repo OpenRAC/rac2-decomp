@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/camera.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/siberius_ship.h"
@@ -38,26 +42,16 @@ extern Player g_hero_l07_state_block;
 extern float g_hero_reset_offset_z[] __attribute__((sda));
 extern VecQuad g_hero_l07_reset_position __attribute__((sda));
 extern u8 *g_snowfall_target_moby MACRO_ADDR;
-extern int moby_count_group_not_in_state(int,int);
-extern int snd_play_from_class_bank(int,int,void *,int);
-extern void FastVecSub(void *,void *,void *);
 extern void vec_transform_by_object_or_given(void *,void *,void *,int);
-extern void moby_set_group_enabled(int,int);
 extern void moby_attach_to_parent(void *,void *,void *,void *);
-extern void moby_set_flag_bit(void *,int);
 extern void entity_set_state_five(void *);
 extern void boss_start_move_tier(void *,void *,int);
 extern u8 *boss_get_attack_mode(void *);
 extern float math_approach_target_with_direction_mode(void *,float,void *,int,float,float,float);
 extern void moby_steer_aim_yaw_pal(void *);
-extern void timer_start_countdown(int,float);
 extern void load_scene_chunk_pal(int,int);
 extern void hero_reset_position_and_direction_pal(void *,void *,int,int);
-extern void level_capture_checkpoint_state(void *,void *);
-extern void cam_reset_entry(void *);
 extern void ship_start_second_phase_pal(void *,int);
-extern void moby_mark_table_entry_flagged(int);
-extern void moby_set_state(void *,int,int);
 
 /* Runs the 16 scripted events of the Siberius ship sequence. Each event waits for its trigger, then moves from waiting to started to finished. */
 void ship_run_sequence_events_pal(Moby *moby)
@@ -65,7 +59,8 @@ void ship_run_sequence_events_pal(Moby *moby)
     Vec4 position, rotation;
     int i,j;
     SiberiusShipVars *vars=moby->pvars;
-    u8 *part_vars, *boss;
+    u8 *part_vars;
+    Moby *boss;
     float *cursor;
     int *path;
     float distance_left;
@@ -209,7 +204,7 @@ void ship_run_sequence_events_pal(Moby *moby)
         case 10:
             if(g_ship_sequence_event_states[i]==0) {
                 boss=g_moby_l07_array[0]+(vars->linked_moby<<8);
-                if(boss_get_attack_mode(boss)==2 && *(u16 *)(boss+0x96)>=101 && g_hero.state.control_mode!=HERO_MODE_DYING && g_hero.state.control_mode!=HERO_MODE_HURT) g_ship_sequence_event_states[i]=1;
+                if(boss_get_attack_mode(boss)==2 && boss->state_time>=101 && g_hero.state.control_mode!=HERO_MODE_DYING && g_hero.state.control_mode!=HERO_MODE_HURT) g_ship_sequence_event_states[i]=1;
                 else if(g_ship_sequence_event_states[9]==2) moby_steer_aim_yaw_pal(moby);
             } else if(g_ship_sequence_event_states[i]==1) {
                 timer_start_countdown(5,8.0f);

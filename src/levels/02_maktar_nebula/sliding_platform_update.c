@@ -2,19 +2,15 @@
 #include "pvars/sliding_platform.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
 
 extern float g_sliding_platform_local_offset[4] __attribute__((sda));
-extern void moby_set_state(char *, int, int);
-extern void anim_start_blended(char *, int, int, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void func_002A0F48(char *);
-extern void mat_normalize_columns(void *);
 extern void func_002A10E8(char *);
-extern int flag_set_first_pending(char *);
-extern int FastDecTimer(void *);
-extern float IntToFloat(int);
 extern void chainblade_release_held_actors(char *);
 
 /* Per-frame update for moby class 2581. Updates a lift-like moby that slides along its direction while its animation plays, and keeps a child moby stuck to its joint. */

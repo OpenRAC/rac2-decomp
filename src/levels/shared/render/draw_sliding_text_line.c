@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/text.h"
+#include "game/render.h"
 
 /* Text banner layout, 0x28 bytes per entry; selected by TextScreen.layout. */
 typedef struct {
@@ -27,9 +29,6 @@ extern int g_screen_width MACRO_ADDR;
 extern int func_001157AC(char *);
 extern int text_measure_width_first_set(char *, int);
 extern int math_blend_quadratic_to_int(float, float, float);
-extern void FontSetWindow(void *, int, int, int, int, int, int, int, int);
-extern void text_draw_window_small(void *, unsigned long, char *, int);
-extern void gfx_draw_colored_rectangle(int, int, int, int, unsigned long);
 
 /* Draws one banner line of TEXT at Y. MODE 0 centres it, 1 centres it shifted by T,
    2 slides it in and 3 slides it out with fraction T. Pass 0 draws the text box in

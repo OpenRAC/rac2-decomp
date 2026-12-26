@@ -1,4 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 /* func_L02_003EB258 is a unit of its own: it needs the quadword-copy profile with its barrier,
    -mno-split-addresses for the unsplit lui+lw and la pairs, and -g, which places the nops around
    the div.s (config/cflags.txt).
@@ -11,7 +14,6 @@
    it leaves no code of its own. The compiler still hoists its set into the loop preheader, where
    it separates the U-destination copy from the V-source set. That live length is what gives the
    V source $s7 and the U destination $fp. Direct loads do not: they also move the lui+lw. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -37,14 +39,6 @@ extern float g_energy_sheet_uv_second[][2] __attribute__((sda));
 extern unsigned int g_energy_sheet_colors __attribute__((sda));
 extern unsigned int g_energy_sheet_tints[] __attribute__((sda));
 extern char *g_matrix_l02_record_table;
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
-extern float FastVecLength(void *);
-extern int FloatToInt(float);
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
-extern void copy_matrix_rotation(void *, void *);
-extern void draw_world_quad(void *, void *, int);
 
 /* Draws a glowing energy sheet made of thin slices, with its colors blending
    between two tints. */

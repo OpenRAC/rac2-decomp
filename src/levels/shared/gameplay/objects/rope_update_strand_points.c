@@ -2,6 +2,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern Vec4 g_rope_strand_points[][16];
 
@@ -30,16 +32,6 @@ typedef struct {
 
 extern float (*g_path_l03_entry_table[])[4];
 extern Vec4 g_random_vector_table[];
-extern float FastAddRotations(float, float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_wrap_angle_to_pi(float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern float fast_arc_tan(float, float);
 
 
 /* Updates the four rope strands: it copies or builds their points, then adds wobble and sway for drawing. */
@@ -63,7 +55,7 @@ void rope_update_strand_points(Moby *object)
                 qcopy_nc(&g_rope_strand_points[state->pool + row][column], &source[column + 1]);
             if (state->flags & 8) {
                 float distance, strength;
-                FastVecSub(&toward, (&g_hero.motion), state->center);
+                FastVecSub(&toward, (g_hero.motion.pos), state->center);
                 distance = FastVecLength(&toward);
                 vec_scale_to_length(&toward, &toward, 1.1f);
                 if (!(distance > state->radius + 1.1f)) {

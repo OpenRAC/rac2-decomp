@@ -1,12 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "game/math.h"
 
-extern void DeleteMoby(void *);
-
-extern int IsPointInCuboid(char *, int);
-
-extern void moby_set_state(char *, int, int);
 
 extern int g_current_map_index[] MACRO_ADDR;
 extern int D_001A79F0_gp SDATA(D_001A79F0);
@@ -42,7 +39,7 @@ void UpdateRegionTriggeredObject(Moby *moby)
     default:
         break;
     case 1:
-        if (IsPointInCuboid(&g_hero.motion, *(int *)vars) != 0) {
+        if (IsPointInCuboid(g_hero.motion.pos, *(int *)vars) != 0) {
             int uid = (u16)moby->uid;
             if (uid & 1) {
                 unsigned char *counter_byte = &g_moby_nibble_table[((short)uid >> 1) + (D_001A79F0_gp << 10)];

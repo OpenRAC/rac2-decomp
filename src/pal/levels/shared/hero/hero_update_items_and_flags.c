@@ -1,8 +1,7 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "game/hero.h"
 
-extern int hero_is_in_special_kind_or_mode(void);
 extern void SpawnHeroItemMobies_pal(void);
 extern void update_hero_item_mobys_pal(char *);
 extern void level_fade_glow_colors_pal(void);

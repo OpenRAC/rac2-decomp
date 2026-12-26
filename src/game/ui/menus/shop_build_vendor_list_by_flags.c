@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/save.h"
+#include "game/text.h"
 
 typedef struct { int value[36]; } Table36_7738;
 typedef struct { int value[38]; } Table38_7738;
@@ -12,8 +14,6 @@ typedef struct { int a, b, mask, expected, extra; char *text; int id; } Entry_77
 typedef struct { char pad[0x140]; Entry_7738 entries[54]; char tail[24]; int count; } State_7738;
 extern State_7738 g_localized_entry_list;
 extern unsigned int g_equipment_bits MACRO_ADDR;
-extern int save_count_nonzero_flags(void);
-extern char *GetLocalizedString(int);
 /* The initial values of i, j and k are dead; they set gcse's hash table size, which
  * orders the spilled frame addresses in their retail stack slots. */
 /* Builds the list of vendor entries to show for this menu mode: entries that are still available by the saved game flags and the player's progress. */

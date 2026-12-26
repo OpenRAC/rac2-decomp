@@ -2,18 +2,10 @@
 #include "pvars/barrier_pieces.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern f32 math_fabs(f32 f);
-extern f32 FastSin(f32);
-extern f32 FastCos(f32);
-extern void matrix_mul_vec3(f32 *, const f32 *, const f32 *);
-extern void FastVecAdd(char *, char *, char *);
-extern f32 FastAddRotations(f32, f32);
-extern f32 ApproachValue(f32 *, f32, f32);
 extern float g_sway_amplitude_decay_rate __attribute__((sda));
-extern f32 FastVecDot(void *, void *);
-extern f32 IntToFloat(int);
-extern f32 math_lerp_float(f32, f32, f32);
 extern u8 g_camera_l22_position[];
 extern f32 g_linked_toggle_near_b __attribute__((sda));
 extern f32 g_linked_toggle_far_b __attribute__((sda));

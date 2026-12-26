@@ -1,30 +1,19 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/animation.h"
 
 /* func_L03_0041EAE0 reaches several level words through $gp, so it needs -G8.
  * Its state record is written through struct members: their MEMs are
  * in-struct, which lets the scheduler place the $gp scalar loads above the
  * record's stores as retail does. */
-extern void snd_stop_voice(int);
-extern void moby_set_state(void *,int,int);
-extern void anim_start_immediate(void *,int,int);
-extern int FloatToInt(float);
-extern void *moby_get_hit(void *,u32,int);
-extern int moby_apply_damage_to_object(void *,void *,int);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
 extern void *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
-extern void vec_scale_to_length(void *,void *,float);
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,u8);
-extern int snd_play_from_global_bank(int,int,void *);
-extern void value_set_entry_by_index(int,int);
-extern int PlayMobySound(int,int,void *);
-extern void SetDeathBits(void *,int,int);
-extern void DeleteMoby(void *);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(void *);
 extern u8 *g_path_l03_entry_table[] NOT_SDA;
 extern float g_robot_speed_scale __attribute__((sda));
 extern float g_robot_turn_scale __attribute__((sda));
@@ -90,7 +79,7 @@ typedef struct {
 void laser_bot_init_check_hit(Moby *entity) {
     StateEAE0 *st=entity->pvars;
     float point[4],velocity[4];
-    void *hit;
+    Impact *hit;
     int pathIndex;
     float a,b;
     if(entity->state==0) {
@@ -156,8 +145,8 @@ void laser_bot_init_check_hit(Moby *entity) {
         st->f290=0;
     }
     hit=moby_get_hit(entity,0x10000,0);
-    if(hit && *(u8 **)((u8 *)hit+0x20)) {
-        Moby *other=*(u8 **)((u8 *)hit+0x20);
+    if(hit && hit->source) {
+        Moby *other=hit->source;
         if(other->oclass==MOBY_CLASS_MEGACORP_LASER_BOT && other->position[2]<entity->position[2]+2) entity->hit_slot=MOBY_NO_HIT;
     }
     if(moby_apply_damage_to_object(entity,st->f60,0) && st->f20<=0) {
@@ -171,7 +160,7 @@ void laser_bot_init_check_hit(Moby *entity) {
             if(D_L03_001A9044_gp>=10 && !g_item_enabled_flags[ITEM_PLASMA_COIL]) {
                 g_item_enabled_flags[ITEM_PLASMA_COIL]=1;
                 snd_play_from_global_bank(1,0,0);
-                value_set_entry_by_index(0x1233,-1);
+                msg_box_show_short_text_id(0x1233,-1);
                 g_bot_hit_flag[0]=1;
             }
         }

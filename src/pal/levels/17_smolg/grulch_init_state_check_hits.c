@@ -1,14 +1,17 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/impact.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/audio.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern int FloatToInt(f32);
 extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
 extern f32 g_effect_spawner_seconds __attribute__((sda));
-extern void moby_set_state(void *, s32, s32);
-extern void *moby_get_hit(void *, s32, s32);
 extern s32 g_hit_burst_piece_param __attribute__((sda));
 extern s32 g_hit_burst_piece_table_c __attribute__((sda));
 extern s32 g_hit_burst_piece_table_b __attribute__((sda));
@@ -101,13 +104,8 @@ extern float g_grulch_frame_scalar __attribute__((sda));
 extern u8 g_grulch_init_bytes[4] __attribute__((sda));
 extern u8 g_tether_origin_pos[];
 extern char g_str_returned_null[];
-extern float coll_probe_ground_height_below(void *, int, float);
 extern void MoveCtl_Init(void *);
-extern int math_random_int_range(int, int);
-extern void hero_copy_field_to_moby(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void moby_l17_set_group_alert_flag(void *);
 extern int weapon_select_aim_target(void *, int, int, int, float, float);
@@ -116,19 +114,13 @@ extern s32 g_current_map_index MACRO_ADDR;
 extern u8 g_moby_nibble_table[];
 extern u8 g_moby_group_flags[];
 extern u8 *g_path_l17_table[];
-extern f32 FastAddRotations(f32, f32);
-extern f32 FastSin(f32);
-extern f32 math_random_angle(void);
-extern s32 flag_set_first_pending(void *);
-extern s32 IsPointInCuboid(void *, s32);
-extern s32 PlayMobySound(s32, s32, void *);
 
 /* Sets the state record up on the first update (the tuning block in field order), then
    handles damage and keeps a target, falling back to *(u8 * *)g_hero.moby when the record has none. */
 void grulch_init_state_check_hits_pal(Moby *obj)
 {
     L17Vars *vars = obj->pvars;
-    u8 *hit;
+    Impact *hit;
     u8 *target;
     int result;
 
@@ -183,7 +175,7 @@ void grulch_init_state_check_hits_pal(Moby *obj)
         vars->f120 = 0.5f;
         vars->h400 = math_random_int_range(100, 583);
         vars->i41C = 0;
-        hero_copy_field_to_moby(obj);
+        moby_copy_hero_light(obj);
         vars->f340 = obj->scale;
         vars->f330 = vars->f30;
         vars->b28 = 0;
@@ -200,7 +192,7 @@ void grulch_init_state_check_hits_pal(Moby *obj)
         obj->shadow_range = 22;
     }
     hit = (u8 *)moby_get_hit(obj, 0x230000, 0);
-    if (hit && hit[0x28] == 8) {
+    if (hit && (hit->kind) == 8) {
         obj->state = 9;
         obj->command = 4;
     }

@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 /* func_L20_0039EEC8 makes an object of class 0x1316 at `position` for `owner`, resets its
    rotation matrix and fills D_L20_00234880 and D_L20_00235500 from the matrix axes.
    - The object's position is copied with the qcopy helper; its volatile asm keeps the
@@ -10,15 +12,9 @@
      D_L20_001B3904 are incomplete `sda` arrays: the compiler emits `la`/`lw`/`sw` macros,
      which the assembler expands into absolute lui forms. The loop counters are separate.
    - The 6.0f scale D_L20_001AED40 is a sized `sda` float, read through $gp. */
-#include "common.h"
 #include "pvars/electric_orb.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void set_identity_rotation_rows(void *);
-extern void vec_scale_to_length(void *, const void *, float);
-extern void FastVecAdd(void *, const void *, const void *);
-extern void FastVecSub(void *, const void *, const void *);
-extern void FastVecCross(void *, const void *, const void *);
 extern unsigned int g_electric_orb_state_color[] __attribute__((sda));
 extern float g_electric_basis_length __attribute__((sda));
 extern int g_orb_trail_counts[] __attribute__((sda));

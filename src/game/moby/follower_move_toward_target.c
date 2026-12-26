@@ -1,6 +1,7 @@
-#include "include_asm.h"
-#include "structs/moby.h"
 #include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 typedef float AlignedVec4[4] __attribute__((aligned(16)));
 
@@ -8,14 +9,7 @@ extern float g_follower_pull_speed __attribute__((sda));
 extern float g_follower_max_scale __attribute__((sda));
 extern float g_follower_height_scale __attribute__((sda));
 
-extern char *moby_get_motion_data(char *);
 extern void follower_load_tuning_for_state(char *);
-extern void vec_clear_128(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_fabs(float);
-extern float FastVecLength(void *);
 
 /* One step of a follower: it is pulled towards its target and kept at its ride
    height, with the speed clamped, then moved. */

@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 
 
 /* The state the actor's effect keeps: a 128-bit word, the actor, two words and
@@ -29,8 +31,6 @@ typedef struct {
 extern void part_init_effect_record(void *moby, void *a1, u32 a2, f32 a3);
 extern int coll_sweep_from_object(void *moby, void *a1, s32 a2, f32 a3, f32 a4, f32 a5,
                           s32 a6, s32 a7, s32 a8);
-extern void copy_matrix_rotation(void *moby, void *a1);
-extern void transform_vector(void *moby, void *a1, void *a2);
 extern s32 CollLine(void *moby, void *a1, void *a2, void *a3, void *a4);
 extern Vec4f g_effect_track_vectors[];
 

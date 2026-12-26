@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 typedef struct {
     u8 pad0[0x18];
@@ -20,9 +20,6 @@ extern float g_bob_base_height __attribute__((sda));
 extern float g_bob_l01_amplitude __attribute__((sda));
 extern float g_bolt_bob_spin_speed __attribute__((sda));
 extern int g_sparkle_chance __attribute__((sda));
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
-extern int math_random_int_below(int);
 extern void gfx_draw_glow_rings_pal(Moby *);
 
 extern float g_class_float_scale __attribute__((sda));

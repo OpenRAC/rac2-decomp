@@ -1,12 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern float IntToFloat(int);
-extern void FastVecAdd(void *, void *, void *);
 extern void math_interpolate_cubic_curve(void *, void *, void *, void *, void *, float);
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern int math_random_int_range(int, int);
 extern void DrawVariableWidthTwoLayerRibbon(void *, int, void *, int);
 
 /* Draws a jagged lightning bolt between two points as a ribbon of 25 shaky points. */

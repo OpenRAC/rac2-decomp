@@ -1,3 +1,14 @@
+#include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/collision.h"
 /* func_PAL_L11_004439E4, the PAL copy of func_L11_0043E1A0: the same C, where these change:
  * timers 0x1F>0x1A, 0x3D>0x33, 0xB4>0x96, 0xB5>0x97, 0x168>0x12C, 0xF1>0xC9, 0x12D>0xFB;
  * frame limits 0x1519>0x1195, 0x2A31>0x2329, 0xE11>0xBB9, 0x1771>0x1389;
@@ -24,7 +35,6 @@
  *   helper's value.)
  * - Case 9's start flags are set D_L11_001A8FF4 first, then D_L11_001A8FF0.
  */
-#include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -176,45 +186,14 @@ typedef struct {
     u8 pad5[0xE0 - 5];
 } JobaChoice;
 
-extern WeaponRow g_item_l11_record_table[];
+extern WeaponRow g_weapon_l11_table[];
 
 extern int sprintf(char *, const char *, ...);
-extern void FastMemSet(void *, int, int);
-extern f32 vec_distance_xy(void *, void *);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 FastAddRotations(f32, f32);
-extern f32 IntToFloat(s32);
-extern s32 flag_is_byte_set(void);
-extern char *GetLocalizedString(s32);
-extern void moby_set_state(u8 *, s32, s32);
-extern s32 math_random_int_below(s32);
-extern f32 math_random_float_range(f32, f32);
-extern s32 IsPointInCuboid(void *, s32);
-extern int moby_handle_request_slot_state(s32);
-extern int TryClaimNotice(s32, s32, s32);
-extern s32 flag_set_first_pending(u8 *);
-extern void level_capture_checkpoint_state(void *, void *);
-extern void SetCamera5Pose(char *, char *, int, int, int);
-extern void cam_set_mode_state(int);
-extern void hero_reset_position_and_direction(void *, void *, s32, s32);
-extern void hero_start_loader_state(s32);
-extern void hero_start_target_state(void *, int, float);
-extern void gfx_add_draw_callback_first(void *, void *);
-extern void gfx_add_draw_callback_third(void *, void *);
-extern void load_scene_chunk(int, int);
 /* Defined returning int (L00_002FC7A0.c), but retail compiled this caller as a void call, as
    the registers after the call show: the original header evidently declared it void. */
 extern void level_l00_call_module_handler_with_arg_9(int, int);
-extern int coll_point_inside_record_volume(void *, int);
-extern void moby_set_flag_bit(u8 *, s32);
-extern void state_set_flag_one(void);
-extern void tracked_moby_set_state(int, int);
 extern void blast_call_helper_no_args(void);
-extern void global_object_start(char *, int);
-extern void script_queue_keyed_request(s32, s32);
-extern s32 moby_has_free_child_slot_state2(u8 *);
 extern void moby_try_alloc_enter_state2(void *);
-extern s32 hero_l11_set_move_state(s32, s32);
 extern int arena_get_challenge_display_id(unsigned int);
 extern int arena_get_challenge_flag_index(unsigned int);
 extern void arena_end_frame(u8 *);
@@ -235,7 +214,7 @@ extern void arena_update_fighters_inside(u8 *);
 extern void arena_update_camera_guide(u8 *);
 extern s32 arena_l11_is_wave_complete(u8 *);
 extern void arena_start_challenge_result_scene(char *, int);
-extern void arena_run_helper_on_spawn_groups(u8 *);
+extern void arena_release_spawn_groups(u8 *);
 extern void arena_assign_fighters_to_spawns(u8 *);
 extern void arena_start_intro_script(u8 *);
 extern void arena_update_intro_script(u8 *);
@@ -324,7 +303,7 @@ void arena_controller_update_pal(u8 *obj) {
     switch (OBJ->state) {
     case 0:
         arena_reset_state(obj);
-        arena_run_helper_on_spawn_groups(obj);
+        arena_release_spawn_groups(obj);
         g_hero_control_locked = 0;
         g_hero_l11_input_blocked = 0;
         g_moby_l11_table[vars->door].flags |= 1;
@@ -339,13 +318,13 @@ void arena_controller_update_pal(u8 *obj) {
         }
         break;
     case 1:
-        if (coll_point_inside_record_volume(&g_hero.motion, vars->zone) != 0) {
+        if (coll_point_inside_record_volume(g_hero.motion.pos, vars->zone) != 0) {
             moby_set_state(obj, 4, -1);
-        } else if (IsPointInCuboid(&g_hero.motion, vars->trigger1) != 0) {
+        } else if (IsPointInCuboid(g_hero.motion.pos, vars->trigger1) != 0) {
             TryClaimNotice(4, 0xE61, 1);
             moby_try_alloc_enter_state2(obj);
         } else if (g_game_flag_table[arena_get_challenge_flag_index(1)] != 0) {
-            if (IsPointInCuboid(&g_hero.motion, vars->trigger2) != 0) {
+            if (IsPointInCuboid(g_hero.motion.pos, vars->trigger2) != 0) {
                 TryClaimNotice(4, 0xE61, 1);
                 moby_try_alloc_enter_state2(obj);
             }
@@ -386,7 +365,7 @@ void arena_controller_update_pal(u8 *obj) {
                 }
                 camera_point = g_arena_camera_table + (vars->camera << 7);
                 hero_reset_position_and_direction(camera_point + 0x30, camera_point + 0x70, 0x6F, 1);
-                level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+                level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
                 script_queue_keyed_request(vars->music, vars->volume);
                 *(VecQuad *)v = *(VecQuad *)(g_arena_camera_table + ((vars->camera << 7) + 0x30));
                 v[2] += 2.0f;
@@ -447,12 +426,12 @@ void arena_controller_update_pal(u8 *obj) {
             }
             g_moby_l11_table[vars->door].flags |= 1;
             g_moby_l11_table[vars->door].in_view = 0;
-            arena_run_helper_on_spawn_groups(obj);
+            arena_release_spawn_groups(obj);
             arena_run_member_handlers(obj);
             arena_set_group_a_active_count(obj, 0);
             arena_set_group_b_active_count(obj, 0);
             hero_reset_position_and_direction(arena_get_center_point(obj), g_arena_hero_reset_direction, 0x6F, 1);
-            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+            level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             arena_start_intro_script(obj);
             vars->mode = 5;
             joba_update_ribbon_scale(obj);
@@ -498,12 +477,12 @@ void arena_controller_update_pal(u8 *obj) {
             OBJ->state = 5;
             g_moby_l11_table[vars->door].flags |= 1;
             g_moby_l11_table[vars->door].in_view = 0;
-            arena_run_helper_on_spawn_groups(obj);
+            arena_release_spawn_groups(obj);
             arena_run_member_handlers(obj);
             arena_set_group_a_active_count(obj, 0);
             arena_set_group_b_active_count(obj, 0);
             hero_reset_position_and_direction(arena_get_center_point(obj), g_arena_hero_reset_direction, 0x6F, 1);
-            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+            level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             arena_start_intro_script(obj);
             g_hero_l11_input_blocked = 0;
             g_hero_control_locked = 0;
@@ -517,7 +496,7 @@ void arena_controller_update_pal(u8 *obj) {
             choice = g_game_flag_table[0x49];
             if (choice != 0 && (g_game_flag_table[arena_get_challenge_flag_index(g_arena_challenge_table[choice]->id)] == 0 ||
                              (choice >= 11 && flag_is_byte_set() == 0) ||
-                             (choice == 8 && g_arena_choice_enabled[0][(JobaChoice *)&g_item_l11_record_table[0].is_weapon].enabled == 0))) {
+                             (choice == 8 && g_arena_choice_enabled[0][(JobaChoice *)&g_weapon_l11_table[0].is_weapon].enabled == 0))) {
                 choice = 0;
             }
             vars->result = choice;
@@ -533,7 +512,7 @@ void arena_controller_update_pal(u8 *obj) {
             }
             vars->frames = 0;
             vars->lost = 0;
-            arena_run_helper_on_spawn_groups(obj);
+            arena_release_spawn_groups(obj);
             arena_count_fighters(obj);
             arena_assign_fighters_to_spawns(obj);
             reset_record = &g_arena_challenge_table[vars->cls]->records[vars->wave];

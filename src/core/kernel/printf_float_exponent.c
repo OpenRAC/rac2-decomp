@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* Decimal-exponent formatter reconstructed from retail and the current
  * public rac1-decomp counterpart src/core/00119D88.c:func_00119F38
  * (origin/main 69c3e42d). The software-double helper identities and the

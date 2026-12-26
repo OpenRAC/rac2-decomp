@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  * 
@@ -22,7 +22,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/moby.h"
 
 /* func_PAL_L07_0040E120, the PAL copy of func_L07_00409300: the same C, where both float

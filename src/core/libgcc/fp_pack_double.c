@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* Adapted from public GCC 2.95.2 gcc/config/fp-bit.c, double configuration:
  * https://github.com/gcc-mirror/gcc/blob/17b916df3d859b72736d537f6c2a98b2d76decf8/gcc/config/fp-bit.c
  * RAC2 adaptation updated on 21 October 2026. This distribution uses the GPLv3

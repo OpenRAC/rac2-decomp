@@ -1,6 +1,8 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* What this file reads of the moby's own data. */
 typedef struct {
@@ -16,9 +18,6 @@ extern f32 g_burst_size_end[] NOT_SDA; /* the size at the end */
 extern s32 g_burst_max_alpha __attribute__((sda)); /* the highest alpha */
 extern f32 g_burst_quad_inset __attribute__((sda)); /* the inset */
 
-extern void gfx_set_gs_register_constant(void);
-extern f32 math_lerp_float(f32 from, f32 to, f32 amount);
-extern void gfx_draw_billboard_quad_with_uv(void *position, s32 alpha, s32 uv, f32 size, f32 inset, f32 distance);
 
 /* Draws a flash whose size follows a timer. It fades in over the first tenth of the time and out over the rest. */
 void part_emit_timer_burst(Moby *moby)

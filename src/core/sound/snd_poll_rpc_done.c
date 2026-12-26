@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 /* func_00132220, 148 bytes, boot. 989snd's snd_ServiceRpcCompletion: it polls
    the command channel's RPC completion (chan 0x1A7040) and either clears the
    pending descriptor or prints an error.
@@ -11,7 +12,6 @@ extern unsigned int *g_snd_rpc_reply_ptr __attribute__((sda));
 extern unsigned int g_snd_reply_count __attribute__((sda));
 extern unsigned int g_snd_quiet_flag __attribute__((sda));
 
-extern void FlushCache(int);
 extern int sif_rpc_is_handle_valid(void *);
 extern void printf(char *);
 

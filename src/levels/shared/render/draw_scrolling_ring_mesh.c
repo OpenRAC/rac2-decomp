@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/world_quad.h"
+#include "game/render.h"
+#include "vector_math.h"
 
 extern float g_sheepinator_beam_uv_x_step __attribute__((sda)), g_sheepinator_beam_uv_y_step __attribute__((sda));
 extern float g_sheepinator_beam_scroll_x __attribute__((sda)), g_sheepinator_beam_scroll_x_rate __attribute__((sda));
@@ -16,14 +18,10 @@ extern float g_sheepinator_ribbon_surface_a[][20][4], g_sheepinator_ribbon_surfa
 
 
 extern char g_weapon_active_index[], g_camera_l00_position[];
-extern WeaponRow g_weapon_l00_table[];
 
 extern void DrawScrollingRibbonWithHalo(void *, int, int, int, float, float, float, int);
 extern void DrawLightningArcSparks(void *), DrawTwoPassCameraQuad(void *);
-extern u64 GetEffectTextureDescriptor(int);
 extern void FastVecSub(void *, void *, void *), FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void draw_world_quad(void *, int, int);
 
 typedef struct {
     float x, y, z, w;

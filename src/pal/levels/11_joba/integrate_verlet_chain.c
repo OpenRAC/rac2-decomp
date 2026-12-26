@@ -4,6 +4,8 @@
 #include "pvars/sliding_part.h"
 #include "structs/voice.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 typedef struct RotorPath {
     int count;
     char pad04[12];
@@ -59,16 +61,10 @@ typedef struct RotorObject {
     /* 0xC0 */ RotorAxis basis[3];
 } RotorObject;
 
-extern SoundVoices g_sound_state;
 extern void func_3739C0(int);
-extern float IntToFloat(int);
-extern float math_lerp_float(float, float, float);
 
 extern int g_moby_l11_table __attribute__((sda));
 
-
-extern void FastVecSub(void *, const void *, const void *);
-extern void FastVecAdd(void *, void *, void *);
 
 static inline void stop_owned_sound(SlidingPartVars *state, char *p)
 {
@@ -82,9 +78,6 @@ static inline void stop_owned_sound(SlidingPartVars *state, char *p)
     }
     state->sound = -1;
 }
-
-extern void vec_clear_128(void *);
-extern void FastVecScale(void *, void *, float);
 
 
 /* Advances the thirteen chain points one Verlet step: each moves by its damped displacement

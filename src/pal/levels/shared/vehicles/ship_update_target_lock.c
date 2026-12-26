@@ -1,6 +1,8 @@
-#include "names.h"
-/* func_PAL_L05_0044A970, the PAL copy of func_L05_004445E8: the same C, with the chosen limit scaled to 50 Hz. */
 #include "common.h"
+#include "game/save.h"
+#include "game/moby.h"
+#include "vector_math.h"
+/* func_PAL_L05_0044A970, the PAL copy of func_L05_004445E8: the same C, with the chosen limit scaled to 50 Hz. */
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -11,10 +13,7 @@ typedef struct ShipVars {
     /* 0x1C */ s32 unk_1C;
 } ShipVars;
 
-extern int slot_find_active_in_chain(int);
-extern float *moby_get_private_value_0(void *);
 extern void *ship_find_lock_target(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
 extern float FastVecLength(void *),FastVecDot(void *,void *);
 extern float FastArcSin(float),math_fabs(float);
 extern int CollLine(void *,void *,int,void *,int);
@@ -31,7 +30,7 @@ void ship_update_target_lock_pal(Moby *object)
  int index=slot_find_active_in_chain(1);
     char *table;
     int limit;
-    char *target;
+    Moby *target;
     float *health;
     float length,dot;
     if(index<0 || *(int *)((table=g_spawn_entry_table)+index*40+20)<=0) {
@@ -53,9 +52,9 @@ void ship_update_target_lock_pal(Moby *object)
         *(char * *)&state->next_target=next_target;
     } else {
         {
-            if ((u8)target[0x20] == 0xfe) goto invalid;
-            if ((u8)target[0x20] == 0xfd) goto invalid;
-            health=moby_get_private_value_0(target);
+            if ((u8)(target->state) == 0xfe) goto invalid;
+            if ((u8)(target->state) == 0xfd) goto invalid;
+            health=moby_get_target_info(target);
             if(health && *health<=0.0f) {
                 invalid:
                 state->unk_1C=state->target=0; return;

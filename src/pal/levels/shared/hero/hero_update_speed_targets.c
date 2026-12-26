@@ -1,16 +1,15 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "vector_math.h"
 /* func_PAL_L22_002B7B08, the PAL copy of func_L22_002B7C70: the same C, where lit 0.024f becomes 0.0288f. */
 
-
-extern int hero_l22_set_move_state(int mode, int flag);
 
 /* Loads the level's tuning constants and starts the two subsystems. */
 /* func_L22_002A8B98 is defined in L22_002A8B98-init.c. */
 
-extern float ApproachValue(float *, float, float);
 extern int g_pad_pressed_flags;
-
 
 
 /* Every access names the resident block through a struct cast, so the address's
@@ -29,15 +28,12 @@ extern void hero_l22_update_speed_targets_pal(void);
 /* the three routines the tuning table points at; their places differ per level */
 
 
-
 /* Restarts the run: resets the racer's state block, plays the two subsystem
    start-ups, then arms the racer for the mode the caller asked for.
    The state block is reached through three block-scoped copies of its address,
    so each frame of the body re-materialises the base instead of keeping it
    live across the calls; the three table entries are the routines the tuning
    table points at, whose places differ from level to level. */
-extern float vec_distance_xy(void *, void *);
-extern float ApproachValue(float *, float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 void hero_l22_update_speed_targets_pal(void) {
@@ -64,9 +60,9 @@ void hero_l22_update_speed_targets_pal(void) {
         if (hero->state.control_mode == 4) {
             if (hero->takeoff_frame < hero->state_timer && !hero->past_jump_apex)
                 hero->capsule_bottom_target = hero->jump_capsule_bottom;
-        } else if (hero->state.current == 6) {
+        } else if (hero->state.current == HERO_STATE_FALL) {
             hero->capsule_bottom_target = 0.5f;
-        } else if (hero->state.current == 4) {
+        } else if (hero->state.current == HERO_STATE_CROUCH) {
             hero->capsule_top_target = 0.35000002f;
         } else if ((unsigned)(hero->state.control_mode - 17) < 2) {
             hero->capsule_top_target = 0;
@@ -76,7 +72,7 @@ void hero_l22_update_speed_targets_pal(void) {
             hero->capsule_bottom_target = 0.9f;
         } else {
             Hero *hero = &g_hero;
-            if (hero->state.current == 0x7C)
+            if (hero->state.current == HERO_STATE_FREEZE_IN_WATER)
                 hero->capsule_radius_target = 0.8f;
         }
     }
@@ -90,14 +86,13 @@ void hero_l22_update_speed_targets_pal(void) {
     }
     {
         float *speed_targets = &g_hero.capsule_top;
-        char *hero = (char *)speed_targets - 0x250;
-        ApproachValue(speed_targets, *(float *)(hero + 0x258), 0.024f);
-        ApproachValue(speed_targets + 1, *(float *)(hero + 0x25C), 0.024f);
-        math_spring_float_to_goal(speed_targets + 5, speed_targets + 6, *(float *)(hero + 0x260), 0.028800001f, 0.43200004f, 0.080000006f);
+        Hero *hero = (char *)speed_targets - 0x250;
+        ApproachValue(speed_targets, hero->capsule_top_target, 0.024f);
+        ApproachValue(speed_targets + 1, hero->capsule_bottom_target, 0.024f);
+        math_spring_float_to_goal(speed_targets + 5, speed_targets + 6, hero->capsule_radius_target, 0.028800001f, 0.43200004f, 0.080000006f);
     }
 }
 
-extern int hero_l22_set_move_state(int a0, int a1);
 
 /* plays one of three resident messages, picked by the type byte; the second argument
    is 1 or 2 depending on the caller's flag */

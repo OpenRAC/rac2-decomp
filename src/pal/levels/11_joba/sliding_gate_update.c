@@ -1,20 +1,17 @@
-#include "names.h"
-/* func_PAL_L11_0041BA00, the PAL copy of func_L11_00416D70: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_L11_00417340 becomes func_PAL_L11_0041C088; scale D_L11_001B0D98; scale D_L11_001B0D98; scale D_L11_001B0D98; scale D_L11_001B0D90; wrap D_L11_001B0D98 (((int)({e}) * 5 + 2) / 6). */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+/* func_PAL_L11_0041BA00, the PAL copy of func_L11_00416D70: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_L11_00417340 becomes func_PAL_L11_0041C088; scale D_L11_001B0D98; scale D_L11_001B0D98; scale D_L11_001B0D98; scale D_L11_001B0D90; wrap D_L11_001B0D98 (((int)({e}) * 5 + 2) / 6). */
 #include "pvars/sliding_gate.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 extern float g_l11_gate_local_offset[4] __attribute__((sda));
-extern void moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void func_002A0F48(char *);
-extern void mat_normalize_columns(void *);
 extern void func_002A10E8(char *);
-extern int flag_set_first_pending(char *);
 extern int FastDecTimer(void *);
 extern void joba_place_child_mobys_pal(char *);
 

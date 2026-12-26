@@ -1,15 +1,12 @@
 #include "common.h"
 #include "pvars/fuse.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/animation.h"
 
-extern void *moby_get_hit(void *, int, int);
-extern float moby_update_aim_target_strength(void *, void *);
-extern float ApproachValue(float *, float, float);
-extern void SetDeathBits(void *, int, int);
-extern int PlayMobySound(int, int, char *);
-extern void moby_set_state(u8 *, int, int);
 extern u8 *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
-extern void anim_start_immediate(void *, int, int);
 /* Counts the object's fuse down. When it runs out the object explodes with a sound and effect and resets. */
 void fuse_tick_explode(Moby *moby)
 {

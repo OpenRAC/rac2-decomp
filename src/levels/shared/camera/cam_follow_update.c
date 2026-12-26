@@ -3,6 +3,9 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
 typedef struct CameraParams {
     short h0;
     short flags;
@@ -58,7 +61,6 @@ typedef struct CameraMoby {
     char pad40[0x70-0x40];
     CameraVars *vars;
 } CameraMoby;
-extern PadState g_pad_state;
 extern int g_current_map_index MACRO_ADDR;
 typedef struct CameraHooks {
     char pad0[0x10];
@@ -87,14 +89,11 @@ extern float g_cam_follow_timer_threshold __attribute__((sda)), g_cam_follow_spe
 extern int g_cam_follow_mode_flag __attribute__((sda));
 extern float g_follow_cam_lerp_factor;
 extern int cam_update_overrides(void);
-extern int fast_dec_word_timer(int *);
 extern int FastDecTimer(short *);
 extern float math_fabs(float), FastCos(float), FastSin(float);
 extern float FastAddRotations(float,float), FastDiffRots(float,float), IntToFloat(int);
-extern void FastVecScale(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *), FastVecSub(void *,void *,void *);
 extern int coll_process_hit(void *,int,int,int,float);
-extern char *moby_get_private_value_0(char *);
 extern void cam_follow_update_orientation(int);
 /* func_L00_00424BB8 in every level; levels 16, 22, 23 and 26 also have the q+0x20 setter func_L16_0042FB10. */
 extern void ref_L00_004224D0_00(float,float);
@@ -170,7 +169,7 @@ void cam_follow_update(CameraMoby *camera_moby)
             if (g_camera_l00_state.state<2) {
                 CameraVars *base=camera_moby->vars;
                 FollowParameters *follow=&base->follow;
-                float *pos=camera_moby->position,*dir=&g_hero.motion,*aim=offsets->vector50;
+                float *pos=camera_moby->position,*dir=g_hero.motion.pos,*aim=offsets->vector50;
                 follow->distance=g_cam_follow_distance_target;
                 follow->height=g_cam_follow_height_target;
                 offsets->distance=g_cam_follow_aim_distance;
@@ -213,12 +212,12 @@ void cam_follow_update(CameraMoby *camera_moby)
     {
     CameraHooks *hooks=&g_camera_l00_state.hooks;
     FollowCameraGlobal *camera;
-    char *target;
+    Moby *target;
     if (hooks->update) hooks->update();
     camera=(FollowCameraGlobal *)((char *)hooks-0x3a0);
     target=camera->target;
     if (target && state[4]<2) {
-        int target_state=*(unsigned char *)((u8 *)target + 0x20);
+        int target_state=target->state;
         if (target_state==254) camera->target=0;
         else if (target_state==253) camera->target=0;
         else {
@@ -285,11 +284,11 @@ void cam_follow_update(CameraMoby *camera_moby)
         }
     }
     state[4]=0;
-    hit_count=coll_process_hit(&g_hero.motion,1,(int)g_hero.moby,0,15.0f);
+    hit_count=coll_process_hit(g_hero.motion.pos,1,(int)g_hero.moby,0,15.0f);
     if (hit_count>0) {
     int targetIndex;
     for(targetIndex=0;targetIndex<hit_count;targetIndex++) {
-        char *target_vars=moby_get_private_value_0(g_area_hit_targets[targetIndex]);
+        char *target_vars=moby_get_target_info(g_area_hit_targets[targetIndex]);
         if (target_vars && (float)*(unsigned char *)((u8 *)target_vars + 0xd)!=0.0f) { state[4]=1;break; }
     }
     }

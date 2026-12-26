@@ -1,4 +1,8 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -45,19 +49,8 @@ typedef struct {
     float rot[4];
 } MoverTarget;
 
-extern int fast_dec_word_timer(void *);
-extern float FastCos(float);
-extern void FastVecAdd(void *, void *, void *);
 extern u8 g_sound_state[];
 extern MoverTarget *g_swamp_patrol_positions __attribute__((sda));
-extern void moby_set_state(void *, int, int);
-extern void snd_stop_voice(int);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern void moby_set_byte_on_group(int, int);
-extern float math_move_angle_toward_target(float, float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 extern void glow_flicker_update(void *, void *, int);
 
 #define CLEAR_SOUND() { \
@@ -183,7 +176,7 @@ void UpdateEasedMoverMoby(MoverObject *object)
     object->triggered = 0;
     if (object->mode < 8) {
         FastVecSub(delta, object->pos, oldpos);
-        mat_combine_and_store(state->motion, delta, oldrot, object->rot);
+        moby_ride_from_poses(state->motion, delta, oldrot, object->rot);
     }
     glow_flicker_update(object, state->tailAC, object->mode >= 2);
 }

@@ -2,24 +2,16 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/audio.h"
 
 /* Trail object spawners. The object's 0x68 work block and the fields below are measured
  * views; the 0xFF written to both the alpha byte and +0x32 is one constant in retail. */
 
-extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
-extern void euler_rotation_basis(void *, void *);
-extern void moby_get_facing_direction(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void vec_clear_128(void *);
-extern int slot_alloc_for_object(unsigned char *, unsigned int);
 extern int part_alloc_effect_slot(void *, void *, float, float, float);
 
 extern unsigned char g_miniturret_weapon_index[];
@@ -170,16 +162,8 @@ char *megaturret_spawn_shot(void *owner, Vec4 *position, Vec4 *velocity)
 /* Fields of objects whose layouts are not identified yet. */
 #define FIELD(type, p, off) (*(type *)((char *)(p) + (off)))
 
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void moby_set_light_color(void *, int);
 extern void func_002A05A8(char *);
-extern float ApproachValue(float *, float, float);
-extern int fast_dec_word_timer(int *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 extern void *sheep_board_create_child(void *, void *, void *, unsigned int);
-extern int PlayMobySound(int, int, char *);
 
 extern char g_camera_l00_position[];
 extern float g_shot_scale_table[2] __attribute__((sda));

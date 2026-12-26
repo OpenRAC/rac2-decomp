@@ -1,11 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/hero.h"
+
 #include "structs/hero.h"
 #include "enums/item_id.h"
 extern int hero_pick_linked_anim_pair(int, int *, int *);
 extern int FindSlotTableKey(int, int *);
-extern int hero_slot_item_id(int);
 extern void anim_start_blended_pal(void *, int, int, int);
 
 /* Switches the hero's two linked objects to the animations picked for anim_id, or back to idle

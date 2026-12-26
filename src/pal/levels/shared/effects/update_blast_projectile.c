@@ -1,20 +1,17 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/blast_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 
 extern int coll_sweep_from_object(void *, float, void *, int, float, float, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern void FastVecAdd(void *, void *, void *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern void FastVecScale(void *, void *, float);
 extern int coll_process_hit(void *, int, void *, void *, float);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern void DeleteMoby(void *);
 extern void ref_L12_00407DE8_00(void *, void *);
 extern void blast_projectile_draw_glow(void *);
 extern char g_hit_l12_result[];

@@ -1,14 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 extern u8 g_hero_position_vec[];
-extern f32 fast_vec_dist(void *, void *);
-extern f32 IntToFloat(int);
-extern f32 math_fabs(f32);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
 typedef struct {
     f32 unk_0;
     f32 unk_4;
@@ -20,21 +18,10 @@ extern f32 func_2FA3C8(f32);
 extern f32 func_2FA3E0(f32);
 extern f32 g_ground_height_result;
 extern f32 coll_find_ground_height(Quad *, f32, f32, f32, f32);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-extern int fast_dec_word_timer(void *);
-extern float math_random_float_range(float, float);
-extern float vec_distance_xy(void *, void *);
 extern int moby_turn_toward_target_and_step_pal(u8 *, void *, float);
-extern float FastVecLength(void *);
-extern float math_fabs(float);
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_request_l08_queue[];
 extern u8 *g_collision_box_table[] __attribute__((sda));
-extern float FastCos(float);
-extern float FastSin(float);
-extern f32 math_random_angle(void);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
 
 /* Walks the Spitting Dune Crawler toward its goal at the given speed and turn rate, switches its wobble now and then, and sets its animation speed from how fast it moves (PAL: 50 Hz timings). */
 int crawler_move_toward_goal_pal(u8 *object, float accel, float unused1, float damping,
@@ -137,17 +124,10 @@ typedef struct {
     s32 unk_488;
     u8  unk_48C[8];
 } Moby;
-extern s32 fast_dec_word_timer();
-extern s32 math_random_int_range(s32, s32);
 extern s32 func_2EA300(void *, void *, s32, s32, s32);
 extern s32 func_3357E8(Ent *, void *, s32);
 extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
 extern s32 g_glider_flag_table[] __attribute__((sda));
-extern s32 IsPointInCuboid(void *, s32);
-extern s32 req_push_queue(void *, s32);
-extern s32 req_launch_queued(void *);
-extern s32 game_is_either_mode_two(void);
-extern s32 math_random_int_range(s32, s32);
 
 /* the countdown runs while the entry is flagged, then the timer field saturates */
 /* Counts down the crawler's timers and ages it by one frame (PAL: 50 Hz timings). */
@@ -177,17 +157,9 @@ void crawler_tick_timers_pal(Ent *moby)
 }
 
 
-
 extern int coll_test_hit_at_bone(void *, int, int, int, int, int, float, float, float);
-extern void copy_matrix_rotation(void *, void *);
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern unsigned char *effect_create_timed(void *, void *, int, int, int, int, int, float);
 extern int coll_cast_object_line(void *, void *, void *, int, int, int, int, float, float);
-extern float FastAddRotations(float, float);
-extern int FloatToInt(float);
-extern char *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 extern int func_001163B0(void);
 
 /* func_PAL_L08_003DD918, the PAL copy of func_L08_003D9798: the same C, with speeds and

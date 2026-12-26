@@ -1,7 +1,9 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
-extern void FastVecScale(void *, void *, float);
 
 typedef unsigned long long NativeCompactU64;
 typedef union {
@@ -24,7 +26,6 @@ typedef struct {
     u32 field20;
 } NativeSpawnHeader;
 extern void anim_build_bone_pose(NativeSpawnHeader *, char *, float);
-extern void set_identity_matrix(float *);
 /* Partial native draw header through the packed-vertex tint field. */
 typedef struct {
     short vertexCount, quadCount, boneCount, textureCount, frameCount, boneStride;
@@ -60,8 +61,6 @@ extern VecQuad g_native_quad_gif_tag SDATA(ref_00300AA8_06);
 extern volatile unsigned int * volatile g_dma_packet_cursor;
 extern volatile unsigned int *nativeQueue SDATA(D_001B22A8);
 extern void gfx_begin_packet_chain(void);
-extern void FastVecScale(void *, void *, float);
-extern void multiply_matrix(void *, void *, void *);
 extern void func_0029D258(void *, void *, int, int);
 extern void func_0029D398(void *, void *, int, u32, int);
 

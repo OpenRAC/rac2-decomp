@@ -1,10 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
-typedef signed short s16;
-typedef unsigned char u8;
-typedef signed int s32;
-typedef float f32;
 extern void music_Unpause(void);
 extern void entry_init_all_registered(void);
 extern void hero_set_state_value_a(s32 a0);

@@ -3,14 +3,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
 
 extern float g_sideways_push_hit_param __attribute__((sda));
 extern float g_sideways_push_length __attribute__((sda));
 extern u8 *g_moby_pointer_list_2[];
 
 extern int coll_process_hit(float, void *, int, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void moby_queue_hit(void *, void *, int, void *, void *, float);
 
 /* Pushes every nearby object (and the player) sideways around this object, like a whirl. Some objects are skipped. */

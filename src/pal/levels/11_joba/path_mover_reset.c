@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -28,10 +29,7 @@ typedef struct PathMoverResetVars {
     /* 0x258 */ u16 path_index;
 } PathMoverResetVars;
 
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-extern void moby_set_state(char *, int, int);
 extern s32 part_spawn_damage_debris_pal(char *, char *, char *);
-extern void set_moby_color(void *, u8, u8, u8);
 
 /* The func_L02_003F17B0 reset for the level-11 mover: the same turn rates, its own state
    layout, and the path follower (func_PAL_002B3F18) restarted in place of the two child

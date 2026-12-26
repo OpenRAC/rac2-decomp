@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/memcard.h"
-
+#include "game/gameplay.h"
 
 
 extern s32 g_menu_stream_chunk_keys[] __attribute__((sda));
@@ -82,8 +82,6 @@ void menu_stream_chunk_table_init(s32 param)
     }
 }
 
-
-extern void load_request_disc_read_break(void);
 
 /* The chunk table again, as signed (key, flags) pairs indexed directly: read
    through a Chunk cast of the int array, the loop compiles to another shape. */
@@ -197,46 +195,44 @@ extern void save_build_packet(int);
 extern unsigned char g_cd_clock_buffer[8] __attribute__((sda));
 extern unsigned char g_map_occlusion_data[];
 extern int g_current_map_index __attribute__((sda));
-extern MemoryCardState g_memcard_state;
 extern void save_load_game_data_reset_menu(int, int);
 
 /* Starts saving the game into a slot: stores the time, queues the save job and remembers which slot is used. */
 void save_start_to_slot(int saveName, int slotIndex)
 {
-    unsigned char *state = &g_memcard_state;
+    MemoryCardState *state = &g_memcard_state;
     sceCdReadClock((CdClock *)g_cd_clock_buffer);
     clock_to_local_time(g_cd_clock_buffer);
     map_copy_band_colours();
     map_fill_buffer(g_map_occlusion_data + (g_current_map_index << 11));
     save_build_packet(saveName);
-    *(int *)&((MemoryCardState *)state)->buf = saveName;
-    ((MemoryCardState *)state)->card[0].save_index = slotIndex;
-    ((MemoryCardState *)state)->chosen_card = 0;
-    if (((MemoryCardState *)state)->job < 0) {
-        ((MemoryCardState *)state)->job_card = 0;
-        ((MemoryCardState *)state)->job = CARD_JOB_SAVE;
+    *(int *)&state->buf = saveName;
+    state->card[0].save_index = slotIndex;
+    state->chosen_card = 0;
+    if (state->job < 0) {
+        state->job_card = 0;
+        state->job = CARD_JOB_SAVE;
     }
 }
 
 /* Clears the chosen slot, then starts saving the game into it. */
 void save_clear_slot_and_start(int saveName, int slotIndex)
 {
-    unsigned char *state;
+    MemoryCardState *state;
     save_load_game_data_reset_menu(saveName, slotIndex);
     sceCdReadClock((CdClock *)g_cd_clock_buffer);
     clock_to_local_time(g_cd_clock_buffer);
     save_build_packet(saveName);
     state = &g_memcard_state;
-    ((MemoryCardState *)state)->chosen_card = 0;
-    ((MemoryCardState *)state)->card[0].save_index = slotIndex;
-    *(int *)(state + slotIndex * 0x1C + 0x30) = 0;
-    *(int *)&((MemoryCardState *)state)->buf = saveName;
-    if (((MemoryCardState *)state)->job < 0) {
-        ((MemoryCardState *)state)->job_card = 0;
-        ((MemoryCardState *)state)->job = CARD_JOB_SAVE;
+    state->chosen_card = 0;
+    state->card[0].save_index = slotIndex;
+    *(int *)((u8 *)state + slotIndex * 0x1C + 0x30) = 0;
+    *(int *)&state->buf = saveName;
+    if (state->job < 0) {
+        state->job_card = 0;
+        state->job = CARD_JOB_SAVE;
     }
 }
-
 
 
 /* If scoring is switched on, adds an amount to the running total and passes it on. */

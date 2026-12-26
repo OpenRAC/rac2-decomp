@@ -1,11 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
 /* func_L00_003F6308 (1,524 bytes, 27 level places): draws a beam of quad rings in strips. Twin of
  * func_L00_003A91A0. Own unit: -O2 -G8 -ffunction-sections -frac2-gcse-hash-fp-117 -frac2-giv-pair-init -frac2-cse2-skip-temp-sum
  * (config/cflags.txt; docs/build/compiler-notes.md). `ring` is declared first in the function,
  * which gives retail's PRE (spill-slot) order with -frac2-gcse-hash-fp-117; the other two
  * switches give the strip loops' giv initial values. Owner standard of 12 November 2026.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/vaporizer_bolt.h"
 
@@ -34,15 +35,6 @@ extern BeamVector g_vaporizer_beam_ring_vertices[];
 extern BeamVector g_camera_l00_position;
 extern char *level_get_slot_body(int, int);
 extern int *level_get_slot_header(int, int);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void FastVecCross(void *, void *, void *);
-extern int FloatToInt(float);
-extern void FastVecScale(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, void *, int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 
 /* Draws the bolt's three glowing rings and the flat streaks between them, fading them out over

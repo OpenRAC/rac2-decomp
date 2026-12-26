@@ -2,6 +2,8 @@
 #include "pvars/ramping_flyer.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 
 /* the two ends of the speed ramp, the three words of the direction vector and the
@@ -22,17 +24,6 @@ extern f32 g_flyer_scale __attribute__((sda));
 
 extern u8 g_camera_l22_position[];
 
-extern void matrix_mul_vec3(f32 *, f32 *, u8 *);
-
-extern void FastVecAdd(u8 *, u8 *, u8 *);
-
-extern f32 fast_arc_tan(f32, f32);
-
-extern f32 vec_distance_xy(u8 *, u8 *);
-
-extern f32 FastAddRotations(f32, f32);
-
-extern void DeleteMoby(void *);
 
 /* Runs the object's speed ramp, then either tears it down (no controller slot, or a
  * slot of kind 0xFE/0xFD) or points it along the level's direction vector and stores

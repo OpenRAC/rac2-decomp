@@ -10,7 +10,12 @@
 #include "structs/world_quad.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
-#include "include_asm.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/audio.h"
 
 typedef struct { Vec4 row[3]; Vec4 position; } Frame;
 typedef struct {
@@ -21,31 +26,12 @@ typedef struct {
 } RenderPacket;
 
 extern Vec4 g_billboard_corner_table[4];
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void gfx_world_to_screen_unit(int, float *, float *);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
 
-extern void draw_world_quad(char *, int, int);
 
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void gravity_get_up_direction(char *, char *, int);
-extern void FastVecCross(void *, void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern float fast_vec_dist(void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastArcSin(float);
 extern void part_l00_spawn_explosion_burst_2(char *, char *);
 extern void SpawnBurstParticles(char *, char *);
 extern void part_spawn_explosion_burst_with_drift(char *, char *, char *);
-extern int moby_transform_point_by_attachment(char *, char *, char *, char *);
 extern char ref_L00_004195C8_00[];
 extern char g_camera_l00_state[];
 typedef struct SpawnState {
@@ -97,19 +83,9 @@ extern char ref_L00_00415A38_00[];
 
 extern char ref_L00_00414350_00[];
 
-extern float fast_arc_tan(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
 extern unsigned char *part_l00_spawn_spinning(void *, void *, int);
 extern char g_default_vector[] __attribute__((sda));
 typedef struct { char pad[0x140]; float x, y; } CameraHead;
-extern float IntToFloat(int);
-extern int fast_dec_word_timer(void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
 
 /* One of the twenty-four 0xB0-byte records at D_L00_0025A920 (claimed by func_L00_00417A40,
    updated by func_L00_00417D70). Measured layout; field roles are inferred from those two. */
@@ -135,18 +111,12 @@ typedef struct {
 
 extern EffectRecord g_spark_l00_records[24];
 
-extern SoundVoices g_sound_state;
 extern int FastDecTimer(void *);
-extern void DeleteMoby(char *);
-extern float *moby_get_private_value_0(char *);
 extern void UpdateWaveLineEffect(char *);
 /* Preserve the object argument passed to the empty callback in retail. */
 extern void func_L00_00414018_1(char *);
-extern void snd_stop_voice(int);
 extern VecQuad g_hero_l00_position;
 extern void part_emit_spark_burst_at_moby(char *);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern void spark_record_claim(char *, void *, int);
 extern void part_spawn_drifting_particles(char *);
@@ -177,7 +147,7 @@ void wave_line_update(Moby *object)
         child = (void *)state->child;
         if (child != 0) {
             qcopy(state->velocity, child->position);
-            child_data = moby_get_private_value_0(child);
+            child_data = moby_get_target_info(child);
             if (child_data != 0) {
                 FastVecScale(local + 16, state->child->rot_rows[2], child_data[4]);
                 FastVecAdd(state->velocity, state->velocity, local + 16);

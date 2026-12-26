@@ -1,9 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+
 #include "structs/voice.h"
 #include "structs/hero.h"
-typedef struct Moby Moby;
 typedef struct {
     int count;                   
     u8 pad04[0x10 - 0x04];
@@ -27,28 +31,6 @@ typedef struct {
     int timer;                   
     int is_linked;                
 } HazardVars;
-struct Moby {
-    u8 pad0[0x10];
-    float position[3];           
-    float update_dist;            
-    u8 state;                    
-    u8 pad21[0x30 - 0x21];
-    u8 x30;                      
-    u8 pad31;
-    u16 x32;                     
-    u8 pad34[0x68 - 0x34];
-    HazardVars *vars;            
-    u8 pad6C[0x78 - 0x6C];
-    int color;                   
-    u8 pad7C[0xA8 - 0x7C];
-    u8 impact_slot;               
-    u8 padA9;
-    s16 oClass;                  
-    u8 padAC[0xB2 - 0xAC];
-    s16 uid;                     
-    u8 padB4[0xF0 - 0xB4];
-    float rotation[4];           
-};
 extern HazardPath *g_path_l17_table[];
 extern Moby *g_moby_l17_pool;
 extern Moby *D_L17_001B2C1C_1[] __attribute__((sda));
@@ -58,46 +40,34 @@ extern float g_hazard_var28_a __attribute__((sda)), g_hazard_var10_a __attribute
 extern float g_hazard_var24_b __attribute__((sda)), g_hazard_var20_b __attribute__((sda));
 extern float g_hazard_var28_b __attribute__((sda)), g_hazard_var10_b __attribute__((sda));
 extern int g_hazard_linked_flag __attribute__((sda));
-extern SoundVoices g_sound_state;
 extern char g_effect_color_params[] MACRO_ADDR;
 extern char g_str_hazard_debug_a[], g_str_hazard_debug_b[];
-extern float vec_distance_xy(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern float IntToFloat(int);
-extern float math_random_float_range(float, float);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
 extern void STUB_printf(const char *, ...);
-extern void moby_set_state(void *, int, int);
 extern int PlacePathFollowerChainAtStart_pal(void *);
 extern int UpdatePathFollowerChain_pal(void *);
-extern void *moby_get_hit(void *, int, int);
-extern int flag_set_first_pending(void *);
-extern int fast_dec_word_timer(int *);
 extern char *SpawnExplosion_pal(void *, float, int, int, int, int, int, int, int, int,
                           int, int, int, float);
 extern void part_spawn_masked_debris_pal(void *, int, void *, float, float, float, float, int);
 extern Moby *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
 extern void part_spawn_scaled_bolts_pal(void *, int, float);
-extern void DeleteMoby(void *);
 
 /* Updates a path-linked hazard, its movement sound and its destruction effects. */
 void UpdatePathHazard_pal(Moby *moby)
 {
-    HazardVars *vars = moby->vars;
+    HazardVars *vars = moby->pvars;
     int flash;
     int color;
 
-    vars->x20 = moby->oClass == 0x8AD ? g_hazard_var20_a : g_hazard_var20_b;
-    vars->x24 = moby->oClass == 0x8AD ? g_hazard_var24_a : g_hazard_var24_b;
-    vars->x28 = moby->oClass == 0x8AD ? g_hazard_var28_a : g_hazard_var28_b;
-    vars->x10 = moby->oClass == 0x8AD ? g_hazard_var10_a : g_hazard_var10_b;
+    vars->x20 = moby->oclass == 0x8AD ? g_hazard_var20_a : g_hazard_var20_b;
+    vars->x24 = moby->oclass == 0x8AD ? g_hazard_var24_a : g_hazard_var24_b;
+    vars->x28 = moby->oclass == 0x8AD ? g_hazard_var28_a : g_hazard_var28_b;
+    vars->x10 = moby->oclass == 0x8AD ? g_hazard_var10_a : g_hazard_var10_b;
 
     flash = (g_flash_frame_counter + moby->uid) % 50 < 12;
     color = flash ? 0x80FFFFFF : 0x80404040;
-    moby->color = color;
+    moby->glow_color = color;
 
-    if (moby->oClass == 0x8D8 || moby->oClass == 0x8AD) {
+    if (moby->oclass == 0x8D8 || moby->oclass == 0x8AD) {
         if (moby->state == 2 && vec_distance_xy(moby->position, g_hero.motion.pos) < 80.0f) {
             VoicePoolRow *voice = VOICE_ROW(vars->sound);
             if (voice->voice.moby != moby || !voice->voice.state)
@@ -118,13 +88,13 @@ void UpdatePathHazard_pal(Moby *moby)
         vars->sound = -1;
         vars->is_linked = 0;
         if (vars->path == -1 || g_path_l17_table[vars->path]->count < 2) {
-            STUB_printf(g_str_hazard_debug_a, moby->oClass, moby->uid);
+            STUB_printf(g_str_hazard_debug_a, moby->oclass, moby->uid);
             STUB_printf(g_str_hazard_debug_b);
             DeleteMoby(moby);
             break;
         }
-        moby->x32 = 0x180;
-        moby->x30 = 0xFF;
+        moby->draw_dist = 0x180;
+        moby->update_dist = 0xFF;
         {
             int index = vars->next;
             if (index == -1) {
@@ -132,7 +102,7 @@ void UpdatePathHazard_pal(Moby *moby)
             } else {
                 int count = 0;
                 do {
-                    index = g_moby_l17_pool[index].vars->next;
+                    index = ((HazardVars *)g_moby_l17_pool[index].pvars)->next;
                     count++;
                 } while (index != -1);
                 vars->chain_span = IntToFloat(count);
@@ -146,7 +116,7 @@ void UpdatePathHazard_pal(Moby *moby)
         vars->x14 = 0;
         vars->x18 = 0;
         if (vars->next != -1) {
-            D_L17_001B2C1C_1[0][vars->next].vars->parent = moby;
+            ((HazardVars *)D_L17_001B2C1C_1[0][vars->next].pvars)->parent = moby;
             vars->is_linked = 1;
             moby_set_state(moby, 3, -1);
         } else {
@@ -166,7 +136,7 @@ void UpdatePathHazard_pal(Moby *moby)
             UpdatePathFollowerChain_pal(moby);
         if (moby_get_hit(moby, 0x4010000, 1))
             moby_set_state(moby, 5, -1);
-        moby->impact_slot = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 3:
         if (vars->next != -1) {
@@ -176,7 +146,7 @@ void UpdatePathHazard_pal(Moby *moby)
         }
         if (moby_get_hit(moby, 0x4010000, 1))
             moby_set_state(moby, 5, -1);
-        moby->impact_slot = 0xFF;
+        moby->hit_slot = 0xFF;
         break;
     case 4:
         if (flag_set_first_pending(moby))
@@ -185,24 +155,24 @@ void UpdatePathHazard_pal(Moby *moby)
             moby_set_state(moby, 5, -1);
         break;
     case 5:
-        if (moby->oClass == 0x8AD) {
+        if (moby->oclass == 0x8AD) {
             float *pos = moby->position;
             float *rot;
             float a, b;
             Moby *created;
-            moby->update_dist = 1000000.0f;
+            moby->position[3] = 1000000.0f;
             SpawnExplosion_pal(pos, 10.0f, 0, 10, 10, 10, 10, 20, 0, 1, 0, 0, 0, 20.0f);
-            rot = moby->rotation;
+            rot = moby->rot;
             part_spawn_masked_debris_pal(moby, 11, g_effect_color_params, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             a = math_random_float_range(-10.0f, 10.0f);
             b = math_random_float_range(20.0f, 30.0f);
             created = cam_moby_create_pal(moby, 2, 0x8AD, 2, pos, rot, g_effect_color_params, 255, a, b);
             if (created)
-                created->vars->sound = 0;
+                ((HazardVars *)created->pvars)->sound = 0;
             part_spawn_scaled_bolts_pal(moby, 1, 0.0f);
             DeleteMoby(moby);
         } else {
-            moby->update_dist = 1000000.0f;
+            moby->position[3] = 1000000.0f;
             SpawnExplosion_pal(moby->position, 3.0f, 0, 10, 10, 10, 10, 20, 0, 1, 0, 0, 0, 20.0f);
             part_spawn_masked_debris_pal(moby, 31, g_effect_color_params, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             part_spawn_scaled_bolts_pal(moby, 1, 0.0f);

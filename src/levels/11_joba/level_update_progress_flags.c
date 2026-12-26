@@ -1,11 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
-extern void moby_set_state(u8 *a0, u8 a1, s32 a2);
-
-extern int snd_play_from_global_bank(int a0, unsigned int a1, void *a2);
-
-extern void value_set_entry_by_index(int a0, int a1);
 
 extern s32 g_arena_progress_level;
 
@@ -43,7 +40,7 @@ void level_update_progress_flags(u8 *moby) {
         enabled != 0 && g_level_progress_flag_a == 0) {
         g_level_progress_flag_a = 1;
         snd_play_from_global_bank(1, 0, 0);
-        value_set_entry_by_index(0x1233, -1);
+        msg_box_show_short_text_id(0x1233, -1);
         g_level_progress_flag = 1;
     }
     if (g_creature_burst_count < 12)
@@ -52,6 +49,6 @@ void level_update_progress_flags(u8 *moby) {
         return;
     g_level_progress_flag_b = 1;
     snd_play_from_global_bank(1, 0, 0);
-    value_set_entry_by_index(0x1233, -1);
+    msg_box_show_short_text_id(0x1233, -1);
     g_level_progress_flag = 1;
 }

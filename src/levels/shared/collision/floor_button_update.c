@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
 /* The moby fields this unit reads. */
 
@@ -36,11 +38,6 @@ extern ProgressFlags g_controller_level_state;
 extern int g_current_map_index __attribute__((sda));       /* the current level */
 extern PathSlot *g_launch_path_table[];                /* the level's paths */
 
-extern float math_random_angle(void);
-extern float FastAddRotations(float angle, float delta);
-extern float FastSin(float angle);
-extern int FloatToInt(float value);
-extern int PlayMobySound(int sound, int, void *moby);
 
 /* Clears the tag of each point of the button's path that carries the button's tag. */
 static __inline__ void ClearPathTags(ButtonVars *vars)

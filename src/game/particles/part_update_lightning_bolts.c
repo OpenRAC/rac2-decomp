@@ -2,12 +2,11 @@
 #include "structs/lightning_bolt.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 
 extern char g_zero_l00_vector[];
 
-extern void lerp_vector(void *out, void *from, void *to, float amount);
-extern int fast_dec_word_timer(int *timer);
 
 /* Updates an owner's lightning bolts: they start at the hero, shoot out to their targets while their curves twist,
    and are freed a short time after they arrive. */

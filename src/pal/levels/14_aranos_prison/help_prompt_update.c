@@ -1,17 +1,14 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/ui.h"
 
-extern void moby_set_state(void *, int, int);
-extern int flag_set_first_pending(void *);
-extern int IsPointInCuboid(void *, int);
-extern void moby_rotate_about_point(void *, void *, float, float, float);
-extern int subtitle_request_voice_line(int, int);
-extern int flag_is_byte_set(void);
-extern int menu_seek_chain_entry(int, int);
 extern void gfx_run_screen_update_steps(int);
 extern char g_identity_l14_matrix[] __attribute__((sda));
 extern char *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda));
@@ -32,10 +29,9 @@ typedef struct {
     int active;
 } PrisonHelpState;
 extern SubtitleHistory g_subtitle_history[];
-extern u8 g_item_slot_to_record[];
 extern unsigned char g_help_prompt_flags;
 extern u8 g_moby_group_flags[];
-extern WeaponRow g_item_l14_materials[];
+extern WeaponRow g_weapon_l14_table[];
 extern int g_shop_mode __attribute__((sda));
 extern short g_help_l14_prompt_flags[] __attribute__((sda));
 extern unsigned int g_frame_counter __attribute__((sda));
@@ -44,7 +40,7 @@ extern int g_current_map_index __attribute__((sda));
 /* True once the gadget in slot 10 has reached level MAX. */
 static inline int prisonGadgetUpgraded(int max)
 {
-    int level = g_item_l14_materials[g_item_slot_to_record[ITEM_WRENCH]].level;
+    int level = g_weapon_l14_table[g_item_slot_to_record[ITEM_WRENCH]].level;
     return level >= max;
 }
 
@@ -103,7 +99,7 @@ void help_prompt_update_pal(Moby *moby)
     case 1:
         if (flag_set_first_pending(moby))
             vars->count = 0;
-        if (IsPointInCuboid(&g_hero.motion, vars->zone[0])) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->zone[0])) {
             if (!prisonGadgetUpgraded(max_level))
                 moby_set_state(moby, 2, -1);
         }
@@ -129,15 +125,15 @@ void help_prompt_update_pal(Moby *moby)
         break;
     }
 
-    if (IsPointInCuboid(&g_hero.motion, vars->zone[1]) && !(g_help_prompt_flags & 2))
+    if (IsPointInCuboid(g_hero.motion.pos, vars->zone[1]) && !(g_help_prompt_flags & 2))
         prisonHelpTimed(0xA2C, 131);
-    if (IsPointInCuboid(&g_hero.motion, vars->zone[2])) {
+    if (IsPointInCuboid(g_hero.motion.pos, vars->zone[2])) {
         prisonHelp(0xA09, 96);
         g_subtitle_history[97].count = 0xFFFF;
     }
-    if (IsPointInCuboid(&g_hero.motion, vars->zone[3]) && g_help_l14_prompt_flags[2])
+    if (IsPointInCuboid(g_hero.motion.pos, vars->zone[3]) && g_help_l14_prompt_flags[2])
         prisonHelp(0xA0A, 97);
-    if (IsPointInCuboid(&g_hero.motion, vars->hintZone) && !(g_moby_group_flags[vars->row + g_current_map_index * 16] & 0x80) &&
+    if (IsPointInCuboid(g_hero.motion.pos, vars->hintZone) && !(g_moby_group_flags[vars->row + g_current_map_index * 16] & 0x80) &&
         g_subtitle_history[94].count < 2)
         prisonHelp(0xA07, 94);
     vars->count++;

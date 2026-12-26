@@ -2,11 +2,8 @@
 #include "structs/moby.h"
 #include "pvars/electric_orb.h"
 #include "structs/vector.h"
-extern void FastVecAdd(void *, const void *, const void *);
-extern void FastVecSub(void *, const void *, const void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void DrawTwoLayerPolylineRibbon(void *, int, int, int, unsigned int, unsigned int, float, float, float);
+#include "vector_math.h"
+#include "game/render.h"
 extern short g_orb_arm_numerators[10] MACRO_ADDR;
 extern short g_orb_arm_alphas[10] MACRO_ADDR;
 extern short g_orb_arm_denominators[10] MACRO_ADDR;

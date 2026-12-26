@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "pvars/tethered_body.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,9 +12,6 @@
 extern float g_tethered_body_param_a __attribute__((sda));
 extern float g_tethered_body_param_b __attribute__((sda));
 extern float g_tethered_body_param_c __attribute__((sda));
-extern void FastVecSub(void *, void *, void *);
-extern void moby_set_state(char *, int, int);
-extern void mat_combine_and_store(char *, char *, char *, char *);
 extern void pushable_moby_update_pal(void *, void *, f32, f32, f32, s32);
 
 /* func_PAL_L20_0043A00C, the PAL copy of func_L18_00426AB0: the same C as func_PAL_L18_0042B5F8, with
@@ -30,11 +30,7 @@ extern s32 g_timer_bar_half_gap __attribute__((sda)), g_timer_bar_y __attribute_
 extern s32 g_timer_bar_width __attribute__((sda)), g_timer_bar_height __attribute__((sda));
 extern s32 g_timer_text_y __attribute__((sda)), g_timer_bar_y_offset __attribute__((sda));
 extern char g_str_l18_timer_format[];
-extern void *image_table_find(u8 *, s32);
 extern void gfx_draw_scaled_object_two_axes(char *, s32, float, float, float, float, float);
-extern float IntToFloat(s32);
-extern s32 FastTweenColor(s32, s32, float);
-extern void gfx_draw_screen_rectangle(s32, s32, s32, s32, s32, void *);
 extern s32 sprintf(char *, char *, ...);
 extern void FontPrintCenterScaled_pal(s32, s32, s64, char *, s32, float);
 /* Draws the on-screen timer bar and countdown number when the player is in this special mode (PAL: 50 Hz timings). Returns 1 if it drew. */
@@ -111,5 +107,5 @@ void tethered_body_update_pal(Moby *moby) {
         break;
     }
     FastVecSub(&out, moby->position, &pos);
-    mat_combine_and_store(&state->ride, (char *)&out, (char *)&rot, moby->rot);
+    moby_ride_from_poses(&state->ride, (char *)&out, (char *)&rot, moby->rot);
 }

@@ -1,13 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "vector_math.h"
+#include "game/render.h"
 
-extern void copy_matrix_rotation(void *moby, void *a1);
-extern void euler_rotation_basis(void *moby, void *a1);
-extern s32  PulseColor(u32 moby, u32 a1, f32 a2);
-extern s32  FastTweenColor(s32 moby, s32 a1, f32 a2);
-extern void FillQuadPacket(void *moby, s32 a1, s32 a2, void *a3, void *a4, s32 a5);
-extern void gfx_transform_and_draw_entries(void *moby, s32 a1, void *a2, s32 a3, void *a4);
 
 extern u32 g_tube_pulse_colors[] __attribute__((sda));
 extern u8   g_tube_quad_packet_flag __attribute__((sda));

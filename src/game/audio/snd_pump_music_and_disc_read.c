@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,14 +23,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/music.h"
 
-extern MusicStreamState g_music_state;
 extern void snd_update_music_system(void);
-extern void snd_release_command_batches(void);
-extern int snd_Pump(void);
-extern void snd_hold_command_batches(void);
 extern void spin_wait(s32);
 
 /* Runs the music and disc read steps once, or repeatedly until the disc read is idle when asked. Returns the read state. */

@@ -1,6 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/ui.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/hero.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -42,44 +50,23 @@ extern int g_object_effect_slot[] MACRO_ADDR;
 extern int update_handle SDATA(D_L00_001B2C28);
 extern char *g_active_tether_object[] MACRO_ADDR;
 extern float g_ring_effect_angles[][2];
-extern void moby_forward_position_call(void *, void *, int);
-extern void moby_get_facing_direction(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern int GetCollHitMaterial(void);
-extern void vec_scale_to_length(void *, void *, float);
-extern int ForceClaimNotice(int, int, int);
-extern float math_random_angle(void);
-extern float math_random_signed_float_range(float, float);
 extern void level_store_value_pair_pal(int, void (*)(void *));
 extern int spider_bot_draw_timer(void *);
 extern void ref_L00_003FFBA0_00(void);
 extern void linked_object_activate_data(void);
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void shop_trigger_current_state_effect(void *, void *);
-extern void vec_add_object_direction_scaled(void *, void *, float);
 extern s32 hero_l00_set_move_state_pal(int, int);
 extern void cam_switch_to_camera_27(void *, void *, void *);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int PlayMobySound(int, int, void *);
 extern void pad_read_clamped_stick_pal(void *), moby_steer_heading_to_aim(void *), vehicle_update_speed_and_move_pal(void *);
 extern void nearby_typed_objects_notify_pal(void *), snd_play_on_threshold_crossing(void);
-extern int fast_dec_word_timer(void *);
-extern int CollideSweptSphere(UpdateQuery *);
-extern int weapon_get_group(int);
-extern void vec_clear_128(void *);
-extern float FastVecLength(void *);
 extern char *part_spawn_blast_effect_moby_pal(void *, void *, void *, float);
 extern void QueueRadialMobyImpacts(void *);
-extern void table_clear_entry_flag(int), slot_free(int), DeleteMoby(void *);
+extern void effect_slot_free(int), manipulator_free(int), DeleteMoby(void *);
 extern void copy_matrix_rotation(void *, void *), mat_get_euler_angles(void *, void *);
-extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
 extern void euler_rotation_basis(void *, void *), vehicle_update_gun_aiming_pal(void *);
 extern void gfx_register_final_draw_callback(void (*)(void *), void *);
 extern void part_draw_ring_effect_and_trail_pal(void *);
-extern void part_queue_ground_shadow(void *, float);
 #define STATE(p) (*(unsigned char *)((p) + 0x20))
 
 /* Advances launch, grounded movement, falling and teardown states of a timed actor. */
@@ -270,10 +257,10 @@ void timed_ground_actor_update_pal(Moby *obj)
             hero_l00_set_move_state_pal(HERO_STATE_IDLE, 1);
         if (*(short *)(g_follow_camera_object + 0x86) == 27)
             ref_L00_003FFBA0_00();
-        table_clear_entry_flag(update_handle);
-        slot_free(*(int *)((u8 *)vars + 0x6C));
-        slot_free(*(int *)((u8 *)vars + 0x70));
-        slot_free(*(int *)((u8 *)vars + 0x74));
+        effect_slot_free(update_handle);
+        manipulator_free(*(int *)((u8 *)vars + 0x6C));
+        manipulator_free(*(int *)((u8 *)vars + 0x70));
+        manipulator_free(*(int *)((u8 *)vars + 0x74));
         g_global_object_data = 0;
         level_store_value_pair_pal(0, 0);
         DeleteMoby(obj);

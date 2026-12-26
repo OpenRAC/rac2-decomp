@@ -2,6 +2,7 @@
  * src/overlays/shared/hero_idle_and_animation.c. */
 #include "common.h"
 #include "structs/hero.h"
+#include "game/math.h"
 
 typedef struct { u8 pad0[0x10]; u8 count; } AnimationEntry;
 /* GNU zero-length array for the variable animation table. */
@@ -14,7 +15,6 @@ typedef struct AnimationOwner {
     u8 pad44[0x5c - 0x44];
     float *scale;
 } AnimationOwner;
-extern float ApproachValue(float *, float, float);
 
 /* Works out how fast the hero animation should play so it reaches a wanted frame in a set time. */
 float AdjustHeroAnimationSpeedForTargetFrame(float frame, float duration, float amount, float blend_rate)

@@ -1,15 +1,16 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "pvars/projectile_thrower.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "structs/pad.h"
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void anim_start_blended(void *, int, int, int);
-extern void DeleteMoby(void *);
 typedef struct {
     char pad0[0x80]; float launchOrigin[4];
     char pad90[0x148]; int action; char pad1DC[0x554]; char aimMatrix[48];
@@ -19,33 +20,16 @@ typedef struct {
     char pad2298[0x20]; unsigned char active; char pad22B9[3]; unsigned char locked;
 } ThrowHero;
 extern ThrowHero g_hero;
-extern PadState g_pad_state;
 extern CollisionHit g_collision_hit;
 extern char g_active_camera[], g_camera_eye_state[], g_throw_moby_list[], g_weapon_table[];
 extern unsigned char g_throw_weapon_index;
 typedef struct { char pad[0x54]; float speed; char tail[0x88]; } ThrowClass;
-extern void copy_matrix3x4(void *, void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float fast_subtract_rotations(float, float);
-extern float vec_length_xy(void *);
-extern float square_root(float);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern void moby_compute_throw_velocity(void *, void *, void *, float, float, float);
-extern int fast_dec_float_timer(void *);
-extern int fast_dec_word_timer(void *);
 extern unsigned int stub_empty_7(int, int);
 extern int stub_empty_5();
 extern void stub_empty_9(int);
-extern int PlayMobySound(int, int, void *);
 extern void stub_empty_10();
-extern float moby_get_anim_value(void *);
 extern void thrown_item_launch(void *, void *, void *);
 extern void AddMobyToIndexList(void *, void *, int);
 extern void *thrown_item_spawn(void *, void *, void *);
@@ -69,7 +53,9 @@ void UpdateProjectileThrower_us2(unsigned char *moby)
 #define aim frame.aim
 #define velocity frame.velocity
 #define temp frame.temp
-    unsigned char *vars, *held_data, *hero_moby;
+    ProjectileThrowerVars *vars;
+    unsigned char *held_data;
+    Moby *hero_moby;
     float angle, pitch, slope, distance, height, power;
     int hit;
     if (!moby) return;
@@ -86,15 +72,15 @@ void UpdateProjectileThrower_us2(unsigned char *moby)
     qcopy(&basis[1],moby+0xC0);
     qcopy(&basis[2],moby+0xE0);
     transform_vector(&offset,&grip,basis);
-    FastVecAdd(((ProjectileThrowerVars *)vars)->child_position,&position,&offset);
-    if ((unsigned char *)((ProjectileThrowerVars *)vars)->child) {
-        (((ProjectileThrowerVars *)vars)->child)->ray_collision=1;
+    FastVecAdd(vars->child_position,&position,&offset);
+    if ((unsigned char *)vars->child) {
+        (vars->child)->ray_collision=1;
     }
-    if (!(unsigned char *)((ProjectileThrowerVars *)vars)->child || ((unsigned char *)((ProjectileThrowerVars *)vars)->child)[0x20]==0xFE || ((unsigned char *)((ProjectileThrowerVars *)vars)->child)[0x20]==0xFD)
-        ((ProjectileThrowerVars *)vars)->child=0;
+    if (!(unsigned char *)vars->child || ((unsigned char *)vars->child)[0x20]==0xFE || ((unsigned char *)vars->child)[0x20]==0xFD)
+        vars->child=0;
     if (g_hero.mode==1) stub_empty_8(0x1D,1);
-    if ((unsigned char *)((ProjectileThrowerVars *)vars)->child && !g_hero.locked) {
-        held_data=(((ProjectileThrowerVars *)vars)->child)->pvars;
+    if ((unsigned char *)vars->child && !g_hero.locked) {
+        held_data=(vars->child)->pvars;
         velocity.q=0;
         velocity.f[0]=(g_pad_state.held&PAD_L1)?0.10000000894f:0.06666667014f;
         aim.q=velocity.q;
@@ -114,7 +100,7 @@ void UpdateProjectileThrower_us2(unsigned char *moby)
             velocity.q=temp.q;
             transform_vector(&velocity,&velocity,inverse);
             hero_moby=g_hero.moby;
-            fast_subtract_rotations(((Moby *)hero_moby)->rot[2],fast_arc_tan(velocity.f[0],velocity.f[1]));
+            fast_subtract_rotations(hero_moby->rot[2],fast_arc_tan(velocity.f[0],velocity.f[1]));
             angle=fast_arc_tan(velocity.f[0],velocity.f[1]);
             pitch=fast_arc_tan(vec_length_xy(&velocity),velocity.f[2]);
             if(pitch>0.5934119821f) pitch=0.5934119821f;
@@ -152,10 +138,10 @@ void UpdateProjectileThrower_us2(unsigned char *moby)
         power=(g_pad_state.held&PAD_L1)?6.0f:4.0f;
         moby_compute_throw_velocity(&launch,&end,held_data,0.002722222358f,1.0f,power);
     }
-    fast_dec_float_timer(&((ProjectileThrowerVars *)vars)->charge);
+    fast_dec_float_timer(&vars->charge);
     switch(moby[0x20]) {
     case 0:
-        ((ProjectileThrowerVars *)vars)->child=0;
+        vars->child=0;
         if (moby[0x60]&2) moby[0x20]=2;
         else moby[0x20]=1;
         /* Fall through. */
@@ -165,14 +151,14 @@ void UpdateProjectileThrower_us2(unsigned char *moby)
     case 2:
         if(g_hero.mode==1) stub_empty_8(0x1D,1);
         if(moby[0x42]==moby[0x43] && moby[0x42]==3 && (moby[0x60]&2)) anim_start_blended(moby,1,0,2);
-        if(((ProjectileThrowerVars *)vars)->charge==0 && !g_hero.locked && (g_pad_state.held&g_hero.fireMask)) {
+        if(vars->charge==0 && !g_hero.locked && (g_pad_state.held&g_hero.fireMask)) {
             if(stub_empty_5(-1,1)) {
                 stub_empty_10(4);
                 if(moby[0x43]!=3) anim_start_blended(moby,3,0,2);
                 moby[0x20]=3;
                 {
                     ThrowClass *weapon = &((ThrowClass *)g_weapon_table)[g_throw_weapon_index];
-                    ((ProjectileThrowerVars *)vars)->charge = 1.0f / weapon->speed;
+                    vars->charge = 1.0f / weapon->speed;
                 }
             } else PlayMobySound(4,0,moby);
         }
@@ -182,11 +168,11 @@ void UpdateProjectileThrower_us2(unsigned char *moby)
         break;
     case 3:
         if(moby[0x42]==moby[0x43] && moby[0x42]==3 && moby_get_anim_value(moby)>=2.0f) {
-            if((unsigned char *)((ProjectileThrowerVars *)vars)->child) {
-                thrown_item_launch(&launch,(unsigned char *)((ProjectileThrowerVars *)vars)->child,(((ProjectileThrowerVars *)vars)->child)->pvars);
-                AddMobyToIndexList((unsigned char *)((ProjectileThrowerVars *)vars)->child,g_throw_moby_list,0x3F);
-                ((ProjectileThrowerVars *)vars)->child=0;
-                ((ProjectileThrowerVars *)vars)->throw_delay=10;
+            if((unsigned char *)vars->child) {
+                thrown_item_launch(&launch,(unsigned char *)vars->child,(vars->child)->pvars);
+                AddMobyToIndexList((unsigned char *)vars->child,g_throw_moby_list,0x3F);
+                vars->child=0;
+                vars->throw_delay=10;
             }
             moby[0x20]=2;
         }
@@ -194,13 +180,13 @@ void UpdateProjectileThrower_us2(unsigned char *moby)
     case 4: break;
     case 5: moby[0x20]=6; break;
     case 6:
-        if((unsigned char *)((ProjectileThrowerVars *)vars)->child) {DeleteMoby((unsigned char *)((ProjectileThrowerVars *)vars)->child);((ProjectileThrowerVars *)vars)->child=0;}
+        if((unsigned char *)vars->child) {DeleteMoby((unsigned char *)vars->child);vars->child=0;}
         break;
     }
-    fast_dec_word_timer(&((ProjectileThrowerVars *)vars)->throw_delay);
-    if((unsigned char *)((ProjectileThrowerVars *)vars)->child) qcopy((unsigned char *)((ProjectileThrowerVars *)vars)->child+0x10,((ProjectileThrowerVars *)vars)->child_position);
-    else if(!((ProjectileThrowerVars *)vars)->throw_delay && stub_empty_6(-1)) {
+    fast_dec_word_timer(&vars->throw_delay);
+    if((unsigned char *)vars->child) qcopy((unsigned char *)vars->child+0x10,vars->child_position);
+    else if(!vars->throw_delay && stub_empty_6(-1)) {
         qzero_nc(&aim);
-        ((ProjectileThrowerVars *)vars)->child=thrown_item_spawn(moby,((ProjectileThrowerVars *)vars)->child_position,&aim);
+        vars->child=thrown_item_spawn(moby,vars->child_position,&aim);
     }
 }

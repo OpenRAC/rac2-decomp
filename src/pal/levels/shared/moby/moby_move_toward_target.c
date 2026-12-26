@@ -1,23 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/collision.h"
 /* func_PAL_L04_0033EB40, the PAL copy of func_L04_0033CC00: the same C with the per-frame values
    scale by (60/50)^2: the fall step 0.0025 becomes 0.0036000002f (0x3B6BEDFB) and the -0.01 drop
    speed -0.012. */
-#include "common.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(float *, float *, float);
-extern void FastVecSub(float *, float *, float *);
-extern void FastVecScale(void *, void *, float);
-
-extern float vec_length_xy(void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float fast_arc_tan(float,float);
 extern int coll_check_ground_below_point(void *,void *,int,float,float);
 extern int math_blend_scaled_count(float,void *,void *,int,float,int);
-extern float coll_probe_ground_height_below(void *,int,float);
 typedef struct { float fields[16]; float normal[4]; } CollisionResult;
 extern CollisionResult g_probe_hit;
 /* Accelerates obj toward target, probes the ground ahead and returns the collision flags. */

@@ -2,6 +2,8 @@
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 /* func_002B50E0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt). Its two returns
@@ -10,10 +12,8 @@
    $a3 would be set last. func_002B52A0 is passed the two scratch slots retail really sets. */
 
 extern int g_game_time __attribute__((sda));
-extern char *moby_get_controller(void *);
 extern void coll_check_ground_object_touch(void *, void *);
 extern void coll_find_ground_below_object(void *, void *, float);
-extern void vec_clear_128(void *);
 extern void moby_update_controller_velocity(void *, void *, void *, void *, void *, float);
 extern void coll_apply_velocity_and_resolve(void *, void *, void *, void *);
 extern void moby_update_ground_contact(void *, void *, void *, void *);

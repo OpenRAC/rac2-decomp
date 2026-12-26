@@ -1,16 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 /* func_PAL_002DE710, the PAL copy of func_002DDA10 (src/game/render/draw_menu_check_box.c): the same C, where the empty
    slot's string is 0xE39, the date prints day first, and the score is printed plain and right-aligned through
    func_0027FA10, with its thousands separators drawn over it one at a time: ',' or '.' chosen by the language
    byte, none for language 2. Compiled with the template unit's flags (-O2 -G8 -ffunction-sections, from its -g8 name). */
-#include "include_asm.h"
-#include "common.h"
 #include "structs/menu.h"
 
 extern void SetupGifPaging(int);
-extern void DoGifPaging(void);
-extern void hud_draw_sprite(int, int, int, int, int, int);
-extern int GetIconFrame(int, int);
 extern int g_save_menu_screen;
 extern MenuSystem g_menu_system;
 
@@ -71,10 +69,6 @@ extern int g_score_plain_dx __attribute__((sda));
 extern int g_score_plain_dy __attribute__((sda));
 extern float g_score_digit_spacing __attribute__((sda));
 
-extern void text_draw_medium(int, int, long, char *, int);
-extern void text_draw_right_aligned_medium(int, int, long, char *, int);
-extern int text_draw_centered_medium(int, int, u64, char *, int);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, char *, ...);
 
 /* Draws the four save slot rows: play time, extra count, score and date, or a message for an empty slot. */

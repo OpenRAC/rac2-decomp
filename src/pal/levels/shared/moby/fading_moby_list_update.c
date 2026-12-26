@@ -1,6 +1,8 @@
 /* func_PAL_L01_003EE068, the PAL copy of func_L00_003E7C88: the same C, where rename func_L00_003E7E40 becomes func_PAL_L00_003EC0E0. */
 #include "common.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 
 typedef struct {
     char *object;
@@ -19,8 +21,6 @@ extern char *g_fade_color_table[] __attribute__((sda));
 extern void ref_L00_003E7C88_00(float *, float, float);
 extern void part_spawn_model_trails_pal(char *, void *, float);
 extern void moby_set_fading_alpha_color(int, char *);
-extern void set_moby_color(char *, int, int, int);
-extern void DeleteMoby(char *);
 
 /* Fades out each moby in the fading list and removes it from the list when the fade ends (PAL: 50 Hz fade rate). */
 void fading_moby_list_update_pal(void) {

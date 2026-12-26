@@ -124,8 +124,8 @@ void spider_bot_update(Moby *object)
         ref_L00_003DD6A8_16(object->position, data, 0.003055555745959282f);
         if (ref_L00_003DD6A8_04(oldpos, object->position, 2, object, 0)) {
             char *hitinfo = g_collision_result;
-            char *hit = *(char **)(hitinfo + 0x18);
-            if (hit && (hit == player->moby || *(short *)(hit + 0xAA) == MOBY_CLASS_SPIDERBOT_GLOVE)) break;
+            Moby *hit = *(char **)(hitinfo + 0x18);
+            if (hit && (hit == player->moby || hit->oclass == MOBY_CLASS_SPIDERBOT_GLOVE)) break;
             qcopy(object->position, hitinfo + 0x20);
             ref_L00_003DD6A8_17(data);
             ref_L00_003DD6A8_07(6, 0, 1);

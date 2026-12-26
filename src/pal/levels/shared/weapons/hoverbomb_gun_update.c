@@ -4,8 +4,15 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/audio.h"
+#include "game/moby.h"
 typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; VecQuad q[0x260]; } HeroView;
-extern PadState g_pad_state;
 
 extern u8 g_hoverbomb_weapon_index[];
 extern int g_game_l00_mode;
@@ -16,33 +23,21 @@ extern int g_hoverbomb_fire_repeat __attribute__((sda));
 extern void moby_init_vars_once(char *);
 extern void moby_fire_shot_pal(char *, void *);
 typedef struct { char pad00[0x54]; float rate; char pad58[0xE0 - 0x58]; } AimEntry;
-extern WeaponRow g_weapon_l00_table[];
 extern s32 hero_l00_set_move_state_pal(int, int);
-extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern int FastDecTimer(s16 *);
-extern int fast_dec_word_timer(int *);
-extern int fast_dec_float_timer(float *);
 extern void cancel_hero_item_animation_pal(void);
 extern void start_equipped_item_animation_pal(void);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int get_ammo(int);
-extern int weapon_spend_ammo(int, int);
 /* The caller deliberately supplies a sixth GPR word (4) in the call slot;
  * retail overwrites it before consumption. Original return/unused-formal
  * intent remains unqualified, but the observed call prefix is preserved. */
 extern void hud_add_moby_marker(float, float, float, void *, u32, void *, int, int, int);
-extern int PlayMobySound(int, int, char *);
 extern void moby_compute_offset_point(char *, char *);
-extern char *moby_get_private_value_0(u8 *);
 extern void CalculateAimedLaunchVelocity(float, float, float, float, void *, void *, void *, void *);
 extern int coll_trace_projectile_to_impact(float, void *, void *, void *, void *, void *, int *, int *);
 extern void part_spawn_muzzle_spark_burst(void *, void *, void *);
 extern int bouncer_spawn_debris(int, int, int);
 struct RumbleWave;
 extern struct RumbleWave g_bouncer_rumble_waves;
-extern int actuator_play_waves(struct RumbleWave *);
-extern void actuator_end_looping_waves(void);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void moby_draw_attached_effect(void *);
 
@@ -56,7 +51,7 @@ void hoverbomb_l00_gun_update_pal(Moby *object) {
     float origin[4];
     AimEntry *entry;
     BeamState *state = object->pvars;
-    char *member;
+    Moby *member;
     u32 color;
     int allowed;
     int phase;
@@ -105,8 +100,8 @@ void hoverbomb_l00_gun_update_pal(Moby *object) {
         object->state = 3;
     } else {
         member = state->target;
-        if ((member == 0 || *(s16 *)(member + 0xAA) != 0x5D8 || (u8)member[0x20] == 0xFE ||
-             (u8)member[0x20] == 0xFD) && !(g_pad_state.held & g_hero.items[0].button_mask)) {
+        if ((member == 0 || member->oclass != 0x5D8 || (u8)(member->state) == 0xFE ||
+             (u8)(member->state) == 0xFD) && !(g_pad_state.held & g_hero.items[0].button_mask)) {
             state->target = 0;
             object->state = 1;
         }

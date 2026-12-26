@@ -2,6 +2,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PickupUpdateInteractiveVars {
@@ -62,18 +66,7 @@ extern int g_pickup_request_pending __attribute__((sda));
 extern void UpdateEquipmentPieces_us2(void *);
 /* func_L00_002E6EF8 in level 0; its address differs in levels 8, 9, 19 and 30. */
 extern void ref_L00_003603C0_00(DrawCallback, void *);
-extern void gfx_add_draw_callback_first(DrawCallback, void *);
-extern void render_environment_mapped_object(void *);
 extern void gfx_draw_ground_shadow(void *);
-extern float vec_distance_xy(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern float IntToFloat(int);
-extern float FastCos(float);
-extern int TryClaimNotice(int, int, int);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern float FastAddRotations(float, float);
 extern int level_release_matching_resource(int);
 
 /* The hero's current vehicle (+0x2BC) is class 0xD54 and not in state 253 or 254. An inline

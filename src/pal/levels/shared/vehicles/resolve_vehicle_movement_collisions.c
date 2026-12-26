@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef struct {
@@ -15,23 +19,10 @@ extern u8 *g_race_controller SDATA(D_L04_001B0914);
 extern u8 *g_moby_l04_pool;
 extern Collision g_probe_hit;
 extern void func_001290E0(void *, void *);
-extern float FastVecLength(void *);
-extern float vec_length_xy(void *);
-extern float FastVecDot(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void reflect_vector(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
 extern int coll_test_point(void *, float, int, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern int GetCollHitMaterial(void);
-extern void vec_clamp_length(void *, float);
-extern int PlayMobySound(int, int, void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void QueueMobyImpact(void *, void *);
 extern void part_l04_spawn_burst_pal(void *, void *, int, int);
 
 /* Moves a vehicle along its velocity in steps shorter than its collision radius,
@@ -45,7 +36,8 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
     int result = 0, ground, saved_hit, type;
     float remaining, segment, dot, vertical, old_vertical, angle;
     int animation;
-    u8 *a, *b, *other, *anim;
+    u8 *a, *b, *anim;
+    Moby *other;
 
     cur.q = oldpos.q = (VecQuad)pos->q;
     ground = 1;
@@ -102,7 +94,7 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                     if (mode) {
                         b = object->pvars;
                         other = g_probe_hit.object;
-                        a = *(u8 **)((u8 *)other + 0x68);
+                        a = other->pvars;
                         FastVecScale(b + 0x2F0, &horizontal, 0.04f);
                         FastVecScale(a + 0x100, &horizontal, -0.04f);
                     } else {
@@ -132,7 +124,7 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                             }
                         }
                     }
-                    dot = FastVecDot(other + 0xD0, a + 0x100);
+                    dot = FastVecDot(other->rot_rows[1], a + 0x100);
                     if (dot < 0) {
                         *(float *)((u8 *)a + 0x1F4) = 0.17453295f;
                         *(float *)((u8 *)b + 0x4C8) = -0.261799425f;
@@ -144,10 +136,10 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                     }
                     if (*(int *)((u8 *)a + 0x1C0) > 0) {
                         (*(int *)((u8 *)a + 0x1BC))++;
-                        if (*(int *)((u8 *)a + 0x1BC) >= 4) FastVecScale(&step, other + 0xC0, 0.02f);
-                        else FastVecScale(&step, other + 0xC0, 0.005f);
-                        if (dot < 0) FastVecScale(a + 0x100, other + 0xD0, -0.035f);
-                        else FastVecScale(a + 0x100, other + 0xD0, 0.035f);
+                        if (*(int *)((u8 *)a + 0x1BC) >= 4) FastVecScale(&step, other->rot_rows, 0.02f);
+                        else FastVecScale(&step, other->rot_rows, 0.005f);
+                        if (dot < 0) FastVecScale(a + 0x100, other->rot_rows[1], -0.035f);
+                        else FastVecScale(a + 0x100, other->rot_rows[1], 0.035f);
                         FastVecAdd(a + 0x100, a + 0x100, &step);
                         FastVecScale(a + 0x100, a + 0x100, (float)*(int *)((u8 *)a + 0x1BC) * 0.05f + 1.0f);
                         FastVecScale(b + 0x2F0, b + 0x2F0, 1.15f);

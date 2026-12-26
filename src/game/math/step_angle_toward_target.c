@@ -5,14 +5,14 @@
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/particles.h"
+#include "game/audio.h"
 
 typedef struct { int colors[6]; } Colors1043;
 extern Colors1043 g_explosion_spark_colors, g_explosion_spark_end_colors;
 extern float g_explosion_flash_template[];
 extern int math_random_int_below(int);
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
-extern char *part_spawn_shockwave_ring(void *, void *, void *, int, int, int, int, int, float);
-extern int PlayMobySound(int, int, void *);
 extern char *moby_spawn_template_effect(void *, void *, int, int);
 
 extern float math_shortest_angle_delta (float x, int a1, float y);
@@ -28,7 +28,6 @@ extern void func_00282CF0_13(float *, int, int);
 extern void func_00283698_4(float *, int);
 
 extern void func_002830C0_7(float *, float *, float *);
-
 
 
 /* lot14 -- measured bodies with sizes recorded in the catalogue. */
@@ -275,14 +274,14 @@ void vec_add_along_axis(float *out, float *vector, float *axis, float amount)
 }
 
 /* Returns the first value stored in the object's private data, or 0 if it has none. */
-char *moby_get_private_value_0(Moby *moby) {
+char *moby_get_target_info(Moby *moby) {
  if(moby==0) return 0;
  if((moby->flags&0x20)!=0) return (((s32 *)moby->pvars))[0];
  return 0;
 }
 
 /* Returns the fifth value stored in the object's private data, or 0 if it has none. */
-char *moby_get_private_value_4(Moby *moby) {
+char *moby_get_hit_reaction(Moby *moby) {
  if(moby==0) return 0;
  if((moby->flags&0x20)!=0) return (((s32 *)moby->pvars))[4];
  return 0;
@@ -292,7 +291,6 @@ extern int coll_scatter_points_in_shapes(void *, int, void *, void *, float);
 extern float math_random_angle(void);
 extern int math_random_int_range(int, int);
 extern void vec_build_spherical_offset(float *, float, float, float);
-extern char *part_spawn_scaling(void *, void *, unsigned int, int, int, int, int, int);
 
 /* Spawns glowing sparks at up to 20 points scattered over a moby's shapes, each drifting in a
    random direction with base_velocity added and a slight upward push. */
@@ -340,7 +338,7 @@ void mat_transform_via_copy(void *quaternion, void *matrix) {
 }
 
 /* Copies the 8 bytes at offset 0x38 of the hero's moby into the same place in another moby. */
-void hero_copy_field_to_moby(Moby *moby) {
+void moby_copy_hero_light(Moby *moby) {
     Moby *hero_moby = g_hero.moby;
     *(long *)&moby->light = *(long *)&hero_moby->light;
 }
@@ -464,8 +462,6 @@ void gfx_update_color_fade(void *owner, ColorFade *fade)
 
     F500f9762_FUN_002A0488(owner, red, green, blue);
 }
-
-
 
 
 extern char *g_mobyTableBase __attribute__((sda));
@@ -646,7 +642,6 @@ int moby_is_in_selected_zone(void *object)
 }
 
 
-
 extern void vec_scale_to_length(float *dst, float *src, float scale);
 extern float square_root(float x);
 
@@ -655,10 +650,8 @@ extern float square_root(float x);
 void vec_set_direction_with_complement(float *out, float *dir, float length) { vec_scale_to_length(out, dir, length); out[3] = square_root(1.0f - length * length); }
 
 
-
-
 /* Returns the third value stored in the object's private data, or 0 if it has none. */
-char *moby_get_private_value_2(Moby *moby) {
+char *moby_get_ride(Moby *moby) {
  if(moby==0) return 0;
  if((moby->flags&0x20)==0) return 0;
  return (((s32 *)moby->pvars))[2];
@@ -763,9 +756,7 @@ void moby_mark_flag_and_append_to_list(int index)
 
 /* func_002AD860 is in 002AD860.c. */
 
-extern u8 g_item_slot_to_record[];
 typedef struct { u8 before[0x14]; s32 kind; u8 after[0xE0 - 0x18]; } KindRecord;
-extern WeaponRow g_weapon_table[];
 
 /* Works out which kind slot an object belongs to from its class, or 255 if none matches. */
 s32 moby_get_kind_slot(Moby *moby) {
@@ -891,7 +882,7 @@ extern float math_approach_with_velocity(float *position, float target, float *v
 /* Eases a joint manipulator's rotation and scale toward the values requested this frame,
    attaching it to the moby's joint while it has something to do and detaching it once it is back
    at rest. The requests are cleared afterwards. */
-void moby_update_eased_node(char *moby, JointTurn *manipulator, char *joint, float acceleration, float damping)
+void joint_turn_update(char *moby, JointTurn *manipulator, char *joint, float acceleration, float damping)
 {
     Moby *attached_moby = manipulator->moby;
     float scale;
@@ -930,7 +921,7 @@ void moby_update_eased_node(char *moby, JointTurn *manipulator, char *joint, flo
 /* Advances a bobbing phase by phase_step and applies sin(phase) * amplitude to the moby's
    height. With a positive base_height the height is set from it; otherwise the previous offset
    is removed and the new one added. */
-void math_update_wrapped_angle_offset(Moby *moby_words, BobbingSpinningObjectVars *phase, float *previous_offset,
+void moby_bob(Moby *moby_words, BobbingSpinningObjectVars *phase, float *previous_offset,
                                         float amplitude, float phase_step, float base_height)
 {
     if (base_height > 0.0f) {
@@ -950,7 +941,7 @@ void math_update_wrapped_angle_offset(Moby *moby_words, BobbingSpinningObjectVar
 
 /* Sets a moby's x and y rotation to a wobble of the given amplitude from two phase angles, then
    advances each phase by its step. */
-void moby_scale_owner_words_by_angles(Moby *moby_words, float *tilt_phase, Moby *turn_phase,
+void moby_wobble(Moby *moby_words, float *tilt_phase, Moby *turn_phase,
                                         float amplitude, float tilt_step, float turn_step)
 {
     moby_words->rot[0] = amplitude * func_00283198_8(*tilt_phase) * func_00283198_8(turn_phase->bsphere[0]);
@@ -973,7 +964,7 @@ typedef struct { int items[21]; } Table;
 
 extern const Table g_snd_indexed_table;
 
-extern void value_set_entry_by_index(int, int);
+extern void msg_box_show_short_text_id(int, int);
 
 extern int ForceClaimNotice(int, int, int);
 
@@ -988,7 +979,7 @@ void snd_play_indexed(int index)
     if (index > 20)
         index = 20;
     if (index == 3)
-        value_set_entry_by_index(sounds.items[3], 0xF0);
+        msg_box_show_short_text_id(sounds.items[3], 0xF0);
     else
         ForceClaimNotice(8, sounds.items[index], 0xB4);
 }

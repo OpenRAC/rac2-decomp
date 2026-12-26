@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TodanoMobyResetVars {
@@ -50,24 +53,17 @@ typedef struct {
 } Moby49B8;
 
 
-extern int moby_fuse_linked_objects(void *, void *, void *, void *, int);
-extern void moby_set_state(void *, int, int);
-extern void anim_start_blended(void *, int, void *, int);
-
 extern s32 *g_path_zone_table[];
 
 extern f32 func_002F2950(f32, f32);
 
 extern void func_002A0F48(void *);
 
-extern void vec_scale_to_length(f32 *, void *, f32);
-
 
 extern void helper_push_objects(Moby *);
 
 extern void func_326F10(void *, void *, s32, s32);
 
-extern void moby_copy_color(void *, void *);
 
 /* A pointer table of level-12 data, reached absolutely (out of the $gp window). */
 

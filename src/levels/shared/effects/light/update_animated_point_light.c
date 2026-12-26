@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 typedef struct { u8 initial, maximum, minimum, rise, fall; } ColorCycle;
 typedef struct {
     Vec4 offset, origin;
@@ -23,7 +24,6 @@ extern Vec4 g_light_table[8][2];
 extern float IntToFloat(int), math_random_float_range(float, float);
 extern int FloatToInt(float), fast_dec_word_timer(int *), FastDecTimer(u16 *), fast_dec_byte_timer(u8 *), fast_bsphere_check(void *, float);
 extern void gfx_free_point_light(int), DeleteMoby(void *), FastVecScale(void *, void *, float), matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern int part_l00_alloc_effect_slot_2(void *, float, float, float, float, float);
 /* The retail code checks flag pairs through the aligned lifetime/flags doubleword. */
 /* colorReset mirrors the radius cycle's reset flag but no colour path sets it: retail keeps the
  * constant test (li v0,1; bnel v0,zero), so a nonzero interval never randomizes the channel. */

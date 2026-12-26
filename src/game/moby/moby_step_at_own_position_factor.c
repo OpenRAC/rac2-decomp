@@ -1,12 +1,13 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 /* Measured partial C views; original types and object ownership are unknown. */
 
-extern int moby_step_controller(u8 *owner, u8 *input, float factor);
 
 /* Runs the movement step on an object using its own position and the given factor. */
 int moby_step_at_own_position_factor(Moby *owner, float factor)
@@ -24,9 +25,6 @@ int moby_step_at_own_position_factor(Moby *owner, float factor)
 
 extern char g_collision_hit[];
 extern int CollLine(void *, void *, int, void *, const void *);
-extern int GetCollHitMaterial(void);
-extern void vec_scale_to_length(char *, char *, float);
-extern void vec_clear_128(void *);
 
 /* Looks for ground under the object and stores what it found (slope, ground object, surface) in the controller. */
 void coll_find_ground_below_object(Moby *self, MoveController *ctl, float factor)
@@ -61,7 +59,6 @@ void coll_find_ground_below_object(Moby *self, MoveController *ctl, float factor
     }
 }
 
-extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
 
 /* Checks the ground object under the controller against the object and sets a flag if they touch. */
 void coll_check_ground_object_touch(Moby *first, MoveController *second) {

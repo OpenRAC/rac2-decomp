@@ -726,7 +726,7 @@
 #define g_tether_strand_sideways                D_L02_00249360
 #define g_tether_strand_heights                 D_L02_002494A0
 #define g_stage_controller_data                 D_L02_00258800
-#define g_material_l02_table                    D_L02_00264A70
+#define g_weapon_l02_table                      D_L02_00264A70
 #define g_hero_state_ptr                        D_L02_0027FD48
 #define g_level_background_data                 D_L02_00280A10
 #define g_level_row_payload                     D_L02_002894E0
@@ -966,7 +966,7 @@
 #define table_positioned_b_update               func_L02_003DBEC8
 #define trigger_l02_update                      func_L02_003DBF40
 #define hero_trigger_spawn_effect               func_L02_003DBFD8
-#define moby_call_helper_10000                  func_L02_003DED08
+#define fade_reduce_by_10000                    func_L02_003DED08
 #define hero_l02_find_aim_target                func_L02_003DEDA0
 #define progress_pickup_update                  func_L02_003E1A40
 #define DrawPulsingRingEffect                   func_L02_003E2150
@@ -1045,7 +1045,7 @@
 #define arena_match_active_count_a              func_L02_003FC268
 #define arena_match_active_count_b              func_L02_003FC518
 #define arena_update_group_enemies              func_L02_003FC7C8
-#define actor_update_helper_offsets             func_L02_003FC9C0
+#define actor_update_camera_override            func_L02_003FC9C0
 #define arena_cancel_challenge_menu             func_L02_003FCA80
 #define arena_l02_is_wave_complete              func_L02_003FCBF0
 #define scene_start_count_views                 func_L02_003FCCA0
@@ -1070,7 +1070,7 @@
 #define gfx_draw_screen_wipe                    func_L02_004002E0
 #define gfx_draw_record_glow_markers            func_L02_004004D0
 #define arena_start_announcer_message           func_L02_00400650
-#define moby_check_hero_values_call_helper      func_L02_004006D8
+#define snd_resume_stream_if_ready              func_L02_004006D8
 #define actor_pick_idle_message                 func_L02_00400720
 #define actor_pick_watched_message              func_L02_00400948
 #define moby_is_state_at_least_2                func_L02_00400B00

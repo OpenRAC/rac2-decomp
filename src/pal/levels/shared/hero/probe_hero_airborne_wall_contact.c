@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef struct {
@@ -13,21 +18,11 @@ typedef struct {
 } WallContactHit;
 extern WallContactHit g_collision_result;
 extern float cam_get_view_space_height(char *);
-extern void cam_set_view_space_height(VecQuad *, VecQuad *, float);
 extern void cam_set_view_space_vector_length(char *, int, float);
-extern void hero_apply_mode_transform_reversed(Vec3f *, Vec3f *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int hero_find_ledge_grab_pal(void *, void *, void *);
 extern int hero_test_reach_blend(float *, float, float);
-extern char *moby_get_private_value_2(unsigned char *);
 extern void hero_build_relative_offset(float *output, float scale, float angle, float height, int flag);
 extern int CollLine(void *, void *, unsigned int, void *, void *);
-extern int GetCollHitMaterial(void);
-extern float cam_get_view_space_angle(void *);
-extern void transform_vector(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float vec_distance_xy(void *, void *);
 
 /* Predict the next ledge contact, then validate the two obstruction probes. */
 void ProbeHeroAirborneWallContact_pal(void)
@@ -63,7 +58,7 @@ void ProbeHeroAirborneWallContact_pal(void)
     }
     if (!hero_test_reach_blend(0, 0.3f, 1.0f)) return;
     state = 0;
-    if (g_collision_result.object) state = (unsigned char *)moby_get_private_value_2(g_collision_result.object);
+    if (g_collision_result.object) state = (unsigned char *)moby_get_ride(g_collision_result.object);
     height = 1.7f;
     if (state && (*(unsigned int *)(state + 0x3C) & 0x20)) height = 0.5f;
     else if (g_hero.state.current != HERO_STATE_WALL_JUMP && (!g_hero.wall_is_moby || g_hero.wall_is_crate)) height = 3.0f;

@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "pvars/projectile3.h"
 #include "structs/moby.h"
 

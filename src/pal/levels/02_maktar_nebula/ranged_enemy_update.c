@@ -1,7 +1,6 @@
-#include "names.h"
+#include "common.h"
 /* func_PAL_L02_003CEFD0, the PAL copy of func_L02_003CB0F0: the same C at 50 Hz: frame counts and rates
  * rescaled, and the func_002A7820 timers written ((s32)(x) * 5 + 2) / 6. */
-#include "common.h"
 #include "pvars/ranged_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -264,7 +263,7 @@ void ranged_l02_enemy_update_pal(Moby *self) {
         break;
     case 17:
         if (flag_set_first_pending((u8 *)self) && self->next_seq) anim_start_blended_pal(self, 0, 0, 17);
-        if (IsPointInCuboid((Vec4 *)&g_hero.motion, ((RangedEnemyVars *)state)->cuboid_index_324) || ((RangedEnemyVars *)state)->aim.found == 1) { moby_set_state((u8 *)self, 18, -1); break; }
+        if (IsPointInCuboid((Vec4 *)g_hero.motion.pos, ((RangedEnemyVars *)state)->cuboid_index_324) || ((RangedEnemyVars *)state)->aim.found == 1) { moby_set_state((u8 *)self, 18, -1); break; }
         break;
     case 18:
         path = g_route_polygons[((RangedEnemyVars *)state)->path_2];
@@ -289,7 +288,7 @@ void ranged_l02_enemy_update_pal(Moby *self) {
         break;
     case 19:
         if (flag_set_first_pending((u8 *)self) && self->next_seq) anim_start_blended_pal(self, 0, 0, 17);
-        if (((RangedEnemyVars *)state)->cuboid_index_32C == -1 || IsPointInCuboid((Vec4 *)&g_hero.motion, ((RangedEnemyVars *)state)->cuboid_index_32C) || ((RangedEnemyVars *)state)->aim.found == 1) { moby_set_state((u8 *)self, 20, -1); break; }
+        if (((RangedEnemyVars *)state)->cuboid_index_32C == -1 || IsPointInCuboid((Vec4 *)g_hero.motion.pos, ((RangedEnemyVars *)state)->cuboid_index_32C) || ((RangedEnemyVars *)state)->aim.found == 1) { moby_set_state((u8 *)self, 20, -1); break; }
         break;
     case 20:
         if (flag_set_first_pending((u8 *)self)) {

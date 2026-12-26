@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/ui.h"
+#include "game/render.h"
 
 extern int g_pad_pressed_flags;
 
@@ -14,19 +20,9 @@ extern float game_get_override_value(float);
 extern void CalculateAimedLaunchVelocity(void *, void *, char *, float, float, float, float, char *);
 extern int coll_trace_projectile_to_impact(float *, float *, float *, float *, void *, void *, int *, float);
 extern void moby_set_entry_list_flag_byte(int, int);
-extern float IntToFloat(int);
-extern void start_equipped_item_animation(void);
-extern void cancel_hero_item_animation(void);
 extern char *part_spawn_flying_chunk_b(int, void *, void *);
 extern char *part_spawn_flying_chunk_a(int, void *, void *);
-extern int fast_dec_word_timer(void *);
-extern float FastVecLength(void *);
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern int snd_play_from_class_bank(int, int, char *, int);
 extern int gfx_blend_colors_by_cycle(int, int, int, int);
-extern void gauge_popup_show(int, int, int, float);
-extern void gfx_add_draw_callback_third(void *, void *);
 extern void moby_update_attached_effect_by_state(char *);
 
 typedef struct TargetClass {

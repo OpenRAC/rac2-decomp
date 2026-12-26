@@ -1,9 +1,11 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
 
 /* func_L23_003C02C8 is a unit of its own: it reads $gp data (D_L23_001AFA50, D_L23_001AFA54).
  * The probe's 0x326 store is a struct member at a varying address, which alias analysis keeps
@@ -19,20 +21,10 @@ extern L23PathLinks g_path_end_masks[];
 extern void mothership_project_point_onto_surface(char *,float);
 extern int IsPathClear(void *,void *,void *);
 extern int enemy_probe_ahead_point(void *);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
 extern int CollLine(void *,void *,int,void *,void *);
-extern s32 math_random_int_below(s32);
-extern void moby_play_anim_and_link(char *,int,int,int,int,float);
-extern s32 math_random_int_range(s32,s32);
 extern int FastDecTimer(s16 *);
-extern float fast_vec_dist(void *,void *);
 extern void SelectNearestPathNode(void *,int);
-extern f32 coll_project_point_on_segment(f32 *,const f32 *,const f32 *,const f32 *);
 extern void path_choose_next_piece(char *,u64,int,int);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern int moby_check_target_point_from_offset(char *,void *);
 extern int moby_copy_vector_to_child(char *,VecQuad *);
 extern void enemy_snap_to_ground(char *,int);
 /* Steers the enemy along its path nodes toward its target, dodging sideways when blocked and stopping to wait when it must. */
@@ -52,14 +44,14 @@ void UpdatePathFollowing(Moby *object)
     }
     mothership_project_point_onto_surface((char *)reference,0.0f);
     target=(void *)state->target;
-    arrived=target==(&g_hero.motion) ? state->sees_hero : IsPathClear(object,object->position,target);
+    arrived=target==(g_hero.motion.pos) ? state->sees_hero : IsPathClear(object,object->position,target);
     if (arrived==0 && state->allow_mode==0 && state->has_side==0) state->allow_mode=1;
     if (state->has_side == 0) {
         allow=1;
         allowMode=(u16)state->allow_mode;
         if (state->allow_mode==2) allow=0;
         else if (state->allow_mode==4) { if (arrived) allow=0; }
-        else if ((void *)state->target==(&g_hero.motion) && state->sees_hero!=0) allow=0;
+        else if ((void *)state->target==(g_hero.motion.pos) && state->sees_hero!=0) allow=0;
         else {
             if (allowMode==0 && arrived!=0) allow=0;
             else allow = state->allow_mode==3 ? 0 : allow;

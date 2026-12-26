@@ -1,13 +1,15 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 /* func_PAL_L03_003CFF40, the PAL copy of func_L03_003CBE58: the same C, where scale D_L03_001B0438; wrap D_L03_001B0438 (((int)({e}) * 5 + 2) / 6); lit 1.6964601f becomes 2.035752f. */
 
-#include "common.h"
 #include "pvars/ant_bridge.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 
-extern void moby_set_state(char *a0, s32 a1, s32 a2);
-extern void moby_set_state(char *a0, s32 a1, s32 a2);
 /* case 0 makes the object opaque and moves it to state 1; case 1 scrolls the three
    offsets in its vars by the table's rates per frame (wrapping below -1) and queues
    its draw callback with the object as argument (AddDrawCallback in rac1-decomp) */
@@ -39,16 +41,8 @@ typedef struct {
    ordinary flow, not only in a delay slot), the state word is not: the retail
    reads it with an absolute lui/%lo pair and clears it from a delay slot. */
 extern ObjectView *g_camera_override_slot __attribute__((sda));
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(char *a0, char *a1, char *a2);
-extern void matrix_from_basis_rows(char *a0, char *a1);
-extern s32  flag_is_third_pending_set(char *a0);
-extern s32  PlayMobySound(s32 a0, s32 a1, char *a2);
-extern void snd_stop_voice(s32 a0);
 extern void moby_set_state_in_list(int a0, int a1);
 extern u8  *g_moby_record_base;
-extern SoundVoices g_sound_state;
 extern s32  g_ant_bridge_divisor __attribute__((sda));
 extern f32  g_ant_bridge_angle_limit __attribute__((sda));
 
@@ -159,6 +153,3 @@ typedef struct {
 } L03_22C8Entry;
 
 extern L03_22C8Entry *g_path_l03_entry_table[];
-extern void moby_set_state(char *moby, s32 a1, s32 a2);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);

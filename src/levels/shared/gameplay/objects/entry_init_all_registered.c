@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 /* Built with -G8: the spawn counter at 0x1AC4D8 and the object table base at 0x1B251C are
    reached through $gp in retail, so those two bodies live here. */
@@ -20,15 +21,9 @@ extern int g_feltzin_challenge_state[];
 
 extern int g_spawn_list_table[];
 
-extern char *moby_get_motion_data(char *object);
 
 extern int level_get_saved_value(void);
 
-extern void moby_reset_action_state(char *object);
-
-extern void moby_init_spawned_sub_object(char *object, int flag);
-
-extern void DeleteMoby(void *object);
 
 extern /* Sets up one effect entry: calls the callbacks of matching registered objects, then spawns each object in its list. */
 void entry_spawn_list_objects(int entry);

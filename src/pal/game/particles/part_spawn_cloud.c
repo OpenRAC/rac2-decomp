@@ -1,22 +1,9 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/vector.h"
-
-/* func_PAL_002C23B8, the PAL copy of func_002C16C0: the same C, where count, second and third - 1
-   are scaled by 1.2f (60/50 Hz). */
-
-typedef struct {
-    unsigned char b0, b1, b2, b3;
-    int color;
-    unsigned char seed, alpha;
-    unsigned short size;
-    float life;
-    union { VecQuad q; float f[4]; } position;
-    float payload[8];
-} Particle;
+#include "vector_math.h"
 
 extern Particle *part_alloc(int);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
 extern unsigned char *g_part_tex_burst;
 
 /* Another func_002C2210-style effect record (kind 0x2C): the colour split into its bytes in
@@ -27,17 +14,17 @@ Particle *part_spawn_cloud_pal(VecQuad *position, float *vector, int size, int a
     Particle *p = part_alloc(0x2C);
     if (p) {
         unsigned char *out;
-        p->position.q = *position;
-        out = (unsigned char *)p->payload;
+        (*(VecQuad *)p->position) = *position;
+        out = (unsigned char *)p->data;
         p->color = (alpha << 24) | rgb;
-        p->position.f[3] = phase;
-        p->alpha = FloatToInt(4.0f) + 0x40;
-        p->life = life;
-        p->b1 = 0;
-        p->b3 = 0x48;
-        p->seed = math_random_int_below(255);
-        p->b2 = *g_part_tex_burst;
-        p->size = size;
+        p->position[3] = phase;
+        p->draw_range = FloatToInt(4.0f) + 0x40;
+        p->size = life;
+        p->shape = 0;
+        p->blend = 0x48;
+        p->spin = math_random_int_below(255);
+        p->texture = *g_part_tex_burst;
+        p->timer = size;
         ((float *)out)[0] = vector[0];
         ((float *)out)[1] = vector[1];
         ((float *)out)[2] = vector[2];

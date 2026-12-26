@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/particles.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "pvars/flying_boss.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -8,26 +12,13 @@
 
 extern void timed_explosion_debris_update(void *);
 extern void part_spawn_masked_debris(void *,s32,void *,f32,f32,f32,f32,s32);
-extern f32 coll_probe_ground_height_below(void *, s32, f32);
-extern void *moby_get_hit(void *, u32, s32);
-extern f32 moby_update_aim_target_strength(void *, void *);
 extern void gfx_start_color_fade(void *, void *), gfx_update_color_fade(void *, void *);
-extern void moby_set_state(void *, s32, s32);
-extern s32 PlayMobySound(s32, s32, void *);
-extern s32 snd_play_from_global_bank(s32, u32, void *);
-extern void snd_stop_voice(s32);
 extern void value_set_entry_by_index_us2(s32, s32);
 extern s32 flag_set_first_pending(void *), fast_dec_word_timer(void *);
 extern void *SpawnExplosion(void *,s32,s32,s32,s32,s32,s32,s32,f32,f32,s32,s32,s32,s32);
-extern void moby_compute_local_point(void *,void *,f32,f32,f32);
 extern s32 coll_sweep_from_object(void *,f32,void *,s32,f32,f32,s32,s32,s32);
 extern void part_spawn_three_sparks(void *), part_l12_spawn_spark_spray(void *,s32);
-extern f32 vec_distance_xy(void *,void *);
-extern void moby_set_flag_bit(void *,s32);
-extern void part_explode_object_into_pieces(void *,void *,void *,void *,s32,s32,s32,s32,s32,s32,void *);
-extern void part_spawn_scaled_bolts(void *,s32,f32);
 extern void FastVecAdd(void *,void *,void *), FastVecScale(void *,void *,f32), euler_rotation_basis(void *,void *);
-extern void DeleteMoby(void *);
 extern u8 g_sound_state[], g_hero_position[];
 extern u8 g_item_enabled_flags[] __attribute__((sda));
 typedef struct {

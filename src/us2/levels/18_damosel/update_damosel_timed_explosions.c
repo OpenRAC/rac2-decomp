@@ -1,4 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 /* func_US2_L18_00317D10, the USA v2.00 copy of func_L18_003170F8: the same scene update, where
  * class 0xFA0's effect is skipped while D_001A79F0 is 0x33.  That test adds a constant to the
  * object scan, and the wording below follows from loop.c's movable threshold (61, less 3 per
@@ -15,7 +19,6 @@
  * locals, for the lifetimes that carry those constants past the first pass's threshold.  With the
  * table address hoisted there, `spot` is reduced in the first pass, `j` only counts by the second,
  * and the second pass reverses it. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 
@@ -50,11 +53,6 @@ extern SceneMoby *g_moby_l18_table_end MACRO_ADDR;
 extern CameraSystem g_hero_l18_state_extra;
 extern ExplosionSpot g_explosion_spots[];
 
-extern void anim_start_startup_animations(void);
-extern void UpdateEquipmentPieces(void *);
-extern void math_store_angle_update_result(void *, void *, unsigned int, unsigned int, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
 /* Per-frame update of the Damosel scene: tweaks a few kinds of objects, then in the final sequence sets off timed explosions with optional camera shake (USA v2.00 copy). */

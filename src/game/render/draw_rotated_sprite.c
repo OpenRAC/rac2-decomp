@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,12 +23,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
-extern void FastVecAdd(s8 *, s8 *, s8 *);
-extern void FastVecSub(s8 *, s8 *, s8 *);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
 extern s32 g_screen_offset_x;
 extern s32 g_screen_offset_y;
 extern s32 g_hud_sprite_color_word;

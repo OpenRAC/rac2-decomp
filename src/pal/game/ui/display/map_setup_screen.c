@@ -1,7 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 /* func_PAL_00295820: PAL copy of func_00294F10 (src/game/ui/display/map_setup_screen.c),
  * the map screen setup, with the same flags. */
-#include "common.h"
 extern unsigned int save_test_flag_bit(int);
 extern int g_map_overlay_state[];
 extern int D_001A7A78_3[] __attribute__((sda));
@@ -25,12 +26,10 @@ extern unsigned char g_map_mode_flags[] MACRO_ADDR;
 extern char *g_map_scratch_buffer __attribute__((nosda));
 extern char g_str_map_gfx_alloc_name[], g_str_map_hud_alloc_name[];
 extern unsigned char g_map_occlusion_buffer[];
-extern void map_set_current_and_refresh(int);
 extern int load_read_disc_with_pause_pal(void *, int, int);
 extern int gfx_alloc_buffer_slot(void *, int, int, char *);
 extern int fast_decompress_pal(void *, void *);
 extern void *hud_alloc_mem(int, int, char *, int);
-extern void FastMemCopy(void *, void *, int);
 extern void map_decode_occlusion(char *, unsigned char *, int);
 extern void map_build_mask_bitmap(u8 *, u8 *, short *);
 

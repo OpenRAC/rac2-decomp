@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
+#include "enums/cheat.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef struct {
@@ -25,17 +27,11 @@ extern int g_current_map_index MACRO_ADDR;
 extern SceneGlow g_tutorial_probe_context;
 extern GlowManipulator g_pulsing_glow_record_default MACRO_ADDR;
 extern GlowManipulator g_pulsing_glow_record_alt MACRO_ADDR;
-extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
+extern unsigned char g_cheats[] __attribute__((sda));
 extern float g_glow_scale __attribute__((sda));
 extern float D_L00_001A7CF8_gp SDATA(D_L00_001A7CF8);
-extern float IntToFloat(int);
-extern float FastSin(float);
-extern int FloatToInt(float);
 extern void moby_transform_joint_to_world(char *, int, char *);
-extern float math_fabs(float);
 extern void hero_queue_glow_point(Vec4 *, unsigned int, float, float);
-extern float FastAddRotations(float, float);
-extern void AttachManipulator(GlowMoby *, unsigned int, GlowManipulator *);
 
 /* Animate the object's glow and bind the appropriate auxiliary joint record. */
 void update_moby_pulsing_glow_effects_pal(GlowMoby *object) {
@@ -88,7 +84,7 @@ void update_moby_pulsing_glow_effects_pal(GlowMoby *object) {
     kind = object->kind;
     record = &g_pulsing_glow_record_default;
     if (kind == 0x27D) record = &g_pulsing_glow_record_alt;
-    if (g_unlocked_item_flags[3] != 0) {
+    if (g_cheats[CHEAT_BIG_HEAD_CLANK] != 0) {
         if (record->initialized == 0) {
             float scale;
             if (kind == 0x27D) {
@@ -104,7 +100,5 @@ void update_moby_pulsing_glow_effects_pal(GlowMoby *object) {
         }
     }
 }
-
-
 
 

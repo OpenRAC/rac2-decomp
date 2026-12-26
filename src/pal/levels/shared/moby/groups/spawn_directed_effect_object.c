@@ -1,9 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern float math_random_float_range(float, float);
 typedef struct {
     float dir[4];                  
     float f10;                     
@@ -30,7 +29,6 @@ typedef struct {
     float fF4, fF8;                
 } MobyView;
 extern MobyView *CreateMoby(int);
-extern float fast_vec_dist(void *, void *);
 extern void *SpawnJointFollowParticle(void *, float, int, int, int);
 extern void func_002A0F48(void *);
 extern f32 g_saved_hold_float;
@@ -39,8 +37,6 @@ extern u8 g_screen_update_index;
 extern u8 *g_moby_array __attribute__((sda));
 extern u8 *g_moby_array_end __attribute__((sda));
 extern u8 *g_moby_array __attribute__((sda));
-extern f32 fast_arc_tan(f32, f32);
-extern f32 vec_length_xy(void *);
 extern void func_002A0F48();
 
 /* Spawns a bolt effect moby at a position flying in a direction for a number of frames, with two glowing particles following it. */
@@ -85,6 +81,5 @@ MobyView *SpawnDirectedEffectObject_pal(int owner, float *pos, float *dir, int l
     }
     return moby;
 }
-
 
 

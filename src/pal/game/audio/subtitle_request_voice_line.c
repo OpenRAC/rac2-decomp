@@ -6,7 +6,6 @@
 typedef struct { int active; char reserved04[0x20]; int key; int selection; char reserved2C[0x14]; int value40; int value44; } SelectorState;
 typedef struct { unsigned short key; char reserved02[10]; } SelectorRow;
 extern SelectorState g_voice_line_request;
-extern MusicStreamState g_music_state;
 extern SelectorRow g_subtitle_history[];
 extern int g_current_game_mode __attribute__((sda));
 extern int g_game_time __attribute__((sda));

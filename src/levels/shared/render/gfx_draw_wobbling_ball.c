@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw20Vars {
@@ -15,18 +18,7 @@ typedef struct GfxDraw20Vars {
 typedef struct { float x, y, z, w; } RenderVec __attribute__((aligned(16)));
 
 
-extern long long GetEffectTextureDescriptor(int);
-extern void FastVecSub(void *, const void *, const void *);
-extern void vec_scale_to_length(void *, const void *, float);
-extern void FastVecCross(void *, const void *, const void *);
-extern void FastVecScale(void *, const void *, float);
-extern void transform_vector(void *, const void *, const void *);
 extern void gfx_world_to_screen_unit(void *, float *, float *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float math_ease_out_quad(float);
-extern float FastAddRotations(float, float);
-extern void draw_world_quad(void *, void *, int);
 extern char g_camera_l00_position[];
 extern int g_ball_gs_flag_a __attribute__((sda));
 extern int g_ball_gs_flag_b __attribute__((sda));

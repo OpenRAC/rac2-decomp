@@ -1,21 +1,13 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/particles.h"
+
 #include "structs/vector.h"
-extern f32 math_random_signed_float_range(f32 low, f32 high);
 extern f32 g_default_effect_vector[] __attribute__((sda));
 extern unsigned char *g_particle_texture_table[];
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int math_random_int_below(int);
-extern unsigned char *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
-extern void FastVecAdd(void *, void *, void *);
 extern VecQuad hero_copy_vector_to_out(int, VecQuad *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
 extern VecQuad hero_copy_vector_to_out(int, VecQuad *);
-extern void FastVecAdd(void *, void *, void *);
 
 /* func_003304D8 is defined in 0032EB28-ground-g8.c. */
 
@@ -41,7 +33,7 @@ void part_spawn_spark_burst_2_pal(VecQuad *position, void *direction)
     float size = 84000.0f;
     int i;
     int rnd;
-    unsigned char *p;
+    Particle *p;
 
     qcopy(&base, position);
     FastVecScale(vel, direction, 0.5f);
@@ -55,16 +47,14 @@ void part_spawn_spark_burst_2_pal(VecQuad *position, void *direction)
         rnd = math_random_int_below(0xFF);
         p = part_spawn_gravity_fade(pos, g_default_effect_vector, 8, 0x407FFF, rnd, 0x7F, 0, size, size, 0.0f, 1);
         if (p != 0)
-            p[2] = g_particle_texture_table[92][5];
+            p->texture = g_particle_texture_table[92][5];
         p = part_spawn_gravity_fade(pos, g_default_effect_vector, 8, 0x406080, rnd, 0x7F, 0, size, size, 0.0f, 1);
         if (p != 0)
-            p[2] = g_particle_texture_table[53][0];
+            p->texture = g_particle_texture_table[53][0];
     } while (i >= 0);
 }
 
 
-extern s32 FastTweenColor(s32, s32, f32);
-extern s32 FloatToInt(f32 value);
 extern u8 *part_spawn_cloud_pal(f32 *pos, f32 *sym, s32 a2, s32 a3, u32 color, s32 alpha, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16);
 extern u8 *g_part_tex_flash_puffs_table;
 
@@ -73,7 +63,7 @@ void part_spawn_flash_puffs_pal(f32 *pos, f32 scale)
 {
     f32 v[3];
     f32 size = scale * 6300.0f;
-    u8 *effect;
+    Particle *effect;
     s32 i;
     for (i = 1; i >= 0; i--) {
     v[0] = pos[0] + math_random_signed_float_range(0.0f, 0.04f);
@@ -83,7 +73,7 @@ void part_spawn_flash_puffs_pal(f32 *pos, f32 scale)
     }
     effect = part_spawn_cloud_pal(v, g_default_effect_vector, 12, 0x7F, 0x407FFF, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), size * 0.8f, 500.0f, 1.0f, 0.0f, 0.0f);
     if (effect != 0) {
-        effect[2] = g_part_tex_flash_puffs_table[5];
+        effect->texture = g_part_tex_flash_puffs_table[5];
     }
 }
 

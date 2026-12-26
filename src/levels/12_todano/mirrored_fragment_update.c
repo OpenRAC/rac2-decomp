@@ -2,17 +2,14 @@
 #include "pvars/mirrored_fragment.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
-extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern int coll_test_point(void *,int,void *,float);
-extern void reflect_vector(void *,void *,void *);
-extern int fast_dec_word_timer(void *);
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern Collision g_collision_l12_result;
-extern float FastAddRotations(float,float);
-extern void DeleteMoby(void *);
 
 /* Mirrors its linked object, then moves and destroys the detached fragment. */
 void mirrored_fragment_update(Moby *object) {
@@ -32,9 +29,9 @@ void mirrored_fragment_update(Moby *object) {
             FastVecAdd(object->position,object->position,data->direction);
             FastVecScale(data->direction,data->direction,0.995f);
             if(coll_test_point(object->position,0,object,2.0f)) {
-                u8 *hit=g_collision_l12_result.hit;
+                Moby *hit=g_collision_l12_result.hit;
                 if(hit) {
-                    int type=*(short *)(hit+0xAA);
+                    int type=hit->oclass;
                     if(type==0x191 || type==0x184 || type==0x185 || type==0x186 || type==0x187 || type==0x188 || type==0x189 || type==0x18A || type==0x18B || type==0x18C || type==0x18F || type==0x190) goto rotate;
                 }
                 reflect_vector(data->direction,data->direction,g_collision_l12_result.normal.f);object->state=4;

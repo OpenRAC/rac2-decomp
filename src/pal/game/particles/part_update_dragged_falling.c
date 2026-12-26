@@ -1,8 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
+#include "vector_math.h"
 
 extern void func_00282CC0_17(char *dst, char *src, char *vec);
-extern float vec_length_xy(void *);
 extern int FastDecTimer(short *);
 extern int color_decrease_alpha(void *, int);
 extern void part_kill(void *);

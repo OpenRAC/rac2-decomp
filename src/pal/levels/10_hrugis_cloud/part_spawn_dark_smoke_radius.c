@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_PAL_L10_0041C7A0, the PAL copy of func_L10_00417A38: the same C, where rename-macro func_002BDCE8 becomes func_PAL_002BE9A8; scale (func_00335200(1, 10)); scale func_00335200(40, 70); rename func_003091E8 becomes func_00283248; rename func_003352B8 becomes func_002A78D8; rename func_00335258 becomes func_002A7878; rename func_00309B38 becomes func_00283B98; rename func_0033D090 becomes func_002AF000; rename func_00348DA0 becomes func_PAL_002BE9A8; rename func_00335200 becomes func_002A7820; rename func_00309C90 becomes func_00283CF0; rename func_00309C80 becomes func_00283CE0. */
 
@@ -11,22 +13,14 @@ typedef struct HrugisEffectCamera {
 
 extern HrugisEffectCamera g_effect_camera;
 extern unsigned char *g_smoke_particle_colors;
-extern float fast_arc_tan(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern unsigned char *part_spawn_spinning_spark_pal(float, float, float, float,
                                     void *, int, void *, int, int);
-extern int math_random_int_range(int, int);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
 
 /* Spawns one dark smoke particle around an object, thrown away from the camera (PAL copy of part_spawn_dark_smoke_radius, 50 Hz timings). */
 void part_spawn_dark_smoke_radius_pal(Moby *object, int joint, float radius) {
     float initial[4], point[4], velocity[4];
     float heading, speed, tilt, yaw;
-    unsigned char *particle;
+    Particle *particle;
     unsigned char *data;
 
     *(VecQuad *)initial = *(VecQuad *)object->position;
@@ -43,14 +37,14 @@ void part_spawn_dark_smoke_radius_pal(Moby *object, int joint, float radius) {
     particle = part_spawn_spinning_spark_pal(0, 1.0f, 1.01f, radius * 210000.0f,
                              point, -1, velocity, 0x307F7F7F, 0);
     if (particle != 0) {
-        particle[3] = 0x48;
-        *(short *)(particle + 0xA) = (((int)(math_random_int_range(40, 70)) * 5 + 2) / 6);
-        particle[9] = FloatToInt(4.0f) + 0x60;
-        data = particle + 0x20;
+        particle->blend = 0x48;
+        particle->timer = (((int)(math_random_int_range(40, 70)) * 5 + 2) / 6);
+        particle->draw_range = FloatToInt(4.0f) + 0x60;
+        data = particle->data;
         *(float *)(data + 0x1C) = IntToFloat(((int)((math_random_int_range(1, 10))) * 5 + 2) / 6);
         *(int *)(data + 4) = 3;
         data[0xA] = 0x7F;
-        data[0xB] = particle[0xA];
-        particle[2] = g_smoke_particle_colors[1];
+        data[0xB] = (*(unsigned char *)((char *)particle + 0xA));
+        particle->texture = g_smoke_particle_colors[1];
     }
 }

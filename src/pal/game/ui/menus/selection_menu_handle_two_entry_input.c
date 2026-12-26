@@ -1,16 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+
 #include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
 typedef struct { u8 pad[6]; s16 index; u8 tail[2]; } InputEntry;
 extern InputEntry g_selection_menu_rows[];
 extern u8 g_item_owned_flags[] __attribute__((sda));
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern int g_selection_menu_index[];
 extern int g_selected_item_material __attribute__((sda));
-extern int snd_play_from_global_bank(int, int, int);
 
 /* Handles pad input on the two-entry selection menu: moves the cursor, plays a sound and records the chosen item and its material. (PAL) */
 void gadget_screen_move_pair_pal(UiGadgetScreen *o, int buttons) {

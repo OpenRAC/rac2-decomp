@@ -8,7 +8,7 @@
 #include "structs/hit_info.h"
 
 
-extern void value_set_and_smooth(char *, char *, int, int, float);
+extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
 
 
 extern void gfx_add_draw_callback_third(void (*)(char *), char *);
@@ -44,7 +44,7 @@ void chainblade_update_effects_timers_pal(Moby *self) {
     }
     state->throw_frames = (unsigned short)state->throw_frames + 1;
     state->timer = *(u16 *)&state->timer + 1;
-    value_set_and_smooth(self, &state->joint6_turn, 6, 1, 2.5f);
+    joint_turn_set_cheat_scale(self, &state->joint6_turn, 6, 1, 2.5f);
 }
 
 /* func_L02_003D47B0 is matched in L02_003D47B0-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */

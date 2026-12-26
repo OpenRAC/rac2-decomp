@@ -1,8 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
-typedef unsigned char u8;
-typedef unsigned long u64;
 extern u64 tex_get_effect_descriptor_us2(int);
 extern void text_draw_scaled_us2(float, float, u64, u8 *, int, float, u64, u8 *);
 extern u8 g_font_glyphs_small[];

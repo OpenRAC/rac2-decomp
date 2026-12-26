@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
 
 
 extern float g_yeedil_jump_small_angle __attribute__((sda));
@@ -9,10 +12,6 @@ extern float g_yeedil_jump_angle __attribute__((sda));
 extern float g_yeedil_jump_accel __attribute__((sda));
 extern float g_yeedil_jump_height __attribute__((sda));
 
-
-extern void moby_set_controller_speed_limits(unsigned char *, float, float, float, float);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern float square_root(float);
 
 /* Gets the enemy ready to jump. It picks the turn speed, remembers the ground height and works out how fast to go up. */
 void yeedil_boss_start_jump(Moby *actor)

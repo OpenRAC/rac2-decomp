@@ -1,6 +1,12 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ProjectileL05UpdateRedVars {
@@ -10,24 +16,15 @@ typedef struct ProjectileL05UpdateRedVars {
 
 extern VecQuad g_projectile_pos_scratch;
 extern unsigned char g_part_tex_l05_by_type[];
-extern void FastVecAdd(char *, char *, char *);
-extern int fast_dec_word_timer(int *);
-extern int GetCollHitMaterial(void);
 extern int coll_test_point(char *, int, float, char *);
 extern int CollLine(void *, void *, int, void *, void *);
 extern void moby_explode_damage_nearby_pal(char *);
-extern void DeleteMoby(void *);
-extern void FastVecSub(char *, char *, char *);
-extern void FastVecScale(char *, char *, float);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern char *part_spawn_trailing_spark(char *, char *, unsigned int, unsigned int, int, int, float);
 
 /* Move a directed effect, resolve contact and leave paired trail particles. */
 void projectile_l05_update_red_pal(Moby *object) {
     struct { VecQuad previous, point, step, velocity; } local;
     ProjectileL05UpdateRedVars *state = object->pvars;
-    char *particle;
+    Particle *particle;
     unsigned char *textures;
     float size, limit, first, second;
     int i, contact;
@@ -67,9 +64,9 @@ trail:
         second = math_random_angle();
         vec_build_spherical_offset((float *)&local.velocity, 0.015000001f, first, second);
         particle = part_spawn_trailing_spark((char *)&local.point, (char *)&local.velocity, 0x4FFF0000, 0x1FFF0000, 8, 1, 80000.0f);
-        if (particle) particle[2] = (*(unsigned char **)(textures + 0x184))[7];
+        if (particle) particle->texture = (*(unsigned char **)(textures + 0x184))[7];
         particle = part_spawn_trailing_spark((char *)&local.point, (char *)&local.velocity, 0x4FFF1010, 0x1FFF1010, 8, 1, 60000.0f);
-        if (particle) particle[2] = (*(unsigned char **)(textures + 0x184))[7];
+        if (particle) particle->texture = (*(unsigned char **)(textures + 0x184))[7];
         i--;
     } while (i >= 0);
 }

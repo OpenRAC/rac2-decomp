@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/render.h"
+#include "game/ui.h"
 
-extern void DrawItemGrid(int *);
 extern char g_help_pending_entries[];
 extern int g_item_grid_third_mode_desc_a __attribute__((sda));
 extern int g_item_grid_third_mode_desc_b __attribute__((sda));
@@ -86,7 +87,6 @@ void item_grid_draw_first_mode_us2(UiItemScreen *menu)
     DrawItemGrid(desc);
 }
 
-extern void widget_set_position(char *p, float x, float y, float zero, float zero2);
 extern float g_info_panel_counter_x0 __attribute__((sda));
 extern float g_info_panel_counter_x1 __attribute__((sda));
 extern float g_info_panel_counter_x2 __attribute__((sda));
@@ -122,7 +122,6 @@ void item_screen_place_widgets_us2(UiItemScreen *self)
     widget_set_position(&self->status, g_object_offset_x_d_2 + ((pos *)self->position)->x,
             g_object_offset_y_d_2 + ((pos *)self->position)->y, zero, zero);
 }
-
 
 
 extern char g_str_object_label_a[];
@@ -166,7 +165,6 @@ void item_grid_draw_second_mode_us2(UiItemScreen *menu)
     desc[22] = 1;
     DrawItemGrid(desc);
 }
-
 
 
 extern char g_str_object_label_b[];

@@ -9,6 +9,14 @@
 #include "structs/hero.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/particles.h"
 
 
 /* One frame at 50 Hz (and at 60 Hz, which the turn rate keeps), and degrees to radians,
@@ -109,7 +117,6 @@ typedef struct { float v[4]; } RatesAE900;
 /* Camera shake record: +0x160 amount, +0x168 frames, +0x16C counter. */
 
 extern Hero g_hero;
-extern u8 g_item_slot_to_record[];
 extern WeaponRow g_weapon_table_2[];
 extern SoundVoiceTable g_sound_state;
 extern CollAE900 g_collision_result;
@@ -132,69 +139,19 @@ extern void UpdateMobyLinks_pal(void);
 extern int PredictMineImpact_pal(VarsAE900 *, MobyAE900 *, int);
 extern float math_clamp_angle_step(float, float, float);
 extern void *SpawnDistanceFadedParticle(void *, void *, unsigned int, float, float, int, float, int, int);
-extern int math_lerp_int_fraction(int, int, float);
-extern float FastVecLength(void *);
-extern char *moby_get_private_value_2(void *);
-extern void euler_to_matrix(void *, void *);
-extern void copy_matrix_rotation(void *, void *);
-extern void multiply_matrix(void *, void *, void *);
-extern void copy_matrix3x4(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern int math_random_int_below(int);
-extern float coll_get_ground_height_at_position(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float math_random_float_range(float, float);
 extern void * part_spawn_bubble_pal(void *, void *, float, float);
-extern void vec_set_length_xy(void *, void *, float);
-extern float IntToFloat(int);
-extern float FastSin(float);
-extern float FastCos(float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int GetCollHitMaterial(void);
 extern void RippleDisturb(int, int, int, float, float, float, float);
-extern void vec_clear_128(void *);
-extern char *moby_spawn_scaled_effect(void *, float);
-extern float math_random_angle(void);
-extern int math_random_int_range(int, int);
 extern void * part_spawn_water_drop_pal(void *, void *, int, int);
-extern int moby_is_in_special_class_range(void *);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void reflect_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern float math_fabs(float);
-extern float square_root(float);
-extern float fast_arc_tan(float, float);
-extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
-extern void snd_stop_voice(int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int PlayMobySound(int, int, void *);
 extern int FastDecTimer(void *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern int coll_process_hit(void *, int, void *, void *, float);
-extern int coll_test_point(void *, int, void *, float);
-extern int fast_dec_word_timer(void *);
-extern void moby_scale_owner_words_by_angles(void *, void *, void *, float, float, float);
-extern char *moby_get_hit(void *, unsigned int, int);
-extern float vec_distance_xy(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern int moby_move_over_ground(void *, void *, void *, float, float, float, float, int);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
-extern void RemoveMobyFromIndexList(void *, void *);
-extern void DeleteMoby(void *);
-extern float FastAddRotations(float, float);
-extern void moby_queue_knockback_for_nodes(void *, void *, void *, int, int, int, int, int, float, float, float);
-extern float coll_get_ground_height_under_object(void *);
-extern int gfx_swap_packed_color_channels(unsigned int, int);
 extern char *part_spawn_spark_pal(void *, void *, int, int, float, int, int, int, int, int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern int FloatToInt(float);
 extern char *part_spawn_falling_drop(void *, void *, int, int, float, int, int);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern void * moby_spawn_template_effect(void *, void *, int, int);
-extern void part_queue_ground_shadow(void *, float);
 
 /* Leaves the current state: stops the owned sound and resets the fall. */
 #define DETACH_AE900() \
@@ -287,7 +244,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
         if (owner->state != 0xFE)
             if (owner->state != 0xFD)
                 if (owner->oClass == 0x81E && vars->s36 == 0 && FastVecLength(vars) > 0.0f) {
-                    if (g_hero.ground_moby == 0 || moby_get_private_value_2(g_hero.ground_moby) == 0) {
+                    if (g_hero.ground_moby == 0 || moby_get_ride(g_hero.ground_moby) == 0) {
                         PredictMineImpact_pal(vars, moby, 1);
                     } else {
                         if (PredictMineImpact_pal(vars, moby, 0) == 0)
@@ -422,7 +379,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                         MobyAE900 *under = g_collision_result.hit;
 
                         if (under)
-                            landed = moby_get_private_value_2(under);
+                            landed = moby_get_ride(under);
                         qcopy(&moby->pos, &g_collision_result.point);
                         vec_scale_to_length(&t120, &g_collision_result.normal, 0.0038800002f);
                         FastVecAdd(&moby->pos, &moby->pos, &t120);
@@ -482,7 +439,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                 goto check;
             alive:
                 if (g_collision_result.hit) {
-                    landed = moby_get_private_value_2(g_collision_result.hit);
+                    landed = moby_get_ride(g_collision_result.hit);
                     if (landed)
                         moby_transform_point_and_rotation_by_parent(moby, vars->ground, &moby->pos, moby->rot, &moby->pos, moby->rot);
                 }
@@ -495,7 +452,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                 if (moby->pos.f[2] - floor < 0.016f) {
                     moby->pos.f[2] = floor;
                     vars->timer34 = 0;
-                    if (g_collision_result.hit && moby_get_private_value_2(g_collision_result.hit))
+                    if (g_collision_result.hit && moby_get_ride(g_collision_result.hit))
                         vars->ground = g_collision_result.hit;
                 } else {
                     DETACH_AE900();
@@ -559,7 +516,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                 if (fast_dec_word_timer(&vars->timer58))
                     moby->bBC = 1;
             }
-            moby_scale_owner_words_by_angles(moby, &vars->f60, &vars->f64, 30.0f * DEG_AE900, 30.0f * DEG_AE900 * FRAME_AE900,
+            moby_wobble(moby, &vars->f60, &vars->f64, 30.0f * DEG_AE900, 30.0f * DEG_AE900 * FRAME_AE900,
                           17.0f * DEG_AE900 * FRAME_AE900);
             if (moby->state & 4) {
                 FastVecSub(&t120, &moby->pos, &prev);

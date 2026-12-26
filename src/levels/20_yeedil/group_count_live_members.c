@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* This unit is built with -G8: func_L20_0039E0A0 needs the -G8 profile. Its register
    allocation differs from the -G0 one this cc1 makes: in a -G0 unit the address of
@@ -19,12 +20,12 @@ s32 group_count_live_members(s32 group) {
 
     if (group_byte == 0xFF || g_group_count < group || id_list == 0) goto end;
     for (;;) {
-        char *member = g_group_l20_member_table + ((*(u16 *)id_list & 0x7FFF) << 8);
+        Moby *member = g_group_l20_member_table + ((*(u16 *)id_list & 0x7FFF) << 8);
 
         if (member == 0) {
             goto end;
         }
-        if (*(u8 *)(member + 0x20) != 6) {
+        if (member->state != 6) {
             count++;
         }
         id_list += 2;

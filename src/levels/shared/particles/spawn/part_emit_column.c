@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 
 /* The moby's own data, as far as this function reads it. */
@@ -23,8 +24,6 @@ extern int D_L22_001B0A44_gp[] SDATA(D_L22_001B0A44); /* texture */
 extern int D_L22_001B0A48_gp[] SDATA(D_L22_001B0A48); /* longest first phase */
 extern int g_column_duration_range[] __attribute__((sda));
 
-extern void *part_spawn_trail(void *position, float *start_velocity, float *end_velocity, int start_color,
-                              int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
 /* Fills a column above the moby with particles that stand still, spread evenly over its height. It gets a little wider
    to the top. Without is_full there are a fifth as many. */

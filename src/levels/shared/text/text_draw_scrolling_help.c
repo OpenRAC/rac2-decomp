@@ -1,15 +1,15 @@
 #include "common.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/text.h"
+#include "game/ui.h"
 typedef union { u8 b[0x800]; s32 i[0x200]; u8 *ptr[0x200]; } HudModel;
 extern char g_purchase_menu_model[];
 extern float g_menu_slide_scale;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_shop_help_string_id __attribute__((sda));
 extern int g_shop_help_string_ids[6] __attribute__((sda));
-extern void gfx_set_scissor_clamped(int, int, int, int);
 extern unsigned int func_001157AC(const char *);
-extern int math_random_int_below(int);
-extern char *GetLocalizedString(int);
-extern void shop_set_message_text(void *);
 extern void draw_large_text_edge_faded(float, float, unsigned long long, unsigned char *, int, float);
 
 /* Draws the scrolling help text, advancing its scroll and starting a random voice line at the end. */

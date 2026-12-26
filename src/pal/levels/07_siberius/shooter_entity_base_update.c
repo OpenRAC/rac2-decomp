@@ -1,22 +1,16 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
 /* func_PAL_L07_003EAC48, the PAL copy of func_L07_003E69B8: the same C, where the two values
    stored at +0x132 and +0x134 are read as ints and take the 50 Hz scale. */
-#include "common.h"
 #include "pvars/siberius_entity_actions.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern float coll_get_ground_distance_below(void *,void *,void *);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(void *);
-extern char *moby_get_hit(void *,int,int);
 extern int CollLine(void *,void *,int,void *,void *);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
 extern int weapon_select_aim_target(void *,int,float,float,int,int);
-extern void FastVecAdd(void *,void *,void *);
 extern void func_L07_003EA2D8(void *,void *,int,int);
 extern void func_L07_003EA498(void *,void *);
 extern void entity_set_group_alert_b(void *);

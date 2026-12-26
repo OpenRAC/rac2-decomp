@@ -1,6 +1,10 @@
 /* KEPT: built with -fno-gcse, because retail keeps the position in a second pointer for the collision call. */
 #include "common.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/particles.h"
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -26,16 +30,8 @@ typedef struct {
     CollidingData data;
 } CollidingParticle;
 
-extern void vec_transform_or_copy(void *out, void *vector);
-extern void FastVecAdd(Vec4 *out, Vec4 *a, Vec4 *b);
 extern int CollLine(Vec4 *from, Vec4 *to, int flags, int skip, int hit);
-extern void vec_clear_128(Vec4 *out);
 /* The direction of gravity at a position (assumed). */
-extern void gravity_get_up_direction(char *position, char *out, int mode);
-extern void FastVecScale(Vec4 *out, Vec4 *vector, float scale);
-extern int FastDecTimer(short *timer);
-extern void part_kill(void *particle);
-extern int gfx_pack_color_floats(float r, float g, float b, float alpha);
 extern Vec4 g_coll_hit_position;
 extern int g_ground_check_inhibit __attribute__((sda));
 

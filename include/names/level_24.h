@@ -64,7 +64,7 @@
 #define g_tether_l24_hit_headers          D_L24_002396A0
 #define g_tether_l24_hit_nodes            D_L24_002396B0
 #define g_attachment_records              D_L24_0025B710
-#define g_item_l24_material_table         D_L24_00261E70
+#define g_weapon_l24_table                D_L24_00261E70
 #define g_menu_entry_payload              D_L24_002868E0
 #define g_data_bank_object                D_L24_0028AAC0
 #define g_menu_l24_source_entries         D_L24_0028AE20

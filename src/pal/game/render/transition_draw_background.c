@@ -1,14 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
-
-
-
-
+#include "common.h"
+#include "game/render.h"
 
 extern short g_transition_mode;
 extern int g_render_layer_flags __attribute__((sda));
 extern void gfx_render_frame_all_layers(void);
-extern void RenderFrame(void);
 extern void transition_render_scene(void);
 
 /* Draws the background of the transition screen for the current transition type. */

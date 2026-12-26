@@ -1,22 +1,18 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
-extern void FastVecAdd(void *, void *, void *);
-extern float math_fabs(float);
-extern float math_random_float_range(float, float);
 extern float g_spark_burst_threshold __attribute__((sda));
 extern float g_level_float_param __attribute__((sda));
-extern int PlayMobySound(int, int, char *);
-extern void DeleteMoby(char *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern double __extendsfdf2(float);
 extern void STUB_printf(char *, ...);
 extern char g_str_spark_burst_debug[];
 extern void part_spawn_glow_fade_effects_pal(char *, void *, int, float, int, void *, float, unsigned int, float, float, int);
 
 /* Sprays sparks from the object's front side, then removes it. */
-void part_emit_spark_burst_remove_pal(char *moby) {
+void part_emit_spark_burst_remove_pal(Moby *moby) {
     float pos[4], vel[4];
     int count = 13, i;
     if (g_spark_burst_threshold < 0.9f && g_level_float_param < 0.9f) count = 40;
@@ -27,9 +23,9 @@ void part_emit_spark_burst_remove_pal(char *moby) {
         vel[0] = pos[0] * 0.0049720327f;
         vel[1] = -0.16000001f;
         vel[2] = math_random_float_range(3.0f, 7.0f) * 0.020000001f;
-        matrix_mul_vec3(pos, pos, moby + 0xC0);
-        FastVecAdd(pos, pos, moby + 0x10);
-        matrix_mul_vec3(vel, vel, moby + 0xC0);
+        matrix_mul_vec3(pos, pos, moby->rot_rows);
+        FastVecAdd(pos, pos, moby->position);
+        matrix_mul_vec3(vel, vel, moby->rot_rows);
         STUB_printf(g_str_spark_burst_debug, __extendsfdf2(pos[0]), __extendsfdf2(pos[1]), __extendsfdf2(pos[2]), __extendsfdf2(vel[0]), __extendsfdf2(vel[1]), __extendsfdf2(vel[2]));
         part_spawn_glow_fade_effects_pal(moby, pos, 1, 0.0f, 1, vel, 3.0f, 0x50808040, 1.0f, 5.5f, 0);
         PlayMobySound(0, 0, moby);
@@ -38,9 +34,6 @@ void part_emit_spark_burst_remove_pal(char *moby) {
 }
 
 extern void part_spawn_debris_mask(char *, int, void *, int, float, float, float, float);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
 extern char *cam_moby_create_pal(char *, int, int, int, char *, char *,
                            float *, int, float, float);
 

@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 #include "structs/moby.h"
 extern unsigned short *g_group_l20_id_lists[];
@@ -11,7 +11,6 @@ extern struct {
     float position[4];
 } g_hero;
 extern int trooper_init_spawned_pal(void *, const void *, void *);
-extern float fast_arc_tan(float, float);
 
 /* Finds the first object of the group whose state is 6, makes parent its parent and
    sets it up at pos; returns it, or 0 if there is none or the setup fails. */

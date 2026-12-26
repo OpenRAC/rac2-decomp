@@ -1,19 +1,15 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
 /* func_PAL_L11_0043F9A8, the PAL copy of func_L11_0043A3F8: the same C, where the value at 0xAC and
    the four func_002B60B0 arguments take their 50 Hz values. */
-#include "common.h"
 #include "pvars/tumbling_fighter.h"
 #include "structs/moby.h"
 
-extern int FloatToInt(float);
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
 extern void drone_kill_with_effects_pal(char *);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
 extern int weapon_select_aim_target(char *, int, int, int, float, float);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(char *);
 extern char g_camera_l11_position[];
 
 /* Sets up the flying drone on its first frame, then each frame handles hits and checks whether the

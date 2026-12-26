@@ -1,18 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/render.h"
 /* func_L04_00416E38 (levels 04 and 11): the menu box with its two labels. The box corners go
    through menu_coord; the two label ys go through label_y, whose block end after each conversion
    gives retail's registers for x4 and y4. */
-#include "common.h"
 
 extern float g_race_hud_layout_scale __attribute__((sda));
 extern int g_race_hud_mode __attribute__((sda));
 extern int g_screen_width __attribute__((sda));
-extern void gfx_draw_rounded_box(int, int, int, int, int, int);
 extern void hud_draw_box_frame(float, float, float, float, int, int);
-extern void FontSetWindow(void *, int, int, int, int, int, int, int, int);
-extern char *GetLocalizedString(int);
-extern void text_draw_window_medium(void *, unsigned long long, char *, int);
-extern int text_draw_centered_medium(int, int, unsigned long long, char *, int);
 
 /* The dead-test HUD rounding helper (allowed by owner ruling; master precedent
    src/game/render/paintings_page_draw.c). */

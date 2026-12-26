@@ -1,43 +1,29 @@
-#include "names.h"
+#include "common.h"
+#include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/animation.h"
 /* func_PAL_L08_00428EA8, the PAL copy of func_L08_00423970: the same C, where the func_002A7820 timers take
    the 50 Hz scale except the first, the frame limits become 200, 100 and 300, and the rise and fall rates
    become 0.010000001f, 0.006f, 0.6f and 0.00392f. */
-#include "common.h"
 #include "pvars/sandfly.h"
 #include "structs/moby.h"
 
-
-extern float math_fabs(float);
-extern float moby_get_anim_value(void *);
-extern int flag_set_first_pending(void *);
-extern int PlayMobySound(int, int, void *);
 extern float math_step_value_toward_target(void *, float, void *, float, float, float);
 extern void part_spawn_dust_burst(void *, void *, int, float, float, float, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int coll_test_point(void *, float, int, void *);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float IntToFloat(int);
 extern float math_wrap_angle_to_pi(float);
 extern void sandfly_pick_flight_target(void *);
 extern int sandfly_move_toward_target(void *, float, float, float, float, float, float, float, float);
 extern void sandfly_pick_random_target(void *);
-extern float vec_distance_xy(void *, void *);
 extern int coll_sweep_from_object(void *, void *, float, float, float, int, int, int, int);
 extern void snd_stop_queued(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int moby_dispatch_action_by_kind(void *, void *);
 extern void part_spawn_ground_sparkles(void *);
 extern void part_l08_spawn_spark_shower(void *, void *);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
-                         float, float, float, float, int, float, int, int, int, int, int);
-extern void SetDeathBits(void *, int, int);
 extern char *g_hero_moby_target NOT_SDA;
 extern int g_frame_l08_counter MACRO_ADDR;
-extern struct { char pad[0x2294]; int state; int pad2298; int secondaryState; } g_hero;
 extern char g_str_effect_name[] __attribute__((sda));
 extern struct { char pad[0x464]; u8 flags[0]; } g_moby_spawn_state_flags_a;
 extern unsigned char g_moby_state_flags[] __attribute__((sda));
@@ -60,8 +46,6 @@ extern int g_current_map_index MACRO_ADDR;
 extern void sandfly_check_hit(char *);
 extern void sandfly_init(char *);
 extern void sandfly_tick_timers(char *);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern int SelectNearestListedMoby(char *, char *, float, float, int, int, int, int);
 extern int moby_l08_is_linked_running_2(int);
 extern int moby_l08_is_linked_gone_4(int);
@@ -70,9 +54,6 @@ extern int moby_l08_is_linked_running_or_gone_2(int);
 extern void STUB_printf(char *, int, int);
 extern char g_str_sandfly_debug[];
 extern int FastDecTimer(short *);
-extern void anim_start_blended(char *, int, int, int);
-extern void moby_set_state(char *, int, int);
-extern void DeleteMoby(char *);
 
 /* Apply the height gates, dispatch the actor state, and update timers and bounds. */
 /* Sandfly update: applies the height gates, dispatches on its state and updates timers and bounds (PAL version). */
@@ -299,8 +280,8 @@ normalize:
         }
         if (SelectNearestListedMoby(actor, (char *)vars + 0x100, (float)(actor->draw_dist), (float)(vars->plane_list_index),
                              (vars->face_box_index_19C), (vars->edge_box_index_1A4), (vars->fly_zone), -1) == 2 ||
-            g_hero.state == 0x31 || g_hero.secondaryState == 0x11 ||
-            g_hero.secondaryState == 0x12) {
+            g_hero.state.current == 0x31 || g_hero.state.control_mode == 0x11 ||
+            g_hero.state.control_mode == 0x12) {
             (vars->attack_kind) = 2;
             if ((vars->life) == 0) moby_set_state(actor, 6, 0);
         } else if (*(int *)vars->group_count < 3 && (vars->attack_delay) == 0 &&
@@ -356,8 +337,8 @@ normalize:
         }
         if (SelectNearestListedMoby(actor, (char *)vars + 0x100, (float)(actor->draw_dist), (float)(vars->plane_list_index),
                              (vars->face_box_index_19C), (vars->edge_box_index_1A4), (vars->fly_zone), -1) == 2 ||
-            g_hero.state == 0x31 || g_hero.secondaryState == 0x11 ||
-            g_hero.secondaryState == 0x12) {
+            g_hero.state.current == 0x31 || g_hero.state.control_mode == 0x11 ||
+            g_hero.state.control_mode == 0x12) {
             snd_stop_queued(actor);
             if ((vars->life) != 0) {
                 (vars->timer) = 0;

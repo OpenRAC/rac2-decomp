@@ -3,18 +3,16 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 extern int g_moby_l11_table __attribute__((sda));
 extern char g_camera_l11_position[];
-extern void FastVecSub(float *, const float *, const float *);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
-extern int FloatToInt(float);
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern char *moby_get_hit(char *, int, int);
-extern float moby_update_aim_target_strength(char *, char *);
-extern void gfx_start_color_fade(char *, char *);
 extern int g_enemy_damage_accum[];
 extern void part_spawn_blast_burst(char *, char *);
 extern void rotor_aim_at_entry(char *, int, int);
@@ -28,21 +26,10 @@ extern void chain_creature_reset_projectile_seq(char *);
 extern void chain_creature_fire_projectile(char *);
 extern void LayOutVerletChain(char *);
 extern void chain_creature_update_body(char *);
-extern void moby_set_anim_type_three(char *, int, int);
-extern int flag_set_first_pending(char *);
-extern int PlayMobySound(int, int, char *);
 extern void func_3739C0(int);
 extern int func_373978(char *, int);
-extern SoundVoices g_sound_state;
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern void euler_rotation_basis(char *, char *);
-extern void vec_random_direction(float *, float, float);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
 extern int weapon_select_aim_target(char *, int, int, int, float, float);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(char *);
 typedef struct { char pad[0x330]; int children[10]; char gap[0x28]; unsigned char flags[10]; } ChildSlots;
 
 void chain_creature_update_damage(char *);

@@ -1,19 +1,15 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
+#include "game/particles.h"
+#include "game/text.h"
 
 /* Sets up the menu page's seven labels and its seven list rows. Its own unit: the labels' addresses
    are recomputed at each use and gcse numbers those pseudos in its hash table's order, which depends
    on the function's insn count. Retail's spill slots need the table of 93 buckets, which needs the
    string arguments unprecomputed (-fno-expensive-optimizations) and the row pointer walked. */
-extern int *widget_get_colors(u8 *);
-extern void *ui_use_cell(int, int);
-extern void *pool_alloc_cell(void *);
-extern void label_init(void *, void *, void *);
-extern void sprite_set_image(char *, char *, int);
 extern void choice_list_set_mode(u8 *, int);
-extern void sprite_init(void *, void *, void *);
 extern void label_set_text(void *, int);
-extern void widget_set_scale(void *, float, float, float, float);
 extern int choice_list_update(void *, int);
 extern UiState *g_ui[] __attribute__((sda));
 extern char g_choice_list_backdrop_desc[];

@@ -1,30 +1,23 @@
 #include "common.h"
 #include "pvars/arachnoid.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 extern void aim_get_target_heading_distances(void *, void *, f32 *, f32 *, f32 *);
-extern void moby_set_state(void *, s32, s32);
-extern void anim_start_blended(void *, s32, s32, s32);
-extern s32 flag_set_first_pending(void *);
 extern f32 *arena_get_center_point(s32);
 extern f32 math_signed_triangle_area(void *, void *, void *);
-extern f32 math_fabs(f32);
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
 extern f32 FastCos(f32), FastSin(f32), IntToFloat(s32);
 extern void copy_matrix3x4(void *, void *), multiply_matrix3x3(void *, void *, void *);
 extern void mat_build_direction_roll(void *, void *, f32);
-extern f32 moby_get_anim_value(void *);
-extern s32 math_random_int_below(s32);
 extern void joba_enemy_return_state(void *), joba_enemy_choose_attack_state(void *), joba_enemy_enter_hit_reaction(void *);
 extern void joba_enemy_reset(void *), joba_enemy_set_counters_one(void *), joba_enemy_set_counters_two(void *), joba_enemy_clear_counters(void *);
 extern int arena_launch_fighter_toward_target(s32, void *);
 extern s32 arena_get_fighter_count(s32);
-extern void moby_set_anim_type_three(void *, s32, s32);
 extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
-extern int snd_play_from_class_bank(s32, s32, void *, s32);
 extern u8 g_hero_l11_state_data[];
 extern f32 g_joba_attack_min_value __attribute__((sda));
 extern f32 g_joba_attack_max_value __attribute__((sda));

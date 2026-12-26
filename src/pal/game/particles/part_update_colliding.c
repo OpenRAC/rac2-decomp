@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef struct { float x, y, z, w; } Vec4_BE400 __attribute__((aligned(16)));
@@ -9,15 +11,9 @@ typedef struct {
     unsigned char pad0[4]; int colour; unsigned char ticks, pad9; short timer;
     float size; VecQuad position; State_BE400 state;
 } Particle_BE400;
-extern void vec_transform_or_copy(void *, void *);
-extern void FastVecAdd(Vec4_BE400 *, Vec4_BE400 *, Vec4_BE400 *);
 extern int CollLine(Vec4_BE400 *, Vec4_BE400 *, int, int, int);
-extern void vec_clear_128(Vec4_BE400 *);
-extern void gravity_get_up_direction(char *, char *, int);
-extern void FastVecScale(Vec4_BE400 *, Vec4_BE400 *, float);
 extern int FastDecTimer(short *);
 extern void part_kill(void *);
-extern int gfx_pack_color_floats(float, float, float, float);
 extern Vec4_BE400 g_coll_hit_position;
 extern int g_ground_check_inhibit __attribute__((sda));
 

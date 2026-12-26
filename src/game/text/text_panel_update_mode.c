@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
+#include "game/text.h"
 
 extern void text_panel_update_fade(char *a0);
 
@@ -71,10 +73,8 @@ typedef struct {
     unsigned int levels;
 } Statistics;
 
-extern void widget_set_position(void *, float, float, float, float);
 /* The retail callee hands a value back in v0; the declaration says so because v0
    then stays the call's return register and is not handed to the tail's reloads. */
-extern char *text_format_location_name(void *, int);
 
 /* The three position pairs live in the program's own data, so they have no address
    of their own: each program reads them from its own bytes. */

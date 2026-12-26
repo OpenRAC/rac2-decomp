@@ -2,11 +2,10 @@
 #include "pvars/endako_boss.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern u8 *cam_alloc_override_slot_pal(s32 a0);
-extern f32 fast_arc_tan(f32 a, f32 b);
-extern f32 FastAddRotations(f32 a, f32 b);
-extern f32 fast_subtract_rotations(f32 a, f32 b);
 extern f32 math_approach_target_with_direction_mode(void *a0, void *a1, f32 a3, f32 a4, f32 a5, f32 a6, void *a2);
 extern f32 g_endako_boss_view_angle_x __attribute__((sda));
 extern f32 g_endako_boss_view_angle_y __attribute__((sda));

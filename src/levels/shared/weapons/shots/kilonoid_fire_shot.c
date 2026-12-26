@@ -18,7 +18,6 @@ extern float g_kilonoid_projectile_speed __attribute__((sda));
 extern float g_kilonoid_projectile_param __attribute__((sda));
 extern char g_cam_follow_matrix[];
 extern char g_default_vector[] __attribute__((sda));
-extern WeaponRow g_weapon_l00_table[];                   /* weapon table, 0xE0 bytes per entry */
 extern int g_game_l00_mode MACRO_ADDR;
 extern unsigned char g_kilonoid_weapon_index __attribute__((nosda)); /* weapon index of slot 0x1F */
 extern unsigned char *g_effect_param_pointer_b __attribute__((nosda));
@@ -83,7 +82,7 @@ void kilonoid_fire_shot(Moby *moby, EffectLauncherState *state)
         state->target = obj;
         if ((unsigned char)moby->next_seq != 2)
             ref_L00_003D40D8_03(moby, 2, 0, 5);
-        ref_L00_003D40D8_04(delta, moby->position, &g_hero.motion);
+        ref_L00_003D40D8_04(delta, moby->position, g_hero.motion.pos);
         angle = ref_L00_003D40D8_05(delta, moby->rot_rows[2]);
         if (g_game_l00_mode == 2 || moby->seq != moby->next_seq || (unsigned char)moby->seq != 2
             || !(angle > 1.1f))

@@ -1,19 +1,13 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/particle_burst_emitter.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_PAL_L00_003EEF94, the PAL copy of func_L00_003EACC0: the same C, where the frame counts
  * scale to 50 Hz (20 becomes 17, 300 becomes 250, and both func_002A7820 draws take
  * ((s32)(x) * 5 + 2) / 6) and the speed 0.41666669f becomes 0.50000006f. */
 
-extern int fast_dec_word_timer(int *);
-extern int math_random_int_range(int, int);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
 /* EE integer and floating-point argument banks retain their independent order. */
 extern void *aranos_spark_spawn(void *, void *, int, float, int, int);
 

@@ -1,12 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/math.h"
 /* func_L01_003CAFE0 needs -G16 small data, quadword copies and -g line labels
  * (the nop pairs before both div.s); -frac2-hazard-labels keeps the second
  * division guard's label on its padding.  The frame entries are block-local,
  * so local allocation ties them to their index chains. */
-#include "common.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
-
 
 extern unsigned char g_render_scales[];
 typedef struct { u8 prefix[8]; u16 first, second; u32 other; } FrameEntry;
@@ -37,10 +39,6 @@ extern unsigned short g_water_vu_data_size[];
 extern unsigned char g_water_vu_program[];
 extern void UpdateViewContext(void), gfx_build_view_matrices(void);
 extern void mem_copy_aligned(void *, void *, int), FastMemCopy(void *, void *, int);
-extern void VU1_addDataRef(unsigned int, unsigned int);
-extern void set_identity_matrix(float *);
-extern void FastVecScale(float *, float *, float);
-extern void multiply_matrix(float *, float *, float *);
 extern void oozla_run_asm_routine(unsigned char *, unsigned char *, unsigned char *, unsigned char *, unsigned char *, int, float);
 /* Builds the draw commands for the animated background water: it blends between two animation frames and adds the camera matrix. */
 void gfx_draw_animated_water_background(void)

@@ -2,14 +2,13 @@
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/camera.h"
 
 extern char g_camera_move_state[];
 extern Hero g_camera_player;
 extern float g_cam_ease_speed_a_min __attribute__((sda)), g_cam_ease_speed_b_min __attribute__((sda));
 extern float g_cam_ease_speed_a_max __attribute__((sda)), g_cam_ease_speed_b_max __attribute__((sda));
-extern float FastVecDot(void *, void *);
-extern float math_fabs(float);
-extern void follow_camera_set_distance(int, float, float);
 /* Picks the follow camera's easing speeds, slowing the movement when the hero is facing toward the camera. */
 void cam_follow_get_ease_speeds(char *obj, float *out1, float *out2)
 {

@@ -5,7 +5,6 @@
 #include "structs/pad.h"
 
 typedef struct { float f[4]; } __attribute__((aligned(16))) V;
-extern PadState g_pad_state;
 typedef struct { u8 pad[0x290]; short phase; } CamGlobal;
 extern CamGlobal D_L00_001B8C80_1;
 extern char *g_camera_def_table;

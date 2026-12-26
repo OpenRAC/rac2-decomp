@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 extern f32 g_spark_dir_speed_min __attribute__((sda));
 extern f32 g_spark_first_scale __attribute__((sda));
 extern s32 g_spark_first_part_id __attribute__((sda));
@@ -13,13 +14,7 @@ extern s32 g_spark_second_part_id[] MACRO_ADDR;
 extern s32 g_spark_first_kind_max[] MACRO_ADDR;
 extern s32 g_spark_second_kind_min[] MACRO_ADDR;
 extern s32 g_spark_second_kind_max[] MACRO_ADDR;
-extern void vec_random_direction(char *, f32, f32);
-extern s32 math_random_int_range(s32, s32);
-extern s32 math_random_int_below(s32);
 extern char *part_spawn_hero_relative(char *, char *, u32, u32, f32, u32, u32);
-extern void vec_clear_128(char *);
-extern void FastVecAdd(char *, char *, char *);
-extern f32 math_random_float_range(f32, f32);
 
 /* Emits one central particle and the configured ring of falling particles. */
 void EmitSnivelakFallingParticles(Moby *self) {

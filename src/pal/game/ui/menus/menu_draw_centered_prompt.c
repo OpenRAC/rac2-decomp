@@ -1,10 +1,9 @@
 #include "common.h"
+#include "game/text.h"
+#include "game/gameplay.h"
 
 extern void SetupGifPaging(int);
 extern void menu_draw_tab_screen_pal(void);
-extern char *GetLocalizedString(s32);
-extern void text_draw_right_aligned_small(int, int, u64, u8 *, int);
-extern void DoGifPaging(void);
 /* PAL's stored panel text position (455, 293). */
 extern int g_text_right_x_b __attribute__((sda));
 extern int g_text_right_y_b[] __attribute__((sda));

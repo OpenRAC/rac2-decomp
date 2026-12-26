@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/ambient_sound_surface.h"
 #include "pvars/hud_display.h"
@@ -9,6 +8,15 @@
 #include "structs/vector.h"
 #include "enums/hero_state.h"
 #include "enums/item_id.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/hero.h"
+#include "game/animation.h"
+#include "game/text.h"
+#include "game/ui.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosActorPlayVars {
@@ -49,23 +57,11 @@ typedef struct SndVars {
     /* 0x68 */ f32 unk_68;
 } SndVars;
 
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_range(int, int);
-extern int flag_set_first_pending(void *);
-extern void snd_stop_voice(int);
-extern SoundVoices g_sound_state;
 extern void gfx_draw_scrolling_surface_quad(void *);
 extern char g_tether_l14_origin_vec[];
 extern char g_hero_state_block[];
 extern void VU1_addGSregister(unsigned int, unsigned long);
 extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
 extern void draw_world_quad(void *, int, int);
 
 extern char g_hero_position[];
@@ -73,15 +69,7 @@ extern char g_identity_l14_matrix[] __attribute__((sda));
 /* The same entity-base pointer is read both absolutely and through $gp. */
 extern char *D_L14_001B259C_gp SDATA(D_L14_001B259C);
 extern char *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda));
-extern int moby_count_group_not_in_state(int, int);
-extern float vec_distance_xy(void *, void *);
-extern int flag_is_third_pending_set(void *);
-extern int IsPointInCuboid(void *, int);
-extern void anim_start_blended(void *, int, int, int);
 extern int coll_test_point(void *, float, int, void *);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
-                         float, float, float, float, int, float, int, int, int, int, int);
-extern void DeleteMoby(void *);
 
 typedef struct { VecQuad v[4]; } PrisonMatrix;
 typedef struct {
@@ -97,13 +85,8 @@ extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, floa
 extern float math_wrap_angle_full_turn(float);
 extern void part_draw_spark_quads(void *);
 extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
-extern int PlayMobySound(int, int, void *);
-extern int fast_dec_word_timer(void *);
-extern void group_sync_counter(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastAddRotations(float, float);
 extern void enemy_attach_turn_child_parts(void *, void *, int, void *, float);
-extern void value_set_and_smooth(void *, void *, int, int, float);
+extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
 
 extern char g_path_probe_direction[];
 
@@ -133,24 +116,19 @@ typedef struct {
 } PrisonHelpState;
 
 extern SubtitleHistory g_subtitle_history[];
-extern u8 g_item_slot_to_record[];
 extern unsigned char g_help_prompt_flags;
 extern u8 g_moby_group_flags[];
-extern WeaponRow g_item_l14_materials[];
+extern WeaponRow g_weapon_l14_table[];
 extern int g_shop_mode __attribute__((sda));
 extern short g_help_l14_prompt_flags[] __attribute__((sda));
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern int subtitle_request_voice_line(int, int);
-extern int flag_is_byte_set(void);
-extern int menu_seek_chain_entry(int, int);
 extern void gfx_run_screen_update_steps(int);
-extern void moby_rotate_about_point(void *, void *, float, float, float);
 
 /* True once the gadget in slot 10 has been upgraded. */
 static inline int prisonGadgetUpgraded(void)
 {
-    int level = g_item_l14_materials[g_item_slot_to_record[ITEM_WRENCH]].level;
+    int level = g_weapon_l14_table[g_item_slot_to_record[ITEM_WRENCH]].level;
 
     return level >= 2;
 }
@@ -379,13 +357,6 @@ void space_l14_tourist_update(Moby *self)
 
 /* func_L14_00423358 lives in L14_00423358-g8.c (small-data accesses). */
 
-extern int moby_step_at_own_position_factor(char *object, float factor);
-
-extern int moby_step_at_own_position(char *object);
-
-extern int moby_step_controller(char *object, char *bone, float factor);
-
-extern int moby_turn_toward_target_and_step(char *object, char *bone, float factor);
 
 /* The level's own jump table (the label of the data blob at 0x002AA360). */
 extern void *jtbl_002AA360[];
@@ -537,27 +508,15 @@ extern short g_current_music_id[];
 extern int g_pad_held_flags;
 extern u8 g_lift_scene_flag;
 
-extern int IsPointInCuboid(void *, int);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
 extern void moby_activate_group_entities(void *);
-extern void moby_set_flag_bit(void *, int);
 extern int level_l00_call_module_handler_with_arg_10(int, int);
-extern int flag_set_first_pending(void *);
 extern void SetHeroMode(int, int, void *);
-extern void script_queue_keyed_request(int, int);
 extern void part_update_slot_triggered_record(void *);
 extern int guard_is_defeated(void *);
-extern void moby_mark_table_entry_flagged(int);
-extern void level_capture_checkpoint_state(void *, void *);
 extern void hero_reset_carried_objects(int); /* the parameter is unused */
 extern int lift_is_moving(void *);
 extern void lift_request_start(void *);
-extern void DeleteMoby(void *);
 extern void lift_set_moving_state(void *);
-extern void moby_set_state(void *, int, int);
-extern s32 hero_l00_set_move_state(int, int);
-extern int fast_dec_word_timer(void *);
-extern float FastSin(float);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void snd_queue_level_jingle(Moby *);
 
@@ -565,8 +524,8 @@ extern void snd_queue_level_jingle(Moby *);
 void lift_scene_update(Moby *moby) {
     PrisonLiftState *state = moby->pvars;
     unsigned char *lift = g_moby_l14_pool + state->lift * 256;
-    unsigned char *panel = g_moby_l14_pool + state->panel * 256;
-    unsigned char *guard = g_moby_l14_pool + state->guard * 256;
+    Moby *panel = g_moby_l14_pool + state->panel * 256;
+    Moby *guard = g_moby_l14_pool + state->guard * 256;
     VecQuad pos;
 
     switch (moby->state) {
@@ -646,7 +605,7 @@ void lift_scene_update(Moby *moby) {
         }
         if (lift_is_moving(g_moby_l14_pool + state->panel * 256)) {
             moby_mark_table_entry_flagged(state->text64);
-            level_capture_checkpoint_state(guard + 0x10, guard + 0xF0);
+            level_capture_checkpoint_state(guard->position, guard->rot);
             state->nextState = 4;
             moby_set_state(moby, 6, -1);
         }
@@ -655,12 +614,12 @@ void lift_scene_update(Moby *moby) {
         if (flag_set_first_pending(moby)) {
             PrisonLiftEntity *beam;
             lift_request_start(panel);
-            if (guard != 0 && guard[0x20] != 0xFE && guard[0x20] != 0xFD)
+            if (guard != 0 && (guard->state) != 0xFE && (guard->state) != 0xFD)
                 DeleteMoby(guard);
             beam = (PrisonLiftEntity *)(g_moby_l14_pool + state->beam * 256);
             beam->target = 0;
             beam->flags = (beam->flags | 0x41) & ~0x1000;
-            hero_reset_position_and_direction(guard + 0x10, guard + 0xF0, 0x6F, 1);
+            hero_reset_position_and_direction(guard->position, guard->rot, 0x6F, 1);
             SetHeroMode(1, 0x3F, lift);
             if (g_current_music_id[0] != state->music7C)
                 script_queue_keyed_request(state->music7C, state->music88);
@@ -668,7 +627,7 @@ void lift_scene_update(Moby *moby) {
         part_update_slot_triggered_record(moby);
         if (IsPointInCuboid(g_hero_position, state->exitTrigger)) {
             moby_mark_table_entry_flagged(state->text58);
-            level_capture_checkpoint_state(&pos, panel + 0xF0);
+            level_capture_checkpoint_state(&pos, panel->rot);
             state->nextState = 5;
             moby_set_state(moby, 6, -1);
         }
@@ -814,7 +773,7 @@ void actor_update_walk_motion(Moby *self) {
         state->parts_angle = FastAddRotations(state->parts_angle, 0.01163553074002266f);
         enemy_attach_turn_child_parts(self, &state->body_parts, 0, delta, state->parts_angle);
     }
-    value_set_and_smooth(self, &state->joint7_turn, 7, 1, 2.0f);
+    joint_turn_set_cheat_scale(self, &state->joint7_turn, 7, 1, 2.0f);
 }
 
 extern void *func_801234F0(float scale);
@@ -1098,10 +1057,6 @@ void level_noop_handler_b(void *object)
 {
 }
 
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_range(int, int);
-extern int flag_set_first_pending(void *);
-extern void snd_stop_voice(int);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void gfx_draw_scrolling_surface_quad(void *);
 

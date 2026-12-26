@@ -1,7 +1,6 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
-extern int hero_slot_item_id(int index);
-extern void hero_steer_heading(int index, float a, float b, float c);
+#include "game/hero.h"
 
 /* Picks how quickly the hero turns, based on how fast the hero moves and the current state, then applies it. */
 void hero_set_turn_rates(void)

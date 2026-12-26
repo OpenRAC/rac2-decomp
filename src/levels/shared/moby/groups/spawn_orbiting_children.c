@@ -2,7 +2,7 @@
 #include "pvars/teleporter.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern float FastAddRotations(float,float);
+#include "vector_math.h"
 
 /* Create the three orbiting children with evenly spaced headings. */
 void SpawnOrbitingChildren(Moby *object)

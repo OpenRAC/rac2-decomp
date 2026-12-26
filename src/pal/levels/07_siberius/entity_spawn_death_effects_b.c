@@ -1,18 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "pvars/siberius_shooter_entity.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern void matrix_mul_vec3(VecQuad *, VecQuad *, char *);
 extern void SetDeathBits_pal(char *, int, int);
-extern void matrix_mul_vec3(VecQuad *, VecQuad *, char *);
-extern void FastVecAdd(VecQuad *, VecQuad *, char *);
 extern char *SpawnExplosion_pal(VecQuad *, int, int, int, int, int, int, int, float, float, int, int, int,
                           int);
-extern int PlayMobySound(int, int, char *);
-extern void vec_scale_to_length(VecQuad *, VecQuad *, float);
 extern void part_spawn_masked_debris_pal(char *, int, VecQuad *, float, float, float, float, int);
 
 /* func_L07_003EB838 is in L07_003EB838.c. */
@@ -37,10 +34,7 @@ void entity_spawn_death_effects_b_pal(Moby *moby)
     part_spawn_masked_debris_pal(moby, 0x7f8, (VecQuad *)direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xff);
 }
 
-extern void moby_set_state(int, int, int);
-extern int math_random_int_range(int, int);
 extern void *part_spawn_between_points_depth_push(char *, int, int, char *, int, int, int);
-extern void moby_set_state(int, int, int);
 
 /* Arm the object's mode ten and hand it to the shared launcher. */
 void entity_launch_member_b_pal(Moby *moby, int from_pos, int to_pos, int owner, int flag)

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
 
 
 typedef struct { long w[12]; } GsLoadImage __attribute__((aligned(16)));
@@ -65,8 +66,6 @@ typedef struct {
     int parts[0x46];       /* 0x74 */
 } PartsState;
 extern PartsState parts_state __asm__("D_001B8840");
-extern int load_start_disc_read(int, int, int);
-extern void FadeToBlack(int);
 
 /* Loads a set of parts from the disc into the record buffer and points each part at its data. */
 void load_parts_set_from_disc_pal(int index, int flag)

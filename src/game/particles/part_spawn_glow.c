@@ -1,3 +1,4 @@
+#include "common.h"
 #include "structs/particle.h"
 
 extern int ref_002BA8A0_01(float value); /* FloatToInt */
@@ -6,7 +7,7 @@ extern u8 *g_part_tex_glow;
 #define GLOW_LIFE 27 /* part_update_fading_texture counts on it */
 
 /* Spawns a glow of the given alpha 0.2 above a position. The caller's position is raised too. */
-void part_spawn_glow(float *position, int alpha)
+void part_spawn_ground_splash(float *position, int alpha)
 {
     Particle *particle = part_alloc(PARTICLE_FADING_TEXTURE);
     u8 texture;

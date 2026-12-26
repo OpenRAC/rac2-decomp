@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/audio.h"
+#include "game/moby.h"
 
 extern int g_current_map_index;
-extern float fast_vec_dist(void *, void *);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern float FastAddRotations(float, float);
-extern int table_find_last_used_entry(int);
-extern int math_random_int_below(int);
-extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9_pal(int, int);
 typedef struct L05Slot40 {
     int state;
@@ -18,8 +18,6 @@ typedef struct L05Slot40 {
     int pad18[4];
 } L05Slot40;
 extern L05Slot40 g_slot_value_table[];
-extern int snd_play_from_class_bank(int, int, char *, int);
-extern void DeleteMoby(void *);
 extern int g_active_effect_moby __attribute__((sda));
 extern void pickup_draw_glow_sprites_pal(char *);
 

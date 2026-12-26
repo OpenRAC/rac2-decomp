@@ -3,20 +3,12 @@
 #include "structs/hero.h"
 #include "pvars/mothership.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_L23_00418DC0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
-
-
-extern void FastVecSub(float *, const float *, const float *);
-
-extern void vec_scale_to_length(char *, char *, float);
-
-extern void FastVecAdd(char *, char *, char *);
-
-extern float fast_vec_dist(char *, char *);
 
 
 extern int *g_path_lists[];

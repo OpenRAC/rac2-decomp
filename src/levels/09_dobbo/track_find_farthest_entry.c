@@ -2,6 +2,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 /* func_L09_003FE3B0 and func_L09_003E3288 of L09_002F8BA0.c, in a unit of their own: retail's
    gcse ran on the unsplit flow graph here (-frac2-gcse-unsplit-edges, config/cflags.txt). With the
@@ -16,7 +21,6 @@ extern unsigned char *D_L09_001B285C_1[3] __attribute__((sda));
 extern int g_track_entry_ids[];
 extern char g_camera_l09_position[];
 
-extern float vec_distance_xy(void *, void *);
 
 extern unsigned char g_game_flag_table[];
 typedef struct { char pad[0x1bc]; unsigned short flag; char pad2[2]; unsigned int time; } DobboClock;
@@ -42,10 +46,6 @@ typedef struct {
 } RegionState;
 typedef struct { char pad[0x3d6]; short busy; } ScanVars;
 extern Moby *g_moby_record_table MACRO_ADDR, *g_moby_record_table_end MACRO_ADDR;
-extern int IsPointInCuboid(void *, int);
-extern int subtitle_request_voice_line(int, int);
-extern void value_set_entry_by_index(int, int);
-extern int snd_play_from_global_bank(int, int, void *);
 
 /* Goes through a list of moby indices (the last one has its top bit set) and returns the moby
    farthest from the camera on the ground plane, skipping those whose halfword at +0xB2 is in a
@@ -132,7 +132,7 @@ void region_scan_objects(Moby *object)
                 if (!s->count && !g_item_enabled_flags[ITEM_BOMB_GLOVE]) {
                     g_item_enabled_flags[ITEM_BOMB_GLOVE] = 1;
                     snd_play_from_global_bank(1, 0, 0);
-                    value_set_entry_by_index(0x1233, -1);
+                    msg_box_show_short_text_id(0x1233, -1);
                     g_region_scan_flag[0] = 1;
                 }
                 s->scan = 0;
@@ -142,14 +142,14 @@ void region_scan_objects(Moby *object)
     }
 
     if (!g_subtitle_history.flag && g_subtitle_pending_word < 0 && !g_status_flag_b[5]) {
-        if (IsPointInCuboid(&g_hero.motion, s->region[0]))
+        if (IsPointInCuboid(g_hero.motion.pos, s->region[0]))
             subtitle_request_voice_line(0xa02, 0x59);
     }
-    if (IsPointInCuboid(&g_hero.motion, s->region[1]))
+    if (IsPointInCuboid(g_hero.motion.pos, s->region[1]))
         s->entered = 1;
     if (g_hero.state.current == HERO_STATE_DYING && !g_hero.state_timer && s->entered)
         g_game_flag_table[0x7a]++;
-    if (g_player_state_shorts[4] <= 0 && IsPointInCuboid(&g_hero.motion, s->region[1])) {
+    if (g_player_state_shorts[4] <= 0 && IsPointInCuboid(g_hero.motion.pos, s->region[1])) {
         if (g_game_flag_table[0x7a] % 5 == 4 && !s->hint1c && g_hero.state.current != HERO_STATE_DYING) {
             if (g_subtitle_history.second >= 0)
                 subtitle_request_voice_line(0x9fb, 0x52);
@@ -157,11 +157,11 @@ void region_scan_objects(Moby *object)
             g_game_flag_table[0x7a]++;
         }
     }
-    if (IsPointInCuboid(&g_hero.motion, s->region[2])) {
+    if (IsPointInCuboid(g_hero.motion.pos, s->region[2])) {
         if (g_hero.state.current == HERO_STATE_DYING && !g_hero.state_timer)
             g_game_flag_table[0x79]++;
     }
-    if (!g_status_flag_b[7] && IsPointInCuboid(&g_hero.motion, s->region[2])) {
+    if (!g_status_flag_b[7] && IsPointInCuboid(g_hero.motion.pos, s->region[2])) {
         if (g_game_flag_table[0x79] % 5 == 4 && !s->hint18 && g_hero.state.current != HERO_STATE_DYING) {
             if (g_subtitle_history.third >= 0)
                 subtitle_request_voice_line(0x9fe, 0x55);
@@ -169,7 +169,7 @@ void region_scan_objects(Moby *object)
             g_game_flag_table[0x79]++;
         }
     }
-    if (IsPointInCuboid(&g_hero.motion, s->region[3])) {
+    if (IsPointInCuboid(g_hero.motion.pos, s->region[3])) {
         if ((!g_progress_statistics.flag || g_frame_counter - g_progress_statistics.time > 432000) &&
             g_game_flag_table[0x7d] < 3 && !s->hint14) {
             if (g_subtitle_history.first >= 0)

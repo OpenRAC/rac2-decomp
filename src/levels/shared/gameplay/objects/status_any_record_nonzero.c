@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "pvars/flying_enemy3987.h"
 #include "pvars/lightning_strip_call_ctor.h"
 #include "structs/moby.h"
@@ -22,12 +26,6 @@ extern short g_lightning_strip_timers[4];
 extern short g_lightning_strip_states[4];
 extern char g_lightning_l10_strip_points[];
 extern int FastDecTimer(short *);
-extern f32 math_random_float_range(f32, f32);
-extern f32 math_random_signed_float_range(f32, f32);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern void math_l00_interpolate_cubic_vector(void *, void *, void *, void *, void *, f32);
 
 typedef struct { int status; u8 reserved[36]; } GornStatusRecord156;
 
@@ -83,7 +81,6 @@ void *CreateEnergyStrip(void *position, void *direction, s32 duration, s32 kind,
 }
 
 extern void RebuildTimedLightningStripPoints(void *);
-extern void gfx_add_draw_callback_third(void *, void *);
 extern u8 g_lightning_draw_callback_data[];
 
 /* Refreshes and then hands the constructor at 0x0039D9C0 to the callback list. */
@@ -131,9 +128,6 @@ void RebuildTimedLightningStripPoints(void *object) {
 
 extern int g_lightning_strip_counter __attribute__((sda));
 
-extern int fast_dec_word_timer(void *);
-
-extern void DeleteMoby(void *);
 
 extern char g_lightning_l10_strip_points[];
 
@@ -161,11 +155,6 @@ void lightning_build_strip_from_records(Moby *moby) {
 
 /* func_L10_004190F0 lives in L10_004190F0.c. */
 
-extern char *moby_get_motion_data(void *);
-
-extern int math_random_int_below(int);
-
-extern int PlayMobySound(int, int, char *);
 
 /* The engine's effect call: four floats in $f12-$f15, the object in $a0 and seven
    words in $a1-$a3, $t0-$t2. The fourth float sits after the object arguments

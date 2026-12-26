@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 typedef struct {
     u8 dir[12];
     f32 decay;
@@ -25,8 +25,6 @@ typedef struct {
 } Effect;
 extern u8 *g_part_tex_growing_puff_table[];
 extern Effect *part_alloc(int);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
 extern int func_001163B0(void);
 
 /* Spawns a growing puff of smoke that starts small and grows to the given size over the given frames. */

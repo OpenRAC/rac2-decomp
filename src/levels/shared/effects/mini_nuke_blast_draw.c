@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/save.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MiniNuke2Vars {
@@ -9,11 +12,7 @@ typedef struct MiniNuke2Vars {
 } MiniNuke2Vars;
 
 
-
-extern int save_is_record_value(short id, int mode);
-extern int fast_bsphere_check(Vec4f *v, float scale);
 extern void blast_clear_state(void);
-extern void DeleteMoby(char *object);
 extern void blast_draw_ring_mesh_large(char *object);
 extern void blast_draw_ring_mesh_small(char *object);
 extern void blast_draw_screen_flash(char *object);

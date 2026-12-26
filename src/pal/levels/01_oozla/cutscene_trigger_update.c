@@ -1,12 +1,18 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/ui.h"
+#include "game/save.h"
+#include "game/camera.h"
+#include "game/text.h"
 
 /* func_PAL_L01_003D2EF0, the PAL copy of func_L01_003CEDA0: the same C, where the turn rate takes
    6/5, the subtitle timer's 180 frames and each read of the frame counter take the 5/6 scale. */
-extern void DeleteMoby(void *a0);
-extern void moby_set_state(void *a0, s32 a1, s32 a2);
 extern u8 *g_moby_l01_table __attribute__((sda));
 extern u8 g_swamp_cutscene_flag __attribute__((sda));
 extern u8 g_subtitle_history[];
@@ -16,19 +22,7 @@ extern int g_hero_l01_control_mode __attribute__((sda));
 extern int g_cutscene_flag __attribute__((sda));
 extern float g_hero_l01_reach_timer_b __attribute__((sda));
 extern u32 g_frame_counter __attribute__((sda));
-extern float FastAddRotations(float, float);
-extern int IsPointInCuboid(void *, int);
-extern int req_push_queue(void *, int);
-extern s32 req_launch_queued(void *);
 extern void part_spawn_sparkles_and_glow_rings_pal(void *);
-extern int game_is_either_mode_two(void);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
-extern void help_unlock_entry(int);
-extern int moby_handle_request_slot_state(int);
-extern void value_set_entry_by_index(int, int);
-extern int MemcardSave(int, int);
-extern void cam_lock_entry(int);
-extern int subtitle_request_voice_line(int, int);
 
 /* Cutscene trigger. When the hero walks into its zone it plays a movie, runs the level event and removes itself (PAL: 50 Hz timings). */
 void cutscene_trigger_update_pal(Moby *moby)
@@ -48,7 +42,7 @@ void cutscene_trigger_update_pal(Moby *moby)
         break;
     case 1:
         moby->rot[2] = FastAddRotations(moby->rot[2], 0.094247796f);
-        if (IsPointInCuboid(&g_hero.motion, *(int *)(vars + 4))) {
+        if (IsPointInCuboid(g_hero.motion.pos, *(int *)(vars + 4))) {
             vars = g_cutscene_vars;
             if (req_push_queue(vars, 0x26)) {
                 req_launch_queued(vars);
@@ -73,7 +67,7 @@ void cutscene_trigger_update_pal(Moby *moby)
         hero_reset_position_and_direction(anchor + 0x30, anchor + 0x70, 0x6F, 1);
         help_unlock_entry(0x24);
         moby_handle_request_slot_state(0x24);
-        value_set_entry_by_index(0x1225, -1);
+        msg_box_show_short_text_id(0x1225, -1);
         MemcardSave(0, -1);
         if (*(int *)(vars + 0xC) != -1) {
             vars = *(u8 **)(g_moby_l01_table + (*(int *)(vars + 0xC) << 8) + 0x68);

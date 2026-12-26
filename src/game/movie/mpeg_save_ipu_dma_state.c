@@ -1,14 +1,10 @@
-#include "ps2_hw.h"
-#include "names.h"
-#include "include_asm.h"
-
-extern int WaitSema(int value);
+#include "common.h"
+#include "game/gameplay.h"
 
 extern void func_00350808_1(int value);
 
 extern void mpeg_start_dma3(int value);
 
-extern void SignalSema(int value);
 
 /* snapshots five hardware registers into a structure, spins while one register's nibble stays set, snapshots five more and returns 1 */
 /* Saves the video decoder and DMA channel registers into the buffer, waiting for the decoder to finish first. */

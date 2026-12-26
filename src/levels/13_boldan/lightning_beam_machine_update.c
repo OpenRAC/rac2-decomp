@@ -1,16 +1,15 @@
 #include "common.h"
 #include "pvars/lightning_beam.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "game/render.h"
 
 extern s32 g_lightning_beam_countdown __attribute__((sda));
 extern s32 g_lightning_beam_machine_flag __attribute__((sda));
 extern s32 g_streak_fade_end __attribute__((sda));
 extern s32 g_lightning_beam_machine_blocked __attribute__((sda));
-extern s32 fast_bsphere_check(void *a0, f32 f12);
-extern s32 FastDecTimer(void *a0);
 extern void lightning_beam_build(u8 *a0);
 extern void streak_effect_update(u8 *a0);
-extern void gfx_add_draw_callback_third(void *a0, u8 *a1);
 extern u8 gfx_draw_electric_beam[];
 
 typedef struct {

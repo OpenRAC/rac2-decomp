@@ -1,19 +1,19 @@
-#include "names.h"
+#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 /* func_PAL_L00_0040AB80, the PAL copy of func_L00_00406150: the same C, where the spark timers get
  * the 50 Hz scale, the spawn step and its reach are scaled by 1.2f, the spawn lifetime drops from 30
  * to 25 and the per-frame 1/60 becomes 1/50. Twin of func_PAL_L00_003CA9E0. Spill slots follow gcse's
  * expression-table order, which depends on the insn count at gcse and on i's pseudo number: the
  * locals' initialisers and the function-scope declarations of color, count, a and b are part of
  * that. The spawn copies use qcopy_nc: the call that follows reads the copied vector itself. */
-#include "common.h"
 #include "pvars/sheepinator.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-typedef struct {
-    unsigned char b0, b1, b2, b3;
-} Particle;
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; Vec4 normal; char rest[0x30]; } Collision;
 typedef struct { int c[5]; } Colors;
 
@@ -66,28 +66,6 @@ extern void scrolling_ring_mesh_draw_pal();
 extern void ref_L00_00406150_00(void *, void *);
 extern Particle *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 extern Particle *part_spawn_owned_particle(float, float, void *, int, int, int, int, void *, int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int math_random_int_below(int);
-extern float IntToFloat(int);
-extern float FastVecLength(void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern float math_wrap_angle_to_pi(float);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern void transform_vector(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern int fast_dec_word_timer(void *);
-extern void vec_transform_or_copy(void *, void *);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern char *moby_get_private_value_0(char *);
-extern float math_random_float_range(float, float);
-extern float FastSin(float);
-extern float FastCos(float);
 extern int CollLine(void *, void *, int, void *, void *);
 
 /* Moves and bends the Sheepinator beam toward its target, adds sparks along it, and moves three travelling sparks. (PAL: 50 Hz timings) */
@@ -110,7 +88,7 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
     sheepinator_reset_beam(moby);
     g_sheepinator_spin_angle = math_wrap_angle_to_pi(g_sheepinator_spin_angle + g_sheepinator_beam_twist_rate);
     FastVecScale(bend_direction, moby->rot_rows[1], -g_sheepinator_segment_length);
-    if ((void *)state->owner != 0 && (target_info = moby_get_private_value_0((void *)state->owner)) != 0) {
+    if ((void *)state->owner != 0 && (target_info = moby_get_target_info((void *)state->owner)) != 0) {
         FastVecScale(scratch_a, state->owner->rot_rows[2], *(float *)(target_info + 0x10));
         FastVecAdd(beam_end, state->owner->position, scratch_a);
     } else {
@@ -211,18 +189,18 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
     if (math_random_int_below(2) == 0) {
         qcopy_nc(scratch_a, &g_sheepinator_ribbon_inner_points[11]);
         particle = part_spawn_ground_effect(scratch_a, 0x19, scale * 0.1f, scale, 0x7F103FFF, 0, sign, &g_default_vector, 0.003f, 1);
-        if (particle) particle->b2 = g_lightning_particle_bytes[0][7];
+        if (particle) particle->texture = g_lightning_particle_bytes[0][7];
         sign = -sign;
         particle = part_spawn_ground_effect(scratch_a, 0x19, scale * 0.07f, scale * 0.7f, 0x80808080, 1, sign, &g_default_vector, 0.003f, 1);
-        if (particle) particle->b2 = g_lightning_particle_bytes[0][7];
+        if (particle) particle->texture = g_lightning_particle_bytes[0][7];
     }
     if (math_random_int_below(2) == 0) {
         qcopy_nc(scratch_a, &g_sheepinator_ribbon_outer_points[11]);
         particle = part_spawn_ground_effect(scratch_a, 0x19, scale * 0.1f, scale, 0x80FF4F10, 0, sign, &g_default_vector, 0.003f, 1);
-        if (particle) particle->b2 = g_lightning_particle_bytes[0][7];
+        if (particle) particle->texture = g_lightning_particle_bytes[0][7];
         sign = -sign;
         particle = part_spawn_ground_effect(scratch_a, 0x19, scale * 0.07f, scale * 0.7f, 0x80808080, 1, sign, &g_default_vector, 0.003f, 1);
-        if (particle) particle->b2 = g_lightning_particle_bytes[0][7];
+        if (particle) particle->texture = g_lightning_particle_bytes[0][7];
     }
     FastVecSub(axis_a, &g_sheepinator_beam_points[1], g_sheepinator_beam_points);
     vec_scale_to_length(axis_a, axis_a, g_sheepinator_beam_segment_length * 1.2f);
@@ -241,9 +219,9 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
         count = FloatToInt(dist * 1.2f / (g_sheepinator_beam_segment_length * 1.2f));
         if ((void *)state->owner != 0) count *= 3;
         particle = part_spawn_owned_particle(scale * 0.1f, scale, scratch_a, count, color, 0, sign, up, (int)(void *)state->owner);
-        if (particle) particle->b2 = g_lightning_particle_bytes[0][6];
+        if (particle) particle->texture = g_lightning_particle_bytes[0][6];
         particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, scratch_a, count, 0x7F7F7F7F, 1, -sign, up, (int)(void *)state->owner);
-        if (particle) particle->b2 = g_lightning_particle_bytes[0][6];
+        if (particle) particle->texture = g_lightning_particle_bytes[0][6];
         }
     }
     if (fast_dec_word_timer(&g_sheepinator_spark_cooldown)) {

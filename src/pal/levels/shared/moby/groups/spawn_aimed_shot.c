@@ -1,24 +1,17 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/save.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/lancer.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
-extern char *moby_get_private_value_0(char *);
-extern void gravity_get_up_direction(void *, void *, int);
-extern int save_is_record_value(int, int);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 extern int part_alloc_effect_slot(void *, float, float, float, void *);
-extern void math_compute_aim_direction(void *, void *, float, float, float);
 extern void ref_L00_0041EB38_00(void (*)(void *), void *);
 extern void shot_update_and_draw_trail_pal(void *);
 typedef struct {
@@ -36,14 +29,13 @@ typedef struct {
     float step;                    
     float fade;                    
 } ShotState;
-extern WeaponRow g_weapon_l00_table[];
 extern char g_projectile_weapon_info[];
 extern float g_shot_l00_speed_scale __attribute__((sda));
 extern float g_shot_trail_scroll_offset __attribute__((sda));
 extern unsigned int g_shot_trail_slot_index __attribute__((sda));
 
 /* Spawn object 0xC89 at origin, aimed along the owner, at target or along the hero. */
-char *SpawnAimedShot_pal(VecQuad *origin, Moby *owner, char *target)
+char *SpawnAimedShot_pal(VecQuad *origin, Moby *owner, Moby *target)
 {
     VecQuad normal, position;
     Moby *object;
@@ -69,10 +61,10 @@ char *SpawnAimedShot_pal(VecQuad *origin, Moby *owner, char *target)
             *(VecQuad *)object->position = *origin;
         } else {
             if (target) {
-                char *point = target + 0x10;
+                char *point = target->position;
 
                 qcopy(&position, point);
-                collision = moby_get_private_value_0(target);
+                collision = moby_get_target_info(target);
                 if (collision) {
                     gravity_get_up_direction(point, &normal, 1);
                     FastVecScale(&normal, &normal, *(float *)(collision + 0x10));
@@ -95,7 +87,7 @@ char *SpawnAimedShot_pal(VecQuad *origin, Moby *owner, char *target)
         object->state = 0;
         state->target = target;
         if (target) {
-            collision = moby_get_private_value_0(target);
+            collision = moby_get_target_info(target);
             if (collision)
                 *(unsigned short *)(collision + 0x1E) |= 0x80;
         }

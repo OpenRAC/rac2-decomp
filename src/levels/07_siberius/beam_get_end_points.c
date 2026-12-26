@@ -1,10 +1,8 @@
 #include "common.h"
 #include "pvars/siberius_beam.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
 
 /* Gets the world positions of the two ends of the beam, following its support object if it has one. */

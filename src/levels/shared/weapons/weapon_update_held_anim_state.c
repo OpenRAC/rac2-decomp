@@ -4,6 +4,7 @@
 #include "common.h"
 #include "structs/camera.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
 
 /* The animation state at +0x60 of the object's state. */
@@ -20,7 +21,6 @@ typedef struct {
     u8 flag;                      /* 0xD7 */
 } Anim;
 
-extern float IntToFloat(int);
 extern int FastDecTimer(void *);
 extern void cam_compute_offset(void *, int, float);
 extern int g_weapon_anim_skip_flag __attribute__((sda));

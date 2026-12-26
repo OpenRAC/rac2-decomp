@@ -1,16 +1,14 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/animation.h"
 
 extern int g_chainblade_story_active __attribute__((sda));
 extern int g_boss_damage_totals[];
 extern float g_camera_l02_position[4];
-extern int FloatToInt(float);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(char *);
-extern void *moby_get_hit(char *, int, int);
-extern int moby_apply_damage_to_object(char *, void *, int);
-extern void anim_start_blended(char *, int, int, int);
 extern void brawler_advance_damage_stage(char *);
 extern void arena_set_current_boss(void *, void *);
 extern void chainblade_reset_to_idle(char *);
@@ -19,7 +17,7 @@ extern int weapon_select_aim_target(char *, int, int, int, float, float);
 /* Sets up the Chainblade's starting values on its first frame, then handles the hits it takes and the hurt animations. */
 void chainblade_handle_hits(Moby *self) {
     ChainbladeVars *state = self->pvars;
-    char *damage;
+    Impact *damage;
 
     if (self->state == 0) {
         g_chainblade_story_active = 1;
@@ -59,15 +57,15 @@ void chainblade_handle_hits(Moby *self) {
         if (damage) {
             if (self->state < 5 ||
                 (self->state == 10 && state->previous_state < 5))
-                *(int *)(damage + 0x2C) = 0;
+                *(int *)((char *)damage + 0x2C) = 0;
             {
-                Moby *source = *(char **)(damage + 0x20);
+                Moby *source = damage->source;
                 if (source) {
                     if (source->oclass == 0xC89 /* moby class 3209 */ || source->oclass == 0xBFE /* moby class 3070 */)
-                        *(float *)(damage + 0x2C) *= 0.3f;
+                        damage->damage *= 0.3f;
                 }
             }
-            g_boss_damage_totals[state->info.hit_kind] += (int)(*(float *)(damage + 0x2C) * 32.0f);
+            g_boss_damage_totals[state->info.hit_kind] += (int)(damage->damage * 32.0f);
         }
         if (moby_apply_damage_to_object(self, &state->reaction.fade.timer, 0)) {
             if (self->collision == 0)

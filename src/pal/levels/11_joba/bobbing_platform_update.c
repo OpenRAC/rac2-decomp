@@ -2,13 +2,10 @@
 #include "pvars/bobbing_platform.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
-extern void DeleteMoby(void *);
-extern int PlayMobySound(int, int, char *);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern void vec_scale_to_length(float *, float *, float);
-extern void FastVecAdd(float *, float *, float *);
 
 /* Makes the object bob out and back along its direction in a smooth wave, restarting its sound each cycle (PAL: 50 Hz step sizes). */
 void bobbing_l11_platform_update_pal(Moby *object) {

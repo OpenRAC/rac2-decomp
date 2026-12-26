@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern int g_shadow_splice_enabled[] __attribute__((sda));
 extern int g_shadow_splice_tag[] __attribute__((sda));

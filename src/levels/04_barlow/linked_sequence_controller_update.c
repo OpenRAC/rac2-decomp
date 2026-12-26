@@ -3,6 +3,12 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
 
 typedef struct {
     char pad[0x284];
@@ -12,21 +18,10 @@ typedef struct {
 
 extern char *g_moby_l04_pool __attribute__((sda));
 extern char *g_linked_record_table[] __attribute__((sda));
-extern SoundVoices g_sound_state;
 extern HeroD740 g_camera_l04_state;
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
-extern int moby_count_group_not_in_state(int, int);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern int IsPointInCuboid(void *, int);
-extern void cam_lock_entry(int);
 extern int cam_is_trigger_ready(int);
-extern void moby_mark_table_entry_flagged(unsigned int);
-extern void level_capture_checkpoint_state(void *, void *);
-extern int snd_start_in_slot(int, int, void *);
-extern void moby_set_flag_bit(void *, int);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
-extern void snd_stop_voice(int);
 
 /* Controls a sequence of linked objects: waits for them to finish, plays a camera move, then puts the player at a saved spot. */
 void linked_sequence_controller_update(Moby *moby)
@@ -55,7 +50,7 @@ void linked_sequence_controller_update(Moby *moby)
                     snd_play_from_class_bank(0, 0, part_a, 0xCE6);
                 part_a->state = 2;
                 *(u8 *)(part_b + 0x20) = 2;
-                if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index) &&
+                if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) &&
                     !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 128)) {
                     cam_lock_entry(vars->camera);
                     moby->state = 2;
@@ -81,7 +76,7 @@ void linked_sequence_controller_update(Moby *moby)
                 }
             }
         } else if (vars->kind == 0 &&
-                   IsPointInCuboid(&g_hero.motion, vars->cuboid_index) &&
+                   IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) &&
                    !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 128)) {
             cam_lock_entry(vars->camera);
             moby->state = 2;

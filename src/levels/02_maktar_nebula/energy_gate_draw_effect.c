@@ -5,6 +5,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EnergyGateVars {
@@ -35,18 +39,7 @@ extern const EffectQuad g_energy_gate_right_quad;
 extern u32 g_energy_gate_primary_packet_flags __attribute__((sda));
 extern u32 g_energy_gate_secondary_packet_flags __attribute__((sda));
 extern Vec4 g_camera_l02_position;
-extern void copy_matrix_rotation(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
-extern void FastVecScale(void *, void *, float);
-extern float FastSin(float);
-extern u32 FastTweenColor(u32, u32, float);
-extern void FillQuadPacket(EffectPacket *, u32, u32, float *, Vec4 *, s32);
-extern void *memset(void *, s32, u32);
-extern void euler_rotation_basis(void *, void *);
-extern void gfx_transform_and_draw_entries(EffectPacket *, s32, void *, s32, void *);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Render seven related quads with scrolling UVs and two expanding wave pairs. */
 void energy_gate_draw_effect(Moby *object)

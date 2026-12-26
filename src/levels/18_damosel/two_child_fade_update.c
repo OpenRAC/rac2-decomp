@@ -1,15 +1,11 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/voice.h"
-extern void moby_set_state(void *,int,int);
-extern int flag_set_first_pending(void *);
-extern int snd_start_in_slot(int,int,void *);
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 extern void part_l18_spawn_random_burst(void *);
-extern void snd_stop_voice(int);
-extern float FastAddRotations(float,float);
-extern float IntToFloat(int);
-extern float FastDiffRots(float,float);
-extern int math_lerp_int_fraction(int,int,float);
 extern float g_fade_angle_start __attribute__((sda)), g_fade_angle_end __attribute__((sda)), g_fade_saved_scale __attribute__((sda));
 extern int g_fade_duration_frames __attribute__((sda));
 extern int g_fade_color_start[] __attribute__((sda)), g_fade_color_end[] __attribute__((sda));
@@ -18,7 +14,6 @@ extern u8 g_fade_alpha_start __attribute__((sda)), g_fade_alpha_end __attribute_
 extern u8 *g_moby_l18_table;
 extern float g_burst_origin_position[] MACRO_ADDR;
 extern float g_fade_child_value;
-extern SoundVoices g_sound_state;
 typedef struct {
     int child[2];
     int color[2];

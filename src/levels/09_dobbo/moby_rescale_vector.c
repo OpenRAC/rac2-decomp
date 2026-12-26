@@ -2,6 +2,8 @@
 #include "pvars/beam_link.h"
 #include "pvars/patrol_drone.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* This file holds the bodies of L09_002F8BA0.c that address a global through
    $gp: the level's small-data area. It is compiled with -G8 (tools/build.py
@@ -13,9 +15,6 @@
 /* The level's per-frame step coefficient, reached as 0x1EF8($gp). */
 extern f32 g_rescale_vector_factor __attribute__((sda));
 
-extern void FastVecSub(f32 *, const f32 *, const f32 *);
-extern void FastVecScale(char *, char *, f32);
-extern void FastVecAdd(char *, char *, char *);
 
 /* Rescales the object's vector: the sub-object's pair of points is differenced
    into a 16-byte frame local, that difference is scaled by the level's step
@@ -36,7 +35,6 @@ void moby_rescale_vector(unsigned char *moby) {
 extern int g_light_ring_point_count __attribute__((sda));
 extern int g_color_pulse_colors[];
 extern int g_color_pulse_phases[];
-extern int FloatToInt(float);
 
 /* Advances the object's pulse timer by half a step (wrapping it to zero at 1.0) and adds its integer
    part (FloatToInt, so one step every other frame) to every live phase in the D_L09_002A27A0 table.
@@ -108,10 +106,6 @@ void group_flag_peers(Moby *moby) {
 /* The level's other per-frame coefficient, reached as 0x1F14($gp). */
 extern f32 g_blend_target_height_offset __attribute__((sda));
 
-extern void matrix_from_basis_rows(f32 *, f32 *);
-extern void transform_vector(f32 *, f32 *, f32 *);
-extern void matrix_mul_vec3(f32 *, f32 *, f32 *);
-extern f32 math_fabs(f32);
 
 /* Turns the object's pair of points into a vector, takes the angle of the
    result against the object's own angle and adds the scaled difference to it.

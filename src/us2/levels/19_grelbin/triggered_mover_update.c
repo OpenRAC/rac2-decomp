@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/collision.h"
+#include "game/audio.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -35,7 +36,6 @@ extern Transform *g_waypoint_table MACRO_ADDR;
 extern u8 *g_moby_l18_table;
 extern int g_hero_l18_attached_flag NOT_SDA;
 extern void moby_set_state(void *,int,int);
-extern int coll_point_inside_region(void *,int);
 extern void DeleteMoby(void *);
 extern int flag_is_third_pending_set(void *),flag_set_first_pending(void *);
 extern void moby_mark_table_entry_flagged(int);
@@ -44,9 +44,8 @@ extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float);
 extern void SpawnExplosionEffects(void *,void *,void *,float,float,float,float,float,int,int,int,int,int,int,int,int,int,float,float);
 extern void part_spawn_masked_debris(void *,int,float,float,float,float,void *,int);
-extern int PlayMobySound(int,int,void *);
 extern float FastCos(float),math_move_angle_toward_target(float,float,float);
-extern void hero_detach_from_object_us2(int),mat_combine_and_store(void *,void *,void *,void *);
+extern void hero_detach_from_object_us2(int),moby_ride_from_poses(void *,void *,void *,void *);
 
 /* Updates a mover (moby class 4333): it waits for a trigger or a hit, then glides smoothly to its target spot and turn, and flags a linked object when done (USA v2.00 copy). */
 void triggered_l19_mover_update_us2(Moby *obj)
@@ -72,7 +71,7 @@ void triggered_l19_mover_update_us2(Moby *obj)
         *(VecQuad *)&state->angle_70 = *(VecQuad *)obj->rot;
         if (g_trigger_l18_flags.flags[state->unk_8C] ||
             (B(obj,0xB0)!=255 && B((u8 *)state,0x92) && (g_moby_group_flags[B(obj,0xB0)+g_current_map_index*16]&128)) ||
-            (state->unk_98!=-1 && coll_point_inside_region(&g_hero.motion,state->unk_98))) {
+            (state->unk_98!=-1 && coll_point_inside_region(g_hero.motion.pos,state->unk_98))) {
             qcopy_nc(obj->position,g_waypoint_table[state->unk_80].position);
             qcopy_nc(obj->rot,g_waypoint_table[state->unk_80].rotation);
             obj->flags|=2;
@@ -85,7 +84,7 @@ void triggered_l19_mover_update_us2(Moby *obj)
             B(g_moby_l18_table+state->unk_8C*256,0x20)!=254 &&
             B(g_moby_l18_table+state->unk_8C*256,0x20)!=253 &&
             !(B(obj,0xB0)!=255 && B((u8 *)state,0x92) && (g_moby_group_flags[B(obj,0xB0)+g_current_map_index*16]&128)) &&
-            (state->unk_98==-1 || !coll_point_inside_region(&g_hero.motion,state->unk_98))) goto effects;
+            (state->unk_98==-1 || !coll_point_inside_region(g_hero.motion.pos,state->unk_98))) goto effects;
         if (state->unk_94!=-1) B(g_moby_l18_table+state->unk_94*256,0xBC)=1;
         if (B((u8 *)state,0x93)) moby_mark_table_entry_flagged(B(obj,0xB0));
         moby_set_state(obj,2,-1);
@@ -128,6 +127,6 @@ void triggered_l19_mover_update_us2(Moby *obj)
     }
     if (B(obj,0x20)<3) {
         FastVecSub(delta,obj->position,old_position);
-        mat_combine_and_store((u8 *)state+0x20,delta,old_rotation,obj->rot);
+        moby_ride_from_poses((u8 *)state+0x20,delta,old_rotation,obj->rot);
     }
 }

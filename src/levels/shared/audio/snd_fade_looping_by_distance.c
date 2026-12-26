@@ -2,11 +2,9 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern SoundVoices g_sound_state;
 extern const char g_str_sound_fade_debug[];
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
 extern void STUB_printf(const char *, ...);
 /* The sound table owner has unknown complete extent. Retail indexes 112-byte
  * records and accesses halfword +0x7e and words +0x84/+0x88 of that address view.

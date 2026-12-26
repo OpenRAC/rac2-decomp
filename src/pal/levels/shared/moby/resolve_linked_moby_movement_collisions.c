@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/collision.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
@@ -16,26 +20,9 @@ extern float g_ship_hit_damage __attribute__((sda));
 extern float g_ship_beam_step_distance __attribute__((sda));
 extern float g_ship_up_offset __attribute__((sda));
 extern int g_ship_record_word __attribute__((sda));
-extern int fast_dec_word_timer(void *);
-extern int coll_test_point(void *, int, void *, float);
 extern void hero_apply_damage_pal(float);
 extern void ship_start_record_playback_pal(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecLength(void *);
-extern float IntToFloat(int);
-extern float FastVecDot(void *, void *);
-extern float math_fabs(float);
-extern float fast_vec_dist(void *, void *);
-extern int FloatToInt(float);
-extern int GetCollHitMaterial(void);
-extern int level_has_pending_inner_flag(void *);
 extern int hero_is_state_flag_set(void);
-extern int actuator_play_waves(void *);
-extern void euler_rotation_basis(void *, void *);
-extern void QueueMobyImpact(void *, void *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void part_spawn_impact_trail(void *);
 

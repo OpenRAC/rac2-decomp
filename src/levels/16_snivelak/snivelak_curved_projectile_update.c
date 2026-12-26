@@ -2,6 +2,11 @@
 #include "common.h"
 #include "pvars/curved_projectile.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/particles.h"
 
 /* Per-segment tuning tables (three entries each), read $gp-relative through explicit SDATA
    views: the blend limits in degrees and the blend gains per second, then the weight above
@@ -10,18 +15,8 @@ extern f32 D_L16_001B1C40_gp[] SDATA(D_L16_001B1C40);
 extern f32 D_L16_001B1C50_gp[] SDATA(D_L16_001B1C50);
 extern f32 g_curved_projectile_weight_limit __attribute__((sda));
 extern char g_camera_l16_position[];
-extern float math_step_value_toward_target(char *, char *, f32, f32, f32, f32);
-extern void FastVecSub(char *, char *, char *);
-extern void FastVecScale(char *, char *, f32);
-extern void FastVecAdd(char *, char *, char *);
 extern void EmitSnivelakFallingParticles(char *);
-extern void *moby_get_hit(char *, u32, s32);
 extern char *SpawnExplosion(char *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
-extern void DeleteMoby(char *);
-extern s32 coll_test_point(char *, s32, char *, f32);
-extern void moby_set_state(char *, s32, s32);
-extern void vec_scale_to_length(char *, char *, f32);
-extern char *part_spawn_blast_effect_moby(char *, char *, char *, f32);
 extern s32 coll_sweep_from_object(char *, char *, f32, u32, s32, s32, s32, f32, f32);
 
 /* Blends three motion segments and finishes with the object's destruction effect. */

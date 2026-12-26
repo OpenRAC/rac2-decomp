@@ -1,19 +1,18 @@
 #include "common.h"
+#include "enums/cheat.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/audio.h"
 
-extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
+extern unsigned char g_cheats[] __attribute__((sda));
 extern void func_002A0F48(char *);
 extern void hero_queue_glow_draw_routine(void);
-extern void moby_transform_joint_point(char *, int, char *);
-extern void copy_matrix3x4(void *, void *);
-extern float ApproachValue(float *, float, float);
-extern float FastAddRotations(float, float);
 extern int FastDecTimer(short *);
-extern int PlayMobySound(int, int, char *);
-extern float FastSin(float);
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
 
 /* Create and pose the hero effect object, then advance and blend its colors. */
 void UpdateHeroJointEffect(void)
@@ -55,7 +54,7 @@ void UpdateHeroJointEffect(void)
             copy_matrix3x4(g_hero.antenna_moby->rot_rows, matrix);
             func_002A0F48(g_hero.antenna_moby);
             scale = 1.7f;
-            if (g_unlocked_item_flags[3])
+            if (g_cheats[CHEAT_BIG_HEAD_CLANK])
                 scale = 3.1f;
             if (g_hero.antenna_flash_timer)
                 scale *= 1.4f;

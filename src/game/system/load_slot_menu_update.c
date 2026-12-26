@@ -2,6 +2,8 @@
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/memcard.h"
+#include "game/audio.h"
+#include "game/ui.h"
 
 /* func_002DCFE8 in its own unit: retail reads its small scalars absolute and through $gp, so
    the file is compiled at -G32 (config/cflags.txt). */
@@ -10,7 +12,6 @@ typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; } SaveMen
 
 extern MenuSystem g_menu_system;
 extern PadState g_pad_state;
-extern MemoryCardState g_memcard_state;
 extern UiState *g_ui;
 extern int g_map_state_flag;
 extern int g_save_menu_flags;
@@ -26,17 +27,10 @@ extern char g_save_packet_scratch[];
 extern char g_page_title_load[];
 extern char g_page_load[];
 extern void popup_set_row(char *, int);
-extern void snd_set_default_group_volumes(void);
-extern int snd_pump_music_and_disc_read(int);
-extern void snd_SetPlaybackMode(int);
 extern void load_data_and_setup_callback(void);
-extern int menu_send_request(int, char *);
 extern void save_build_packet(char *);
 extern void menu_init_block_fields(void);
 extern int request_begin_slot(int, int, int, int, int);
-extern int menu_get_counter(void);
-extern int menu_get_mode(void);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 
 /* Handles the load-game slot menu: moves the cursor over the four slots and starts loading the chosen one. */
 int load_slot_menu_update(SaveMenu *menu)

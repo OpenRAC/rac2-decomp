@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 typedef struct {
     int color;          /* 0x00 */
@@ -22,16 +25,7 @@ typedef struct {
 } ParticleConfig;
 
 extern const ParticleConfig g_burst_particle_config;
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int func_001163B0(void);
-extern int FloatToInt(float);
-extern u8 *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 
 /* Shoots out a burst of coloured particles from the moby. */
@@ -40,7 +34,7 @@ void part_l01_spawn_burst(Moby *source)
     float pos[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
     float acc[4] __attribute__((aligned(16)));
-    u8 *particle;
+    Particle *particle;
     Moby *owner = source;
     int color = g_burst_particle_config.color, color2 = g_burst_particle_config.color2, flag, x, y, z;
     int i, count;
@@ -77,6 +71,6 @@ void part_l01_spawn_burst(Moby *source)
         z = FloatToInt(math_random_float_range(g_burst_particle_config.z[0], g_burst_particle_config.z[1]));
         particle = part_spawn_trail(pos, vel, acc, color, color2, x, y, z, -1);
         if (particle && flag)
-            particle[3] = 0x48;
+            particle->blend = 0x48;
     }
 }

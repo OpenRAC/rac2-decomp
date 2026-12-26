@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 extern int FastDecTimer(short *);
-extern void FastVecAdd(char *, char *, char *);
 extern void part_kill(void *);
 extern unsigned char *g_part_tex_falling_drift_table[];
 extern float g_falling_spin_param __attribute__((sda));

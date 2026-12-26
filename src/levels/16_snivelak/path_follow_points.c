@@ -6,6 +6,16 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/hero.h"
+#include "game/save.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "game/camera.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct CleanUpVars {
@@ -44,43 +54,15 @@ extern float func_313F38(float, float);
 
 extern void func_41F1F0(void *, void *, void *, s32, float, float);
 
-extern void FastVecCross(void *, void *, void *);
-
-extern void vec_set_direction_with_complement(void *, void *, float);
-
-extern void moby_set_state(void *, s32, s32);
-
-extern void moby_transform_joint_point(void *, s32, void *);
 
 extern void func_002A0F48(void *);
 
-extern void copy_matrix3x4(void *, void *);
-
-extern void anim_start_blended(void *, s32, s32, s32);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern void vec_scale_to_length(void *, void *, float);
-
-extern float fast_vec_dist(void *, void *);
-
-extern float vec_distance_xy(void *, void *);
-
-extern int hero_set_control_motion_and_step(void *, void *);
 
 extern void part_start_record_effect_by_index(s32, s32);
 
-extern void script_queue_keyed_request(s32, s32);
 extern u8 *g_beam_definition_table[] __attribute__((sda));
 extern u8 g_snivelak_boss_state;
 
-extern void moby_set_flag_bit(void *, s32);
-
-extern void level_capture_checkpoint_state(void *, void *);
-
-extern void DeleteMoby(void *);
-
-extern int MemcardSave(s32, s32);
 
 extern void snd_play_unplayed_voice_line(Moby *, s32, s32);
 extern void RequestVoiceLine(Moby *, s32);
@@ -91,25 +73,12 @@ extern void SetMobyAndGroupsEnabled(u8 *, s32);
 
 extern void moby_spin_group_entities(void *, float);
 
-extern void moby_mark_flag_and_append_to_list(s32);
-
-extern s32 fast_dec_word_timer(void *);
 
 extern void snivelak_sync_child(u8 *);
 
-extern void AttachManipulator(u8 *, s32, void *);
-
-extern void build_axis_rotation_quaternion(void *, s32, float);
-
-extern float fast_subtract_rotations(float, float);
 
 extern void make_hit_descriptor(void *, u8 *, s32, void *, float);
 
-extern void FastVecAdd(void *, void *, void *);
-
-extern float math_fabs(float);
-
-extern void QueueMobyImpact(s32, void *);
 
 /* func_L16_00403900 is in L16_00403900-update-g8.c. */
 
@@ -152,14 +121,8 @@ s32 path_follow_points(Moby *moby)
 
 /* func_L16_0040C840 is in L16_0040C840-g8.c. */
 
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern s32 FloatToInt(float);
 extern s32 g_frame_l16_counter MACRO_ADDR;
-extern float FastSin(float);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern void snivelak_emit_fire_burst(u8 *);
-extern void moby_update_ground_check(void *);
-extern s32 moby_apply_damage_to_object(void *, void *, s32);
 extern void group_wake_members(Moby *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 extern float g_camera_l16_position[];
@@ -266,8 +229,6 @@ void snivelak_copy_position_pair_after_setup(Moby *moby)
 /* func_L16_00410CC0 is defined in L16_00410CC0.c. */
 
 extern s32 turret_get_model_index(void *);
-extern s32 IsPointInCuboid(void *, s32);
-extern s32 math_random_int_below(s32);
 
 /* Picks the row of the level's table that is closest to the handle, then, from a random
    start, the first other usable row, and copies it into the state's slot at 0x200. */
@@ -394,7 +355,6 @@ void anim_play_on_self_or_child(Moby *moby, s32 animation, s32 duration, float f
 /* func_L16_00412AF0 is defined in L16_00403900-g8.c (this unit has no $gp access for it). */
 
 
-extern MusicStreamState g_music_state;
 extern int g_snivelak_anim_params[];
 extern void func_002A6170(void *);
 
@@ -500,7 +460,7 @@ void snivelak_clean_up_boss_and_free(Moby *moby) {
     g_snivelak_boss_state = 2;
     moby_spin_group_entities(g_moby_instance_table[0] + (vars->unk_190 << 8), 0.0f);
     part_start_record_effect_by_index(vars->unk_188, vars->unk_18C);
-    level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+    level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
     moby_mark_flag_and_append_to_list(0x11);
     if (vars->unk_1F0 != 0)
         DeleteMoby((void *)vars->unk_1F0);
@@ -517,16 +477,7 @@ void snivelak_clean_up_boss_and_free(Moby *moby) {
 
 /* func_L16_004130B0 is in L16_004130B0-qcopy.c. */
 
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void *moby_get_hit(void *, s32, s32);
-extern s32 coll_test_point(void *, s32, void *, float);
-extern char *part_spawn_blast_effect_moby(void *, void *, void *, float);
 extern int coll_sweep_from_object(void *, void *, s32, s32, s32, s32, float, float, float);
-extern void mat_get_euler_angles(void *, void *);
-extern void vec_random_direction(void *, float, float);
-extern float math_random_float_range(float, float);
-extern char *cam_moby_create(void *, s32, s32, s32, void *, void *, void *, s32, float, float);
 
 /* State 0: moves by the state's velocity and frees itself when the state's timer (+0x30)
    runs out, unless +0x31 is set. State 2: moves, lowers the velocity's third component by

@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* Qwen draft (branch qwen/autonomy, 3d350393), checked by tools/check.py */
 extern int __cmpdf2(long long, long long);

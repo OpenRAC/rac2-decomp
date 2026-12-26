@@ -3,19 +3,17 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* Its first two callees differ by level (ref_ names); func_L00_002ADF80 is C in
    L00_002A6420.c with the same 27 places. */
 
 
-
 extern void hero_update_model_tilt(void);
 extern void hero_update_model_wobble(void);
-extern void mem_copy_aligned(void *, void *, int);
 extern void func_002A0F48(void *);
-extern void hero_apply_mode_transform_reversed(void *, void *, float);
-extern void vec_store_transformed_entry(void *, int, void *, float, float);
-extern int hero_is_in_special_kind_or_mode(void);
 
 
 /* Copies the hero position and facing onto the hero object each frame. When it is on the ground it updates the two foot contact points. */

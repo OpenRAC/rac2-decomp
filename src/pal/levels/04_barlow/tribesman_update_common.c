@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "pvars/barlow_tribesman.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,19 +12,14 @@ extern u8 *g_moby_l04_pool;
 extern u16 *g_moby_l04_group_lists[] NOT_SDA;
 extern u8 g_str_tribesman_debug_format[] NOT_SDA, g_str_tribesman_update[] NOT_SDA, g_camera_l04_position[] NOT_SDA;
 extern int g_tribesman_group_limit;
-extern float coll_probe_ground_height_below(void *, int, float);
-extern int path_build_route_nodes(void *, int, void *, int);
 extern void STUB_printf(void *, ...);
-extern float math_random_signed_float_range(float, float);
 extern int math_random_int_below(int), FloatToInt(float), math_random_int_range(int,int);
 extern void moby_set_flag_bit(void *, int), moby_set_controller_speed_limits(void *,float,float,float,float);
 extern void moby_set_state(void *,int,int), anim_start_blended_pal(void *,int,int,int);
 extern void func_002A0F48(void *), moby_copy_joint_transform_to_object(void *,void *,int,int),DeleteMoby(void *);
-extern float fast_vec_dist(void *,void *);
 extern void moby_update_ground_check(void *),linked_children_free(void *),part_spawn_explosion_with_sparks_pal(void *,void *,int,float,float);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
 extern void part_l04_spawn_spinning_pairs_pal(void *,int);
-extern int PlayMobySound(int,int,void *);
 extern void gfx_start_color_fade_pal(void *,void *),tribesman_flag_group(void *),SetDeathBits_pal(void *,int,int);
 extern int moby_count_group_not_in_state(int,int),hero_check_distance_zones(void *,void *,int,int,int,float,float);
 extern int weapon_select_aim_target(void *,void *,float,float,int,int);

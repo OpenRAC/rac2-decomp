@@ -1,19 +1,19 @@
-#include "names.h"
+#include "common.h"
+#include "game/hero.h"
+#include "game/particles.h"
+#include "game/collision.h"
 /* func_US2_L01_002A8D48, the USA v2.00 copy of func_L01_002A8C48: the same update, with the pad's
    held and pressed words masked while the player's 0x1E0 timer runs and restored on every exit. */
 
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
 
-extern PadState g_pad_state;
 extern int g_hero_l01_control_mode MACRO_ADDR;
 
 extern void hero_update_subsystems(void);
 extern void func_2C7CA8(void);
 extern void UpdateHeroInputAndHistory(void);
 extern void hero_read_input_command_flags(void);
-extern int ProbeLedgeGrab(char *a0, char *a1, char *a2);
 extern void hero_l01_update_state_transitions_us2(void);
 extern void func_2C8628(void);
 extern void hero_clear_objects_flag_bit(void);
@@ -25,16 +25,13 @@ extern void UpdateHeroPitchAndYawEasingTargets(void);
 extern void UpdateHeroAutoAimAngles(void);
 extern void UpdateHeroIdleRandomRotationTargets(void);
 extern void ClampHeroControlAndUpdateEffects(void);
-extern void UpdateHeroGlowAndExtraManipulators(void);
 extern void UpdateHeroTiltPoseTargets(void);
 extern void func_2A7740(void);
 extern void func_2AB028(void);
-extern void part_spawn_effect_from_record(int a0);
 extern void hero_update_items_and_flags(void);
 extern void hero_update_zapper_us2(void);
 extern void hero_play_collection_voice_line_us2(void);
 extern void hero_update_items_frame(void);
-extern int hero_is_action_allowed(void);
 extern void func_2A9520(void);
 extern void func_2A9310(void);
 extern void hero_update_stat_trackers_us2(void);
@@ -42,7 +39,6 @@ extern void hero_update_collection_progress_us2(void);
 extern void hero_check_targeting_triggers(void);
 extern void UpdateHeroAimAndTransitions(void);
 extern int hero_is_in_swing_or_grind_mode(void);
-extern void coll_clear_map_bits_around_pos(void *a0);
 extern void func_30F444(int a0);
 extern void weapon_update_equipped_effect(void);
 extern void func_2AB328(void);
@@ -138,8 +134,8 @@ void game_update_frame_us2(void) {
     {
         Hero *q = &g_hero;
         if ((q->state.control_mode != 0x16 && q->state.control_mode != 0x1F
-             && q->state.current != 0x31) || hero_is_in_swing_or_grind_mode() != 0)
-            coll_clear_map_bits_around_pos(&g_hero.motion);
+             && q->state.current != HERO_STATE_RIDE) || hero_is_in_swing_or_grind_mode() != 0)
+            coll_clear_map_bits_around_pos(g_hero.motion.pos);
     }
     {
         Hero *q = &g_hero;

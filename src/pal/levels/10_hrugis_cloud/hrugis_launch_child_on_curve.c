@@ -1,19 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/hrugis_cloud_boss.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 extern u8 *SpawnFreeLevelObjectById_pal(s32, s32);
-extern f32 fast_vec_dist(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, f32);
-extern f32 math_ease_out_quad(f32);
-extern f32 math_closest_point_on_segment(void *, void *, void *, void *);
 extern u8 *g_curve_point_records MACRO_ADDR;
 extern u8 g_mission_state[];
 extern f32 g_child_curve_distance NOT_SDA;

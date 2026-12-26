@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/text.h"
+#include "game/gameplay.h"
 
 extern UiState *g_ui;
 extern int g_screen_width, g_menu_toggle_option;
@@ -7,12 +9,7 @@ extern int g_toggle_option_title_y __attribute__((sda));
 extern float g_menu_alpha_scale;
 extern char g_str_menu_line_fmt[], g_str_localized_text_fmt[];
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
-extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern char *GetLocalizedString(int);
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
-extern void text_draw_small(int, int, unsigned long, char *, int);
 extern int sprintf(char *, char *, ...);
 extern int func_001157AC(char *);
 

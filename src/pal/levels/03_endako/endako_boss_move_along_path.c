@@ -1,22 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/endako_boss.h"
-extern void FastVecSub(void *,void *,void *);
-extern float FastVecLength(void *);
-extern float fast_vec_dist(void *,void *);
-extern void math_approach_target_with_braking(void *,float,float,float,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern int PlayMobySound(int,int,void *);
-extern f32 ApproachValue(void *,float,float);
-extern float FastSin(float);
-extern float FastAddRotations(float,float);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float,float);
-extern float fast_subtract_rotations(float,float);
 extern f32 math_approach_target_with_direction_mode(void *,void *,float,float,float,float,int);
 extern u8 g_sound_l03_slot_table[] NOT_SDA;
 extern float g_endako_boss_path_approach_speed __attribute__((sda)), g_endako_boss_path_speed_target __attribute__((sda)), g_endako_boss_path_tilt_target __attribute__((sda));

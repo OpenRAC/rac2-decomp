@@ -1,6 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/ui.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -33,36 +40,14 @@ typedef struct SmolgGfxDrawVars {
 } SmolgGfxDrawVars;
 
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
-extern u8 g_item_slot_to_record[];
 extern int g_projectile_model_ref __attribute__((sda));
 extern int g_ripple_object __attribute__((sda)), g_ripple_param __attribute__((sda));
 extern Collision g_collision_result;
-extern WeaponRow g_weapon_l00_table[];
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void shop_trigger_current_state_effect(void *, void *);
-extern void vec_add_object_direction_scaled(void *, void *, float);
 extern void part_emit_sparkle_pal(void *);
-extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int GetCollHitMaterial(void);
 extern void RippleDisturb(int, int, int, float, float, float, float);
-extern void vec_clear_128(void *);
-extern char *moby_spawn_scaled_effect(void *, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
 extern void *part_spawn_water_drop_pal(void *, void *, int, int);
-extern void reflect_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int fast_dec_word_timer(void *);
-extern void table_clear_entry_flag(int);
 extern void part_spawn_big_explosion_pal(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* func_PAL_L17_00388C38, the PAL copy of func_L17_00385DE8: the same C, where the sparks' life of
    16 frames becomes 13 and the second spark's spin stays a literal 16. */
@@ -76,7 +61,6 @@ typedef struct { char pad0[8]; unsigned char color, size; short life; char pad1[
 /* Each register bank keeps the callee's order (a0-t0: position, spin, axis, colour, count;
    f12-f15: jitter, lo, hi, size); the interleaving gives retail's argument setup order. */
 extern CutsceneParticle *part_spawn_spinning_spark_pal(void *, int, float, float, void *, float, unsigned int, float, int);
-extern int FloatToInt(float);
 
 /* Activates the scene's effect mobys during phase 6 and emits paired sparks from the
    scene actor during two frame windows of phases 4 and 5. */
@@ -243,14 +227,15 @@ void splash_projectile_update_pal(Moby *obj) {
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Collision *collision = &g_collision_result;
-            char *hit, *model;
+            Moby *model;
+            Moby *hit;
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0xF1) {
+                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0xF1) {
                     reread = &g_collision_result;
                     model = reread->hit;
-                    if (*(int *)(model + 0x64) != g_projectile_model_ref || *(short *)(model + 0xAA) == 0x336) {
+                    if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
                         reflect_vector(&frame.velocity, ctx, &reread->normal);
@@ -273,15 +258,13 @@ void splash_projectile_update_pal(Moby *obj) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
     if (obj->command) {
-        table_clear_entry_flag(ctx->unk_1C);
+        effect_slot_free(ctx->unk_1C);
         part_spawn_big_explosion_pal(obj, &frame.velocity, &frame.normal);
     }
 }
 
 
 extern unsigned char g_bouncing_weapon_index;
-extern void FastVecScale(void *, void *, float);
-extern void gravity_get_up_direction(void *, void *, int);
 extern void part_l00_spawn_impact_burst_pal(void *, void *, void *);
 extern void part_spawn_random_bubble_pal(void *);
 
@@ -294,7 +277,7 @@ void aging_projectile_update_pal(Moby *obj) {
     } frame;
     AgingProjectileVars *ctx = obj->pvars;
     char *position = obj->position;
-    char *hit;
+    Moby *hit;
     Collision *collision;
 
     frame.velocity.q = 0;
@@ -325,11 +308,11 @@ void aging_projectile_update_pal(Moby *obj) {
         hit = collision->hit;
         if (hit) {
             Collision *reread;
-            char *model;
-            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0xF2) {
+            Moby *model;
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0xF2) {
                 reread = &g_collision_result;
                 model = reread->hit;
-                if (*(int *)(model + 0x64) != g_projectile_model_ref || *(short *)(model + 0xAA) == 0x336) {
+                if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                     obj->command = 1;
                     {
                         void *source = &reread->point;
@@ -356,7 +339,7 @@ void aging_projectile_update_pal(Moby *obj) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
     if (obj->command) {
-        table_clear_entry_flag(ctx->unk_1C);
+        effect_slot_free(ctx->unk_1C);
         if (ctx->unk_14 < 17)
             part_spawn_big_explosion_pal(obj, &frame.velocity, &frame.normal);
         else
@@ -365,16 +348,11 @@ void aging_projectile_update_pal(Moby *obj) {
 }
 
 
-
-
 /* func_PAL_L17_003A7DB0, the PAL copy of func_L17_003A4740: the same C, where the 90-tick fade
  * becomes 75. */
 
 extern int g_screen_width[] MACRO_ADDR;
 extern int g_tile_grid_scroll[];
-extern float IntToFloat(int);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, unsigned long long, unsigned long long);
 
 /* Draws a grid of small square tiles over the whole screen. Each tile fades according to the
    object's timer and shows a random part of the texture (PAL: 75-tick fade). */
@@ -409,6 +387,5 @@ void gfx_draw_fading_tile_grid_pal(Moby *self) {
         }
     }
 }
-
 
 

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 struct Pair { float a, b; };
 /* The effect's tuning block: a member at its start is read as an absolute macro load, which is
@@ -17,13 +18,8 @@ extern int g_glow_alpha_min __attribute__((sda));
 extern int g_glow_color_start __attribute__((sda));
 extern float g_glow_size __attribute__((sda));
 extern struct Pair g_glow_range_pair NOT_SDA;
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int FastTweenColor(int, int, float);
 extern float FastCos(float), FastSin(float), FastAddRotations(float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
-extern void FastVecScale(void *, void *, float);
 
 /* Spawns the effect's burst: 32 pairs of particles in a ring around the object. */
 void SpawnEffectParticleRing(Moby *obj)

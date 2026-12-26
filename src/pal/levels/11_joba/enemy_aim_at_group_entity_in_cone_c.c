@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 #include "structs/moby.h"
 typedef struct {
@@ -19,16 +21,7 @@ extern s32 g_tribe_group_limit __attribute__((sda));
 extern float g_enemy_aim_range_c __attribute__((sda));
 extern float g_enemy_aim_cone_deg_c __attribute__((sda));
 extern float g_enemy_aim_turn_deg_c __attribute__((sda));
-extern int fast_bsphere_check(void *v, float r);
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
-extern int moby_get_busy_flag(void *);
 
 /* Same as AimAtGroupEntityInCone_pal, with the third set of range and cone limits. */
 s32 enemy_aim_at_group_entity_in_cone_c_pal(Moby *obj)

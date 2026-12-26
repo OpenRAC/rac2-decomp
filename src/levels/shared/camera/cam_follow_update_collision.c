@@ -2,22 +2,15 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
-extern float math_step_spring_damper_clamped(void *, float, float, float, float, float);
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/camera.h"
 extern int CollLine(void *, void *, int, int, int);
 extern int FastDecTimer(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern float IntToFloat(int);
-extern float FastVecLength(void *);
 extern void hero_copy_vector_to_out(void *, void *);
 extern void weapon_update_held_anim_state(void *);
 extern void cam_follow_compute_position(void *, void *);
 extern void weapon_update_anim_blend(void *, void *);
-extern void follow_camera_set_height(float, float);
 extern float g_cam_collision_base_radius __attribute__((sda));
 extern int g_cam_collision_line_mask MACRO_ADDR;
 extern char *g_follow_camera_object[];

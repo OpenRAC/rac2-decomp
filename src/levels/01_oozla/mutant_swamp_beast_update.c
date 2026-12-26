@@ -1,4 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 /* func_L01_003B5878: a creature's per-frame state machine on object[0x95] (idle, waiting, airborne
  * leap, pursuit, attack, dispatch, removal), followed by the head-tracking ease of the angles at
  * +0xF4/+0xF0, each clamped to 40 degrees; same template as func_L01_003DAE58.
@@ -7,7 +13,6 @@
  * Reading the state words by index marks them as aggregate elements (MEM_IN_STRUCT_P), which lets
  * the scheduler move the 0x380 index read above the stack store of the leave weave, as retail does.
  */
-#include "common.h"
 #include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -23,51 +28,22 @@ typedef unsigned long DispatchFlags;
 
 extern void swamp_beast_update_awareness(u8 *);
 extern void swamp_beast_init_state(u8 *);
-extern float ApproachValue(float *,float,float);
-extern int fast_dec_word_timer(int *);
-extern int math_random_int_range(int,int);
-extern int math_random_int_below(int);
-extern void anim_start_blended(u8 *,int,int,int);
-extern void moby_set_state(u8 *,int,int);
 extern void swamp_beast_move(u8 *,void *);
 extern int swamp_beast_move_with_speed(u8 *,void *,float *);
 extern void swamp_beast_find_best_patrol_position(u8 *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *,void *,float);
 extern float weapon_compute_shot_launch_speed(void *,void *,float *,float,float);
-extern int PlayMobySound(int,int,char *);
-extern float moby_get_anim_value(char *);
-extern float fast_arc_tan(float,float);
 extern void MobySpringTurn(void *,float,float,float,float,void *);
-extern float math_fabs(float);
 extern int coll_check_object_inside_polygon(unsigned char *);
 extern int func_001163B0(void);
 extern void part_spawn_surface_particles(char *,int,float);
-extern int moby_step_at_own_position(char *);
-extern int moby_step_at_own_position_factor(u8 *,float);
-extern float IntToFloat(int);
-extern float math_wrap_angle_to_pi(float);
-extern float FastSin(float);
-extern float vec_distance_xy(void *,void *);
-extern float FastDiffRots(float,float);
 extern int swamp_beast_claim_group_slot(u8 *);
 extern void swamp_beast_release_group_slot(u8 *);
 extern float math_approach_target_with_direction_mode(void *,float,float,float,float,void *,int);
 extern int coll_test_hit_at_bone(float,float,float,void *,int,int,int,int,int);
-extern DispatchFlags moby_dispatch_action_by_kind(void *,DispatchContext *);
-extern void DeleteMoby(void *);
 extern void swamp_beast_spawn_bubbles(u8 *);
-extern int GetCollHitMaterial(void);
 extern void swamp_beast_alert_group(u8 *);
-extern void SetDeathBits(u8 *,int,int);
 /* Called with a null callback; a callback would receive the object. */
 extern void part_queue_moby_for_glow(u8 *,int,void (*)(u8 *));
-extern void euler_to_matrix(void *,void *);
-extern void matrix_from_basis_rows(void *,void *);
-extern int level_has_pending_inner_flag(char *);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void swamp_beast_update_timers(u8 *);
 typedef struct { u8 prefix[0x18]; u8 *object; } CollisionQueryPrefix;
 /* Mixed absolute/GP reads of the same mutable frame counter. */
@@ -323,7 +299,7 @@ cancel_pursuit:
     goto pursuit_distance;
 mirror_hero:
     if (STATE_POINTER(0x240)==g_hero.moby)
-        qcopy(state->patrol_goal, (&g_hero.motion));
+        qcopy(state->patrol_goal, (g_hero.motion.pos));
 pursuit_distance:
     if (vec_distance_xy(object->position,STATE_POINTER(0x240)+0x10)<3.5f) {
         if (math_fabs(object->position[2]-*(float *)(STATE_POINTER(0x240)+0x18))<0.5f) {

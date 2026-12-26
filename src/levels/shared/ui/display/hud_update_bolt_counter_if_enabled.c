@@ -1,6 +1,4 @@
-typedef unsigned int u32;
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
@@ -54,7 +52,6 @@ void load_release_slot(int *entry, int doRelease)
     *entry = -1;
 }
 
-typedef unsigned char u8;
 
 
 /* A relocatable pointer block: `count` items whose `ptr` fields hold offsets from the block start. */

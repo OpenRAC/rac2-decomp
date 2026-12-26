@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
+#include "game/moby.h"
 
 extern float g_menu_list_row_offset_x __attribute__((sda));
 
@@ -9,7 +11,6 @@ extern float g_menu_list_row_height __attribute__((sda));
 
 extern void func_00335E38_5(void *, float, float, float, float);
 
-extern void icon_set(void *, int, int);
 
 extern void func_00336828_1(void *);
 
@@ -34,7 +35,6 @@ void menu_list_draw_rows(UiListMenu *menu)
     }
 }
 
-extern void sprite_draw(int *);
 extern void list_menu_draw_cursor(int *);
 extern void list_menu_draw_scroller(int);
 

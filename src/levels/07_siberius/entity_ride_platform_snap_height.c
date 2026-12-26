@@ -3,18 +3,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/collision.h"
 
 extern int CollLine(void *, void *, int, void *, int);
-extern char *moby_get_private_value_2(char *);
-extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_by_object_or_given(void *, void *, void *, int);
-extern int moby_get_attachment_rotation_angles(void *, void *, void *, void *, void *, void *);
-extern int coll_apply_push_to_object(void *, void *, void *, void *, void *, void *);
-extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
-extern void euler_rotation_basis(void *, void *);
-extern void mat_align_to_dir(void *, void *, int);
-extern void mat_get_euler_angles(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void moby_queue_hit(void *, int, int, void *, void *, float);
 
 /* The last collision probe's result; +0x18 is the object it hit. */
@@ -44,7 +39,7 @@ void entity_ride_platform_snap_height(Moby *moby)
         probe_start[2] += 2.0f;
         probe_end[2] -= 3.0f;
         if (CollLine(probe_start, probe_end, 0, moby, 0) && g_collision_l07_result.object != 0) {
-            if (*(int *)(moby_get_private_value_2(g_collision_l07_result.object) + 0x3C) & 2) {
+            if (*(int *)(moby_get_ride(g_collision_l07_result.object) + 0x3C) & 2) {
                 vars->platform = g_collision_l07_result.object;
                 FastVecSub(local_offset, pos, ((char *)vars->platform) + 0x10);
                 vec_transform_by_object_or_given(vars->platform, local_offset, local_offset, 0);

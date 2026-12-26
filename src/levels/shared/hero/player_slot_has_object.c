@@ -4,6 +4,13 @@
 #include "structs/hero.h"
 #include "pvars/space_ship.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/text.h"
+#include "game/particles.h"
 
 /* The resident global is an array here on purpose: with a scalar declaration
  * cc1 folds the load and reuses the destination as the address base, while the
@@ -19,7 +26,6 @@ extern float g_space_ship_threshold __attribute__((sda));
 
 extern float g_ship_align_turn_threshold __attribute__((sda));
 
-extern f32 math_fabs(f32 f);
 
 /* Says whether the given player has an object in its slot. */
 s32 player_slot_has_object(u32 owner) {
@@ -51,9 +57,6 @@ extern int g_player_slot_object_other __attribute__((sda));   /* the level-22 wo
 
 extern int g_player_slot_voice_other __attribute__((sda));   /* the level-22 word D_L22_001AFA04 */
 
-extern void snd_stop_voice(int handle);
-
-extern void gfx_free_point_light(int index);
 
 extern void func_0029F338_22(char *object);
 
@@ -113,11 +116,7 @@ void player_slot_clear_object(u32 owner)
  * second turned into radians per frame (pi / 180 / 60), and the amplitude is a level
  * value. The point and both values take per-program names.
  */
-extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_by_object_or_given(void *, void *, void *, int);
-extern int math_random_int_below(int);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 FastAddRotations(f32, f32);
 
 typedef struct {
     u8 pad[0xB0];
@@ -150,12 +149,6 @@ void sway_start(Moby *moby) {
  * $gp; the scale factor it multiplies is at a different address in the other program that
  * carries the function, so it takes a per-program name.
  */
-extern f32 FastSin(f32);
-extern f32 FastCos(f32);
-extern void matrix_mul_vec3(f32 *, const f32 *, const f32 *);
-extern void FastVecAdd(char *, char *, char *);
-extern f32 FastAddRotations(f32, f32);
-extern f32 ApproachValue(f32 *, f32, f32);
 extern float g_sway_amplitude_decay_rate __attribute__((sda));
 
 /* Scales the controller of the object: when the controller is idle its position is copied to
@@ -193,13 +186,6 @@ void sway_update_decaying(Moby *moby) {
     ApproachValue(&pvars->amplitude, 0.0f, decay_rate * (1.0f / 60.0f));
 }
 
-extern void gravity_get_up_direction(void *, void *, int);
-
-extern f32 FastVecDot(void *, void *);
-
-extern f32 IntToFloat(int);
-
-extern f32 math_lerp_float(f32, f32, f32);
 
 /* The resident object the point is derived from, the word that picks one of two threshold
    pairs, the four threshold words (read through $gp) and, for the two id lists, the table of
@@ -325,17 +311,6 @@ extern int g_ring_color_rgb __attribute__((sda));
 extern f32 g_ring_outer_scale __attribute__((sda));
 extern f32 g_ring_inner_scale __attribute__((sda));
 extern f32 g_ring_scale_factor __attribute__((sda));
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void VU1_addGSregister(int, unsigned long);
-extern void FastVecScale(void *, void *, f32);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecCross(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void font_queue_vu_state(void);
-extern void part_draw_glint_effect(int, void *, void *, void *, int);
-extern void draw_world_quad(void *, void *, int);
-extern int FloatToInt(f32);
 
 typedef struct {
     char pad[0x4C];

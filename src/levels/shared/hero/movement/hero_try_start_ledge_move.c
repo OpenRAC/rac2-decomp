@@ -1,17 +1,16 @@
-#include "names.h"
+#include "common.h"
+#include "game/hero.h"
 /* func_L00_002C8CB0 (348 bytes, 22 places), in its own unit for the approved qcopy helper.
  * The two final transitions are an if/else that joins at one `return 1`: flow puts a
  * `(use (const_int 0))` after the else arm's call, which ends its block, so jump2 cross-jumps
  * only the 0x34 arm into the first transition's call and the 0x32 arm keeps its own call, as
  * retail does. Separate `return 1` statements, or a shared mode variable, merge all three. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
 extern int g_pad_pressed_flags;
 extern int g_hero_ledge_move_flag;
-extern s32 hero_l00_set_move_state(int mode, int flag);
 extern int CollLine(void *start, void *end, int flags, void *object, int mode);
 /* Decides which ledge-grab or climb move the hero starts when close to a ledge, if any. */
 int hero_try_start_ledge_move(void)

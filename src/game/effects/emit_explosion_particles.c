@@ -2,6 +2,9 @@
 #include "pvars/emit_explosion_particles.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/particles.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 extern float g_explosion_angle_scale __attribute__((sda));
 extern float g_explosion_size_scale __attribute__((sda));
@@ -21,18 +24,12 @@ typedef struct {
 } EffectCamera;
 extern EffectCamera g_active_camera;
 /* These typed interleavings preserve the EE integer and floating-point argument banks. */
-extern char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern char *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
-extern char *part_spawn_trail_2(void *, void *, int, float);
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern int math_random_int_range(int, int), FloatToInt(float);
 extern float IntToFloat(int), fast_arc_tan(float, float);
 extern float FastAddRotations(float, float), FastCos(float), FastSin(float);
 extern void FastVecAdd(void *, void *, void *), FastVecScale(void *, void *, float);
 extern void math_build_axis_angle_quat(void *, void *, float), vec_rotate_by_quaternion(void *, void *, void *);
-extern char *part_spawn_shockwave_ring(void *, void *, void *, int, int, int, int, int, float);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, float, int, void *, int, int);
 
 typedef struct {

@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "game/hero.h"
 
 
 /* Movement constants (floats at 0x1A7DB0, +4 and +0x10 are read in retail); an sdata
    aggregate read at an offset, so the address is the assembler macro, never split. */
 extern float g_hero_speed_params[] MACRO_ADDR;
-extern void hero_resolve_stick_direction(int, float);
 
 
 /* Sets the hero wanted speed from the stick, slowing it down in one special state. */

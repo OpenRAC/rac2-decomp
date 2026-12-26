@@ -1,21 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
 
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(float *, float *, float *);
-extern float FastVecLength(float *);
-extern void vec_scale_to_length(float *, float *, float);
 extern int moby_move_over_ground(char *, char *, char *, int, float, float, float, float);
-extern float ApproachValue(float *, float, float);
-extern float math_step_value_toward_target(float *, char *, float, float, float, float);
 extern f32 math_approach_target_with_direction_mode(char *, float, float, float, float, char *, int);
-extern float FastDiffRots(float, float);
-extern int ComputeRegionRouteHeading(char *, int, float *, char *, int, char *, char *, float,
-                             float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Turns the actor toward its target and keeps the two angles it stores at +0x470 and
    +0x474 of its state; returns 1 when the actor's state changed. */

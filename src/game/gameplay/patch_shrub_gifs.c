@@ -3,6 +3,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct {
@@ -60,9 +66,6 @@ extern float F391de845_FUN_00282E48(char *a, char *b);
 extern int snd_compute_falloff(void *curve, float distance, float near_distance, float far_distance);
 
 
-
-
-extern SoundVoices g_sound_state;
 
 
 extern u8 g_sound_voice_records[];
@@ -126,13 +129,9 @@ ASM_FUNC("asm/game", func_002E31E8);
 ASM_FUNC("asm/game", func_002E3360);
 
 
-
 extern char *g_sky_update_definition __attribute__((sda));
 extern float g_sky_spare_shell_matrix[16] __attribute__((sda));
-extern void set_identity_matrix(float *);
-extern void cam_update_view_rotation(int);
 /* Handles one table entry, using one of two routines depending on whether its second field is set. */
-extern void gfx_process_view_entry(int);
 /* Updates the transform of every view, then processes each view entry. */
 void gfx_update_all_view_transforms(void)
 {
@@ -164,7 +163,6 @@ void gfx_resident_table_reset(void)
     for (index = 0; index < resident->count; ++index)
         *(long long *)((char *)resident->table + index * 16) = 0;
 }
-
 
 
 typedef struct {
@@ -225,7 +223,6 @@ void snd_probe_listener_occlusion_point(void *object)
 }
 
 
-
 /* Works out how loud a sound should be from its distance to the listener. */
 int snd_compute_voice_volume_from_distance(SoundVoice *voice, char *position)
 {
@@ -237,12 +234,6 @@ int snd_compute_voice_volume_from_distance(SoundVoice *voice, char *position)
 
 extern float g_camera_l00_position[];
 
-extern void FastVecSub(void *dst, void *src, void *arg);
-extern float fast_arc_tan(float a, float b);
-extern float FastAddRotations(float a, float b);
-extern float vec_length_xy(void *p);
-extern float fast_subtract_rotations(float a, float b);
-extern int FloatToInt(float a);
 
 /* Works out the left-right pan of a sound from its direction, smoothing the angle between frames. */
 int snd_compute_voice_pan(void *voice, void *position)
@@ -508,7 +499,6 @@ void voice_update_callback(int result, long slotAddress) {
 
 
 extern void *g_equipment_pieces[];
-extern void DeleteMoby(void *);
 
 /* Destroys all the hero equipment pieces and empties the list. */
 void hero_destroy_equipment_pieces(void)

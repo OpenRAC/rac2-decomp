@@ -1,6 +1,7 @@
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 typedef struct {
     Moby *moby;
@@ -17,7 +18,6 @@ typedef struct {
     JointLink link;
 } JointLine;
 
-extern void moby_transform_joint_point(void *moby, int joint, void *out_matrix);
 
 /* Updates a line that comes out of a joint of a moby, with a length and a width that flicker.
    It disappears when the moby is gone. */

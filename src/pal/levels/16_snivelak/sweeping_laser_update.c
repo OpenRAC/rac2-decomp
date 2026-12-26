@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/sweeping_laser.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -10,24 +13,15 @@
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 typedef struct { Quad16 vector; int owner,flags; unsigned char enabled,kind; unsigned short id; float distance; int active; } CollisionRequest;
 typedef struct { VecQuad beam; CollisionRequest request; VecQuad closest; } LaserWorkspace;
-extern SoundVoices g_sound_state;
 extern char *g_aim_target_moby;
 extern char *g_sweeping_laser_target_a MACRO_ADDR;
 extern char *g_sweeping_laser_target_b MACRO_ADDR;
 extern Quad16 g_particle_template MACRO_ADDR;
-extern float FastAddRotations(float,float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *,void *,void *);
-extern int snd_play_from_class_bank(int,int,char *,int);
 extern float vec_spring_to_target(void *,void *,void *,float,float,float);
-extern float vec_distance_xy(void *,void *);
-extern void moby_set_state(unsigned char *,int,int);
 extern void gfx_add_draw_callback_first(void (*)(void *),void *);
 extern void DrawBeamQuads(void *);
 extern void make_hit_descriptor(char *,int,int,float,Quad16 *);
 extern int CollLine(void *,void *,int,void *,void *);
-extern float math_closest_point_on_segment(void *,void *,void *,void *);
 extern void tracked_moby_set_state_pal(int,int);
 extern void global_object_start_pal(char *,int);
 
@@ -37,7 +31,9 @@ void sweeping_laser_update_pal(Moby *object)
     LaserWorkspace local;
     SweepingLaserVars *state=object->pvars;
     Moby *target;
-    char *hit_voice,*voice_b,*voice_a;
+    VoicePoolRow *hit_voice;
+    VoicePoolRow *voice_b;
+    VoicePoolRow *voice_a;
     int handle;
     switch(object->state) {
     case 0:
@@ -53,13 +49,13 @@ void sweeping_laser_update_pal(Moby *object)
         break;
     case 1:
         voice_a=VOICE_ROW(state->sound);
-        if(((char *)((VoicePoolRow *)voice_a)->voice.moby)!=object || (((VoicePoolRow *)voice_a)->voice.state)==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
+        if(((char *)voice_a->voice.moby)!=object || (voice_a->voice.state)==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
         vec_spring_to_target(object->position,state->target,&state->velocity,0.0016000001f,0.0032000002f,0.080000006f);
         if(vec_distance_xy(object->position,state->target)<0.040000003f) moby_set_state((unsigned char *)object,2,-1);
         break;
     case 2:
         voice_b=VOICE_ROW(state->sound);
-        if(((char *)((VoicePoolRow *)voice_b)->voice.moby)!=object || (((VoicePoolRow *)voice_b)->voice.state)==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
+        if(((char *)voice_b->voice.moby)!=object || (voice_b->voice.state)==VOICE_FREE) state->sound=snd_play_from_class_bank(0,4,object,0x113a);
         vec_spring_to_target(object->position,state,&state->velocity,0.0016000001f,0.0032000002f,0.080000006f);
         if(vec_distance_xy(object->position,state)<0.040000003f) moby_set_state((unsigned char *)object,1,-1);
         break;
@@ -75,7 +71,7 @@ void sweeping_laser_update_pal(Moby *object)
         handle=state->handle;
         if(handle!=-1) {
             hit_voice=VOICE_ROW(handle);
-            if(((char *)((VoicePoolRow *)hit_voice)->voice.moby)==object && (((VoicePoolRow *)hit_voice)->voice.state)!=VOICE_FREE) goto sound_ready;
+            if(((char *)hit_voice->voice.moby)==object && (hit_voice->voice.state)!=VOICE_FREE) goto sound_ready;
         }
         state->handle=snd_play_from_class_bank(1,0,object,0x113a);
     }

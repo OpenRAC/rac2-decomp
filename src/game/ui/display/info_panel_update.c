@@ -1,13 +1,10 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
+#include "game/text.h"
 
 /* The x offsets use small-data loads; incomplete SDA y declarations retain
  * the absolute macro loads without claiming an unmeasured array extent. */
-extern void prompt_bar_update(void *);
-extern void prompt_bar_set_position(void *, float, float);
-extern void widget_set_position(void *, float, float, float, float);
-extern char *text_format_location_name(char *, int);
-extern char *GetLocalizedString(int);
 extern void label_set_text(void *, void *);
 extern void planet_screen_place_counters(void *);
 extern int map_page_update(int);

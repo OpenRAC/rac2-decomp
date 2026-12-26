@@ -1,20 +1,12 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/collision.h"
 extern void hero_build_relative_point(void *, float, float, float, int);
-extern float cam_get_view_space_vector_length(void *);
-extern float vec_length_xy(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void cam_set_view_space_height(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern int GetCollHitMaterial(void);
-extern float cam_get_view_space_angle(void *);
-extern float FastVecDot(void *, void *);
 extern CollisionHit g_collision_l22_result;
 
 /* Checks ahead of the hero for walls and slides the hero's speed along them so it does not run into the wall (PAL). */
@@ -25,16 +17,16 @@ void hero_slide_along_walls_pal(int force) {
     char *velocity = g_hero.motion.velocity;
     if (cam_get_view_space_vector_length(velocity) < 0.002f) return;
     {
-        char *hero = velocity - 0xF0;
+        Hero *hero = velocity - 0xF0;
         reach = 0.37f;
         scale = 0.5f;
-        if ((unsigned)(*(int *)(hero + 0x229C) - 17) < 2) {
+        if ((unsigned)(hero->state.control_mode - 17) < 2) {
             reach = 0;
             scale = 0.7f;
-        } else if (*(u8 *)(hero + 0x22B4) == 1) {
+        } else if (hero->vehicle_mode == 1) {
             reach = 0.35f;
             scale = 0.27f;
-        } else if (*(u8 *)(hero + 0x22B4) == 2) {
+        } else if (hero->vehicle_mode == 2) {
             reach = 1;
             scale = 5;
         }

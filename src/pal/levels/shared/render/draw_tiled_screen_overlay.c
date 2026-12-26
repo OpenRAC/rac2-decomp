@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawTiledScreenOverlayVars {
@@ -9,11 +11,6 @@ typedef struct DrawTiledScreenOverlayVars {
 
 extern int g_screen_width[] MACRO_ADDR;
 extern int g_tile_int_table[];
-extern float IntToFloat(s32);
-extern u64 GetEffectTextureDescriptor(s32);
-extern int FloatToInt(float);
-extern s32 math_random_int_below(s32);
-extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, s64, u64);
 /* Tiles an alpha-blended texture over the current viewport. */
 void DrawTiledScreenOverlay_pal(Moby *actor) {
     DrawTiledScreenOverlayVars *state = actor->pvars;

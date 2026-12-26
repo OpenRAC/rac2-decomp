@@ -2,6 +2,9 @@
 #include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
 #include "enums/item_id.h"
+#include "game/particles.h"
+#include "game/text.h"
+#include "game/audio.h"
 
 extern void *F449e2f67_FUN_003361A8(char *p);
 extern char *F449e2f67_FUN_00336968(char *p);
@@ -28,16 +31,11 @@ char *item_screen_construct_pal(UiItemScreen *menu)
 }
 
 
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
-extern void sprite_init(void *, void *, void *);
 extern void label_init_pal(void *, void *, void *);
 extern int *widget_get_colors(void *);
 extern void label_set_alignment(void *, int);
 extern void widget_set_scale(void *, float, float, float, float);
-extern void sprite_set_image(void *, void *, int);
-extern void icon_init(void *, void *, void *);
-extern char *GetLocalizedString(int);
 extern void label_set_text(void *, int);
 extern int item_screen_update_pal();
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[], g_menu_widget_desc_third[], g_menu_widget_desc_fourth[], g_menu_frame_desc[], g_menu_panel_desc[];
@@ -248,7 +246,6 @@ void item_screen_move_small_group_pal(UiItemScreen *state, unsigned int buttons)
 }
 
 
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern short g_grid_menu_choice_value;
 
 /* Cursor move for the single choice: the pressed direction sets column, row and mode, then stores the choice value. */
@@ -279,10 +276,8 @@ void item_screen_move_single_pal(UiItemScreen *menu, unsigned int buttons)
 }
 
 
-extern u8 g_item_slot_to_record[];
 extern unsigned char g_item_owned_flags[];
 extern unsigned char g_starting_items_granted __attribute__((sda));
-extern WeaponRow g_weapon_table[];
 typedef struct { int v[4]; } Ids;
 extern Ids g_grid_menu_text_ids;
 

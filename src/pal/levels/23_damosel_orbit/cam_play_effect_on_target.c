@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern s32 g_cam_effect_saved_value_b __attribute__((sda));

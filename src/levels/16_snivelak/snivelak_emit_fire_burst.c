@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 
 extern float g_snivelak_fire_speed_min __attribute__((sda));
@@ -16,9 +18,6 @@ extern u32 g_snivelak_fire_small_end_param;
 extern s32 g_frame_l16_counter;
 
 extern void moby_transform_joint_to_world(char *, int, void *);
-extern float math_random_float_range(float, float);
-extern s32 math_random_int_range(s32, s32);
-extern char *part_spawn_scaling(void *, void *, u32, s32, s32, s32, s32, s32);
 
 /* The burst of func_L02_00401D38, from the object's two attachment points (func_0029FCC0)
    instead of a fixed pair of vectors. */

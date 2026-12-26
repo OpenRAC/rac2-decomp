@@ -4,6 +4,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/moby.h"
 #include <stddef.h>
 
 /* The private data of the object, as far as this file uses it. */
@@ -32,16 +35,7 @@ typedef struct {
 } RenderPacket;
 
 
-extern void FastVecSub(void *, const void *, const void *);
-extern void vec_scale_to_length(void *, const void *, float);
-extern void FastVecCross(void *, const void *, const void *);
-extern void FastVecScale(void *, const void *, float);
-extern void transform_vector(void *, const void *, const void *);
 extern void gfx_world_to_screen_unit(void *, float *, float *);
-extern float FastCos(float);
-extern float FastAddRotations(float, float);
-extern void draw_world_quad(void *, void *, int);
-extern void moby_get_facing_direction(void *, void *);
 
 extern RenderVec g_camera_eye_state;
 extern long long g_screen_fade_texture_desc;

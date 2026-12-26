@@ -1,4 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
 /*
  * func_PAL_L01_003DC780, the PAL copy of func_L01_003D8358 (oozla, -G8
  * profile): the same C, where the frame step 1/60 becomes 1/50, the two turn
@@ -19,7 +23,6 @@
  * direction argument before k*x. speed*step is added to the height as one
  * product so the multiply keeps retail's operand order.
  */
-#include "common.h"
 #include "pvars/water_raft.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -36,19 +39,9 @@ extern f32 g_raft_tilt_approach_damping __attribute__((sda));
 extern f32 g_raft_level_approach_accel __attribute__((sda));
 extern f32 g_raft_level_approach_max_speed __attribute__((sda));
 extern f32 g_raft_level_approach_damping __attribute__((sda));
-extern void FastVecScale(void *,void *,f32);
 extern f32 level_get_water_height_pal(void);
-extern f32 math_random_float_range(f32,f32);
 extern void STUB_printf(void *,s32,s32);
-extern void FastVecSub(void *,void *,void *);
-extern f32 FastVecDot(void *,void *);
 extern f32 math_approach_with_velocity(void *,f32,void *,f32,f32,f32,s32);
-extern void mat_transform_offset_two_matrices(void *,void *,void *,void *,void *);
-extern s32 PlayMobySound(s32,s32,void *);
-extern void moby_scale_owner_words_by_angles(void *,void *,void *,f32,f32,f32);
-extern f32 FastAddRotations(f32,f32);
-extern void FastVecAdd(void *,void *,void *);
-extern void mat_combine_and_store(void *,void *,void *,void *);
 /* Updates the water raft. It bobs on the water surface, tilts under the hero's weight, and splashes when it settles (PAL: 50 Hz rates). */
 void water_raft_update_pal(Moby *moby)
 {
@@ -117,11 +110,11 @@ void water_raft_update_pal(Moby *moby)
                 vars->is_in_water=1;
             }
         }
-        moby_scale_owner_words_by_angles(moby,&vars->roll_phase,&vars->pitch_phase,0.0200712885708f,0.008726647f,0.010821043f);
+        moby_wobble(moby,&vars->wobble_phase,&vars->wobble_turn,0.0200712885708f,0.008726647f,0.010821043f);
         moby->rot[0]=FastAddRotations(vars->rotation_b[0],moby->rot[0]);
         moby->rot[1]=FastAddRotations(vars->rotation_b[1],moby->rot[1]);
         FastVecAdd(delta,delta,moby->position);
-        mat_combine_and_store(&vars->ride,delta,rotation,moby->rot);
+        moby_ride_from_poses(&vars->ride,delta,rotation,moby->rot);
         break;
     }
 }

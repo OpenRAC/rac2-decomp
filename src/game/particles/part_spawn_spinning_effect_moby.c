@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* The effect's own data. */
 typedef struct {
@@ -11,8 +12,6 @@ typedef struct {
     s32 unk_24; /* the caller's value */
 } SpinningEffect;
 
-extern float math_random_angle(void);
-extern float math_random_float_range(float low, float high);
 
 /* Makes a small effect that spins, at a place, with the light of its parent. Returns the moby, or 0. */
 Moby *part_spawn_spinning_effect_moby(Moby *parent, f32 *rot, f32 *position, s32 unused, s32 unk_value, f32 scale)

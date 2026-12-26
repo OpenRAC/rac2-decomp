@@ -1,18 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
 /* Damps an angular delta and applies its complete three-row rotation matrix.
  * AAA00 has an ignored float result; its typed EE bank interleaving preserves
  * every argument. The separate basis pointer follows its actual lifetime.
  * Native ports must reconcile the shared callee declarations consistently.
  */
-#include "common.h"
 #include "structs/vector.h"
 
-
-extern float vec_get_heading_angle(char *, float *, char *);
 extern float math_approach_target_with_direction_mode(float *, float, float *, int, float, float, float);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern float math_fabs(float);
 
 /* Turns the object by a damped amount toward its wanted angle and returns how much turn is left. */
 float moby_turn_by_damped_angle(char *object, char *state, VecQuad *input, char *transform) {

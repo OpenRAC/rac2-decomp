@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pvars/hovering_object.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* func_PAL_L02_00445550, the PAL copy of func_L02_0043FA98: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; scale func_002F3158(func_0031E808(135.0f, 225.0f)); rename func_002F1BE0 becomes func_00282978; rename func_0031E808 becomes func_002A7878; rename func_0031E3C0 becomes func_PAL_002A7E68; rename func_002F3158 becomes func_00283CF0. */
 
@@ -8,8 +9,6 @@
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int FastDecTimer(void *);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
 
 /* func_L02_00410450 is defined in L02_00410450-controller-g8.c. */
 

@@ -1,13 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecCross(void *, void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern float fast_vec_dist(void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastArcSin(float);
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
 extern void EmitMuseumExplosionParticles(void *, void *);
 extern struct Player153 {
     char pad[0x140];

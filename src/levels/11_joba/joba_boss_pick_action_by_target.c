@@ -2,10 +2,10 @@
 #include "pvars/joba_arena.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
 typedef struct { char pad[0x2A0]; short counters[17]; } JobaCounters46020;
 extern float g_boss_action_hero_threshold __attribute__((sda));
-extern int math_random_int_below(int);
 extern int arena_queue_voice_line(char *, int);
 
 /* Selects an available action from the class-specific counter table, then dispatches it. */

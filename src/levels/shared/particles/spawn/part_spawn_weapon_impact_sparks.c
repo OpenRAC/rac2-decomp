@@ -4,7 +4,7 @@
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-
+#include "game/particles.h"
 
 
 /* The last hit that the collision code found. */
@@ -18,8 +18,6 @@ extern Vec4 g_camera_l00_position;
 
 /* The angle of a direction. */
 extern Particle *part_spawn_streak_effect(void *position, void *velocity);
-extern Particle *part_spawn_trailing_spark(void *position, void *velocity, unsigned int color,
-                                           unsigned int color_end, int life, int has_trail, float size);
 extern void part_l00_spawn_spark_pairs(Vec4 *position, int count);
 
 /* Throws 20 streaks and 10 sparks in random directions from where a shot hit, and 10 pairs of sparks more for weapon

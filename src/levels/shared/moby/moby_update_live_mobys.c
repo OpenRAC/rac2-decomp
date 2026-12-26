@@ -1,9 +1,8 @@
-#include "names.h"
+#include "common.h"
 /* Links the live entries of the object table into the update list, then runs
    each live object: animation unless flag 0x40 is set, its update hook
    (call_hook, as in RAC1's update_visible_resident_objects), and bounds refresh
    unless flag 4 is set. Built with -G8 -g. */
-#include "common.h"
 #include "structs/moby.h"
 
 extern int g_target_l00_list __attribute__((nosda));

@@ -1,15 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
 /* func_002D1D20 in its own unit, a sibling of func_002D2018: the cursor goes through $gp, so the
    file is compiled at -G32 (config/cflags.txt). The text table's address is built by one lui/addiu
    pair in one register, the assembler's la macro, so it is declared MACRO_ADDR. */
-#include "common.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
 
-
 extern MenuSystem g_menu_system;
-extern PadState g_pad_state;
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern int g_page_viewer_long_cursor __attribute__((sda));
 extern int g_page_viewer_long_index[];
 extern int g_page_viewer_long_item[];

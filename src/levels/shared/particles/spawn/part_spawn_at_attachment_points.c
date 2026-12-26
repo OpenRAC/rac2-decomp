@@ -3,6 +3,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 
 #define GLOW_SIZE_IN_W 3 /* w of an offset is the size of the glow */
@@ -11,9 +14,6 @@ extern int g_object_group_count __attribute__((sda));
 extern Moby *g_moby_record_base MACRO_ADDR; /* the mobys of the level */
 extern unsigned short *g_entity_id_lists[]; /* each entry: the number of a moby, the last one with the top bit set */
 
-extern void moby_transform_joint_point(char *moby, int joint, char *matrix);
-extern void transform_vector(void *out, void *vector, void *matrix);
-extern void gfx_l00_draw_billboard_quad(void *position, int color, float size, float to_camera);
 
 extern int g_attachment_bone_ids_a[6] __attribute__((sda));
 extern int g_attachment_bone_ids_b[4] __attribute__((sda));

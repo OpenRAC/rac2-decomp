@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/thrown_shot.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -11,11 +13,7 @@
 extern int g_spark_slot_pool MACRO_ADDR;
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern void vec_clear_128(void *), gravity_get_dir_at_object(void *, void *, int);
-extern char *moby_get_private_value_0(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern SoundVoices g_sound_state;
 extern char g_default_effect_vector[16] MACRO_ADDR;
-extern void FastVecScale(void *dst, void *src, float scale);
 extern u8 *g_moby_pool_start MACRO_ADDR;
 
 /* func_0031D3E0 is in 0031D3E0.c. */
@@ -23,11 +21,11 @@ extern u8 *g_moby_pool_start MACRO_ADDR;
 /* func_0031D588 is in 0031D588-g8.c. */
 
 /* Starts a new spark on a free slot, flying toward the target with random spin and speed. */
-void spark_spawn_targeted_pal(Moby *self, char *target, int count)
+void spark_spawn_targeted_pal(Moby *self, Moby *target, int count)
 {
     int pool = g_spark_slot_pool;
     char *position = self->position;
-    char *target_position = target + 0x10;
+    char *target_position = target->position;
     ThrownShotVars *data = self->pvars;
     char *slot;
     char *info;
@@ -64,11 +62,11 @@ void spark_spawn_targeted_pal(Moby *self, char *target, int count)
             *(char **)(slot + 0x90) = target;
             *(int *)(slot + 0x9C) = 0;
             *(int *)(slot + 0x88) = 17;
-            info = moby_get_private_value_0(target);
+            info = moby_get_target_info(target);
             if (info) {
                 gravity_get_dir_at_object(target, offset, 1);
                 FastVecScale(offset, offset, *(float *)(info + 0x10));
-                FastVecAdd(slot + 0x30, offset, target + 0x10);
+                FastVecAdd(slot + 0x30, offset, target->position);
             } else {
                 qcopy(slot + 0x30, target_position);
             }
@@ -77,9 +75,6 @@ void spark_spawn_targeted_pal(Moby *self, char *target, int count)
     }
 }
 
-extern int fast_dec_word_timer(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 typedef struct {
     float out0[4];           
     float out1[4];           
@@ -103,23 +98,9 @@ typedef struct {
     float f74;
     char pad_78[0xE0 - 0x78];
 } Class;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
-extern float FastAddRotations(float angle, float step);
-extern float FastCos(float angle);
-extern float FastSin(float angle);
-extern float IntToFloat(int ticks);
-extern int fast_dec_word_timer(void *timer);
-extern void lerp_vector(void *out, void *from, void *to, float t);
 extern void make_hit_descriptor(void *packet, char *owner, int flags, void *direction, float amount);
-extern void QueueMobyImpact(char *target, void *packet);
 extern void part_spawn_hit_sparks_pal(void *pos, int count, int mode);
 extern int StartAttachedEffect_pal(char *target, int kind, int value);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecSub(void *dst, void *a, void *b);
-extern void vec_scale_to_length(void *dst, void *src, float scale);
-extern void FastVecSub(void *, void *, void *);
 static inline Class *Class31DEE8At(int index)
 {
     return (Class *)&g_weapon_table[index].is_weapon;
@@ -175,7 +156,7 @@ void spark_update_targeted_pal(Moby *owner)
         slot->out1[1] = FastSin(slot->ang1[1]) * slot->amp1[1];
         slot->out1[2] = -FastSin(slot->ang1[2]) * slot->amp1[2];
         if (slot->target) {
-            other = moby_get_private_value_0(slot->target);
+            other = moby_get_target_info(slot->target);
             if (other) {
                 gravity_get_dir_at_object(slot->target, offset, 1);
                 FastVecScale(offset, offset, *(float *)(other + 0x10));

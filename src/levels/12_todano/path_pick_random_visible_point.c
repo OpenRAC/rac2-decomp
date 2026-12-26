@@ -2,13 +2,12 @@
 #include "pvars/todano_path_wandering.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 extern s32 *g_path_zone_table[];
 extern f32 g_wanderer_min_sight_dist __attribute__((sda));
 
-extern int math_random_int_below(int);
-extern float vec_distance_xy(void *, void *);
-extern int subtract_integer_with_clamp(int);
 extern s32 CollLine(void *from, void *to, s32 mode, void *self, s32 flags);
 
 /* Picks a random point of the object's list other than the current one (+0x2B0), up to 30

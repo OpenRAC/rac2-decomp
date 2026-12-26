@@ -1,9 +1,9 @@
-#include "include_asm.h"
+#include "common.h"
+#include "game/animation.h"
+#include "game/math.h"
 /* func_PAL_L04_0031F198, the PAL copy of func_L04_0031D630: the same C, where the alpha becomes
    0.07330384f and the type 0xFA0 test also needs D_PAL_001A7A78 != 0x33. */
-#include "common.h"
 #include "structs/moby.h"
-
 
 typedef struct {
     u8 pad00[0x44];
@@ -17,9 +17,7 @@ extern MobListStruct g_level_update_mob_list;
 
 extern int g_current_level MACRO_ADDR;
 
-extern void anim_start_startup_animations(void);
 extern void update_equipment_pieces_pal(void *mob);
-extern void math_store_angle_update_result(void *mob, void *p, s32 a2, s32 a3, f32 alpha);
 
 /* Walks the list of mobs: the ones of type 0xE29 get the 0x800 flag, the ones of type
    0xD54 are handed to func_PAL_002E7270, and the ones of type 0xFA0 with a 0x68 pointer

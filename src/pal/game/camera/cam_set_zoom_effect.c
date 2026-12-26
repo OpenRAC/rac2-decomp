@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/gameplay.h"
 
 /* func_PAL_00330020, the PAL copy of func_0032E4F0: the same C with the 50 Hz scale
    on the copied count; the count is stored first and the block's stores come in another order. */
@@ -19,7 +20,6 @@ extern float g_cam_zoom_scale __attribute__((sda));
 extern int g_cam_zoom_effect_source __attribute__((sda));
 extern int g_cam_zoom_effect_target __attribute__((sda));
 extern float g_cam_zoom_effect_distance;
-extern void UpdateViewContext(void);
 
 /* Starts the camera zoom effect, scaled by size (PAL: 50 Hz duration). */
 void cam_set_zoom_effect_pal(float size)

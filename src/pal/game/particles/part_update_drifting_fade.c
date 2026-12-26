@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 extern void Fa2a84657_FUN_00282D48(float *tmp, char *v, float k);
 extern void Fa2a84657_FUN_00282CD8(float *tmp, char *a, char *v);
 extern int Fa2a84657_FUN_00282978(char *field);

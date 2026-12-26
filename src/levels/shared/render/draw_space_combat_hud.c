@@ -1,4 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 /* func_L22_003A5018 (3,008 bytes, levels 22 and 23): the HUD counters panel (gauges, counts,
  * hint text). Own unit: -O2 -G8 -ffunction-sections -g -frac2-sched-global-yield
  * (config/cflags.txt). In count 1, sched1 ties the colour load into a cross-block pseudo with
@@ -6,7 +11,6 @@
  * such full ties (docs/build/compiler-notes.md). Landed under the owner's standard of
  * 12 November 2026; forced on for every USA v1.01 unit it changes 211 functions.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -74,21 +78,11 @@ extern u8 g_hud_sprite_gradient[] SDATA(ref_L22_003A5018_42);
 extern int g_space_hud_draw_counter __attribute__((sda));
 extern int g_space_hud_pickup_icon_spacing __attribute__((sda));
 
-extern void *image_table_find(void *, int);
 extern void gfx_draw_scaled_object_two_axes(void *, unsigned int, float, float, float, float, float);
-extern int GetIconFrame(int, int);
-extern void hud_draw_sprite_gradient(void *, int, int, int, int, void *);
-extern void gfx_draw_screen_rectangle(int, int, int, int, int, void *);
 extern int sprintf(char *, char *, ...);
 extern int func_001157AC(char *);
-extern int text_draw_centered_medium(int, int, u64, char *, int);
-extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9(int, int);
-extern void resident_msg_box_init_localized(int, int, int);
-extern int fast_dec_word_timer(void *);
-extern void FontSetWindow(void *, int, int, int, int, int, int, int, int);
 extern void level_forward_draw_args(void *, unsigned int, char *, int, int, int, int, char *, int, int);
-extern void module_l00_call_handler_2(void);
 
 extern int g_hud_label_mode;
 /* Returns value times scale plus half, truncated to an integer. The handle and mode arguments

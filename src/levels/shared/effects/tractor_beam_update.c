@@ -4,6 +4,11 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/hero.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 typedef struct {
     Vec4 start, end;
     void *target;
@@ -21,18 +26,10 @@ typedef struct { float color[4]; float pos[3]; float radius; } Light;
 extern Light g_light_table[];
 extern int g_tractor_beam_active __attribute__((sda));
 extern int gfx_add_point_light(void *, int, float, float);
-extern int fast_dec_word_timer(void *);
-extern void beam_draw_ribbons_level(void *);
-extern void start_equipped_item_animation(void);
 extern void SpawnEffectBurst(void *, int);
 extern void gfx_free_point_light(int), matrix_mul_vec3(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *), InitializeBoltPointChain(void *), beam_update_chain_points(void *);
-extern void cancel_hero_item_animation(void);
 extern void ref_L00_00396288_00(void *, void *);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
-extern float IntToFloat(int);
 /* Maintains the beam's endpoint, light fade and looping sound state. */
 /* Per-frame update of the Tractor Beam moby. */
 void tractor_beam_update(Moby *actor) {

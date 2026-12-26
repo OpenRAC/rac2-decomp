@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 typedef struct { Vec4f vertex[4]; unsigned int color[4]; float uv[4][2]; unsigned long long state[4]; } RingPacket __attribute__((aligned(16)));
 extern int g_ring_tex_flags_table[4] __attribute__((sda));
@@ -10,11 +13,6 @@ extern unsigned int g_ring_l13_vertex_color __attribute__((sda));
 extern float g_ring_uv_table[4][2] __attribute__((sda));
 extern float g_ring_l13_uv_v_table[] __attribute__((sda));
 extern float g_ring_vertex_z __attribute__((sda));
-extern void copy_matrix_rotation(void *, void *);
-extern unsigned long long GetEffectTextureDescriptor(int);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void draw_world_quad(void *, void *, int);
 
 /* Draws the growing glowing ring effect of the warp ring as a circle of flat strips. */
 void DrawMobyRadiusRing(void *opaque) {

@@ -1,6 +1,10 @@
 #include "common.h"
 #include "pvars/spider_bot.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 /* The two small constants this probe reads through $gp, and the world axis
    beside them, which is too large for $gp and is reached with a full address. */
@@ -12,16 +16,7 @@ extern int g_surface_probe_skip;
 extern char g_collision_hit[32];
 extern float g_coll_hit_position[12], g_coll_hit_point[4];
 
-extern float math_fabs(float);
-extern void vec_clear_128(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void divide_vector_xyz(void *, void *, float);
-extern int coll_process_triangles(void *, float);
 extern float IntToFloat(int), FastCos(float), FastSin(float);
-extern void multiply_quaternions(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
 
 /* The thirty-two-step probe of an object: sweeps a quarter turn, casting a

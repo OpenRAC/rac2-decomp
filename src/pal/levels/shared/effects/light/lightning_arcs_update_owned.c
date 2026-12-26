@@ -1,6 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 typedef struct {
     char pad0[0x7C];
@@ -14,9 +14,6 @@ typedef struct {
     char pad[0xD0 - 0x30 - sizeof(Sub)];
 } Ent;
 extern Ent g_lightning_arc_records[];
-extern int math_random_int_range(int, int);
-extern float math_random_angle(void);
-extern void gfx_draw_billboard_quad(void *, int, unsigned int, int, float, float, float);
 extern void lightning_bolt_build_jittered_pal(char *object, char *state);
 
 /* Redraws each lightning arc owned by this object and adds glow sprites while the arc is idle. */

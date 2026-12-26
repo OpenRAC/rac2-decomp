@@ -1,8 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_PAL_002A9FA0, the PAL copy of func_002A9588: the same C, with span scaled to 50 Hz at each use. */
 extern int g_ping_pong_counter_a __attribute__((sda));
 extern int g_ping_pong_counter_b __attribute__((sda));
-extern int FastTweenColor(int, int, float);
 
 /* Blends two colors back and forth over a time span using a shared counter (PAL: span scaled to 50 Hz). */
 int math_ping_pong_blend_values_pal(int first, int second, int span, int mode, int reset)

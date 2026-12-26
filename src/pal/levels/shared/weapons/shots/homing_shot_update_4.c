@@ -1,6 +1,14 @@
-#include "names.h"
-/* func_PAL_L00_00424128, the PAL copy of func_L00_0041EE58: the same C, where rename func_L00_0041FC20 becomes func_PAL_L00_00424EF0; rename func_00334160 becomes func_PAL_00335DD0; rename func_L00_004200F0 becomes func_PAL_L00_004253C0. */
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/save.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/render.h"
+/* func_PAL_L00_00424128, the PAL copy of func_L00_0041EE58: the same C, where rename func_L00_0041FC20 becomes func_PAL_L00_00424EF0; rename func_00334160 becomes func_PAL_00335DD0; rename func_L00_004200F0 becomes func_PAL_L00_004253C0. */
 #include "pvars/homing_shot3209.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -12,33 +20,13 @@
 /* Homing shot, the twin of func_L00_003E2510 (L00_003D37E8-missile.c), with the same shape: the
  * lead correction and the length call share a tail that jump2 cross-jumps, and the store to t on
  * the other arm stops gcse propagating t over tracking_delta past the join. */
-extern int save_is_record_value(int, int);
-extern void FastVecScale(char *, char *, float);
-extern void gravity_get_up_direction(void *, void *, int);
 extern int moby_is_target_dead(char *);
-extern char *moby_get_private_value_0(char *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern void part_l00_spawn_impact_spark_burst_2_pal(void *, int, int);
 extern int weapon_start_health_drain_pal(void *, int, int);
-extern int PlayMobySound(int, int, char *);
-extern int fast_dec_word_timer(void *);
 extern void rocket_spawn_smoke_burst_pal(void *);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern char *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 /* func_L00_002E6EF8 in 23 programs, its twin in levels 08, 09, 19 and 30. */
 extern void ref_L00_0041EE58_00(void (*)(void *), void *);
-extern void table_clear_entry_flag(int);
-extern void DeleteMoby(void *);
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern CollisionHit g_collision_result;
 extern char g_default_vector[] __attribute__((sda));
 extern unsigned char *g_effect_param_pointer_b;
@@ -56,14 +44,14 @@ void homing_l00_shot_update_4_pal(Moby *obj)
     HomingShot3209Vars *state = obj->pvars;
     Moby *target;
     char *info;
-    char *part;
+    Particle *part;
     float *tracking_delta;
     float length, speed, scale;
     int work, i;
 
     if (!save_is_record_value((s32)state->save_record, state->shot_age)) {
         DeleteMoby(obj);
-        table_clear_entry_flag(state->effect_slot);
+        effect_slot_free(state->effect_slot);
         return;
     }
     vec_transform_or_copy(obj->position, obj->position);
@@ -77,7 +65,7 @@ void homing_l00_shot_update_4_pal(Moby *obj)
             { float *t = delta;
             FastVecSub(t, state->target->position, obj->position);
             tracking_delta = t;
-            info = moby_get_private_value_0((void *)state->target);
+            info = moby_get_target_info((void *)state->target);
             if (info) {
                 FastVecScale((char *)temp, state->target->rot_rows[2], *(float *)(info + 0x10));
                 FastVecAdd(tracking_delta, tracking_delta, temp);
@@ -133,12 +121,12 @@ target_done:
         }
         work = math_random_int_below(255);
         part = part_spawn_gravity_fade(obj->position, g_default_vector, 2, 0x205080, work, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
-        if (part) part[2] = *g_effect_param_pointer_b;
+        if (part) part->texture = *g_effect_param_pointer_b;
         work = (work + 128) % 255;
         part = part_spawn_gravity_fade(obj->position, g_default_vector, 2, 0x205080, work, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
-        if (part) part[2] = *g_effect_param_pointer_b;
+        if (part) part->texture = *g_effect_param_pointer_b;
         part = part_spawn_gravity_fade(obj->position, g_default_vector, 2, 0xFFFFFF, (work + 64) % 255, 48, 16, 252000.02f, 252000.02f, 0.0f, 1);
-        if (part) part[2] = *g_effect_param_pointer_b;
+        if (part) part->texture = *g_effect_param_pointer_b;
         work = (int)delta;
         FastVecSub((void *)work, obj->position, previous);
         FastVecScale((char *)work, (char *)work, 0.4f);
@@ -155,13 +143,13 @@ target_done:
         }
         if (g_frame_l00_counter % 10 == 0) {
             part = part_spawn_gravity_fade(obj->position, g_default_vector, 25, 0x202080, 0, 32, 0, 2100.0f, 420000.0f, 0.0f, 1);
-            if (part) part[2] = *g_effect_param_pointer_a;
+            if (part) part->texture = *g_effect_param_pointer_a;
         }
         ref_L00_0041EE58_00(shot_update_and_draw_trail, obj);
         break;
     case 1:
         if (fast_dec_word_timer(&state->timer)) {
-            table_clear_entry_flag(state->effect_slot);
+            effect_slot_free(state->effect_slot);
             DeleteMoby(obj);
             return;
         }
@@ -171,7 +159,7 @@ target_done:
     if (obj->position[0] < 2.0f || obj->position[0] > 1021.0f ||
         obj->position[1] < 2.0f || obj->position[1] > 1021.0f ||
         obj->position[2] < 2.0f || obj->position[2] > 1021.0f) {
-        table_clear_entry_flag(state->effect_slot);
+        effect_slot_free(state->effect_slot);
         DeleteMoby(obj);
     }
 }

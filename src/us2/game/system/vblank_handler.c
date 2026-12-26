@@ -1,6 +1,6 @@
-#include "names.h"
-/* func_US2_00350D08, the USA v2.00 copy of func_0034FFC0: the same C, where rename func_002B6480 becomes func_US2_002B73A0; rename dma_reset_channel_state becomes func_00127218. */
 #include "common.h"
+#include "game/render.h"
+/* func_US2_00350D08, the USA v2.00 copy of func_0034FFC0: the same C, where rename func_002B6480 becomes func_US2_002B73A0; rename dma_reset_channel_state becomes func_00127218. */
 
 extern char *g_movie_player_state[] __attribute__((sda));
 extern int g_widescreen_flag __attribute__((sda));
@@ -8,7 +8,6 @@ extern int g_movie_buffer_base[] __attribute__((sda));
 /* The observed packet-builder interface includes its mode argument. */
 extern void BuildFrameDmaChain_us2(void *, int);
 extern int sceDmaGetChan(int);
-extern int gfx_wait_paths_idle(int, int);
 /* The catalogue retains the legacy name; its measured entry is 00127220. */
 extern void func_00127218(int *, int) __asm__("func_00127218");
 extern int mpeg_get_ring_buffer_position(volatile int *);

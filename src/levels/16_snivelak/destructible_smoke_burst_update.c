@@ -2,19 +2,16 @@
 #include "pvars/destructible_smoke_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void FastVecScale(void *,void *,float);
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
 extern char *part_spawn_object_following_effect(void *,void *,unsigned int,int,int,int,int,int,float,float);
 extern void *moby_get_hit(void *,unsigned int,int);
 extern void moby_set_state(unsigned char *,int,int);
-extern void part_explode_object_into_pieces(void *,void *,void *,void *,int,int,int,int,int,int,int);
 /* Mixed arguments preserve the EE ABI order within each register bank. */
 extern void part_l00_spawn_spark_burst(void *,void *,float,void *,float,int,int,float,float,float);
-extern void vec_local_offset_to_world(char *,char *,float,float,float);
 extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,float,int,float,float,float,float,int,int,int,int,int);
-extern void part_kill(void *);
 extern char *moby_l00_spawn_child(char *,int,int);
-extern int fast_dec_word_timer(int *);
-extern int math_random_int_range(int,int);
 extern char g_destructible_smoke_params_c[] SDATA(D_L16_001B1BF0);
 extern char g_destructible_smoke_params_b[] SDATA(D_L16_001B1BE8);
 extern char g_destructible_smoke_params_a[] SDATA(D_L16_001B1BE0);

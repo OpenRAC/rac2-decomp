@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "game/math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/world_quad.h"
@@ -25,14 +26,9 @@ extern float g_spinning_quad_uvs[][2];
 extern Pair g_spinning_quad_corner_pairs[][4];
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
-extern u64 GetEffectTextureDescriptor(s32);
-extern void VU1_addGSregister(u16, u64);
 extern void func_L22_002F3B38(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 extern void FastVecScale(float, void *, void *);
-extern void draw_world_quad(void *, void *, s32);
 
 /* Updates the spin state at +0x68 and draws the 40 spinning quads of the table around the mothership boss (PAL). */
 void gfx_draw_spinning_quad_table_pal(Moby *moby) {

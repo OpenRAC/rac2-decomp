@@ -1,14 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 extern int FastDecTimer(short *);
 extern void part_kill(void *);
-extern int FloatToInt(float);
 extern void moby_transform_joint_to_world(void *,int,void *);
 extern float g_camera_eye_state[];
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
 extern unsigned char *g_part_tex_following_glow_table;
 
 /* Follows an animated source joint, easing size and alpha toward their limits.

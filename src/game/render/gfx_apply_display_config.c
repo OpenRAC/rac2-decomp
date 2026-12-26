@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 /* func_00279FF0: copies one of two display configurations (the one at 0x1AD584 while
  * the flag at 0x1B5600 is set, else the one at 0x1B1640) into the settings block at
  * 0x1B9040, sets the mode word and applies it. The sources and the mode words are sda
@@ -27,10 +28,9 @@ extern Config g_fog_color __attribute__((sda));
 extern Settings g_view_params;
 extern int g_display_buffer_size __attribute__((sda));
 extern int g_display_config_flag __attribute__((sda));
-extern void UpdateViewContext(void);
 
 /* Loads one of two display settings into the live settings block and applies it. */
-void gfx_apply_display_config(void)
+void gfx_update_fog(void)
 {
     if (g_underwater_flag != 0) {
         g_view_params.a = g_display_config.a;

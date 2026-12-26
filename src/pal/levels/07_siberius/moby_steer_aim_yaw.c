@@ -1,11 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "vector_math.h"
+
 #include "pvars/siberius_ship.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern f32 FastAddRotations(f32 a, f32 b);
 extern f32 func_2E4918(f32 a, f32 b);
 extern f32 g_unused_float_param __attribute__((sda));
 extern u8 *g_moby_l07_array __attribute__((sda));
@@ -19,17 +20,12 @@ extern f32 g_bomb_scale __attribute__((sda));
 extern f32 g_beam_fade_in_rate __attribute__((sda));
 extern f32 g_beam_fade_out_rate __attribute__((sda));
 extern f32 g_beam_spin_rate __attribute__((sda));
-extern f32 ApproachValue(f32 *value, f32 target, f32 step);
-extern f32 FastAddRotations(f32 a, f32 b);
 extern s32 coll_cast_object_line(void *a, void *b, void *c, s32 d, f32 e, f32 f, s32 g, s32 h, s32 i);
 extern f32 g_hero_reset_offset_z;
 extern u8 g_hero_l07_reset_position __attribute__((sda));
 extern u8 *g_joint_record_table;
 extern u8 *g_matrix_l07_record_table;
 extern s32 g_ship_phase_state;
-extern u8 *cam_alloc_override_slot(s32);
-extern f32 fast_arc_tan(f32 a, f32 b);
-extern f32 fast_subtract_rotations(f32 a, f32 b);
 extern f32 math_approach_target_with_direction_mode(void *a0, void *a1, f32 a2, f32 a3, f32 a4, f32 a5, s32 a6);
 extern f32 g_aim_yaw_turn_accel __attribute__((sda));
 extern f32 g_aim_yaw_max_turn_speed __attribute__((sda));
@@ -37,7 +33,6 @@ extern u8 *g_world_info __attribute__((nosda));
 extern u8 *g_snowfall_target_moby MACRO_ADDR;
 extern u8 g_aim_yaw_init_flag;
 extern u32 g_frame_l07_counter MACRO_ADDR;
-extern f32 fast_vec_dist(u8 *a, u8 *b);
 extern f32 g_bomb_scale __attribute__((sda));
 extern u8 *g_hit_object_list[];
 
@@ -49,7 +44,7 @@ void moby_steer_aim_yaw_pal(Moby *moby)
     SiberiusShipVars *vars;
     u8 *cam_state;
     u8 *world;
-    u8 *target_moby;
+    Moby *target_moby;
     f32 *cam_pos;
     f32 yaw_error;
     f32 target_yaw;
@@ -70,7 +65,7 @@ void moby_steer_aim_yaw_pal(Moby *moby)
     world_state = *(u8 **)(world + 0x70);
     vars = moby->pvars;
     cam_pos = (f32 *)(world_state + 0x160);
-    target_yaw = FastAddRotations(*(f32 *)(target_moby + 0xF8), pi);
+    target_yaw = FastAddRotations(target_moby->rot[2], pi);
     cam_state = world_state + 0x1C0;
     current_yaw = fast_arc_tan(cam_pos[0], cam_pos[1]);
     yaw_error = fast_subtract_rotations(target_yaw, current_yaw);

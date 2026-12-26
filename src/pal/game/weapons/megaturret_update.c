@@ -1,6 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/collision.h"
+#include "game/hero.h"
+#include "game/audio.h"
+#include "game/animation.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -26,36 +33,19 @@ typedef struct { int owners[64]; int active[64]; int extra[8]; int count, flag, 
 extern ProjectileManager g_megaturret_list;
 extern Moby *g_megaturret_ride_mobys[];
 extern Vec3f g_megaturret_ride_offsets[];
-extern void moby_get_facing_direction(void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecCross(void *,void *,void *);
-extern float FastVecDot(void *,void *);
 extern float FastSin(float),FastCos(float);
-extern void FastVecScale(void *,void *,float);
 extern void quaternion_to_rotation_basis(void *,void *),multiply_matrix3x3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void part_steer_effect_direction(int,void *,int);
-extern void vec_add_object_direction_scaled(void *,void *,float);
-extern void vec_transform_or_copy(void *,void *);
-extern int CollideSweptSphere(Sweep *);
-extern int weapon_get_group(int);
 extern void RippleDisturb(int,int,int,float,float,float,float);
-extern Moby *moby_spawn_scaled_effect(void *,float);
 extern int slot_list_add(void *,void *);
 extern void projectile_cleanup_table_2(void);
-extern int snd_play_from_class_bank(int,int,void *,int);
-extern void anim_start_blended_with_flags(void *,int,int,int,int);
-extern void table_clear_entry_flag(int);
+extern void effect_slot_free(int);
 extern void FastVecSub(void *,void *,void *),matrix_from_basis_rows(void *,void *),transform_vector(void *,void *,void *);
-extern float moby_get_anim_value(void *);
 extern void megaturret_find_target(void *),megaturret_aim_at_target(void *),megaturret_fire_shot_pal(void *);
 extern int part_alloc_effect_slot(void *,int,float,float,float),slot_alloc_for_object(void *,int);
 extern void megaturret_update_fall_pal(void *),projectile_apply_random_push_2_pal(void *);
 extern void part_spawn_explosion_with_sparks_pal(void *,void *,int,float,float);
-extern void slot_free(int),slot_list_remove(void *,int),DeleteMoby(void *);
+extern void manipulator_free(int),slot_list_remove(void *,int),DeleteMoby(void *);
 extern void matrix_mul_vec3(void *,void *,void *), part_advance_grow_effect_2(void *);
-extern int fast_dec_float_timer(void *);
-extern int fast_dec_word_timer(void *);
 extern void projectile_check_hit_break_2(void *),moby_follow_attached_motion_2(void *),projectile_draw_effects_2(void *);
 extern void gfx_register_overlay_draw_callback(void (*)(void *),void *);
 
@@ -150,7 +140,7 @@ void megaturret_update_pal(Moby *self)
                     self->state = 6;
                 }
             }
-            table_clear_entry_flag(child->flight_effect);
+            effect_slot_free(child->flight_effect);
             g_megaturret_ride_mobys[child->slot] = g_turret_target_moby;
             if (g_turret_target_moby) {
                 FastVecSub(&relative, (Vec4f *)self->position, (Vec4f *)g_turret_target_moby->position);
@@ -227,7 +217,7 @@ void megaturret_update_pal(Moby *self)
         int invalid = -1;
 
         if (child->effect48 != invalid)
-            slot_free(child->effect48);
+            manipulator_free(child->effect48);
         if (child->manager_index != invalid)
             slot_list_remove(&g_megaturret_list, child->manager_index);
         DeleteMoby(self);
@@ -258,7 +248,7 @@ void megaturret_update_pal(Moby *self)
             anim_start_blended_with_flags(self, 1, 11, 0, 0);
             self->state = 5;
             self->anim_speed = -1.0f;
-            slot_free(child->effect48);
+            manipulator_free(child->effect48);
             child->effect48 = -1;
             child->field4c = 1;
             child->field50 = 0;

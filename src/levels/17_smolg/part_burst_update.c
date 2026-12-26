@@ -3,20 +3,13 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 extern float g_burst_l17_speed_scale __attribute__((sda)), g_burst_jitter_scale __attribute__((sda));
-extern SoundVoices g_sound_state;
-extern int fast_dec_word_timer(void *);
-extern float math_random_float_range(float, float);
-extern void euler_to_matrix(void *, void *);
-extern void vec_clear_128(void *);
-extern void FastVecScale(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern void add_vectors(void *, void *, void *);
-extern int math_random_int_below(int);
 extern void *part_spawn_scaled_smoke(void *, void *, int, void *, int, int);
-extern void FastVecAdd(void *, void *, void *);
-extern void snd_stop_voice(int);
 /* Updates the moby that sprays a burst of randomly scattered particles: it waits, sprays for a
    while, then stops its sound and starts over. */
 void part_burst_update(Moby *obj)

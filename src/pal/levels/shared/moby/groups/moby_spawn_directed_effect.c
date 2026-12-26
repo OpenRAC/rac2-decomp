@@ -1,6 +1,7 @@
 /* func_PAL_L05_0039A808, the PAL copy of func_L05_003979B0: the same C, where the step 1/60 becomes 0.020000001f and the timer takes the 50 Hz scale, stored after the rate. */
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* The fields of the spawned object and of its state that this function fills. */
 typedef struct {
@@ -16,9 +17,6 @@ typedef struct {
 
 
 extern Moby *CreateMoby(int);
-extern int FloatToInt(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
 extern float g_effect_time_scale __attribute__((sda));
 extern float g_effect_count_divisor __attribute__((sda));
 extern int g_effect_state_value __attribute__((sda));

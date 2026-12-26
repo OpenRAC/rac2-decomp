@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 typedef struct SplitMotion {
     f32 x, y, z, w;
@@ -27,31 +28,11 @@ typedef struct SplitParticle {
 typedef struct { Vec4 v; void *f10; s32 f14; s32 f18; f32 f1C; s32 f20; char pad[0xC]; } SplitCollision;
 extern char *part_spawn_scaled_smoke_pal(void *, void *, int, void *, int, int);
 extern int CollLine(void *, void *, int, void *, void *);
-extern void reflect_vector(void *, void *, void *);
-extern void vec_clear_128(void *);
 extern float g_coll_hit_normal[];
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
 extern unsigned char *g_part_tex_smoke_table;
 void part_kill(void *);
 int FastDecTimer(short *);
-extern float IntToFloat(int v);
-extern void FastVecScale(char *dst, char *table, float scale);
-extern void FastVecAdd(char *, char *, char *);
 extern int CollLine(void *, void *, int, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern void FastVecAdd(char *, char *, char *);
-extern int FloatToInt(float);
-extern void FastVecAdd(char *, char *, char *);
-extern float IntToFloat(int v);
-extern int FloatToInt(float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* func_002C01F8 is in 002BF6F0-c01f8-g8.c. */
 

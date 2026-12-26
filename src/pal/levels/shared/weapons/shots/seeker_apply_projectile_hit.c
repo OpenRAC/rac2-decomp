@@ -1,10 +1,9 @@
-#include "include_asm.h"
-
-
-
-
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
@@ -21,14 +20,9 @@ extern WeaponDamageClass ref_L00_003AB388_0[];
 extern char *g_collision_result_moby;
 extern char *ref_L00_003AB388_2[];
 extern void *g_active_tether_object MACRO_ADDR;
-extern void QueueMobyImpact(void *,void *);
 extern int weapon_start_health_drain_pal(void *,int,void *);
 extern int coll_process_hit(void *,int,void *,void *,float);
-extern int PlayMobySound(int,int,void *);
 extern char *SpawnExplosion_pal(void *, float, float, int, int, int, int, int, int, int, int, int, int, void *);
-extern void gravity_get_up_direction();
-extern void FastVecScale(void *,void *,float);
-extern void vec_scale_to_length(void *,void *,float);
 
 /* Applies direct and area hits, then emits the weapon impact effects. */
 void seeker_apply_projectile_hit_pal(Moby *moby, void *direction, void *position)

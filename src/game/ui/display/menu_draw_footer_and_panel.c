@@ -1,14 +1,15 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
 extern void SetupGifPaging(int);
-extern void DoGifPaging(void);
-extern char *GetLocalizedString(s32);
 extern float g_hud_scale[] __attribute__((sda));
 extern void resident_weapon_screen_draw(void);
 extern UiState *g_ui[] __attribute__((sda));
 
-extern int text_draw_centered_small(int v, int p7, unsigned long long k, char *r, int m1);
 
 extern void DrawMobysSetup(void);
 
@@ -18,7 +19,6 @@ extern void mem_save_scratch_area(void);
 
 extern void mem_restore_scratch_area(void);
 
-extern int tex_run_upload_and_setup(void);
 
 extern void hud_init_lighting_colors(void *);
 
@@ -28,9 +28,6 @@ extern void menu_attach_slot_packets(char *);
 
 extern void gfx_draw_shadowed_sprite(void *, char *);
 
-extern void gfx_wait_for_dma_status_bits(u64);
-
-extern void PatchMobyGifs(void);
 
 /* Draws a line of menu text near the bottom of the screen, then updates and draws the menu's attached panel if there is one. */
 int weapons_page_draw(void)

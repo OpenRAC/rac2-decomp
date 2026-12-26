@@ -1,10 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/text.h"
 
 /* func_US2_003395F0, the USA v2.00 copy of func_00338718: the same C, where rename func_00337E30 becomes func_US2_00338CD8. */
-
-
-
 
 
  /* text width */
@@ -48,7 +46,6 @@ extern ViewState g_view_params;
    from the frame's height, then from its width. Colour = alpha << 24 | color. */
 void text_box_draw_frame(char *obj, unsigned int alpha, unsigned int color, float top, float bottom, float left, float right);
 
-extern char *GetLocalizedString(int);
 
 extern int sprintf(char *, char *, ...);
 

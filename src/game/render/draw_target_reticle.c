@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 /* The target reticle needs -g for the nop pair before its div.s, and retail's macro-form
    absolute reads of D_001A7348 beside $gp-relative tunables. */
@@ -25,21 +29,6 @@ extern unsigned int g_target_color_a SDATA(D_001A8620);
 extern unsigned int g_target_color_b SDATA(D_001A8624);
 extern float g_target_bar_scale_a SDATA(D_001A8628);
 extern float g_target_bar_scale_b SDATA(D_001A862C);
-extern float ApproachValue(float *, float, float);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern char *moby_get_private_value_0(char *);
-extern void vec_scale_to_length(float *, void *, float);
-extern void FastVecAdd(float *, float *, void *);
-extern void gfx_project_world_point_to_screen(float *, float *);
-extern float IntToFloat(int);
-extern float fast_vec_dist(void *, void *);
-extern float fast_arc_tan(float, float);
-extern long GetEffectTextureDescriptor(int);
-extern int FastTweenColor(unsigned int, unsigned int, float);
-extern int FloatToInt(float);
-extern void AppendRotatedSpriteQuad(float, float, float, float, float, int, int, long, int, int,
-                          unsigned char, unsigned char, float, float);
 extern void DrawTexturedArc(int, int, int, int, unsigned int *, unsigned int *, int, int, float, float);
 
 /* Fades the reticle in on the requested target and out when the target changes, spins it, then
@@ -92,7 +81,7 @@ void DrawTargetReticle(void)
     }
     health = 0.0f;
     maxHealth = health;
-    info = moby_get_private_value_0(obj);
+    info = moby_get_target_info(obj);
     if (info) {
         vec_scale_to_length(position, obj->rot_rows[2], *(float *)(info + 0x10));
         FastVecAdd(position, position, obj->position);

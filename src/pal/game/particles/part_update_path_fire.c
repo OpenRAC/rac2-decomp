@@ -1,19 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/animation.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 extern int coll_process_hit(float, void *, int, int, int);
-extern int gfx_pack_color_floats(float, float, float, float);
 void part_kill(void *);
 int FastDecTimer(short *);
-extern float IntToFloat(int);
-extern void anim_sample_key_track(float, float, void *, int *, float *, void *);
 extern int coll_process_hit(float, void *, int, int, int);
-extern float IntToFloat(int);
-extern int gfx_pack_color_floats(float, float, float, float);
-extern void moby_queue_knockback_for_nodes(void *a0, Vec4f *src, int *p, int n, int t0, int t1, int t2, int t3, float f1, float f2, float f3);
 extern int g_nearby_mobys[];
-extern float IntToFloat(int);
 
 /* Updates one object: it copies its vector into a local, adds the two motion
    floats and hands the result with the motion's third float to a helper, then

@@ -1,13 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/ui.h"
 
-extern int GetIconFrame(int, int);
 extern double __extendsfdf2(float);
 extern int __cmpdf2(double, double);
 extern double __subdf3(double, double);
 extern double __muldf3(double, double);
 extern int __fixdfsi(double);
-extern void hud_draw_sprite_gradient(int, int, int, int, int, int *);
 typedef struct {
     int value, displayChoice, selectionMask, requiredBits, icon;
 } PreviewChoice;

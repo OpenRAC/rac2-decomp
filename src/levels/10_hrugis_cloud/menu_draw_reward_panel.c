@@ -1,4 +1,7 @@
 #include "common.h"
+#include "game/text.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* func_L10_004239A0: draws a Hrugis Cloud HUD panel: two sprites, the counter line, a wrapped text
    box, the count line (its own text when the count is zero) and two option labels. The same code as
@@ -20,16 +23,8 @@ extern s32 g_selected_mission_index __attribute__((sda));
 extern s32 g_mission_completion_counts[] SDATA(D_L10_001B1390);
 extern s32 g_reward_table_first[][3] SDATA(D_L10_001B1448);
 
-extern f32 IntToFloat(s32);
-extern s32 FloatToInt(f32);
-extern void *image_table_find(void *, s32);
-extern void gfx_draw_scaled_object(void *, f32, f32, s32, f32, f32);
-extern char *GetLocalizedString(s32);
 extern s32 sprintf(char *, char *, ...);
 extern s32 func_001157AC(char *);
-extern s32 text_draw_centered_medium(s32, s32, u64, char *, s32);
-extern s32 text_print_wrapped_default(s32, s32, s32, s32, u64, u8 *, s32);
-extern void text_draw_medium(s32, s32, u64, char *, s32);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)

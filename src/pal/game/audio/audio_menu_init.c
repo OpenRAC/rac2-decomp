@@ -1,24 +1,17 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/text.h"
+#include "game/particles.h"
+#include "game/ui.h"
 
 extern void prompt_bar_set_spacing_pal(void *, float);
-extern void *pool_alloc_cell(void *);
-extern int *ui_use_cell(int, int);
 extern void prompt_bar_init_pal(void *, void *, void *);
-extern char *GetLocalizedString(int);
 extern void prompt_bar_set_texts_pal(void *, int, int, int);
 extern void prompt_bar_set_text_offsets_pal(void *, float, float, float, float, float, float);
 extern int sound_screen_update_pal(void *, int);
 extern int g_sound_screen_prompt_ids[2] __attribute__((sda));
 extern char g_circle_menu_icon_data[];
-extern void bar_init(void *, int, int, void *, void *);
-extern void bar_set_height(void *, int);
 extern void menu_set_word_40_pal(void *, int);
-extern void bar_set_value(void *, int);
-extern void bar_set_fill_colors(void *, int, int);
-extern void bar_set_other_colors(void *, int, int);
-extern void bar_set_back_color(void *, int);
-extern void bar_set_unk_38(void *, int);
 
 /* Sets up the audio menu: prompt bar, two volume meters and the first update (PAL). */
 void sound_screen_init_pal(UiSoundScreen *object, UiPool *argument)
@@ -153,7 +146,6 @@ void help_log_screen_init_pal(UiHelpLogScreen *object, UiPool *argument)
     help_log_screen_update_pal(object, 0);
 }
 
-extern void widget_set_position(char *p, float x, float y, float zero, float zero2);
 extern float g_info_panel_counter_x0 __attribute__((sda));
 extern float g_info_panel_counter_x1 __attribute__((sda));
 extern float g_info_panel_counter_x2 __attribute__((sda));

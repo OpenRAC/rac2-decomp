@@ -1,17 +1,14 @@
 #include "common.h"
 #include "pvars/timed_particle_emitter.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 /* func_PAL_0032F3B8, the PAL copy of func_0032DA58: the same C, where the small-data timers
    are ints scaled for 50 Hz, and each float goes straight to its field ahead of the next scale. */
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern float math_random_angle(void), IntToFloat(int);
 extern int CollLine(void *, void *, int, void *, int);
-extern int fast_bsphere_check(void *, float);
 extern void part_emit_blast_and_shake_pal(void *, void *);
 extern char g_camera_eye_state[];
 extern float g_blast_moby_height_limit __attribute__((sda));

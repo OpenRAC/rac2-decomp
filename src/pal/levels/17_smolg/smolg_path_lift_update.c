@@ -1,6 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/math.h"
+
 #include "structs/voice.h"
 #include "structs/vector.h"
 typedef struct {
@@ -28,51 +36,17 @@ typedef struct {
     u8 padDC[0xE0 - 0xDC];
     Vec4 velocity;                
 } LiftVars;
-typedef struct {
-    u8 pad00[0x10];
-    Vec4 position;                
-    u8 state;                    
-    u8 pad21[0x68 - 0x21];
-    LiftVars *vars;              
-    u8 pad6C[0xF0 - 0x6C];
-    Vec4 rotation;                
-} Moby;
-typedef struct {
-    u8 pad0000[0x212];
-    s16 f212;                    
-    s16 f214;                    
-    u8 pad0216[0x33C - 0x216];
-    Moby *ground_moby;            
-    int grounded_frames;          
-    u8 pad0344[0x2290 - 0x344];
-    Moby *moby;                  
-} Hero;
 extern Hero g_hero;
-extern SoundVoices g_sound_state;
 extern LiftPath *g_path_l17_table[];
 extern int g_pad_held_flags[];
 extern float g_lift_speed __attribute__((sda));
 extern float g_lift_record_value_a __attribute__((sda));
 extern float g_lift_record_value_b __attribute__((sda));
 extern float g_lift_record_value_c __attribute__((sda));
-extern int flag_is_third_pending_set(void *);
-extern int flag_set_first_pending(void *);
-extern int hero_get_target_state_kind(void);
 extern int hero_is_on_moby(void *);
-extern int TryClaimNotice(int, int, int);
-extern void moby_set_state(void *, int, int);
-extern void hero_start_target_state(void *, int, float);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
 extern void platform_attach_path_to_lift(void *);
 extern float *cam_alloc_override_slot_pal(int);
-extern void cam_end_override(void *);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
-extern float math_fabs(float);
 extern int FastDecTimer(s16 *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Moves a lift between the first and the last point of its path: triangle
    starts it while the hero stands on it, it eases to the other end with its
@@ -82,13 +56,13 @@ void smolg_path_lift_update_pal(Moby *moby)
 {
     VecQuad old;
     VecQuad delta;
-    LiftVars *vars = moby->vars;
+    LiftVars *vars = moby->pvars;
     LiftPath *path;
     int sound;
     int point;
     Vec4 *velocity;
 
-    qcopy(&old, &moby->position);
+    qcopy(&old, moby->position);
     path = g_path_l17_table[vars->path];
     switch (moby->state) {
     case 0:
@@ -116,20 +90,20 @@ void smolg_path_lift_update_pal(Moby *moby)
                 break;
             }
         }
-        if (moby->position.f[2] + 10.0f < g_hero.moby->position.f[2] && vars->at_last) {
-            qcopy(&moby->position, path->points);
+        if (moby->position[2] + 10.0f < g_hero.moby->position[2] && vars->at_last) {
+            qcopy(moby->position, path->points);
             vars->at_last = 0;
-        } else if (g_hero.moby->position.f[2] < moby->position.f[2] - 10.0f && !vars->at_last) {
-            qcopy(&moby->position, &path->points[path->count - 1]);
+        } else if (g_hero.moby->position[2] < moby->position[2] - 10.0f && !vars->at_last) {
+            qcopy(moby->position, &path->points[path->count - 1]);
             vars->at_last = 1;
-            moby->position.f[2] += 0.2f;
+            moby->position[2] += 0.2f;
         }
         break;
 
     case 4:
         /* Leaving the first point. */
         if (flag_set_first_pending(moby))
-            hero_start_target_state(&moby->position, 0, moby->rotation.f[2]);
+            hero_start_target_state(moby->position, 0, moby->rot[2]);
         if (hero_get_target_state_kind() == 1)
             break;
         moby_set_state(moby, 1, -1);
@@ -138,7 +112,7 @@ void smolg_path_lift_update_pal(Moby *moby)
     case 5:
         /* Leaving the last point. */
         if (flag_set_first_pending(moby))
-            hero_start_target_state(&moby->position, 0, moby->rotation.f[2]);
+            hero_start_target_state(moby->position, 0, moby->rot[2]);
         if (hero_get_target_state_kind() == 1)
             break;
         moby_set_state(moby, 3, -1);
@@ -155,8 +129,8 @@ void smolg_path_lift_update_pal(Moby *moby)
                 vars->sound = PlayMobySound(0, 4, moby);
         }
         if (hero_is_on_moby(moby)) {
-            g_hero.f212 = 4;
-            g_hero.f214 = 4;
+            g_hero.jump_lock_timer = 4;
+            g_hero.carried_timer = 4;
             platform_attach_path_to_lift(moby);
             if (!vars->has_record) {
                 float *record = cam_alloc_override_slot_pal(5);
@@ -172,9 +146,9 @@ void smolg_path_lift_update_pal(Moby *moby)
                 }
             }
         }
-        math_step_value_toward_target(&moby->position.f[2], &vars->vertical_speed,
+        math_step_value_toward_target(&moby->position[2], &vars->vertical_speed,
                       path->points[path->count - 1].f[2], 0.0028000001f, 0.0056000003f, 0.6f);
-        if (math_fabs(moby->position.f[2] - path->points[path->count - 1].f[2]) < 0.2f) {
+        if (math_fabs(moby->position[2] - path->points[path->count - 1].f[2]) < 0.2f) {
             moby_set_state(moby, 0, -1);
             sound = vars->sound;
             if (sound != -1) {
@@ -223,8 +197,8 @@ void smolg_path_lift_update_pal(Moby *moby)
                 vars->sound = PlayMobySound(0, 4, moby);
         }
         if (hero_is_on_moby(moby)) {
-            g_hero.f212 = 4;
-            g_hero.f214 = 4;
+            g_hero.jump_lock_timer = 4;
+            g_hero.carried_timer = 4;
             platform_attach_path_to_lift(moby);
             if (!vars->has_record) {
                 float *record = cam_alloc_override_slot_pal(5);
@@ -240,9 +214,9 @@ void smolg_path_lift_update_pal(Moby *moby)
                 }
             }
         }
-        math_step_value_toward_target(&moby->position.f[2], &vars->vertical_speed,
+        math_step_value_toward_target(&moby->position[2], &vars->vertical_speed,
                       path->points[0].f[2], 0.0028000001f, 0.0056000003f, 0.6f);
-        if (math_fabs(moby->position.f[2] - path->points[0].f[2]) < 0.2f) {
+        if (math_fabs(moby->position[2] - path->points[0].f[2]) < 0.2f) {
             vars->at_last = 0;
             moby_set_state(moby, 0, -1);
             if (vars->has_record) {
@@ -265,6 +239,6 @@ void smolg_path_lift_update_pal(Moby *moby)
         cam_end_override(vars->record);
         vars->has_record = 0;
     }
-    FastVecSub(&delta, &moby->position, &old);
-    mat_combine_and_store(vars->motion, &delta, &moby->rotation, &moby->rotation);
+    FastVecSub(&delta, moby->position, &old);
+    moby_ride_from_poses(vars->motion, &delta, moby->rot, moby->rot);
 }

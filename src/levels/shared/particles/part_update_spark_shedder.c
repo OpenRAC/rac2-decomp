@@ -3,14 +3,13 @@
 #include "structs/vector.h"
 #include "structs/particles/spark.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 
 /* Particle.position[3]: not 0, the particle moves along with what the hero stands on (assumed), from its second frame
    on. */
 #define CARRIED_FROM_NOW 2.0f
 
-extern int math_lerp_int_fraction(int from, int to, float amount);
-extern void vec_transform_or_copy(void *out, void *position);
 extern Particle *part_spawn_spark(void *position, void *velocity, int color, int end_color, int life, int has_trail,
                                   int texture, int blend, float size, int position_w);
 extern int g_frame_l00_counter MACRO_ADDR;

@@ -1,16 +1,15 @@
 #include "common.h"
 #include "pvars/guided_rocket.h"
 #include "structs/vector.h"
+#include "game/math.h"
 
 /* func_002ACEC0 in its own unit: it copies a 128-bit vector with both
    addresses in registers, the compiler's opt-in grouped copy
    (config/cflags.txt gives this file -frac2-qcopy). */
 
 
-
 extern float math_fabs(float);
 extern void vec_scale_to_length(float *, float *, float);
-extern void math_build_axis_angle_quat(float *, float *, float);
 extern void vec_rotate_by_quaternion(void *, void *, float *);
 
 /* Blends dst towards src along the axis by amount; when the amount is (almost)

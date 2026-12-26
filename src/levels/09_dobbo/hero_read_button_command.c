@@ -2,13 +2,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 
 extern int g_current_map_index __attribute__((sda));
 extern int g_hero_l09_special_state_flag __attribute__((sda));
 extern u8 g_hero_input_enabled __attribute__((sda));
-extern void FastMemZero16(void *, int);
-extern float math_fabs(float);
 extern int hero_l09_set_move_state(int, int);
 
 /* Hand-adapted from func_L11_002C51D0. */

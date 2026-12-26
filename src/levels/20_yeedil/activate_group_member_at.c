@@ -1,4 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 /* Own unit, default game profile (-O2 -G0 -ffunction-sections).  It cannot share
  * L20_0043ECB0.c: that unit declares D_L20_001B2F9C as an unsigned int and
  * func_002A7750 with an int first argument, and the unsigned-int spelling of the
@@ -6,7 +11,6 @@
  * predicates are in retail's order: the previous entry's high bit first, then the
  * list head.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -14,13 +18,7 @@ extern u16 *g_group_l20_id_lists[];
 extern int g_group_count __attribute__((sda));
 typedef u8 ActorSlot[0x100];
 extern ActorSlot *g_group_l20_member_table __attribute__((sda));
-extern float fast_arc_tan(float, float);
-extern void anim_start_immediate(s8 *, int, int);
-extern void moby_set_state(void *, int, int);
 extern void func_002A0F48(void *);
-extern void set_vector_unit_z(void *);
-extern void FastVecCross(void *, const void *, const void *);
-extern void vec_set_direction_with_complement(float *, float *, float);
 extern void cam_moby_init_tracking(void *, int, int, const void *, const void *, unsigned char, float);
 
 /* Finds the first unused object in a group, puts it at the given position and launches it with the given velocity. Returns that object, or 0 if none is free. */

@@ -1,7 +1,15 @@
 #include "common.h"
+#include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/render.h"
+#include "game/particles.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct OozlaPartSpawn2Vars {
@@ -9,11 +17,7 @@ typedef struct OozlaPartSpawn2Vars {
     /* 0x224 */ f32 unk_224;
 } OozlaPartSpawn2Vars;
 
-extern int coll_test_point_against_shapes(void *, int, int, int, int);
 extern int func_001163B0(void);
-extern float vec_distance_xy(void *, void *);
-extern int math_random_int_below(int);
-extern s32 math_closest_point_on_polygon_edge(void *, void *,void *,int);
 extern int CollLine(void *, void *, int, void *, int);
 extern char *g_path_l01_table[];
 extern char g_coll_line_hit_point[];
@@ -49,33 +53,11 @@ typedef struct FireflyGlowLightMoby {
 } FireflyGlowLightMoby;
 
 
-extern int fast_dec_word_timer(void *);
-
-extern void gfx_free_point_light(int);
-
-extern float math_random_float_range(float, float);
-
 extern void func_002A0F48(char *);
-
-
-extern float FastCos(float);
-
-extern float FastSin(float);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern void vec_scale_to_length(void *, void *, float);
 
 
 extern void moby_choose_wander_destination(void *);
 
-extern float math_random_angle(void);
-
-extern int math_random_int_range(int, int);
-
-extern void *part_l01_spawn_glow(void *, int, int, float, float, int);
 
 extern void anim_start_blended();
 
@@ -83,16 +65,16 @@ extern void anim_start_blended();
 void moby_pick_random_home_target(char *moby)
 {
     char *moby_ptr = moby;
-    char *vars = *(char **)(moby_ptr + 0x68);
-    char *target_pos = vars + 0x1E0;
+    MutantFireflyVars *vars = *(char **)(moby_ptr + 0x68);
+    char *target_pos = vars->goal;
     Buffer offset;
 
-    *(float *)(vars + 0x1E0) = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * (float)*(unsigned char *)(vars + 0x201);
-    *(float *)(vars + 0x1E4) = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * (float)*(unsigned char *)(vars + 0x201);
-    *(int *)(vars + 0x1E8) = 0;
-    FastVecAdd(target_pos, target_pos, vars + 0x1D0);
-    *(float *)(vars + 0x1E8) = *(float *)(vars + 0x1E8) + 1.7f;
-    if (*(int *)(vars + 0x23C) != 0) {
+    vars->goal[0] = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * (float)vars->full_update_distance;
+    vars->goal[1] = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * (float)vars->full_update_distance;
+    *(int *)((char *)vars + 0x1E8) = 0;
+    FastVecAdd(target_pos, target_pos, vars->ground_point);
+    vars->goal[2] = vars->goal[2] + 1.7f;
+    if (vars->call_delay != 0) {
         FastVecSub(&offset, target_pos, g_hero.motion.pos);
         offset.z = 0;
         vec_scale_to_length(&offset, &offset, 8.0f);
@@ -139,7 +121,6 @@ void part_spawn_water_splash_particles(Moby *moby)
 }
 
 
-
 /* func_L01_003BD6B0 is in L01_003BD6B0-g8.c. */
 
 typedef struct {
@@ -148,7 +129,6 @@ typedef struct {
     int f284;
 } State;
 
-extern void moby_set_byte_on_group(int, int);
 
 /* Switches on the linked trigger groups of the moby and flags it as triggered. */
 void moby_trigger_linked_groups(Moby *moby)
@@ -184,44 +164,44 @@ void moby_release_attack_slot(FireflyAttackSlotMoby *moby)
 void moby_choose_wander_destination(void *object)
 {
     Moby *moby = object;
-    char *vars = moby->pvars;
+    MutantFireflyVars *vars = moby->pvars;
     int index = -1;
     float offset, coordinate;
 
     if (moby->state < 7) {
-        index = (*(int *)(vars + 0x214) != -1) ? *(int *)(vars + 0x214) : *(int *)(vars + 0x210);
+        index = (vars->chase_path != -1) ? vars->chase_path : vars->shape_index;
     } else {
-        index = *(int *)(vars + 0x210);
+        index = vars->shape_index;
     }
-    *(int *)(vars + 0xCC) = index;
-    if (!coll_test_point_against_shapes(vars + 0x1E0, index, *(int *)(vars + 0x218), *(int *)(vars + 0x21C), -1)) {
-        if ((func_001163B0() & 1) || *(int *)(vars + 0x114) != 1 || *(int *)(vars + 0x23C)) {
-            if (vec_distance_xy(vars + 0x1E0, moby->position) < 0.5f || !math_random_int_below(1)) {
-                qcopy(vars + 0x1E0, vars + 0x1D0);
-                *(float *)(vars + 0x1E8) += 1.7f;
+    vars->reaction.area_path = index;
+    if (!coll_test_point_against_shapes(vars->goal, index, vars->shape_b, vars->shape_c, -1)) {
+        if ((func_001163B0() & 1) || vars->aim.found != 1 || vars->call_delay) {
+            if (vec_distance_xy(vars->goal, moby->position) < 0.5f || !math_random_int_below(1)) {
+                qcopy(vars->goal, vars->ground_point);
+                vars->goal[2] += 1.7f;
             }
-            math_closest_point_on_polygon_edge(vars + 0x1E0, vars + 0x1E0, g_path_l01_table[index] + 0x10, *(int *)g_path_l01_table[index]);
+            math_closest_point_on_polygon_edge(vars->goal, vars->goal, g_path_l01_table[index] + 0x10, *(int *)g_path_l01_table[index]);
         } else {
-            *(float *)(vars + 0x1E0) = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
-            *(float *)(vars + 0x1E4) = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
-            *(int *)(vars + 0x1E8) = 0;
-            FastVecAdd(vars + 0x1E0, vars + 0x1E0, g_hero.motion.pos);
-            *(float *)(vars + 0x1E8) += 1.7f;
-            math_closest_point_on_polygon_edge(vars + 0x1E0, vars + 0x1E0, g_path_l01_table[index] + 0x10, *(int *)g_path_l01_table[index]);
+            vars->goal[0] = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
+            vars->goal[1] = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
+            *(int *)((char *)vars + 0x1E8) = 0;
+            FastVecAdd(vars->goal, vars->goal, g_hero.motion.pos);
+            vars->goal[2] += 1.7f;
+            math_closest_point_on_polygon_edge(vars->goal, vars->goal, g_path_l01_table[index] + 0x10, *(int *)g_path_l01_table[index]);
         }
-        if ((*(int *)(vars + 0x23C) && vec_distance_xy(vars + 0x1E0, g_hero.motion.pos) < 3.0f) || vec_distance_xy(vars + 0x1E0, moby->position) < 0.5f) {
+        if ((vars->call_delay && vec_distance_xy(vars->goal, g_hero.motion.pos) < 3.0f) || vec_distance_xy(vars->goal, moby->position) < 0.5f) {
             offset = math_random_float_range(3.0f, 5.0f);
-            coordinate = *(float *)(vars + 0x1E0);
-            *(float *)(vars + 0x1E0) = (func_001163B0() & 1) ? coordinate - offset : coordinate + offset;
+            coordinate = vars->goal[0];
+            vars->goal[0] = (func_001163B0() & 1) ? coordinate - offset : coordinate + offset;
             offset = math_random_float_range(3.0f, 5.0f);
-            coordinate = *(float *)(vars + 0x1E4);
-            *(float *)(vars + 0x1E4) = (func_001163B0() & 1) ? coordinate - offset : coordinate + offset;
+            coordinate = vars->goal[1];
+            vars->goal[1] = (func_001163B0() & 1) ? coordinate - offset : coordinate + offset;
         }
     }
-    if (CollLine(moby->position, vars + 0x1E0, 2, moby, 0)) {
-        FastVecSub(vars + 0x1E0, g_coll_line_hit_point, vars + 0x1E0);
-        vec_scale_to_length(vars + 0x1E0, vars + 0x1E0, 2.0f);
-        FastVecAdd(vars + 0x1E0, vars + 0x1E0, g_coll_line_hit_point);
+    if (CollLine(moby->position, vars->goal, 2, moby, 0)) {
+        FastVecSub(vars->goal, g_coll_line_hit_point, vars->goal);
+        vec_scale_to_length(vars->goal, vars->goal, 2.0f);
+        FastVecAdd(vars->goal, vars->goal, g_coll_line_hit_point);
     }
 }
 
@@ -254,8 +234,6 @@ typedef struct FireflyVars {
     int f290;
 } FireflyVars;
 
-extern void get_moby_color(void *, int *, int *, int *);
-extern void set_moby_color(void *, int, int, int);
 extern int func_002E4600(unsigned int, unsigned int, float);
 
 /* Counts down the moby's timers and fades its colour towards the glow colour or back to dark. */

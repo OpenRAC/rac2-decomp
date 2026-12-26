@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "pvars/mothership.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 /* The quadword profile preserves the six aligned transfers. The effect-call
  * declaration interleaves typed integer/FP arguments while preserving each EE
@@ -19,14 +22,6 @@ extern int g_gun_trail_effect_a;
 extern char *g_mothership_crowd_mobys[];
 
 
-extern void moby_transform_joint_point(char *, int, char *);
-
-extern void FastVecScale(char *, char *, float);
-
-extern void FastVecAdd(char *, char *, char *);
-
-extern void FastVecSub(char *, char *, char *);
-
 extern int g_boss_part_index __attribute__((sda));
 
 extern int g_gun_state_value_a __attribute__((sda));
@@ -41,9 +36,6 @@ extern short g_gun_shot_param_short_b __attribute__((sda));
 
 extern void mothership_project_point_onto_surface(char *, float);
 
-extern void moby_set_state(char *, int, int);
-
-extern int PlayMobySound(int, int, char *);
 
 extern void *ribbon_trail_create(char *, float, char *, float, char *, float, unsigned char, float,
                                unsigned char, short, short, int, int, int, int, int);
@@ -51,7 +43,7 @@ extern void *ribbon_trail_create(char *, float, char *, float, char *, float, un
 /* Fires a shot from the gun joint at the next target in the ring, starts the beam effect and plays its sound. */
 void mothership_fire_gun_at_target(Moby *moby) {
     MothershipVars *state = moby->pvars;
-    char *obj = g_mothership_crowd_mobys[g_boss_part_index];
+    Moby *obj = g_mothership_crowd_mobys[g_boss_part_index];
     char *p16;
     float backOffset[4];
     float jointPos[4];
@@ -73,15 +65,15 @@ void mothership_fire_gun_at_target(Moby *moby) {
     FastVecScale((char *)backOffset, (char *)(jointMatrix + 8), -16.0f);
     *(VecQuad *)flatPos = *(VecQuad *)jointPos;
     mothership_project_point_onto_surface((char *)flatPos, 0.0f);
-    p16 = obj + 0x10;
+    p16 = obj->position;
     FastVecSub((char *)dirVec, (char *)flatPos, state->aim_start);
     FastVecScale((char *)dirVec, (char *)dirVec, 2.2f);
     FastVecAdd((char *)backOffset, (char *)backOffset, (char *)dirVec);
     FastVecAdd((char *)jointPos, (char *)jointPos, (char *)backOffset);
-    if (*(unsigned char *)(obj + 0x20) != 2) {
-        *(VecQuad *)(obj + 0xC0) = *(VecQuad *)moby->rot_rows;
-        *(VecQuad *)(obj + 0xD0) = *(VecQuad *)moby->rot_rows[1];
-        *(VecQuad *)(obj + 0xE0) = *(VecQuad *)moby->rot_rows[2];
+    if (obj->state != 2) {
+        *(VecQuad *)obj->rot_rows = *(VecQuad *)moby->rot_rows;
+        *(VecQuad *)obj->rot_rows[1] = *(VecQuad *)moby->rot_rows[1];
+        *(VecQuad *)obj->rot_rows[2] = *(VecQuad *)moby->rot_rows[2];
         *(VecQuad *)p16 = *(VecQuad *)jointPos;
     }
     FastVecScale(g_gun_aim_offset, moby->rot_rows[2], g_gun_direction_scale);

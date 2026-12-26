@@ -1,6 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-
+#include "common.h"
+#include "game/gameplay.h"
 
 /* func_US2_002DBA70, the USA v2.00 copy of func_002DAD18: the same C, where the D_001A7BB4 % 5 index
    becomes D_0025E0B0, the value func_US2_002D5C58 stores through the table D_US2_001ABAF0.
@@ -22,7 +21,6 @@ typedef struct {
 extern short g_sequence_active_flag;
 extern int g_menu_selection_input_state;
 extern StreamReads g_copy_setup_data;
-extern int load_start_disc_read(int, int, int);
 
 /* Starts the read of the first, then the second stream once the loader is idle: states 0 to 4, or -1 when a read is refused. */
 int controls_help_pictures_update_us2(Handles *handles)

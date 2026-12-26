@@ -2,6 +2,12 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 
 typedef struct {
@@ -20,28 +26,11 @@ typedef struct {
 extern u8 *g_path_waypoint_table MACRO_ADDR;
 
 
-
-
-extern SoundVoices g_sound_state;
 extern s32 g_pad_held_flags NOT_SDA;
 
-extern f32 FastAddRotations(f32, f32);
-extern f32 math_fabs(f32);
-extern f32 vec_distance_xy(void *, void *);
-extern void moby_set_state(void *, s32, s32);
-extern s32 TryClaimNotice(s32, s32, s32);
-extern s32 flag_set_first_pending(void *);
-extern s32 hero_get_target_state_kind(void);
-extern s32 IsPointInCuboid(void *, s32);
-extern void hero_start_target_state(void *, s32, f32);
 extern void hero_set_move_state_by_speed(void);
-extern void snd_stop_voice(s32);
-extern s32 PlayMobySound(s32, s32, void *);
-extern f32 math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
 /* The final integer argument still occupies $a2 in the EE ABI. */
 extern f32 math_approach_target_with_direction_mode(void *, void *, f32, f32, f32, f32, s32);
-extern void FastVecSub(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Moves a lift up and down while turning it, when the hero stands on it and asks, or walks up to it. */
 void UpdateTodanoRotatingLift(Moby *self)
@@ -112,7 +101,7 @@ void UpdateTodanoRotatingLift(Moby *self)
         speed = 0.003888889f;
         if (vars->destination) {
             if (g_hero.motion.pos[2] < self->position[2] - 1.0f &&
-                IsPointInCuboid(&g_hero.motion, vars->node)) {
+                IsPointInCuboid(g_hero.motion.pos, vars->node)) {
                 target += 3.0f;
                 speed = 0.007777778f;
             } else {
@@ -145,5 +134,5 @@ void UpdateTodanoRotatingLift(Moby *self)
         break;
     }
     FastVecSub(delta, self->position, oldpos);
-    mat_combine_and_store((u8 *)vars + 0x20, delta, oldrot, self->rot);
+    moby_ride_from_poses((u8 *)vars + 0x20, delta, oldrot, self->rot);
 }

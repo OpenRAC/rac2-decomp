@@ -1,26 +1,16 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int,int);
-extern void moby_set_controller_speed_limits(void *,float,float,float,float);
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 extern int CollLine(void *,void *,int,void *,int);
-extern float coll_probe_ground_height_below(void *,int,float);
-extern void moby_set_state(void *,int,int);
-extern void anim_start_blended(void *,int,int,int);
 extern void func_002A0F48(void *);
-extern void enemy_spawn_child_parts(void *,void *,int,int);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(void *);
-extern int moby_apply_damage_to_object(void *,void *,int);
 extern void group_alert_peers_type_b(void *);
-extern int moby_count_group_not_in_state(int,int);
 extern int weapon_select_aim_target(void *,int,void *,float,float,int);
-extern void group_destroy_attached_parts(void *,void *);
-extern void part_spawn_explosion_with_sparks(void *,void *,int,float,float);
-extern void SetDeathBits(void *,int,int);
 extern void enemy_destroy_child_cleanup_b(void *);
 extern float g_coll_ground_height NOT_SDA;
 extern int g_moby_group_count MACRO_ADDR;

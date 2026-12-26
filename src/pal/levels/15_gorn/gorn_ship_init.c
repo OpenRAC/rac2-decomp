@@ -1,37 +1,25 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/gorn_ship.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
-extern void AttachManipulator(unsigned char *, int, unsigned char *);
 extern void moby_set_record_callback(int, void *);
 
 /* Measured prefixes with integer/float views of the same game records. */
 typedef union { float f[0x660 / 4]; int i[0x660 / 4]; } GornState;
 typedef union { float f[0x80 / 4]; unsigned short h[0x80 / 2]; unsigned char b[0x80]; } GornOwnerFields;
 
-extern float FastSin(float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void moby_transform_joint_point(void *, int, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern float FastVecLength(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastArcSin(float);
-extern float FastCos(float);
 extern char g_camera_l15_position[];
 
 extern void DrawPath(char *, int, int, int, float, int);
-extern int follower_has_reached_target(char *);
-extern void follower_set_push_vector(char *, char *);
-extern void follower_set_state(char *, int);
-extern void moby_update_movement_state(char *);
-extern int moby_process_collision_hit(char *, int, int, int);
 
 extern char *g_path_l15_table[];
 extern void gorn_path_mover_init(char *);
@@ -39,50 +27,30 @@ extern void path_start_following(void);
 
 /* ---- shared declarations ---- */
 
-extern char *moby_get_motion_data(unsigned char *owner);
 extern void moby_init_spawned_sub_object_pal(char *object, int flag);
 extern void level_set_object_state_field(int arg0, int value);
-extern void gfx_add_draw_callback_second(void *, void *);
-extern void gfx_add_draw_callback_first(void *a0, void *a1);
-extern void gfx_add_draw_callback_third(void *, int);
 extern void gfx_draw_scrolling_grid_if_enabled(void);
 extern void backdrop_update_effects(void);
 extern void backdrop_draw_fade_layers(void);
 
-extern void VU1_addGSregister(int, int);
-extern void gfx_draw_colored_rectangle(int, int, int, int, long);
-extern int fast_dec_word_timer(void *);
 extern void DrawGornRibbon(void *, int, int, float, float, float, int, int, int);
 extern short g_screen_adjust_offsets[];
 extern char g_part_channel_points[];
 
 /* func_L15_00432A60 is in L15_00432A60-ribbon.c. */
 
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern void *state_get_stored_pointer_value(void);
 extern void level_append_object(void *, void *, int, int);
-extern void moby_reset_action_state(void *);
 extern void gorn_ship_init_pal(Moby *);
 extern void gorn_ship_update_flight(void *, int);
 extern void ResetGroupToPathStart(void);
 extern void gorn_ship_spawn_damage_effects(void *);
 extern char *part_spawn_shockwave_burst(void *, int, int, int, int, int, int, int, float, int, int, int);
-extern int math_random_int_below(int);
-extern void DeleteMoby(void *);
-extern void euler_rotation_basis(void *, void *);
 
 extern s32 g_ship_damage_effect_count[] __attribute__((sda));
 extern s32 g_gorn_ship_damage_joints[] SDATA(D_L15_001B1780);
 extern s32 g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
 extern u8 g_ship_sound_slots[];
-extern s32 PlayMobySound(s32 a, s32 b, void *c);
-extern s32 math_random_int_below(s32 a);
-extern f32 math_random_float_range(f32 a, f32 b);
 extern void *CreateEnergyStrip(void *a, void *b, s32 c, s32 d, f32 e, f32 f, f32 g, f32 h, s32 i, s32 j, s32 k, s32 l);
-extern s32 FloatToInt(f32 a);
 extern void gorn_part_spawn_puff(char *object, int a1, int joint, float radius);
 /* The particle helper has a different catalogue body in PAL. */
 extern void ref_L15_00434D28_00(char *object, int joint, int unused, float radius);
@@ -93,16 +61,8 @@ typedef struct GornEffectCamera {
 } GornEffectCamera;
 extern GornEffectCamera g_hero_l15_state_floats;
 extern unsigned char *g_particle_l15_byte_ptr;
-extern float fast_arc_tan(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern unsigned char *SpawnSpinningSparkParticle(float, float, float, float,
                                    void *, int, void *, int, int);
-extern int math_random_int_range(int, int);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
 
 /* First-time setup of the Gorn ship: health, joint offsets and the eight manipulators on its parts. */
 void gorn_ship_init_pal(Moby *object)
@@ -206,7 +166,6 @@ void gorn_ship_init_pal(Moby *object)
 
 /* func_L15_004360D8 is in L15_004360D8.c. */
 
-extern int PlayMobySound(int, int, void *);
 extern void SpawnSpaceProjectile(void *, int, int, float, int, float, float, float,
                               int, int, int);
 
@@ -215,9 +174,7 @@ extern void SpawnSpaceProjectile(void *, int, int, float, int, float, float, flo
 /* func_L15_00438518 is in L15_00438518-g8.c. */
 
 extern int g_tether_l15_active[] __attribute__((sda));
-extern int math_random_int_below(int);
 extern int func_001163B0(void);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern unsigned char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 
 /* The level's id lists: the number of groups, the table of the groups' lists (part_a pointer, read
@@ -230,12 +187,5 @@ extern unsigned char *g_gorn_group_record_base[] __attribute__((sda));
 extern unsigned char *g_gorn_aim_record_base[] __attribute__((sda));
 extern short g_gorn_group_class_table[];
 
-extern float vec_distance_xy(void *, void *);
-extern float math_random_angle(void);
-extern float FastSin(float);
-extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
-extern void BuildObjectAttachmentTransforms(void *, void *, int, int, int, int, int, int);
 extern void level_set_record_payload_by_key(void *, int, int, void *);
-extern void moby_update_attached_transforms(void *, void *);
-extern void DeleteMoby(void *);
 extern void euler_rotation_basis(void *, void *);

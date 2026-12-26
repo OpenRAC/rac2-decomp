@@ -2,19 +2,16 @@
 #include "pvars/swinging_arm.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 extern char *g_group_l20_member_table __attribute__((sda));
-extern void moby_set_state(char *, int, int);
-extern float fast_subtract_rotations(float, float);
-extern void FastVecAdd(char *, char *, char *);
 extern unsigned char g_moby_group_flags[];
-extern float math_step_value_toward_target(char *, char *, float, float, float, float);
 extern int g_current_map_index __attribute__((sda));
 extern void moby_destroy_with_explosion(char *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int flag_is_third_pending_set(char *);
-extern int flag_set_first_pending(char *);
-extern int PlayMobySound(int, int, char *);
 extern void yeedil_wake_group_troopers(char *);
 extern void *jtbl_002B5940[];
 
@@ -27,7 +24,7 @@ void swinging_l20_arm_update(Moby *moby) {
     Vec4 up_offset, side_offset;
     unsigned int arm_state;
     SwingingArmVars *state = moby->pvars;
-    char *linked = g_group_l20_member_table + (state->linked_index << 8);
+    Moby *linked = g_group_l20_member_table + (state->linked_index << 8);
 
     arm_state = moby->state;
     if (arm_state >= 8) goto c7;
@@ -49,8 +46,8 @@ void swinging_l20_arm_update(Moby *moby) {
     c2:
         math_step_value_toward_target(moby->rot, &state->velocity, -1.57079649f, 0.000533295097f, 174.532944f, 290.888275f);
         if (moby->rot[0]<=-0.785398245f) {
-            char *tank=state->tank;
-            if (tank && *(short *)(tank + 0xAA)==MOBY_CLASS_MEGACORP_HOVER_TANK && (unsigned char)tank[0x20]!=0xFE && (unsigned char)tank[0x20]!=0xFD)
+            Moby *tank=state->tank;
+            if (tank && tank->oclass==MOBY_CLASS_MEGACORP_HOVER_TANK && (unsigned char)(tank->state)!=0xFE && (unsigned char)(tank->state)!=0xFD)
                 moby_destroy_with_explosion(tank);
         }
         if (moby->rot[0]<=-1.57079649f) { state->velocity=0; moby_set_state(moby, 3, -1); PlayMobySound(1, 0, moby); }
@@ -74,7 +71,7 @@ void swinging_l20_arm_update(Moby *moby) {
         goto c7;
     c7:
     {
-        char *pos = linked + 0x10;
+        char *pos = linked->position;
 
         qcopy(pos, moby->position);
         vec_scale_to_length(&up_offset, moby->rot_rows[2], 5.7f);

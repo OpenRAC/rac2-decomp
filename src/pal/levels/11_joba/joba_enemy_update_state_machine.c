@@ -1,30 +1,24 @@
 #include "common.h"
 #include "pvars/arachnoid.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 extern void aim_get_target_heading_distances(void *, void *, f32 *, f32 *, f32 *);
-extern void moby_set_state(void *, s32, s32);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
-extern s32 flag_set_first_pending(void *);
 extern f32 *arena_get_center_point(s32);
 extern f32 math_signed_triangle_area(void *, void *, void *);
-extern f32 math_fabs(f32);
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
 extern f32 FastCos(f32), FastSin(f32), IntToFloat(s32);
 extern void copy_matrix3x4(void *, void *), multiply_matrix3x3(void *, void *, void *);
 extern void mat_build_direction_roll(void *, void *, f32);
-extern f32 moby_get_anim_value(void *);
-extern s32 math_random_int_below(s32);
 extern void joba_enemy_return_state(void *), joba_enemy_choose_attack_state(void *), joba_enemy_enter_hit_reaction(void *);
 extern void joba_enemy_reset(void *), joba_enemy_set_counters_one(void *), joba_enemy_set_counters_two(void *), joba_enemy_clear_counters(void *);
 extern int arena_launch_fighter_toward_target_pal(s32, void *);
 extern s32 arena_get_fighter_count(s32);
 extern void moby_set_anim_type_three_pal(void *, s32, s32);
 extern char *SpawnExplosion_pal(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
-extern int snd_play_from_class_bank(s32, s32, void *, s32);
 extern u8 g_hero_l11_state_data[];
 extern f32 g_joba_attack_min_value __attribute__((sda));
 extern f32 g_joba_attack_max_value __attribute__((sda));
@@ -40,9 +34,9 @@ extern f32 g_joba_damage_threshold __attribute__((sda));
 extern s32 g_joba_move_frame_count __attribute__((sda));
 extern f32 g_joba_move_distance __attribute__((sda));
 extern f32 g_joba_height_tolerance __attribute__((sda));
-static __inline__ void SetAnimation(u8 *p, s32 animation, s32 mode, s32 blend)
+static __inline__ void SetAnimation(Moby *p, s32 animation, s32 mode, s32 blend)
 {
-    if (((Moby *)p)->next_seq != animation) anim_start_blended_pal(p, animation, mode, blend);
+    if (p->next_seq != animation) anim_start_blended_pal(p, animation, mode, blend);
 }
 /* The two 16-bit counters at +0x278 and +0x27A, read as one value. */
 static __inline__ unsigned long CounterPair(ArachnoidVars *state)

@@ -2,9 +2,9 @@
 #include "pvars/nanotech_ball.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern void vec_clear_128(VecQuad *);
-extern void euler_rotation_basis(void *, void *);
 
 /* Creates a new effect moby at a position and sets its type. */
 u8 *moby_create_effect_at_position(VecQuad *position, int type) {

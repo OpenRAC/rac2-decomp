@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 typedef struct Task {
     u8 pad00[0x18];
     void (*update)(struct Task *);

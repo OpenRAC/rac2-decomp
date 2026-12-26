@@ -2,9 +2,10 @@
 #include "structs/menu.h"
 #include "structs/ui_us2.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
 void SetupGifPaging(long);
 void DoGifPaging(void);
 extern void SetupGifPaging(long arg0);
@@ -34,10 +35,8 @@ int title_page_enter_us2(void)
     return 0;
 }
 
-extern PadState g_pad_state;
 extern int resident_list_menu_update_alt(int);
 extern int list_menu_get_selected_record(unsigned char *);
-extern void menu_start_action(int);
 
 /* Reads the buttons on a menu page: cancel goes back, other keys close it, and confirm sends the chosen entry to the menu request handler. */
 int title_options_page_update_us2(void)

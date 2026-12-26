@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 
 typedef struct {
@@ -19,16 +21,6 @@ typedef union {
     RibbonPayload view;
 } RibbonPacket;
 
-extern void gfx_init_quad_packet_state(QuadPacket *, int, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
-extern void draw_world_quad(void *, void *, int);
 extern char g_camera_l00_position[];
 
 /* Draws two fading textured ribbons along a list of weighted points. */

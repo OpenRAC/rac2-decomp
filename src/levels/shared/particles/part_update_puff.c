@@ -1,6 +1,7 @@
 #include "structs/particle.h"
 #include "structs/particles/flying.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #define PUFF_START_COLOR 0x103080
 #define PUFF_FADE_TIME 20 /* frames */
@@ -15,8 +16,6 @@ extern void func_00300190_1(void *out, void *position); /* vec_transform_or_copy
 extern int func_00282978_3(void *timer); /* FastDecTimer */
 extern void func_002B9180_6(void *particle); /* part_kill */
 
-extern float math_ease_out_quad(float value);
-extern float math_square(float value);
 
 /* Hand-adapted from func_002C8880. */
 /* Updates a puff: first it grows and turns from dark blue to its colour, then it flies on and fades out. */

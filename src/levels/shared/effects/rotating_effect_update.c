@@ -2,15 +2,15 @@
 #include "pvars/rotating_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 typedef struct { unsigned char b[256]; } EffectSlot;
 extern EffectSlot *g_moby_l04_pool;
 extern int g_game_tick_counter __attribute__((section(".data")));
 extern void glow_l04_ring_init(unsigned char *);
 extern void *moby_create_at_parent_pose(unsigned char *,void *,float);
-extern float FastAddRotations(float,float);
-extern void math_update_wrapped_angle_offset(void *,void *,void *,float,float,float);
-extern int fast_dec_word_timer(void *);
 extern void glow_ring_update(void *);
 /* Updates a three-part rotating effect and cycles its highlighted part. */
 void rotating_effect_update(Moby *m) {
@@ -32,7 +32,7 @@ void rotating_effect_update(Moby *m) {
     if(!s->third_child)s->third_child=moby_create_at_parent_pose(m,(void *)0xB1E,1.0f);
     if(!s->first_child||!s->second_child||!s->third_child)return;
     m->rot[2]=FastAddRotations(m->rot[2],0.05235988646745682f);
-    math_update_wrapped_angle_offset(m,&s->phase,&delta,0.01f,0.10471977293491364f,s->base_height);
+    moby_bob(m,&s->phase,&delta,0.01f,0.10471977293491364f,s->base_height);
     mode=g_game_tick_counter;
     *(VecQuad *)(((unsigned char *)s->first_child) + 0x10)=*(VecQuad *)m->position;
     *(VecQuad *)(((unsigned char *)s->second_child) + 0x10)=*(VecQuad *)m->position;

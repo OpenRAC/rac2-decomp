@@ -1,6 +1,9 @@
-#include "names.h"
-/* func_PAL_002FEC30, the PAL copy of func_002FDBD8: the same C. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+/* func_PAL_002FEC30, the PAL copy of func_002FDBD8: the same C. */
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 
@@ -11,16 +14,6 @@
 extern int ref_L00_002FDBD8_00;
 extern int g_billboard_pair_spin_ticks[] __attribute__((sda));
 extern int g_billboard_pair_default_colors[2] __attribute__((sda));
-extern float square_root(float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float IntToFloat(int);
-extern float FastNormalizeAngle(float);
-extern void euler_to_matrix(float *, float *);
-extern void multiply_matrix(float *, float *, float *);
-extern u64 GetEffectTextureDescriptor(int);
-extern void FastVecScale(float *, float *, float);
-extern void draw_world_quad(void *, float *, int);
 
 /* Draws two flat glowing squares that face a given direction and spin in opposite ways. */
 void part_draw_spinning_billboard_pair_pal(float *origin, float *direction, float scale, int *colors)

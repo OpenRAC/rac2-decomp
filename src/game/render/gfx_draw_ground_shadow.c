@@ -1,6 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 /* g_nGameState (symbol_addrs): read once through $gp, once by its absolute address. */
 extern int g_current_game_mode;
@@ -15,15 +20,7 @@ typedef struct {
 } Vector;
 
 
-extern void scale_vector(void *, void *, float);
 extern int bsphere_check_alpha(void *, int *, float);
-extern u64 GetEffectTextureDescriptor(int);
-extern void FastMemCopy(void *, void *, int);
-extern void FastVecScale(void *, void *, float);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void draw_world_quad(void *, void *, int);
 
 /* Draws a soft shadow square on the ground under an object, fading it with distance and during the end-of-level fade. */
 void gfx_draw_ground_shadow(Moby *object)

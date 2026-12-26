@@ -1,23 +1,21 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/particles.h"
+#include "game/moby.h"
 /* func_PAL_L07_00413B40, the PAL copy of func_L07_0040EC08: the same C, where rename func_L07_0040F0D0 becomes func_PAL_L07_00414008; rename func_L00_002B30E8 becomes func_PAL_L00_002B3000. */
 /* func_PAL_L07_00413B40: the five path riders' update (Siberius). A unit of its own for -G8 and
  * -frac2-frame-pointer-liveness (config/cflags.txt): without the option flow keeps $fp, which
  * holds the rider index here, live after the loop, and reorg annuls the slot of the first
  * player-mode test (bnel where retail has bne, docs/build/compiler-notes.md). */
-#include "common.h"
 #include "pvars/siberius_ship.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern f32 ApproachValue(void *,f32,f32);
-extern s32 PlayMobySound(s32,s32,void *);
-extern void path_sample_position(void *,s32,void *,void *,s32,f32);
 extern void path_compute_heading_and_tilt(void *,f32,void *,f32);
 extern void func_002A0F48(void *);
-extern f32 FastAddRotations(f32,f32);
-extern void FastVecSub(void *,void *,void *);
-extern void mat_combine_and_store(void *,void *,void *,void *);
 extern void snow_emitter_update_effect(f32);
 extern void cam_mode_noop(void *);
 extern void swingshot_nodes_update_attached(void *);
@@ -28,7 +26,6 @@ extern void vec_transform_by_object_or_given(void *,void *,void *,s32);
 extern void hero_record_play_counters_pal(void);
 extern s32 *g_path_l07_table[];
 extern u8 *g_snowfall_target_moby MACRO_ADDR;
-extern SoundVoices g_sound_state;
 extern u8 g_ship_sound_table[];
 extern u8 g_hero_position_block[];
 extern f32 g_ship_rider_height_step __attribute__((sda));
@@ -74,7 +71,7 @@ void ship_move_riders_along_path_pal(Moby *moby)
   step=g_ship_rider_turn_step*0.0003490659f;
   for(wheel=0;wheel<8;wheel++) *(f32 *)(child_vars+0x15b4+wheel*0x20)=FastAddRotations(*(f32 *)(child_vars+0x15b4+wheel*0x20),step);
   FastVecSub(delta,child->position,old_position);
-  mat_combine_and_store(child_vars+0x20,delta,old_rotation,child->rot);
+  moby_ride_from_poses(child_vars+0x20,delta,old_rotation,child->rot);
   if(g_hero.platform_moby==child || (*(u8 **)(child_vars+0x108) && g_hero.platform_moby==*(u8 **)(child_vars+0x108)) || (*(u8 **)(child_vars+0x10c) && g_hero.platform_moby==*(u8 **)(child_vars+0x10c))) {
    g_snowfall_target_moby=child;
    snow_emitter_update_effect(ship_state->pathpos[i]);
@@ -85,7 +82,7 @@ void ship_move_riders_along_path_pal(Moby *moby)
   moby_build_matrix(child);
   if(child->oclass==0x11d9 || child->oclass==0x11db) ship_update_attached_parts_pal(child);
   if(g_snowfall_target_moby) {
-   FastVecSub(relative,(&g_hero.motion),g_snowfall_target_moby+0x10);
+   FastVecSub(relative,(g_hero.motion.pos),g_snowfall_target_moby+0x10);
    vec_transform_by_object_or_given(g_snowfall_target_moby,relative,relative,0);
    if(relative[2]<-3.0f && g_hero.ground_moby==0) hero_record_play_counters_pal();
   }

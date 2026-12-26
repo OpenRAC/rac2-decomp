@@ -1,14 +1,13 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
+#include "game/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 extern int g_current_map_index;
 extern int g_frame_l00_counter;
 extern char g_hero_ground_height[];
-extern float math_fabs(float);
-extern void BuildOffsetVectorPair(void *, void *, int, float, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern short GetCollHitMaterial(void);
-extern int hero_l00_set_move_state(int, int);
-extern int hero_play_sound(int, int);
 
 /* Decide whether the resident should transition after falling or leaving support. */
 int hero_check_fall_transition(void)

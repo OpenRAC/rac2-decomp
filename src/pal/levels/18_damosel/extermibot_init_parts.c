@@ -1,16 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "pvars/extermibot.h"
 #include "structs/moby.h"
-extern int FloatToInt(float);
-extern float IntToFloat(int);
 extern void func_002A0F48(u8 *);
-extern void DeleteMoby(void *);
-extern void vec_random_direction(void *, float, float);
-extern int math_random_int_below(int);
-extern int path_build_route_nodes(u8 *, int, u8 *, int);
-extern void moby_set_state(u8 *, int, int);
 typedef struct { float value[16]; } __attribute__((packed)) InitValues;
 extern InitValues g_extermibot_part_init_values;
 

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 
 /* Family 435a49e62f53b8db - 368 bytes, 2 members.
    Placements: levels/3_endako @0x002FC368, levels/19_grelbin @0x002F8AF8.
@@ -23,7 +23,6 @@ extern int *g_gif_dma_packet_ptr __attribute__((sda));
 
 extern void g_gfx_gs_image_packet_build(void *, short, short, int, int, int, short, short);
 
-extern void FlushCache(int);
 
 extern int sceGsExecLoadImage(void *, int);
 
@@ -209,10 +208,8 @@ void gfx_draw_screen_rect_with_depth(int x0, int y0, int x1, int y1, long long c
 }
 
 
-
 /* func_00290010 is in the -G8 sibling. */
 
 /* func_002900B8 is defined in 002900B8-bars-g8.c. */
-
 
 

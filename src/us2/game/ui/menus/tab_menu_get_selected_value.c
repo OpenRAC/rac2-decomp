@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/ui_us2.h"
 extern s8 g_tab_screen_values[];
 

@@ -1,22 +1,15 @@
 #include "common.h"
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/animation.h"
 
 extern void ship_attach_parts(void *);
-extern void gfx_update_color_fade(void *, void *);
-extern f32 IntToFloat(s32);
-extern void hud_start_overlay(s32, s32, f32);
-extern s32 fast_dec_word_timer(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_by_object_or_given(void *, void *, void *, s32);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 fast_subtract_rotations(f32, f32);
-extern void value_set_and_smooth(void *, void *, s32, s32, f32);
-extern void moby_update_eased_node(void *, void *, s32, f32, f32);
-extern f32 vec_length_xy(void *);
-extern void FastVecScale(void *, void *, f32);
+extern void joint_turn_set_cheat_scale(void *, void *, s32, s32, f32);
 extern f32 g_gun_muzzle_offset[4] __attribute__((sda));
 extern f32 g_gun_aim_vector[4] __attribute__((sda));
 extern f32 g_gun_pitch_limit __attribute__((sda));
@@ -38,11 +31,11 @@ void siberius_gun_update_aim(Moby *moby)
     vec_transform_by_object_or_given(moby, delta, delta, 0);
     angle = fast_arc_tan(delta[0], delta[1]);
     switch (moby->next_seq) { case 2: case 3: angle = fast_subtract_rotations(angle, 3.14159274f); break; }
-    value_set_and_smooth(moby, &vars->joint2_turn, 2, 0, 2.5f);
+    joint_turn_set_cheat_scale(moby, &vars->joint2_turn, 2, 0, 2.5f);
     if (angle > 0.785398244f) angle = 0.785398244f;
     else if (angle < -0.785398244f) angle = -0.785398244f;
     vars->joint2_turn.goal[2] = angle * 0.5f;
-    moby_update_eased_node(moby, &vars->joint2_turn, 2, 0.03f, 0.3f);
+    joint_turn_update(moby, &vars->joint2_turn, 2, 0.03f, 0.3f);
     if ((u32)(moby->next_seq - 2) < 2) {
         pitch = fast_arc_tan(vec_length_xy(delta), delta[2]) * g_gun_aim_pitch_scale;
         limit = g_gun_pitch_limit * 0.0174532942f;
@@ -51,6 +44,6 @@ void siberius_gun_update_aim(Moby *moby)
         FastVecScale(vars->joint3_turn.goal, g_gun_aim_vector, pitch);
         vars->joint1_turn.goal[2] = angle * 0.5f;
     }
-    moby_update_eased_node(moby, &vars->joint3_turn, 3, 0.03f, 0.3f);
-    moby_update_eased_node(moby, &vars->joint1_turn, 1, 0.03f, 0.3f);
+    joint_turn_update(moby, &vars->joint3_turn, 3, 0.03f, 0.3f);
+    joint_turn_update(moby, &vars->joint1_turn, 1, 0.03f, 0.3f);
 }

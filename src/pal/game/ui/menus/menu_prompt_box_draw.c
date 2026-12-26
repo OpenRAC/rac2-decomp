@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+
 typedef struct { short s[12]; } PromptTextBox;
 typedef struct { int words[4]; } PromptCornerColors;
 typedef struct { int left, top, right, bottom; } PromptBounds;
@@ -15,12 +17,7 @@ extern int g_menu_panel_fill_color SDATA(D_001AA43C) __attribute__((sda));
 extern PromptCornerColors g_prompt_corner_colors[] SDATA(D_001B1E00) __attribute__((sda));
 extern PromptBounds g_prompt_bounds_table[] MACRO_ADDR;
 extern PromptBounds D_001ABB80_gp[] SDATA(D_001ABB80) __attribute__((sda));
-extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void SetupGifPaging(int);
-extern char *GetLocalizedString(int);
-extern void text_draw_window_medium(unsigned short *, unsigned long, unsigned char *, int);
-extern void gfx_draw_screen_rectangle(int, int, int, int, int, void *);
-extern void DoGifPaging(void);
 
 /* Draws a prompt box: its text with a black shadow, a corner-colored rectangle and the text again on top. */
 int save_question_draw_pal(PromptMenuPrefix *menu)

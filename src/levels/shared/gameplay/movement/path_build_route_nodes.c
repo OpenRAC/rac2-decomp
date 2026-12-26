@@ -1,15 +1,11 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern char *g_route_polygons[];
-extern void FastMemZero16(void *, int);
 extern int g_route_node_count __attribute__((sda));
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
 extern int path_find_touching_polygon_corners(int, int, int *, int *);
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
 
 /* One route node, as struct RouteNode in L02_002B5F50.c: polygon index, four neighbour
    slots (0xFF = free), the portal edge of each, and the polygon's centre and radius. */

@@ -1,6 +1,5 @@
-#include "names.h"
-/* func_PAL_002CB710, the PAL copy of func_002CA8A8: the same C, where rename func_002DDEC8 becomes func_PAL_002DECA0; rename func_002CAB00 becomes func_PAL_002CB968; rename func_002CADB0 becomes func_PAL_002CBC18; rename func_002E4AC8 becomes func_PAL_002E5898; rename func_002CA5D0 becomes func_PAL_002CB410. */
 #include "common.h"
+/* func_PAL_002CB710, the PAL copy of func_002CA8A8: the same C, where rename func_002DDEC8 becomes func_PAL_002DECA0; rename func_002CAB00 becomes func_PAL_002CB968; rename func_002CADB0 becomes func_PAL_002CBC18; rename func_002E4AC8 becomes func_PAL_002E5898; rename func_002CA5D0 becomes func_PAL_002CB410. */
 #include "structs/menu.h"
 #include "structs/memcard.h"
 #include "structs/hero.h"
@@ -121,7 +120,6 @@ extern ToggleState *g_menu_flag_target;
 
 /* func_002CA790 is defined in 002CA790.c. */
 
-extern MemoryCardState g_memcard_state;
 extern int g_save_menu_flags __attribute__((sda));
 extern int g_load_progress_counter __attribute__((sda));
 extern s32 g_weapon_wheel_slot_seven[] __attribute__((sda));

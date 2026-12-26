@@ -1,15 +1,16 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/vehicle_handle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 
 extern s32 g_saved_float_hold_active __attribute__((sda));
 extern f32 g_saved_float_hold_value __attribute__((sda));
 extern f32 g_saved_hold_float __attribute__((nosda));
 
-extern void UpdateViewContext();
 
 /* Starts a saved-state hold: remembers a global float and returns 1, or returns 0 if one is already active. */
 s32 hero_begin_saved_float_hold(void) {
@@ -53,8 +54,6 @@ extern void follow_camera_set_lateral_spring(f32, f32);
 extern void follow_camera_set_up_spring(f32, f32);
 extern void follow_camera_no_pull_back(void);
 extern void follow_camera_start_slide(void);
-extern s32 IsPointInCuboid(void *, s32);
-extern f32 IntToFloat(s32);
 
 /* Flags the level's object, feeds the camera its aim values and advances the
    counter the aim is scaled by. */
@@ -71,7 +70,7 @@ void cam_update_aim_values(s32 *counter, Moby *moby) {
     follow_camera_set_distance(0, g_aim_camera_distance_near, g_aim_camera_distance_far);
 
     if (owner->cuboid_index >= 0 &&
-        IsPointInCuboid(&g_hero.motion, owner->cuboid_index) != 0) {
+        IsPointInCuboid(g_hero.motion.pos, owner->cuboid_index) != 0) {
         follow_camera_set_auto_pitch(0.52359885f);
     }
 
@@ -94,11 +93,9 @@ void cam_update_aim_values(s32 *counter, Moby *moby) {
         *counter = *counter + 1;
 }
 
-extern f32 math_ease_out_quad(f32);
 
 /* Resident data: a pair of floats at 0x189E20 + 0x1FB0, the aim values at
    0x138180 + 0x124, and the mode word at 0x1A79F0. */
-extern PadState g_pad_state;
 extern s32 g_current_map_index;
 
 /* Reads the player's aim and stick values and gives back six values clamped to the range -1 to 1. */

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 typedef struct {
     unsigned char unk00;
@@ -27,11 +28,7 @@ typedef struct {
     } motion;
 } Particle;
 extern Particle *part_alloc(int);
-extern int FloatToInt(float);
 extern int func_001163B0(void);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern unsigned char *g_part_tex_burst_ember_table;
 
 /* Spawns a debris particle at position: modes 0 and 1 sit still for life frames,

@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -12,8 +12,6 @@ typedef struct AranosEntityApplyVars {
     /* 0x37C */ s32 unk_37C;
 } AranosEntityApplyVars;
 
-extern void moby_set_state(char *, int, int);
-extern int route_check_points(int, char *, char *);
 
 /* hands an active entity a corrected world position: when its state check passes, switches it
    to state 7 and copies the position into its state block */

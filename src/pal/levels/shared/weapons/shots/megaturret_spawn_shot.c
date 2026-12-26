@@ -4,28 +4,18 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
 
 /* Trail object spawners. The object's 0x68 work block and the fields below are measured
  * views; the 0xFF written to both the alpha byte and +0x32 is one constant in retail. */
 
-extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
-extern void euler_rotation_basis(void *, void *);
-extern void moby_get_facing_direction(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void vec_clear_128(void *);
-extern int slot_alloc_for_object(unsigned char *, unsigned int);
 extern int part_alloc_effect_slot(void *, void *, float, float, float);
 
 extern int g_megaturret_shot_value __attribute__((sda));
-extern WeaponRow g_weapon_l00_table[];
 
 typedef struct {
     VecQuad velocity;

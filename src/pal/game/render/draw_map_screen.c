@@ -4,6 +4,9 @@
 #include "structs/menu.h"
 #include "structs/music.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "game/audio.h"
 
 typedef struct {
     char reserved[0xE0];
@@ -59,9 +62,7 @@ typedef struct {
     MapEntry alt_maps[28];
 } MapDisc;
 extern MapState g_map_overlay_state;
-extern MusicStreamState g_music_state;
 extern MapDisc g_copy_setup_data;
-extern PadState g_pad_state;
 extern char g_page_planet_missions[], g_page_map_missions[], g_loader_movie[];
 extern int g_request_flag_table[];
 extern int g_vram_frame_base __attribute__((sda));
@@ -72,10 +73,6 @@ extern int g_current_map_index;
 extern unsigned char g_map_overlay_flag, g_map_unlocked_flags[];
 extern char g_map_occlusion_data[];
 extern int map_update_overlay_pan_zoom(void);
-extern void map_set_current_and_refresh(int);
-extern int menu_update_entry_states(void);
-extern void menu_restore_saved_screen_image(int);
-extern int snd_play_from_global_bank(int, int, int);
 extern int req_push_queue(void *, int), req_launch_queued(void *);
 extern int map_find_table_index(int), map_find_cache_slot_by_id(int), map_choose_slot_to_reuse(void);
 extern void map_move_cache_slot(int, int);
@@ -87,7 +84,6 @@ extern long register_8bit_texture(int, int, void *, void *, int, int);
 extern void func_0029D0E0(void), map_layout_markers(int, int);
 extern int map_select_first_usable_slot(void), PickNextMap(void);
 extern s32 gfx_upload_records_to_buffer_slot(int, void *, int, int, int);
-extern int load_start_disc_read(int, int, int);
 
 /* Runs the map screen: handles buttons, loads the map picture for the chosen page and streams the next one from disc (PAL version). */
 int map_page_update_pal(int unused)

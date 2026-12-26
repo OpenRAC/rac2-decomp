@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern char g_spider_bot_vector[] __attribute__((section(".sdata")));
@@ -123,8 +122,8 @@ void thrown_object_update_us2(Moby *moby)
         ref_L00_003DD6A8_16(moby->position, vars, 0.003055555745959282f);
         if (ref_L00_003DD6A8_04(old_pos, moby->position, 2, moby, 0)) {
             char *hit_info = g_collision_result;
-            char *hit = *(char **)(hit_info + 0x18);
-            if (hit && (hit == hero->moby || *(short *)(hit + 0xAA) == MOBY_CLASS_SPIDERBOT_GLOVE)) break;
+            Moby *hit = *(char **)(hit_info + 0x18);
+            if (hit && (hit == hero->moby || hit->oclass == MOBY_CLASS_SPIDERBOT_GLOVE)) break;
             qcopy(moby->position, hit_info + 0x20);
             ref_L00_003DD6A8_17(vars);
             ref_L00_003DD6A8_07(6, 0, 1);

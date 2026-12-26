@@ -8,16 +8,19 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/audio.h"
+#include "game/save.h"
 
-extern float math_random_float_range(float, float);
-extern float IntToFloat(int);
-extern char *part_spawn_scaling(void *, void *, int, int, int, int, int, int);
 
 extern void moby_set_group_flags();
 
-extern int moby_l01_turn_toward_target(char *, char *);
-
-extern int moby_turn_toward_target_and_step(char *, float *, float);
 
 extern char *g_moby_record_table __attribute__((sda));
 
@@ -140,7 +143,6 @@ void dobbo_alert_path_enemies(Moby *obj) {
     } while (*(s16 *)list++ >= 0);
 }
 
-extern s32 moby_count_group_not_in_state(s32 a0, s32 a1);
 
 /* Alerts the group, and for modes 4 and 5 also makes the first idle group member start its next action. */
 void dobbo_alert_group_wake_first(char *obj, s32 mode) {
@@ -398,24 +400,8 @@ extern int g_dobbo_setting_flags[] __attribute__((sda));
 extern int g_dobbo_prices[];
 extern int g_dobbo_currency_limit_low, g_dobbo_currency_limit_high;
 extern void STUB_printf(char *, ...);
-extern void moby_set_state(char *, int, int);
-extern void moby_reset_vars_defaults(char *);
-extern int IsPointInCuboid(char *, int);
-extern int req_push_queue(char *, int);
 extern void level_apply_index_for_key(char *);
-extern s32 req_launch_queued(char *);
-extern int game_is_either_mode_two(void);
-extern void hero_reset_position_and_direction(char *, char *, int, int);
-extern int flag_is_third_pending_set(char *);
-extern void game_set_slowdown_factor(void);
-extern int hero_is_reachable_for_count(char *, int, float);
-extern void text_print_localized_formatted(int, int, int);
-extern void moby_mark_flag_and_append_to_list(int);
-extern void snd_play_indexed(int);
 extern void record_add_or_update_entry(char *, int, char *, int, char *);
-extern void moby_mark_table_entry_flagged(int);
-extern void level_capture_checkpoint_state(char *, char *);
-extern int MemcardSave(int, int);
 /* Per-frame update of the bolt-trading character (moby class 3600): it talks to the hero, offers a deal for bolts, and takes the payment when he accepts. */
 void UpdateDobboPaidOfferNpc(Moby *obj)
 {
@@ -466,7 +452,7 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index)) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             STUB_printf(g_str_dobbo_setting_f);
             if (req_push_queue(g_request_l09_queue, 0x5f)) {
                 level_apply_index_for_key(obj);
@@ -502,7 +488,7 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         break;
     case 4:
         obj->update_dist = 0xff;
-        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index)) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             STUB_printf(g_str_dobbo_setting_g);
             if (req_push_queue(g_request_l09_queue, 0x60)) {
                 req_launch_queued(g_request_l09_queue);
@@ -608,7 +594,7 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         if (obj->mission != 0xff) {
             if (!(g_moby_group_flags[obj->mission + (g_current_map_index << 4)] & 0x80))
                 moby_mark_table_entry_flagged(obj->mission);
-            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+            level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         } else
             MemcardSave(0, -1);
         break;

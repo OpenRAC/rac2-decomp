@@ -1,15 +1,12 @@
 #include "common.h"
 #include "pvars/receiver_bot.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 typedef struct { u8 reserved00[0x34]; u16 flags; } ObjectFlagsPrefix;
 typedef struct { u8 reserved00[0x68]; u8 *state; } LinkEntityPrefix;
 extern u8 *g_moby_l18_table MACRO_ADDR;
-extern void moby_start_or_forward_anim(u8 *, s32, s32, float);
-extern s32 moby_set_path(u8 *, s32, s32);
-extern s32 fast_dec_byte_timer(void *);
-extern s32 moby_fuse_linked_objects(u8 *, void *, void *, s32, s32);
-extern void moby_set_state(u8 *, s32, s32);
 /* Wakes a linked enemy: moves it to its partner object and starts its first state, attached or free. */
 void moby_wake_linked_enemy(Moby *object)
 {

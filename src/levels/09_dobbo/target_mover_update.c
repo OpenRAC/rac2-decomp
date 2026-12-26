@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 /* func_L09_003C0DF8 of L09_002F8BA0.c, in a unit of its own: its MACRO_ADDR declarations of
    D_001A79F0 and the record bases are not the ones the rest of that file uses. Retail reads each
@@ -41,7 +42,6 @@ typedef struct {
    member lets retail's later loads of the record base (a scalar global) be scheduled before it. */
 extern Moby *g_moby_record_table MACRO_ADDR; /* the level's mobys, 0x100 bytes each */
 
-extern void moby_set_state(void *, int, int);
 extern void FastVecSub(void *, void *, void *), FastVecScale(void *, void *, float), FastVecAdd(void *, void *, void *);
 extern float FastCos(float), math_move_angle_toward_target(float, float, float);
 

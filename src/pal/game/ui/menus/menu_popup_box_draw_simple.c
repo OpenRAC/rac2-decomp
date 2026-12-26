@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -25,11 +26,9 @@
 /* func_PAL_002D5CD8, the PAL copy of func_002D50F0: the same C, where func_00300968 becomes the
    five-float func_00300A00 (with 1.0f, reloaded per call under -fno-expensive-optimizations) and
    the text ids become 0xB72 and 0xB60. */
-#include "common.h"
 #include "structs/ui_pal.h"
 
 extern void SetupGifPaging(s32);
-extern void DoGifPaging(void);
 extern void text_draw_centered_small(s32, s32, u64, s32, s32);
 extern char *GetLocalizedString(s32);
 extern void gfx_draw_scaled_object_two_axes(s32, s32, f32, f32, f32, f32, f32);

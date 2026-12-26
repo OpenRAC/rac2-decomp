@@ -4,26 +4,17 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 
 extern float g_held_platform_turn_degrees __attribute__((sda)),g_held_platform_move_scale __attribute__((sda)),g_held_platform_other_move_scale __attribute__((sda)),g_held_platform_special_move_scale __attribute__((sda));
 extern float g_held_platform_clamp_scale __attribute__((sda)),g_held_platform_other_clamp_scale __attribute__((sda)),g_held_platform_special_clamp_scale __attribute__((sda));
 extern u8 g_held_platform_state_byte __attribute__((sda));
 extern float g_hero_l03_aux_state NOT_SDA, g_collision_hit_height NOT_SDA;
-extern SoundVoices g_sound_state;
-extern float FastAddRotations(float,float);
-extern void euler_rotation_basis(void *,void *);
-extern float FastVecLength(void *);
-extern int PlayMobySound(int,int,void *);
-extern void snd_stop_voice(int);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void vec_clear_128(void *);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_clamp_length(void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern int path_push_point_away(int,void *,void *,float);
 extern int CollLine(void *,void *,int,void *,int);
-extern void moby_update_ground_check(void *);
 /* Moves the held platform for one frame: reads the player input, pushes the platform around and checks the ground below it. */
 void held_platform_move_by_input(Moby *moby)
 {

@@ -1,8 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
+#include "game/collision.h"
 extern char g_camera_move_state[], g_hero_l00_position[], g_collision_position[];
 extern int g_current_map_index;
 extern float g_cam_eye_spring_stiffness __attribute__((sda)), g_cam_eye_spring_damping __attribute__((sda));
@@ -12,7 +12,6 @@ extern void FastVecScale(void *,void *,float),FastVecCross(void *,void *,void *)
 extern void vec_scale_to_length(void *,void *,float),math_apply_axis_rotation_to_quat(void *,void *,void *,float);
 extern float FastVecLength(void *),FastVecDot(void *,void *),math_fabs(float),FastArcSin(float);
 extern float math_step_spring_damper_clamped(void *,float,float,float,float,float),math_step_spring_damper_stored(void *,float,float,float,float,float);
-extern int coll_test_point(void *,int,int,float);
 extern void cam_follow_get_ease_speeds_pal(char *,float *,float *);
 /* Moves the camera eye toward its wanted spot and pushes it out of walls so it never clips into the level. */
 void cam_follow_move_eye_pal(char *camera_moby)
@@ -77,7 +76,7 @@ void cam_follow_move_eye_pal(char *camera_moby)
     FastVecAdd(camera_moby+48,pivot,rates->eased_offset);
     qcopy(unpushed_position,camera_moby+48);
     pushed=0;
-    if(g_current_map_index==13 && *(float *)((u8 *)((char *)g_hero.moby) + 24)<120.0f) {
+    if(g_current_map_index==13 && g_hero.moby->position[2]<120.0f) {
         int j=0;
         while(j<3) {
             if(coll_test_point(camera_moby+48,54,0,0.3f)) {

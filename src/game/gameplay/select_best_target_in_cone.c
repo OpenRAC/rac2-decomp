@@ -2,23 +2,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 
-extern char *moby_get_private_value_0(char *);
-extern int moby_is_in_special_class_range(char *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float FastVecDot(void *, void *);
-extern float cubic_hermite_scalar(float, float, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float vec_length_xy(void *);
-extern float FastArcSin(float);
 extern int CollLine(void *, void *, int, void *, int);
 extern int game_is_id_in_list(int);
-extern void gravity_get_up_direction(void *, void *, int);
 
 typedef struct SelectionState {
     char pad[0x18];
@@ -61,7 +52,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
         special = moby_is_in_special_class_range(node);
         if (special && !allowSpecial)
             continue;
-        info = (float *)moby_get_private_value_0(node);
+        info = (float *)moby_get_target_info(node);
         if (!info || (*info <= 0.0f && !special)) continue;
         if (!(node && node->pclass && node->pclass->type == MOBY_TYPE_CREATURE) && !special)
             continue;

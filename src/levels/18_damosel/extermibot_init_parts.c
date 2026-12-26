@@ -1,18 +1,14 @@
 #include "common.h"
 #include "pvars/extermibot.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 /* Built with -g (config/cflags.txt): the line boundary before the ratio
    division supplies retail's two padding nops in front of its div.s. */
 
-extern int FloatToInt(float);
-extern float IntToFloat(int);
 extern void func_002A0F48(u8 *);
-extern void DeleteMoby(void *);
-extern void vec_random_direction(void *, float, float);
-extern int math_random_int_below(int);
-extern int path_build_route_nodes(u8 *, int, u8 *, int);
-extern void moby_set_state(u8 *, int, int);
 
 /* Sixteen floats copied as a block with unaligned doubleword moves. */
 typedef struct { float value[16]; } __attribute__((packed)) InitValues;

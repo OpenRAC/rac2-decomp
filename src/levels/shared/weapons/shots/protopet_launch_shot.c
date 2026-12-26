@@ -2,9 +2,9 @@
 #include "pvars/protopet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
 extern s32 moby_set_table_entry_byte(u8 *, s32, s32);
-extern void moby_set_state(u8 *, u8, s32);
 
 /* Activates the waiting object at its supplied position and saves its impulse. */
 void protopet_launch_shot(Moby *self, void *position, void *impulse) {

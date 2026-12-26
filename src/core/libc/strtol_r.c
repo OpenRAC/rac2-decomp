@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* Adapted from public Newlib _strtol_r:
  * https://github.com/mirror/newlib-cygwin/blob/039e8a3c16964d02838b204b72bfdd4b7529107c/newlib/libc/stdlib/strtol.c
  * The retained body differs from that public body only in redundant condition
@@ -35,7 +35,6 @@
  * SUCH DAMAGE.
  */
 
-#include "common.h"
 
 
 struct _reent {

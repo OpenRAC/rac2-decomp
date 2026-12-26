@@ -1,7 +1,13 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "pvars/fading_scaled.h"
 #include "pvars/spark_lane.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/text.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AnimStartVars {
@@ -34,16 +40,9 @@ typedef struct {
 extern SubtitleHistory g_subtitle_history[];
 
 extern void moby_set_state(void *, int, int);
-extern f32 math_random_float_range(f32 low, f32 high);
-extern int PlayMobySound(int index, int a1, char *a2);
-extern int subtitle_request_voice_line(int, int);
-extern f32 FastVecDot(void *, void *);
 extern void spark_emit_random(char *);
 extern void spark_lane_draw(u8 *);
 extern void gfx_add_draw_callback_first(void (*)(u8 *), void *);
-extern f32 FastAddRotations(f32, f32);
-extern f32 FastSin(f32);
-extern int FastTweenColor(int, int, f32);
 
 /* Family cbc1388ebe801e68 (116 B, 2 placements): arm one animation slot on a
  * resident object.  Two global guards, a "current slot" guard, then five
@@ -110,7 +109,6 @@ void anim_start_slot(Moby *moby, int slot) {
     vars->unk_4E0 |= bit;
 }
 
-extern int math_random_int_below(int a0);
 
 extern void anim_start_free_slot_in_range(Moby *a0, int a1, int a2);
 
@@ -166,7 +164,6 @@ f32 moby_get_class_setting_value(Moby *moby) {
 /* func_L22_003A6640 is defined in L22_003A6640-g8.c. */
 
 extern u8 g_hero[];
-extern f32 fast_vec_dist(void *a0, void *a1);
 extern void hero_restart_in_mode(int a0, int a1, void *a2);
 
 /* Per-frame update for moby class 637: when the player is close, it starts an effect on this object. */
@@ -177,8 +174,6 @@ void proximity_effect_update(u8 *moby) {
     }
 }
 
-extern int FloatToInt(f32);
-extern int fast_dec_word_timer(void *);
 extern void DeleteMoby(void *);
 extern int coll_sweep_from_object(void *, void *, int, f32, f32, f32, int, int, int);
 
@@ -298,15 +293,6 @@ void spark_lane_update(Moby *obj)
 
 extern void *moby_get_hit(void *a0, int a1, int a2);
 
-extern int math_random_int_below(int a0);
-
-extern int snd_play_from_class_bank(int index, int value, char *object, int kind);
-
-extern void part_spawn_explosion_with_sparks(void *a0, void *a1, int a2, float f12, float f13);
-
-extern int PlayMobySound(int index, int a1, char *a2);
-
-extern void vec_scale_to_length(float *a0, void *a1, float f12);
 
 extern void part_spawn_masked_debris(void *a0, int a1, void *a2, unsigned char a3,
                            float f12, float f13, float f14, float f15);
@@ -316,7 +302,7 @@ extern void DeleteMoby(void *object);
 /* Blows the object up: plays a random sound, adds an effect and a burst of sparks, then removes it. */
 void moby_explode(u8 *moby, int a1, int a2) {
     Moby *obj = moby;
-    void *target;
+    Impact *target;
     int soundBase;
     int soundId;
     float offset[4];
@@ -334,7 +320,7 @@ void moby_explode(u8 *moby, int a1, int a2) {
     snd_play_from_class_bank(soundBase + math_random_int_below(3), 0, obj, soundId);
     part_spawn_explosion_with_sparks(obj, obj->position, -1, 2.0f, 13.0f);
     PlayMobySound(0, 0, obj);
-    vec_scale_to_length(offset, target + 0x10, 0.23333335f);
+    vec_scale_to_length(offset, target->push, 0.23333335f);
     part_spawn_masked_debris(obj, 3, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
     DeleteMoby(obj);
 }
@@ -389,7 +375,6 @@ void moby_trigger_explosion(Moby *moby) {
 
 /* func_L22_0040DD40 is defined in L22_0040DD40-helper-g8.c. */
 
-extern f32 math_random_float_range(f32 low, f32 high);
 
 extern char *SpawnExplosion(void *a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
                           int a8, int a9, int a10, int a11, f32 f12, f32 f13);

@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "pvars/challenge_controller.h"
 #include "structs/moby.h"
 

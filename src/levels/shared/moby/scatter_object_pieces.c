@@ -1,19 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/camera.h"
 
 
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void part_spawn_scaled_bolts(void *, int, float);
 extern void moby_get_anim_entry_count(void *, void *, void *);
-extern int PlayMobySound(int, int, void *);
-extern float math_random_float_range(float, float);
-extern char *cam_moby_create(void *, int, int, int, void *, void *, void *, int, float, float);
-extern void transform_vector(void *, void *, void *);
 extern void func_L00_002EE078(void *, void *, void *);
 extern void func_L00_002EE058(void *, void *, void *);
 

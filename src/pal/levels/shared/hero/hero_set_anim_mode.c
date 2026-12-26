@@ -1,7 +1,5 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
-
 
 /* Publishes the argument into the resident word, with 0xFFFFFFFF becoming 5. */
 void hero_set_anim_mode_pal(int value)

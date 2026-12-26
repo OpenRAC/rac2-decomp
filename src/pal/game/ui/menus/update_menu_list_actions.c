@@ -1,20 +1,17 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 /* func_PAL_002D6A98, the PAL copy of func_002D5EC0: the same C, where the highlight clamp is scaled to 50 Hz. */
 
-extern PadState g_pad_state;
 extern int g_label_default_color __attribute__((sda));
 extern int g_current_map_index;
 extern int g_save_menu_flags;
 extern int *g_map_select_list;
-extern void map_set_current_and_refresh(int);
-extern void FadeToBlack(int);
 extern void menu_set_pause_scale_inverse(float);
 extern int menu_process_selected_row_request_pal(MenuList *, int, int *);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 
 /* The timers are compared signed and stepped as unsigned halfwords; returning the new
  * value keeps each clamp a branch rather than a conditional move. */

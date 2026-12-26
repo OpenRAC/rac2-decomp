@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/spawner1885.h"
 #include "structs/voice.h"
@@ -6,23 +5,21 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern unsigned char g_bouncing_weapon_index;
 extern int g_model_compare_value __attribute__((sda));
 extern Collision g_collision_l06_result;
-extern WeaponRow g_material_l06_table[];
-extern void FastVecAdd(void *, void *, void *);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecScale(void *, void *, float);
-extern void part_spawn_random_bubble(void *);
-extern void vec_set_length_xy(void *, void *, float);
+extern WeaponRow g_weapon_l06_table[];
 extern int CollLine(void *, void *, int, void *, void *);
-extern void reflect_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int fast_dec_word_timer(char *);
-extern void table_clear_entry_flag(int);
-extern void part_spawn_big_explosion(void *, void *, void *);
-extern void part_l00_spawn_impact_burst(void *, void *, void *);
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
@@ -39,19 +36,7 @@ typedef struct {
 } PlatformState;
 
 
-extern SoundVoices g_sound_state;
 typedef struct { char prefix[0x80]; Vector position; } PlatformPlayer;
-extern int hero_is_current_selected_id(Moby *);
-extern void moby_set_state(Moby *, int, int);
-extern int snd_is_voice_playing_for_owner(Moby *, int);
-extern int PlayMobySound(int, int, Moby *);
-extern void snd_stop_voice(int);
-extern int IsPointInCuboid(void *, int);
-extern float fast_vec_dist(void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecSub(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 
 /* func_L06_0033BDC0 is matched in L06_0033BDC0-scene-g8.c. */
@@ -62,14 +47,12 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
 /* func_L06_003660F0 is matched in L06_003660F0.c (built with -mno-split-addresses). */
 
 
-
-
 /* func_L06_003C5ED8 is in L06_003C5ED8.c. */
 
 /* func_L06_003D0AC8 is defined in L06_003D0AC8.c. */
 
 /* Updates a falling object: it moves, checks what it touches, and bounces or breaks when it hits something. */
-void falling_l06_object_update(char *obj) {
+void falling_l06_object_update(Moby *obj) {
     struct {
         Vec4 velocity, normal, old, surface;
         struct {
@@ -82,9 +65,9 @@ void falling_l06_object_update(char *obj) {
             int enabled;
         } packet;
     } frame;
-    char *ctx = *(char **)(obj + 0x68);
-    char *position = obj + 0x10;
-    char *hit;
+    char *ctx = obj->pvars;
+    char *position = obj->position;
+    Moby *hit;
     Collision *collision;
 
     frame.velocity.q = 0;
@@ -101,12 +84,12 @@ void falling_l06_object_update(char *obj) {
     if (*(int *)(ctx + 0x18) < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.enabled = 1;
-    frame.packet.material = (&g_material_l06_table[g_bouncing_weapon_index])->damage;
+    frame.packet.material = (&g_weapon_l06_table[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.vector, ctx);
     vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
     frame.packet.vector.f[3] = 5627.925f;
-    frame.packet.class_id = *(unsigned short *)(obj + 0xAA);
+    frame.packet.class_id = obj->oclass;
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.active = 1;
     (*(int *)(ctx + 0x14))++;
@@ -115,15 +98,15 @@ void falling_l06_object_update(char *obj) {
         hit = collision->hit;
         if (hit) {
             Collision *reread;
-            char *model;
-            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || *(int *)(ctx + 0x18) < 0x122) {
+            Moby *model;
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || *(int *)(ctx + 0x18) < 0x122) {
                 reread = &g_collision_l06_result;
                 model = reread->hit;
-                if (*(int *)(model + 0x64) != g_model_compare_value || *(short *)(model + 0xAA) == 0x336) {
-                    obj[0xBC] = 1;
+                if (((int)model->update) != g_model_compare_value || model->oclass == 0x336) {
+                    obj->command = 1;
                     {
                         void *source = &reread->point;
-                        void *dest = obj + 0x10;
+                        void *dest = obj->position;
                         qcopy(dest, source);
                     }
                     reflect_vector(&frame.velocity, ctx, &reread->normal);
@@ -134,7 +117,7 @@ void falling_l06_object_update(char *obj) {
         } else {
             collision = &g_collision_l06_result;
             if (collision->count > 0) {
-                obj[0xBC] = 1;
+                obj->command = 1;
                 qcopy(position, &collision->point);
                 reflect_vector(&frame.velocity, ctx, &collision->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
@@ -142,11 +125,11 @@ void falling_l06_object_update(char *obj) {
             }
         }
     } else if (fast_dec_word_timer(ctx + 0x18)) {
-        obj[0xBC] = 1;
+        obj->command = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
-    if (*(unsigned char *)(obj + 0xBC)) {
-        table_clear_entry_flag(*(int *)(ctx + 0x1C));
+    if (obj->command) {
+        effect_slot_free(*(int *)(ctx + 0x1C));
         if (*(int *)(ctx + 0x14) < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
@@ -180,11 +163,8 @@ typedef struct {
     int group;
 } SpawnerState;
 
-extern int GetFirstMobyInGroup(Moby **, int, int, int);
 extern unsigned int return_l00_zero(Moby *);
-extern void hero_copy_field_to_moby(Moby *);
 extern void func_002A0F48(Moby *);
-extern MobyRecord *moby_get_private_value_0(Moby *);
 extern void STUB_printf(const char *, ...);
 extern char g_str_falling_object_debug[];
 extern int g_game_l06_frame_counter[] __attribute__((sda));
@@ -246,11 +226,11 @@ Moby *SpawnSpawnerChild(Moby *parent, VecQuad *position)
             parent->bolts = 0;
         child->parent = parent;
         child->collision = child->pclass->collision;
-        hero_copy_field_to_moby(child);
+        moby_copy_hero_light(child);
         func_002A0F48(child);
         result = child;
 
-        record = moby_get_private_value_0(result);
+        record = moby_get_target_info(result);
         if (record) {
             record->f24 = 0;
             record->f20 = 0;
@@ -262,18 +242,9 @@ Moby *SpawnSpawnerChild(Moby *parent, VecQuad *position)
     return result;
 }
 
-extern void *moby_get_hit(char *a0, int a1, int a2);
-
-extern float moby_update_aim_target_strength(char *a0, int a1);
-
-extern void gfx_start_color_fade(char *a0, char *a1);
-
-extern void SetDeathBits(char *a0, int a1, int a2);
-
-extern void gfx_update_color_fade(char *a0, char *a1);
 
 /* runs a moby's timer down and picks the dying or the revived path from what is left */
-void spawner_update_damage_timer(char *moby, Spawner1885Vars *vars)
+void spawner_update_damage_timer(Moby *moby, Spawner1885Vars *vars)
 {
     float damage_step = moby_update_aim_target_strength(moby, moby_get_hit(moby, 0xC30000, 0));
 
@@ -286,16 +257,15 @@ void spawner_update_damage_timer(char *moby, Spawner1885Vars *vars)
             gfx_start_color_fade(moby, (char *)vars + 0x50);
         } else {
             SetDeathBits(moby, 0, 3);
-            *(unsigned char *)(moby + 0x20) = 2;
+            moby->state = 2;
             vars->fade.color[0] = 0x78;
             gfx_start_color_fade(moby, (char *)vars + 0x50);
         }
     }
-    *(unsigned char *)(moby + 0xA8) = 0xFF;
+    moby->hit_slot = 0xFF;
     gfx_update_color_fade(moby, (char *)vars + 0x50);
 }
 
-extern int moby_count_group_not_in_state(int a0, int a1);
 
 /* counts the 0x75E-slot entries that are live and returns the last free one */
 int flock_count_members_find_free(int spawner_moby, char *vars_in)
@@ -306,10 +276,10 @@ int flock_count_members_find_free(int spawner_moby, char *vars_in)
 
     vars->alive_count = moby_count_group_not_in_state(vars->group, -1);
     for (i = 0; i < 20; i++) {
-        char *member = ((char **)(vars->members))[i];
+        Moby *member = ((char **)(vars->members))[i];
 
-        if (member != 0 && *(short *)(member + 0xAA) == 0x75E /* moby class 1886 */
-            && *(unsigned char *)(member + 0x20) != 0xFE && *(unsigned char *)(member + 0x20) != 0xFD)
+        if (member != 0 && member->oclass == 0x75E /* moby class 1886 */
+            && member->state != 0xFE && member->state != 0xFD)
             (vars->alive_count)++;
         else
             free_slot = i;
@@ -321,16 +291,15 @@ int flock_count_members_find_free(int spawner_moby, char *vars_in)
 
 /* func_L06_003F3EF0 is defined in L06_003F3EF0-helpers.c. */
 
-extern void DeleteMoby(char *a0);
 
 /* clears one word of a 0x75D moby's state block when it is neither dying nor gone */
 void flock_release_member(char *moby, char *vars)
 {
-    char *spawner_moby = *(char **)(vars + 0x10);
+    Moby *spawner_moby = *(char **)(vars + 0x10);
 
-    if (spawner_moby != 0 && *(short *)(spawner_moby + 0xAA) == 0x75D /* moby class 1885 */
-        && *(unsigned char *)(spawner_moby + 0x20) != 0xFE && *(unsigned char *)(spawner_moby + 0x20) != 0xFD) {
-        int *spawner_vars = *(int **)(spawner_moby + 0x68);
+    if (spawner_moby != 0 && spawner_moby->oclass == 0x75D /* moby class 1885 */
+        && spawner_moby->state != 0xFE && spawner_moby->state != 0xFD) {
+        int *spawner_vars = spawner_moby->pvars;
 
         spawner_vars += *(unsigned char *)(vars + 0x1C);
         spawner_vars[40] = 0;
@@ -342,9 +311,9 @@ void flock_release_member(char *moby, char *vars)
 extern int g_child_slot_used[];
 
 /* zeroes the six words a finished moby left behind */
-void moby_clear_shared_and_delete(char *moby)
+void moby_clear_shared_and_delete(Moby *moby)
 {
-    if (*(unsigned char *)(moby + 0x20) == 0) {
+    if (moby->state == 0) {
         int i;
 
         for (i = 5; i >= 0; i--)
@@ -471,7 +440,7 @@ stop:
     state->sound = -1;
 done:
     FastVecSub(movement, moby->position, oldPosition);
-    mat_combine_and_store(state->tracker, movement, oldRotation, moby->rot);
+    moby_ride_from_poses(state->tracker, movement, oldRotation, moby->rot);
 }
 
 /* func_L06_00402230 is matched in L06_00402230.c (built with -g). */
@@ -484,11 +453,11 @@ done:
 /* clears one word of a 0xA58 moby's state block when it is neither dying nor gone */
 void flock_release_second_member(char *moby, char *vars)
 {
-    char *spawner_moby = *(char **)(vars + 0x10);
+    Moby *spawner_moby = *(char **)(vars + 0x10);
 
-    if (spawner_moby != 0 && *(short *)(spawner_moby + 0xAA) == 0xA58 /* moby class 2648 */
-        && *(unsigned char *)(spawner_moby + 0x20) != 0xFE && *(unsigned char *)(spawner_moby + 0x20) != 0xFD) {
-        int *spawner_vars = *(int **)(spawner_moby + 0x68);
+    if (spawner_moby != 0 && spawner_moby->oclass == 0xA58 /* moby class 2648 */
+        && spawner_moby->state != 0xFE && spawner_moby->state != 0xFD) {
+        int *spawner_vars = spawner_moby->pvars;
 
         spawner_vars += *(unsigned char *)(vars + 0x1C);
         spawner_vars[40] = 0;

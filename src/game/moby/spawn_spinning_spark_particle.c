@@ -1,12 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
-extern char *part_alloc(int);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
 extern unsigned char *g_part_tex_trail;
 
 /* Spawns a spinning spark near position (jittered by up to jitter on each axis)

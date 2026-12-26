@@ -1,11 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef float f32;
-typedef int s32;
-
-extern int FloatToInt(float);
-extern float IntToFloat(int);
+#include "common.h"
+#include "vector_math.h"
 
 /* Works out how far a falling object ends up after a whole number of steps, and optionally reports the step count. */
 f32 math_compute_falling_step_offset(const f32 *start, const f32 *velocity, s32 *outIndex, f32 gravity) {

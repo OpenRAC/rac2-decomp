@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/text.h"
 
 typedef struct {
     char pad0[0x30];
@@ -33,7 +34,6 @@ extern int g_light_scale_first __attribute__((section(".sdata")));
 extern int g_light_distance_param __attribute__((section(".sdata")));
 extern int g_light_scale_second __attribute__((section(".sdata")));
 extern Cfg g_hud_float_params;
-extern void SetBackgroundColor(int, int, int);
 
 /* Restores the lighting and fog settings saved by func_L00_00390E10; when full is set it also resets the view range. */
 void level_restore_lighting(Moby *object, int full)

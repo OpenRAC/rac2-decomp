@@ -1,19 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/save.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 /* func_L00_003EFA00 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which gives retail's grouped
    `lq`/`sq` with register addresses for the 16-byte block copied out of the object. */
 
 
-extern int save_is_record_value(int, int);
-
 extern void effect_clear_records_and_flag(void);
 
-extern void DeleteMoby(char *);
-
-extern int fast_bsphere_check(char *, float);
 
 extern void gfx_draw_quad_sphere_large(char *);
 

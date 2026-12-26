@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,13 +23,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
 extern s32 GetEffectTextureDescriptor(s32);
 extern void AppendRotatedSpriteQuad(f32, f32, s32, s32, s32, s32, s32, f32, f32, s32, s32, f32, f32, f32);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
-extern f32 FastAddRotations(f32, f32);
 
 /* Draws a sprite on screen at the given position, as one image, a spread of copies, or a 2x2 tile set. */
 void gfx_draw_screen_sprite(s8 *sprite, f32 screen_x, f32 screen_y)

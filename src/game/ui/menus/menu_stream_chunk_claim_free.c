@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/math.h"
 
 typedef struct {
     int key;
@@ -7,7 +8,6 @@ typedef struct {
 
 extern Slot g_menu_chunk_table[] __attribute__((sda));
 extern int menu_stream_chunk_get_size(int key);
-extern void FastMemSet(void *data, unsigned int tag, int size);
 
 /* Takes the next free stream chunk of the wanted kind, marks it used and returns its key. Returns 0 if none is free. */
 char *menu_stream_chunk_claim_free(int mode)

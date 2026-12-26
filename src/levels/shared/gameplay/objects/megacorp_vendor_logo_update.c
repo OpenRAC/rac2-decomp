@@ -5,16 +5,16 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/audio.h"
 
 extern float g_vendor_logo_spin_speed __attribute__((sda));
 
-extern float FastAddRotations(float, float);
-
-extern void build_axis_rotation_quaternion(char *, int, float);
-
-extern void AttachManipulator(char *, int, char *);
-
-extern float math_random_angle(void);
 
 /* grows a moby out of the ground the first time, then spins it down */
 /* Updates the Megacorp Vendor Logo: it spins and turns its inner part the opposite way. */
@@ -58,9 +58,6 @@ extern int func_003104E8(int);
 
 extern void part_draw_bolt_glow_rings(char *);
 
-extern void euler_rotation_basis(void *, void *);
-
-extern void vec_scale_to_length(void *, void *, float);
 
 extern void func_002A0F48(void *);
 
@@ -75,7 +72,6 @@ typedef struct Carrier {
     float t;
 } Carrier;
 
-extern void FastVecAdd(void *, void *, void *);
 
 /* The level's per-frame lift and heading: they sit at another address in every level. */
 extern float g_carried_object_lift_height __attribute__((sda));
@@ -130,15 +126,9 @@ extern float g_sparkle_scale_a __attribute__((sda));
 
 extern float g_sparkle_scale_b __attribute__((sda));
 
-extern void FastVecScale(void *, void *, float);
-
-extern void vec_random_direction(void *, float, float);
-
-extern int math_random_int_below(int);
 
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
 
-extern void FastVecAdd(void *, void *, void *);
 
 /* builds the tilt of a hanging chain over three steps and draws it */
 /* Spawns three small sparkles at the moby, each with a random drift. */
@@ -225,7 +215,6 @@ extern char *g_glow_manager_moby MACRO_ADDR;
 
 extern int g_glow_queue_count MACRO_ADDR;
 
-extern void get_moby_color(char *, int *, int *, int *);
 
 /* makes sure a live moby of class 0xC41 exists, then queues this moby in one of its 0x40 slots
    with its colour and a callback; with the queue full it runs the callback or deletes the moby */
@@ -238,17 +227,16 @@ typedef struct {
     int pad[3];
 } Ent;
 extern Ent g_glow_queue[];
-extern void DeleteMoby(void *);
 /* Queues a moby for the glow effect manager, creating the manager if needed. If the queue is full it runs the callback or deletes the moby. */
 void part_queue_moby_for_glow(Moby *moby, int extra, void (*callback)(char *))
 {
-    char *manager = g_glow_manager_moby;
+    Moby *manager = g_glow_manager_moby;
     int red;
     int green;
     int blue;
     int count;
-    if (manager == 0 || *(short *)(manager + 0xAA) != 0xC41 /* moby class 3137 */ ||
-        *(unsigned char *)(manager + 0x20) == 0xFE || *(unsigned char *)(manager + 0x20) == 0xFD) {
+    if (manager == 0 || manager->oclass != 0xC41 /* moby class 3137 */ ||
+        manager->state == 0xFE || manager->state == 0xFD) {
         Moby *new_manager = CreateMoby(0xC41 /* moby class 3137 */);
         g_glow_manager_moby = new_manager;
         new_manager->update_dist = 0xFF;
@@ -276,11 +264,6 @@ void part_queue_moby_for_glow(Moby *moby, int extra, void (*callback)(char *))
 
 extern void moby_release_and_reset_impact_slot(char *);
 
-extern void anim_start_blended(char *, int, int, int);
-
-extern void anim_start_immediate(char *, int, int);
-
-extern int fast_dec_word_timer(char *);
 
 extern const int g_flashing_ring_color_a __attribute__((sda));
 
@@ -352,20 +335,9 @@ void flashing_ring_update(Moby *moby)
     }
 }
 
-extern float FastAddRotations(float, float);
-extern void FastVecAdd(void *, void *, void *);
 
-extern int fast_dec_word_timer(char *);
 extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
 extern int coll_trace_projectile_to_impact(void *, void *, void *, void *, void *, char **, int *, float);
-extern int weapon_get_group(int);
-extern void moby_get_facing_direction(void *, void *);
-extern float FastVecDot(void *, void *);
-extern int weapon_spend_ammo(int, int);
-extern int ForceClaimNotice(int, int, int);
-extern void start_equipped_item_animation(void);
-extern void cancel_hero_item_animation(void);
-extern int PlayMobySound(int, int, void *);
 extern char *spider_bot_spawn(void *, void *);
 extern void ref_L01_003B2598_00(void (*)(void *), void *);
 extern void helper_update_hit_test(void *);

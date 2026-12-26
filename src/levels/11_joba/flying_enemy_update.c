@@ -2,6 +2,8 @@
 #include "pvars/joba_enemy3.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/hero.h"
+#include "game/collision.h"
 typedef int Quad __attribute__((mode(TI)));
 extern int g_hero_l11_input_blocked __attribute__((sda));
 extern char *g_hit_l11_result NOT_SDA;
@@ -20,9 +22,7 @@ extern int moby_aim_at_target_offset(void *,void *);
 extern int moby_l01_turn_toward_target(void *,void *);
 extern int moby_step_at_own_position_factor(void *,float);
 extern int moby_turn_toward_target_and_step(void *,void *,float);
-extern int hero_set_control_motion_and_step(void *,void *);
 extern int moby_step_controller(void *,void *,float);
-extern int coll_test_point(void *,int,void *,float);
 extern int coll_test_hit_at_bone(void *,int,int,int,int,int,float,float,float);
 /* Starts an animation with the given blend, unless the moby is already playing it. */
 static __inline__ void SetAnimation(Moby *moby, int animation, int mode, int blend)
@@ -39,17 +39,17 @@ static __inline__ void FlyByDistance(char *moby, float *farPoint, float *nearPoi
 void flying_l11_enemy_update(Moby *moby)
 {
     float target_pos[4],delta[4],zero[4],matrix[4][4];
-    char *pvars=moby->pvars, *arena_center;
+    JobaEnemy3Vars *pvars=moby->pvars, *arena_center;
     float target_heading,heading_error,distance;
     int i,action_flags,path_clear;
     float *spin;
     if (moby->state==1) return;
-    if (((JobaEnemy3Vars *)pvars)->was_hit && !g_hero_l11_input_blocked && moby->state!=11 && moby->state!=10) return;
+    if (pvars->was_hit && !g_hero_l11_input_blocked && moby->state!=11 && moby->state!=10) return;
     flying_enemy_hit_and_init(moby);
     if (moby->state==1) return;
-    if (((JobaEnemy3Vars *)pvars)->was_hit && !g_hero_l11_input_blocked) return;
-    if (!((JobaEnemy3Vars *)pvars)->is_dying) {
-        ((JobaEnemy3Vars *)pvars)->target=0;
+    if (pvars->was_hit && !g_hero_l11_input_blocked) return;
+    if (!pvars->is_dying) {
+        pvars->target=0;
         if (moby->behavior==3) {
             moby_set_state(moby,5,2);
             if (math_random_int_below(2)) {
@@ -59,11 +59,11 @@ void flying_l11_enemy_update(Moby *moby)
     }
     arena_center=0;
     if ((char *)moby->parent) arena_center=arena_get_center_point((char *)moby->parent);
-    if (((JobaEnemy3Vars *)pvars)->target) (*(Quad *)(target_pos)=*(Quad *)((char *)((JobaEnemy3Vars *)pvars)->target+0x10)); else (*(Quad *)(target_pos)=*(Quad *)(&g_hero.motion));
-    if (((JobaEnemy3Vars *)pvars)->was_hit) {
+    if (pvars->target) (*(Quad *)(target_pos)=*(Quad *)((char *)pvars->target+0x10)); else (*(Quad *)(target_pos)=*(Quad *)(g_hero.motion.pos));
+    if (pvars->was_hit) {
         FastVecSub(delta,target_pos,moby->position);
         target_heading=0;
-        heading_error=vec_get_heading_angle(moby,delta,((JobaEnemy3Vars *)pvars)->rot_rows);
+        heading_error=vec_get_heading_angle(moby,delta,pvars->rot_rows);
     } else {
         target_heading=fast_arc_tan(target_pos[0]-moby->position[0],target_pos[1]-moby->position[1]);
         heading_error=FastDiffRots(target_heading,moby->rot[2]);
@@ -88,14 +88,14 @@ void flying_l11_enemy_update(Moby *moby)
             }
             moby->state_time=math_random_int_below(100);
         }
-        if (((JobaEnemy3Vars *)pvars)->is_dying) {
+        if (pvars->is_dying) {
             moby_set_state(moby,6,3);
             SetAnimation(moby,2,0,10);
         }
         {
-            char *home=(char *)((JobaEnemy3Vars *)pvars)->home;
+            char *home=(char *)pvars->home;
             if (!moby->command && vec_distance_xy(moby->position,home)<0.5f) moby->command=1;
-            else if (((JobaEnemy3Vars *)pvars)->was_hit) moby_aim_at_target_offset(moby,home);
+            else if (pvars->was_hit) moby_aim_at_target_offset(moby,home);
             else moby_l01_turn_toward_target(moby,home);
         }
     }
@@ -106,7 +106,7 @@ void flying_l11_enemy_update(Moby *moby)
             SetAnimation(moby,1,0,0);
             moby->state_time=0;
         }
-        if (!moby->command && ((JobaEnemy3Vars *)pvars)->state_frames<moby->state_time) {
+        if (!moby->command && pvars->state_frames<moby->state_time) {
             SetAnimation(moby,6,0,10);
             moby->command=1;
         } else if (moby->command==1) {
@@ -119,10 +119,10 @@ void flying_l11_enemy_update(Moby *moby)
             SetAnimation(moby,6,0,10);
             moby->state_time=0;
         }
-        vec_scale_to_length(zero,moby->rot_rows[2],((JobaEnemy3Vars *)pvars)->move.clearance+((JobaEnemy3Vars *)pvars)->move.radius);
+        vec_scale_to_length(zero,moby->rot_rows[2],pvars->move.clearance+pvars->move.radius);
         FastVecAdd(delta,moby->position,zero);
         path_clear=1;
-        if (coll_test_point(delta,5,moby,((JobaEnemy3Vars *)pvars)->move.radius) && g_hit_l11_result && *(short *)((u8 *)g_hit_l11_result + 0xAA)==MOBY_CLASS_ARACHNOID) path_clear=0;
+        if (coll_test_point(delta,5,moby,pvars->move.radius) && g_hit_l11_result && *(short *)((u8 *)g_hit_l11_result + 0xAA)==MOBY_CLASS_ARACHNOID) path_clear=0;
         if (path_clear) {
             moby->collision=moby->pclass->collision;
             moby_set_state(moby,5,2);
@@ -142,7 +142,7 @@ void flying_l11_enemy_update(Moby *moby)
             SetAnimation(moby,5,0,4);
             moby_set_controller_speed_limits(moby,0.002222222276f,0.06666667014f,0.006981317885f,0.2094395459f);
         }
-        if (((JobaEnemy3Vars *)pvars)->was_hit) {
+        if (pvars->was_hit) {
             if (distance<3.0f && heading_error<0.01745329425f) {
                 moby_set_state(moby,9,-1);
                 SetAnimation(moby,3,4,3);
@@ -152,7 +152,7 @@ void flying_l11_enemy_update(Moby *moby)
                 moby_set_state(moby,9,-1);
                 SetAnimation(moby,3,4,3);
             } else if (distance>3.0f) {
-                if (!enemy_aim_at_group_entity_in_cone_short(moby,moby->position)) moby_turn_toward_target_and_step(moby,target_pos,((JobaEnemy3Vars *)pvars)->angle);
+                if (!enemy_aim_at_group_entity_in_cone_short(moby,moby->position)) moby_turn_toward_target_and_step(moby,target_pos,pvars->angle);
             } else moby_step_controller(moby,moby->position,target_heading);
         }
         break;
@@ -160,17 +160,17 @@ void flying_l11_enemy_update(Moby *moby)
         if (flag_set_first_pending(moby)) moby_set_controller_speed_limits(moby,0.1388888955f,1.666666746f,0.00349065894f,0.1047197729f);
         if (moby->seq==7) {
             if (moby_get_anim_value(moby)<=14.0f) {
-                if (((JobaEnemy3Vars *)pvars)->was_hit) moby_aim_at_target_offset(moby,target_pos);
+                if (pvars->was_hit) moby_aim_at_target_offset(moby,target_pos);
                 else moby_step_controller(moby,target_pos,target_heading);
-                coll_test_hit_at_bone(moby,0,1,0,1,0,0.4f,((JobaEnemy3Vars *)pvars)->info.damage,1.0f);
+                coll_test_hit_at_bone(moby,0,1,0,1,0,0.4f,pvars->info.damage,1.0f);
             } else {
                 moby_set_controller_speed_limits(moby,0.05555555597f,0.03333333507f,0.00349065894f,0.1047197729f);
                 vec_scale_to_length(delta,moby->rot_rows,-4.0f);
                 FastVecAdd(delta,moby->position,delta);
-                ((JobaEnemy3Vars *)pvars)->move.flags|=0x10;
-                if (((JobaEnemy3Vars *)pvars)->was_hit) moby_aim_at_target_offset(moby,delta); else moby_l01_turn_toward_target(moby,delta);
-                ((JobaEnemy3Vars *)pvars)->move.flags&=~0x10;
-                coll_test_hit_at_bone(moby,0,1,0,1,0,0.4f,((JobaEnemy3Vars *)pvars)->info.damage,1.0f);
+                pvars->move.flags|=0x10;
+                if (pvars->was_hit) moby_aim_at_target_offset(moby,delta); else moby_l01_turn_toward_target(moby,delta);
+                pvars->move.flags&=~0x10;
+                coll_test_hit_at_bone(moby,0,1,0,1,0,0.4f,pvars->info.damage,1.0f);
             }
         }
         if (moby->anim_flags&2) {
@@ -181,17 +181,17 @@ void flying_l11_enemy_update(Moby *moby)
         }
         break;
     case 9:
-        if (!((JobaEnemy3Vars *)pvars)->was_hit) moby_step_at_own_position_factor(moby,target_heading);
+        if (!pvars->was_hit) moby_step_at_own_position_factor(moby,target_heading);
         if (moby->anim_flags&2) {
             SetAnimation(moby,7,4,3);
             moby_set_state(moby,8,-1);
         }
         break;
     case 10:
-        action_flags=moby_dispatch_action_by_kind(moby,&((JobaEnemy3Vars *)pvars)->reaction.fade.timer);
+        action_flags=moby_dispatch_action_by_kind(moby,&pvars->reaction.fade.timer);
         if (moby->seq==8) {
             if (!math_random_int_below(30) || (action_flags&1)) {
-                if (moby_get_anim_value(moby)<10.0f && ((JobaEnemy3Vars *)pvars)->was_hit && !math_random_int_below(2)) moby_set_state(moby,11,-1);
+                if (moby_get_anim_value(moby)<10.0f && pvars->was_hit && !math_random_int_below(2)) moby_set_state(moby,11,-1);
                 else { moby_set_anim_type_three(moby,0,-1); enemy_reset_to_idle(moby); }
             }
         } else if (action_flags&2) {
@@ -201,11 +201,11 @@ void flying_l11_enemy_update(Moby *moby)
         break;
     case 11:
         if (flag_set_first_pending(moby)) {
-            FastVecSub(((JobaEnemy3Vars *)pvars)->move.velocity,arena_get_center_point((char *)moby->parent),moby->position);
-            ((JobaEnemy3Vars *)pvars)->move.velocity[2]=0;
-            vec_scale_to_length(((JobaEnemy3Vars *)pvars)->move.velocity,((JobaEnemy3Vars *)pvars)->move.velocity,math_random_float_range(3.0f,5.0f)*0.0166666675f);
-            ((JobaEnemy3Vars *)pvars)->was_hit=0;
-            spin=(float *)((JobaEnemy3Vars *)pvars)->spin;
+            FastVecSub(pvars->move.velocity,arena_get_center_point((char *)moby->parent),moby->position);
+            pvars->move.velocity[2]=0;
+            vec_scale_to_length(pvars->move.velocity,pvars->move.velocity,math_random_float_range(3.0f,5.0f)*0.0166666675f);
+            pvars->was_hit=0;
+            spin=(float *)pvars->spin;
             for (i=0;i<3;i++) {
                 spin[i]=math_random_float_range(240.0f,720.0f)*0.0002908882452175021f;
                 qcopy(matrix[i],((char *)moby->rot_rows)+i*16);
@@ -214,13 +214,13 @@ void flying_l11_enemy_update(Moby *moby)
             SetAnimation(moby,9,0,30);
             moby->flags&=0xEFFF;
         }
-        ((JobaEnemy3Vars *)pvars)->move.velocity[2]-=((JobaEnemy3Vars *)pvars)->move.gravity;
-        hero_set_control_motion_and_step(moby,((JobaEnemy3Vars *)pvars)->move.velocity);
-        FastVecScale(((JobaEnemy3Vars *)pvars)->spin,((JobaEnemy3Vars *)pvars)->spin,0.98f);
+        pvars->move.velocity[2]-=pvars->move.gravity;
+        hero_set_control_motion_and_step(moby,pvars->move.velocity);
+        FastVecScale(pvars->spin,pvars->spin,0.98f);
         *(Quad *)zero=0;
-        zero[2]=((JobaEnemy3Vars *)pvars)->info.aim_height;
+        zero[2]=pvars->info.aim_height;
         (*(Quad *)(delta)=*(Quad *)(zero));
-        moby_rotate_about_point(moby,delta,((JobaEnemy3Vars *)pvars)->spin[0],((JobaEnemy3Vars *)pvars)->spin[1],((JobaEnemy3Vars *)pvars)->spin[2]);
+        moby_rotate_about_point(moby,delta,pvars->spin[0],pvars->spin[1],pvars->spin[2]);
         euler_rotation_basis(moby->rot_rows,moby->rot);
         if (moby->position[2]<*(float *)((u8 *)(arena_get_center_point((char *)moby->parent)) + 8)+5.0f || !math_random_int_below(450) || moby->state_time>=301) {
             moby_set_anim_type_three(moby,0,-1);

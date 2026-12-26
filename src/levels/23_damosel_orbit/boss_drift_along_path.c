@@ -1,10 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_L23_0041B188 is a unit of its own: it reads $gp data (-G8).  Each branch keeps its own
    block-local pointer to the slot ids, which lets gcse's copy at the join stay out of the call in
    the step < 0 branch.  The kind-2 mask is read through `second`, a pointer to the table's second
    mask: `masks + 8` stays a sum of its own until combine moves the +8 into the ld displacement,
    which leaves the table base as the first operand of the addu, as in func_L23_00418FD0. */
-#include "common.h"
 #include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -19,12 +19,7 @@ extern char g_path_end_masks[];
 extern int *g_path_lists[];
 
 extern void mothership_project_point_onto_surface(char *, float);
-extern float math_fabs(float);
-extern float fast_vec_dist(char *, char *);
 extern void SelectMaskedEncounterTarget(char *, u64, int, int);
-extern void FastVecSub(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
 
 /* Moves the boss along its path toward the next point, reverses or picks a new path at the ends, and eases it back toward the middle. */
 void boss_drift_along_path(Moby *obj) {

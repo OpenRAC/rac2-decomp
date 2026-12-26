@@ -1,8 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 
-extern void music_Pause();
-extern int request_is_current_slot();
 extern void snd_start_music_stream_no_loop();
 extern void level_update_object_visibility();
 extern void ReloadSoundBank();
@@ -12,12 +12,8 @@ extern void func_002F0468();
 extern void level_relocate_header_blocks();
 extern void initialize_tfrag_render_data();
 extern int fast_decompress_pal();
-extern void FlushCache();
 extern int load_read_disc_with_pause_pal(char *, int, int);
 extern void level_flush_table_entry_offsets();
-extern void gfx_wait_for_dma_status_bits();
-extern void snd_wait_for_music_idle();
-extern void snd_clear_all_voices();
 extern void gfx_configure_screen_effect();
 extern int g_tutorial_points[];
 extern int g_scene_block_table[];

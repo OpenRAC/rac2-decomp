@@ -1,21 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 
-extern void FastVecSub(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, f32);
 extern char *part_spawn_blast_effect_moby_pal(char *, char *, char *, f32);
-extern int PlayMobySound(s32, s32, char *);
-extern f32 math_fabs(f32);
-extern f32 math_random_signed_float_range(f32, f32);
-extern f32 math_random_float_range(f32, f32);
 extern char *cam_moby_create_pal(char *, s32, s32, s32, char *, char *, char *, s32, f32, f32);
-extern void vec_random_direction(char *, f32, f32);
 extern char g_turret_debris_vectors[];
-extern f32 FastAddRotations(f32, f32);
-extern f32 fast_subtract_rotations(f32, f32);
-extern s32 fast_dec_float_timer(char *);
-extern void FastVecSub(char *, char *, char *);
 extern s32 func_00313EE0(s32, s32);
 extern s32 func_00313EA0(s32);
 extern s32 func_003320E0(char *, char *, u32, u32, f32, u32, u32);

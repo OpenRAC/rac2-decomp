@@ -2,15 +2,14 @@
 #include "pvars/endako_respawning_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/hero.h"
 
 
 extern int g_frame_l03_counter;
-extern int FastDecTimer(short *);
-extern int PulseColor(int, int, float);
-extern float FastAddRotations(float, float);
-extern int FastTweenColor(int, int, float);
 extern void *part_spawn_object_following_effect(float *, u8 *, int, int, int, int, int, int, float, float);
-extern void value_set_and_smooth(void *, float *, float, int, int);
+extern void joint_turn_set_cheat_scale(void *, float *, float, int, int);
 
 /* Advance the warning light and emit its attached effect while it is visible. */
 void sweeper_bot_update_warning_light(Moby *entity)
@@ -50,5 +49,5 @@ void sweeper_bot_update_warning_light(Moby *entity)
         part_spawn_object_following_effect(effect.f, entity, entity->glow_color,
                          0, 1, 2, 0, -1, 94500.0f, 0.1f);
     }
-    value_set_and_smooth(entity, (float *)(&state->joint0_turn), 1.8f, 0, 1);
+    joint_turn_set_cheat_scale(entity, (float *)(&state->joint0_turn), 1.8f, 0, 1);
 }

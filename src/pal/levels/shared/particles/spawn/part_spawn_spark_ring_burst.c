@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 extern int g_spark_burst_start_colors[6] __attribute__((sda));
 extern int g_spark_burst_end_colors[6] __attribute__((sda));
@@ -10,9 +11,6 @@ extern u8 g_spark_burst_third_ring_red __attribute__((sda));
 extern u8 g_spark_burst_first_ring_color[] MACRO_ADDR;
 extern u8 g_spark_burst_second_ring_color[] MACRO_ADDR;
 extern u8 g_spark_burst_third_ring_color[] MACRO_ADDR;
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, int, int, float);
 extern char *part_spawn_shockwave_ring_pal(char *, char *, char *, int, float, u8, u8, u8, u8);
 /* Called with a constant radius: each ring loads it afresh instead of sharing one register. */
@@ -29,7 +27,7 @@ void part_spawn_spark_ring_burst_pal(char *obj, char *pos)
     float scale, damage;
     float speed;
     int i, index, first, last, life;
-    char *spark;
+    Particle *spark;
 
     *(VecQuad *)velocity = 0;
     velocity[2] = 0.16000001f;
@@ -44,7 +42,7 @@ void part_spawn_spark_ring_burst_pal(char *obj, char *pos)
         spark = part_spawn_firework_spark(pos, velocity, first, last, scale * 400000.0f, life,
                               math_random_int_range(25, 37), 0, 0, speed * scale);
         if (spark)
-            spark[3] = 0x44;
+            spark->blend = 0x44;
     }
     spawn_ring(obj, pos, (char *)velocity, 4.0f, 13, g_spark_burst_first_ring_red,
                g_spark_burst_first_ring_color[1], g_spark_burst_first_ring_color[2], g_spark_burst_first_ring_color[3]);

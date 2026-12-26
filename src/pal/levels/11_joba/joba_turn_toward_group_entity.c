@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 #include "structs/moby.h"
 typedef struct {
@@ -20,16 +22,7 @@ extern s32 g_tribe_group_limit __attribute__((sda));
 extern float g_joba_aim_range __attribute__((sda));
 extern float g_joba_aim_cone_deg __attribute__((sda));
 extern float g_joba_aim_turn_deg __attribute__((sda));
-extern int fast_bsphere_check(void *vec, float radius);
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void joba_fighter_walk_dust_pal(void *, void *);
-extern int moby_get_busy_flag(void *);
 
 /* Looks for an entity of the object's group that is in range and inside its view cone, and if
    found turns the object toward it and runs the follow-up call with a tiny turn rate. */

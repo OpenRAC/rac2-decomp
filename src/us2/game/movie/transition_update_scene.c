@@ -1,16 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/ui.h"
+#include "game/math.h"
+#include "game/render.h"
 
-extern void game_reset_frame_counters(void);
-extern void game_update_idle_frame_counters(void);
-extern void snd_hold_command_batches(void);
-extern void snd_release_command_batches(void);
-extern int snd_Pump(void);
 extern void snd_play_sound_vol_pan_pmpb(int, int, int, int, int, int, int, int);
-extern void DeleteMoby(void *);
-extern void update_moby_animation_state(void *);
-extern void moby_transform_joint_point(void *, int, void *);
 extern void func_002A0F48(void *);
 extern void func_002A10E8(void *);
 extern void scene_start_sequence_for_state_us2(void);
@@ -19,15 +18,8 @@ extern void part_init_effect_table(void *);
 extern void snd_StopAllSounds(void);
 extern int func_001163B0(void);
 extern void snd_UnloadBank(int);
-extern void snd_ResolveBankXREFS(void);
 extern void scene_load_texture_block(void);
-extern void FastMemSet(void *, int, int);
-extern void load_select_segment_update_world(int);
 extern int cam_set_from_selected_record(void);
-extern void UpdateViewContext(void);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float IntToFloat(int);
 extern void UpdateEquipmentPieces_us2(int);
 
 extern float g_screen_fade MACRO_ADDR;

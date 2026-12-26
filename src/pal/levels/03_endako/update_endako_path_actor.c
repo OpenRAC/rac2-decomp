@@ -1,14 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "game/audio.h"
 /* func_PAL_L03_00422624, the PAL copy of func_L03_0041D258: the same C at 50 Hz, with the random timers
    scaled, the 20-frame blends at 17, the 60-frame test at 50, the rates and speeds rescaled, and case 5
    of the second switch clearing the s16 fields state+0x356 and state+0x354 as in USA v2.00. */
-#include "common.h"
 #include "pvars/endako_path_actor.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern f32 ApproachValue(void *, float, float);
 extern void rivet_bot_init_check_hit_pal(void *), rivet_bot_move_along_path_pal(void *), part_fire_blend_particles_pal(void *);
 extern int flag_set_second_pending(void *), flag_set_first_pending(void *);
 extern int math_random_int_range(int, int), FastDecTimer(void *);
@@ -18,7 +18,6 @@ extern int moby_dispatch_action_by_kind(void *, void *), math_is_value_within_st
 extern void matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
 extern void part_spawn_effect_burst(void *, int, int, int, int, int, int, void *);
-extern int PlayMobySound(int, int, void *);
 extern void snd_stop_voice(int), SetDeathBits_pal(void *, int, int), DeleteMoby(void *);
 /* Integer and FP arguments retain their independent EE register-bank order. */
 extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);

@@ -1,9 +1,8 @@
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 extern int func_001163B0(void);
-extern int math_random_int_range(int, int);
-extern void moby_set_state(void *, int, int);
-extern void moby_set_animation_and_speed(void *, int, int, int);
 
 /* Small data reached through $gp: this is only one instruction at -G8. */
 extern int g_swamp_monster_attack_b_value __attribute__((sda));

@@ -1,13 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
-
+#include "common.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/text.h"
+#include "game/save.h"
 
 extern char g_hero_state_scene_view[];
 extern char g_scene_music_state[];
 extern short g_scene_reset_flag;
 extern void func_002B72E8_1();
-extern int UpdateSoundVoices();
-extern void subtitle_clear_state();
 extern void level_transition_scene_start();
 
 /* One-shot init: raises an int flag, forces a state word outside {6,7} to 5, runs three calls, then clears a 16-bit global. */
@@ -33,7 +33,6 @@ void scene_reset_state_on_start_us2(void)
     g_scene_reset_flag = 0;
 }
 
-#include "common.h"
 extern void level_transition_scene_start_us2();
 #define MACRO_ADDR __attribute__((section(".sdata")))
 typedef struct { char pad[0x20]; short active; short slot; } Menu;
@@ -48,9 +47,6 @@ extern List g_scene_playback_state;
 extern int g_current_map_index MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_small_data_value MACRO_ADDR;
-extern void gfx_select_packet_buffer_setup(void);
-extern void load_select_segment_update_world(int);
-extern int MemcardSave(int, int);
 
 /* Opens the list: rebases its range on the loaded block and, for the current program, lays
    out the first page (80 or 96 rows a page). */
@@ -83,6 +79,5 @@ void scene_init_list_us2(int level)
         menu->slot = none;
     }
 }
-
 
 

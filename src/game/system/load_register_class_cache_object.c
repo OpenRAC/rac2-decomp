@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 extern int g_class_cache_count __attribute__((section(".sdata")));
 extern int g_class_cache_next __attribute__((section(".sdata")));
@@ -30,7 +32,6 @@ void load_register_class_cache_object(char *object, int mapBase, int mapEntries,
         tex_relocate_block(object, mapBase, mapEntries, id);
     }
 }
-
 
 
 /* The part list a moby hangs its parts from. */
@@ -90,10 +91,7 @@ typedef struct TransferState {
 extern TransferState g_scene_playback_state;
 extern Moby *g_load_object_cursor __attribute__((sda));
 
-extern void FlushCache(int);
 extern int fast_decompress(int, int);
-extern Moby *CreateMoby(int);
-extern void moby_init_instance(Moby *, int);
 
 /* The table of the two slots a load reserves. */
 typedef struct LoadSlots {

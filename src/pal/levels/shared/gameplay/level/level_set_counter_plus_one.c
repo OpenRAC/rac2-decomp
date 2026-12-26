@@ -1,5 +1,5 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
 /* func_PAL_L05_00328198, the PAL copy of func_L05_003263F8: the same store of value + 1,
    scaled to 50 Hz, with a new test that skips it while ((short *)g_hero.move_lock_timer) is positive. */
 

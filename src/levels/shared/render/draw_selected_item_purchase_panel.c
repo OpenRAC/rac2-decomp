@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/ui.h"
 
 /* Selected-item prompt and panel; the model has 28-byte trailing records. */
 typedef struct {
@@ -14,10 +15,6 @@ extern float g_menu_slide_scale __attribute__((sda));
 extern int g_bolt_count __attribute__((sda));
 extern char g_str_menu_text_format[7];
 extern char g_str_menu_text_short[5];
-extern char *GetLocalizedString(int);
-extern int text_draw_centered_medium(int, int, unsigned long long, unsigned char *, int);
-extern int GetIconFrame(int, int);
-extern void hud_draw_sprite(int, int, int, int, int, int);
 
 /* Draws the buy and back labels and the item picture and two text lines on the right of the panel. */
 void DrawSelectedItemPurchasePanel(void) {

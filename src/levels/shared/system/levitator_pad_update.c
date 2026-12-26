@@ -2,19 +2,16 @@
 #include "pvars/levitator_pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/hero.h"
 
 /* Read at +0xC0: a symbol-plus-offset address stays one two-instruction macro load, which reorg
  * cannot move into a branch delay slot. */
-extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
-extern int FloatToInt(float);
-extern float FastSin(float);
-extern void moby_set_state(char *, int, int);
-extern int IsPointInCuboid(void *, int);
-extern int flag_set_first_pending(char *);
-extern void cam_lock_entry(int);
-extern int ForceClaimNotice(int, int, int);
-extern int hero_l11_set_move_state(int, int);
-extern float FastAddRotations(float, float);
+extern unsigned char g_cheats[] __attribute__((sda));
 
 /* Per-frame update of the Levitator Pad (moby class 2274). */
 /* State 0 opens the trigger; state 1 reacts to the hero being on the object, or being in state
@@ -42,7 +39,7 @@ void levitator_l11_pad_update(Moby *obj)
         }
         hero = &g_hero;
         if (hero->ground_moby == obj && hero->grounded_frames != 0) {
-            if (g_unlocked_item_flags[0xC0] != 0) {
+            if (g_cheats[0xC0] != 0) {
                 ForceClaimNotice(0xC, 0x27F7, 1);
                 hero->levitator_timer = 0xA;
                 turn = rig->turn;
@@ -67,7 +64,7 @@ void levitator_l11_pad_update(Moby *obj)
             glow = 0x80;
         else if (glow < 0x20)
             glow = 0x20;
-        if (g_unlocked_item_flags[0xC0] != 0)
+        if (g_cheats[0xC0] != 0)
             obj->glow_color = (glow << 8) | 0x80000000;
         else
             obj->glow_color = glow | 0x80000000;

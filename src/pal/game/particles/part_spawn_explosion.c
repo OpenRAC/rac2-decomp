@@ -1,19 +1,12 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/camera.h"
 typedef struct { float x,y,z,w; } EffectVector __attribute__((aligned(16)));
-extern void FastVecSub(void *, const void *, const void *);
-extern void vec_scale_to_length(void *, const void *, float);
-extern void FastVecCross(void *, const void *, const void *);
-extern void gravity_get_up_direction(char *, char *, int);
-extern int moby_transform_point_by_attachment(char *, char *, char *, char *);
-extern int fast_bsphere_check(void *, float);
-extern float fast_vec_dist(void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastArcSin(float);
 extern void EmitExplosionParticles_pal(char *, void *, void *, float);
 extern CameraSystem g_active_camera;
 typedef struct {

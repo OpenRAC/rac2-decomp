@@ -1,22 +1,21 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby_blocks.h"
+#include "game/moby.h"
 
-extern unsigned char g_smooth_value_flag;
-extern void AttachManipulator(unsigned char *, unsigned int, unsigned char *);
-extern void moby_detach_manipulator(char *, char *);
+extern unsigned char g_cheat_big_head_enemies;
 
 /* The initializer receives all three unchanged integer arguments from this caller. */
 /* Starts or stops an attached effect depending on a global switch, and sets its three size values while it is on. */
 void part_update_attached_scale(unsigned char *object, unsigned int index,
-                       unsigned char *node, float value)
+                       Manipulator *node, float value)
 {
-    if (g_smooth_value_flag != 0) {
-        if (node[1] == 0)
+    if (g_cheat_big_head_enemies != 0) {
+        if ((node->attached) == 0)
             AttachManipulator(object, index, node);
-        *(float *)(node + 0x20) = value;
-        *(float *)(node + 0x24) = value;
-        *(float *)(node + 0x28) = value;
-    } else if (node[1] != 0) {
+        node->scale[0] = value;
+        node->scale[1] = value;
+        node->scale[2] = value;
+    } else if ((node->attached) != 0) {
         moby_detach_manipulator((char *)object, (char *)node);
     }
 }

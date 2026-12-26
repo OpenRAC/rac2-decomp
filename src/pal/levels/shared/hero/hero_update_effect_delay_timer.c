@@ -1,15 +1,14 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
+#include "vector_math.h"
 /* Tick reads use the real SDA word and its absolute-address alias.
    PAL timing: initial delay 25 frames, subsequent bias 17 frames. */
-
 
 
 extern s32 g_frame_l00_counter __attribute__((sda));
 
 extern s32 ref_L00_002A5310_00;
 
-extern s32 math_random_int_below(s32);
 
 /* One-shot delay timer: the first pass stamps the resident block, the second one asks
    the helper twice and stores the sum of the two answers. */

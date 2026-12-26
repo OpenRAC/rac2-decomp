@@ -1,12 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 /* func_PAL_00303BA4, the PAL copy of func_00302A88: the same C, with the timers scaled to 50 Hz and
  * three callees taking their PAL names, as in src/pal/levels/shared/moby/rise_fall_moby_update.c. */
-#include "include_asm.h"
-#include "common.h"
 #include "structs/moby.h"
 
-extern float math_random_float_range(float,float);
-extern int fast_dec_word_timer(int *);
 extern void surface_grid_build_control(void *);
 extern void surface_grid_update_wave_tables_pal(void *);
 extern void surface_grid_update_heights(void *);
@@ -14,9 +14,6 @@ extern void surface_grid_update_pal(void *);
 extern void surface_grid_spawn_effect_pal(void *);
 extern void surface_grid_draw(void *);
 extern void gfx_register_early_draw_callback(void (*)(void *),void *);
-extern void moby_set_state(unsigned char *,unsigned char,int);
-extern int flag_set_first_pending(unsigned char *);
-extern float math_step_value_toward_target(float *,float *,float,float,float,float);
 typedef struct { float x,y,a,b; float pad[4]; } Spark;
 extern Spark g_surface_grid_noise_table[];
 void moby_update_rise_hold_fall_pal(Moby *object)

@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 
 typedef struct {
@@ -27,12 +30,7 @@ extern int g_current_map_index;
 extern CameraPreset g_camera_presets_a[], g_camera_presets_b[];
 extern char ref_L04_0046CFB8_00[];
 extern float g_projection_scale_float[];
-extern int IsPointInCuboid(void *, int);
 extern void cam_init_follow_offset(void *, int);
-extern float FastSin(float);
-extern float FastCos(float);
-extern float math_random_float_range(float, float);
-extern void UpdateViewContext(void);
 extern void cam_look_at_player(void *);
 extern void UpdatePlayerRelativeCameraPosition(void *);
 

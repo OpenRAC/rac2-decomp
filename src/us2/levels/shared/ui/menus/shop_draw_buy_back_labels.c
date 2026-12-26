@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
 
 extern char g_purchase_menu_model[];
 extern int g_player_bolts;
@@ -7,8 +7,6 @@ extern float g_menu_slide_scale[] __attribute__((sda));
 extern int g_buy_back_label_x __attribute__((sda));
 extern int g_buy_back_label_x_step __attribute__((sda));
 extern int g_buy_back_label_y;
-extern char *GetLocalizedString(int);
-extern int text_draw_centered_medium(int, int, unsigned long long, unsigned char *, int);
 
 /* Draws the buy and back labels for the selected item, showing buy only if the player has enough bolts. */
 void shop_draw_buy_back_labels_us2(void)

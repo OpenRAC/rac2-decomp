@@ -1,3 +1,3 @@
-#include "include_asm.h"
+#include "common.h"
 
 /* func_PAL_L02_004030B4 lives in L02_004030B4-g8.c. */

@@ -607,7 +607,7 @@
 #define g_ring_strip_points                  D_L05_00270AE0
 #define g_ring_ring_colors                   D_L05_00270CE0
 #define g_ring_ring_uvs                      D_L05_00270D60
-#define g_item_l05_slot_table                D_L05_00278A70
+#define g_weapon_l05_table                   D_L05_00278A70
 #define g_level_pair_store                   D_L05_00293D48
 #define g_scene_spawn_entries                D_L05_00294A90
 #define g_menu_l05_item_callback             D_L05_0029D540
@@ -707,7 +707,7 @@
 #define tether_l05_update_lock_on            func_L05_003A96D8
 #define space_pickup_spawn                   func_L05_003CD1A8
 #define space_pickup_home_and_heal           func_L05_003CD280
-#define moby_init_private_vars               func_L05_003CD4C0
+#define space_pickup_init_glow               func_L05_003CD4C0
 #define space_pickup_draw_red_glow           func_L05_003CD598
 #define space_debris_spawn_piece             func_L05_003CEFA0
 #define space_debris_update_piece            func_L05_003CF040

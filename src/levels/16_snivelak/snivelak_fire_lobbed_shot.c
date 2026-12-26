@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pvars/snivelak.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 typedef float V4_F411d00[4] __attribute__((aligned(16)));
 
@@ -9,13 +10,6 @@ extern float g_snivelak_lobbed_launch_rate __attribute__((sda));
 extern float g_snivelak_lobbed_angle_min __attribute__((sda));
 extern float g_snivelak_lobbed_angle_max[];
 
-extern void vec_random_direction(void *, float, float);
-extern void matrix_mul_vec3(void *, void *, char *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float math_random_float_range(float, float);
 extern float weapon_compute_shot_launch_speed(void *, void *, s32, float, float);
 extern char *SpawnExplosion(void *, s32, s32, s32, float, float, s32, s32, s32, s32, s32, s32, s32, s32);
 extern char *part_spawn_spinning_fragment(s32, void *, void *, s32, float, float);

@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern void func_0027C540_2(long);
 extern void module_l00_call_handler_4(void);

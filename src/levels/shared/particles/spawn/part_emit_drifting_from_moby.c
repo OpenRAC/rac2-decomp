@@ -2,10 +2,10 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 
 /* def is what many sparks share: colours, sizes and life. */
-extern void *part_spawn_object_relative_particle(Moby *owner, void *position, void *velocity, void *def, int adds);
 extern char g_drift_particle_desc_a __attribute__((sda));
 extern char g_drift_particle_desc_b __attribute__((sda));
 extern char g_drift_particle_desc_c __attribute__((sda));

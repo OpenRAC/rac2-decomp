@@ -1,10 +1,6 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
-
-extern float vec_length_xy(char *);
-extern float fast_arc_tan(float, float);
-extern void transform_vector(void *, void *, char *);
+#include "vector_math.h"
 
 /* Returns the angle of a vector in the current view mode space, turning it first when needed. */
 float cam_get_view_space_angle(char *vec)

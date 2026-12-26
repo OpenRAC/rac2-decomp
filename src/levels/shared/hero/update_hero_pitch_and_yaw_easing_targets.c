@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/camera.h"
 
 /* Updates the hero idle rotation targets and the two rotation blends. */
 extern Hero g_hero_state_base;
@@ -18,20 +22,9 @@ typedef struct {
 } HeroRotationBlends;
 extern HeroRotationBlends g_hero_item_attach_records;
 
-extern unsigned char g_state_flag_b,  g_state_flag_a;
+extern unsigned char g_cheat_big_head_clank,  g_cheat_big_head_ratchet;
 extern float g_glow_angle_a __attribute__((sda));
 extern float g_glow_scale __attribute__((sda));
-extern float ApproachValue(float *, float, float);
-extern int math_random_int_range(int, int);
-extern int fast_dec_word_timer(int *);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_lerp_float(float, float, float);
-extern int FloatToInt(float);
-extern void hero_clear_slot_records(void);
-extern void cam_set_limits_fourth(float, float);
-extern void cam_set_limits_second(float, float);
-extern int hero_slot_item_id(int);
 /* Picks new random head and body turn targets while the hero stands idle, and eases toward them. */
 void UpdateHeroPitchAndYawEasingTargets(void)
 {
@@ -39,10 +32,10 @@ void UpdateHeroPitchAndYawEasingTargets(void)
     int applyBlend, status;
     int kind;
 
-    if (g_state_flag_b && (int)g_hero_state_base.items[3].moby2)
+    if (g_cheat_big_head_clank && (int)g_hero_state_base.items[3].moby2)
         g_hero_item_attach_records.fd0c = g_glow_scale;
     g_hero_item_attach_records.fc5c = g_glow_angle_a;
-    if (g_state_flag_a)
+    if (g_cheat_big_head_ratchet)
         ApproachValue(&g_glow_angle_a, 1.57f, 0.05f);
     else
         ApproachValue(&g_glow_angle_a, 0.875f, 0.05f);

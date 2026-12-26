@@ -1,14 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 /* Its caller func_L09_003EAA18 is in L09_002B7238-g8.c; this unit of its own keeps that
    call external, since PAL has func_L09_003EAA18 in C but not this function. */
-extern void moby_set_state(char *object, int a1, int a2);
 
 /* func_L09_003EA798: the four scaled inputs differ per level (ref_). */
-extern int FloatToInt(float);
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern float path_get_entry_length(int);
 extern int path_start_moby_on_entry(char *, int, int);
 extern unsigned int g_path_l09_table[];

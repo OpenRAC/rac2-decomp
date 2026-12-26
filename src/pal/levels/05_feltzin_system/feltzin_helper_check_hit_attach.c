@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "pvars/homing_helper.h"
 #include "structs/moby.h"
 

@@ -2,6 +2,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/hero.h"
 typedef struct {
     char *owner;
     float speed;
@@ -20,14 +22,12 @@ extern int g_cinematic_phase_flag[] __attribute__((sda)), g_visibomb_phase_flag[
 extern int g_hero_locked_flag;
 extern float g_visibomb_min_speed __attribute__((sda));
 extern float g_hero_l00_position[4];
-extern char *moby_get_private_value_2(u8 *);
-extern float FastVecLength(void *);
-extern void level_save_and_dim_lighting(void *), func_002A0F48(void *);
+extern char *moby_get_ride(u8 *);
+extern void visibomb_start_view(void *), func_002A0F48(void *);
 extern char *cam_follow_create(void *);
-extern int hero_l00_set_move_state(int a0, int a1);
 extern void FastMemSet(void *, int, int), AttachManipulator(u8 *, u32, u8 *);
 extern char *tether_create_fin_piece(char *);
-extern void hero_copy_field_to_moby(u8 *);
+extern void moby_copy_hero_light(u8 *);
 extern int PlayMobySound(int, int, char *), CollLine(void *, void *, int, void *, int), ForceClaimNotice(int, int, int);
 extern void gravity_get_up_direction(char *, char *, int), FastVecCross(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 extern int part_alloc_effect_slot(void *, int, float, float, float);
@@ -60,7 +60,7 @@ char *visibomb_create_missile(Moby *owner, char *position, float yaw, float pitc
         qcopy(actor->position, position);
         state->field08 = 0;
         state->field0c = 0;
-        if (g_hero.ground_moby && moby_get_private_value_2(g_hero.ground_moby))
+        if (g_hero.ground_moby && moby_get_ride(g_hero.ground_moby))
             state->speed = FastVecLength((g_hero.motion.displacement));
         else state->speed = 0;
         state->field18 = 0;
@@ -68,7 +68,7 @@ char *visibomb_create_missile(Moby *owner, char *position, float yaw, float pitc
         state->attachment = 0;
         state->field44 = 0.4f;
         state->lifetime = 3000;
-        level_save_and_dim_lighting(actor);
+        visibomb_start_view(actor);
         func_002A0F48(actor);
         {
             char *attachment = cam_follow_create(actor);
@@ -85,7 +85,7 @@ char *visibomb_create_missile(Moby *owner, char *position, float yaw, float pitc
             state->attachment20 = attachment;
             state->field48 = dt * 0.016666668f;
         }
-        hero_copy_field_to_moby((u8 *)actor);
+        moby_copy_hero_light((u8 *)actor);
         state->field2c = PlayMobySound(0, 4, actor);
         *(VecQuad *)(start) = *(VecQuad *)owner->position;
         start[2] = ((float *)position)[2];

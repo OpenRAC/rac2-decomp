@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,13 +24,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern f32 vec_distance_xy(void *, s32);
-extern s32 point_in_path_xy(s32, void *, s32);
 extern struct { s32 w0; s32 w1; s32 w2; } g_hero_moby;
 extern volatile s32 g_current_game_mode;
 extern s32 *g_path_table[];

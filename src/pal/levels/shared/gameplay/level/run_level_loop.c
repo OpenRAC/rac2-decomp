@@ -1,4 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
+#include "game/ui.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 /* func_PAL_L00_002A3988, the PAL copy of func_L00_002A3B88 (RunLevelLoop): the same C, where the
  * release's own callees take their func_PAL_ names, the D_L00_001B1680 reload 30 becomes 25, and
  * D_001A7390 is scaled to 50 Hz, ((s32)(x) * 5 + 2) / 6, in both maximum tests and their stores.
@@ -8,7 +14,6 @@
  * (GCC 2.95's) leaves that slot empty, as retail does, where the EE tree's rule fills it with the
  * clear of the frame accumulator (docs/COMPILER-NOTES.md).
  * T1_COUNT (include/common.h) is the EE timer 1 count register, 0x10000800. */
-#include "common.h"
 #include "structs/memcard.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -50,8 +55,6 @@ extern short g_budget_blocked_flag NOT_SDA;
 extern int g_iop_block_table, g_current_weapon_channel;
 extern short g_current_texture_pack;
 extern unsigned int g_equipment_bits;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern SoundSettings g_hero_moby_default;
 extern int g_arena_state_flag, g_current_map_index, g_menu_choice_table, g_current_item_slot;
 extern unsigned char g_skill_point_zone_flag;
@@ -62,7 +65,6 @@ extern unsigned int g_frame_counter;
 extern LevelStatistics g_statistics_table[];
 extern unsigned char g_gfx_rpc_client[] __attribute__((sda));
 extern long g_timer_base_count MACRO_ADDR;
-extern MemoryCardState g_memcard_state;
 extern unsigned short g_hero_busy_flag_2 NOT_SDA;
 extern struct { char reserved00[0x84]; unsigned short resume; } g_subtitle_history;
 extern int g_save_menu_screen, g_save_menu_flags, g_is_pal_video;
@@ -73,24 +75,19 @@ extern short g_current_music_id NOT_SDA;
 extern unsigned char g_map_occlusion_data[];
 
 /* The callees' prototypes, as their definitions in src/ declare them. */
-extern void FastMemZero16(void *, int);
 extern void STUB_printf(const char *, ...);
 extern void gfx_reset_buffer_slot_table(void), level_init_systems(void);
 extern void tex_load_pack_to_vram_pal(int), LoadPackSingleTexture_pal(int), LoadDiscTableTexture_pal(int), load_disc_table_entry_for_draw_pal(int);
-extern int moby_handle_request_slot_state(int);
 extern int LoadLevelArchiveResources_pal(int, int);
 extern void map_setup_screen_pal(void), InitializeHudSlotsAndBuffers(void), level_init_callbacks_pal(void);
 extern void menu_reset_slots(void);
 extern int request_begin_slot(int, int, int, int, unsigned char *);
 extern void FadeToBlack(int), snd_start_music_stream_no_loop(int, int, int), music_Pause(int);
-extern void snd_hold_command_batches(void);
 extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
 extern void mode_apply_pending_change_pal(void), music_Unpause(void);
 extern short snd_pump_music_and_disc_read_pal(int);
-extern void LoadClassIntoFreeCacheSlot(int);
 extern void gfx_process_screen_copy_regions(void), SubmitBufferedDmaChain(void), gfx_swap_packet_buffer(void);
 extern void PutDrawBufferSmall(void), gfx_append_gs_packet_tag_b(void), gfx_append_draw_list_header(void);
-extern int snd_Pump(void);
 extern void pad_poll_ports_pal(void), level_update_game_frame_input_pal(void), gfx_set_draw_mode_and_render_pal(void);
 extern void moby_update_level_objects_pal(void), gfx_reset_screen_overlay_pal(void);
 extern void level_run_frame_update_chain_pal(void), gfx_clear_screen_and_render_pal(void);
@@ -102,13 +99,10 @@ extern void level_call_seq_update_disc_player_pal(void), level_call_text_draw_sc
 extern void raise_kernel_trap(void), level_decrement_counter_clamped(void), actuator_update(void);
 extern void mc_update_state_pal(void), map_update_state_machine(void), SetupGifPaging(int);
 extern void VU1_addGSregister(unsigned int, unsigned long long);
-extern int GetIconFrame(int, int);
 /* Retail returns the full 64-bit texture descriptor in v0. */
 extern unsigned long long GetFrameTexture(int);
-extern void hud_draw_sprite(int, int, int, int, int, int);
 extern void DrawRotatedSprite(int, int, long long, float, float, float, float, float);
 extern void DoGifPaging(void), gfx_wait_for_dma_status_bits(unsigned long);
-extern float IntToFloat(int);
 extern int sceGsSyncV(int);
 extern void counter_count_calls_bump(void), ResetGsRegistersPr(void), gfx_reset_packet_buffer(void);
 extern void snd_release_command_batches(void), snd_clear_all_voices(void), snd_wait_for_music_idle(void), subtitle_clear_state(void);

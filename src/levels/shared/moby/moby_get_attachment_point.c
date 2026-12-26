@@ -1,12 +1,16 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/collectible_pickup.h"
 #include "pvars/object_group.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
 
 extern int g_game_l00_mode __attribute__((sda));
 extern void gfx_set_clamped_view_distance(float value);
-extern float math_fabs(float value);
 extern char g_sound_bank_table[];
 extern char g_class_slot_indices[];
 char *kilonoid_spawn(char *a, char *b);
@@ -27,7 +31,6 @@ typedef struct AnalysisConditionalContext {
 
 extern int g_synthenoid_slots[] __attribute__((sda));
 
-extern void get_moby_joint_matrices(char *p, int one, int *w, char *out);
 
 extern void func_00282D30_3(char *a, char *out, float f);
 
@@ -38,7 +41,6 @@ extern void func_00283098_2(char *a, char *b, char *c);
 extern void func_002FDBD8_4(float scale, AnalysisConditionalContext *context,
                                     float *vector, int mode);
 
-extern int IsPointInCuboid(void *, int);
 
 extern int level_get_difficulty_scaled(int);
 
@@ -60,22 +62,6 @@ extern char g_str_collectible_debug[];
 
 extern char g_camera_l00_position[];
 
-extern void FastVecSub(char *, char *, char *);
-
-extern float fast_arc_tan(float, float);
-
-extern float math_random_float_range(float, float);
-
-extern float math_random_signed_float_range(float, float);
-
-extern int FloatToInt(float);
-
-extern float FastAddRotations(float, float);
-
-extern void vec_build_spherical_offset(float *, float, float, float);
-
-extern void *part_spawn_cloud(float *, float *, int, int, unsigned int, int,
-                          float, float, float, float, float);
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
@@ -247,7 +233,7 @@ void collectible_pickup_update(Moby *object) {
     int result, index, shift;
     unsigned char *entry;
 
-    if (!IsPointInCuboid(&g_hero.motion, state->cuboid_index))
+    if (!IsPointInCuboid(g_hero.motion.pos, state->cuboid_index))
         return;
     g_hero.last_area_mission = object->mission;
     if (state->is_taken)
@@ -278,17 +264,11 @@ extern void BuildObjectAttachmentTransforms(char *, void *, int, int, int, int, 
 
 extern void DeleteMoby(char *);
 
-extern void euler_rotation_basis(void *, void *);
 
-extern float FastSin(float);
+extern void moby_bob(char *, void *, void *, float, float, float);
 
-extern void math_update_wrapped_angle_offset(char *, void *, void *, float, float, float);
+extern void moby_wobble(char *, float, void *, float, void *, float);
 
-extern void moby_scale_owner_words_by_angles(char *, float, void *, float, void *, float);
-
-extern void multiply_matrix3x3(void *, void *, void *);
-
-extern void mat_get_euler_angles(void *, void *);
 
 extern void moby_update_attached_transforms(char *, void *);
 
@@ -349,10 +329,10 @@ void rotating_parts_update(Moby *self)
         if (g_tutorial_points != st->level)
             break;
         if (st->firstStep > 0.0f)
-            math_update_wrapped_angle_offset(self, &st->firstAngle, &st->firstVelocity, st->firstSpeed,
+            moby_bob(self, &st->firstAngle, &st->firstVelocity, st->firstSpeed,
                           st->firstStep * 0.0002908882452175021f, -1.0f);
         if (st->secondStep > 0.0f) {
-            moby_scale_owner_words_by_angles(self, st->secondSpeed * 0.01745329424738884f, &st->secondAngle,
+            moby_wobble(self, st->secondSpeed * 0.01745329424738884f, &st->secondAngle,
                           st->secondStep * 0.0002908882452175021f, &st->secondVelocity, 0.00581776537001133f);
             if (st->update)
                 euler_rotation_basis(self->rot_rows, self->rot);
@@ -402,7 +382,7 @@ void object_group_toggle_update(Moby *self)
     ObjectGroupVars *state = self->pvars;
 
     if (self->state == 0) {
-        if (IsPointInCuboid(&g_hero.motion, state->cuboid_index))
+        if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index))
             self->state = 1;
     }
     if (self->state == 1) {
@@ -431,7 +411,7 @@ void object_group_toggle_update(Moby *self)
         self->state = 2;
     }
     if (self->state == 2) {
-        if (IsPointInCuboid(&g_hero.motion, state->cuboid_index) == 0)
+        if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) == 0)
             self->state = 3;
     }
     if (self->state == 3) {
@@ -539,34 +519,15 @@ void synthenoid_spawn_or_kilonoid(char *spawnPos, int classId)
     if (spawned != 0)
         return;
     func_L00_0035F180((char *)(*(int *)(*(int *)(g_sound_bank_table + *(unsigned char *)(g_class_slot_indices + cls) * 4) + 0x28) + 0xC0),
-                      0, 0, &g_hero.motion, 0x400);
+                      0, 0, g_hero.motion.pos, 0x400);
 }
 
 /* func_L00_003ED198 is defined in L00_003EA0E0-seeker.c. */
 
-extern void FastVecSub(char *local, char *first, char *second);
-
-extern float fast_arc_tan(float a, float b);
-
-extern void FastVecScale(char *dst, char *src, float scale);
-
-extern float math_random_float_range(float a, float b);
-
-extern float math_random_signed_float_range(float a, float b);
-
-extern int FloatToInt(float f);
-
-extern float IntToFloat(int v);
-
-extern float FastAddRotations(float a, float b);
-
-extern void vec_build_spherical_offset(float *p, float a, float b, float c);
 
 extern char *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, float fd, int v, char *local,
                             unsigned int color, int flag);
 
-extern void *part_spawn_cloud(float *out, float *dir, int a, int b, unsigned int color, int id,
-                           float fa, float fb, float fc, float fd, float fe);
 
 extern char g_camera_l00_position[];
 
@@ -588,7 +549,7 @@ void part_l00_spawn_impact_spark_burst(float *origin)
     float randomValue;
     int id;
     int i;
-    char *particle;
+    Particle *particle;
     char *extra;
 
     FastVecSub((char *)toCamera, g_camera_l00_position, (char *)origin);
@@ -604,14 +565,14 @@ void part_l00_spawn_impact_spark_burst(float *origin)
         spawnPos[2] = origin[2] + math_random_signed_float_range(0.0f, 0.2f);
         particle = SpawnSpinningSparkParticle((char *)spawnPos, 0.0f, 1.0f, 1.01f, randomValue, id, (char *)direction, 0x7F202020, 1);
         if (particle != 0) {
-            extra = particle + 32;
-            *(unsigned char *)(particle + 3) = 0x44;
-            *(short *)(particle + 0xA) = 0x5A;
-            *(unsigned char *)(particle + 9) = FloatToInt(4.0f) + 0x40;
+            extra = particle->data;
+            particle->blend = 0x44;
+            particle->timer = 0x5A;
+            particle->draw_range = FloatToInt(4.0f) + 0x40;
             *(float *)(extra + 0x1C) = IntToFloat(5);
             *(int *)(extra + 4) = 3;
             *(unsigned char *)(extra + 0xA) = 0x30;
-            *(unsigned char *)(extra + 0xB) = *(unsigned char *)(particle + 0xA);
+            *(unsigned char *)(extra + 0xB) = *(unsigned char *)((char *)particle + 0xA);
         }
         scale = math_random_float_range(1.0f, 2.0f);
         mag = math_random_float_range(0.0f, 1.396263599395752f);

@@ -1,15 +1,12 @@
 #include "common.h"
 #include "structs/ui.h"
-
+#include "game/ui.h"
 
 
 extern void prompt_bar_set_texts_enabled(unsigned char *owner, int value);
 
 extern char *func_00288FB8_3(int);
 
-extern void prompt_bar_set_texts(char *, int, int, int);
-
-extern void prompt_bar_set_spacing(char *, float);
 
 extern char *func_00288FB8_5(int);
 

@@ -1,6 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/animation.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 
 typedef struct {
@@ -17,24 +24,9 @@ extern u8 *g_moby_l04_pool;
 extern Collision g_probe_hit;
 
 extern void func_001290E0(void *, void *);
-extern float FastVecLength(void *);
-extern float vec_length_xy(void *);
-extern float FastVecDot(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void reflect_vector(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
 extern int coll_test_point(void *, float, int, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern int GetCollHitMaterial(void);
-extern void vec_clamp_length(void *, float);
-extern int PlayMobySound(int, int, void *);
-extern void anim_start_blended(void *, int, int, int);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void QueueMobyImpact(void *, void *);
-extern void part_l04_spawn_burst(void *, void *, int, int);
 
 
 /* Moves a vehicle along its velocity in steps shorter than its collision radius,

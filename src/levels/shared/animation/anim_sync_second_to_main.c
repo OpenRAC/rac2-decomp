@@ -1,11 +1,10 @@
-#include "names.h"
+#include "common.h"
 /* Carried from rac1-decomp (src/overlays/shared/hero_mapped_animations.c,
    sync_hero_mapped_moby_animation_frames, func_L00_00232B78): the same instructions with
    rac2's offsets. Syncs the hero's second animation (+0x2494) to its main one (+0x2290):
    takes the float at +0xC24, copies the main animation's time and sequence into both
    sequence slots, then looks each slot's id up in its bank of the model. */
 
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 

@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/weapon_row.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 
 /* func_PAL_002FB8D0, the PAL copy of func_002FA880: the same C as func_PAL_L00_00379A38, where
  * text id 0x2DC9 becomes 0xBDA and the "not available" prompt is drawn by func_PAL_002803E8 at
@@ -17,25 +20,15 @@ typedef struct {
     VendorSlot slots[1];
 } VendorState;
 extern VendorState g_vendor_menu_state;
-extern u8 g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
-extern WeaponRow g_weapon_table[];
 extern char g_str_vendor_format[];
 extern int g_screen_width;
 extern int g_player_bolts;
 extern float g_pal_aspect_scale;
-extern char *GetLocalizedString(int);
 extern char *strcpy(char *, char *);
 extern int sprintf(char *, char *, ...);
-extern int text_draw_centered_medium(int, int, unsigned long, char *, int);
 extern void text_draw_centered_medium_scaled(int, int, unsigned long, char *, int, float);
-extern void text_draw_right_aligned_medium(int, int, unsigned long, char *, int);
-extern void text_draw_medium(int, int, unsigned long, char *, int);
 extern void text_format_number_with_separators_pal(char *, int);
-extern int help_copy_record_at_depth(void *, int, int);
-extern int GetSelectedShopItemPrice(void);
-extern int GetIconFrame(int, int);
-extern void hud_draw_sprite_gradient(int, int, int, int, int, void *);
 
 /* Draws the selected vendor item, its price and the purchase/maximum-ammo prompt. */
 void DrawVendorPurchasePrompt_pal(void)

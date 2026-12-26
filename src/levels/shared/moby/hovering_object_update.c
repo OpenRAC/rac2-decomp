@@ -1,9 +1,16 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 /* Hovering object: idle, launch and impact states.
    The hit counter is one macro-addressed word ($gp only in delay slots), the two
    spin ranges are (low, high) small-data pairs whose high halves take the macro
    form, and the player record is read through a pointer local. */
-#include "common.h"
 #include "pvars/hovering_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -17,34 +24,10 @@ extern float g_hovering_object_tilt_x_amplitude __attribute__((sda));
 extern float g_hovering_object_tilt_y_amplitude __attribute__((sda));
 extern float g_hovering_object_sway_radius __attribute__((sda));
 extern u8 g_zero_l02_vector[] MACRO_ADDR;
-extern float math_random_angle(void);
-extern float math_random_signed_float_range(float,float);
-extern int math_random_int_below(int);
-extern void anim_start_blended(void *,int,int,int);
-extern void moby_set_state(void *,int,int);
-extern float FastAddRotations(float,float);
-extern float FastSin(float);
-extern void euler_rotation_basis(void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern int coll_point_inside_record_volume(void *,int);
-extern u8 *moby_get_hit(void *,u32,int);
-extern int math_random_int_range(int,int);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecSub(void *,void *,void *);
-extern void matrix_from_basis_rows(void *,void *);
-extern void transform_vector(void *,void *,void *);
 extern float clamp_float(float,float,float);
 extern int CollLine(void *,void *,int,void *,int);
-extern int flag_set_first_pending(void *);
-extern int PlayMobySound(int,int,char *);
-extern void part_l01_spawn_spark_burst(void *,void *,int,int,int,float,float,float);
 extern int FastDecTimer(short *);
-extern void vec_clear_128(void *);
-extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void part_spawn_masked_debris(char *,int,float *,u8,float,float,float,float);
-extern void part_spawn_scaled_bolts(void *,int,float);
-extern void DeleteMoby(void *);
 extern void moby_pick_evasive_anim_state(void *);
 
 /* Advance the hovering object's idle, launch and impact states. */

@@ -1,19 +1,15 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_L23_003C0A60 is a unit of its own: it reads $gp data. */
 
 extern float g_enemy_probe_max_distance __attribute__((sda));
 extern float g_vec_scale_length_limit __attribute__((sda));
 
-extern float fast_vec_dist(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, int, int);
 extern void mothership_project_point_onto_surface(void *, float);
 

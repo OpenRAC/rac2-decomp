@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* func_002B39A0 picks one of the candidates D_001B17BC[index] lists. It returns 0 when index is
  * outside 0..*(int *)D_001B17C0 - 1, when D_001B1688 is below 2 or when the list is empty. Before
  * that last test it writes the short 10 at +0x0A of the 0x30-byte record 0x30 * (index + 1) of the

@@ -1,33 +1,20 @@
 #include "common.h"
 #include "pvars/notak_wandering_creature.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/math.h"
 
 extern float g_creature_wander_time_a __attribute__((sda));
 extern float g_creature_wander_time_b __attribute__((sda));
 extern int g_game_l06_frame_counter;
 extern void notak_enemy_update(char *);
-extern int flag_set_second_pending(char *);
-extern int flag_set_first_pending(char *);
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern void moby_set_state(char *, int, int);
-extern void anim_start_blended(char *, int, int, int);
-extern int moby_dispatch_action_by_kind(char *, char *);
 extern void moby_l06_explode_and_remove(char *);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(char *, char *, char *);
 extern int actor_set_glow_effect(char *, char *, int);
-extern int moby_count_group_side_from_object(char *, int, int);
 extern void actor_aim_head_at_hero(char *);
-extern float fast_arc_tan(float, float);
-extern int moby_start_effect_from_entry(char *, float);
-extern int math_is_value_within_step(char *, float);
 extern int coll_test_hit_at_bone(char *, int, int, int, int, int, float, float, float);
-extern void vec_scale_to_length(char *, char *, float);
 extern void actor_tick_timers_effects(char *);
 extern void marker_update_pulse(char *);
 

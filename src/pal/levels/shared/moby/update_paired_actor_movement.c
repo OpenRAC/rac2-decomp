@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 #include "structs/moby.h"
 typedef struct {
@@ -35,17 +36,9 @@ extern float g_pair_game_shot_speed __attribute__((sda));
 extern Vec4 g_pair_game_muzzle_offset __attribute__((sda));
 extern float g_pair_game_centre_pull __attribute__((sda));
 extern int g_pair_game_shot_interval __attribute__((sda));
-extern void matrix_from_basis_rows(void *out, void *matrix);
-extern void matrix_mul_vec3(void *out, void *vector, void *matrix);
-extern void vec_scale_to_length(void *out, void *in, float length);
-extern void FastVecAdd(void *out, void *a, void *b);
-extern float ApproachValue(float *value, float target, float step);
-extern float FastAddRotations(float angle, float delta);
-extern int fast_dec_word_timer(int *timer);
 extern void part_spawn_two_colored_sparkles_pal(Moby *actor, void *position);
 extern void *pair_game_spawn_shot(Moby *owner, void *position, void *velocity, void *player);
 extern void pair_game_apply_centre_pull_pal(float y, float z, float strength, float *vy, float *vz);
-extern void vec_clamp_length(float *vector, float limit);
 
 /* Steers both actors from their controllers, applies thrust and firing, and moves them. */
 void update_paired_actor_movement_pal(Moby *object)

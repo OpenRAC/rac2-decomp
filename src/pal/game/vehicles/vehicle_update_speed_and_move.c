@@ -1,15 +1,13 @@
 #include "common.h"
 #include "pvars/timed_ground_actor.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 extern float g_stick_length;
 extern float g_stick_length_sda __attribute__((sda));
 extern int g_vehicle_steer_active_flag;
 extern float g_vehicle_steer_damping;
 extern float g_vehicle_max_speed __attribute__((sda));
-extern float math_fabs(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void BuildObjectBasisVectors(void *);
 extern void SweepMobyArcProbe_pal(void *);
 extern void vehicle_settle_on_ground_pal(void *);

@@ -2,17 +2,11 @@
 #include "pvars/bouncing_debris2.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/math.h"
 
-extern void moby_mix_on_inner_data(char *,char *,char *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern float FastAddRotations(float,float);
-extern int coll_test_point(void *,int,void *,float);
-extern float FastVecDot(void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *,void *,float);
-extern int fast_dec_word_timer(int *);
-extern void DeleteMoby(void *);
 extern VecQuad g_debris_hit_state[2];
 /* Moves a bouncing object (moby class 2688) by its velocity, bounces it off walls and fades it out when it stops or gets old. */
 void bouncing_l16_debris_update(Moby *object)

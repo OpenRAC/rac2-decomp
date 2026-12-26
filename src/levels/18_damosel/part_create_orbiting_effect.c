@@ -1,10 +1,19 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/camera.h"
+#include "structs/particle.h"
 #include "pvars/two.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/text.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselRobotVars {
@@ -46,24 +55,13 @@ typedef struct DamoselRobotVars {
     /* 0x76C */ s16 unk_76C;
 } DamoselRobotVars;
 
-extern s32 FastDecTimer(s16 *timer);
-extern s32 subtitle_request_voice_line(s32 key, s32 selection);
-extern s32 IsPointInCuboid(void *point, s32 index);
-extern s32 snd_play_from_global_bank(s32 index, s32 value, void *object);
-extern void value_set_entry_by_index(s32 first, s32 second);
 
 extern u16 g_two_step_trigger_flag;
 extern u8 g_map_overlay_flag[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern u32 g_two_step_trigger_step[] __attribute__((sda));
 
-extern char *moby_get_hit(char *, int, int);
-extern int moby_apply_damage_to_object(char *, char *, int);
-extern void SetDeathBits(char *, int, int);
-extern void DeleteMoby(char *);
-extern void FastVecAdd(void *, void *, void *);
 extern int coll_sweep_from_object(char *, void *, float, float, float, int, int, int, int);
-extern void gfx_add_draw_callback_third(void *, char *);
 extern char g_robot_draw_callback[];
 
 extern void func_3F7CD8(s32);
@@ -79,11 +77,7 @@ extern float func_3099E8(float, float);
 extern float func_308860(float);
 extern void func_34B1D0(s32);
 
-extern char *part_alloc(s32);
 extern s32 func_001163B0(void);
-extern s32 FloatToInt(float);
-extern float FastCos(float);
-extern float FastSin(float);
 extern u8 *g_orbiting_effect_type_table;
 
 /* func_L18_002E68B0 is in the sibling file L18_002E68B0-decider.c (its own profile). */
@@ -95,28 +89,28 @@ extern u8 *g_orbiting_effect_type_table;
 char *part_create_orbiting_effect(char *center, float radius, float angle, float angle_step, float scale_a, float scale_b, s16 frame_step,
                          char *owner, s32 type_index, char *flag)
 {
-    char *record = part_alloc(0x65);
-    char *orbit = record + 0x20;
+    Particle *record = part_alloc(0x65);
+    PathCameraRun *orbit = record->data;
 
     if (record != 0) {
-        *(u8 *)(record + 3) = (flag != 0) ? 0x48 : 0x44;
-        *(u8 *)(record + 1) = 0;
-        *(u8 *)(record + 2) = g_orbiting_effect_type_table[type_index];
-        *(u8 *)(record + 8) = func_001163B0();
-        *(u8 *)(record + 9) = FloatToInt(1.0f) + 0x40;
-        *(u32 *)(record + 4) = owner;
-        *(float *)(record + 0xC) = scale_a * 210000.0f;
-        *(u32 *)(orbit + 0) = center;
-        *(float *)(orbit + 4) = radius;
-        *(float *)(orbit + 8) = angle;
-        *(float *)(orbit + 0xC) = angle_step;
-        *(u16 *)(orbit + 0x14) = frame_step;
-        *(float *)(orbit + 0x10) = scale_b * 210000.0f;
-        *(float *)(record + 0x10) = *(float *)(*(char **)(orbit + 0)) +
-                                *(float *)(orbit + 4) * FastCos(angle);
-        *(float *)(record + 0x18) = *(float *)(*(char **)(orbit + 0) + 8) +
-                                *(float *)(orbit + 4) * FastSin(*(float *)(orbit + 8));
-        *(float *)(record + 0x14) = *(float *)(*(char **)(orbit + 0) + 4);
+        record->blend = (flag != 0) ? 0x48 : 0x44;
+        record->shape = 0;
+        record->texture = g_orbiting_effect_type_table[type_index];
+        record->spin = func_001163B0();
+        record->draw_range = FloatToInt(1.0f) + 0x40;
+        record->color = owner;
+        record->size = scale_a * 210000.0f;
+        *(u32 *)((char *)orbit + 0) = center;
+        orbit->segment_dist = radius;
+        orbit->path_length = angle;
+        orbit->look_path_length = angle_step;
+        orbit->stage = frame_step;
+        orbit->dist = scale_b * 210000.0f;
+        record->position[0] = *(float *)(*(char **)((char *)orbit + 0)) +
+                                orbit->segment_dist * FastCos(angle);
+        record->position[2] = *(float *)(*(char **)((char *)orbit + 0) + 8) +
+                                orbit->segment_dist * FastSin(orbit->path_length);
+        record->position[1] = *(float *)(*(char **)((char *)orbit + 0) + 4);
     }
     return record;
 }
@@ -174,13 +168,13 @@ void two_step_hero_trigger_update(Moby *moby) {
     }
     case 1: {
         Hero *hero = &g_hero;
-        if ((u32)hero->state.current == 0x3E) {
+        if ((u32)hero->state.current == HERO_STATE_GRIND_HURT) {
             vars->substate = 0;
         } else if (IsPointInCuboid(hero->motion.pos, vars->cuboid_index_04) != 0) {
             if (g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] == 0) {
                 g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] = step;
                 snd_play_from_global_bank(1, 0, 0);
-                value_set_entry_by_index(0x1233, -1);
+                msg_box_show_short_text_id(0x1233, -1);
                 g_two_step_trigger_step[0] = step;
             }
         }
@@ -207,12 +201,7 @@ void robot_l18_update(Moby *moby)
     func_3F8C08(moby);
 }
 
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int path_build_route_nodes(u8 *, int, u8 *, int);
 extern void protopet_reset_to_start_anim(u8 *);
-extern void moby_set_state(u8 *, int, int);
 
 /* Sets up the robot enemy: its speeds, turning and bounce values, a random spin direction and its starting behaviour. */
 void robot_init(Moby *object) {
@@ -267,17 +256,17 @@ void robot_init(Moby *object) {
 void robot_handle_hits(Moby *moby)
 {
     DamoselRobotVars *vars = moby->pvars;
-    char *hit_info = moby_get_hit(moby, 0x10000, 1);
+    Impact *hit_info = moby_get_hit(moby, 0x10000, 1);
     int old_anim;
     float world_pos[4] __attribute__((aligned(16)));
     float offset_temp[4] __attribute__((aligned(16)));
     float offset[4] __attribute__((aligned(16)));
-    if (hit_info && *(char **)(hit_info + 0x20)) {
-        int hit_class = *(short *)(*(char **)(hit_info + 0x20) + 0xAA);
+    if (hit_info && hit_info->source) {
+        int hit_class = *(short *)(*(char **)((char *)hit_info + 0x20) + 0xAA);
         if (hit_class == MOBY_CLASS_PROTOPET) {
-            if (moby->in_view) *(float *)(hit_info + 0x2C) = 4.0f;
-            else *(float *)(hit_info + 0x2C) = 0;
-        } else if (hit_class == MOBY_CLASS_EXTERMIBOT_LEGS || hit_class == 0xF9E /* moby class 3998 */) *(float *)(hit_info + 0x2C) = 0;
+            if (moby->in_view) hit_info->damage = 4.0f;
+            else hit_info->damage = 0;
+        } else if (hit_class == MOBY_CLASS_EXTERMIBOT_LEGS || hit_class == 0xF9E /* moby class 3998 */) hit_info->damage = 0;
     }
     old_anim = moby->prev_state;
     moby_apply_damage_to_object(moby, (char *)vars + 0x60, 0);

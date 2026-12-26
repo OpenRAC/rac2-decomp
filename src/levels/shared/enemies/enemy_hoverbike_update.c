@@ -2,6 +2,12 @@
 #include "pvars/enemy_hoverbike.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/math.h"
 
 typedef struct { VecQuad v[3]; } __attribute__((aligned(16))) Axes4045E0;
 
@@ -10,23 +16,12 @@ extern VecQuad g_collision_quad;
 /* const: retail loads the three rows past the flag stores before them. */
 extern const Axes4045E0 g_hoverbike_axes;
 
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern int coll_test_point(void *, int, void *, float);
 extern void racer_compute_route_lengths(u8 *);
-extern void FastVecScale(void *, void *, float);
-extern float math_random_float_range(float, float);
 extern void UpdateRouteFollowerPace(u8 *, u8 *);
 extern void racer_update_boost_pad_contact(u8 *, u8 *);
 extern void hoverbike_update_racing_movement(u8 *, u8 *);
 extern void racer_update_checkpoint_progress(u8 *, u8 *);
 extern void racer_update_bike_lean(u8 *, u8 *);
-extern s32 FindNearestRoutePointIndex(void *, void *, s32);
-extern float IntToFloat(int);
-extern void anim_sample_key_track(float, float, void *, void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern float FastVecDot(void *, void *);
 extern void FindNearestRoutePoint(u8 *, u8 *, void *, void *, void *, void *);
 
 /* Update of the path follower: state 0 lands it, scales its three axes and draws six random

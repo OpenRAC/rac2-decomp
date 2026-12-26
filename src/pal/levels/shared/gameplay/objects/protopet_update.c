@@ -10,29 +10,29 @@ extern void enemy_update_move_by_type(void *);
 extern void protopet_update_step(void *);
 
 /* Per-frame update for the Protopet: sets it up on the first frame, then runs its checks and behavior. */
-void protopet_update_pal(char *object)
+void protopet_update_pal(char *moby)
 {
-    Moby *moby = object;
-    unsigned char state_id;
+    Moby *mobyAlias = moby;
+    unsigned char stateId;
 
     if (g_level_l18_mode_word == 0x13) {
         if (g_game_l18_mode_state == 2) {
-            moby->collision = 0;
-            moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
+            mobyAlias->collision = 0;
+            mobyAlias->flags = (mobyAlias->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         } else {
-            char *moby_class = moby->pclass;
+            MobyClass *classInfo = mobyAlias->pclass;
 
-            moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
-            moby->collision = *(int *)(moby_class + 0x10);
+            mobyAlias->flags = (mobyAlias->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
+            mobyAlias->collision = classInfo->collision;
         }
     }
-    state_id = moby->state;
-    if (state_id == 0) {
-        protopet_init(moby);
-    } else if (state_id != 1 && state_id != 0x13) {
-        protopet_check_hit_target(moby);
-        protopet_run_state_machine(moby);
-        enemy_update_move_by_type(moby);
-        protopet_update_step(moby);
+    stateId = mobyAlias->state;
+    if (stateId == 0) {
+        protopet_init(mobyAlias);
+    } else if (stateId != 1 && stateId != 0x13) {
+        protopet_check_hit_target(mobyAlias);
+        protopet_run_state_machine(mobyAlias);
+        enemy_update_move_by_type(mobyAlias);
+        protopet_update_step(mobyAlias);
     }
 }

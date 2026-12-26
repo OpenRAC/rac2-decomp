@@ -2,23 +2,22 @@
 #include "pvars/falling_object2852.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 extern f32 g_falling_object_target_scale __attribute__((sda));
 extern f32 g_falling_object_scale_blend __attribute__((sda));
 extern f32 g_falling_object_spin_rate __attribute__((sda));
 extern f32 g_falling_object_collision_radius __attribute__((sda));
 extern u8 *g_hit_l01_result __attribute__((nosda));
-extern void FastVecAdd(void *, void *, void *);
 extern void part_spawn_debris_burst(void *);
-extern void anim_start_blended(void *, s32, s32, s32);
 extern f32 level_get_water_height(void);
 /* EE argument banks retain three integer arguments and one float argument. */
 extern s32 coll_test_point(void *, s32, f32, s32);
 extern void part_l01_spawn_explosion_particles(void *, void *);
 extern int coll_cast_object_line(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void DeleteMoby(void *);
-extern void part_queue_ground_shadow(void *, f32);
 /* Moves a falling object each frame and removes it when it lands or leaves the level. */
 void falling_l01_object_update(Moby *obj) {
     f32 pos[4] __attribute__((aligned(16)));

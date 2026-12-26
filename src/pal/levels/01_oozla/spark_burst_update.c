@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/spark_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -9,16 +10,11 @@ extern u8 g_spark_piece_params_a[8] __attribute__((sda));
 extern u8 g_spark_piece_params_b[8] __attribute__((sda));
 extern u8 g_spark_piece_params_c[8] __attribute__((sda));
 extern void *part_spawn_object_following_effect(void *,void *,s32,s32,s32,s32,s32,s32,f32,f32);
-extern void moby_set_state(void *,s32,s32);
-extern void *moby_get_hit(void *,s32,s32);
 extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,s32,s32,s32,s32,s32,s32,s32);
 extern void part_spawn_scaled_bolts_pal(void *,s32,f32);
-extern void moby_compute_local_point(void *,void *,f32,f32,f32);
 extern char *SpawnExplosion_pal(void *,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,f32,f32);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,f32,f32,s32,s32,s32,f32,f32,f32,f32,s32,f32,s32,s32,s32,s32,s32);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void part_spawn_glow_fade_effects_pal(void *,void *,f32,s32,s32,void *,f32,u32,s32,f32,f32);
-extern void DeleteMoby(void *);
 
 /* Spark burst object: shows sparkle effects, then on a hit explodes into pieces, bolts and sparks (PAL copy). */
 void spark_l01_burst_update_pal(void *arg) {

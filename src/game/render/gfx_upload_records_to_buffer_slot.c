@@ -1,11 +1,10 @@
-#include "names.h"
+#include "common.h"
 /* Carried from rac3-decomp (src/levels/shared/L01_004B1160.c, func_L01_004B11E0): the
    same instructions. Sends N 16-byte records from BUF to the record table IDX (of 64),
    starting at record START, in requests of at most 0xFFFF records through func_0011D620.
    N == -1 means all of them (func_002EEFE0). -3 for an empty or out-of-range table, -1
    when the records would run past its end. */
 
-#include "common.h"
 
 typedef struct {
     u8 *base;

@@ -1,10 +1,20 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/ui.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/animation.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SmolgPathLiftVars {
@@ -33,39 +43,15 @@ typedef struct AgingProjectileVars {
 } AgingProjectileVars;
 
 extern unsigned char g_bouncing_weapon_index;
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecScale(void *, void *, float);
-extern void part_spawn_random_bubble(void *);
-extern void part_l00_spawn_impact_burst(void *, void *, void *);
 
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
-extern u8 g_item_slot_to_record[];
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_projectile_model_id __attribute__((sda));
 extern int g_splash_ripple_param_a __attribute__((sda)), g_splash_ripple_param_b __attribute__((sda));
 extern Collision g_collision_l17_result;
-extern WeaponRow g_item_l17_material_table[];
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void shop_trigger_current_state_effect(void *, void *);
-extern void vec_add_object_direction_scaled(void *, void *, float);
-extern void part_emit_sparkle(void *);
-extern void vec_set_length_xy(void *, void *, float);
+extern WeaponRow g_weapon_l17_table[];
 extern int CollLine(void *, void *, int, void *, void *);
-extern int GetCollHitMaterial(void);
 extern void RippleDisturb(int, int, int, float, float, float, float);
-extern void vec_clear_128(void *);
-extern char *moby_spawn_scaled_effect(void *, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern void *part_spawn_water_drop(void *, void *, int, int);
-extern void reflect_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int fast_dec_word_timer(char *);
 
 /* Read once as a GP macro load in a delay slot and otherwise as lui/lw, as at -G0 in retail. */
 extern int g_spark_effect_state __attribute__((sda));
@@ -77,12 +63,6 @@ typedef struct { char pad0[8]; unsigned char color, size; short life; char pad1[
 /* Each register bank keeps the callee's order (a0-t0: position, spin, axis, colour, count;
    f12-f15: jitter, lo, hi, size); the interleaving gives retail's argument setup order. */
 extern CutsceneParticle *SpawnSpinningSparkParticle(void *, int, float, float, void *, float, unsigned int, float, int);
-extern int FloatToInt(float);
-extern void table_clear_entry_flag(int);
-extern void part_spawn_big_explosion(void *, void *, void *);
-
-extern void FastVecAdd(char *, char *, char *);
-
 
 
 extern char g_path_l17_table[];
@@ -91,7 +71,6 @@ extern char g_path_point_template[];
 
 extern char g_path_transform_template[];
 
-extern void matrix_mul_vec3(void *, void *, void *);
 
 extern void func_2EEEB8(void *, void *, void *);
 
@@ -101,21 +80,14 @@ extern int func_2F00C0(float);
 
 extern float func_2EF4E0(float);
 
-extern float math_fabs(float);
 
 extern float func_2F00B0(int);
 
 extern void func_332E48(char *);
 
-extern void anim_start_immediate();
 
 extern void falling_object_wake_up();
 
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float vec_distance_xy(void *, void *);
-extern void path_clamp_move_to_area(void *, void *, void *, void *, float);
 /* Picks a random open spot to the side of a start point. It tries left and right first, then
    wider diagonal spots, and stops each try at walls. Returns 1 if the first tries worked. */
 int coll_find_clear_side_point(float *origin, float *target, void *out, void *object, float radius, float height)
@@ -166,13 +138,11 @@ int coll_find_clear_side_point(float *origin, float *target, void *out, void *ob
 }
 
 
-
-
 /* divides two sub-object measurements taken through the float accessor, scales the ratio by a fixed
    2*pi-scale constant, folds the result through two helpers and packs a colour byte into the object's
    high word */
 /* Fades a particle's colour over its lifetime and removes the particle when its time is up. */
-void part_update_fading(char *particle)
+void part_update_fading(Particle *particle)
 {
     float life_ratio;
     float wave;
@@ -180,17 +150,16 @@ void part_update_fading(char *particle)
 
     if (particle == 0)
         return;
-    extra = particle + 0x20;
-    if (func_2EEB28(particle + 0x24) != 0) {
+    extra = particle->data;
+    if (func_2EEB28(&particle->data[4]) != 0) {
         func_332E48(particle);
         return;
     }
     life_ratio = func_2F00B0(*(short *)(extra + 4)) / func_2F00B0(*(short *)(extra + 6));
     wave = func_2EF4E0(life_ratio * 6.283186f);
-    *(int *)(particle + 4) = (*(int *)(particle + 4) & 0x00FFFFFF)
+    particle->color = (particle->color & 0x00FFFFFF)
                        + (func_2F00C0(math_fabs(func_2F00B0(*(int *)(extra + 0xC)) * wave)) << 24);
 }
-
 
 
 /* Activates the scene's effect mobys during phase 6 and emits paired sparks from the
@@ -320,7 +289,7 @@ void splash_projectile_update(Moby *obj) {
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
-        (&g_item_l17_material_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+        (&g_weapon_l17_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
@@ -360,14 +329,15 @@ void splash_projectile_update(Moby *obj) {
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Collision *collision = &g_collision_l17_result;
-            char *hit, *model;
+            Moby *model;
+            Moby *hit;
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
+                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     reread = &g_collision_l17_result;
                     model = reread->hit;
-                    if (*(int *)(model + 0x64) != g_projectile_model_id || *(short *)(model + 0xAA) == 0x336) {
+                    if (((int)model->update) != g_projectile_model_id || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
                         reflect_vector(&frame.velocity, vars, &reread->normal);
@@ -390,11 +360,10 @@ void splash_projectile_update(Moby *obj) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
     if (obj->command) {
-        table_clear_entry_flag(vars->unk_1C);
+        effect_slot_free(vars->unk_1C);
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
 }
-
 
 
 /* Moves a projectile one step and counts its age. When it hits something it sets off a small
@@ -406,7 +375,7 @@ void aging_projectile_update(Moby *obj) {
     } frame;
     AgingProjectileVars *vars = obj->pvars;
     char *position = obj->position;
-    char *hit;
+    Moby *hit;
     Collision *collision;
 
     frame.velocity.q = 0;
@@ -423,7 +392,7 @@ void aging_projectile_update(Moby *obj) {
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_item_l17_material_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_weapon_l17_table[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -437,11 +406,11 @@ void aging_projectile_update(Moby *obj) {
         hit = collision->hit;
         if (hit) {
             Collision *reread;
-            char *model;
-            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
+            Moby *model;
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
                 reread = &g_collision_l17_result;
                 model = reread->hit;
-                if (*(int *)(model + 0x64) != g_projectile_model_id || *(short *)(model + 0xAA) == 0x336) {
+                if (((int)model->update) != g_projectile_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
                         void *source = &reread->point;
@@ -468,14 +437,13 @@ void aging_projectile_update(Moby *obj) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
     if (obj->command) {
-        table_clear_entry_flag(vars->unk_1C);
+        effect_slot_free(vars->unk_1C);
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
             part_l00_spawn_impact_burst(obj, &frame.velocity, &frame.normal);
     }
 }
-
 
 
 /* func_L17_003A14A0 is defined in L17_0032C070-burst-g8.c. */
@@ -530,14 +498,9 @@ void platform_attach_path_to_lift(Moby *moby)
 /* func_L17_003C3330 is defined in L17_0032C070-lift-g8.c. */
 
 
-
-
-
-
 /* func_L17_003C4090 is defined in L17_0032C070-motion-g8.c. */
 
 /* func_L17_003C45A0 is defined in L17_0032C070-carrier-g8.c. */
-
 
 
 /* raises the state word to 0x920 and runs a three-argument setup, or, when it is already 0x929,
@@ -558,7 +521,6 @@ void ride_platform_start(Moby *moby)
             falling_object_wake_up(moby);
     }
 }
-
 
 
 /* true for the sub-state 0x922 when the object's stage byte sits in the 2..6 window */
@@ -639,7 +601,6 @@ void platform_set_path_index(Moby *moby, int path_index)
 {
     *(int *)(moby->pvars + 0xA4) = path_index;
 }
-
 
 
 /* func_L17_003C7680 is matched in L17_0032C070-platform-g8.c. */

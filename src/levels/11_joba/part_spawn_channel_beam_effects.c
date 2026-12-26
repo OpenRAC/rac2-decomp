@@ -1,17 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* Level tuning words are read through $gp (-G8). The loop recomputes each index instead of
    stepping a pointer: this unit is built without strength reduction (config/cflags.txt). */
 
 
 extern void gfx_set_gs_register_constant(char *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_lerp_float(float, float, float);
 extern void gfx_draw_billboard_quad_with_uv(void *, s32, s32, float, float, float);
-extern s32 FloatToInt(float);
 /* The entity pool pointer and the second tuning word are read absolutely. */
 extern u8 *g_moby_l11_table[] __attribute__((sda));
 extern float g_channel_beam_angle_max[] __attribute__((sda));

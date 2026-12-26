@@ -1,12 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
-
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 typedef struct { char pad[0x30]; int selected; char gap[0x3C]; int destination; } State;
 extern State g_scene_playback_state;
 extern char g_copy_setup_data[];
-extern int load_start_disc_read(int, int, int);
-extern short snd_pump_music_and_disc_read(int);
 
 /* Loads the data for one chunk of the current scene. */
 int scene_load_chunk_data_pal(int index)

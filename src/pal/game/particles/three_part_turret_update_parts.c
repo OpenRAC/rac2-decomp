@@ -1,23 +1,16 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/three_part_turret.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 
-extern float FastAddRotations(float, float);
-extern float math_fabs(float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern int math_random_int_below(int);
 extern int g_turret_random_range SDATA(D_001AFAFC);
 extern void part_spawn_spark_pairs_pal(void *, int);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
 extern void gfx_update_color_fade_pal(void *, void *);
 extern int FastDecTimer(void *);
-extern SoundVoices g_sound_state;
 
 /* Turns the three attached parts toward the target and throws sparks from them while active. It keeps a looping sound going, and stops it when the object is not active (PAL: 50 Hz timings). */
 void three_part_turret_update_parts_pal(Moby *object)

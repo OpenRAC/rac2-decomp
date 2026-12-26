@@ -1,12 +1,10 @@
 #include "common.h"
 #include "pvars/snowfall.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern char g_hero_position_block[];
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float math_random_float_range(float, float);
-extern void math_random_planar_offset(float *, float);
 extern char *part_spawn_snow(float *, float *, s32, s32);
 
 /* Scatter 200 particles around the camera target, then set the moby's position 4 ahead of it. */

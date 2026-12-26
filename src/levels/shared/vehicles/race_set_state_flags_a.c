@@ -1,5 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/particles.h"
 
 /* Bodies whose retail bytes reach their globals through $gp: this file is built -G8.
    Measured here: cc1 emits `sw $r,SYM` as a macro and GAS expands it. Outside a delay
@@ -66,9 +72,6 @@ typedef struct {
     float f2d0;
 } Record;
 
-extern int IsPointInCuboid(void *, int);
-
-extern void anim_start_blended(char *, int, int, int);
 
 /* 0x001A7B90 is the boot's resident data, reached off $gp in the delay slot. */
 extern int g_is_pal_video __attribute__((sda));
@@ -123,7 +126,6 @@ void racer_update_checkpoint_progress(void *racer, Record *record)
     }
 }
 
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -146,26 +148,12 @@ extern AttackSettings g_race_challenge_table[];
 extern unsigned char *g_special_moby_list[];
 extern int g_current_race_index __attribute__((sda));
 extern int g_pad_pressed_flags NOT_SDA,g_pad_held_flags NOT_SDA;
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
 extern int coll_process_hit(void *,float,int,void *,int);
-extern int moby_is_in_special_class_range(void *);
 extern void moby_queue_hit(void *,void *,int,void *,void *,float);
 extern void racer_update_boost(void *);
-extern int GetFirstMobyInGroup(void *,int,int,int);
-extern int GetNextMobyInGroup(void *,void *,int,int);
-extern void FastVecSub(void *,void *,void *);
 extern float func_L00_002EE290(void *);
-extern int math_random_int_range(int,int);
-extern int snd_play_from_class_bank(int,int,void *,int);
-extern void part_l04_spawn_burst(void *,void *,int,int);
-extern int fast_dec_word_timer(void *);
-extern void vec_build_spherical_offset(void *,float,float,float);
-extern void add_vectors(void *,void *,void *);
 extern unsigned char *SpawnHomingShot(void *,void *,void *,int);
-extern int PlayMobySound(int,int,void *);
 extern unsigned char *bike_find_aim_target(void *,void *,void *,void *,void *,void *,float,float);
-extern int actuator_play_pattern(int);
 extern void * homing_rocket_spawn(void *,void *,void *,float,float,float,float,float);
 extern void * shield_dome_spawn(void *,void *);
 /* Lets the racer pick up item boxes and fire its chosen weapon: shots, homing rockets or a dome blast. */
@@ -181,7 +169,7 @@ void racer_update_item_use(Moby *racer)
  if(count) {
   FastVecScale(delta,racerState->offset,7);
   for(i=0;i<count;i++) if(moby_is_in_special_class_range(g_special_moby_list[i]) || *(short *)((g_special_moby_list[i]) + 0xaa)==0x85 /* moby class 133 */)
-   moby_queue_hit(g_special_moby_list[i],g_hero.moby,0x10000,(&g_hero.motion),delta,1);
+   moby_queue_hit(g_special_moby_list[i],g_hero.moby,0x10000,(g_hero.motion.pos),delta,1);
  }
  racer_update_boost(racer);
  if((g_race_challenge_table[g_current_race_index].flags&1) && racerState->triggerList!=-1) {

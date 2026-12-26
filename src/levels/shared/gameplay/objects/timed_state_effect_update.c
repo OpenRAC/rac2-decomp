@@ -2,6 +2,12 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TimedStateVars {
@@ -18,26 +24,15 @@ typedef struct TimedStateVars {
     /* 0xD8 */ s32 handle;
 } TimedStateVars;
 
-extern void route_set_node_enabled_flag(u32, u8 *, s32);
 extern void effect_init_moby_state(void *);
 extern void moby_recenter_group_vertices(void *);
-extern void moby_set_state(u8 *, s32, s32);
-extern int flag_set_first_pending(u8 *);
-extern int fast_dec_word_timer(void *);
 extern void math_refresh_random_vector_table(void);
 extern void rope_update_strand_points(u8 *);
 typedef void (*EffectDrawCallback)(void *);
-extern void gfx_add_draw_callback_third(EffectDrawCallback, void *);
 
 extern void ref_L03_0038A6D8_00(void *);
-extern int flag_is_third_pending_set(u8 *);
-extern void FastVecAdd(void *, void *, void *);
 extern u8 *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,void *);
 extern unsigned short g_timed_effect_id;
-extern SoundVoices g_sound_state;
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, char *);
-extern void DeleteMoby(void *);
 
 /* Updates a moby (class 2832) that cycles through three timed states, draws its effect, and blows up with a sound when destroyed. */
 void timed_state_effect_update(Moby *object) {

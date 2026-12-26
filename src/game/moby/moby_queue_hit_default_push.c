@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,7 +22,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
 extern void moby_queue_hit(s32 target, s32 source, s32 flags, s32 position, s32 push, float damage);
 extern s8 g_default_effect_vector[];

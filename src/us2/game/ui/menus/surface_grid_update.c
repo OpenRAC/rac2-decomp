@@ -3,8 +3,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
-extern s32 log2dim(s32 value);
 extern char g_default_effect_vector[] __attribute__((sda));
 typedef struct {
     u8 pad000[0x140]; float position[4];
@@ -17,10 +19,6 @@ extern int ref_00302DA0_01(int, int);
 extern void ref_00302DA0_02(void);
 extern int ref_00302DA0_03(void);
 extern int FindSurfaceGridCell(char *, void *, int *, int *);
-extern void moby_set_state(u8 *, u8, s32);
-extern float math_lerp_float(float, float, float);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
-    float, float, float, float, int, float, int, int, int, int, int);
 
 /* func_00302A20 uses the quadword-copy profile in 00300618-qcopy.c. */
 
@@ -33,7 +31,7 @@ void surface_grid_update_us2(Moby *object)
     float center, ceiling, blend;
     int index;
     if (state->press_frames==-1) {
-        if (FindSurfaceGridCell(object,(&g_hero.motion),(int *)&state->cell_x,(int *)&state->cell_y)) {
+        if (FindSurfaceGridCell(object,(g_hero.motion.pos),(int *)&state->cell_x,(int *)&state->cell_y)) {
             state->press_frames=0;
             moby_set_state((u8 *)object,5,-1);
         }

@@ -22,6 +22,10 @@
 #include "structs/particles/spinning_frame.h"
 #include "structs/particles/delayed_size_alpha.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/animation.h"
+#include "game/moby.h"
 
 
 /* The parts of the hero that this file reads. */
@@ -86,7 +90,6 @@ extern int Fc3cb9262_FUN_00283CF0(float value); /* FloatToInt */
 extern int func_00283D38_3(int from, int to, float amount); /* FastTweenColor */
 extern int func_00283D38_6(int from, int to, float amount); /* FastTweenColor */
 extern int F7cacd225_FUN_00283D38(int from, int to, float amount); /* FastTweenColor */
-extern int color_tween(int from, int to, float amount); /* FastTweenColor */
 extern void func_00300190_2(void *out, void *position); /* vec_transform_or_copy */
 extern void func_00300190_4(void *out, void *position); /* vec_transform_or_copy */
 extern void Fccb147a4_FUN_00300190(void *out, void *position); /* vec_transform_or_copy */
@@ -102,7 +105,6 @@ extern int fast_dec_word_timer(void *timer); /* FastDecTimer for a 32-bit timer 
 extern int abs(int value);
 extern void ApproachValue(float *value, float target, float step);
 extern void vec_set_length_xy(void *out, void *vector, float length); /* vec_scale_to_length without z */
-extern void reflect_vector(void *out, void *vector, void *normal); /* bounces the vector off a surface */
 /* A direction in 32 bits, and back. */
 extern void vec_pack_to_word(void *vector, void *packed);
 extern void vec_unpack_from_word(void *out, void *packed);
@@ -111,17 +113,13 @@ extern void euler_to_matrix(void *matrix, void *angles);
 /* Takes step off the alpha of a colour; true when none is left. */
 extern int color_decrease_alpha(void *color, int step);
 /* A point at a distance along a path. */
-extern void anim_sample_key_track(float distance, float spacing, void *path, int *point, float *along, void *out);
 
 /* True when the line hits something; hit may be 0. */
 extern int CollLine(void *from, void *to, int what, void *ignored_moby, void *hit);
-extern int GetCollHitMaterial(void); /* COLL_WATER or something else */
 /* Finds the mobys in a sphere, into g_nearby_mobys, and hits them when there is a hit; returns their number. */
 extern int coll_process_hit(float radius, void *center, int what, void *ignored_moby, void *hit);
 extern void moby_queue_hit(void *moby, int hit_kind, int flags, void *place, void *push,
                                      float damage);
-extern void moby_queue_knockback_for_nodes(void *source, void *place, int *mobys, int count, int unk_10, int flags,
-                                           int kind, int strength, float damage, float unk_0C, float unk_10f);
 #define COLL_WATER 0
 #define HIT_FROM_MOBY 0x10000 /* HitInfo.flags (rac1-decomp's meaning, assumed) */
 
@@ -131,7 +129,7 @@ extern Particle *part_spawn_debris_two_mode(void *position, int hit_frame, int m
                                             int piece_count, int piece_life, int hit_kind, float hit_strength,
                                             float speed);
 /* KEPT: the floats stand between the others, which keeps each argument in its register. */
-extern Particle *part_spawn_owned_spark(void *owner, void *position, float yaw, float angle, int life, int kind,
+extern Particle *part_spawn_orbit_spark(void *owner, void *position, float yaw, float angle, int life, int kind,
                                         int alpha, void *offset);
 extern Particle *part_spawn_scaled_smoke(void *position, void *velocity, int flags, void *owner, int scale, int far);
 extern Particle *part_spawn_smoke(void *position, void *velocity, int flags, void *owner);
@@ -969,7 +967,7 @@ void part_update_burst_effect(Particle *particle)
             part_kill(particle);
         }
         {
-            f32 *hero_position = (&g_hero.motion);
+            f32 *hero_position = (g_hero.motion.pos);
             Hero *hero;
 
             if (vec_distance_xy(particle->position, hero_position) < 0.3f) {
@@ -1027,7 +1025,7 @@ Particle *part_spawn_fading(float size, void *position, int color, u8 spin, int 
 
         picture->follows_hero = follows_hero;
         if (follows_hero == 1) {
-            r1_func_001F9BF0(picture, position, (&g_hero.motion));
+            r1_func_001F9BF0(picture, position, (g_hero.motion.pos));
         }
         qcopy(particle->position, position);
         particle->color = color;
@@ -1052,7 +1050,7 @@ void part_update_view_anchored(Particle *particle)
     TimedPicture *picture = (TimedPicture *)particle->data;
 
     if (picture->follows_hero == 1) {
-        FastVecAdd(particle->position, (&g_hero.motion), picture);
+        FastVecAdd(particle->position, (g_hero.motion.pos), picture);
     }
     if (FastDecTimer(&particle->timer)) {
         part_kill(particle);
@@ -1251,12 +1249,12 @@ void part_update_attached_spark_emitter(Particle *particle)
         return;
     }
     if (spark->kind == ORBIT_SPARK_HEAD) {
-        part_spawn_owned_spark(0, particle->position, 0, 0, 10, ORBIT_SPARK_TAIL, COLOR_ALPHA(particle), 0);
+        part_spawn_orbit_spark(0, particle->position, 0, 0, 10, ORBIT_SPARK_TAIL, COLOR_ALPHA(particle), 0);
     } else {
         offset[0] = spark->offset[0];
         offset[1] = spark->offset[1];
         offset[2] = spark->offset[2];
-        tail = part_spawn_owned_spark(spark->owner, particle->position, 0, 0, 10, ORBIT_SPARK_TAIL,
+        tail = part_spawn_orbit_spark(spark->owner, particle->position, 0, 0, 10, ORBIT_SPARK_TAIL,
                                       COLOR_ALPHA(particle), offset);
         if (tail) {
             ((OrbitSpark *)tail->data)->number = spark->number;

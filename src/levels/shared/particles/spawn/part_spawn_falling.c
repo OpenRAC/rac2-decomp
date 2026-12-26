@@ -5,6 +5,11 @@
 #include "pvars/trooper.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/audio.h"
 
 
 #define PER_FRAME (1.0f / 60.0f) /* the speeds are in units a second */
@@ -19,8 +24,6 @@ typedef struct {
 
 extern int coll_sweep_from_object(void *moby, void *start, int flags, int first, int second, int mode, f32 radius,
                                   f32 damage, f32 scale);
-extern void *part_spawn_scaling(void *position, void *velocity, unsigned int color, int end_color, int life,
-                                int size_start, int size_gain, int adds);
 extern float g_falling_part_hero_range __attribute__((sda));
 extern float g_falling_l09_part_drop __attribute__((sda)); /* how far below a joint it looks */
 extern float g_falling_part_sweep_radius __attribute__((sda));
@@ -39,7 +42,7 @@ void part_spawn_falling(Moby *moby)
 
     for (i = 5; i < 8; i++) {
         moby_transform_joint_to_world(moby, i, &position);
-        if (vec_distance_xy(&position, (&g_hero.motion)) < g_falling_part_hero_range) {
+        if (vec_distance_xy(&position, (g_hero.motion.pos)) < g_falling_part_hero_range) {
             /* velocity: here the place to look at. */
             qcopy(&velocity, &position);
             velocity.f[2] -= g_falling_l09_part_drop;
@@ -95,10 +98,7 @@ extern int g_release_busy_flag __attribute__((sda));
 extern Moby *g_moby_record_table __attribute__((sda)); /* the mobys of the level */
 extern f32 g_camera_l09_position[];
 extern void walker_init(Moby *moby);
-extern void moby_update_ground_check(void *moby);
-extern int moby_apply_damage_to_object(Moby *moby, void *state, int flag);
 extern int moby_is_hero_or_special(Moby *moby);
-extern void moby_set_state(Moby *moby, int state, int behavior);
 extern int weapon_select_aim_target(Moby *moby, int target, int a2, int a3, f32 a4, f32 a5);
 
 /* Updates a walking enemy: sets it up the first time, gives it a shadow near the camera and takes its hits. After a
@@ -146,7 +146,7 @@ extern int g_max_l09_group_id __attribute__((sda));
 extern Moby *D_L09_001B285C_1[3] __attribute__((sda));
 extern u16 *g_track_entry_table[]; /* each entry: the number of a moby, the last one with the top bit set */
 extern int FastDecTimer(void *timer);
-extern void value_set_and_smooth(int target, void *state, int a2, int a3, f32 a4);
+extern void joint_turn_set_cheat_scale(int target, void *state, int a2, int a3, f32 a4);
 
 /* Counts the trooper legs in a moby's group that have the wanted squad value. -1 when that is 0. */
 int trooper_legs_count_with_value(Moby *moby, int wanted_value)
@@ -230,7 +230,7 @@ void trooper_rearm_spawn_timers(Moby *moby)
     if (moby->state_time <= 0xFFFE) {
         moby->state_time = moby->state_time + 1;
     }
-    value_set_and_smooth(vars->torso, &vars->torso_joint, 4, 1, 1.9f);
+    joint_turn_set_cheat_scale(vars->torso, &vars->torso_joint, 4, 1, 1.9f);
 }
 
 /* ---- A projectile ---- */
@@ -250,20 +250,9 @@ typedef struct {
 extern Moby *g_collision_hit_object NOT_SDA; /* what the last collision query hit, 0: the level */
 extern float g_default_particle_vec[] MACRO_ADDR;
 extern int func_001163B0(void); /* rand */
-extern int fast_dec_word_timer(void *timer); /* counts a timer down; not 0 when it is over (assumed) */
-extern void *part_spawn_cloud(void *position, void *velocity, int life, int alpha, int rgb, int spin_speed, float size,
-                              float size_step, float velocity_scale, float up_speed, float carry);
-extern void *part_spawn_trailing_spark(void *position, void *velocity, int color, int end_color, int life,
-                                       int has_trail, float size);
 extern void make_hit_descriptor(void *hit, Moby *source, int flags, float damage, void *push);
 extern int CollLine(void *from, void *to, int flags, void *ignored, HitInfo *hit);
-extern int coll_test_point(void *position, int flags, void *ignored, float radius);
 extern int coll_process_hit(void *position, int flags, void *ignored, HitInfo *hit, float radius);
-extern void SpawnExplosionEffects(void *owner, void *direction, void *position, float radius, float damage, int sparks,
-                                  int flashes, int smoke, float glow, float white, float cutoff, float scale,
-                                  int sound, float blast, int shake, int debris, int quality, int channels, int flags);
-extern int PlayMobySound(int sound, int flags, void *moby);
-extern void DeleteMoby(void *moby);
 
 /* Updates a spinning projectile that flies straight on and leaves smoke and sparks behind; when the level is busy only
    every other frame. When it hits something other than its owner, or its time is over, it explodes. */

@@ -1,44 +1,21 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/particles.h"
+
 #include "pvars/yeti.h"
 #include "structs/hero.h"
 extern int g_active_yeti_count __attribute__((sda));
 extern int g_max_active_yetis __attribute__((sda));
 extern char *g_moby_l19_array __attribute__((sda));
 extern void *g_group_ptr_table[];
-extern int moby_is_in_selected_zone(void *);
 extern int yeti_init_stats(void *);
-extern void DeleteMoby(void *);
-extern int moby_count_group_not_in_state(int,int);
-extern void moby_set_state(void *,int,int);
-extern void anim_start_blended(void *,int,int,int);
-extern int fast_dec_word_timer(void *);
-extern int math_random_int_range(int,int);
-extern int flag_set_second_pending(void *);
-extern int flag_set_first_pending(void *);
-extern int moby_dispatch_action_by_kind(void *,void *);
 extern void SetDeathBits_us2(void *,int,int);
-extern void part_queue_moby_for_glow(void *,int,void *);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float,float);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(void *,float,float,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void moby_set_controller_speed_limits(void *,float,float,float,float);
-extern int moby_l01_turn_toward_target(void *,void *);
-extern float vec_distance_xy(void *,void *);
-extern float fast_arc_tan(float,float);
-extern int moby_start_effect_from_entry(void *,float);
 extern int math_is_value_within_step_us2(void *,float);
-extern float FastDiffRots(float,float);
-extern int moby_turn_toward_target_and_step(void *,void *,float);
-extern float moby_get_anim_value(void *);
 extern int coll_test_hit_at_bone(float,float,float,void *,int,int,int,int,int);
-extern float FastAddRotations(float,float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int moby_move_to_target_temp_limits(void *,void *,int,float,float,float);
 extern void moby_update_timers_attachment(void *);
 #define I(p,n) (*(int *)((p)+(n)))
 #define B(p,n) (*(u8 *)((p)+(n)))

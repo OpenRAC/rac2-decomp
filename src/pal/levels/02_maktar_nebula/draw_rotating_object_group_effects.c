@@ -2,6 +2,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 typedef struct { float vertex[4][4]; unsigned int color[4]; float uv[4][2]; unsigned long long state[4]; } Packet __attribute__((aligned(16)));
 extern int g_frame_l02_counter;
 extern char *g_moby_l02_pool;
@@ -18,19 +22,12 @@ extern float g_quad_packet_extent_step __attribute__((sda));
 extern float g_quad_packet_uv_table[][2] MACRO_ADDR;
 extern float D_L02_001B0B48_gp[][2] SDATA(D_L02_001B0B48);
 extern char g_camera_l02_position[];
-extern float IntToFloat(int);
 extern void euler_to_matrix(void *, void *), moby_transform_joint_point(void *, int, void *), transform_vector(void *, void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern void multiply_matrix(void *, void *, void *);
-extern void FillQuadPacket(void *, int, int, void *, void *, int);
 extern void vec_clear_128(void *), euler_rotation_basis(void *, void *), matrix_mul_vec3(void *, void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *), draw_world_quad(void *, void *, int);
-extern unsigned long long GetEffectTextureDescriptor(int);
 extern void set_identity_matrix(void *), FastVecSub(void *, void *, void *), FastVecCross(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float), FastVecAdd(void *, void *, void *);
 extern float math_random_float_range(float, float), math_random_angle(void);
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
-extern void gfx_draw_billboard_quad(void *, int, unsigned int, int, float, float, float);
 
 /* Draws the actor's object group as rotating quads, then a mirrored quad and three effects per
  * visible object. Each bound of the first vertex loop is built in two steps beside its test:
@@ -64,10 +61,10 @@ void DrawRotatingObjectGroupEffects_pal(Moby *moby) {
     euler_to_matrix(rotation, angles);
     entry = g_entity_group_lists[moby->group];
     while (count < 32) {
-        char *object;
+        Moby *object;
         id = *entry;
         object = g_moby_l02_pool + (id & 0x7FFF) * 0x100;
-        visible[count] = (*(unsigned short *)(object + 0x7C) >> 15) ^ 1;
+        visible[count] = (object->parts_left >> 15) ^ 1;
         moby_transform_joint_point(object, 0, matrices[count]);
         transform_vector(point, probe, matrices[count]);
         point[3] = 30.0f;

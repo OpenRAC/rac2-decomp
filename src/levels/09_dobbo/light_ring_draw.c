@@ -1,11 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "game/particles.h"
+#include "vector_math.h"
 /* Adapted from OpenRAC rac1-decomp, GPL-3.0, heavy_interceptor_and_turrets.c,
  * Revision a23a07114bae7547adffb442b0f23fc295a48238,
  * draw_blarg_heavy_interceptor_light_ring. The four-row frame, 82 XYZ
  * vertices, 84 colors and temporary vector agree with the measured RAC2
  * frame; source tables retain incomplete outer extents.
  */
-#include "common.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -24,13 +27,8 @@ extern int g_light_ring_point_count __attribute__((sda));
 extern float g_light_ring_points[][3];
 extern u32 g_color_pulse_colors[];
 extern char g_light_ring_uvs[];
-extern u64 GetEffectTextureDescriptor(int);
-extern void VU1_addGSregister(int,u64);
-extern void font_queue_vu_state(void);
-extern void part_draw_glint_effect(int,void *,void *,void *,int);
 extern void FastVecSub(void *,void *,void *), FastVecCross(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float), FastVecScale(void *,void *,float);
-extern void transform_vector(void *,void *,void *);
 
 /* Draws the object's ring of lights facing the camera, once on each side. */
 void light_ring_draw(Moby *moby) {

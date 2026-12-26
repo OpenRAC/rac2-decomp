@@ -4,8 +4,8 @@
 #include "structs/weapon_row.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
-
-extern void UpdateViewContext(void);
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 
 /* Resident record reached through a fixed core symbol: the retail body keeps
@@ -14,16 +14,12 @@ extern void UpdateViewContext(void);
 #define RAC2_T_RESIDENT138180_F2144BF3D
 #endif
 
-extern PadState g_pad_state;
 
 
 /* Applies the current cutscene camera key and returns its flag byte. */
 #include "common.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
-
-
-extern void UpdateViewContext(void);
 
 
 /* The table of contents read into 0x14B540: a base sector, then sector/size pairs, two per
@@ -53,9 +49,7 @@ typedef union {
     VecQuad raw[14];
     struct { char prefix[0x80]; int value; char tail[0x5C]; } fields;
 } F6510Record;
-extern u8 g_item_slot_to_record[];
 
-extern WeaponRow g_weapon_table[];
 typedef struct { char pad[0x140]; int rows[96][4]; int count; } F73StateType;
 extern F73StateType D_0021F240_rows __asm__("D_0021F240");
 
@@ -63,14 +57,11 @@ extern F73StateType D_0021F240_rows __asm__("D_0021F240");
 /* 0x40-byte block that func_002DE990 saves and restores whole. */
 typedef struct { char pad0[0x20]; short level; char pad22[0x1E]; } Settings;
 extern Settings g_player_bolts MACRO_ADDR;
-extern int PlayMobySound(int, int, void *);
 extern void resident_msg_box_init_short_alt(int, int);
 
 extern int g_shop_right_hold_timer, g_shop_left_hold_timer;
 extern int g_shop_prev_buttons __attribute__((sda));
 extern int g_item_ammo_counts[];
-extern void set_animation_parameter(int, unsigned int);
-extern int GetSelectedShopItemPrice(void);
 extern void shop_close_sub_menu_pal(void);
 
 typedef struct { int id, kind; int fields[4]; } ShopRow_93;
@@ -88,7 +79,7 @@ void UpdateShopMenuInput_pal(void)
 {
     ShopInput_93 *state = &F93State;
     int cost;
-    char *record;
+    WeaponRow *record;
     if (state->busy) return;
     {
         Input_93 *input = (Input_93 *)&g_pad_state;
@@ -165,9 +156,9 @@ void UpdateShopMenuInput_pal(void)
                         int id = state->rows[state->selected].id;
                         int owned = g_item_ammo_counts[id];
                         record = (char *)&g_weapon_table[g_item_slot_to_record[id]];
-                        if (owned >= *(unsigned short *)(record + 0x8E)) goto rejected;
+                        if (owned >= record->max_ammo) goto rejected;
                     }
-                    if ((*(int *)&g_player_bolts) < *(unsigned short *)(record + 0x88)) goto rejected;
+                    if ((*(int *)&g_player_bolts) < record->round_price) goto rejected;
                 }
 activate:
                 {

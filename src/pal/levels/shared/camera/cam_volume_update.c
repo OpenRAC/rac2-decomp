@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/hero.h"
 extern s32 *ref_L06_0047AC68_00[] __attribute__((sda));
 extern void ref_L06_0047AC68_01(s32);

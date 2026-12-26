@@ -1,16 +1,9 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
-
-extern float square_root(float);
-
-extern float fast_arc_tan(float, float);
-
-extern void euler_to_matrix(void *, void *);
-
-extern void matrix_from_basis_rows(void *, void *);
-
-extern void transform_vector(void *, void *, void *);
 
 extern void *g_pHeroMoby;
 

@@ -1,14 +1,11 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) RegionPoint;
 typedef struct { int id; unsigned char links[4]; unsigned char edges[4]; int reserved; RegionPoint sphere; } RegionRecord;
 typedef struct { int count; int reserved[3]; RegionPoint points[0]; } RegionGeometry;
 extern float (*g_path_l03_entry_table[])[4];
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastMemZero16(void *, int);
 extern int path_find_touching_polygon_corners(int, int, int *, int *);
-extern void FastVecScale(void *, void *, float);
-extern float vec_distance_xy(void *, void *);
 
 /* Takes a list of region ids, keeps the ones that connect to each other, links neighbours together and gives each region a bounding sphere. Returns how many regions were kept. */
 int path_build_region_link_graph(void *unused, int *ids, RegionRecord *records, int capacity) {

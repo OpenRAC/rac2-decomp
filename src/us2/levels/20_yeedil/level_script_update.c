@@ -4,6 +4,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 /* Measured level-state prefix; no full allocation size is inferred. */
 typedef struct {
@@ -53,20 +58,9 @@ extern int g_level_script_upper_b __attribute__((sda));
 extern Vec4 g_level_script_offset_vec SDATA(D_L20_001A9420);
 extern int g_level_script_flags[] __attribute__((sda));
 extern void anim_start_startup_animations(void *);
-extern void UpdateEquipmentPieces(void *);
-extern void math_store_angle_update_result(char *,float *,s32,s32,float);
-extern void FastMemSet(void *,int,int);
-extern void moby_transform_joint_point(void *,int,void *);
-extern void copy_matrix3x4(void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void InitializeBoltPointChain(void *);
 extern void beam_update_chain_points(void *);
 extern void gfx_add_draw_callback_third(void (*)(void *),void *);
-extern void beam_draw_ribbons_level(void *);
-extern char *part_spawn_blast_effect_moby(void *,void *,void *,float);
 extern void EmitScaledObjectParticles(void);
 extern void *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
 
@@ -156,16 +150,16 @@ void level_script_update_us2(void *incoming)
     }
     {
         int i;
-        u8 *object;
+        Moby *object;
         if ((u32)(g_yeedil_state_prefix.mode-2) < 3) {
             for (i = 0; i < g_yeedil_state_prefix.count; ++i) {
                 u16 word;
                 object = g_yeedil_state_prefix.refs.objects[i];
-                word = *(u16 *)(object+0xAA);
+                word = object->oclass;
                 if ((u32)(word-MOBY_CLASS_MEGACORP_TROOPER_TORSO) < 2) {
-                    *(u16 *)(object+0x7C) = word = (s16)word == MOBY_CLASS_MEGACORP_TROOPER_LEGS ? 15 : 0x3FF;
+                    object->parts_left = word = (s16)word == MOBY_CLASS_MEGACORP_TROOPER_LEGS ? 15 : 0x3FF;
                 }
-                if (*(s16 *)(object+0xAA) == 0xCE0 && (g_yeedil_state_prefix.mode != 3 || g_yeedil_state_prefix.state < g_level_script_state_limit))
+                if (object->oclass == 0xCE0 && (g_yeedil_state_prefix.mode != 3 || g_yeedil_state_prefix.state < g_level_script_state_limit))
                     EmitScaledObjectParticles();
             }
         }

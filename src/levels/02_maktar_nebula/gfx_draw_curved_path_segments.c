@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/render.h"
+#include "vector_math.h"
 
 /* func_L02_003D6A20 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -37,13 +39,6 @@ extern VecQuad g_curve_tangent_rows[];
 
 extern VecQuad g_curve_point_rows[];
 
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-
-extern float IntToFloat(int);
-
-extern int FastTweenColor(int, int, float);
-
-extern void draw_world_quad(void *, int, int);
 
 /* Draws a curved path as a chain of short segments, using the saved point and tangent tables. */
 void gfx_draw_curved_path_segments(void) {

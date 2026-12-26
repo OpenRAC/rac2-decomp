@@ -1,13 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_PAL_L17_003D0990, the PAL copy of func_L17_003CC6A8: the same C, where the measured
    60.0f frame count becomes the 50 Hz (x * 300.0f + 2.0f) * 0.16666667f. */
-#include "common.h"
 #include "pvars/effect_spawner.h"
 #include "structs/moby.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
-extern int FloatToInt(f32);
 
 extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
 

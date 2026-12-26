@@ -1,5 +1,4 @@
-#include "ps2_hw.h"
-
+#include "common.h"
 
 /*
 MIT License
@@ -25,9 +24,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 */
-typedef signed int s32;
 
-typedef unsigned int u32;
 
 struct IpuContext {
     s32 in_address; s32 in_tag_address; s32 in_qwords; s32 in_control;

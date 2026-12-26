@@ -1,18 +1,12 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 extern int moby_l01_turn_toward_target_pal(char *, float *);
-extern float moby_get_anim_value(char *);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
 extern float g_fighter_dust_scale_curve[];
-extern void FastVecScale(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
-extern float fast_arc_tan(float, float);
 extern int moby_step_at_own_position_factor_pal(char *, float);
-extern void vec_random_direction(float *, float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
 extern char *part_spawn_spinning_spark_pal(float *, float, float, float, int, float *, float, int, int);
 
 /* Steps along the vector at +0xC0, weighted by the walk table at the animation frame, and
@@ -24,7 +18,8 @@ void joba_fighter_walk_dust_pal(Moby *obj, float *target)
     float frame, t, scale;
     int index, i, type, next;
     short lifetime;
-    char *particle, *data;
+    char *data;
+    Particle *particle;
 
     if (obj->seq != obj->next_seq) {
         moby_l01_turn_toward_target_pal(obj, target);
@@ -56,14 +51,14 @@ void joba_fighter_walk_dust_pal(Moby *obj, float *target)
             pos[2] = origin[2] + math_random_signed_float_range(0, 0.3f);
             particle = part_spawn_spinning_spark_pal(pos, 0, 1.0f, 1.01f, type, velocity, scale, 0x406080, 0);
             if (particle != 0) {
-                *(short *)(particle + 0xA) = lifetime;
-                particle[3] = 0x44;
-                data = particle + 0x20;
-                particle[9] = FloatToInt(4.0f) + 0x40;
+                particle->timer = lifetime;
+                particle->blend = 0x44;
+                data = particle->data;
+                particle->draw_range = FloatToInt(4.0f) + 0x40;
                 *(float *)(data + 0x1C) = IntToFloat(4);
                 *(int *)(data + 4) = 3;
                 data[0xA] = 0x20;
-                data[0xB] = particle[0xA];
+                data[0xB] = (*(char *)((char *)particle + 0xA));
             }
         }
     }

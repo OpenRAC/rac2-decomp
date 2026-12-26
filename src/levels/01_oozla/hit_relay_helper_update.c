@@ -1,11 +1,16 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/impact.h"
 #include "pvars/oozla_swamp_beast.h"
 #include "pvars/relay_helper.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/particles.h"
 
 extern void DeleteMoby(void *);
 
@@ -13,7 +18,6 @@ extern void *moby_get_hit(void *, int, int);
 
 extern void QueueMobyImpact(void *, void *);
 
-extern int fast_dec_word_timer();
 
 /* func_L01_003835D8 is defined in L01_003835D8-match.c. */
 
@@ -26,11 +30,11 @@ extern int fast_dec_word_timer();
 /* func_L01_003A6280 is defined in L01_003A6280-helper-g8.c. */
 
 /* Small helper object that follows its parent. If something hits it, it passes the hit on to the parent. It removes itself when the parent is gone. */
-void hit_relay_helper_update(Moby *object) {
+void hit_relay_update(Moby *object) {
     RelayHelperVars *vars = object->pvars;
     Moby *parent = (u8 *)vars->parent;
     HitInfo hit;
-    void *result;
+    Impact *result;
 
     if (parent == 0 || parent->oclass != vars->parent_class ||
         parent->state == MOBY_FREE || parent->state == MOBY_DELETED) {
@@ -43,14 +47,14 @@ void hit_relay_helper_update(Moby *object) {
         }
         result = moby_get_hit(object, -1, 0);
         if (result != 0) {
-            qcopy(&hit.push.q, (u8 *)result + 0x10);
-            *(u32 *)&hit.source = *(u32 *)((u8 *)result + 0x20);
-            hit.flags = *(u32 *)((u8 *)result + 0x24);
+            qcopy(&hit.push.q, result->push);
+            *(u32 *)&hit.source = ((u32)result->source);
+            hit.flags = result->flags;
             hit.kind = ((u8 *)result)[0x28];
             hit.strength = ((u8 *)result)[0x29];
-            hit.source_class = *(u16 *)((u8 *)result + 0x2A);
-            hit.damage = *(f32 *)((u8 *)result + 0x2C) * vars->damage_scale;
-            hit.has_push = *(u32 *)((u8 *)result + 0x30);
+            hit.source_class = result->source_class;
+            hit.damage = result->damage * vars->damage_scale;
+            hit.has_push = result->has_push;
             QueueMobyImpact(vars->parent, &hit);
         }
         object->hit_slot = 0xFF;
@@ -79,7 +83,6 @@ void hero_get_clamped_stick_tilt(float *out_x, float *out_y) {
 /* func_L01_003B4480 lives in L01_003B4480.c: its 128-bit copy needs the grouped
    copy profile, which is a per-file flag. */
 
-extern void *memset(void *, int, int);
 
 extern int coll_process_hit(float, char *, int, char *, int);
 
@@ -156,15 +159,7 @@ int swamp_beast_claim_group_slot(Moby *object) {
 
 /* func_L01_003B4C58 is defined in L01_003B4C58-g8.c. */
 
-extern float coll_probe_ground_height_below(void *, int, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
-extern void *part_l01_spawn_glow(void *, int, int, float, float, int);
-extern void value_set_and_smooth(u8 *, u8 *, s32, s32, f32);
+extern void joint_turn_set_cheat_scale(u8 *, u8 *, s32, s32, f32);
 
 /* Throws a number of small particles around the object at the given height. A height of -1 means use the height of what it stands on. */
 void part_spawn_surface_particles(Moby *object, int count, float height)
@@ -217,14 +212,13 @@ void swamp_beast_update_timers(Moby *object) {
         object->state_time = flags + 1;
     fast_dec_word_timer(&vars->handle);
     fast_dec_word_timer(&vars->timer_334);
-    value_set_and_smooth(object, &vars->joint6_turn, 6, 1, 4.0f);
+    joint_turn_set_cheat_scale(object, &vars->joint6_turn, 6, 1, 4.0f);
 }
 
 /* func_L01_003B53C8 is defined in L01_003835D8-g8.c. */
 
 /* func_L01_003B57A8 uses the SDA pointer to the position table. */
 extern u8 *g_swamp_patrol_positions __attribute__((sda));
-extern float vec_distance_xy(void *, void *);
 
 /* Of the (up to four) positions whose indices are listed at the state's +0x310, copies the one
    func_00282E80 rates highest against D_00189EA0 to OUT (its rating at +0xC), then stores

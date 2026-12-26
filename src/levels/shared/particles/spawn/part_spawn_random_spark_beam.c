@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 /* The WorldQuad of structs/world_quad.h, with corners that can be copied whole. */
 typedef struct {
@@ -25,8 +26,6 @@ typedef struct {
 #define ALPHA_MODE(mode) (((unsigned long)(mode) << 2) | 0x8000000040UL)
 
 extern int func_001163B0(void); /* rand */
-extern unsigned long GetEffectTextureDescriptor(int texture);
-extern void draw_world_quad(void *quad, void *matrix, int flags);
 extern void gfx_init_square_packet(void *quad);
 extern Vec4 g_camera_l11_position;
 extern unsigned int g_spark_beam_color_a __attribute__((sda));

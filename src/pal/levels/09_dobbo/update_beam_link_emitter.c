@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/animation.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -24,15 +27,7 @@ extern DobboLimits g_dobbo_limits;
 struct DobboMoby;
 extern void counter_tick_release_sounds(unsigned char *);
 extern void dobbo_handle_damage_pal(unsigned char *);
-extern int PlayMobySound(int, int, void *);
-extern void DeleteMoby(void *);
-extern void SetDeathBits(void *, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void func_002A7750_3(unsigned char *, int, int);
-extern void anim_start_blended(unsigned char *, int, int, int);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float,
-                          float, int, float, int, int, int, int, int);
 extern struct DobboMoby *spawn_beam_link_pal(void *, void *, struct DobboMoby *, struct DobboMoby *,
                                            int, float, float, float);
 extern int ReserveDobboPairSlot(unsigned char *, unsigned char *, int, int);

@@ -1,12 +1,12 @@
-#include "include_asm.h"
-#include "structs/moby.h"
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/hero.h"
+#include "vector_math.h"
 
 /* Quadword copies, the spelling that reaches lq/sq. */
 
-extern int hero_is_current_selected_id(char *object);
 
 extern int CollLine(void *a, void *b, int mode, void *self, int flag);
 
@@ -14,7 +14,6 @@ extern int CollLine(void *a, void *b, int mode, void *self, int flag);
 extern int g_tether_l14_hit_result;
 
 extern char *g_effect_path_table[];
-extern f32 vec_distance_xy(char *, char *);
 
 
 /* func_L14_003F0E68 is built with -G8: see L14_003DE908-g8.c. */

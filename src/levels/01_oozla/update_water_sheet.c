@@ -3,11 +3,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 extern float g_frame_delta_scale;
-extern int IsPointInCuboid(void *,int);
 extern void FastVecSub(void *,void *,void *),FastVecScale(void *,void *,float);
-extern int FloatToInt(float);
 extern float IntToFloat(int),FastSin(float);
 extern void gfx_add_draw_callback_second(void (*)(void *),void *);
 extern VecQuad g_ocean_origin_quad SDATA(D_L01_001B2FC0);
@@ -62,7 +62,7 @@ void UpdateWaterSheet(Moby *moby)
                 g_hero.dive_lockout=0;
                 blocked=1; break;
             }
-            if(IsPointInCuboid(&g_hero.motion,((OceanContacts *)state)->contacts[i])) {
+            if(IsPointInCuboid(g_hero.motion.pos,((OceanContacts *)state)->contacts[i])) {
                 g_hero.dive_lockout=0;
                 blocked=1; break;
             }
@@ -77,7 +77,7 @@ void UpdateWaterSheet(Moby *moby)
             g_water_l01_base_height=*(float *)((g_swamp_patrol_positions+regions[i]*128) + 0x38)+0.15f;
             break;
         }
-        if(IsPointInCuboid(&g_hero.motion,regions[i])) {
+        if(IsPointInCuboid(g_hero.motion.pos,regions[i])) {
             g_water_l01_base_height=*(float *)((g_swamp_patrol_positions+regions[i]*128) + 0x38)+0.15f;
             break;
         }

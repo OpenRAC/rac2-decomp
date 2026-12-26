@@ -1,8 +1,6 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern int hero_slot_item_id(int);
 
 /* Returns an id number for the hero's current weapon or form, or 0 when none applies. */

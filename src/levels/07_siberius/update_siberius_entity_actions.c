@@ -1,6 +1,12 @@
 #include "common.h"
 #include "pvars/siberius_entity_actions.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/math.h"
 
 extern int g_frame_l07_counter MACRO_ADDR;
 extern int g_cutscene_l07_active_flag NOT_SDA;
@@ -15,33 +21,7 @@ extern struct Choice61 {int a, b, c, d;} g_entity_choice_set;
 extern int shooter_entity_base_update(void *);
 extern void entity_spawn_death_effects(void *);
 extern void entity_finish_update(void *);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_range(int, int);
-extern void follow_camera_set_distance(int, float, float);
-extern void follow_camera_set_height(float, float);
-extern int flag_set_second_pending(void *);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern int moby_dispatch_action_by_kind(void *, void *);
-extern void DeleteMoby(void *);
-extern int flag_set_first_pending(void *);
-extern void anim_start_blended(void *, int, int, int);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
-extern int moby_l01_turn_toward_target(void *, void *);
-extern int math_random_int_below(int);
-extern int moby_check_target_point_from_offset(void *, void *);
-extern float fast_arc_tan(float, float);
-extern int moby_move_to_target_temp_limits(void *, void *, int, float, float, float);
-extern int moby_turn_toward_target_and_step(void *, void *, float);
-extern float vec_distance_xy(void *, void *);
-extern float moby_get_anim_value(void *);
-extern int moby_start_effect_from_entry(void *, float);
 extern int coll_sweep_from_object(void *, void *, int, float, float, int, float, int, int);
-extern float FastDiffRots(float, float);
-extern int moby_count_group_not_in_state(int, int);
 
 /* Update the entity's submode, movement target and timed attack actions. */
 void UpdateSiberiusEntityActions(Moby *actor)

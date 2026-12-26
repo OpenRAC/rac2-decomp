@@ -1,7 +1,7 @@
 #include "common.h"
+#include "vector_math.h"
 
 extern float g_level_interp_counter __attribute__((sda));
-extern float IntToFloat(int);
 
 /* The EE ABI gives the integer and float arguments separate register banks. */
 /* Gives a value that slides from one number to another as a level counter moves between a start and an end count. */

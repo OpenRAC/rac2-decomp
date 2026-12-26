@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 /* func_L22_003A3550 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
@@ -15,11 +18,6 @@ extern int *g_ship_path_table[];
 
 extern float func_002F3C40(char *, char *);
 
-extern int math_random_int_below(int);
-
-extern int list_is_key_missing(int);
-
-extern void arena_push_point_out(char *, float);
 
 /* Picks a random lane point that is not close to the ship and returns it, pushed out by the given distance. */
 int lane_pick_random_point_away_from_ship(char *outPoint, int requireAllowed, float extra) {
@@ -39,7 +37,7 @@ int lane_pick_random_point_away_from_ship(char *outPoint, int requireAllowed, fl
         lane = g_ship_path_table[*(int *)(slots + (laneIndex << 2))];
         point = (char *)lane + 0x10;
         for (j = 0; j < *lane; j++) {
-            if (func_002F3C40(&g_hero.motion, point) < best) {
+            if (func_002F3C40(g_hero.motion.pos, point) < best) {
                 found = 1;
                 break;
             }

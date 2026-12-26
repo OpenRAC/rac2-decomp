@@ -1,17 +1,13 @@
 #include "common.h"
 #include "pvars/yeti.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/animation.h"
 
-extern void moby_set_state(void *, int, int);
 extern int g_active_yeti_count __attribute__((sda));
 extern int g_frame_l19_counter;
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern float math_random_signed_float_range(float, float);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern void anim_start_blended(void *, int, int, int);
-extern int moby_apply_damage_to_object(void *, void *, int);
 extern void group_mark_entities(void *);
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 

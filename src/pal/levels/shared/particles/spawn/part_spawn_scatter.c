@@ -1,6 +1,7 @@
-#include "names.h"
-/* func_PAL_L22_003A99D8, the PAL copy of func_L22_003A6640: the same C, where rename func_002BDCE8 becomes func_PAL_002BE9A8; scale (func_002A7820(1, 10)); scale two arguments; rewrap func_002A7820((((int)(D_L22_001AF374) * 5 + 2) / 6),D; rewrap 0x44; rewrap (particle != 0). */
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+/* func_PAL_L22_003A99D8, the PAL copy of func_L22_003A6640: the same C, where rename func_002BDCE8 becomes func_PAL_002BE9A8; scale (func_002A7820(1, 10)); scale two arguments; rewrap func_002A7820((((int)(D_L22_001AF374) * 5 + 2) / 6),D; rewrap 0x44; rewrap (particle != 0). */
 #include "structs/moby.h"
 
 typedef struct HrugisEffectCamera {
@@ -11,22 +12,14 @@ typedef struct HrugisEffectCamera {
 extern HrugisEffectCamera g_camera_l22_state;
 extern int g_scatter_particle_value_min __attribute__((sda));
 extern int g_scatter_particle_value_max __attribute__((sda));
-extern float fast_arc_tan(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern unsigned char *part_spawn_spinning_spark_pal(float, float, float, float,
                                     void *, int, void *, int, int);
-extern int math_random_int_range(int, int);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
 
 /* Spawns one randomly placed and aimed scatter particle around a moby or a joint of it. (PAL: 50 Hz timings) */
 void part_spawn_scatter_pal(Moby *moby, int joint, int position_arg, float radius) {
     float initial[4], point[4], velocity[4];
     float heading, speed, tilt, yaw;
-    unsigned char *particle;
+    Particle *particle;
     unsigned char *data;
 
     if (joint != -1) {
@@ -49,13 +42,13 @@ void part_spawn_scatter_pal(Moby *moby, int joint, int position_arg, float radiu
     particle = part_spawn_spinning_spark_pal(0, 1.0f, 1.01f, radius * 210000.0f,
                              point, -1, velocity, 0x101010, 0);
     if (((int)((particle != 0)) * 5 + 2) / 6) {
-        particle[3] = 0x44;
-        *(short *)(particle + 0xA) = (((int)(math_random_int_range(g_scatter_particle_value_min,g_scatter_particle_value_max)) * 5 + 2) / 6);
-        particle[9] = FloatToInt(4.0f) + 0x60;
-        data = particle + 0x20;
+        particle->blend = 0x44;
+        particle->timer = (((int)(math_random_int_range(g_scatter_particle_value_min,g_scatter_particle_value_max)) * 5 + 2) / 6);
+        particle->draw_range = FloatToInt(4.0f) + 0x60;
+        data = particle->data;
         *(float *)(data + 0x1C) = IntToFloat(((int)((math_random_int_range(1, 10))) * 5 + 2) / 6);
         *(int *)(data + 4) = 3;
         data[0xA] = 0x7F;
-        data[0xB] = particle[0xA];
+        data[0xB] = (*(unsigned char *)((char *)particle + 0xA));
     }
 }

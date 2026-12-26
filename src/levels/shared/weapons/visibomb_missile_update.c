@@ -5,6 +5,8 @@
 #include "structs/vector.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 typedef struct TetherState TetherState;
 typedef struct {
     u8 pad00[0x10];
@@ -53,20 +55,15 @@ typedef struct {
     int mesh;
     Vec4 position, unknown30, normal, edgeStart, edgeEnd, tail;
 } CollisionResult;
-extern PadState g_pad_state;
-extern SoundVoices g_sound_state;
-extern u8 g_item_slot_to_record[];
 extern int g_visibomb_phase_flag, g_cinematic_phase_flag, g_active_tether_object, g_hero_locked_flag;
 extern int g_visibomb_missile_active __attribute__((sda)), g_pad_device_idle_flag __attribute__((sda));
 extern float g_visibomb_pitch_scale __attribute__((sda)), g_visibomb_min_speed __attribute__((sda)), g_visibomb_max_speed __attribute__((sda));
 extern float g_visibomb_target_speed_blend __attribute__((sda)), g_visibomb_speed_blend __attribute__((sda));
 extern CollisionResult g_collision_result;
 extern Vec4 g_cam_follow_matrix;
-extern WeaponRow g_weapon_l00_table[];
 extern int g_area_hit_targets[];
 extern void level_start_timed_object_once(void);
-extern int ForceClaimNotice(int, void *, int);
-extern void tether_release(Moby *, TetherState *), level_restore_lighting(Moby *, int), tether_attach_to_parent(Moby *, TetherState *);
+extern void tether_release(Moby *, TetherState *), level_restore_lighting(Moby *, int), visibomb_place_flame(Moby *, TetherState *);
 extern int cam_follow_update_target(Moby *, Moby *);
 extern int FloatToInt(float), snd_set_voice_pitch_bend(int, int);
 extern float math_fabs(float), fast_subtract_rotations(float, float), coll_probe_ground_height_below(void *, int, float), ApproachValue(float *, float, float), fast_arc_tan(float, float);
@@ -75,11 +72,8 @@ extern void FastVecScale(void *, void *, float), vec_build_spherical_offset(floa
 extern void build_axis_rotation_quaternion(void *, int, float), vec_set_length_xy(void *, void *, float);
 extern int moby_find_accepting_table_object(Vec4 *), CollLine(void *, void *, int, Moby *, DamageRecord *);
 extern void FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float), reflect_vector(void *, void *, void *), snd_stop_voice(int);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
-                         float, float, float, float, int, float, int, int, int, int, int);
 extern int coll_process_hit(float, void *, int, Moby *, int);
-extern void moby_queue_knockback_for_nodes(void *, Vec4 *, int *, int, int, int, int, int, float, float, float);
-extern void vec_add_random_offset(float *, float), tether_spawn_impact_effects(Moby *, int), gravity_get_up_direction(Vec4 *, Vec4 *, int), FastVecCross(void *, void *, void *);
+extern void vec_add_random_offset(float *, float), visibomb_spawn_explosion(Moby *, int), gravity_get_up_direction(Vec4 *, Vec4 *, int), FastVecCross(void *, void *, void *);
 /* Updates the flying tether's steering, sweep collision, impact burst and attached pieces. */
 /* Per-frame update of the Visibomb Missile moby. */
 void visibomb_missile_update(Moby *actor) {
@@ -106,13 +100,14 @@ void visibomb_missile_update(Moby *actor) {
     if (timer < 0) {
         if (g_active_tether_object) { tether_release(actor, state); g_hero.move_lock_timer = 12; return; }
         if (state->attached) cam_follow_update_target(state->attached, actor);
-        level_restore_lighting(actor, 0); tether_attach_to_parent(actor, state); return;
+        level_restore_lighting(actor, 0); visibomb_place_flame(actor, state); return;
     }
     desiredSpeed = g_visibomb_min_speed * 0.016666668f;
     if (g_pad_state.held & PAD_CROSS) desiredSpeed = g_visibomb_max_speed * 0.016666668f;
     state->targetSpeed += (desiredSpeed - state->targetSpeed) * g_visibomb_target_speed_blend;
     state->speed += (state->targetSpeed - state->speed) * g_visibomb_speed_blend;
     if (state->speed > g_visibomb_max_speed * 0.016666668f) state->speed = g_visibomb_max_speed * 0.016666668f;
+    /* BUG: brackets are missing: the lowest speed is divided before it is taken off. */
     snd_set_voice_pitch_bend(state->sound, FloatToInt((state->targetSpeed - (g_visibomb_min_speed * 0.016666668f) /
                       (g_visibomb_max_speed * 0.016666668f - g_visibomb_min_speed * 0.016666668f)) * g_visibomb_pitch_scale));
     if ((u32)(state->timer - 1) < 0xBB2) {
@@ -163,7 +158,7 @@ void visibomb_missile_update(Moby *actor) {
         actor->position.f[1] > 1018.5f || actor->position.f[2] < 4.5f || actor->position.f[2] > 1018.5f) {
         tether_release(actor, state); return;
     }
-    tether_attach_to_parent(actor, state);
+    visibomb_place_flame(actor, state);
     build_axis_rotation_quaternion(&state->leftFin->position, 1,
                   -(state->inputY * 0.5f + math_fabs(state->inputX * 0.33333334f) + (state->inputX - actor->pitch) * 1.1f) * 0.7f);
     fin = &state->rightFin->position;
@@ -239,7 +234,7 @@ after_rebound:
         else state->timer = -1;
         qcopy(&scratch, &actor->position);
         for (i = 4; i >= 0; --i) {
-            qcopy(&actor->position, &scratch); vec_add_random_offset(actor->position.f, 1.5f); tether_spawn_impact_effects(actor, 1);
+            qcopy(&actor->position, &scratch); vec_add_random_offset(actor->position.f, 1.5f); visibomb_spawn_explosion(actor, 1);
             qcopy(&actor->position, &scratch);
         }
         velocity.f[0] = 0; actor->hit = 0;

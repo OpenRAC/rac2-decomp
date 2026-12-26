@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 typedef struct { Vec4 vertex[4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } RibbonPacket;
 extern char g_camera_l00_position[];
 extern u64 GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int), VU1_addGSregister(int, u64);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 extern void FastVecCross(void *, void *, void *), FastVecScale(void *, void *, float);
-extern float FastVecLength(void *);
 extern int g_ribbon_core_texture_id __attribute__((sda)), g_ribbon_halo_texture_id __attribute__((sda));
 extern u32 g_ribbon_l00_core_color __attribute__((sda)), g_ribbon_l00_halo_color __attribute__((sda));
 /* Draws the narrow ribbon and its camera-facing halo along the point chain.

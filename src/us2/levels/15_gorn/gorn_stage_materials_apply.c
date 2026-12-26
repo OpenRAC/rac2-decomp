@@ -1,9 +1,5 @@
-#include "names.h"
+#include "common.h"
 /* func_US2_L15_00432858, the v2.00 copy of func_L15_00430B30: the same C, and on the first pass it also deletes D_L15_001B1584 and D_L15_001B1588 when their field 0x34 is set. */
-typedef signed short s16;
-typedef unsigned char u8;
-typedef signed int s32;
-typedef float f32;
 
 extern void music_Unpause(void);
 extern void entry_init_all_registered(void);

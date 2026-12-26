@@ -86,7 +86,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 1523 |  | `UpdateChargedBlast`, `charged_shot_update` | 22, 23 | made by code |  | [charged_shot.h](../../include/pvars/charged_shot.h) |
 | 1564 |  | `path_flying_target_update` | 1 | 22 | 0x80 | [oozla_path_flying.h](../../include/pvars/oozla_path_flying.h) |
 | 1577 |  | `linked_object_watcher_update` | 19 | 18 | 0x50 | [linked_object_watcher.h](../../include/pvars/linked_object_watcher.h) |
-| 1632 |  | `hit_relay_helper_update` | 1 | made by code |  | [relay_helper.h](../../include/pvars/relay_helper.h) |
+| 1632 |  | `hit_relay_update` | 1 | made by code |  | [relay_helper.h](../../include/pvars/relay_helper.h) |
 | 1885 |  | `SpawnerMobyUpdate` | 6 | made by code |  | [spawner1885.h](../../include/pvars/spawner1885.h) |
 | 1886 |  | `flock_member_update` | 6 | made by code |  | [flock_member.h](../../include/pvars/flock_member.h) |
 | 1951 |  | `UpdateSteeredMoby` | 1 | made by code |  | [steered.h](../../include/pvars/steered.h) |

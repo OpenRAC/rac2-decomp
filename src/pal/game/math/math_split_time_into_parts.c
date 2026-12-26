@@ -1,13 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_PAL_002EE490, the PAL copy of func_002ED578: the same C, where expr 0.00027777778f becomes 0.00033333333f; lit 5.0f becomes 6.0f; rename func_00283CE0_6 becomes func_00283CE0; rename func_00283CF0_9 becomes func_00283CF0. */
 
-extern float IntToFloat(int a0);
 
-extern int FloatToInt(float x);
 
-typedef int s32;
-
-typedef unsigned char u8;
 
 /* func_002EE6A8: owner ABI/declaration review retained. */
 extern char *moby_get_motion_data(unsigned char *owner);

@@ -1,9 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 /* The resident word the hero's key is read from. */
 
@@ -16,7 +17,6 @@ extern int g_charged_shot_moby_player __attribute__((sda));
 extern s32 g_hero_flag_a;
 
 extern u8 *keyed_object_create(u8 *arg0, VecQuad *arg1);
-
 
 
 /* the two handles the new object's sound slots get, one per key */
@@ -32,21 +32,6 @@ extern float g_keyed_object_dot_limit __attribute__((sda));
 
 extern float g_keyed_object_dist_limit __attribute__((sda));
 
-extern s32 snd_start_in_slot(s32, s32, s32);
-
-extern void FastVecScale(void *, void *, float);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern void vec_scale_to_length(void *, void *, float);
-
-extern float FastVecDot(void *, void *);
-
-extern float fast_vec_dist(void *, void *);
-
-extern void arena_push_point_out(void *, float);
 
 /* makes sure the word chosen by the key holds an object (creating and aiming it when it does
    not), then moves it to the given position */

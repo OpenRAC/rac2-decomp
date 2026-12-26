@@ -1,6 +1,11 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/moby_blocks.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FeltzinTargetDamageVars {
@@ -80,17 +85,6 @@ extern void func_328870(int a0);
 
 extern int g_feltzin_challenge_data __attribute__((sda));
 
-extern char *moby_get_hit(char *a0, char *a1, int a2);
-
-extern void gfx_update_color_fade(char *a0, char *a1);
-
-extern void gfx_start_color_fade(char *a0, char *a1);
-
-extern int snd_play_from_class_bank(int a0, int a1, char *a2, int a3);
-
-extern int math_random_int_below(int kind);
-
-extern float math_random_float_range(float a, float b);
 
 extern char *space_explosion_emit_burst(void *a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
                               float f8);
@@ -100,11 +94,6 @@ extern char *part_spawn_shockwave_burst(void *a0, void *a1, int a2, int a3, int 
 
 extern void space_drop_random_bonus(char *a0, int a1, int a2);
 
-extern int moby_is_in_use(char *a0);
-
-extern void moby_release_from_group(char *a0);
-
-extern void moby_reset_action_state(char *a0);
 
 /* Same reset, plus the shutdown of the two cached records. */
 void feltzin_challenge_reset_free_records(void)
@@ -153,9 +142,9 @@ void feltzin_challenge_reset_free_records(void)
    fires the object's effect and takes the moby down, which it reports. */
 int feltzin_target_damage(Moby *obj, int flag)
 {
-    char *attached;
+    ColorFade *attached;
     float *health;
-    char *hit_source;
+    Impact *hit_source;
     FeltzinTargetDamageVars *vars;
     float burst_pos[3];
     int ret = 0;
@@ -170,10 +159,10 @@ int feltzin_target_damage(Moby *obj, int flag)
     }
     if (hit_source != 0) {
         if (attached != 0) {
-            *(unsigned char *)(attached + 7) = 0xFF;
+            attached->color[0] = 0xFF;
             gfx_start_color_fade(obj, attached);
         }
-        *health = *health - *(float *)(hit_source + 0x2C);
+        *health = *health - hit_source->damage;
         if (obj->oclass != 0xB73) {
             snd_play_from_class_bank(0xD, 0, obj, 0xFBF);
             if (math_random_int_below(3) == 0) {

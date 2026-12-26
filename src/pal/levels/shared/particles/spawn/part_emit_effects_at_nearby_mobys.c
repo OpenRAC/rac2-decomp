@@ -1,11 +1,11 @@
 /* KEPT: built with -g (config/cflags.txt), whose line labels change the code. */
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/audio.h"
+#include "game/hero.h"
 
 
 extern Moby *g_area_hit_targets[];
-extern int PlayMobySound(int index, int mode, void *moby);
-extern void hero_apply_mode_transform_reversed(void *out, void *position, float amount);
 extern void part_l00_spawn_spark_pairs_pal(void *position, int count);
 
 /* Returns the kind of a moby's class, or 0 when it has none. */

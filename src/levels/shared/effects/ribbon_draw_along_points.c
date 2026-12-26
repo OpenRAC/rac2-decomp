@@ -1,18 +1,12 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 typedef struct RibbonQuad { Vec4 position[4]; u32 color[4]; float uv[4][2]; u64 clear, texture, giftag, flags; } RibbonQuad;
 extern float g_camera_l18_position[];
 extern float g_ribbon_uv_step __attribute__((sda));
-extern long long GetEffectTextureDescriptor(int);
 extern void ref_L18_0043F428_00(char *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, void *, int);
-extern float IntToFloat(int);
 
 /* Draws a fixed-UV ribbon and a scaled scrolling layer along a point chain. */
 void ribbon_draw_along_points(Vec4 *points, int count, int flags, u32 color0, u32 color1, float width, float scale) {

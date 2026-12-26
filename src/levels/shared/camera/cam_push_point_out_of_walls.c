@@ -1,15 +1,12 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/collision.h"
 extern char *g_follow_camera_object __attribute__((section(".data")));
 extern char D_L00_001BF220_1[],g_collision_position[];
 extern void *g_cam_collision_point_mask[] __attribute__((sda));
 extern float g_cam_collision_base_radius __attribute__((sda));
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern float fast_vec_dist(void *,void *);
 extern float ProjectPointOntoSegment(void *,void *,void *,void *,float);
-extern int coll_test_point(void *,void *,void *,float);
 extern void cam_compute_push_out(void *,void *,void *,void *,void *,float,float);
 #define F(p,n) (*(float *)((char *)(p)+(n)))
 #define P(p,n) (*(char **)((char *)(p)+(n)))

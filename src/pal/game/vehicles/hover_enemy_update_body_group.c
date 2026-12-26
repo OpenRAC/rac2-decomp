@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+
 #include "structs/moby.h"
 #include "pvars/hover_enemy.h"
 #include "structs/hero.h"
@@ -8,7 +8,6 @@ extern void hover_enemy_init_pal(void *), moby_update_ground_check(void *), moby
 extern int weapon_select_aim_target(void *,int,int,int,float,float);
 extern float fast_vec_dist(void *,void *),coll_probe_ground_height_below(void *,int,float);
 extern int moby_apply_damage_to_object_pal(void *,void *,int),CollLine(void *,void *,int,void *,int),moby_count_group_not_in_state(int,int);
-extern int GetCollHitMaterial(void);
 extern int group_pass_lead_token(void *);
 extern char g_camera_eye_state[];
 extern char g_default_effect_vector[16] MACRO_ADDR;

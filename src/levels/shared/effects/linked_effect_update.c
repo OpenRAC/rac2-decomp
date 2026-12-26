@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 
 typedef struct Vars {
@@ -20,11 +22,7 @@ typedef struct Vars {
     Moby *link;
 } Vars;
 
-extern int fast_dec_word_timer(void *);
 extern Moby *CreateMoby(int);
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *, int, int);
-extern void moby_init_child_from_parent(void *, void *);
 
 /* Keep the linked effect moby alive while the timer runs; delete both when it ends. */
 void linked_effect_update(Moby *m)

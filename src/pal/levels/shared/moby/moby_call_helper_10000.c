@@ -1,7 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern f32 fade_reduce_value(float);
+#include "game/gameplay.h"
 
 /* Calls the fade helper with 10000. */
 void moby_call_helper_10000_pal(void) {

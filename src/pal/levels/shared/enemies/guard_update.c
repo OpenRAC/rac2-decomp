@@ -1,22 +1,20 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "pvars/guard.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern int math_random_int_below(int);
-extern void moby_set_controller_speed_limits(char *,float,float,float,float);
-extern void moby_set_state(char *,int,int);
 extern void anim_start_blended_pal(char *,int,int,int);
-extern int FloatToInt(float);
-extern void moby_update_ground_check(char *);
 extern int moby_apply_damage_to_object_pal(char *,char *,int);
 extern int weapon_select_aim_target(char *,int,float,float,int,int);
 extern void SetDeathBits_pal(char *,int,int);
 extern char g_camera_l13_position[];
-extern float fast_vec_dist(void *, void *);
 extern void guard_alert_nearby(u8 *);
 extern u8 *g_object_table_base __attribute__((section(".sdata")));
 /* A 0x80-byte record of the level table at D_L13_001B2A0C; its point is at +0x30. */
@@ -30,25 +28,11 @@ extern char g_str_guard_msg_c[];
 extern char g_str_guard_msg_d[];
 extern char g_str_guard_msg_e[];
 extern void STUB_printf(void *);
-extern void moby_transform_joint_point(void *, int, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float vec_distance_xy(void *, void *);
-extern int fast_dec_word_timer(void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern int math_random_int_range(int, int);
 extern int CollLine(void *, void *, int, void *, int);
 extern int math_is_value_within_step_pal(void *, float);
-extern int moby_dispatch_action_by_kind(void *, void *);
-extern int flag_set_first_pending(void *);
 extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
 extern int path_follow_nodes_pal(void *, void *);
-extern int path_set_follower_nodes(void *, void *, int, int);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
-extern int moby_start_effect_from_entry(void *, float);
-extern void part_queue_moby_for_glow(void *, int, void *);
-extern int moby_fuse_linked_objects(void *, void *, void *, void *, int);
 extern int path_check_entry_for_moby_pal(void *, int);
 extern int rps_judge(void *);
 extern int guard_init_check_pal(Moby *);

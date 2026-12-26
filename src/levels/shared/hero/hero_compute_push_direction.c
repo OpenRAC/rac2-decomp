@@ -1,14 +1,10 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "vector_math.h"
 typedef int V4 __attribute__((mode(TI)));
 
 
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) Vec4;
-extern float FastCos(float);
-extern float FastSin(float);
-extern void transform_vector(void *, void *, void *);
-extern void vec_build_spherical_offset(void *, float, float, float);
 /* Works out the direction the hero is pushed in from an angle and the hero speed, and saves it. */
 void hero_compute_push_direction(float angle)
 {

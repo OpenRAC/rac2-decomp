@@ -2,14 +2,13 @@
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/camera.h"
 
 extern char g_camera_move_state[];
 extern Hero g_camera_player;
 extern float g_cam_ease_speed_a_min __attribute__((sda)), g_cam_ease_speed_b_min __attribute__((sda));
 extern float g_cam_ease_speed_a_max __attribute__((sda)), g_cam_ease_speed_b_max __attribute__((sda));
-extern float FastVecDot(void *, void *);
-extern float math_fabs(float);
-extern void follow_camera_set_distance(int, float, float);
 
 /* Picks the follow camera's two ease speeds: eases the follow distance out and speeds the camera up
    while the hero turns away from the view, and uses the slow defaults otherwise (PAL: 50 Hz values). */
@@ -21,7 +20,7 @@ void cam_follow_get_ease_speeds_pal(char *moby, float *out1, float *out2)
     CameraFollow *camera = g_camera_move_state;
     float blend, target, value;
     if (!state->no_pull_back && ((state->pull_back_frames && camera->side_dist==0.0f &&
-         FastVecDot(((char *)g_camera_player.moby)+192,moby)<=-0.3f) ||
+         FastVecDot(g_camera_player.moby->rot_rows,moby)<=-0.3f) ||
         (math_fabs(camera->side_dist)>0.0001f &&
          FastVecDot(camera->hero_delta_side,moby)<=-0.3f))) {
         state->pull_back_frames=100;

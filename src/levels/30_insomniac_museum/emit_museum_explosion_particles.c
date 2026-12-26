@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 typedef struct {
     short life, initialLife, duration, pad;
     float inner, outer, strength, scale;
@@ -14,23 +17,9 @@ extern unsigned char *g_particle_l30_texture_table[];
 extern unsigned char *g_particle_sprite_table[];
 extern struct { char pad[0x140]; float position[4]; } g_camera_l30_state;
 extern char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern float fast_arc_tan(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
 extern char *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
-extern void FastVecScale(void *, void *, float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
 extern char *part_spawn_trail_2(void *, void *, int, float);
 extern char *part_spawn_shockwave_ring(void *, void *, void *, int, float, int, int, int, int);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
 /* Spawns all the particles of a museum explosion: flash, sparks, smoke, debris and a shock ring. */

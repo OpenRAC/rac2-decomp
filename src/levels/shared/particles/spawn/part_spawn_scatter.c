@@ -1,5 +1,5 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "structs/moby.h"
 #include "structs/camera_view.h"
 #include "structs/particles/fading_puff.h"

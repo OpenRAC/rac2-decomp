@@ -1,15 +1,15 @@
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
+#include "game/math.h"
 /* Draws 40 quads from the level's quad table at the state object: refreshes the scale, spin and
    alpha, then transforms each quad's four corners. A unit of its own: its symbols mix macro addresses
    and $gp, and -frac2-hazard-labels keeps the label of the division guard on its padding nop. The
    non-clobbering copies write only private stack rows, so the state pointer read and its +0xE0
    address stay live through to func_L22_002F3B38's third argument. */
 
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
-
 
 typedef struct { s16 a; s16 b; } Pair;
 
@@ -35,14 +35,9 @@ extern Pair g_spinning_quad_corner_pairs[][4];
 
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
-extern u64 GetEffectTextureDescriptor(s32);
-extern void VU1_addGSregister(u16, u64);
 extern void func_L22_002F3B38(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 extern void FastVecScale(float, void *, void *);
-extern void draw_world_quad(void *, void *, s32);
 
 /* Advances the spin angle and pulsing alpha, then draws the 40 quads of the level's quad table,
    oriented with the boss moby and lifted along its up axis. Does nothing without a boss. */

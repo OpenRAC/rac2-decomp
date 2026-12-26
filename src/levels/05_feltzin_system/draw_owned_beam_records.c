@@ -1,17 +1,16 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
 /* Built with -G8 (the beam texture is reached through $gp) and -fno-strength-reduce, which
    keeps the record counter counting up as in retail. */
-#include "common.h"
 
 /* The 128 interpolation records of L05_004161B0.c: position, next, offset, origin, then the
    owner at +0x40; 0x50 bytes each. */
 extern char g_beam_records[];
 extern int g_beam_l05_strip_texture __attribute__((sda));
-extern float math_random_angle(void);
 /* func_L05_00416698(start, end, color, texture, width): the width is declared before the
    texture; each register bank keeps its order (a0-a3, f12). */
 extern void gfx_l05_draw_beam_strip(void *, void *, unsigned int, float, int);
-extern void gfx_draw_billboard_quad(void *, int, unsigned int, int, float, float, float);
 
 /* Draws a two-layer beam from position to next and four glow sprites at origin and next for
    every interpolation record the object owns. */

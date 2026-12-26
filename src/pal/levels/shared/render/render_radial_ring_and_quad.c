@@ -1,6 +1,8 @@
-#include "names.h"
-/* func_PAL_L00_003D6F08, the PAL copy of func_L00_003D2ED0: the same C, where scale D_L00_001B021C; scale D_L00_001B020C. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
+/* func_PAL_L00_003D6F08, the PAL copy of func_L00_003D2ED0: the same C, where scale D_L00_001B021C; scale D_L00_001B020C. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -26,17 +28,6 @@ extern float g_scrolling_ribbon_param_a __attribute__((sda)), g_scrolling_ribbon
 extern int g_effect_timer_limit_b __attribute__((sda)), g_effect_timer_limit_a __attribute__((sda));
 extern float g_effect_point_length __attribute__((sda)), g_effect_fade_alpha_scale __attribute__((sda));
 extern void DrawScrollingRibbonWithFadedEnds(void *, int, int, int, float, float, float);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecSub(void *, void *,void *);
-extern void FastVecAdd(void *, void *,void *);
-extern void FastVecCross(void *, void *,void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *,void *);
-extern void vec_add_random_offset(void *, float);
 extern void gfx_init_quad_packet_state(void *, int, int,int);
 extern void draw_world_quad(void *, void *, int);
 extern void VU1_addGSregister(int, int);

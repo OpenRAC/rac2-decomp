@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 
 /* func_00312D58 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy). */
 
 
 extern void *CreateMoby(int id);
-extern void hero_copy_field_to_moby(void *object);
-extern void set_moby_color(void *object, int a1, int a2, int a3);
-extern float math_random_angle(void);
+extern void moby_copy_hero_light(void *object);
 extern void func_002A0F48(void *object);
 
 typedef struct {
@@ -27,7 +27,7 @@ void *moby_spawn_scaled_effect(VecQuad *data, float scale)
     Object *object = (Object *)CreateMoby(0x307 /* moby class 775 */);
 
     if (object != 0) {
-        hero_copy_field_to_moby(object);
+        moby_copy_hero_light(object);
         set_moby_color(object, 0x28, 0x28, 0x46);
         object->scale = object->scale * scale;
         object->byte30 = 0xFF;

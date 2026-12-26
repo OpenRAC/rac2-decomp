@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/particles.h"
+#include "game/ui.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,13 +24,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/ui.h"
 
 extern void *object_init_type_pointer();
-extern void *sprite_construct();
 extern void *icon_construct();
-extern char *label_construct();
 extern u8 *keyframes_construct();
 extern u8 *morph_construct();
 extern char *meter_construct();

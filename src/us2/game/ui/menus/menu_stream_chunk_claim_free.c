@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/math.h"
 
 /* func_US2_002DF368, the USA v2.00 copy of func_002DE550: the same C, without
  * the first of the two calls to func_002DE6F0, whose result was unused. */
@@ -10,7 +11,6 @@ typedef struct {
 
 extern Slot g_menu_chunk_table[] __attribute__((sda));
 extern int menu_stream_chunk_get_size(int key);
-extern void FastMemSet(void *data, unsigned int tag, int size);
 
 int menu_stream_chunk_claim_free_us2(int mode)
 {

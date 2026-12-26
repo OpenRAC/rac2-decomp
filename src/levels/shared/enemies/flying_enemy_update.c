@@ -1,4 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/collision.h"
 /* func_L00_003D54B0 (levels 00 and 07; 4,424 bytes): family F28, the same body as func_00320550 (boot),
  * written from func_00322CC0 (src/game/enemies/robot_update.c).
  * D_L00_001A8F00 (the mode word) is reached through the address macro (MACRO_ADDR): lui/lw in flow,
@@ -6,52 +13,21 @@
  * func_0032C700 returns a pointer: a value-returning call sets $v0, which gives sched2
  * retail's `li.s $f12; li $v0,1; li.s $f13` before it.
  */
-#include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
 #include "structs/vector.h"
 
-
 extern int g_game_l00_mode MACRO_ADDR;
-extern SoundVoices g_sound_state;
 extern char g_default_vector[] __attribute__((sda));
 extern char g_str_flying_enemy_debug[];
 
 extern int robot_init_check_health(char *);
-extern void DeleteMoby(void *);
-extern int flag_set_second_pending(char *);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern float math_fabs(float);
-extern void moby_set_state(char *, int, int);
-extern void anim_start_blended(void *, int, int, int);
-extern int math_random_int_range(int, int);
-extern float vec_distance_xy(void *, void *);
-extern void *moby_get_hit(void *, u32, s32);
-extern int moby_dispatch_action_by_kind(char *, char *);
-extern int PlayMobySound(int, int, char *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void robot_spawn_death_debris(void *);
-extern void SetDeathBits(char *, int, int);
-extern int moby_step_at_own_position(char *);
-extern void moby_scale_owner_words_by_angles(char *, char *, char *, float, float, float);
-extern float moby_turn_toward_position(char *, char *, char *, float, float, float);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void snd_stop_voice(s32);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern void STUB_printf(const char *, ...);
-extern void euler_rotation_basis(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float vec_length_xy(void *);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern float fast_vec_dist(void *, void *);
-extern float FastDiffRots(float, float);
-extern int moby_turn_toward_target_and_step(char *, void *, float);
-extern int moby_step_controller(char *, void *, float);
 extern void part_spawn_joint_hit_effects(float, char *, void *, int);
 extern void gfx_register_overlay_draw_callback(void (*)(char *), char *);
 extern void robot_draw_joint_flash(char *);
@@ -103,7 +79,7 @@ void flying_l00_enemy_update(Moby *self)
         }
         break;
     case ROBOT_WAITS_TO_DROP: {
-        char *hit;
+        Moby *hit;
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
         if (vars->target_near == 1 && vars->may_fight != 0 && vars->falling == 0) {
@@ -120,7 +96,7 @@ void flying_l00_enemy_update(Moby *self)
         }
         hit = moby_get_hit(vars->hit_box, 0x10000, 0);
         if (hit != 0 && vars->info.hit_timer <= 0) {
-            vars->info.health -= *(float *)(hit + 0x2C);
+            vars->info.health -= hit->scale;
             vars->hit_box->hit_slot = 0xFF;
             vars->info.hit_timer = 0xF;
             if (vars->falling == 0) {
@@ -210,7 +186,7 @@ void flying_l00_enemy_update(Moby *self)
             moby_step_at_own_position(self);
         break;
     case ROBOT_HANGS:
-        moby_scale_owner_words_by_angles(self, vars->sway_phase, &vars->sway_phase[1], 0.06981318f, 0.052359886f, 0.013089972f);
+        moby_wobble(self, vars->sway_phase, &vars->sway_phase[1], 0.06981318f, 0.052359886f, 0.013089972f);
         break;
     case ROBOT_STARTS_FALL: {
         VoicePoolRow *slot = VOICE_ROW(vars->fall_sound);

@@ -3,6 +3,7 @@
 #include "pvars/orb.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/audio.h"
 extern char g_moby_group_flags[];
 extern char g_moby_nibble_table[];
 extern u8 g_moby_state_flags[] MACRO_ADDR;
@@ -17,9 +18,7 @@ extern void moby_set_state(void *,int,int), anim_start_blended(void *,int,int,in
 extern void gfx_draw_glowing_spark_rings(void *);
 extern float vec_distance_xy(void *,void *), vec_length_xy(void *);
 extern void FastVecSub(void *,void *,void *), clamp_vector_length(void *,void *,float), FastVecAdd(void *,void *,void *);
-extern int snd_play_from_class_bank(int,int,void *,int);
-extern int snd_play_from_global_bank(int, int, void *);
-extern void DeleteMoby(void *), value_set_entry_by_index(int, int);
+extern void DeleteMoby(void *), msg_box_show_short_text_id(int, int);
 extern int level_get_saved_count(void);
 /* Collectible that waits until the hero is close, then flies to the hero, shrinks, and is collected with a sound and a saved flag. */
 void orb_update(Moby *moby) {
@@ -52,7 +51,7 @@ void orb_update(Moby *moby) {
         hero_distance = vec_length_xy(to_hero);
         arrive_distance = 0.12f;
         if ((moby->state_time) < 180) {
-            if ((*(int *)((char *)(&g_hero.motion)+0x2214)) != 0x31)
+            if ((*(int *)((char *)(g_hero.motion.pos)+0x2214)) != 0x31)
                 fly_speed = g_orb_fly_speed_near * ((vars->base_speed) * 0.016666668f);
             else {
                 fly_speed = g_orb_fly_speed_far * ((vars->base_speed) * 0.016666668f);
@@ -89,7 +88,7 @@ void orb_update(Moby *moby) {
             if (!level_get_saved_count() && !g_item_enabled_flags[ITEM_MAPPER]) {
                 g_item_enabled_flags[ITEM_MAPPER] = 1;
                 snd_play_from_global_bank(1,0,0);
-                value_set_entry_by_index(0x1233,-1);
+                msg_box_show_short_text_id(0x1233,-1);
                 g_orb_update_flag = 1;
             }
         } else gfx_draw_glowing_spark_rings(moby);

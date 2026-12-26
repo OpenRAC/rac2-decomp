@@ -1,7 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 /* func_PAL_L01_0039BF70, the PAL copy of func_L01_00398B50: the same C, where 0.01666666753590107f
    becomes 0.020000001f. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -12,7 +15,6 @@ typedef struct DrawShrinkingMobyRingsVars {
     /* 0x34 */ f32 ring_radius;
 } DrawShrinkingMobyRingsVars;
 
-extern void FastVecSub(void *, void *, void *);
 typedef float RingVec[4] __attribute__((aligned(16)));
 typedef struct {RingVec v[4]; unsigned c[4]; float uv[4][2]; long g[4];} RingQuad;
 extern int g_shrink_ring_bits_a __attribute__((sda));
@@ -26,13 +28,6 @@ extern float g_shrink_ring_base_height __attribute__((sda));
 extern float g_shrink_ring_height_offset __attribute__((sda));
 extern float g_shrink_ring_v_table[] MACRO_ADDR;
 extern float g_hero_l01_reach_timer_a;
-extern void copy_matrix_rotation(void *,void *);
-extern long GetEffectTextureDescriptor(int);
-extern void vec_clamp_length(void *,float);
-extern unsigned FastTweenColor(unsigned,unsigned,float);
-extern void vec_store_helper(void *);
-extern void euler_rotation_basis(void *,void *);
-extern void gfx_transform_and_draw_entries(void *,int,void *,int,void *);
 /* Draws the moby's fading ring: four quads, one per row, repeated 32 times around it by the
  * batched draw, fading and growing as the radius in its vars shrinks. Row 0 takes the first
  * colour and the others the second. Adapted from RAC1 draw_moby_radius_ring (GPL-3.0). */
@@ -62,7 +57,7 @@ void DrawShrinkingMobyRings_pal(Moby *moby)
     if(alpha>1) alpha=1; else if(alpha<0) alpha=0;
     if(vars->ring_radius<1.15f) {
         float grow, shrink;
-        char *hero;
+        Hero *hero;
         FastVecSub(g_hero.motion.platform_delta,moby->position,((char *)&g_hero + 0x100)-0x80);
         hero=((char *)&g_hero + 0x100)-0x100;
         *(int *)((u8 *)hero + 0x108)=0;
@@ -74,9 +69,9 @@ void DrawShrinkingMobyRings_pal(Moby *moby)
         if(moby->state!=7 && moby->state!=8) {
             if(shrink<0.65f) {
                 float v=shrink*1.5384615659713745f;
-                *(short *)(hero+0x2500)=1;
-                *(float *)((u8 *)hero + 0x2024)=v;*(float *)((u8 *)hero + 0x2020)=v;*(float *)((u8 *)hero + 0x2028)=2-v;
-            } else *(short *)(hero+0x2500)=0;
+                hero->scale_sequence_step=1;
+                hero->body_scale[1]=v;hero->body_scale[0]=v;hero->body_scale[2]=2-v;
+            } else hero->scale_sequence_step=0;
         }
     }
     {

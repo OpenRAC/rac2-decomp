@@ -1,27 +1,22 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/animation.h"
 
-extern float IntToFloat(int);
 extern char *g_route_path_table[];
-extern void anim_sample_key_track(void *, void *, void *, void *, float, float);
 extern void func_002A05A8(void *);
 
-#include "include_asm.h"
 
-extern void *moby_get_hit(unsigned char *a0, int a1, int a2);
-
-extern void gfx_start_color_fade(unsigned char *a0, unsigned char *a1);
-
-extern void gfx_update_color_fade(unsigned char *a0, unsigned char *a1);
-
-extern void *CreateMoby(void *a0);
 
 extern void func_002A0F48(void *a0);
 
-extern int moby_count_group_not_in_state(void *a0, int a1);
-
-extern int math_random_int_below(int a0);
 
 extern void glow_ring_update_variant(unsigned char *a0);
 
@@ -32,65 +27,8 @@ extern void glow_ring_update_variant(unsigned char *a0);
 /* func_L04_003C8380 is in L04_003C8380-stream.c. */
 
 extern char g_camera_l04_position[];
-extern void vec_scale_to_length(char *, char *, float);
 extern float func_002A7878_range(float, float) __asm__("func_002A7878");
-extern float math_random_signed_float_range(float, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-extern int FloatToInt(float);
-extern void FastVecSub(void *, void *, void *);
-
-
-/* A moby class, as far as these functions read it. */
-typedef struct {
-    u8 pad00[0x0F];
-    u8 f0F;                     /* 0x0F */
-    int f10;                    /* 0x10: copied to the moby's +0x98 */
-    u8 pad14[0x24 - 0x14];
-    float scale;                /* 0x24 */
-    u8 pad28[0x40 - 0x28];
-    int f40;                    /* 0x40 */
-    u16 modeBits;               /* 0x44: the moby's initial mode bits */
-} MobyClass;
-
-/* The moby, as far as func_L04_003EDD40 and func_L04_003F9ED0 read it. */
-typedef struct Moby {
-    u8 pad00[0x10];
-    Vec4 position;               /* 0x10 */
-    u8 state;                   /* 0x20 */
-    u8 pad21[0x24 - 0x21];
-    MobyClass *mclass;          /* 0x24 */
-    u8 pad28[0x2C - 0x28];
-    float scale;                /* 0x2C */
-    u8 f30;                     /* 0x30 */
-    u8 f31;                     /* 0x31 */
-    s16 f32;                    /* 0x32 */
-    u16 modeBits;               /* 0x34 */
-    s16 f36;                    /* 0x36 */
-    u8 pad38[0x40 - 0x38];
-    u8 f40[4];                  /* 0x40 */
-    u8 pad44[0x61 - 0x44];
-    u8 f61;                     /* 0x61 */
-    u8 f62;                     /* 0x62 */
-    u8 pad63[0x68 - 0x63];
-    void *vars;                 /* 0x68: the instance data */
-    u8 pad6C[0x7F - 0x6C];
-    u8 f7F;                     /* 0x7F */
-    u8 pad80[0x98 - 0x80];
-    int f98;                    /* 0x98 */
-    u8 pad9C[0xA8 - 0x9C];
-    u8 impactSlot;              /* 0xA8 */
-    u8 padA9;
-    s16 oClass;                 /* 0xAA */
-    u8 padAC[0xB2 - 0xAC];
-    s16 uid;                    /* 0xB2 */
-    u8 padB4[0xB8 - 0xB4];
-    struct Moby *parent;        /* 0xB8 */
-    u8 fBC;                     /* 0xBC: func_L04_003F9ED0's hit: 1 surface, 2 moby */
-    u8 padBD[0xF0 - 0xBD];
-    Vec4 rotation;               /* 0xF0 */
-} Moby;
 
 
 /* What ref_L04_003EDD40_02 returns for a moby. */
@@ -153,18 +91,10 @@ typedef struct {
 } Collision;
 
 
-extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *, void *, float);
 /* The radius comes first: the EE ABI keeps the order within each register bank. */
 extern int coll_process_hit(float, void *, int, void *, void *);
-extern void reflect_vector(void *, void *, void *);
 extern void func_001290E0(void *, void *);
-extern void add_vectors(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float, float);
 extern void part_l04_spawn_burst_pal(void *, void *, int, int);
 extern Collision g_probe_hit;
 extern CollisionHit g_spark_origin_quad;
@@ -177,18 +107,7 @@ extern void ref_L04_003FA5A8_03(void *, void *, void *, void *, void *, void *, 
 /* func_L04_003FA7E0 is defined in L04_003FA7E0.c. */
 
 
-extern int PlayMobySound(int, int, char *);
-
 extern unsigned char *g_special_moby_list[];
-extern float FastDiffRots(float, float);
-extern float vec_distance_xy(void *, void *);
-extern float fast_vec_dist(char *, char *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastNormalizeAngle(float);
-extern float FastAddRotations(float, float);
-extern void QueueMobyImpact(void *, void *);
-extern void vec_build_spherical_offset(void *, float, float, float);
 
 /* The impact record func_002A8E20 queues: the layout of Rac2Impact32 in engine.h,
    rounded up to whole quadwords as its stack slot is. */
@@ -208,7 +127,7 @@ typedef struct {
    leaves an effect where one is blocked. gcse numbers the two spilled pointers in hash-bucket
    order, and retail's stack slots need at least 228 insns there: the argument locals, range
    and the initial values of angle, angle0, angle1, sign and i supply them, and leave no code. */
-void moby_damage_in_firing_cone_pal(unsigned char *moby, void *vars)
+void moby_damage_in_firing_cone_pal(Moby *moby, void *vars)
 {
     unsigned char *vars_bytes = vars;
     float radius = *(float *)(vars_bytes + 0x70) * *(float *)(vars_bytes + 0x7C);
@@ -219,28 +138,28 @@ void moby_damage_in_firing_cone_pal(unsigned char *moby, void *vars)
     void *ray_result = 0;
     int spark_kind = 8, spark_arg = 0;
     if (radius < 0.75f) radius = 0.75f;
-    n = coll_process_hit(radius, moby + 0x10, 16, *(void **)(vars_bytes + 0x74), 0);
+    n = coll_process_hit(radius, moby->position, 16, *(void **)(vars_bytes + 0x74), 0);
     for (count = 0; count < n; count++) {
         if (g_special_moby_list[count] == *(unsigned char **)(vars_bytes + 0x74)) continue;
         if (*(float *)(vars_bytes + 0x7C) > 0) {
-            angle = fast_arc_tan(*(float *)(g_special_moby_list[count] + 0x10) - *(float *)(moby + 0x10),
-                                  *(float *)(g_special_moby_list[count] + 0x14) - *(float *)(moby + 0x14));
-            if (FastDiffRots(angle, *(float *)(moby + 0xF8)) > 0.741765022277832f) continue;
-            angle = fast_arc_tan(vec_distance_xy(moby + 0x10, g_special_moby_list[count] + 0x10),
-                                  *(float *)(g_special_moby_list[count] + 0x18) - *(float *)(moby + 0x18));
-            if (FastDiffRots(angle, -*(float *)(moby + 0xF4)) > 0.523598849773407f) continue;
+            angle = fast_arc_tan(*(float *)(g_special_moby_list[count] + 0x10) - moby->position[0],
+                                  *(float *)(g_special_moby_list[count] + 0x14) - moby->position[1]);
+            if (FastDiffRots(angle, moby->rot[2]) > 0.741765022277832f) continue;
+            angle = fast_arc_tan(vec_distance_xy(moby->position, g_special_moby_list[count] + 0x10),
+                                  *(float *)(g_special_moby_list[count] + 0x18) - moby->position[2]);
+            if (FastDiffRots(angle, -moby->rot[1]) > 0.523598849773407f) continue;
         }
-        if (fast_vec_dist((char *)moby + 0x10, (char *)g_special_moby_list[count] + 0x10) > radius * 0.75f) {
+        if (fast_vec_dist(moby->position, (char *)g_special_moby_list[count] + 0x10) > radius * 0.75f) {
             B990Impact impact;
             impact.source = *(void **)(vars_bytes + 0x74);
             impact.flags = 0x230000;
             impact.unk18 = 2;
             impact.unk19 = 3;
-            impact.objectClass = *(unsigned short *)(moby + 0xAA);
+            impact.objectClass = moby->oclass;
             impact.strength = 1.0f;
             impact.unk20 = 0x230000;
-            angle = fast_arc_tan(*(float *)(g_special_moby_list[count] + 0x10) - *(float *)(moby + 0x10),
-                                  *(float *)(g_special_moby_list[count] + 0x14) - *(float *)(moby + 0x14));
+            angle = fast_arc_tan(*(float *)(g_special_moby_list[count] + 0x10) - moby->position[0],
+                                  *(float *)(g_special_moby_list[count] + 0x14) - moby->position[1]);
             impact.vector[0] = FastCos(angle);
             impact.vector[1] = FastSin(angle);
             impact.vector[2] = 1.0f;
@@ -257,12 +176,12 @@ void moby_damage_in_firing_cone_pal(unsigned char *moby, void *vars)
         for (i = 0; i < 5; i++) {
             angle0 = FastNormalizeAngle(IntToFloat(i) * sign * 0.1396263688802719f);
             angle1 = FastNormalizeAngle(IntToFloat(i + 1) * sign * 0.1396263688802719f);
-            vec_build_spherical_offset(ray[0], range, FastAddRotations(angle0, *(float *)(moby + 0xF8)), -*(float *)(moby + 0xF4));
-            vec_build_spherical_offset(ray[1], range, FastAddRotations(angle1, *(float *)(moby + 0xF8)), -*(float *)(moby + 0xF4));
-            add_vectors(ray[2], ray[0], moby + 0x10);
-            add_vectors(ray[2], ray[1], moby + 0x10);
+            vec_build_spherical_offset(ray[0], range, FastAddRotations(angle0, moby->rot[2]), -moby->rot[1]);
+            vec_build_spherical_offset(ray[1], range, FastAddRotations(angle1, moby->rot[2]), -moby->rot[1]);
+            add_vectors(ray[2], ray[0], moby->position);
+            add_vectors(ray[2], ray[1], moby->position);
             if (CollLine(ray[0], ray[1], ray_mask, *(void **)(vars_bytes + 0x74), ray_result)) {
-                vec_build_spherical_offset(ray[2], 0.40000004f, *(float *)(moby + 0xF8), -*(float *)(moby + 0xF4));
+                vec_build_spherical_offset(ray[2], 0.40000004f, moby->rot[2], -moby->rot[1]);
                 part_l04_spawn_burst_pal(&g_spark_origin_quad, ray[2], spark_kind, spark_arg);
             }
         }
@@ -273,34 +192,14 @@ void moby_damage_in_firing_cone_pal(unsigned char *moby, void *vars)
 /* func_L04_003FBD80 is in the sibling file L04_003C8380-g8.c (it stores through $gp). */
 
 
-
-
-
-extern int fast_dec_word_timer(void *);
-extern int FloatToInt(float);
-extern void DeleteMoby(void *);
 extern void StepAngleTowardTarget(void *, int, float, float);
-extern void snd_stop_voice(int);
-extern void gfx_add_draw_callback_second(void *, void *);
-extern void moby_damage_in_firing_cone_pal(unsigned char *, void *);
+extern void moby_damage_in_firing_cone_pal(Moby *, void *);
 extern void DrawDomeEffect(void);
-extern SoundVoices g_sound_state;
 extern int g_shield_dome_sound_handle __attribute__((sda));
 
 /* func_L04_00400AB0 and func_L04_00400D48 are in L04_003C8380-path-g8.c. */
 
-extern int GetFirstMobyInGroup(unsigned char **, int, int, int);
-extern int GetNextMobyInGroup(unsigned char **, unsigned char *, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void set_identity_matrix(void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern float math_fabs(float);
-extern int PlayMobySound(int, int, char *);
-extern float ApproachValue(float *, float, float);
 extern int FastDecTimer(short *);
 
-extern float fast_vec_dist(char *arg0, char *arg1);
 
 extern char *g_race_route_table[];

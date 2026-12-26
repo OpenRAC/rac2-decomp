@@ -684,7 +684,7 @@
 #define g_hero_anim_float_table              D_L08_002682A0
 #define g_hero_state_data_ptr                D_L08_00268430
 #define g_hero_l08_blend_table               D_L08_00268490
-#define g_item_stage_records                 D_L08_0026CCF0
+#define g_weapon_l08_table                   D_L08_0026CCF0
 #define g_tabora_effect_entries              D_L08_00288D10
 #define g_level_select_callback              D_L08_002917E0
 #define g_level_l08_select_sources           D_L08_00295D20
@@ -870,7 +870,7 @@
 #define emitter_alt_update                   func_L08_0042FAC0
 #define breakable_l08_update                 func_L08_0042FCE0
 #define part_spawn_attached_effect           func_L08_00435600
-#define moby_store_position_private          func_L08_004356A0
+#define moby_store_position_in_pvars         func_L08_004356A0
 #define target_l08_follower_update           func_L08_004356B8
 #define level_get_saved_count                func_L08_00435938
 #define mystic_handle_entity_list            func_L08_00435990

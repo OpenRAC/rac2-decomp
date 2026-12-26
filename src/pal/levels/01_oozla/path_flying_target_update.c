@@ -1,12 +1,15 @@
-#include "names.h"
-/* func_PAL_L01_003A9238, the PAL copy of func_L01_003A5BB8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0A18 becomes func_PAL_002B1588; rename func_002AC728 becomes func_PAL_002AD288; rename func_L01_003A6028 becomes func_PAL_L01_003A96A8; rename func_L00_00326110 becomes func_PAL_L00_003281C0. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/math.h"
+/* func_PAL_L01_003A9238, the PAL copy of func_L01_003A5BB8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0A18 becomes func_PAL_002B1588; rename func_002AC728 becomes func_PAL_002AD288; rename func_L01_003A6028 becomes func_PAL_L01_003A96A8; rename func_L00_00326110 becomes func_PAL_L00_003281C0. */
 #include "pvars/oozla_path_flying.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-
-extern void FastVecAdd(char *, char *, char *);
 
 /* func_L01_003B57A8 is defined in L01_003835D8.c. */
 
@@ -17,24 +20,12 @@ extern int g_flying_target_tick_count __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_flying_path_mode;
-extern void DeleteMoby(void *);
-extern float fast_vec_dist(void *,void *);
-extern float math_fabs(float);
 extern void path_sample_position(float,void *,int,void *,void *,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern void *moby_get_hit(void *,int,int);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern int snd_play_from_global_bank(int,int,int);
 extern void value_set_entry_by_index_pal(int,int);
-extern int flag_set_first_pending(void *);
 extern void part_spawn_explosion_with_sparks_pal(void *,void *,int,float,float);
-extern int PlayMobySound(int,int,void *);
-extern float FastAddRotations(float,float);
-extern float coll_probe_ground_height_below(void *,int,float);
-extern void moby_set_state(void *,int,int);
 extern void OozlaSpawnSplashParticles_pal(void *);
 extern void part_spawn_scaled_bolts_pal(void *,int,float);
-extern int fast_dec_word_timer(void *);
 /* Flies a target along its path. When it is shot it falls into the water, makes a splash and disappears (PAL version). */
 void path_flying_target_update_pal(Moby *moby)
 {

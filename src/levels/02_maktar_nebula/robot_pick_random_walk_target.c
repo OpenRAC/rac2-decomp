@@ -1,8 +1,7 @@
-#include "names.h"
+#include "common.h"
 /* Choose a randomized point around the supplied full vector and store it in the private state.
  * The shared helper transfers the complete aligned 16-byte input vector.
  */
-#include "common.h"
 #include "pvars/flamethrower_robot.h"
 #include "structs/moby.h"
 

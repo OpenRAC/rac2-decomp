@@ -1,18 +1,14 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
 
 extern CameraSystem g_camera_l00_state;
 extern char g_collision_position[];
 extern int g_cam_collision_point_mask __attribute__((sda));
 
-extern void FastVecSub(void *out, void *a, void *b);
-extern void FastVecAdd(void *out, void *a, void *b);
-extern float FastVecLength(void *v);
-extern void divide_vector_xyz(void *out, void *a, float f);
-extern int FloatToInt(float f);
-extern float IntToFloat(int v);
-extern int coll_test_point(void *pos, int a, void *b, float step);
 
 /* Moves the camera in radius-scaled steps and resolves up to six contacts per step.
  * Counterpart: RAC1 resolve_camera_movement_collisions. */

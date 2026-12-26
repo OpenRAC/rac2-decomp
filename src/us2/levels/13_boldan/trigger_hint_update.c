@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/audio.h"
+
 #include "pvars/trigger_hint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,8 +13,6 @@ extern u32 g_frame_counter[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] __attribute__((sda));
 extern s32 g_scene_trigger_flag[] __attribute__((sda));
 extern s32 g_hint_index;
-extern s32 IsPointInCuboid(void *a0, s32 a1);
-extern int snd_play_from_global_bank(s32 a0, s32 a1, s32 a2);
 extern void value_set_entry_by_index_us2(s32 a0, s32 a1);
 extern int subtitle_request_voice_line_us2(s32 a0, s32 a1);
 
@@ -36,7 +35,7 @@ void trigger_hint_update_us2(Moby *self)
     phase = state->phase;
     switch (phase) {
     case 0:
-        if (IsPointInCuboid(&g_hero.motion, state->cuboid_index_04) != 0 && g_hero.state.control_mode == HERO_MODE_GRIND)
+        if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_04) != 0 && g_hero.state.control_mode == HERO_MODE_GRIND)
             state->phase = 1;
         break;
     case 1:
@@ -51,7 +50,7 @@ void trigger_hint_update_us2(Moby *self)
         }
         break;
     }
-    if (IsPointInCuboid(&g_hero.motion, state->cuboid_index_00) == 0)
+    if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_00) == 0)
         return;
     timers = g_progress_statistics;
     if (*(u16 *)(timers + 0x1BC) != 0 && !(g_frame_counter[0] - *(u32 *)(timers + 0x1C0) > 0x69780))

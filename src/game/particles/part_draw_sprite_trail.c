@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/render.h"
+#include "game/particles.h"
 
 /* Small sprites along a line, and the sparks an object throws off. */
 /* KEPT: built with -frac2-qcopy, because retail keeps the addresses of the 16-byte copies in registers. */
@@ -8,8 +10,6 @@
 
 
 extern int g_hero_moby_default[];
-extern void gfx_draw_billboard_quad(void *position, unsigned int texture, unsigned int color, int blend, float size,
-                                    float to_camera, float angle);
 
 /* Draws a line of glowing sprites from a place on, one step apart. Their size goes from one value to another, and each
    is moved a little at random. */
@@ -40,8 +40,6 @@ void part_draw_sprite_trail(void *start, void *step, int count, unsigned int col
 
 /* Linker name of the table of places the sparks start at, from the moby. */
 extern float ref_L00_002E8F80_00[][4];
-extern void *part_spawn_trail(void *position, void *from, void *to, int start_color, int end_color, int timer,
-                              int duration, int size, int texture_flags);
 
 /* Throws six small sparks off a moby, each with a little random speed. rise is added to their upward speed. */
 void part_spawn_object_sparks(Moby *moby, float rise)

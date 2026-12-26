@@ -1,55 +1,31 @@
 #include "common.h"
+#include "enums/cheat.h"
 #include "pvars/enemy_hoverbike.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/collision.h"
+#include "game/particles.h"
 extern char ref_L04_00400EE0_00[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_race_time_ticks __attribute__((sda));
-extern u8 g_unlocked_item_flags[] __attribute__((sda));
+extern u8 g_cheats[] __attribute__((sda));
 extern float g_scratch_direction_quad[];
 extern char g_effect_default_params[] __attribute__((sda));
-extern float coll_probe_ground_height_below(char *, int, float);
-extern int GetCollHitMaterial(void);
-extern void set_identity_matrix(float *);
-extern void matrix_from_basis_rows(void *dst, void *src);
-extern void FastVecSub(float *out, float *a, float *b);
-extern void transform_vector(float *out, float *a, float *m);
-extern float math_fabs(float);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
-extern void FastVecScale(float *out, float *in, float scale);
-extern void FastVecAdd(float *out, float *a, float *b);
-extern void add_vectors(float *out, float *a, float *b);
-extern float FastVecDot(void *, void *);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
-extern void matrix_mul_vec3(float *out, float *in, void *m);
-extern float FastVecLength(float *);
 extern float math_approach_with_velocity(float *position, float target, float *velocity,
                            float acceleration, float damping, float limit, int direction);
 extern void hoverbike_select_route_point(u8 *, u8 *, int);
-extern float ApproachValue(float *value, float target, float step);
 extern void part_spawn_impact_smoke_and_sparks(Vec4 *, int, int, float, float);
-extern float IntToFloat(int);
 extern int vec_apply_scaled_value(u8 *, float);
-extern float math_lerp_float(float, float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void vec_clamp_length(float *p, float threshold);
-extern void moby_update_eased_node(void *a0, void *a1, int a2, float f12, float f13);
-extern int fast_dec_word_timer(void *);
-extern void part_l04_spawn_burst(Vec4 *, void *, int, int);
-extern void vec_scale_to_length(float *, float *, float);
 extern void mat_aim_with_spring(void *a0, void *a1, void *a2, void *a3, float f1, float f2, float f3);
-extern float FastAddRotations(float, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
 extern int ResolveVehicleMovementCollisions(u8 *, u8 *, u8 *, u8 *, Vec4 *, Vec4 *, Vec4 *, u8 *, int, int *,
                              float, float, float, float, float);
 extern int racer_is_in_jump_window(int a0, int a1, float f12);
 extern void *moby_get_hit(void *, int, int);
-extern void anim_start_blended(void *, int, int, int);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
 extern u8 *debris_spawn(u8 *, int, Vec4 *, u8 *, int, int, float, Vec4 *, char *, float, char *);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 /* Struct views for the rider lookup: retail schedules these loads as struct-field accesses
@@ -187,7 +163,7 @@ void hoverbike_update_racing_movement(Moby *object, EnemyHoverbikeVars *bike)
                           bike->near_hero != 0 ? rate * 0.5f : rate, 0.2f,
                           bike->near_hero != 0 ? 0.00277777785f : 0.00555555569f);
         }
-        if (((u8 *)bike->target)[0x20] == 2 && (u32)(((u8 *)bike->target)[0xBC] - 3) < 2) {
+        if (bike->target->state == 2 && (u32)(((u8 *)bike->target)[0xBC] - 3) < 2) {
             bike->speed_138 = 0.0f;
             speed = bike->speed_138;
         } else {
@@ -235,9 +211,9 @@ void hoverbike_update_racing_movement(Moby *object, EnemyHoverbikeVars *bike)
             *(VecQuad *)bike->velocity = (VecQuad)delta.q;
         }
     }
-    if (g_unlocked_item_flags[7] != 0) bike->child_turn.scale = 2.5f;
+    if (g_cheats[CHEAT_BIG_HEAD_ENEMIES] != 0) bike->child_turn.scale = 2.5f;
     else bike->child_turn.scale = 1.0f;
-    if ((u8 *)bike->child != 0) moby_update_eased_node((u8 *)bike->child, &bike->child_turn, 0, 0.08f, 0.5f);
+    if ((u8 *)bike->child != 0) joint_turn_update((u8 *)bike->child, &bike->child_turn, 0, 0.08f, 0.5f);
     if (!fast_dec_word_timer(&bike->knock_frames)) {
         FastVecScale(delta.f, (float *)bike->knock_direction, (float)bike->knock_frames * 0.025f);
         FastVecAdd((float *)bike->velocity, (float *)bike->velocity, delta.f);

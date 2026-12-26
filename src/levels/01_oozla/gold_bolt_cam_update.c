@@ -3,12 +3,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/math.h"
 
-extern float moby_get_anim_value(char *);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
 extern float FastCos(float), FastSin(float);
 extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
-extern void lerp_vector(void *, void *, void *, float);
 extern void object_copy_vector_to_selected(void *), cam_set_state_rotation(void *);
 extern char *g_swamp_patrol_positions __attribute__((sda));
 

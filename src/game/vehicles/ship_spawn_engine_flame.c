@@ -1,19 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 extern void vec_fast_helper_e(void *, unsigned long long);
-extern void scale_vector(void *, void *, float);
 extern void vec_copy_helper_b(void *, void *, void *);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern int FloatToInt(float);
-extern int FastTweenColor(int, int, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern float math_random_angle(void);
-extern void vec_clear_128(void *);
 extern void part_draw_sprite_trail(void *, void *, int, float, float, float, unsigned int);
 extern void part_update_effect_records(void *);
 extern void part_add_effect_record(void *, void *);

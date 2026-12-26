@@ -1,16 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/animation.h"
+
 #include "pvars/flashing_ring.h"
 #include "structs/moby.h"
 
 extern void moby_release_and_reset_impact_slot(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern void anim_start_immediate(char *, int, int);
-extern int fast_dec_word_timer(char *);
 extern const int g_flashing_ring_color_a __attribute__((sda));
 extern const int g_flashing_ring_color_b __attribute__((sda));
-extern int fast_dec_word_timer(char *);
 
 /* brings the ring out of the ground, then lets it spin and hand itself over */
 void flashing_ring_update_pal(Moby *moby)

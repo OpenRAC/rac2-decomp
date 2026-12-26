@@ -1,11 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/collision.h"
 
-extern void matrix_mul_vec3(float *, const float *, const float *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(float *, const float *, const float *);
-extern int coll_test_point(void *position, int flags, char *self, float radius);
 typedef struct {
     char pad[0x18];
     char *hit;

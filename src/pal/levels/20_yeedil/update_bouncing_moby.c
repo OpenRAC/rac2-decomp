@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/yeedil_boss.h"
@@ -14,13 +19,7 @@ typedef struct {
 extern float g_yeedil_grab_turn_scale __attribute__((sda));
 extern float g_yeedil_jump_velocity_scale __attribute__((sda));
 extern Rec_42550 *g_linked_moby_table;
-extern float ApproachValue(float *, float, float);
 extern void StepAngleTowardTarget(char *, int, float, float);
-extern float vec_distance_xy(char *, char *);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern float fast_arc_tan(float, float);
-extern int moby_start_effect_from_entry(char *, float);
-extern int PlayMobySound(int, int, char *);
 
 /* Makes the enemy fall and bounce on the ground while it turns toward the hero or its target. Returns 1 when the bouncing has stopped. (PAL) */
 int UpdateBouncingMoby_pal(Moby *moby) {
@@ -85,8 +84,6 @@ extern float g_yeedil_jump_small_angle __attribute__((sda));
 extern float g_yeedil_jump_angle __attribute__((sda));
 extern float g_yeedil_jump_accel __attribute__((sda));
 extern float g_yeedil_jump_height __attribute__((sda));
-extern void moby_set_controller_speed_limits(unsigned char *, float, float, float, float);
-extern float square_root(float);
 
 /* Gets the enemy ready to jump. It picks the turn speed, remembers the ground height and works out how fast to go up. (PAL) */
 void yeedil_boss_start_jump_pal(Moby *actor)

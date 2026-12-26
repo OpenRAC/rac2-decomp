@@ -2,6 +2,7 @@
    Its own unit for -fno-gcse: each loop loads the pool's address in its own preheader. The pool
    address is an int in the first loop so that the counter survives and the loop test stays on i. */
 #include "common.h"
+#include "vector_math.h"
 
 typedef struct {
     float v[4];
@@ -25,13 +26,9 @@ typedef struct {
 } F328Particle;
 
 extern F328Particle g_object_particles[300];
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float FastCos(float);
 extern void gfx_set_gs_register_constant(void);
 extern void stub_no_op(void);
 extern void gfx_draw_billboard_quad_with_uv(float, float, float, void *, int, float **);
-extern void FastVecAdd(void *, void *, void *);
 extern void part_draw_object_particle(char *);
 
 /* Draws every particle that belongs to an object, first as soft glows and then as flat quads. */

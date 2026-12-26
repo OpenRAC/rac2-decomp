@@ -1,6 +1,8 @@
 #include "common.h"
 #include "pvars/hoverbike_bomb.h"
 #include "structs/moby.h"
+#include "game/audio.h"
+#include "vector_math.h"
 
 /* func_L11_003DCEB0: a Joba moby's update. State 0 moves it along its velocity and, on a
    func_002761F8 hit, snaps to the hit point and switches to state 1; state 1 counts frames
@@ -16,10 +18,8 @@ extern u8 g_aim_position[];
 extern u8 g_identity_l11_matrix[] __attribute__((sda));
 extern s32 CollLine(void *, void *, s32, void *, s32);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern int PlayMobySound(s32, s32, u8 *);
 extern void DeleteMoby(u8 *);
 extern void *moby_get_hit(void *, int, int);
-extern void FastVecAdd(void *, void *, void *);
 extern void moby_set_state(void *, int, int);
 
 /* Updates the Hoverbike Race Bomb (moby class 2679). It flies along its path, lands on a

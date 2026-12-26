@@ -1,10 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
 /* func_PAL_002EF2D8, the PAL copy of func_002EE3B0: the same C, with the 60 Hz values scaled by 6/5
  * for 50 Hz and both rates multiplied by 1.2f at the end. */
-#include "common.h"
 
-extern char *moby_get_motion_data(unsigned char *);
-extern int follower_get_state(unsigned char *);
 extern float g_follower_height_scale __attribute__((sda));
 extern float g_follower_pull_speed __attribute__((sda));
 extern float g_follower_max_scale __attribute__((sda));

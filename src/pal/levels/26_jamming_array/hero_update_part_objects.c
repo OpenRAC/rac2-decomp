@@ -1,7 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 typedef struct {
     char pad[0x30];
@@ -20,17 +25,7 @@ extern unsigned int g_part_color_range[] __attribute__((sda));
 extern unsigned int D_L26_001A9428_gp SDATA(D_L26_001A9428);
 extern int g_part_kind_range[] __attribute__((sda));
 extern int D_L26_001A9430_gp SDATA(D_L26_001A9430);
-extern void anim_start_startup_animations(void);
 extern void update_equipment_pieces_pal(void *);
-extern void math_store_angle_update_result(char *, float *, int, int, float);
-extern void moby_transform_joint_point(char *, int, char *);
-extern void transform_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
-extern char *part_spawn_trail(void *, void *, void *, unsigned int, unsigned int, int, int, int, int);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
 
 /* func_PAL_L26_002FE890, the PAL copy of func_L26_002FCCC0: the same C, where the id 4000 call also
    requires D_001A79F0 != 51, its angle and the particle velocity scale by 6/5, the timer limit is 217
@@ -46,7 +41,7 @@ void hero_update_part_objects_pal(void) {
     Hero *hero;
     char **slot;
     char *object;
-    char *effect;
+    Particle *effect;
     unsigned int color;
     int kind;
     int duration;
@@ -85,7 +80,7 @@ void hero_update_part_objects_pal(void) {
                 size = (math_random_int_range(g_part_kind_range[4], g_part_kind_range[5]) * 5 + 2) / 6;
                 effect = part_spawn_trail(&position, &velocity, &acceleration, color, rgb,
                                        kind, duration, size, -1);
-                if (effect) effect[9] = FloatToInt(2.0f) - 16;
+                if (effect) effect->draw_range = FloatToInt(2.0f) - 16;
             }
         }
     }

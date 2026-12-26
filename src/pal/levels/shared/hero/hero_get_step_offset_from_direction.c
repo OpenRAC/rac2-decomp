@@ -1,7 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-
-extern int hero_classify_input_direction(void);
+#include "common.h"
+#include "game/hero.h"
 
 /* The offset that goes with the state func_L00_002C3A78 reports: none in state 2, 12 otherwise.
  * The zeroing block sits out of line, which -frac2-keep-block-order preserves; the delay-slot

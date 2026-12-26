@@ -1,22 +1,16 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "vector_math.h"
+
 #include "pvars/maktar_path_follower.h"
 #include "structs/moby.h"
 
 extern char g_camera_l02_position;
 extern char *g_route_polygons[];
-extern float math_fabs(float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void math_approach_target_with_braking(void *, float, float, float, float);
-extern void set_follow_camera_orbit_clamp_mode(int);
-extern void follow_camera_start_slide(void);
 extern float g_path_heading_easing_scale __attribute__((sda));
 extern char *g_route_polygons[];
 extern char *g_route_polygons[];
-extern float FastAddRotations(float, float);
 
 /* Updates the heading (float at +0x38 of the actor's state) from the path D_L02_001FF1C0[*state]:
    its first word is the point count and its 16-byte points start at +0x10. The segment runs from

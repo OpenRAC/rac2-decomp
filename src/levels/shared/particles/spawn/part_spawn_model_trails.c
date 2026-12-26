@@ -1,12 +1,14 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 typedef float TrailVector[4] __attribute__((aligned(16)));
 /* Compiles only while a point is 16 bytes. */
 typedef char PointExtent[sizeof(Vec4f) == 16 ? 1 : -1];
 
-/* What is behind moby_get_private_value_4, as far as this function reads it. */
+/* What is behind moby_get_hit_reaction, as far as this function reads it. */
 typedef struct {
     u8 unk_00[0x19];
     u8 shape_mask; /* where points may be placed (assumed) */
@@ -22,10 +24,7 @@ typedef struct {
 #define PER_FRAME 0.016666668f /* 1 / 60: the speeds are in units a second */
 #define TO_RADIANS 0.017453294f
 
-extern char *moby_get_private_value_4(u8 *moby);
 extern int coll_scatter_points_in_shapes(float density, char *moby, int limit, Vec4f *out, int mask);
-extern void *part_spawn_trail(void *position, float *start_velocity, float *end_velocity, int start_color,
-                              int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 extern float D_L00_001B0660_gp SDATA(D_L00_001B0660); /* points for each unit (assumed) */
 extern int D_L00_001B0664_gp SDATA(D_L00_001B0664); /* texture */
 extern float D_L00_001B0668_gp SDATA(D_L00_001B0668); /* smallest size */
@@ -53,7 +52,7 @@ void part_spawn_model_trails(u8 *moby, const TrailColors *colors, float opacity)
     u32 full_color;
     int count, i, start_color, end_color, mid_frames;
 
-    model = (const ModelInfo *)moby_get_private_value_4(moby);
+    model = (const ModelInfo *)moby_get_hit_reaction(moby);
     if (model == 0) {
         return;
     }

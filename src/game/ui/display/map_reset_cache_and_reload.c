@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/menu.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 /* Map cache reset: calls the boot-only stub func_00298170, which is defined
  * in 00294BC8.c, so this level-placed body lives in a unit of its own. */
@@ -10,11 +12,8 @@ extern int g_map_overlay_state[];
 extern void map_empty_stub(void);
 extern MenuSystem g_menu_system;
 extern void map_layout_markers(int, int);
-extern int load_read_disc_with_pause(void *, int, int);
-extern short snd_pump_music_and_disc_read(int);
 extern int gfx_send_buffer_slot_records(int, int, int, int);
 extern int gfx_upload_records_to_buffer_slot(int, int, int, int, int);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 
 /* resets the map's cache slots and reloads the current level's entry */
 typedef struct { int sector, size; } MapFile;

@@ -1,19 +1,11 @@
 #include "common.h"
 #include "pvars/chainblade.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/math.h"
 
-extern float vec_distance_xy(char *, void *);
-
-extern void transform_vector(void *, void *, void *);
-
-extern void moby_transform_joint_point(char *, int, void *);
-
-
-extern int math_random_int_below(int);
-
-extern void gfx_l00_draw_billboard_quad(void *, int, float, float);
-
-extern void vec_clear_128(void *);
 
 extern float g_chainblade_debris_offset_a[4] SDATA(D_L02_001B02C0);
 extern float g_chainblade_debris_offset_b[4] SDATA(D_L02_001B0200);
@@ -30,13 +22,6 @@ extern float g_chainblade_debris_jitter_a __attribute__((sda));
 extern char g_chainblade_spawn_record_a[] SDATA(D_L02_001B0230);
 extern char g_chainblade_spawn_record_b[] SDATA(D_L02_001B0260);
 extern char g_camera_l02_position[];
-extern float FastVecLength(void *);
-extern float math_random_float_range(float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_add_random_offset(void *, float);
-extern void *enemy_spawn_record(void *, void *, void *, int, int);
 
 extern int g_chainblade_landing_point __attribute__((sda));
 

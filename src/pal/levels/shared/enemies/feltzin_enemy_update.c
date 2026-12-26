@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+
 #include "pvars/space_enemy.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -16,29 +19,16 @@ typedef struct Sub {
       char *target;
 } Sub;
 extern char *g_feltzin_target_mobys MACRO_ADDR;
-extern SoundVoices g_sound_state;
 extern void *state_get_stored_pointer_value(char *);
-extern Sub *moby_get_motion_data(char *);
 extern void moby_init_state_and_position_pal(char *);
-extern void vec_clear_128(void *);
 extern void level_append_object(char *, void *, int, int);
 extern void moby_l00_update_empty_3(void);
-extern void AttachManipulator(char *, int, void *);
 extern void follower_l05_update_pal(char *);
-extern int moby_process_collision_hit(char *, int, int, int);
-extern void moby_check_player_in_view_and_range(char *, int, float);
-extern float fast_vec_dist(void *, void *);
-extern int math_random_int_below(int);
-extern int snd_play_from_class_bank(int, int, char *, int);
-extern int follower_get_state(char *);
-extern float FastSin(float);
-extern float FastCos(float);
 extern void moby_spawn_effect_after_guards_pal(Moby *);
 extern int moby_can_take_next_step(char *);
 extern int list_count_objects_matching_value(char *, int);
 extern void moby_l05_set_state_value(char *, int);
 extern void follower_start_wander_pal(char *);
-extern int fast_dec_word_timer(void *);
 extern void feltzin_enemy_spawn_exhaust_pal(char *);
 
 /* The object's update: on its first frame it sets itself up; afterwards, while its record is

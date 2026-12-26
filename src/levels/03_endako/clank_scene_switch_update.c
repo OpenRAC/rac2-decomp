@@ -112,7 +112,7 @@ void clank_scene_switch_update(Moby *moby)
     }
     case 1:
         if (!g_game_flag_table.first
-            && func_321988(&g_hero.motion, vars->cuboid_index)
+            && func_321988(g_hero.motion.pos, vars->cuboid_index)
             && func_2F5010(g_str_clank_scene_key, 0x31)) {
             func_2F5158(g_str_clank_scene_key);
             func_371D60(object_restore_linked_after_scene, moby);

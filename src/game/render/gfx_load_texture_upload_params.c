@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 /* Reads `count` records of four words (two scaled positions and two ids) into the shared
    table of 16-byte entries, resetting the table cursor first. */
 typedef struct {
@@ -15,7 +16,6 @@ typedef struct {
 
 extern int g_gfx_entry_count __attribute__((sda));
 extern Entry g_texture_upload_params[];
-extern short log2dim(int);
 
 /* Reads `count` records of four words into the texture upload table: two addresses or offsets
    stored in 16-byte units, then the width and height stored as base-2 logarithms. Clears each

@@ -115,4 +115,6 @@ typedef struct {
 /* Buttons as they stand in the `pressed` half of a pair */
 #define PAD_IN_PRESSED(buttons) ((u64)(buttons) << 32)
 
+extern PadState g_pad_state;
+
 #endif /* STRUCTS_PAD_H */

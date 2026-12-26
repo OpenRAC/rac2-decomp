@@ -1,12 +1,12 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 #define DROP_COUNT 16
 #define RING_COUNT 16
 
 /* A random direction (not even: the pitch is random too), with a random length. */
-extern Particle *part_spawn_water_drop(void *position, void *velocity, int mode, int frames);
 extern Particle *part_spawn_random_tinted_effect(void *position, void *velocity, float *surface_z, float size,
                                                  float rate);
 

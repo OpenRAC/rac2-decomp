@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
 extern void swamp_beast_collect_nearby(void *, void **, int *);

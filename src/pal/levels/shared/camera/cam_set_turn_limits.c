@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/moby.h"
 #include "structs/camera.h"
 extern char *g_follow_camera_object;

@@ -1,6 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/impact.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -26,21 +32,10 @@ extern s32 g_hero_l19_mode __attribute__((sda));
 extern s32 g_hero_l19_busy_flag __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
-extern float fade_get_value(void);
 extern float fade_reduce_value_pal(float);
-extern s32 FloatToInt(float);
-extern void hero_clear_tracked_slots(void);
-extern void FastVecSub(void *, void *, void *);
 extern void hero_build_relative_point(void *, s32, float, float, float);
 extern s32 hero_l19_set_move_state_pal(s32, s32);
-extern u8 *moby_get_hit(u8 *, s32, s32);
 extern void AdjustPlayerHealth_pal(s32);
-extern int hero_play_sound(s32, s32);
-extern void hero_flatten_push_vector(void *, s32, float, float);
-extern void cam_scale_view_space_height(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern float ApproachValue(float *, float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Applies a contact push to the hero from the moby it touches: checks it may push, then knocks the hero back or hurts it (PAL: 50 Hz speeds). */
@@ -122,10 +117,10 @@ s32 hero_l19_apply_contact_push_pal(s32 apply) {
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
             && !(entry->unk_24 & 8)) {
-            u8 *effect_slot = moby_get_hit(g_hero.moby, 1, 0);
+            Impact *effect_slot = moby_get_hit(g_hero.moby, 1, 0);
 
             if (effect_slot != 0) {
-                AdjustPlayerHealth_pal(FloatToInt(*(float *)(effect_slot + 0x2C)));
+                AdjustPlayerHealth_pal(FloatToInt(effect_slot->damage));
             }
             if (g_hero.health.hp == 0) {
                 hero_l19_set_move_state_pal(HERO_STATE_HURT, 1);

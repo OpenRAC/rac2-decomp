@@ -1,9 +1,10 @@
 /* Sparkles at a moby, a flag of a linked moby, and the sprites of a lock-on. */
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 /* ---- Sparkles ---- */
 
@@ -81,7 +82,6 @@ void moby_set_linked_flag(void)
 extern float g_lock_on_sprite_angle __attribute__((sda));
 extern char g_emitter_origin[] __attribute__((sda));
 extern void gfx_draw_owner_effect_slots(void *owner);
-extern void gfx_draw_billboard_quad(char *position, int texture, unsigned int color, int, float size, float, float);
 
 /* Draws the effects of an owner and the three sprites of its lock-on, which pulse together. */
 void lock_on_draw_sprites(void *owner)

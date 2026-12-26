@@ -1,16 +1,9 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
-extern float math_fabs(float);
 extern float math_closest_point_on_segment_2d(float *, const float *, const float *, const float *);
-extern float vec_distance_xy(const void *, const void *);
-extern float fast_vec_dist(const void *, const void *);
-extern void LerpVector4(void *, const void *, const void *, float);
-extern void FastVecSub(void *, const void *, const void *);
-extern void vec_scale_to_length(void *, const void *, float);
-extern float FastVecDot(const void *, const void *);
-extern void FastVecScale(void *, const void *, float);
-extern void FastVecAdd(void *, const void *, const void *);
 extern float vec_measure_distance_with_height(void *, void *, float);
 
 /* Return the distance to the segment and write the nearest projected point. */

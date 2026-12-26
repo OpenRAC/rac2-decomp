@@ -4,12 +4,16 @@
 #include "structs/hero.h"
 #include "pvars/museum_info.h"
 #include "structs/pad.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
 
 /* Reloaded at each search step in retail. */
 extern struct { char pad[0x230]; int selected; } g_menu_l30_state;
 
-extern int math_random_int_range(int, int);
-extern float math_random_angle(void);
 extern void gfx_draw_beam_quads_glows(void *, int, float, int, float, float, int, int, void *);
 extern float g_dust_puff_scale __attribute__((sda));
 extern float g_dust_puff_scale_mul __attribute__((sda));
@@ -27,13 +31,8 @@ extern char g_str_museum_look_debug[];
 
 extern void STUB_printf(const char *, ...);
 extern void func_001163A0(unsigned int);
-extern int math_random_int_below(int);
-extern void moby_set_state(u8 *, int, int);
-extern void math_update_wrapped_angle_offset(u8 *, u8 *, u8 *, float, float, float);
-extern float FastAddRotations(float, float);
 
 
-extern PadState g_pad_state;
 extern float g_museum_water_offset;
 extern int g_current_map_index;
 extern float g_museum_water_ripple_timer __attribute__((sda));
@@ -49,8 +48,6 @@ extern float g_museum_water_dome_height __attribute__((sda));
 extern int g_museum_water_current_buffer __attribute__((sda));
 extern float g_museum_water_grids[][24][24];
 
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void museum_water_init_grid(void);
 extern void museum_water_step_shape(void);
@@ -59,10 +56,6 @@ extern void RaiseMuseumHeightFieldDome(int, int, float, float);
 extern void DrawMuseumWaterGrid(void *);
 
 extern char *g_museum_entries __attribute__((sda));
-extern void anim_start_blended(void *, int, int, int);
-extern void cam_reset_entry(int);
-extern int TryClaimNotice(int, int, int);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
 extern void museum_info_stand_advance_state(char *);
 
 /* Updates the museum water pool (moby class 4504). It sets up the water surface, then ripples it, adds drops and draws it every frame. */
@@ -133,7 +126,7 @@ void museum_random_look_update(Moby *object) {
     } else {
         float f0 = g_museum_look_param;
 
-        math_update_wrapped_angle_offset(object, &state->bob_phase, &state->bob_offset, g_museum_look_angle_rate,
+        moby_bob(object, &state->bob_phase, &state->bob_offset, g_museum_look_angle_rate,
                       f0 * 0.000290888245f, state->height);
         object->rot[2] =
             FastAddRotations(object->rot[2], 0.01745329424738884f);
@@ -190,10 +183,10 @@ void museum_info_stand_update(Moby *object) {
         if (hero->ground_moby == object && hero->grounded_frames != 0) {
             TryClaimNotice(8, id, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
-                char *entry = g_museum_entries + (state->entry << 8);
+                Moby *entry = g_museum_entries + (state->entry << 8);
 
                 museum_info_stand_advance_state(entry);
-                hero_reset_position_and_direction(entry + 0x10, entry + 0xF0, 0x6F, 1);
+                hero_reset_position_and_direction(entry->position, entry->rot, 0x6F, 1);
                 hero->hide_hero = 1;
             }
         }
@@ -214,23 +207,23 @@ void museum_info_stand_update(Moby *object) {
 }
 
 /* Spawns two puffs of dust at the object's position, each with a random size. */
-void part_spawn_dust_puff_pair(char *object) {
+void part_spawn_dust_puff_pair(Moby *object) {
     int value;
     int value2;
     float scale;
     float scale2;
     float random;
     scale = g_dust_puff_scale;
-    scale *= *(float *)(object + 0x2C);
+    scale *= object->scale;
     value = math_random_int_range(95, 111);
     random = math_random_angle();
-    gfx_draw_beam_quads_glows(object + 0x10, g_dust_puff_effect_main, scale, value, random, 1.0f, g_dust_puff_beam_flags, 2, object);
+    gfx_draw_beam_quads_glows(object->position, g_dust_puff_effect_main, scale, value, random, 1.0f, g_dust_puff_beam_flags, 2, object);
     scale2 = g_dust_puff_scale;
-    scale2 *= *(float *)(object + 0x2C);
+    scale2 *= object->scale;
     scale2 *= g_dust_puff_scale_mul;
     value2 = math_random_int_range(111, 127);
     random = math_random_angle();
-    gfx_draw_beam_quads_glows(object + 0x10, g_dust_puff_effect_side, scale2, value2, random, 1.0f, g_dust_puff_beam_flags_alt, 2, object);
+    gfx_draw_beam_quads_glows(object->position, g_dust_puff_effect_side, scale2, value2, random, 1.0f, g_dust_puff_beam_flags_alt, 2, object);
 }
 
 extern float g_museum_water_blend_t __attribute__((sda));

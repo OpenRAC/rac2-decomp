@@ -1,15 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/armed_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 extern void armed_enemy_release_held_object(char *, VecQuad *);
-extern void vec_random_direction(char *, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern char *part_spawn_flying_fragment_pal(char *, int, char *, char *, int, int, float *, void *, void *, float);
-extern void DeleteMoby(char *);
 extern char g_zero_l02_vector[] __attribute__((sda));
 
 /* When the actor is drawn and still holds its sub-object, builds a vector from 0.1 and 1/6,

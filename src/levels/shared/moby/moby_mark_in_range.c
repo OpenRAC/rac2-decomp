@@ -1,10 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 extern char *g_moby_list_cursor;
 extern float g_creature_activate_distance __attribute__((sda));
-extern float vec_distance_xy(void *, void *);
-extern int FloatToInt(float);
 
 /* Same body as func_L08_003C63F0, with this function's own callees. */
 extern float g_moby_mark_range_distance __attribute__((sda));

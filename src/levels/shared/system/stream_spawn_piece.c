@@ -1,9 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/part_l16_spawn_explosion_burst.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/moby.h"
 typedef struct { Vec4 row[3]; Vec4 position; } Frame;
 typedef struct {
     Vec4 vertex[4];
@@ -13,21 +16,8 @@ typedef struct {
 } RenderPacket;
 
 extern Vec4 g_stream_billboard_quad_corners[4];
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void gfx_world_to_screen_unit(int, float *, float *);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
 
-extern void FastVecSub(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecCross(char *, char *, char *);
-extern void draw_world_quad(char *, int, int);
 extern char g_stream_billboard_camera_block[];
 
 
@@ -47,7 +37,6 @@ extern char *g_hero_l05_moby;
 
 extern int FastDecTimer(void *);
 
-extern void DeleteMoby(void *);
 
 /* The call target and the callback it registers are not the same function in
    every level this unit is placed in, so neither name may state an address. */
@@ -64,8 +53,6 @@ extern int ref_L05_0042E4E8_01(void *, void *);
 /* func_L05_00428518 is defined in L05_00428518-g8.c. */
 
 /* func_L05_00428AC8 is defined in L05_00428AC8-g8.c. */
-
-
 
 
 /* func_L05_0042B2C0 is defined in L05_0042B2C0-strip-g8.c. */
@@ -356,8 +343,6 @@ typedef struct { char data[128]; } InstanceRecord;
 extern ModelSlot *g_path_l05_entry_table MACRO_ADDR;
 extern ModelRecord *g_feltzin_target_mobys MACRO_ADDR;
 extern InstanceRecord *g_linked_point_table MACRO_ADDR;
-extern int IsPointInCuboid(void *, int);
-extern float FastVecDot(char *, char *);
 /* Returns 1 if the camera position or its target moby lies in one of the path entry's twelve
    linked cuboids whose first axis has a positive dot product with the camera's first vector,
    else 0. */

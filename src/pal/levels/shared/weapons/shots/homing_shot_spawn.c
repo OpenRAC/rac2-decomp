@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/homing_shot.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -8,25 +11,13 @@
 #include "structs/vector.h"
 extern char g_camera_l00_position[];
 extern void func_002A0F48(void *);
-extern void FastVecScale(char *, char *, float);
-extern float math_random_angle(void);
 extern unsigned char g_kilonoid_weapon_index;
-extern WeaponRow g_weapon_l00_table[];
 extern char g_hero_l00_position[];
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern char *moby_get_private_value_0(void *);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void vec_add_transformed_or_copy(void *, void *, void *);
 extern void moby_pulse_axis_scale(void *);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern float math_random_float_range(float, float);
 
 /* Allocate a projectile and initialize its position, velocity and random phases. */
-char *homing_l00_shot_spawn_pal(char *position, char *source, char *target)
+char *homing_l00_shot_spawn_pal(char *position, char *source, Moby *target)
 {
     Vec4 vec_a,vec_b,vec_c,vec_d;
     Moby *object = CreateMoby(0xCBB);
@@ -61,10 +52,10 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, char *target)
                 qcopy(object->position,position);
             } else {
                 if(target) {
-                    qcopy(&vec_a,target+0x10);
-                    private_data=moby_get_private_value_0(target);
+                    qcopy(&vec_a,target->position);
+                    private_data=moby_get_target_info(target);
                     if(private_data) {
-                        gravity_get_up_direction(target+0x10,&vec_b,1);
+                        gravity_get_up_direction(target->position,&vec_b,1);
                         FastVecScale((char *)&vec_b,(char *)&vec_b,*(float *)(private_data+0x10));
                         FastVecAdd(&vec_a,&vec_a,&vec_b);
                     }
@@ -84,7 +75,7 @@ char *homing_l00_shot_spawn_pal(char *position, char *source, char *target)
         object->state=0;
         state->target=target;
         if(target) {
-            private_data=moby_get_private_value_0(target);
+            private_data=moby_get_target_info(target);
             if(private_data) *(unsigned short *)(private_data+0x1E)|=0x80;
         }
         state->speed=0.0f;

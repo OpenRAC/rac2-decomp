@@ -2,6 +2,7 @@
 #include "pvars/spinning_parts_group.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
 
 typedef struct {
     float x, y, z, w;
@@ -12,8 +13,6 @@ extern Rec32 *g_sky_records;
 extern u8 *g_record_table;
 extern u8 *g_actor_shared_state;
 extern float g_spinning_parts_timer_rate __attribute__((sda));
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 
 /* Spins a group of parts: doubles their weight at the start, then turns them every frame. */
 void spinning_parts_group_update_pal(Moby *moby) {

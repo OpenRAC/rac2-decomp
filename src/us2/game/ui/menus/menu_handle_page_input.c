@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
 
 extern int g_menu_input_flags;
 extern int g_menu_input_flags;
@@ -21,7 +22,6 @@ int controls_page_update_us2(void) {
 }
 
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
 extern void resident_controls_screen_draw(void);
 void SetupGifPaging(long);
 void DoGifPaging(void);

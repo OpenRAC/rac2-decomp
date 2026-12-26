@@ -1,5 +1,12 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
 
 /* Barlow's copy of the hero's ground probe. Adapted from OpenRAC/rac1-decomp
  * src/overlays/l12_hoven/hero_movement.c, Hero_ProbeGround (GPL-3.0), and retail. */
@@ -21,29 +28,9 @@ extern int g_hero_l04_lock_flag_a __attribute__((sda));
 extern int g_hero_l04_lock_flag_b __attribute__((sda));
 extern int D_L04_001A8FF0_gp SDATA(D_L04_001A8FF0);
 
-extern float math_fabs(float);
-extern void vec_clear_128(void *);
-extern int hero_is_in_special_kind_or_mode(void);
-extern void BuildOffsetVectorPair(void *, void *, int, float, float);
 extern int CollLine(void *, void *, int, int, int);
 extern int func_L00_002E2048(void);
-extern short GetCollHitMaterial(void);
-extern float coll_get_ground_height_at_position(void *, void *);
-extern int moby_is_in_special_class_range(void *);
-extern unsigned char *moby_get_private_value_0(void *);
-extern unsigned char *moby_get_private_value_2(void *);
-extern float gravity_get_center_distance(void *);
-extern float fast_vec_dist(void *, void *);
 extern void func_001290E0(void *, void *);
-extern float cam_get_view_space_angle(void *);
-extern float fast_arc_tan(float, float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void vec_compute_flat_direction_from_point(void *, void *, int);
-extern f32 ApproachValue(void *, float, float);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void hero_compute_angles_to_local_dir(void *, void *);
 extern void hero_build_relative_offset(void *, float, float, float, int);
 
 /* Looks for the ground under the hero each frame, records its slope and type, and sets the gravity direction. */
@@ -118,11 +105,11 @@ void Hero_ProbeGround(void)
         if (moby_is_in_special_class_range(hit->moby)) {
             g_hero.on_no_walk_moby = 1;
         }
-        flags = moby_get_private_value_0(hit->moby);
+        flags = moby_get_target_info(hit->moby);
         if (flags && (*(unsigned short *)(flags + 0x1E) & 8)) {
             g_hero.on_no_walk_moby = 1;
         }
-        flags = moby_get_private_value_2(hit->moby);
+        flags = moby_get_ride(hit->moby);
         if (flags && (*(int *)(flags + 0x3C) & 8)) {
             g_hero.on_no_walk_moby = 1;
         }
@@ -133,12 +120,12 @@ void Hero_ProbeGround(void)
         if (g_hero_l04_lock_flag_a) {
             g_hero.ground_z = gravity_get_center_distance(hit->point);
         }
-        g_hero.ground_distance = fast_vec_dist((&g_hero.motion), (g_hero.ground_point));
+        g_hero.ground_distance = fast_vec_dist((g_hero.motion.pos), (g_hero.ground_point));
         *(int *)&g_hero.ground_moby = (int)hit->moby;
         func_001290E0((g_hero.ground_normal), hit->normal);
         g_hero.ground_slope = cam_get_view_space_angle(hit->normal);
         g_hero.downhill_yaw = fast_arc_tan(hit->normal[0], hit->normal[1]);
-        FastVecSub(geom, (g_hero.ground_point), (&g_hero.motion));
+        FastVecSub(geom, (g_hero.ground_point), (g_hero.motion.pos));
         if (FastVecDot(geom, (g_hero.ground_normal)) > 0.0f) {
             g_hero.ground_distance = -g_hero.ground_distance;
         }
@@ -167,7 +154,7 @@ tail:
         break;
     case HERO_GRAVITY_OPPOSITE_GROUND_NORMAL:
         if (g_hero_l04_lock_flag_b) {
-            vec_compute_flat_direction_from_point((&g_hero.motion), (g_hero.gravity_dir), 0);
+            vec_compute_flat_direction_from_point((g_hero.motion.pos), (g_hero.gravity_dir), 0);
         } else if (g_hero.gravity_override[3] != 0.0f) {
             ApproachValue(&g_hero.gravity_override[3], 0.0f, 1.0f);
             qcopy((g_hero.gravity_dir), (g_hero.gravity_override));
@@ -181,7 +168,7 @@ tail:
         if (g_hero.motion.gravity_point[3] > 0) {
             sign = 1.0f;
         }
-        FastVecSub((g_hero.gravity_dir), (g_hero.motion.gravity_point), (&g_hero.motion));
+        FastVecSub((g_hero.gravity_dir), (g_hero.motion.gravity_point), (g_hero.motion.pos));
         vec_scale_to_length((g_hero.gravity_dir), (g_hero.gravity_dir), sign);
         break;
     }

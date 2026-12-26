@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* The first table column uses a GP address; the other columns use absolute
  * addresses. Keep the compiler at -G8 and assemble with -G64 for this table. */

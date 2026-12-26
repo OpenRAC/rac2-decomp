@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 extern int g_game_l00_mode __attribute__((sda));
 extern void gfx_set_clamped_view_distance(float value);
-extern float math_fabs(float value);
 
 /* Slides an object back and forth along one axis and shrinks it near both ends (PAL: 50 Hz speed). */
 void sweeping_scale_update_pal(Moby *moby)

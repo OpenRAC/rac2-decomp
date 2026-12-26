@@ -1,15 +1,12 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "game/hero.h"
+#include "game/math.h"
 
 extern unsigned int g_pad_pressed_flags[];
 extern int ref_L00_002CA898_00(int, int);
 
-extern void hero_resolve_stick_direction(int, float);
-extern void set_hero_animation(int, int, float);
-extern void hero_select_anim_frame(int, int);
 extern int ref_L00_002CA898_01(int);
-extern void vec_clamp_length(void *, float);
 extern int g_hero_landing_anim_id __attribute__((sda));
 
 /* Picks what the hero does next after a landing or a stop, such as starting to run or idling. */

@@ -2,13 +2,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern float FastVecDot(void *,void *);
-extern float FastVecLength(void *);
-extern float math_fabs(float);
-extern float FastDiffRots(float,float);
+#include "vector_math.h"
+#include "game/math.h"
 /* Partial external field views; original complete object sizes are unknown. */
 typedef struct { unsigned char prefix[0x158];float heading;unsigned char gap15C[0x34];char *target; } CameraTargetView;
 extern CameraTargetView g_camera_target_view;

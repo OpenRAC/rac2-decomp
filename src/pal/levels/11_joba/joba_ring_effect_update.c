@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 typedef struct {
     float points[8][4];
@@ -16,17 +18,6 @@ typedef struct {
     float fA4;
 } JobaRingState;
 extern Moby *g_damage_target_list[];
-extern float fast_vec_dist(void *, void *);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float fast_subtract_rotations(float, float);
-extern float math_random_signed_float_range(float, float);
-extern void gfx_add_draw_callback_third(void *, char *);
-extern float fast_arc_tan(float a, float b);
-extern float math_random_float_range(float a, float b);
-extern float math_random_angle(void);
-extern float vec_distance_xy(void *p, float *v);
-extern void FastVecSub(float *out, float *a, float *b);
 extern void joba_ring_effect_draw_sprites(void);
 
 /* Keeps the ring's points inside the configured radial and angular limits. */

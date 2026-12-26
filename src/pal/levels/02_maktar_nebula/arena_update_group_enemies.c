@@ -2,6 +2,12 @@
 #include "pvars/maktar_nebula_arena.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/camera.h"
 
 extern s32 func_002F3220(char *, float);
 extern s32 func_003D77F8(char *);
@@ -28,11 +34,7 @@ extern s16 moby_get_vars_counter(char *);
          (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L02_001B35B8[0] && entry_ptr != 0 && \
          ((entry_ptr != 0 && (s16)entry_ptr[-1] >= 0) || entry_ptr == (u16 *)D_L02_001FC060[GROUP(off)]); \
          entry_ptr++)
-extern s32 moby_get_busy_flag(char *);
 extern void armed_enemy_drop_held_and_reset(char *, int, int);
-extern void moby_set_anim_type_three(char *, int, int);
-extern int coll_point_inside_record_volume(void *, int);
-extern void hero_record_play_counters(void);
 extern u8 g_game_flag_table[];
 
 /* Walks the entities of the group the object names (the group word is re-read for every
@@ -79,20 +81,12 @@ void arena_update_group_enemies_pal(Moby *moby) {
             break;
         }
     }
-    if (coll_point_inside_record_volume(&g_hero.motion, state->arena_volume) == 0)
+    if (coll_point_inside_record_volume(g_hero.motion.pos, state->arena_volume) == 0)
         hero_record_play_counters();
 }
 
-extern void moby_set_state(char *, s32, s32);
 extern char *g_matrix_l02_record_table __attribute__((sda));
-extern int math_random_int_below(int);
-extern void cam_end_override(char *);
-extern void load_scene_chunk(int, int);
-extern void vec_clear_128(void *);
 extern int arena_get_challenge_save_index(int);
-extern void hero_reset_position_and_direction(char *, float *, int, int);
-extern void level_capture_checkpoint_state(void *, void *);
-extern void script_queue_keyed_request(int, int);
 extern int g_arena_l02_active_flag;
 extern char *g_hero_position_records __attribute__((sda));
 extern int g_arena_challenge_index __attribute__((sda));
@@ -121,7 +115,7 @@ void arena_cancel_challenge_menu_pal(Moby *moby) {
         facing[2] = 2.16f;
         hero_reset_position_and_direction(g_matrix_l02_record_table + vars->exit_cuboid * 128 + 0x30, facing, 0, 1);
     }
-    level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+    level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
     arena_reset_group_enemies(moby);
     arena_match_active_count_a(moby, 0);
     arena_match_active_count_b(moby, 0);

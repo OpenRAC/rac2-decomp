@@ -1,17 +1,17 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/museum_particle_tester.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
 extern long g_pad_pressed_flags;
-extern int math_random_int_range(int, int);
-extern void moby_set_state(void *, int, int);
-extern int IsPointInCuboid(void *, int);
-extern int ForceClaimNotice(int, int, int);
-extern int flag_set_first_pending(void *);
-extern unsigned char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
 extern unsigned char *g_particle_l30_texture_table[];
 extern char g_str_effect_pos_x[];
 extern char g_str_effect_pos_y[];
@@ -38,7 +38,7 @@ typedef struct { char pad[0x4c]; short minimum, maximum; } MuseumParticleBounds;
 void UpdateMuseumParticleTester_pal(Moby *obj) {
     MuseumParticleTesterVars *vars = obj->pvars;
     MuseumParticleBounds *bounds = (MuseumParticleBounds *)vars;
-    unsigned char *particle;
+    Particle *particle;
     int color;
 
     switch ((unsigned char)(s8)obj->state) {
@@ -50,7 +50,7 @@ void UpdateMuseumParticleTester_pal(Moby *obj) {
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (vars->cuboid_index != -1 && IsPointInCuboid(&g_hero.motion, vars->cuboid_index)) {
+        if (vars->cuboid_index != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             ForceClaimNotice(1, 0x1338, 1);
             if ((g_pad_pressed_flags & 3) == 3) moby_set_state(obj, 2, -1);
         }
@@ -97,8 +97,8 @@ void UpdateMuseumParticleTester_pal(Moby *obj) {
                                  vars->unk_2C * 210000.0f, vars->unk_30 * 210000.0f,
                                  vars->end_alpha, vars->position_w);
         if (particle) {
-            particle[9] = 0xFF;
-            particle[2] = g_particle_l30_texture_table[vars->unk_40][vars->unk_44];
+            particle->draw_range = 0xFF;
+            particle->texture = g_particle_l30_texture_table[vars->unk_40][vars->unk_44];
         }
     }
 }

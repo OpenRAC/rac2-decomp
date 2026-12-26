@@ -1,7 +1,6 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
-#include "include_asm.h"
-#include "names.h"
+#include "game/ui.h"
 
 extern char *g_ui[] __attribute__((sda));
 extern int g_mission_select_enabled __attribute__((sda));
@@ -99,8 +98,8 @@ void resident_menus_update_us2(void)
     }
     resident = g_ui[0];
     if (resident != 0) {
-        char *b = resident + 0x38000;
-        resident = (char *)((Sub *)b)->update;
+        Sub *b = resident + 0x38000;
+        resident = (char *)b->update;
         ((Fn)resident)();
         level_run_update_us2();
     }
@@ -121,7 +120,6 @@ void mission_select_draw_us2(void) {
 extern int g_current_map_index[] __attribute__((sda));
 extern void hud_update_letterbox_bars(void);
 extern void hud_draw_scaled_us2(void);
-extern int menu_get_mode(void);
 extern int ref_US2_0029CD18_00(int);
 
 typedef unsigned int (*CbCd)(void);
@@ -195,8 +193,8 @@ void resident_menus_draw_us2(void)
 
     resident = g_ui[0];
     if (resident != 0) {
-        char *b = resident + 0x38000;
-        resident = (char *)((SubCd *)b)->update;
+        SubCd *b = resident + 0x38000;
+        resident = (char *)b->update;
         ((CbCd)resident)();
         hud_draw_scaled_us2();
     }

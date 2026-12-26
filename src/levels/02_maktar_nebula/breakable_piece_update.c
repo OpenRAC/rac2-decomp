@@ -2,6 +2,10 @@
 #include "pvars/breakable_piece.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/audio.h"
 
 /* func_L02_00423520 is a unit of its own: retail clears its vector as plain C, with the zero
    materialised (`por $v0,$zero,$zero` ... `sq $v0,0($sp)`), which -frac2-zero-ti-por keeps
@@ -14,16 +18,6 @@ extern float D_L02_001B2020_1[8] __attribute__((sda));
 extern float g_breakable_piece_size_min __attribute__((sda));
 extern float D_L02_001B2040_1[4] __attribute__((sda));
 
-extern void moby_get_anim_entry_count(void *, void *, void *);
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
-extern void part_spawn_scaled_bolts(void *, int, float);
-extern int PlayMobySound(int, int, void *);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern char *cam_moby_create(char *, int, int, int, char *, char *, float *, float, float, int);
 extern void SpawnTintedEffects(char *, char *, float, int, int, char *, float, int, int, float, float);
 extern void part_throw_spark_burst(u8 *, float, float);

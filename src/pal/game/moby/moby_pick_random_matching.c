@@ -6,9 +6,7 @@
 
 extern u8 g_save_baseline_count;
 extern int F9a90bcc4_FUN_002A77E0(int count);
-extern u8 g_smooth_value_flag __attribute__((sda));
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
+extern u8 g_cheat_big_head_enemies __attribute__((sda));
 extern u8 g_item_enabled_flags[] __attribute__((sda));
 
 /* func_002B1350 is defined in 002B00B0-reaction-g8.c. */
@@ -26,7 +24,7 @@ int moby_pick_random_matching_pal(Moby *owner, int match_id, int *out_index,
     u8 *record;
 
     match_count = 0;
-    count = *(u8 *)((int)((u8 *)owner->pclass) + 12);
+    count = owner->pclass->seq_count;
     if (count != 0) {
         int *table_ptr = (int *)((int)((u8 *)owner->pclass) + 72);
         u8 *slot_data;
@@ -58,7 +56,7 @@ found:
 
 second:
     pick = F9a90bcc4_FUN_002A77E0(match_count);
-    for (i = 0; i < *(u8 *)((int)((u8 *)owner->pclass) + 12); i++) {
+    for (i = 0; i < owner->pclass->seq_count; i++) {
         char *table = (char *)((int)((u8 *)owner->pclass) + 72);
         char *slot = *(char **)(table + i * 4);
         record = *(u8 **)(slot + 0x14);

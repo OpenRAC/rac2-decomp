@@ -1,8 +1,11 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/spider_bot.h"
 #include "structs/moby.h"
 #include "structs/collision.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 /* func_US2_L00_004027F8, the level copy of func_US2_00330F90: the same C. Like
    that copy of func_00330150 it has no 24-byte copy of D_001B09B0, and it reads
@@ -14,18 +17,8 @@ extern float g_vehicle_gravity_direction[4] __attribute__((sda));
 extern int g_vehicle_probe_skip;
 extern float g_coll_hit_point[4];
 extern CollisionHit g_collision_hit;
-extern float math_fabs(float);
-extern void vec_clear_128(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void divide_vector_xyz(void *, void *, float);
-extern float IntToFloat(int);
 extern float FastSin(float), FastCos(float);
-extern void multiply_quaternions(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern int coll_process_triangles(void *, float);
 
 /* Casts 32 rays over a quarter turn about the row at +0xE0, in the direction
    of the sign of the state's +0x58. Each hit adds its correction to a sum,

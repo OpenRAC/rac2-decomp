@@ -1,10 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/flock_member.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern float math_random_float_range(float, float);
 extern void func_002A0F48(char *);
 
 /* Creates one flying child for a spawner, with a random spin, its launch motion and the spawner as owner (PAL: 50 Hz timings). */

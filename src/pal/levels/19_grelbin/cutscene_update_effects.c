@@ -1,8 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/camera_view.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "game/math.h"
 
 /* The cutscene record: the group of L19_0042A860.c (entity count at 0x44,
  * entity list at 0x18C) with its state and frame counter at 0x30. */
@@ -29,14 +31,10 @@ extern float g_cutscene_accum_a MACRO_ADDR;
 extern float g_cutscene_accum_b MACRO_ADDR;
 extern int g_cutscene_frame MACRO_ADDR;
 extern u8 g_particle_effect_template[] MACRO_ADDR;
-extern void anim_start_startup_animations(void);
 extern void update_equipment_pieces_pal(void *);
-extern void math_store_angle_update_result(char *, float *, int, int, float);
 extern int FastTweenColor(float, int, int);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void vec_build_spherical_offset(float *, float, float, float);
-extern u8 *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
-extern u8 *part_spawn_size_changing(void *, void *, int, int, int, int, int, float, float, float, int);
 extern void part_spawn_growing_puff_pal(void *, void *, int, int, float, int);
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);

@@ -1,12 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 
 typedef struct { char pad[0x32C]; int base; int offset; int count; } Table;
 extern Table g_copy_setup_data;
 extern char g_setup_entry_buffer[];
 extern int g_pif_vram_address __attribute__((sda));
 extern unsigned long long g_disc_table_pif_word __attribute__((sda));
-extern int load_read_disc_with_pause(char *, int, int);
 extern void LoadPifAsPSMT8H(char *, unsigned long long *, int, int);
 
 void tex_load_pif_from_disc_table_pal(void)

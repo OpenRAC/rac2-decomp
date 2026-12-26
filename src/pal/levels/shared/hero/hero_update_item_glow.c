@@ -1,24 +1,18 @@
-#include "names.h"
+#include "common.h"
+#include "structs/hero.h"
+#include "vector_math.h"
 /* func_PAL_L00_002A7D48, the PAL copy of func_L00_002A7E60: the same C at 50 Hz, where the phase rates and the
  * case 14 and case 30 blend factors scale by 6/5 and the fade-in moves from 0x17, -0xF to 0x13, -0xC.  Case 30's
  * disarmed blend no longer equals its 0.15f draw scale, so that constant is no longer shared: the 4 extra bytes. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/vector.h"
 
 #define F(b, T, o) (((struct { u8 pad[o]; T v; } *)(b))->v)
-#define HERO(T, o) F(g_hero, T, o)
+#define HERO(T, o) F(((u8 *)&g_hero), T, o)
 #define NULL ((void *)0)
 
-extern u8 g_hero[];
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
-extern int FloatToInt(float);
-extern int FastTweenColor(int, int, float);
 extern void hero_queue_glow_point(void *, int, float, float);
 extern void *part_spawn_object_following_effect(void *, void *, int, float, int, int, float, int, int, int);
 

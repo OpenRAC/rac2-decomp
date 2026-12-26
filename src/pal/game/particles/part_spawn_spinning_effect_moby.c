@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 typedef struct {
     f32 rot[4];
@@ -12,8 +12,6 @@ typedef struct {
     s32 f24;
 } Pvar;
 extern Moby *CreateMoby(int);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
 
 /* Spawn class 0xB7F at a position, owned by a parent, with a random spin. */
 Moby *part_spawn_spinning_effect_moby_pal(Moby *parent, f32 *rot, f32 *pos, s32 unused, s32 arg, f32 scale)
@@ -41,6 +39,5 @@ Moby *part_spawn_spinning_effect_moby_pal(Moby *parent, f32 *rot, f32 *pos, s32 
     }
     return m;
 }
-
 
 

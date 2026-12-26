@@ -1,8 +1,10 @@
+#include "common.h"
 #include "structs/camera_view.h"
-#include "names.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 extern CameraView g_camera_l11_state[];
 extern int g_glow_flare_disabled __attribute__((sda));
@@ -14,11 +16,7 @@ extern int g_glow_flare_color_a __attribute__((sda));
 extern int g_glow_flare_color_b __attribute__((sda));
 extern float g_glow_flare_distance __attribute__((sda));
 extern void ref_L11_004507B0_00(WorldQuad *quad); /* gives a quad its default corners (assumed) */
-extern long long GetEffectTextureDescriptor(int texture);
-extern void euler_to_matrix(void *matrix, void *angles);
 extern void vec_l11_scale_four(WorldQuad *quad, float scale); /* scales its corners */
-extern void draw_world_quad(WorldQuad *quad, void *matrix, int);
-extern void gfx_draw_billboard_quad(void *position, u32 texture, int color, int, float size, float, float roll);
 
 /* Draws a glow at a position, facing the camera and offset units nearer to it, and two flares behind and before its
    owner. The owner's own data starts with the direction of the flares. flags chooses how the glow blends. */

@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
 /* KEPT: a unit of its own, for its compiler options (config/cflags.txt). */
 
@@ -16,7 +17,6 @@ typedef struct {
     /* 0x1E */ s16 alpha;
 } ExplosionEffectVars;
 
-extern void set_moby_color(void *moby, unsigned char red, unsigned char green, unsigned char blue);
 extern void func_002A0F48(void *moby);
 
 /* Creates the moby of an explosion, turned at random. It starts at size 0; its full size is scale times that of its

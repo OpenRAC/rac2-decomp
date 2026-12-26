@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* func_US2_L00_0043A4B8, the USA v2.00 copy of func_L00_00438EB0: the same C. */
 
 void* menu_init_two_sub_objects(void* param_1);

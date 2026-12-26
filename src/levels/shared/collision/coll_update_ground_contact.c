@@ -1,12 +1,11 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 extern void coll_probe_ground_ahead(void *, void *);
-extern float fast_vec_dist(void *, void *);
 extern u8 g_arena_anchor_pos[] MACRO_ADDR;
 extern float math_facing_angle_from_vector(void *, void *, const void *);
-extern float vec_get_vertical_offset(void *, void *, void *);
-extern void vec_add_transformed_point(void *, void *, float, float, float);
 extern int coll_is_object_well_above_ground(void *, void *);
 extern void moby_queue_hit_default_push(void *, int, int, void *, float);
 

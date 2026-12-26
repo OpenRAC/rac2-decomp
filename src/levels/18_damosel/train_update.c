@@ -7,6 +7,14 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/hero.h"
+#include "game/render.h"
+#include "game/particles.h"
+#include "game/collision.h"
 
 
 /* the frame counter of the effect moby, a u16 at +0x96 */
@@ -56,7 +64,6 @@ typedef struct {
     f32 mat[4][4];
 } ClassRec;
 
-extern SoundVoices g_sound_state;
 extern int g_player_stats[] __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
 extern char g_camera_l18_position[];
@@ -95,38 +102,24 @@ extern char g_train_draw_callback_a[];
 extern char g_train_draw_callback_first[];
 
 extern int coll_process_hit(float, void *, int, void *, void *);
-extern int fast_dec_word_timer(void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern float fast_vec_dist(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern void invert_rotation_matrix(float *, float *);
 extern float FastAddRotations(float, float);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern int FastTweenColor(float, int, int);
-extern void moby_set_state(char *, int, int);
 extern int math_random_int_below(int);
 extern float math_random_float_range(float, float);
 extern void moby_queue_hit(void *, void *, int, void *, void *, float);
-extern int IsPointInCuboid(void *, int);
-extern void mat_combine_and_store(void *, void *, void *, void *);
-extern int flag_set_first_pending(char *);
 extern void part_spawn_white_flash(void *, void *, int, float);
-extern void path_sample_position(char *, int, void *, void *, int, float);
-extern void snd_stop_voice(int);
-extern int snd_play_from_class_bank(int, int, char *, int);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void hero_record_play_counters(void);
-extern void gfx_add_draw_callback_first(void *, void *);
-extern int coll_point_inside_region(void *, int);
-extern void gfx_queue_draw_callback(void *, void *);
 extern void protopet_start_enter_anim(char *, int);
 extern void part_spawn_upward(char *);
 extern void part_spawn_spray(char *);
-extern s32 hero_l18_set_move_state(int, int);
 
 /* Updates the train: it rides its rail path or follows another object, speeds up
    and slows down, falls when released, and plays its sounds and effects. */
@@ -197,7 +190,7 @@ void train_l18_update(Moby *moby)
         if (flag_set_first_pending(moby) != 0) {
             moby->flags |= MOBY_HIDDEN;
         }
-        if (IsPointInCuboid(&g_hero.motion, vars->start_cuboid) != 0) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->start_cuboid) != 0) {
             if (vars->parent_index == -1) {
                 moby->flags |= MOBY_OWN_MATRIX;
                 vec_scale_to_length(moby->rot_rows, moby->rot_rows, 0.03234f);
@@ -264,9 +257,9 @@ void train_l18_update(Moby *moby)
                         vm[1][3] = HIT_PUSH_MARK;
                         hero_l18_set_move_state(HERO_STATE_IDLE, 1);
                         hit_strength = (f32)g_player_stats[0] * 30.0f;
-                        moby_queue_hit(target, moby, 0x10001, &g_hero.motion, vm[1], hit_strength > 100.0f ? hit_strength : 100.0f);
+                        moby_queue_hit(target, moby, 0x10001, g_hero.motion.pos, vm[1], hit_strength > 100.0f ? hit_strength : 100.0f);
                         vars->hero_hit_timer = g_train_timer_start;
-                        SpawnExplosion(&g_hero.motion, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
+                        SpawnExplosion(g_hero.motion.pos, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
                     } else {
                         FastVecScale(vm[1], moby->rot_rows, g_train_push_speed_forward);
                         vm[1][3] = HIT_PUSH_MARK;
@@ -411,7 +404,7 @@ void train_l18_update(Moby *moby)
         break;
     }
     FastVecSub(vm[0], moby->position, pos);
-    mat_combine_and_store(vars->v20, vm[0], rot, moby->rot);
+    moby_ride_from_poses(vars->v20, vm[0], rot, moby->rot);
     if (moby->position[2] < 85.0f && moby->state == 5) {
         SpawnExplosion(moby->position, 0, 5, 0, 5, 0x14, 0, 0, 4.0f, 0.0f, 1, 0, 0, 0);
         protopet_start_enter_anim(moby, 1);

@@ -5,6 +5,11 @@
 #include "pvars/bot.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/collision.h"
 typedef struct {
     u8 reserved00[0x18]; u8 enabled, count, kind; u8 reserved1B[0x65]; u8 payload[1];
 } DispatchContext;
@@ -22,22 +27,15 @@ extern float g_bot_turn_limit_a __attribute__((sda));
 extern float g_bot_speed_limit_b __attribute__((sda));
 extern float g_bot_turn_limit_b __attribute__((sda));
 extern void UpdateCommandedMoby(u8 *);
-extern int flag_set_second_pending(u8 *);
-extern int flag_set_first_pending(u8 *);
-extern int flag_is_third_pending_set(u8 *);
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern u32 moby_dispatch_action_by_kind(void *, DispatchContext *);
 extern void moby_set_state(u8 *, s32, s32);
 extern int subtitle_request_voice_line_us2(int, int);
-extern int math_random_int_below(int);
-extern void anim_start_blended(u8 *, int, int, int);
 extern void moby_push_toward_target(u8 *, void *);
 extern void moby_turn_toward_move_direction(u8 *);
 extern void bot_update_head_tilt(u8 *);
 extern void moby_aim_body_toward_point(u8 *, void *);
-extern float vec_distance_xy(void *, void *);
 extern int route_check_points(u32, void *, void *);
-extern float math_step_int_toward_target(int *, int, int);
 extern int bot_move_toward_waypoint(u8 *, int, int);
 extern int moby_count_teammates_by_side(u8 *, float *);
 extern float FastCos(float), FastSin(float), fast_arc_tan(float, float);
@@ -45,7 +43,6 @@ extern float FastAddRotations(float, float), fast_subtract_rotations(float, floa
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float), matrix_mul_vec3(void *, void *, void *);
 extern int moby_start_effect_from_entry(int, float);
-extern int fast_dec_word_timer(void *);
 extern int group_is_nearest_to_target(u8 *, u8 *);
 extern u32 moby_get_count_in_state_two(u8 *);
 extern void moby_decrement_count_and_finish(u8 *, u32);
@@ -57,17 +54,12 @@ extern int CollLine(void *, void *, int, void *, void *);
 extern int math_is_value_within_step_us2(char *, float);
 extern int coll_test_hit_at_bone(float, float, float, void *, int, int, int, int, int);
 extern float moby_get_anim_value(char *);
-extern float vec_step_toward_target_limited(void *, void *, float);
 extern void route_set_node_enabled_flag(u32, u8 *, s32);
 extern int group_is_state_word_matching(u8 *);
 extern u32 moby_check_against_stored_value(u8 *, u8 *);
 extern void moby_place_held_object(void *);
-extern void vec_clamp_length(float *, float);
 extern void moby_set_height_offset(u8 *, float), moby_set_flag_bit(u8 *, int);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern float coll_probe_ground_height_below(u8 *, int, float);
 extern int route_check_object_points(void *, void *, void *);
-extern void euler_rotation_basis(void *, void *);
 extern void bot_update_timers_and_path(u8 *), func_002A677C(u8 *);
 extern int moby_step_at_own_position(char *);
 #define ANIM_FRAMES(off) (*(u8 *)(*(u8 **)(*(u8 **)((u8 *)object + 0x24) + (off)) + 0x10))
@@ -156,7 +148,7 @@ void bot_update_us2(Moby *object)
             break;
         case 2:
             if (g_hero.moby_ahead == object || g_hero.coll_hit_moby == object)
-                moby_push_toward_target(object, &g_hero.motion);
+                moby_push_toward_target(object, g_hero.motion.pos);
             moby_turn_toward_move_direction(object);
             if (object->in_view) bot_update_head_tilt(object);
             break;
@@ -166,10 +158,10 @@ void bot_update_us2(Moby *object)
                 state->dodge_chance = 2; qzero(state->move.velocity);
             }
             if (g_hero.moby_ahead == object || g_hero.coll_hit_moby == object)
-                moby_push_toward_target(object, &g_hero.motion);
+                moby_push_toward_target(object, g_hero.motion.pos);
             moby_turn_toward_move_direction(object);
             distance = vec_distance_xy(object->position, g_hero.motion.pos);
-            if (g_bot_chase_distance < distance && route_check_points((u32)state->route, object->position, &g_hero.motion)) {
+            if (g_bot_chase_distance < distance && route_check_points((u32)state->route, object->position, g_hero.motion.pos)) {
                 moby_set_state(object, 3, -1);
                 if (object->next_seq != 2) anim_start_blended(object, 2, math_random_int_below(ANIM_FRAMES(0x50)), 10);
             } else {
@@ -188,13 +180,13 @@ void bot_update_us2(Moby *object)
             }
             break;
         case 3:
-            if (!bot_move_toward_waypoint(object, (int)(&g_hero.motion), 1) || state->move.target_distance < g_bot_move_speed ||
+            if (!bot_move_toward_waypoint(object, (int)(g_hero.motion.pos), 1) || state->move.target_distance < g_bot_move_speed ||
                 (state->move.blocked_frames > 60 && state->move.target_distance < g_bot_chase_distance)) {
                 moby_set_state(object, 4, -1);
                 if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 10);
             }
             if ((g_frame_l03_counter & 15) == (((int)object >> 8) & 15))
-                state->side = moby_count_teammates_by_side(object, (&g_hero.motion));
+                state->side = moby_count_teammates_by_side(object, (g_hero.motion.pos));
             break;
         case 5:
             if (flag_set_first_pending(object)) {
@@ -331,8 +323,8 @@ void bot_update_us2(Moby *object)
             break;
         case 16:
             if (flag_set_first_pending(object)) state->move.ground_moby = 0;
-            if (vec_distance_xy((&g_hero.motion), state->work_place->position) > 12.0f &&
-                !group_is_state_word_matching(object) && !moby_check_against_stored_value(state->work_place, (&g_hero.motion)))
+            if (vec_distance_xy((g_hero.motion.pos), state->work_place->position) > 12.0f &&
+                !group_is_state_word_matching(object) && !moby_check_against_stored_value(state->work_place, (g_hero.motion.pos)))
                 moby_place_held_object(object);
             break;
         case 17:

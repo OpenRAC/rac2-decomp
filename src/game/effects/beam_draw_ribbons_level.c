@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* Scrolls the sky layer's texture offset (wrapping it by 8) and draws its two layers
    with the current colours, the planet-specific colour pair and light set for planet

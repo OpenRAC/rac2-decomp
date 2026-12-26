@@ -1,24 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern float math_random_angle(void);
-extern void gfx_draw_billboard_quad(void *,int,int,int,float,float,float);
-extern long long GetEffectTextureDescriptor(int);
-extern void VU1_addGSregister(int,long long);
-extern void font_queue_vu_state(void);
-extern void copy_matrix_rotation(void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void transform_vector(void *,void *,void *);
-extern void FastVecCross(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void part_draw_glint_effect(int,void *,void *,void *,int);
-extern void math_apply_axis_rotation_to_quat(void *,void *,void *,float);
-extern float FastAddRotations(float,float);
-extern void math_build_axis_angle_quat(void *,void *,float);
-extern void vec_rotate_by_quaternion(void *,void *,void *);
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/math.h"
 extern float g_energy_blast_points[][4],g_energy_blast_outer_points[][4];
 extern char g_energy_blast_glint_params[],g_camera_l05_position[];
 extern int g_energy_blast_texture_id __attribute__((sda));

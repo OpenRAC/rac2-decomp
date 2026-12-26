@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "pvars/laser_bot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -17,35 +22,14 @@ extern void laser_bot_init_check_hit_pal(u8 *);
 extern void robot_update_timers(u8 *);
 extern void laser_bot_trace_beam(u8 *);
 extern void DrawBeamQuadsAndRingTrail(u8 *);
-extern int IsPointInCuboid(void *, int);
-extern void snd_stop_voice(int);
-extern int moby_dispatch_action_by_kind(void *,void *);
-extern int flag_set_first_pending(void *);
-extern int flag_is_third_pending_set(void *);
-extern void moby_set_flag_bit(void *,int);
-extern float math_fabs(float);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void transform_vector(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
 extern void *SpawnExplosion_pal(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
 extern void part_spawn_masked_debris_pal(void *,float,float,int,void *,float,float,int);
-extern int PlayMobySound(int,int,void *);
 extern void SetDeathBits_pal(void *,int,int);
-extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern f32 ApproachValue(void *,float,float);
-extern float FastAddRotations(float,float);
 extern int moby_l01_turn_toward_target_pal(void *,void *);
-extern void gfx_add_draw_callback_first(void *,void *);
 extern int coll_test_point(void *,float,int,void *);
-extern void DeleteMoby(void *);
-extern float fast_arc_tan(float,float);
-extern float FastSin(float);
 extern int moby_step_at_own_position_factor_pal(void *,float);
 extern int coll_sweep_from_object(void *,void *,int,float,float,float,int,int,int);
-extern int moby_fuse_linked_objects(void *,void *,void *,void *,int);
 
 /* Laser bot state machine: moves along its path, traces and draws its beam, falls and explodes when killed (PAL). */
 void laser_bot_update_pal(Moby *moby) {

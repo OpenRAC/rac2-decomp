@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/math.h"
 
 /* func_US2_003492B0, the USA v2.00 copy of func_00348578: the same C. */
 
 extern unsigned long long option_list_construct(unsigned long long);
-
-
 
 
 extern void option_list_set_rows(unsigned char *owner, float *records);
@@ -18,7 +17,6 @@ extern int option_list_get_selected(unsigned char *);
 
 /* Measured partial layouts; original type and game roles are unknown. */
 /* func_0034CA68: owner ABI/declaration review retained. */
-extern int math_ping_pong_blend_values(int, int, int, int, int);
 /* func_00345490 is built from 00345358-init.c. */
 
 /* func_00345F70 is built from 00345358-layout-g8.c. */
@@ -85,7 +83,6 @@ extern const StageIntTable g_item_grid_x_offsets, g_item_grid_y_offsets;
 /* func_0034AA30 is built from 0034AA30.c. */
 
 /* Stores an argument at +1012; if the word at +1024 is zero it returns, else it clears +1024, sets +12 to 1 and calls one callee four times on this+468/604/740/876 with argument 1. */
-extern int math_ping_pong_blend_values(int, int, int, int, int);
 
 extern void widget_set_visible(void *, int);
 /* Measured target: byte-identical across all 27 levels. */

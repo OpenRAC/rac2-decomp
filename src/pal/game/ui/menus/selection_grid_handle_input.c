@@ -1,12 +1,10 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/ui_pal.h"
+#include "game/audio.h"
 
 typedef struct { short v[5]; } SelectionEntry;
-extern int snd_play_from_global_bank(int, int, void *);
 extern unsigned char g_item_owned_flags[] __attribute__((section(".sdata")));
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern int g_selection_grid_cursor[];
 extern int g_selected_item_material __attribute__((sda));
 extern SelectionEntry g_menu_item_table_second[];

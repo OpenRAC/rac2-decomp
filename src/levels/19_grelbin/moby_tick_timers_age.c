@@ -1,8 +1,13 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawGrelbinBeamEffectVars {
@@ -112,14 +117,7 @@ typedef struct {
 
 extern char g_hit_position_vec[], g_hero_origin_vec[];
 extern UV g_beam_l19_quad_uvs[] MACRO_ADDR;
-extern void moby_transform_joint_point(void *, int, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void part_spawn_random_direction_effect(void *, float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
 extern void draw_world_quad(void *, int, int);
-extern float math_random_angle(void);
 extern void gfx_draw_billboard_quad(void *, int, int, int, float, float, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern long GetEffectTextureDescriptor(int);
@@ -252,17 +250,11 @@ void spaceship_attachment_update(void *object)
 
 /* func_L19_004203F0 is defined in L19_004203F0-g8.c. */
 
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void moby_set_state(void *, int, int);
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u8 *g_moby_l19_array[] __attribute__((sda));
-extern SoundVoices g_sound_state;
 extern float g_particle_effect_template[] MACRO_ADDR;
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern int PlayMobySound(int, int, void *);
-extern float fast_vec_dist(void *, void *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void gfx_draw_beam_along_heading(void *);
 extern void make_hit_descriptor(float, void *, void *, int, void *);
@@ -323,10 +315,6 @@ void UpdateGrelbinTriggeredShuttle(Moby *moby)
 
 
 extern int g_mover_var_index[];
-extern void BuildObjectAttachmentTransforms(char *, char *, int, int, int, int, int, int);
-extern void moby_update_attached_transforms(char *, char *);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 
 /* Arms the rig object once its data arrives, then, when the level word matches the rig's tag, applies the stored rotations to the object and to every joint record. */
 void rotated_rig_update(Moby *moby)
@@ -386,9 +374,6 @@ extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern char g_moby_nibble_table[];
 
-extern s32 flag_is_third_pending_set(u8 *);
-extern void DeleteMoby(u8 *);
-extern void moby_set_group_enabled(s32, s32);
 
 /* The part of the object's state this function reads: the id of its first entity, three group
    words, four mark words (-1 means none). */
@@ -477,13 +462,7 @@ extern u32 g_group_release_color_end[] SDATA(D_L19_001B1EF4);
 extern int g_group_release_fade_param_a[] SDATA(D_L19_001B1EFC);
 extern int g_group_release_fade_param_b[] SDATA(D_L19_001B1F00);
 extern int g_frame_l19_counter[] __attribute__((sda));
-extern int math_random_int_below(int);
-extern void vec_random_direction(float *, float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
-extern void FastVecSub(void *, void *, void *);
-extern float IntToFloat(int);
-extern float math_fabs(float);
-extern int FastTweenColor(unsigned int, unsigned int, float);
 extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, int, int, float);
 
 /* Emits the glow of this object. Its origin is 1.5 units along the axis at 0xE0 for class
@@ -553,10 +532,6 @@ void EmitGrelbinGlowSprites(Moby *moby)
 /* func_L19_00423CC0 is defined in L19_00423CC0.c. */
 
 extern struct { u8 pad[0x464]; u8 flags[1]; } g_trigger_active_table;
-extern int fast_dec_word_timer(void *);
-extern float FastCos(float);
-extern void FastVecScale(void *, void *, float);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Moves the object down 6 units along a smooth curve once a linked object is done, and signals another object first. */
 void sinking_l19_platform_update(Moby *moby)
@@ -634,6 +609,6 @@ void sinking_l19_platform_update(Moby *moby)
     }
     if (moby->state < 4) {
         FastVecSub(delta, moby->position, oldPos);
-        mat_combine_and_store((u8 *)vars + 0x20, delta, oldRot, moby->rot);
+        moby_ride_from_poses((u8 *)vars + 0x20, delta, oldRot, moby->rot);
     }
 }

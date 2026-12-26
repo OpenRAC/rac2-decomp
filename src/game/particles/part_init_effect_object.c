@@ -1,8 +1,9 @@
+#include "common.h"
 #include "structs/moby.h"
+#include "game/animation.h"
 
 extern Moby *g_effect_object __attribute__((sda));
-extern void moby_init_with_private_data(Moby *moby, int oclass);
-extern void anim_start_immediate(Moby *moby, int seq, int frame);
+extern void moby_init_with_pvars(Moby *moby, int oclass);
 extern void func_002A0F48(Moby *moby);
 
 /* Makes the one shared preview moby anew as a class, far above the level, and starts an animation: the given one, or
@@ -12,7 +13,7 @@ Moby *part_init_shared_effect_object(int oclass, int seq)
     Moby *moby;
 
     moby = g_effect_object;
-    moby_init_with_private_data(moby, oclass);
+    moby_init_with_pvars(moby, oclass);
     moby->flags &= ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM);
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x20;

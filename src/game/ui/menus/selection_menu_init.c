@@ -1,17 +1,14 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/particles.h"
+#include "game/text.h"
 
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
-extern void sprite_init(void *, void *, void *);
 extern void label_init(void *, void *, void *);
-extern void icon_init(void *, void *, void *);
 extern int *widget_get_colors(void *);
-extern void sprite_set_image(void *, void *, int);
 extern void widget_set_visible(void *, int);
 extern void widget_set_scale(void *, float, float, float, float);
 extern void label_set_text(void *, void *);
-extern char *GetLocalizedString(int);
 extern int gadget_screen_update(void *, int, void *);
 extern UiState *g_ui[] __attribute__((sda));
 extern char g_menu_widget_desc_first[];

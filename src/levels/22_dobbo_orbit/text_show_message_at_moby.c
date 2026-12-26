@@ -1,14 +1,13 @@
-#include "names.h"
+#include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/particles.h"
 /* func_L22_003E87B8 (120 bytes): spawns into the caller's object, paints a font-mode
    string and arms its animation, like func_L22_003D4320. func_002E5DA0 returns a value;
    declaring it void reorders the argument setup of its call. */
-#include "common.h"
 
 extern void *moby_get_hit(void *, int, int);
-extern s32 math_random_int_below(int);
-extern int snd_play_from_class_bank(char *, int, void *, int);
-extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
 extern void DeleteMoby(void *object);
 
 /* Shows a text message at the object and starts its effect. Does nothing if the object has no target. */

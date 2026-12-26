@@ -1,6 +1,6 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "vector_math.h"
 
 /* Particle.data of PARTICLE_COLOR_RAMP. */

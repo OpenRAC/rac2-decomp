@@ -1,28 +1,20 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+
 #include "structs/vector.h"
-extern float fast_vec_dist(void *, void *);
-extern float FastVecDot(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float square_root(float);
-extern float gravity_get_center_distance(void *);
-extern void vec_clear_128(void *);
-extern void FastVecAdd(char *, char *, char *);
 extern float creature_turn_toward_target_pal(char *, char *, char *, int);
-extern float moby_measure_step_angle(char *, VecQuad *, char *);
 extern void moby_build_forward_vector(char *, float *, float);
 extern void vec_transform_and_set_height(char *, char *, char *, float, char *);
-extern void vec_clamp_length(float *, float);
-extern float vec_get_horizontal_offset_length(char *, char *, char *);
-extern void moby_mix_on_inner_data(u8 *, float *, float *, float);
-extern float vec_get_vertical_offset(char *, char *, char *);
-extern void math_approach_target_with_braking(float *, float, float, float, float);
 extern u8 *g_object_table_base __attribute__((section(".sdata")));
 
 /* Works out how a creature moves this frame: slows down near its target, accelerates its
  * velocity toward the wanted one and keeps it on the ground (PAL). */
-void creature_compute_motion_pal(char *object, char *data, void *target, VecQuad *input, void *unused0, void *unused1, char *transform) {
+void creature_compute_motion_pal(Moby *object, char *data, void *target, VecQuad *input, void *unused0, void *unused1, char *transform) {
     Vec4 desired, change;
     float vertical;
     float heading, distance, speed, height, drop;
@@ -35,7 +27,7 @@ void creature_compute_motion_pal(char *object, char *data, void *target, VecQuad
         vec_clear_128(&desired.q);
     } else {
         float gap;
-        distance = fast_vec_dist(object + 0x10, target);
+        distance = fast_vec_dist(object->position, target);
         *(float *)(data + 0xCC) = distance;
         gap = *(float *)(data + 0x34);
         if (distance <= gap) {
@@ -57,7 +49,7 @@ void creature_compute_motion_pal(char *object, char *data, void *target, VecQuad
     FastVecAdd(data + 0xA0, data + 0xA0, &change);
     *(float *)(data + 0xB0) = vec_get_horizontal_offset_length(object, data + 0xA0, transform);
     if (!(*(unsigned int *)(data + 0x38) & 4)) {
-        height = gravity_get_center_distance(object + 0x10);
+        height = gravity_get_center_distance(object->position);
         if (*(float *)(data + 0x90) < height) {
             moby_mix_on_inner_data((u8 *)object, (float *)(data + 0xA0), (float *)(data + 0xA0), *(float *)(data + 0x2C));
             if (*(short *)(data + 0xC0) == 0)

@@ -1,22 +1,17 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern void mat_get_euler_angles(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern int g_tether_lock_active __attribute__((sda));
 extern void SetDeathBits_pal(char *, int, int);
-extern int PlayMobySound(int, int, char *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern unsigned char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
 extern void vec_transform_and_set_height(char *, void *, void *, float, void *);
-extern int math_random_int_below(int);
 extern void part_spawn_masked_debris_pal(char *, int, float *, unsigned char, float, float, float, float);
-extern void DeleteMoby(void *);
 
 /* Spawn the destruction burst and ground impulse, then remove the object. */
 void moby_l02_explode_and_remove_pal(Moby *object)

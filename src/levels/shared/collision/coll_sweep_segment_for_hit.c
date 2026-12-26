@@ -1,10 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern float IntToFloat(int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, void *, void *, void *);
 
 

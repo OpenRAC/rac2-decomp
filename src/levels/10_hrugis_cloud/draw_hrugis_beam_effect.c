@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/moby.h"
 
 /* A textured quad as func_00281DE8 sets it up and func_00280B90 draws it. */
 typedef struct {
@@ -25,19 +28,7 @@ typedef struct {
 extern Moby *g_moby_base_table[] __attribute__((sda));
 extern u8 g_view_origin_vec[];
 
-extern s32 math_random_int_range(s32 min, s32 max);
-extern f32 math_random_float_range(f32 min, f32 max);
-extern f32 math_random_angle(void);
-extern void FastVecAdd(void *out, void *a, void *b);
-extern void moby_transform_joint_point(Moby *moby, s32 joint, f32 matrix[4][4]);
 extern s32 func_001163B0(void);
-extern void gfx_init_quad_packet_state(BeamQuad *quad, s32 texture, s32 kind, s32 a3);
-extern void draw_world_quad(BeamQuad *quad, s32 a1, s32 a2);
-extern void FastVecSub(void *out, void *a, void *b);
-extern void FastVecCross(void *out, void *a, void *b);
-extern void vec_scale_to_length(void *out, void *in, f32 length);
-extern void gfx_draw_billboard_quad(void *position, s32 texture, u32 color, s32 kind,
-                          f32 scale, f32 offset, f32 angle);
 
 /* Draws the beam from the moby to a joint of its target moby: two scrolling layers (each
    frame one of two textures at random) and a wider glow, each a quad either side of the

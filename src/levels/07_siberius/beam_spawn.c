@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,13 +24,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "pvars/siberius_beam.h"
 #include "structs/moby.h"
-extern float math_random_angle(void);
-extern void matrix_from_basis_rows(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 /* Copy both complete vectors, retaining the new object's support record. */
 /* Spawns a beam object (moby class 3624) at the owner, running from the first point to the second and optionally attached to a support object. */
 u8 *beam_spawn(Moby *owner, Moby *support, void *first, void *second, float scale)

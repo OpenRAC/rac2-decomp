@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/render.h"
 
 /* One glyph entry of the font metric table: texture position, baseline offset, advance. */
 typedef struct {
@@ -8,7 +9,6 @@ typedef struct {
 
 extern u32 g_color_mask_table[8] SDATA(D_L05_001A8D00);
 extern int g_level_enable_flag __attribute__((sda));
-extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, u64, u64);
 
 /* Word-wrapping FontPrint: draws text inside the box (x, y, width, height), moving a word
  * that would cross the right edge to the next 16-pixel line, and returns the height used.

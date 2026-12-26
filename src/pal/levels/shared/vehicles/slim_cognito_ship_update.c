@@ -1,13 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+
 #include "pvars/slim_cognito2.h"
 #include "structs/moby.h"
 
-extern void moby_set_state(u8 *, s32, s32);
-extern f32 math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
-extern f32 ApproachValue(f32 *, f32, f32);
-extern s32 fast_dec_word_timer(void *);
 extern f32 g_slim_ship_speed __attribute__((sda));
 extern f32 g_slim_ship_turn_rate __attribute__((sda));
 extern f32 g_slim_ship_accel __attribute__((sda));

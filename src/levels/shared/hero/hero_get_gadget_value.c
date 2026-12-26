@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_item_l03_record_table[];
+extern WeaponRow g_weapon_l03_table[];
 extern int hero_slot_item_id(int);
 
 /* func_L00_002A4E48 without the 0x1492 fallback: 0x51 or 0. */
@@ -15,7 +14,7 @@ int hero_get_gadget_value(char *object)
         return 0;
     if (object != 0 && hero->item_anim_held != 0 && hero->item_near_wall == 0) {
         int idx = hero_slot_item_id(0);
-        return (&g_item_l03_record_table[g_item_slot_to_record[idx]])->fire_anim;
+        return (&g_weapon_l03_table[g_item_slot_to_record[idx]])->fire_anim;
     }
     {
         Hero *heroBlock = &g_hero;

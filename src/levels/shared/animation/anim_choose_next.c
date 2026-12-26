@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AnimChooseVars {
@@ -19,8 +21,6 @@ extern int g_anim_choose_next_disabled __attribute__((sda));
 extern int g_frame_l22_counter;
 extern void anim_start_free_slot_in_range(void *,int,int), anim_start_slot(void *,int);
 extern int fast_dec_word_timer(void *),math_random_int_below(int);
-extern float vec_dist_squared(void *,void *);
-extern s32 snd_resume_music_stream(void);
 /* Chooses which animation the object should play next, based on its health, the player's state and a few level flags. */
 void anim_choose_next(Moby *obj) {
     AnimChooseVars *ctl = obj->pvars;

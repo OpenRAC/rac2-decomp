@@ -1,11 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
-
-extern void FastVecSub(float *out, const float *a, const float *b);
-extern void vec_scale_to_length(float *out, const float *a, float s);
-extern void QueueMobyImpact(void *obj, void *block);
+#include "vector_math.h"
+#include "game/moby.h"
 
 /* Builds a small hit record pointing from a source to an object and delivers it as damage. */
 void space_apply_hit_record(Moby *owner, float *source)

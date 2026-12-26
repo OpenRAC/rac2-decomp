@@ -3,19 +3,15 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/moby.h"
 
-extern void mat_get_euler_angles(void *, void *);
 extern void SetDeathBits_pal(void *, int, int);
-extern int PlayMobySound(int, int, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
-extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_and_set_height(void *, void *, void *, int, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern int math_random_int_below(int);
 extern void part_spawn_masked_debris_pal(void *, int, void *, int, float, float, float, float);
-extern void DeleteMoby(void *);
 extern s32 g_moby_list_start __attribute__((sda));
 extern s32 g_hero_l12_lock_flag __attribute__((sda));
 

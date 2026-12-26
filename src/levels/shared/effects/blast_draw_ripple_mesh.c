@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BlastVars {
@@ -31,19 +34,7 @@ extern short g_blast_ripple_quad_indices[][4][2];
 extern RippleVector g_blast_ripple_vertices[];
 extern float g_blast_ripple_uvs[][2];
 extern RippleVector g_camera_l00_position;
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void vec_clear_128(void *);
-extern void FastVecScale(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float vec_length_xy(void *);
-extern float math_ease_out_quad(float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *);
 extern char *AllocateOwnedEffectParticle(char *, int, float, float, void *);
-extern void draw_world_quad(void *, int, int);
 /* func_L00_003E6030 builds and submits the 143 quads listed in D_L00_0029A090: each corner is
    scaled, pushed along its own z by a ripple, moved to OBJECT and summed for the quad's centre. A
    quad whose normal has a positive dot product with (centre - D_L00_001B8DC0) keeps an effect in

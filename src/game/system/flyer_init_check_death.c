@@ -1,7 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/path_walker.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
 
 /* In its own unit: level 00's copy calls func_L00_003BAAD0 where the boot calls
    func_003181E0, so that callee must stay an external here. */
@@ -18,19 +21,8 @@ extern State g_active_camera;
 extern short *g_moby_group_lists[];
 extern u8 *g_moby_pool_start MACRO_ADDR;
 extern int g_moby_group_count MACRO_ADDR;
-extern int FloatToInt(float);
-extern float math_random_signed_float_range(float, float);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern int math_random_int_below(int);
-extern void moby_set_state(void *, int, int);
-extern void anim_start_blended(void *, int, int, int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern int moby_apply_damage_to_object(void *, void *, int);
-extern int moby_count_group_not_in_state(int, int);
 extern int weapon_select_aim_target(void *, int, void *, float, float, int);
 extern void flyer_alert_group_on_death(void *);
-extern void flyer_alert_group(void *);
 
 /* Sets up the enemy on its first frame, then checks its health each frame. Returns 1 when it has died. */
 int flyer_init_check_death(Moby *self)

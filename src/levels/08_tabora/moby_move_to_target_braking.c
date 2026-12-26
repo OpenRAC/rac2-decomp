@@ -2,17 +2,12 @@
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void vec_scale_to_length(void *,void *,float);
 extern void clamp_vector_length(void *,void *,float);
-extern float FastVecLength(void *);
-extern float IntToFloat(int);
 extern float math_ease_out_quad(float);
 extern float math_turn_angle_toward_target(float,float,float,void *,float,float);
-extern int moby_move_and_collide(void *,void *,int,float,float,float);
 /* Moves the object toward its target point, speeding up and then slowing down to stop there.
    Returns 1 while it is braking. */
 int moby_move_to_target_braking(Moby *moby,float accel,float speed,float turn,float blend,float angle) {

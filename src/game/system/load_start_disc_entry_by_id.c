@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/memcard.h"
 #include "structs/weapon_row.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/math.h"
 
 extern int g_menu_panel_active[] __attribute__((sda));
 extern int g_menu_panel_flag[] __attribute__((sda));
@@ -15,8 +18,6 @@ extern char g_copy_setup_data_bytes[];
 extern short g_load_entry_index[];
 
 int load_start_disc_entry(int, int, int, int);
-
-
 
 
 /* --- verbatim preprocessed fp-bit.c ends here --- */
@@ -53,9 +54,7 @@ extern int g_map_overlay_state[];
 extern void F6df9730c_FUN_00282B50(char *dst, int *src, int count);
 
 
-extern u8 g_item_slot_to_record[];
 
-extern WeaponRow g_weapon_l00_table[];
 
 /* Substitute the first percent selector in a record's localized text. */
 typedef struct {
@@ -82,7 +81,6 @@ extern const char g_str_amount_format[];
 
 extern const char g_str_amount_plain[];
 
-extern char *GetLocalizedString(int);
 
 extern int sprintf(char *, const char *, ...);
 
@@ -102,7 +100,6 @@ void load_start_disc_entry_by_id(int id, int destBuffer)
     }
 }
 
-extern int log2dim(int);
 
 extern int g_vram_cursor[] __attribute__((sda));
 
@@ -331,7 +328,6 @@ int map_find_table_index(int mapId)
 
 extern int map_find_table_index(int);
 
-extern int subtract_integer_with_clamp(int);
 
 /* Chooses which of the five map cache slots to reuse: a free one if there is one, otherwise the one farthest from the current map. */
 int map_choose_slot_to_reuse(void)
@@ -378,7 +374,6 @@ int map_choose_slot_to_reuse(void)
     }
     return best;
 }
-
 
 
 /* Builds a bitmap by taking each byte from one of two sources depending on the bits of a mask. */
@@ -516,7 +511,6 @@ extern int g_current_map_index_elements[] __attribute__((sda));
 
 extern int g_map_fill_max_counts[];
 
-extern void FastMemSet(void *, int, int);
 
 extern int compress_map_coverage(void *, int, int, int);
 
@@ -546,9 +540,7 @@ void map_fill_buffer(void *buffer)
 }
 
 
-
 /* func_002977A8 is defined in 002977A8.c. */
-
 
 
 /* func_002977A8 is defined in its sibling unit. */
@@ -591,7 +583,6 @@ void map_expand_mask_to_pixels(char *dst, unsigned char *src)
 }
 
 
-
 /* localized row40 textID10 firstpercent selector b formats signedmappedword80 with original decimalformatter; other selector formats original error string, preserve prefix/tail */
 void text_format_localized_amount(int index, unsigned char *output)
 {
@@ -621,7 +612,6 @@ void text_format_localized_amount(int index, unsigned char *output)
         *output++ = *source++;
     *output = 0;
 }
-
 
 
 extern int g_map_band_offsets[];
@@ -680,7 +670,6 @@ typedef struct {
     char reserved16c[0x10];
     int field17c;
 } SharedState;
-extern MemoryCardState g_memcard_state;
 extern int g_save_menu_screen[] __attribute__((sda));
 
 extern unsigned int g_save_menu_flags[] __attribute__((sda));

@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/hero.h"
+#include "game/save.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/math.h"
+#include "game/camera.h"
 
 typedef struct {
     int id, pad4[4], count, pad18[3], enabled, pad28, pending;
@@ -30,19 +36,12 @@ extern int g_game_mode_a[] __attribute__((sda));
 extern int g_feltzin_mission_data MACRO_ADDR;
 extern float g_screen_l05_scale[] __attribute__((sda));
 extern char *g_feltzin_target_mobys[] __attribute__((sda));
-extern int slot_find_active_in_chain(int);
 extern void hero_set_state_value_a(int), hero_set_state_value_b(int), level_select_random_object(void);
 extern void level_store_pair_with_increment(int, int), moby_set_flag_bit(void *, int);
-extern int hero_l00_set_move_state(int, int);
-extern void hero_set_state_value_c(int);
 extern int LockedEntryMenuInput(void);
-extern void ship_save_transform_state(void);
-extern int subtitle_request_voice_line(int, int);
-extern int fast_dec_word_timer(void *);
 extern void feltzin_mission_one_update(void *), feltzin_mission_two_update(void *);
 extern void feltzin_mission_three_update(void *), UpdateFeltzinGateCourse(void *);
 extern void level_store_value_pair(int, void *);
-extern int cam_is_mode_active(void);
 extern void feltzin_challenge_reset_free_records(void), feltzin_challenge_shutdown(void);
 extern s32 DrawFeltzinCombatHud(void);
 extern int feltzin_target_damage(char *, int);

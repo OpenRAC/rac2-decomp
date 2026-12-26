@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/particles.h"
+
 #include "structs/moby.h"
 typedef struct {
     u8 pad[0x60];
@@ -26,10 +28,7 @@ extern u8 * g_effect_owner_moby;
 extern u8 g_camera_l22_position[];
 extern float FastSin(float), FastAddRotations(float, float), vec_distance_xy(void *, void *);
 extern void part_rotate_anchor_table(void), part_get_anchor_position(void *, void *, int), gfx_draw_pulsing_ring(void *);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void FastVecScale(void *, void *, float), FastVecAdd(void *, void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern u8 * part_spawn_bluish_fade(void *, int, int, int);
 
 /* Update existing particles and maintain eight persistent effect slots. */
 void part_update_effect_particles_pal(Moby *obj) {

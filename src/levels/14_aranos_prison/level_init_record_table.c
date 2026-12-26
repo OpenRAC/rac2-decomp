@@ -1,12 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/render.h"
 /* func_L14_00304190 and func_L14_00390EC0 need -frac2-zero-ti-por: each clears a stack
  * vector with a por and an sq.
  * In func_L14_00304190 the three sda globals are reached with -G0 macro instructions as in
  * retail: the count pointer is reloaded each iteration instead of keeping its address in a
  * saved register. */
-#include "common.h"
 #include "structs/vector.h"
-
 
 typedef struct { int x, y; float z; } Record;
 extern Record *g_level_record_table_ptr __attribute__((sda));
@@ -15,12 +17,6 @@ extern char g_level_init_matrix[] __attribute__((sda));
 extern float g_level_init_axis_vec[];
 extern Record g_level_record_source[];
 extern Record g_level_record_dest[];
-extern float FastVecDot(void *, void *);
-extern void set_identity_matrix(void *);
-extern void cam_update_view_rotation(int);
-extern void gfx_process_view_entry(int);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void transform_vector(void *, void *, void *);
 
 /* The rotation rows are a 64-byte .lit table, read-only data. */
 typedef struct { VecQuad row[4]; } Matrix64 __attribute__((aligned(16)));

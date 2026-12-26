@@ -1,7 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_PAL_L00_003D7400, the PAL copy of func_L00_003D3388: the same C, where scale D_L00_001B2B00[i]. */
 /* func_PAL_L00_003D7400: a unit of its own for -frac2-qcopy -frac2-qcopy-barrier. */
-#include "common.h"
 #include "pvars/blitz_cannon.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -17,7 +17,6 @@ extern Vec4 g_arc_axis_table[];
 extern float g_lightning_arc_scale __attribute__((sda));
 extern int FastDecTimer(short *);
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float), IntToFloat(int);
-extern int FloatToInt(float);
 extern void FastVecScale(void *, void *, float), math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 void lightning_update_arcs_pal(Moby *object)

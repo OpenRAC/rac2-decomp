@@ -1,6 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdatePrisonActorStateVars {
@@ -26,20 +31,9 @@ typedef struct UpdatePrisonActorStateVars {
     /* 0x77C */ s16 reverse;
 } UpdatePrisonActorStateVars;
 
-extern int flag_set_first_pending(void *);
-extern int math_random_int_below(int);
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern int path_advance(void *, void *, int, void *, int, float);
 extern void actor_aim_at_target(void *, void *);
 extern int actor_group_has_active_non_tourist(void *);
-extern int path_measure_moby_against_entry(void *, int, float);
-extern float vec_distance_xy(void *, void *);
-extern int ComputeRegionRouteHeading(void *, void *, void *, void *, int, void *, void *, float, float);
-extern unsigned long moby_dispatch_action_by_kind(void *, void *);
-extern void SetDeathBits(void *, int, int);
-extern void DeleteMoby(void *);
 
 extern char *g_moby_l14_pool;
 extern char *g_platform_projection_table;

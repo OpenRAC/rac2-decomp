@@ -1,14 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 /* func_PAL_L22_00401788, the PAL copy of func_L22_003FCF08, worded as func_PAL_L22_00402258 and built
    with gcse: 0.016666668f becomes 0.020000001f and the second argument of both func_002C2210 calls
    gets the 50 Hz scale. */
-#include "common.h"
 #include "structs/vector.h"
 extern float math_random_float_range(float,float), math_random_signed_float_range(float,float), math_random_angle(void);
-extern int math_random_int_below(int);
-extern void vec_build_spherical_offset(void *,float,float,float);
-extern void FastVecScale(void *,void *,float);
-extern void add_vectors(void *,void *,void *);
 extern void *part_spawn_ground_effect(void *,int,int,int,int,void *,int,float,float,float);
 extern float g_spray_burst_gravity __attribute__((sda));
 extern float g_spray_burst_dist_min __attribute__((sda));

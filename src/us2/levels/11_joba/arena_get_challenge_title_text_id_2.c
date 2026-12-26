@@ -1,5 +1,4 @@
-#include "include_asm.h"
-
+#include "common.h"
 
 /* func_US2_L11_004455E0 lives in L11_004455E0-g8.c. */
 

@@ -1,10 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/flamethrower_robot.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
-extern void moby_set_state();
-extern void set_moby_color(void *, void *, void *, void *);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern u8 g_unlock_flag_c __attribute__((sda));
@@ -45,9 +46,6 @@ void flamethrower_robot_wake_pal(Moby *moby, int wait_threshold) {
 
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float,
                           int, int, int, int);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern void vec_random_direction(void *, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void part_spawn_masked_debris_pal(void *, int, void *, float, float, float, float, int);
 extern void func_PAL_002A0F68(void *);
 extern void flamethrower_robot_knock_out(u8 *);

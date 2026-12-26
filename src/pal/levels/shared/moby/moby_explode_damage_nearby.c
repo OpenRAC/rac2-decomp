@@ -1,14 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/trailing_projectile.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
 
 extern unsigned char *g_target_l05_list[];
 extern float g_moby_explode_damage_radius SDATA(D_L05_001B1578);
-extern void vec_scale_to_length(void *, void *, float);
-extern void QueueMobyImpact(void *, HitInfo *);
 extern void *part_spawn_limited_blast_pal(void *, void *, int, int, int, int, int, int,
                             int, int, int, int, int, float);
 extern int coll_process_hit(void *, int, int, void *, float);

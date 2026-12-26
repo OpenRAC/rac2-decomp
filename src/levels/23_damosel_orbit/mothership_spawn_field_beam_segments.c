@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_L23_0041AFE8 is a unit of its own: it reads $gp data and needs -fno-sched-interblock
    (config/cflags.txt), which keeps the effect call's argument setup behind the handle test.
@@ -24,9 +25,6 @@ extern short g_barrier_trail_alpha_b __attribute__((sda));
 extern int g_barrier_trail_life_a __attribute__((sda));
 
 extern void mothership_project_point_onto_surface(char *, float);
-extern void FastVecAdd(float *, float *, float *);
-extern void FastVecSub(float *, float *, float *);
-extern void vec_scale_to_length(float *, float *, float);
 extern void *ribbon_trail_create(u8 *, u8 *, u8 *, u8, u8, short, short, float, float, float, float, int, int, int, int, int);
 
 /* Lays three beam segments between two points around the planet, creating each beam effect only once. */

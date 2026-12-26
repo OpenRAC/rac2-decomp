@@ -1,6 +1,10 @@
-#include "names.h"
-/* func_PAL_L11_00450AA8, the PAL copy of func_L11_0044AFC8: the same C, where rename func_L11_0044BD68 becomes func_PAL_L11_00451848; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L02_00333438 becomes func_PAL_L02_00335630; rename func_L01_00321178 becomes func_PAL_L01_00323068; rename func_002B5278 becomes func_PAL_002B5E30; rename func_L11_0044C850 becomes func_PAL_L11_00452330; rename func_002B4FF0 becomes func_PAL_002B5BA8; rename func_L02_00333480 becomes func_PAL_L02_00335678; rename func_002B50E0 becomes func_PAL_002B5C98; rename func_L11_00340500 becomes func_PAL_L11_00342578; rename func_L02_003FC248 becomes func_PAL_L02_004009A0; rename func_L11_0044C4F0 becomes func_PAL_L11_00451FD0. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+/* func_PAL_L11_00450AA8, the PAL copy of func_L11_0044AFC8: the same C, where rename func_L11_0044BD68 becomes func_PAL_L11_00451848; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L02_00333438 becomes func_PAL_L02_00335630; rename func_L01_00321178 becomes func_PAL_L01_00323068; rename func_002B5278 becomes func_PAL_002B5E30; rename func_L11_0044C850 becomes func_PAL_L11_00452330; rename func_002B4FF0 becomes func_PAL_002B5BA8; rename func_L02_00333480 becomes func_PAL_L02_00335678; rename func_002B50E0 becomes func_PAL_002B5C98; rename func_L11_00340500 becomes func_PAL_L11_00342578; rename func_L02_003FC248 becomes func_PAL_L02_004009A0; rename func_L11_0044C4F0 becomes func_PAL_L11_00451FD0. */
 #include "pvars/smasher_robot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -8,18 +12,7 @@
 
 extern int g_enemy_ai_frozen;
 extern void smasher_robot_update_aim_and_init_pal(char *);
-extern void moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern int math_random_int_below(int);
-extern void FastVecSub(void *, void *, void *);
-extern float vec_get_heading_angle(char *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern int flag_set_second_pending(char *);
-extern int flag_set_first_pending(char *);
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern char *arena_get_center_point(int);
 extern int arena_is_point_in_polygon(int, void *);
 extern void smasher_robot_pick_wander_point(char *, void *);
@@ -31,23 +24,13 @@ extern int moby_step_controller_pal(char *, void *, float);
 extern int enemy_aim_at_group_entity_in_cone_b_pal(char *);
 extern int moby_turn_toward_target_and_step_pal(char *, void *, float);
 extern int coll_update_controller_pal(char *, void *, void *);
-extern float moby_get_anim_value(char *);
 extern int coll_test_hit_at_bone(char *, int, float, float, int, float, int, int, int);
 extern void gfx_add_draw_callback_first(void (*)(char *), char *);
 extern void joba_submit_scene_effect_params(char *);
 extern void smasher_robot_advance_arm_history(char *);
 extern int coll_check_move_to_point_pal(char *, void *);
-extern int moby_dispatch_action_by_kind(char *, void *);
 extern void moby_set_anim_type_three_pal(char *, int, int);
 extern void smasher_robot_deactivate_pal(char *);
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void mat_get_euler_angles(void *, void *);
-extern int hero_set_control_motion_and_step(char *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void get_moby_joint_matrices(char *, int, void *, void *);
-extern void moby_rotate_about_point(char *, void *, float, float, float);
-extern void euler_rotation_basis(void *, void *);
 extern void smasher_robot_finish_frame(char *);
 
 /* Per-frame update of the Joba smasher robot: picks its target, turns and walks toward it per

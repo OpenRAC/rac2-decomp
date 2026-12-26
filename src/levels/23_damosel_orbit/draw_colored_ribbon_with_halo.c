@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 typedef struct { Vec4 vertex[4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } RibbonPacket;
 extern char g_camera_l23_position[];
 extern u64 GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int), VU1_addGSregister(int, u64);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 extern void FastVecCross(void *, void *, void *), FastVecScale(void *, void *, float);
-extern float FastVecLength(void *);
 extern int g_effect_texture_index __attribute__((sda));
 /* Draws the narrow ribbon and its camera-facing halo along the point chain.
  * The EE ABI orders the integer and FP banks independently: count is a3,

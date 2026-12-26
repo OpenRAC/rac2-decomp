@@ -1,4 +1,7 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 /* The counter pair gives a ratio; the three bytes and four floats are interpolated with it and
    stored in the record. Retail reaches the byte and float tables through the assembler's
@@ -26,10 +29,6 @@ typedef struct {
 } ViewFogParams;
 extern ViewFogParams g_hud_float_params;
 
-extern int fast_dec_word_timer(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void UpdateViewContext(void);
 
 /* Fades the screen settings toward their end values while a countdown runs. */
 void cam_update_screen_fade(void)

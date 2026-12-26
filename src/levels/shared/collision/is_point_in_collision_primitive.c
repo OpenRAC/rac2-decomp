@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
 
 
 /* The grid's primitive (func_L00_002DB350): its centre, then which shape it is. */
@@ -30,12 +30,6 @@ extern CollisionShape *g_collision_sphere_table __attribute__((sda));
 extern CollisionShape *g_collision_cylinder_table __attribute__((sda));
 extern CollisionPill *g_collision_pill_table __attribute__((sda));
 
-extern void FastVecAdd(float *, float *, float *);
-extern void FastVecSub(float *, float *, float *);
-extern void matrix_mul_vec3(float *, float *, float *);
-extern float FastVecLength(float *);
-extern float vec_length_xy(float *);
-extern float fast_vec_dist(float *, float *);
 
 /* Is the position inside the primitive's shape, the radius widening a sphere? Each shape is
    tested in its own space: a cuboid against the unit cube, a cylinder against the unit

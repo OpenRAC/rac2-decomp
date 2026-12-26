@@ -2,6 +2,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/text.h"
 /* func_PAL_L03_003C70B8, the PAL copy of func_L03_003C3220: the same C, where D_001A7390, D_L03_001AFEFC and the tilt timer
    are scaled to 50 Hz and the frame counts and turn_step are PAL's literals. */
 typedef struct { u16 count, padding; u32 tick, flags; } ChallengeProgress;
@@ -94,37 +100,19 @@ extern u8 *g_moby_record_base[] __attribute__((sda));
 extern u16 *g_entity_id_lists[];
 extern int g_frame_l03_counter;
 extern void moby_compute_point_ahead(void *, void *);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float coll_probe_ground_height_below(u8 *, int, float);
-extern void moby_init_child_from_parent(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void moby_set_state(u8 *, s32, s32);
-extern void anim_start_blended(u8 *, int, int, int);
-extern void route_set_node_enabled_flag(u32, u8 *, s32);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern void moby_update_ground_check(void *);
 extern void moby_add_id_to_frame_list(int);
-extern void *moby_get_hit(void *, u32, int);
-extern int subtract_integer_with_clamp(int);
 extern u8 *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,void *);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
 extern void ChooseVisibleGroupTarget(u8 *, float *, float *);
-extern int moby_fuse_linked_objects(void *, void *, void *, int, int);
 extern u8 *moby_find_entity_nearby(u8 *);
 extern u8 *moby_find_nearest_entity_b(u8 *);
 extern u8 *moby_find_nearest_pickup_target(u8 *);
 extern u8 *moby_find_nearest_tilt_target(u8 *);
 extern u8 *moby_find_nearest_entity_a(u8 *);
-extern int subtitle_request_voice_line(int, int);
 extern void moby_compute_point_ahead_unit(void *, void *);
-extern int route_check_points(u32, void *, void *);
 extern void moby_compute_opposite_points(void *, void *, void *);
 extern void mat_compute_side_step_offset(void *, void *, void *);
 extern void moby_compute_point_ahead_scaled(void *, void *);
-extern void moby_set_flag_bit(void *, int);
 extern int group_is_state_word_matching(void *);
 extern void moby_place_held_object(void *);
 
@@ -207,10 +195,10 @@ void update_commanded_moby_pal(Moby *object)
                      (vars->groups[i] & 255) != 255 && vars->groups[i] <= g_object_group_count[0] && ids != 0 &&
                      ((s16)ids[-1] >= 0 || ids == g_entity_id_lists[vars->groups[i]]);
                      ids++) {
-                    u8 *member = g_moby_record_base[0] + ((*ids & 0x7FFF) << 8);
+                    Moby *member = g_moby_record_base[0] + ((*ids & 0x7FFF) << 8);
                     if (member == 0) break;
-                    if (*(s16 *)(member + 0xAA) == 0x97A /* moby class 2426 */)
-                        route_set_node_enabled_flag(vars->area_id, member + 0x10, 0);
+                    if (member->oclass == 0x97A /* moby class 2426 */)
+                        route_set_node_enabled_flag(vars->area_id, member->position, 0);
                 }
             }
         } else if (mob->type == 0xA59 /* moby class 2649 */ && mob->animation != 6) {
@@ -275,7 +263,7 @@ void update_commanded_moby_pal(Moby *object)
             g_subtitle_history[97].flags = (g_subtitle_history[97].flags | (1U << g_current_map_index)) | 0x80000000U;
         }
     }
-    if (mob->state != 1 && vec_distance_xy(mob->position, (&g_hero.motion)) < 16.0f) {
+    if (mob->state != 1 && vec_distance_xy(mob->position, (g_hero.motion.pos)) < 16.0f) {
         g_target_counters.near_player++;
         switch (mob->type) {
         case MOBY_CLASS_BRIDGEBOT: g_target_counters.near_940++; break;
@@ -293,7 +281,7 @@ void update_commanded_moby_pal(Moby *object)
     switch (g_hero.antenna_flash_request) {
     case 1:
         if (mob->mode == 1) return;
-        distance = vec_distance_xy(mob->position, (&g_hero.motion));
+        distance = vec_distance_xy(mob->position, (g_hero.motion.pos));
         if (distance > g_bot_chase_distance) {
             moby_set_state(object, 3, 1);
             if (mob->animation == 2) return;

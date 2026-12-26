@@ -1,11 +1,13 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 
-
-extern int hero_get_weapon_or_form_id(void *p);
-
-extern void set_hero_animation(void *a, void *b, float f);
 
 extern unsigned char g_hero_state_target_view[];
 
@@ -75,24 +77,10 @@ typedef struct {
     unsigned char second[0x600];
 } HeldMatrixBuffers;
 extern HeldAnimationHero g_hero;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern HeldMatrixBuffers g_item_matrix_buffers[];
 /* What func_L00_00310BC8 allocates for each of the two slots, addressed $gp-relative. */
 extern int D_L00_001A7D00[2] __asm__("D_L00_001A7D00__gp") __attribute__((section(".sdata")));
-extern int hero_slot_item_id(int);
-extern void hero_clear_slot_records(void);
-extern int get_ammo(int);
-extern int math_random_int_range(int, int);
-extern float ApproachValue(float *, float, float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern void euler_rotation_basis(void *, void *);
-extern void vec_clear_128(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void release_moby_animation_slot(void *, HeldAnimationSlot **);
 extern HeldAnimationSlot *allocate_moby_animation_slot(void *, int);
-extern void AdvanceAndDecodeAnimationFrames(void *, HeldAnimationSlot *);
 extern void initialize_moby_animation_blend(void *, HeldAnimationSlot *, int, int, int, int);
 
 /* func_L00_002AE388 is defined in a sibling unit. */

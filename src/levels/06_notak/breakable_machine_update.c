@@ -3,23 +3,19 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 extern void moby_set_state(char *, int, int);
-extern float math_random_float_range(float,float);
 extern int func_0035CBA0(char *,int,int);
-extern void FastVecAdd(void *,void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void func_00350388(char *);
 extern void part_spawn_scaled_bolts(char *,float,int);
 extern void moby_compute_local_point(char *,float,float,float,void *);
 extern void func_002A0F48(char *);
 extern float moby_update_aim_target_strength(char *,char *);
-extern void gfx_start_color_fade(char *,void *);
-extern void gfx_update_color_fade(char *,void *);
-extern int flag_set_first_pending(char *);
 extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
 extern int func_003A0948(int,int,char *);
-extern float FastAddRotations(float,float);
 extern int coll_sweep_from_object(char *,void *,float,float,float,int,int,int,int);
 extern void part_spawn_masked_debris(char *,int,void *,int,float,float,float,float);
 extern void part_spawn_crash_debris(char *);

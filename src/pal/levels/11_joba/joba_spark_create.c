@@ -3,14 +3,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_PAL_L11_0045EBA0, the PAL copy of func_L11_00458F90: the same C, where scale func_00283CF0(D_L11_001B1FDC / frame_time). */
 
 
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
 extern void moby_rebuild_frame_from_transform(u8 *);
 extern float g_spark_create_speed __attribute__((sda));
 extern float g_spark_frame_time_scale __attribute__((sda));

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 /* func_PAL_L02_00433B90, the PAL copy of func_L02_0042E680: the same C, where each count runs through
    the 50 Hz scale (x * 5 + 2) / 6 and gravity becomes 0.0036000002f. A unit of its own for the template's
@@ -7,14 +9,6 @@
    config/cflags.txt). */
 
 
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern int FastTweenColor(int, int, float);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
-extern void vec_add_random_offset(void *, float);
 extern int g_spark_fan_colors_a[2] __attribute__((sda));
 extern int g_spark_fan_colors_b[2] __attribute__((sda));
 

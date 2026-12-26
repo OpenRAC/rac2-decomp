@@ -1,5 +1,5 @@
-#include "ps2_hw.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 /* Kept separate so existing wrappers retain external call bindings. */
 typedef struct Timestamp {
     long pts;
@@ -27,8 +27,6 @@ typedef struct VideoBuffer {
 } VideoBuffer;
 
 
-extern int WaitSema(int);
-extern void SignalSema(int);
 static inline int ts_dist(int a, int size) {
     return a % size;
 }

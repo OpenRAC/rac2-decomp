@@ -2,22 +2,21 @@
 #include "pvars/patrol_drone.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
-extern unsigned char *moby_get_private_value_0(unsigned char *);
+extern unsigned char *moby_get_target_info(unsigned char *);
 extern void moby_set_state(unsigned char *, int, int);
-extern int FloatToInt(float);
 extern int track_count_entries(unsigned char *);
 extern void DeleteMoby(unsigned char *);
 extern void path_measure_start_followers(unsigned char *);
-extern int PlayMobySound(void *, int, unsigned char *);
 extern unsigned char *g_patrol_drone_sound_primary __attribute__((sda));
 extern unsigned char *g_path_l09_table[];
-extern SoundVoices g_sound_state;
 /* Initializes the record channels and selects its initial track state. */
 /* Sets up the moby's starting values, then either prepares it as a parent object or starts it at the first point of its path. */
 void patrol_drone_init(Moby *moby) {
  PatrolDroneVars *vars = moby->pvars;
- moby_get_private_value_0(moby)[14] = 1;
+ moby_get_target_info(moby)[14] = 1;
  vars->reaction.state=2; vars->reaction.behavior=2; vars->reaction.small_anim=1; vars->reaction.big_anim=1; vars->reaction.death_anim=1; vars->reaction.tumble_anim=1;
  vars->reaction.speed=0.016666668f; vars->reaction.rise_speed=0.016666668f;
  vars->reaction.gravity=0.004166667f; vars->reaction.fall_gravity=0.008333334f;

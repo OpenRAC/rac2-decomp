@@ -1,12 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_L23_004196B8 is a unit of its own: it copies 16 bytes through register addresses with
    lq/sq (-frac2-qcopy), and the copy is a scheduling barrier (-frac2-qcopy-barrier), as
    retail's copy macro was. */
-
-
 
 
 /* The level state at +0x68: the 47 list slots start at +0x230. */
@@ -21,7 +20,6 @@ extern int *g_path_lists[];
 /* Two 64-bit masks per slot. */
 extern char g_path_end_masks[];
 
-extern float fast_vec_dist(char *, char *);
 
 /* For each pair of distinct lists among the 47 slots, measures the four distances between their
  * first and last points. A distance under 1.0 sets the pair's bit in the first list's masks

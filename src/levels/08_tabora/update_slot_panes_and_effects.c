@@ -1,8 +1,11 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern s32 level_is_resident_flag_clear(void);
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/particles.h"
 extern f32 g_slot_pane_matrices[3][4][4],g_slot_pane_points[6][20][4];
 extern f32 g_beam_targets[3][4] MACRO_ADDR;
 extern s32 g_beam_slot_state[3] MACRO_ADDR,g_beam_slot_key[3] MACRO_ADDR,g_beam_modes[3] MACRO_ADDR,g_beam_light_masks[3] MACRO_ADDR;
@@ -19,10 +22,6 @@ extern void matrix_mul_vec3(void *,void *,void *),vec_scale_to_length(void *,voi
 extern f32 FastVecLength(void *),FastAddRotations(f32,f32),fast_subtract_rotations(f32,f32),IntToFloat(s32);
 extern f32 coll_probe_ground_height_below(void *,s32,f32),math_wrap_angle_to_pi(f32),FastSin(f32),FastCos(f32);
 extern f32 math_random_float_range(f32,f32),math_random_signed_float_range(f32,f32);
-extern s32 math_random_int_below(s32);
-extern void part_spawn_random_direction_effect(void *,f32,f32);
-extern char *part_spawn_short_lived(void *,void *,s32,s32);
-extern s32 part_l00_alloc_effect_slot_2(void *,f32,f32,f32,f32,f32);
 /* Per-frame update of one beam slot: lays out the two 20-point strips between the slot's ends
    (a sine wave and a noisy one on top of it), spawns sparks at both ends and keeps the two
    lights at the ends.  RAC1's counterpart is update_slot_panes_and_effects.
@@ -40,7 +39,8 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
     f32 delta[4],point[4],step[4],basis[4][4],enddelta[4],end[4],velocity[4],temp[4];
     s32 first,second,i,j,k,light;
     f32 spacing,previous,advance,height,half,angleStep,weight,wave,twist,sway,sway_amount,twist_cos,random_value,index_f,k_f;
-    char *effect, *data, *light_data, *light_data2;
+    char *data, *light_data, *light_data2;
+    Particle *effect;
     Moby *owner;
     f32 (*strip_row)[4],(*strip2Row)[4];
     s32 index=slot;
@@ -131,9 +131,9 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
         FastVecAdd(temp,temp,g_slot_pane_matrices[index][3]);
         effect=part_spawn_short_lived(temp,g_str_effect_name,127,g_beam_slot_key[index]);
         if(effect){
-            *(s16 *)(effect+0xA)=4;
-            *(f32 *)(effect+0xC)=120000.0f;
-            data=effect+32;
+            effect->timer=4;
+            effect->size=120000.0f;
+            data=effect->data;
             *(f32 *)(data+0x10)=1.0f/IntToFloat(4);
             *(s32 *)(data+0x18)=0x7F7F7F;
             if(g_beam_modes[index]==1) *(s16 *)(data+0x16)=1;
@@ -145,9 +145,9 @@ void update_slot_panes_and_effects(s32 unused,s32 slot) {
     if(!math_random_int_below(3)){
         effect=part_spawn_short_lived(end,g_str_effect_name,127,g_beam_slot_key[index]);
         if(effect){
-            *(s16 *)(effect+0xA)=4;
-            *(f32 *)(effect+0xC)=120000.0f;
-            data=effect+32;
+            effect->timer=4;
+            effect->size=120000.0f;
+            data=effect->data;
             *(f32 *)(data+0x10)=1.0f/IntToFloat(4);
             *(s32 *)(data+0x18)=0x7F7F7F;
             if(g_beam_modes[index]==1) *(s16 *)(data+0x16)=2;

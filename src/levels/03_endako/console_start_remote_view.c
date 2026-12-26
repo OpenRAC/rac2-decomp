@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ConsoleVars {
@@ -35,7 +36,6 @@ typedef struct EndakoObjectRestoreVars {
     /* 0x2C */ s32 unk_2C;
 } EndakoObjectRestoreVars;
 
-extern void moby_set_state(char *a0, s32 a1, s32 a2);
 extern void func_324168(s32 a0, s32 a1);
 extern void func_30D710(s32 a0, s32 a1);
 extern void func_32C010();

@@ -1,7 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
-typedef unsigned char u8;
 extern u8 *part_spawn_gravity_fade(void *, void *, int, unsigned, int, int, int,
                           float, float, float, int);
 extern u8 g_explosion_effect_desc[] __attribute__((sda));

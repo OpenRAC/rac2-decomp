@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/particles.h"
 
 extern int g_game_l00_mode __attribute__((sda));
 
 extern void SpawnHeroItemMobies(void);
 
-extern void part_spawn_effect_from_record(char *);
 
 extern void update_hero_item_mobys(char *);
 

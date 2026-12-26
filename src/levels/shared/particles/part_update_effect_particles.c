@@ -1,7 +1,10 @@
+#include "common.h"
 #include "structs/anchor_ring.h"
-#include "names.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 extern float g_anchor_particle_phase_steps[ANCHOR_COUNT] __attribute__((sda));
 extern float g_anchor_particle_radius_amplitude __attribute__((sda));
@@ -16,9 +19,6 @@ extern f32 g_camera_l22_position[];
 extern void part_rotate_anchor_table(void);
 extern void part_get_anchor_position(Moby *moby, void *out_position, int index);
 extern void gfx_draw_pulsing_ring(void *moby);
-extern void gfx_add_draw_callback_first(void *draw, void *moby);
-extern int fast_bsphere_check(void *sphere, float distance); /* below 0: it is out of view (assumed) */
-extern Particle *part_spawn_bluish_fade(void *position, int life, int mode, int transforms);
 
 /* The modes of part_spawn_bluish_fade. */
 #define LIGHT_STAYS 1

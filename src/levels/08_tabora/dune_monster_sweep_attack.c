@@ -3,17 +3,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 extern float coll_probe_ground_height_below(void *, float, int);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern float vec_distance_xy(void *, void *);
-extern void moby_transform_joint_point(void *, int, void *);
 extern int CollLine(void *, void *, int, void *, void *);
 extern s32 TransitionTaboraSlot(void *, void *, void *);
 extern char *g_hero_moby_target;

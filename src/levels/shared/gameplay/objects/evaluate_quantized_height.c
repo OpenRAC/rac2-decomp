@@ -1,8 +1,6 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
-extern int FloatToInt(float);
-extern float IntToFloat(int);
+#include "vector_math.h"
 extern float cam_get_view_space_height(char *);
 
 /* Returns the height reached by an object moving with the given velocity for the current

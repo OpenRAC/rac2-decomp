@@ -1,7 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* func_002820D0 (src/game/render/gfx_draw_billboard_quad_with_uv.c) with an explicit facing direction: the same quad
    packet, basis and UV handling, so this unit uses the same -frac2-qcopy profile. */
@@ -14,13 +15,6 @@ typedef struct {
 } QuadPacket;
 
 extern float g_quad_l18_corner_table[4][4];
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void gfx_init_quad_packet_state(QuadPacket *, s32, s32, s32);
-extern void draw_world_quad(void *, s32, s32);
 extern void gfx_world_to_screen_unit(s32, float *, float *);
 
 /* Draws a quad facing DIRECTION at POSITION, then redraws it textured, with the caller's four

@@ -1,9 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef int s32;
-
-typedef unsigned char u8;
+#include "common.h"
 
 /* func_003512B8 : rounds a field to a multiple of 2048 under a semaphore */
 extern s32 WaitSema(s32);
@@ -22,7 +17,6 @@ extern void mpeg_vibuf_get_free_regions(int *owner, int *first_address, int *fir
 
 extern int mpeg_vibuf_get_queued_bytes(unsigned char *owner);
 
-typedef unsigned int u32;
 
 extern int voBufIsFull(unsigned char *);
 
@@ -122,7 +116,7 @@ int mpeg_vibuf_add_timestamp(void *owner, Transfer *message, int unusedArg)
 
 
 /* Calls an engine helper and returns 1. */
-s32 mpeg_call_helper_return_one(void) {
+s32 mpeg_add_stream_callback(void) {
     sceMpegAddStrCallback();
     return 1;
 }

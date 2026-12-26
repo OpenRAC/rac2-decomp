@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* func_003158A8 - 292 bytes, 28 places.  Needs -mno-split-addresses (the
  * absolute load of D_001B1688 reuses $v1) and -frac2-qcopy (register-address
@@ -24,8 +25,6 @@ typedef struct {
     int x78;
 } Vars;
 
-extern void vec_clear_128(void *v);
-extern float math_random_float_range(float lo, float hi);
 extern int g_game_time;
 extern void func_002A0F48(void *moby);
 

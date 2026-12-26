@@ -1,19 +1,20 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
 /* func_US2_002CE3A0, the USA v2.00 copy of func_002CD3C0: the same C, where the text position
    (437, 367 in the data) comes from a pair of globals, the string becomes 0x2BE5 and the owner
    field moves by 0x688. */
 
 extern void SetupGifPaging(int);
-extern void DoGifPaging(void);
-extern char *GetLocalizedString(s32);
 extern int g_centered_text_x __attribute__((sda));
 extern int g_centered_text_y[] __attribute__((sda));
 extern void resident_panel_call_b_us2(void);
 extern UiState *g_ui[] __attribute__((sda));
 
-extern int text_draw_centered_small(int v, int p7, unsigned long long k, char *r, int m1);
 
 extern void DrawMobysSetup(void);
 
@@ -23,7 +24,6 @@ extern void mem_save_scratch_area(void);
 
 extern void mem_restore_scratch_area(void);
 
-extern int tex_run_upload_and_setup(void);
 
 extern void hud_init_lighting_colors(void *);
 
@@ -33,9 +33,6 @@ extern void menu_attach_slot_packets_us2(char *);
 
 extern void gfx_draw_shadowed_sprite(void *, char *);
 
-extern void gfx_wait_for_dma_status_bits(u64);
-
-extern void PatchMobyGifs(void);
 
 /* Draws a line of menu text near the bottom of the screen, then updates and draws the menu's attached panel if there is one (USA v2.00). */
 int weapons_page_draw_us2(void)

@@ -5,26 +5,19 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
-extern WeaponRow g_weapon_l00_table[];
-extern u8 g_item_slot_to_record[];
 
 extern int g_active_tether_object;
 
 extern char *g_collision_result[];
-extern void vec_scale_to_length(void *, void *, float);
 extern int gfx_add_point_light(void *, float, float, unsigned int);
-extern void math_compute_aim_direction(char *, char *, float, float, float);
-extern void vec_compute_object_to_target(char *, char *, char *, float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
 extern char *vaporizer_bolt_spawn(void *, void *, int, int);
 extern void ApplyAreaHitOrEmitParticles(char *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern int coll_process_hit(void *, int, void *, void *, float);
-extern int moby_is_in_special_class_range(char *);
 extern char *part_spawn_ground_effect(void *, int, unsigned int, int, int, float, float, void *, float, int);
 
 /* Aim and spawn a beam, then flash four layers around its muzzle. */

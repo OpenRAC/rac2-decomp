@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/particle.h"
 #include "pvars/destructible_object.h"
 #include "pvars/extermibot.h"
 #include "pvars/spinning_target.h"
@@ -6,34 +8,18 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
-extern float FastAddRotations(float, float);
-
-extern float FastCos(float);
-
-extern float FastSin(float);
-
-extern void render_water_grids(char *, s32);
 
 extern char g_water_l18_grid_data[];
 
 extern float g_camera_l18_position[];
 
-extern float math_random_float_range(float, float);
-
-extern void FastVecSub(float *, const float *, const float *);
-
-extern void vec_scale_to_length(char *, char *, float);
-
-extern void FastVecAdd(char *, char *, char *);
-
-extern int math_random_int_range(int, int);
-
-extern float math_random_angle(void);
 
 extern int g_color_effect_freed_flag;
 
-extern void gfx_draw_aimed_effect_packet(void *, int, float, int, float, int, int);
 
 extern s32 snd_is_voice_playing_for_owner(void *, s32);
 
@@ -43,33 +29,19 @@ extern void *moby_get_hit(void *, s32, s32);
 
 extern float moby_update_aim_target_strength(void *, void *);
 
-extern void gfx_start_color_fade(void *, void *);
-
-extern void gfx_update_color_fade(void *, void *);
 
 extern void moby_set_state(void *, int, int);
 
-extern int FloatToInt(float);
-extern int flag_set_first_pending(void *);
 extern void snd_stop_voice(int);
 extern void DeleteMoby(void *);
 extern void cam_mode_noop(void *);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern void SetDeathBits(void *, int, int);
-extern SoundVoices g_sound_state;
-extern int math_random_int_below(int);
-extern float math_random_signed_float_range(float, float);
 extern int func_001163B0(void);
-extern void FastVecScale(void *, void *, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 
 typedef struct RibbonQuad { Vec4 position[4]; u32 color[4]; float uv[4][2]; u64 clear, texture, giftag, flags; } RibbonQuad;
-extern unsigned long GetEffectTextureDescriptor(int);
 extern void effect_reset_record(void *);
-extern void FastVecCross(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, void *, int);
 
 /* Runs the shared effect routine with this level's effect data. It is handed to the effect controller as a callback. */
 void part_effect_callback(void) {
@@ -97,12 +69,7 @@ void extermibot_update_arc_offsets(Moby *moby) {
     }
 }
 
-extern void FastVecSub(float *, const float *, const float *);
-extern void FastVecAdd(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
 
-extern void vec_random_direction(void *,float,float);
-extern float IntToFloat(int);
 extern int snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
 extern void snd_stop_voice(int);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
@@ -310,7 +277,7 @@ void part_spawn_large_spark_smoke(char *pos, int count) {
     float extra[4] __attribute__((aligned(16)));
     int i, sign;
     float size, angle, speed;
-    u8 *particle;
+    Particle *particle;
 
     *(VecQuad *)axis = 0;
     axis[2] = 1.0f;
@@ -334,7 +301,7 @@ void part_spawn_large_spark_smoke(char *pos, int count) {
             FastVecScale(velocity, velocity, 1.5f);
             particle = part_spawn_ground_effect(point, 60, size * 0.35f, size, 0x7F800000, 0, sign, velocity, 0, 0.002f);
             if (particle)
-                particle[9] = FloatToInt(4.0f) + 0x70;
+                particle->draw_range = FloatToInt(4.0f) + 0x70;
             particle = part_spawn_ground_effect(point, 60, size * 0.245f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
         } else {
             FastVecSub(extra, g_camera_l18_position, point);
@@ -342,11 +309,11 @@ void part_spawn_large_spark_smoke(char *pos, int count) {
             FastVecAdd((char *)velocity, (char *)velocity, (char *)extra);
             particle = part_spawn_ground_effect(point, 40, size * 2.05f, size, 0x7F800000, 0, sign, velocity, 0, 0.002f);
             if (particle)
-                particle[9] = FloatToInt(4.0f) + 0x70;
+                particle->draw_range = FloatToInt(4.0f) + 0x70;
             particle = part_spawn_ground_effect(point, 40, size * 1.43500006f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
         }
         if (particle)
-            particle[9] = FloatToInt(4.0f) + 0x70;
+            particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
 
@@ -376,7 +343,7 @@ void part_spawn_small_spark_smoke(char *pos, int count) {
     float extra[4] __attribute__((aligned(16)));
     int i, sign;
     float size, angle, speed;
-    u8 *particle;
+    Particle *particle;
 
     *(VecQuad *)axis = 0;
     axis[2] = 1.0f;
@@ -400,7 +367,7 @@ void part_spawn_small_spark_smoke(char *pos, int count) {
             FastVecScale(velocity, velocity, 1.5f);
             particle = part_spawn_ground_effect(point, 60, size * 0.05f, size, 0x7F800000, 0, sign, velocity, 0, 0.002f);
             if (particle)
-                particle[9] = FloatToInt(4.0f) + 0x70;
+                particle->draw_range = FloatToInt(4.0f) + 0x70;
             particle = part_spawn_ground_effect(point, 60, size * 0.035f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
         } else {
             FastVecSub(extra, g_camera_l18_position, point);
@@ -408,11 +375,11 @@ void part_spawn_small_spark_smoke(char *pos, int count) {
             FastVecAdd((char *)velocity, (char *)velocity, (char *)extra);
             particle = part_spawn_ground_effect(point, 40, size * 0.15f, size, 0x7F800000, 0, sign, velocity, 0, 0.002f);
             if (particle)
-                particle[9] = FloatToInt(4.0f) + 0x70;
+                particle->draw_range = FloatToInt(4.0f) + 0x70;
             particle = part_spawn_ground_effect(point, 40, size * 0.105000004f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
         }
         if (particle)
-            particle[9] = FloatToInt(4.0f) + 0x70;
+            particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
 
@@ -428,7 +395,6 @@ void part_spawn_small_spark_smoke(char *pos, int count) {
 
 extern int g_color_effect_freed_flag;
 
-extern float FastAddRotations(float, float);
 
 extern s32 snd_is_voice_playing_for_owner(void *, s32);
 
@@ -438,9 +404,6 @@ extern void *moby_get_hit(void *, s32, s32);
 
 extern float moby_update_aim_target_strength(void *, void *);
 
-extern void gfx_start_color_fade(void *, void *);
-
-extern void gfx_update_color_fade(void *, void *);
 
 /* A spinning target: it turns slowly, flashes and loses health when hit, and plays a sound while it is being hit. */
 void spinning_target_update(Moby *obj) {
@@ -524,7 +487,6 @@ void math_cubic_spline_point(float *out, float *start, float *end, float *before
 
 /* func_L18_00441050 is defined in L18_00441050-g8.c. */
 
-extern int flag_set_first_pending(void *);
 extern void snd_stop_voice(int);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
@@ -537,7 +499,7 @@ extern void cam_mode_noop(void *);
 void destructible_object_update(Moby *object)
 {
     DestructibleObjectVars *state = object->pvars;
-    char *hit;
+    Impact *hit;
     Moby *owner;
     int excluded;
     float zero, damage;
@@ -558,7 +520,7 @@ void destructible_object_update(Moby *object)
         }
         hit = moby_get_hit(object, 0x10000, 0);
         if (hit) {
-            owner = *(char **)(hit + 0x20);
+            owner = hit->source;
             excluded = 0;
             if (owner && (owner->oclass == MOBY_CLASS_PROTOPET || owner->oclass == 0xf9e /* moby class 3998 */)) excluded = 1;
             if (excluded) break;

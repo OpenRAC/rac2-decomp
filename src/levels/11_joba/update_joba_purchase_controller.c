@@ -4,12 +4,20 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/animation.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/save.h"
 
 typedef struct BarlowUtilityQueueView BarlowUtilityQueueView;
-extern u8 g_inventory_have_flags, g_unlocked_item_flags;
+extern u8 g_inventory_have_flags, g_cheats;
 extern u32 g_object_state_flags_d NOT_SDA;
 extern u32 g_pad_held_flags NOT_SDA;
-extern u8 g_item_slot_to_record[];
 extern int g_player_bolts MACRO_ADDR;
 extern u8 g_request_l11_queue[];
 typedef struct {
@@ -19,43 +27,12 @@ typedef struct {
     float rotation[4];
 } VendorRecord;
 extern VendorRecord *g_arena_camera_table[] MACRO_ADDR;
-extern WeaponRow g_item_l11_record_table[];
+extern WeaponRow g_weapon_l11_table[];
 /* The dialogue gate is written before each poll and cleared on completion. */
 extern volatile int g_arena_script_flags[] MACRO_ADDR;
 extern int g_arena_state[] MACRO_ADDR;
 extern void moby_reset_matching_effects_alt(u8 *);
-extern void moby_set_state(u8 *, int, int);
-extern void moby_reset_vars_defaults(char *);
-extern int IsPointInCuboid(char *, int);
-extern int req_push_queue(u8 *, int);
-extern int req_launch_queued(BarlowUtilityQueueView *);
-extern int game_is_either_mode_two(void);
-extern void hero_reset_position_and_direction(float *, float *, int, int);
-extern int hero_is_reachable_for_count(u8 *, int, float);
-extern void module_call_table_handler(int);
-extern void text_print_localized_formatted(int, int, int);
 extern void level_apply_index_for_key(int);
-extern void moby_set_byte_on_group(int, int);
-extern void help_unlock_entry(int);
-extern void value_set_entry_by_index(int, int);
-extern int MemcardSave(int, int);
-extern void DeleteMoby(void *);
-extern int FastDecTimer(void *);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern void anim_start_blended(u8 *, int, int, int);
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float FastVecLength(void *);
-extern int fast_dec_word_timer(void *);
-extern float FastAddRotations(float, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern void FastVecAdd(float *, float *, float *);
-extern void FastVecSub(float *, float *, float *);
-extern float fast_subtract_rotations(float, float);
-extern float vec_length_xy(void *);
-extern void moby_update_eased_node(char *, u8 *, char *, float, float);
 
 /* Updates the Shady Salesman (moby class 3733): he waits for the hero, offers an item for bolts, takes payment, and turns his head to watch the hero. */
 void UpdateJobaPurchaseController(Moby *object) {
@@ -75,7 +52,7 @@ void UpdateJobaPurchaseController(Moby *object) {
         moby_reset_vars_defaults((char *)object);
         break;
     case 1:
-        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index) && req_push_queue(g_request_l11_queue, 0x6B)) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) && req_push_queue(g_request_l11_queue, 0x6B)) {
             level_apply_index_for_key((int)object);
             req_launch_queued((BarlowUtilityQueueView *)g_request_l11_queue);
             moby_set_state(object, 2, -1);
@@ -94,26 +71,26 @@ void UpdateJobaPurchaseController(Moby *object) {
             hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
             object->in_view = 1;
             *(u16 *)((u8 *)object + 0x34) &= 0xFFFE;
-            if (g_player_bolts < (&g_item_l11_record_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price) moby_set_state(object, 3, -1);
+            if (g_player_bolts < (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price) moby_set_state(object, 3, -1);
             else moby_set_state(object, 4, -1);
         }
         break;
     case 3:
-        if ((&g_item_l11_record_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price < g_player_bolts) {
+        if ((&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price < g_player_bolts) {
             moby_set_state(object, 4, -1);
         } else if (hero_is_reachable_for_count(object, 10, 2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27BC, (&g_item_l11_record_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
+            text_print_localized_formatted(0x27BC, (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
             level_apply_index_for_key((int)object);
         }
         break;
     case 4:
-        if (g_player_bolts < (&g_item_l11_record_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price) {
+        if (g_player_bolts < (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price) {
             module_call_table_handler(180);
             moby_set_state(object, 3, -1);
         } else if (hero_is_reachable_for_count(object, 10, 2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27BB, (&g_item_l11_record_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
+            text_print_localized_formatted(0x27BB, (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
             level_apply_index_for_key((int)object);
             if ((g_pad_held_flags & 0x10) && req_push_queue(g_request_l11_queue, 0x6C)) {
                 req_launch_queued((BarlowUtilityQueueView *)g_request_l11_queue);
@@ -133,7 +110,7 @@ void UpdateJobaPurchaseController(Moby *object) {
             object->flags &= ~MOBY_HIDDEN;
             if (object->group != MOBY_NO_GROUP) moby_set_byte_on_group(object->group, 1);
             if (!g_inventory_have_flags) {
-                g_player_bolts = g_player_bolts - (&g_item_l11_record_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price;
+                g_player_bolts = g_player_bolts - (&g_weapon_l11_table[g_item_slot_to_record[ITEM_LEVITATOR]])->price;
                 module_call_table_handler(180);
                 help_unlock_entry(8);
             }
@@ -142,7 +119,7 @@ void UpdateJobaPurchaseController(Moby *object) {
                 VendorRecord *record = (VendorRecord *)((u32)g_arena_camera_table[0] + index * sizeof(VendorRecord));
                 hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
             }
-            value_set_entry_by_index(0x1230, -1);
+            msg_box_show_short_text_id(0x1230, -1);
             MemcardSave(0, -1);
             DeleteMoby(object);
             return;
@@ -196,8 +173,8 @@ void UpdateJobaPurchaseController(Moby *object) {
         vars->head_yaw = yaw * 0.6f;
         vars->neck_yaw = yaw * 0.4f;
     }
-    if (g_unlocked_item_flags) vars->talk_distance = 2.75f;
+    if (g_cheats) vars->talk_distance = 2.75f;
     for (index = 0; index < 2; index++)
-        moby_update_eased_node((char *)object, (u8 *)vars + index * 0x80, (char *)index, rate, 0.3f);
+        joint_turn_update((char *)object, (u8 *)vars + index * 0x80, (char *)index, rate, 0.3f);
     return;
 }

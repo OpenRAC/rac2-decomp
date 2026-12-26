@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/gameplay.h"
 
 /* func_PAL_0029C2A8, PAL's func_0029B910: the same C, where the menu offset
  * 0x3F138 becomes 0x3F860 and the store of the item id is gone. */
 extern int g_mission_menu_ids[4] __attribute__((sda));
 extern UiState *g_ui MACRO_ADDR;
-extern int table_find_last_used_entry(int);
 extern void circle_menu_set_entry_mode_pal(char *, int, int);
 
 /* Mission record table entry (0x28 bytes). */

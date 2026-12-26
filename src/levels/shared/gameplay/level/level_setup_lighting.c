@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vector_math.h"
 
 /* the level's table of two floats */
 typedef struct {
@@ -35,9 +36,6 @@ extern f32 ref_L04_003A1868_05 __attribute__((sda));
 extern u32 ref_L04_003A1868_06 __attribute__((sda));
 extern void *g_water_lighting_setup_args[3] MACRO_ADDR;
 
-extern f32 fast_arc_tan(f32 a, f32 b);
-extern f32 FastCos(f32 a);
-extern f32 FastSin(f32 a);
 
 /* Sets the level's lighting values: the light direction comes from the angle
    func_00283248 gives for the table's two floats, scaled by 1/sqrt(3). Stores

@@ -4,8 +4,13 @@
  * owner ruling of 13 November 2026.
  */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 
 typedef struct {
@@ -27,22 +32,11 @@ typedef struct {
 } Sway;
 
 
-extern void *memset(void *, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void vec_transform_by_object_or_given(char *, void *, void *, void *);
-extern int fast_dec_word_timer(void *);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void gravity_offset_object_position(char *, void *, void *, float);
-extern char *moby_get_private_value_2(char *);
-extern void mat_combine_and_store(char *, void *, void *, void *);
 
 /* Sways a moby (such as a camera rig) with springs: pushes it toward a target or the hero, then applies the damped rotation and keeps its anchor point fixed (PAL: kick every 8 frames). */
-void moby_update_sway_pal(char *self, Sway *sway, float *target)
+void moby_update_sway_pal(Moby *self, Sway *sway, float *target)
 {
     float old_position[4];
     float old_rotation[4];
@@ -59,18 +53,18 @@ void moby_update_sway_pal(char *self, Sway *sway, float *target)
     int i;
     int kick_axis;
 
-    qcopy_nc(old_position, self + 0x10);
-    qcopy(old_rotation, self + 0xF0);
+    qcopy_nc(old_position, self->position);
+    qcopy(old_rotation, self->rot);
     memset(push, 0, 16);
     if (target == 0) {
         if (g_hero.ground_moby == self && g_hero.grounded_frames >= 2)
             goto player_delta;
         goto decay;
     }
-    FastVecSub(delta, target, self + 0x10);
+    FastVecSub(delta, target, self->position);
     goto active;
 player_delta:
-    FastVecSub(delta, (VecQuad *)g_hero.motion.pos, self + 0x10);
+    FastVecSub(delta, (VecQuad *)g_hero.motion.pos, self->position);
 active:
     vec_transform_by_object_or_given(self, delta, delta, 0);
     FastVecSub(delta, delta, &sway->offset);
@@ -106,23 +100,23 @@ update:
     else if (angles[1] < -sway->limit[1])
         angles[1] = -sway->limit[1];
     euler_rotation_basis(matrix, angles);
-    euler_rotation_basis(self + 0xC0, &sway->rotation);
-    multiply_matrix3x3(self + 0xC0, self + 0xC0, matrix);
+    euler_rotation_basis(self->rot_rows, &sway->rotation);
+    multiply_matrix3x3(self->rot_rows, self->rot_rows, matrix);
     qcopy_nc(work, &sway->offset);
     work[2] += delta[2];
-    matrix_mul_vec3(moved, work, self + 0xC0);
-    FastVecAdd(moved, moved, self + 0x10);
+    matrix_mul_vec3(moved, work, self->rot_rows);
+    FastVecAdd(moved, moved, self->position);
     FastVecSub(shift, &sway->anchor, moved);
-    FastVecAdd(self + 0x10, self + 0x10, shift);
+    FastVecAdd(self->position, self->position, shift);
     roll = -sway->position[2];
     if (sway->limit[2] < roll)
         roll = sway->limit[2];
     else if (roll < -sway->limit[2])
         roll = -sway->limit[2];
-    gravity_offset_object_position(self, self + 0x10, self + 0x10, roll);
-    body = moby_get_private_value_2(self);
+    gravity_offset_object_position(self, self->position, self->position, roll);
+    body = moby_get_ride(self);
     if (body != 0) {
-        FastVecSub(step, self + 0x10, old_position);
-        mat_combine_and_store(body, step, old_rotation, self + 0xF0);
+        FastVecSub(step, self->position, old_position);
+        moby_ride_from_poses(body, step, old_rotation, self->rot);
     }
 }

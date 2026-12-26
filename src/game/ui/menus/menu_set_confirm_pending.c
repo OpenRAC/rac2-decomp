@@ -30,8 +30,6 @@ typedef struct {
     unsigned short f8E;
     char pad90[0x50];
 } Slot;
-extern WeaponRow g_weapon_table[];
-extern u8 g_item_slot_to_record[];
 extern int g_help_entry_state[];
 extern int g_item_ammo_counts[];
 

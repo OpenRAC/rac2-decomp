@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
 
 extern float g_tab_screen_cursor_step_y __attribute__((sda));
 extern float g_tab_screen_cursor_base_y;
 extern float g_tab_screen_cursor_offset_x __attribute__((sda));
-extern void widget_set_position(void *, float, float, float, float);
 
 /* Moves the tab menu cursor to the row of the current tab selection (PAL). */
 void tab_screen_update_cursor_pal(char *self)

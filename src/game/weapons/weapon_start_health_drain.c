@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "game/gameplay.h"
 
 /* func_00334160: retail keeps the owned-flag mask 2 in a register from the first block and
    reuses it for the weapon type==2 test; the type tests are one || whose true arm jumps to a
@@ -20,16 +21,13 @@ typedef struct {
 typedef struct { int active; unsigned char type; char pad[0x47]; short map; char pad2[0x92]; } Weapon1271;
 typedef struct { float cost,a; int frames; float b; } Effect1271;
 typedef struct { int timer,color,alpha; float zero,a,b; char *object; int state,owner,active; char pad[8]; } Slot1271;
-extern WeaponRow g_weapon_table[];
 extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
-extern u8 g_item_slot_to_record[];
 extern Effect1271 g_health_drain_table[2][119];
 extern Slot1271 g_health_drain_slots[30];
 typedef struct { char pad[0xb8]; int owner; } Attacker341;
 extern Attacker341 *g_health_drain_attacker __attribute__((sda));
-extern float *moby_get_private_value_0(void *);
+extern float *moby_get_target_info(void *);
 extern int moby_find_entry_index_by_id(int);
-extern void get_moby_color(void *,int *,int *,int *);
 extern void FastVecScale(void *,void *,float),vec_scale_to_length(void *,void *,float);
 extern void make_hit_descriptor(void *,void *,int,void *,float),QueueMobyImpact(void *,void *);
 /* Tells if a weapon number is one of the special ones. */
@@ -77,7 +75,7 @@ int weapon_start_health_drain(Moby *target,int weapon_id,int owner)
         if((signed char)target->state<0) return 1;
         if(!target->collision) return 1;
         {
-            float *health=moby_get_private_value_0(target);
+            float *health=moby_get_target_info(target);
             if(!health || *health<=0.0f) return 1;
         }
         if(moby_find_entry_index_by_id((int)target)!=-1) return 1;
@@ -89,7 +87,7 @@ int weapon_start_health_drain(Moby *target,int weapon_id,int owner)
                     slot->timer=g_health_drain_table[mode][weapon_id].frames*60;
                     slot->a=g_health_drain_table[mode][weapon_id].a; slot->b=g_health_drain_table[mode][weapon_id].b;
                     slot->object=target;slot->owner=owner;slot->state=0;
-                    health=moby_get_private_value_0(target);
+                    health=moby_get_target_info(target);
                     *health-=g_health_drain_table[mode][weapon_id].cost;
                     {
                     int colored=0;

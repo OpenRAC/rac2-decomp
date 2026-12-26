@@ -1,5 +1,4 @@
 #include "common.h"
-#include "include_asm.h"
 
 extern char *strncpy(char *dst, char *src, int len);
 extern void text_format_number_separators(char *dst, int x, int idx);

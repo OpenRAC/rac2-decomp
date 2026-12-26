@@ -1,23 +1,13 @@
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
 extern float g_camera_l04_position[4];
 extern unsigned char *g_ambient_sound_table __attribute__((sda));
 extern unsigned char *g_moby_l04_pool __attribute__((sda));
-extern SoundVoices g_sound_state;
-extern void FastVecSub(float *, float *, void *);
-extern void matrix_mul_vec3(float *, float *, void *);
-extern float FastVecLength(float *);
-extern float math_fabs(float);
 extern int snd_compute_falloff(void *, float, float, float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int fast_dec_word_timer(int *);
-extern int snd_start_from_table_entry(int,int,void *,int);
-extern int math_random_int_below(int);
-extern int snd_set_slot_field(int,int);
-extern void FastVecAdd(float *,float *,void *);
-extern void snd_stop_voice(int);
 typedef struct { int sound, minTime, maxTime, timer, handle, target; float start, end; } AmbientState;
 /* Updates an ambient sound inside a transformed volume, including its voice position. */
 void snd_update_ambient_volume(unsigned char *obj)

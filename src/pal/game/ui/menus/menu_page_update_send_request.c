@@ -1,6 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "structs/menu.h"
+#include "game/gameplay.h"
 
 extern MenuSystem g_menu_system;
 extern int g_menu_input_flags;
@@ -22,10 +22,8 @@ int progressive_scan_page_update_pal(void) {
 }
 
 
-#include "common.h"
 extern void SetupGifPaging(long);
 extern void menu_draw_progressive_scan_screen_pal(void);
-extern void DoGifPaging(void);
 
 /* Draws a menu page between the start and end of screen drawing (PAL). */
 int progressive_scan_page_draw_pal(void)

@@ -2,6 +2,12 @@
 #include "pvars/breakable_debris3890.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 extern s32 g_oozla_intro_timer SDATA(D_L01_001AEC38);
 extern s32 D_L01_001AEC38_1 __asm__("D_L01_001AEC38");
@@ -18,17 +24,7 @@ extern float g_breakable_effect_offset_y NOT_SDA;
 extern float g_breakable_effect_offset_z NOT_SDA;
 extern char g_zero_l01_vector[] NOT_SDA;
 
-extern s32 fast_dec_word_timer(char *);
-extern void DeleteMoby(char *);
-extern void moby_set_state(char *, s32, s32);
-extern void *moby_get_hit(char *, s32, s32);
-extern float math_random_float_range(float, float);
-extern void *cam_moby_create(char *, s32, s32, s32, char *, char *, void *, s32, float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void part_spawn_masked_debris(char *, s32, char *, s32, float, float, float, float);
-extern s32 flag_set_first_pending(char *);
-extern int PlayMobySound(s32, s32, char *);
-extern void vec_local_offset_to_world(char *, void *, float, float, float);
 extern void part_spawn_scaled_bolts(char *, s32, float);
 extern void part_explode_object_into_pieces(char *, void *, void *, void *, s32, s32, s32, s32, s32, u8, void *);
 extern void part_l01_spawn_spark_burst(float, float, float, void *, void *, s32, u32, s32);

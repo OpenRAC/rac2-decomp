@@ -1,14 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 
-extern void moby_transform_joint_point(char *, int, char *);
-extern void FastVecScale(char *, char *, float);
 extern void func_002A05A8(char *);
 extern void func_002A0F48(char *);
-extern void copy_matrix3x4(char *, char *);
-extern void mat_normalize_columns(char *);
 extern void func_002A10E8(char *);
 
 /* Copies the position and facing of a joint of one object onto another, flipping axes as asked. */

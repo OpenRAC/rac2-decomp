@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 /* Three 0x90-byte quad packets (the RAC1 layout: four positions, four colours,
    eight UVs, then tag, TEX0, TEX1 and ALPHA register words). */
@@ -35,18 +39,7 @@ extern float g_flare_z_offset __attribute__((sda));
 extern u8 *g_flare_last_moby __attribute__((sda));
 extern u8 g_moby_group_flags[], g_hero[];
 extern int g_current_map_index;
-extern void FastMemSet(void *destination, int value, int size);
 extern unsigned long GetEffectTextureDescriptor(int texture);
-extern int flag_is_third_pending_set(u8 *moby);
-extern int snd_start_in_slot(int index, int value, int moby);
-extern float fast_subtract_rotations(float angle, float bound);
-extern float FastCos(float angle);
-extern float FastAddRotations(float angle, float velocity);
-extern float IntToFloat(int value);
-extern float math_wrap_angle_to_pi(float angle);
-extern float FastSin(float angle);
-extern float fast_fmod(float value, float divisor);
-extern int fast_bsphere_check(void *position, float radius);
 extern void DrawLayeredDoorQuads(void *moby);
 extern void gfx_add_draw_callback_first(void (*callback)(void *), void *moby);
 

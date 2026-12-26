@@ -2,6 +2,7 @@
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselMobyInitVars {
@@ -71,11 +72,6 @@ extern int g_selected_moby;
 
 extern float g_target_point_dot_threshold __attribute__((sda));
 
-extern void FastVecSub(char *out, char *a, char *b);
-
-extern void vec_scale_to_length(char *out, char *in, float length);
-
-extern float FastVecDot(char *a, char *b);
 
 /* in state 8, with the flag at 0x001B36B0 clear, the object drawn and the half-word at +0x324 of
    its state set: compares the normalised offset from D_00189EA0 with the vector at +0xC0 of the

@@ -1,14 +1,10 @@
 #include "common.h"
 #include "pvars/snd_emitter.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
-extern void euler_rotation_basis(void *, void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void copy_matrix3x4(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 extern int g_record_list_count MACRO_ADDR;
 extern unsigned short **g_record_lists MACRO_ADDR;
 extern char *g_record_table[] __attribute__((sda));

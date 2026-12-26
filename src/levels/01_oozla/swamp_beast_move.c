@@ -1,7 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 
 extern void swamp_beast_collect_nearby(void *, void **, int *);
 
@@ -9,9 +10,6 @@ extern void swamp_beast_clear_collected_marks(char **, int *);
 
 extern void moby_follow_attached_target(void *);
 
-extern void enemy_update_wander_heading(void *, void *, void *);
-
-extern int moby_turn_toward_target_and_step(void *, void *, f32);
 
 /* Doubles the two speeds while the object list is not empty, runs the two helpers
    and clamps the 0x1B8 rate to an eighth; the speeds are put back afterwards.

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
-
-
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 
 extern void cam_set_value_target(f32, f32, f32, f32, s32, s32);
@@ -18,9 +18,6 @@ void cam_end_override(Moby *object) {
 
 extern char g_camera_l00_state[];
 extern float g_fast_math_ratio;
-extern float FastSin(f32);
-extern float FastCos(f32);
-extern void UpdateViewContext(void);
 
 /* Initialize the shared blend fields and the quotient of the two helper results. */
 /* Sets up the starting camera blend values when a level begins. */

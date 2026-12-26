@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 /* func_L23_0042A438 is a unit of its own: it reads its globals through $gp (-G8) and needs the
  * qcopy/qzero macros (see config/cflags.txt). */
@@ -83,39 +87,9 @@ extern VecQuad g_trail_ribbon_dirs[];
 
 extern VecQuad g_camera_l23_position[];
 
-extern void gfx_free_point_light(s32);
-
-extern void FastVecScale(void *, void *, float);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern void FastVecCross(void *, void *, void *);
-
-extern void vec_scale_to_length(void *, void *, float);
-
-extern float FastVecLength(void *);
-
-extern float math_random_float_range(float, float);
-
-extern s32 part_l00_alloc_effect_slot_2(void *, float, float, float, float, float);
-
-extern long long GetEffectTextureDescriptor(s32);
-
-extern void VU1_addGSregister(u32, u64);
 
 extern void func_L03_002EFB60(void *, void *, float);
 
-extern void euler_rotation_basis(void *, void *);
-
-extern void multiply_matrix3x3(void *, void *, void *);
-
-extern void transform_vector(void *, void *, void *);
-
-extern void matrix_mul_vec3(void *, void *, void *);
-
-extern void draw_world_quad(void *, void *, s32);
 
 /* releases the held handle, spawns a new one from jittered values, updates the globals, then
    draws one quad for every live entry of the 72-entry table, tilted by the spin state */

@@ -1,10 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 extern int g_current_map_index;
 extern void *tv_screen_find_nearest(float, float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern char g_trail_slice_mesh[];
 extern int g_trail_slice_source __attribute__((sda));
 typedef struct {

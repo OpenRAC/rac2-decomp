@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 extern volatile int g_packet_flags __attribute__((sda));
 extern int g_packet_min_free __attribute__((sda));
@@ -9,10 +10,7 @@ extern int g_packet_buffer_size;
 extern int g_packet_buffer_table[];
 extern int g_dma_packet_cursor;
 extern int sceDmaGetChan(unsigned int);
-extern void FlushCache(int);
 extern void dma_reset_channel_state(void *, int);
-extern void gfx_wait_for_dma_status_bits(unsigned long);
-extern void gfx_swap_packet_buffer(void);
 extern void gfx_reset_record_list(void);
 
 /* Terminates and submits the DMA chain, advancing the buffer when full. */

@@ -1,17 +1,22 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/animation.h"
 /* func_L08_003CDF98: the hero-NPC state machine shared by Tabora, Dobbo and Grelbin
  * (levels 08, 09, 19), dispatched on moby byte 0x20 over the NPC block at moby+0x68.
  * Own unit: -G8 for the $gp tuning constants, -g for the nop pairs before div.s,
  * -frac2-qcopy for the 16-byte copies, -ffast-math for case 10's min.s.
  * Nothing reads the clamped ratio in case 7: retail still has its div.s and c.lt.s.
  */
-#include "common.h"
 #include "pvars/vehicle_handle.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
 
 /* $gp-relative tuning constants (retail reads them as one-instruction gp loads). */
 extern float g_vehicle_df8_step __attribute__((sda));
@@ -69,44 +74,12 @@ extern char g_str_vehicle_debug_message_b[];
 extern u8 g_level_flag_byte_2;
 typedef struct { u8 bytes[0x80]; } TargetCDF98;
 extern TargetCDF98 *g_collision_box_table;
-extern SoundVoices g_sound_state;
 
 extern int func_001163B0(void);
 extern void STUB_printf(void *, ...);
-extern int fast_dec_word_timer(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecLength(void *);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void matrix_from_basis_rows(void *, void *);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float IntToFloat(int);
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern float math_random_float_range(float, float);
-extern void moby_update_ground_check(void *);
 extern void StepAngleTowardTarget(void *, int, float, float);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern int IsPointInCuboid(void *, int);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern int TryClaimNotice(int, int, int);
-extern int flag_set_first_pending(void *);
 /* Interleaved: each register bank keeps the order of the definition in 002BDCE8.c. */
 extern void *SpawnSpinningSparkParticle(void *, int, void *, float, float, int, int, float, float);
-extern void snd_stop_voice(int);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern void hero_reset_speeds_and_vectors(void);
-extern void hero_record_play_counters(void);
-extern void set_hero_animation(int, int, float);
-extern void script_queue_keyed_request(int, int);
-extern int hero_l08_set_move_state(int, int);
 extern void cam_update_aim_values(void *, void *);
 extern void hero_move_with_mount_to_transform(void *, void *);
 extern void hero_save_transform_snap_object(void *, void *);

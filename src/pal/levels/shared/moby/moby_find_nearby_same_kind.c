@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 extern int g_frame_l00_counter[] __attribute__((sda));
 extern char *g_moby_l00_list_head[] __attribute__((sda));
 extern float g_same_kind_min_distance __attribute__((sda));

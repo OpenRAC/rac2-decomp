@@ -2,30 +2,22 @@
 #include "pvars/yeedil_boss.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/ui.h"
+#include "game/animation.h"
+#include "game/moby.h"
 
-extern float IntToFloat(int);
-
-extern void hud_start_overlay(int, int, float);
 
 extern void yeedil_boss_update_camera(char *);
 
 extern void yeedil_boss_spawn_minions_edge(char *);
 
-extern void moby_update_eased_node(void *, void *, int, float, float);
-
-extern int fast_dec_word_timer(void *);
 
 extern void *yeedil_boss_spawn_minion_at_point(char *);
 
-extern void matrix_mul_vec3(void *, const void *, const void *);
 
-extern void euler_rotation_basis(char *, char *);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern void moby_update_ground_check(void *);
-
-extern void value_set_and_smooth(void *, float *, float, int, int);
+extern void joint_turn_set_cheat_scale(void *, float *, float, int, int);
 
 extern float g_local_to_world_vec[] SDATA(D_L20_001B20B0);
 
@@ -49,7 +41,7 @@ void yeedil_boss_frame_upkeep(Moby *moby) {
         yeedil_boss_update_camera(moby);
         yeedil_boss_spawn_minions_edge(moby);
     }
-    moby_update_eased_node(moby, &vars->joint0_turn, 0, 0.015f, 0.3f);
+    joint_turn_update(moby, &vars->joint0_turn, 0, 0.015f, 0.3f);
     if (vars->timer_1810 > 0) {
         if (fast_dec_word_timer(&vars->timer_1810) != 0) {
             yeedil_boss_spawn_minion_at_point(moby);
@@ -89,5 +81,5 @@ copy:
     if (frames <= 0xFFFE) {
         moby->state_time = frames + 1;
     }
-    value_set_and_smooth(moby, (float *)(&vars->joint0_turn), g_yeedil_smoothed_value, 0, 1);
+    joint_turn_set_cheat_scale(moby, (float *)(&vars->joint0_turn), g_yeedil_smoothed_value, 0, 1);
 }

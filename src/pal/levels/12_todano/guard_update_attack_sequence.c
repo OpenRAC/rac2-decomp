@@ -1,14 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/moby.h"
+
 #include "pvars/guard.h"
 #include "structs/moby.h"
 extern s32 g_guard_attack_sequence_value __attribute__((sda));
 extern s32 path_is_entry_reachable_pal(void *, s32);
-extern s32 enemy_select_path(void *, s32, s32);
-extern s32 math_random_int_range(s32, s32);
 extern void guard_switch_animation_pal(void *, s32, s32, s32);
-extern void moby_set_state(void *, s32, s32);
 extern s32 path_toggle_handle_cache(void *);
 extern s32 func_001163B0(void);
 extern void anim_start_blended_pal(void *, s32, s32, s32);

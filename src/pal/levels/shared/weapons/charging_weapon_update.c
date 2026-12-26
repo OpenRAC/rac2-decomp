@@ -1,4 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/hero.h"
 /* func_PAL_L00_0040D990, the PAL copy of func_L00_00408E58: the same C with the 50 Hz timers and the
  * lower level test.
  *
@@ -13,32 +21,19 @@
  * count and timer share a stack record, which keeps the timer's address out of a
  * register that would be issued ahead of the list's address. D_L00_001A8F00 is
  * declared plain: its macro load uses one register for the lui and the lw. */
-#include "common.h"
 #include "pvars/charging_weapon.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 
 extern void moby_init_first_frame_pal(char *);
 extern void ref_L00_00408E58_00(int, int);
-extern void anim_start_blended_with_flags(char *, int, int, int, int);
-extern void FastVecAdd(void *, void *, void *);
-extern int fast_dec_float_timer(void *);
-extern void FastMemZero16(void *, int);
-extern int fast_dec_word_timer(void *);
-extern int get_ammo(int);
 extern void start_equipped_item_animation_pal(void);
-extern int actuator_play_waves(void *);
-extern int PlayMobySound(int, int, char *);
-extern void vec_scale_to_length(void *, void *, float);
 extern char *spark_effect_spawn_pal(void *, int, char *);
 extern void func_002E6EF8(void (*)(char *), char *);
 extern void gfx_draw_screen_flash_fade(char *);
-extern void ReleaseDeadOrExpiredSlots(char *);
 extern char *SelectBestTargetInCone(void *, void *, int *, void *, int, int, float, float, float, float, float, int, int);
-extern char *moby_get_private_value_0(char *);
 extern void SetDeathBits_pal(char *, int, int);
 extern void func_00310440(char *);
-extern int weapon_spend_ammo(int, int);
 
 extern struct {
     char pad0[0x1230];
@@ -62,7 +57,6 @@ extern int g_game_l00_mode;
 extern int g_pad_held_flags __attribute__((nosda));
 extern int g_charging_weapon_initial_value __attribute__((sda));
 extern unsigned char g_charging_weapon_index __attribute__((nosda));
-extern WeaponRow g_weapon_l00_table[];
 extern float g_weapon_effect_scale __attribute__((nosda));
 extern char g_charging_weapon_rumble_waves[];
 extern char g_cam_follow_matrix[];
@@ -154,7 +148,7 @@ void charging_weapon_update_pal(Moby *moby)
             int active;
 
             qcopy_nc(out, list[i] + 16);
-            target_vars = moby_get_private_value_0(list[i]);
+            target_vars = moby_get_target_info(list[i]);
             active = 1;
             if (target_vars) {
                 *(float *)((u8 *)out + 8) += *(float *)((u8 *)target_vars + 0x10) * 1.5f;

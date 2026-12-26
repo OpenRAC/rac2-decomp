@@ -6,8 +6,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/audio.h"
 typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; VecQuad q[0x260]; } HeroView;
-extern PadState g_pad_state;
 
 extern u8 g_hoverbomb_weapon_index[];
 extern int g_game_l00_mode;
@@ -18,24 +23,15 @@ extern int g_tetrabomb_gun_delay_next __attribute__((sda));
 extern int g_tetrabomb_gun_repeat __attribute__((sda));
 extern int g_spread_shot_count __attribute__((sda));
 typedef struct { char pad00[0x54]; float rate; char pad58[0xE0 - 0x58]; } AimEntry;
-extern WeaponRow g_weapon_l00_table[];
-extern void moby_init_private_data(char *);
+extern void tetrabomb_gun_init(char *);
 extern s32 hero_l00_set_move_state_pal(int, int);
-extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern int FastDecTimer(s16 *);
-extern int fast_dec_word_timer(int *);
-extern int fast_dec_float_timer(float *);
 extern void cancel_hero_item_animation_pal(void);
 extern void start_equipped_item_animation_pal(void);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int get_ammo(int);
-extern int weapon_spend_ammo(int, int);
 /* The caller deliberately supplies a sixth GPR word (4) in the call slot;
  * retail overwrites it before consumption. Original return/unused-formal
  * intent remains unqualified, but the observed call prefix is preserved. */
 extern void hud_add_moby_marker(float, float, float, void *, u32, void *, int, int, int);
-extern int PlayMobySound(int, int, char *);
 extern void weapon_compute_spread_shot_velocity_pal(char *, void *, int, void *);
 extern void part_spawn_linked_effect_with_sparks_pal(char *, void *, void *, int);
 
@@ -49,7 +45,7 @@ void tetrabomb_l02_gun_update_pal(Moby *object) {
     AimEntry *entry;
     BeamState *state = object->pvars;
     char **list;
-    char *member;
+    Moby *member;
     u32 color;
     int allowed;
     int any;
@@ -58,7 +54,7 @@ void tetrabomb_l02_gun_update_pal(Moby *object) {
     int i;
     int phase;
 
-    moby_init_private_data(object);
+    tetrabomb_gun_init(object);
     if (g_hero.state.current == HERO_STATE_LOOK) hero_l00_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.lock_target != 0) g_hero.aim_target = g_hero.lock_target;
     if (object->seq == object->next_seq && (object->anim_flags & MOBY_ANIM_ENDED))
@@ -113,8 +109,8 @@ void tetrabomb_l02_gun_update_pal(Moby *object) {
             member = *list;
             if (member != 0) {
                 any = 1;
-                if ((*(s16 *)(member + 0xAA) != MOBY_CLASS_HOVERBOMB_PROJECTILE || (u8)member[0x20] == 0xFE ||
-                     (u8)member[0x20] == 0xFD) && !(g_pad_state.held & g_hero.items[0].button_mask)) *list = 0;
+                if ((member->oclass != MOBY_CLASS_HOVERBOMB_PROJECTILE || (u8)(member->state) == 0xFE ||
+                     (u8)(member->state) == 0xFD) && !(g_pad_state.held & g_hero.items[0].button_mask)) *list = 0;
             }
         }
         if (!any) object->state = 1;

@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 
 /* The grouped 16-byte transfer. As an inline its address argument is built in the parameter's own
@@ -31,14 +34,6 @@ extern GornSlot g_gorn_slot_table[];
 extern u16 *g_moby_list_address_table[];
 extern int g_path_l15_table[];
 extern Moby *g_moby_base[] __attribute__((sda));
-extern u8 *moby_get_motion_data(void *);
-extern void set_identity_rotation_rows(void *);
-extern void vec_clear_128(void *);
-extern void follower_set_state(void *, int);
-extern void follower_set_push_vector(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int math_random_int_below(int);
 
 /* Clears the arena's 128 records of 0x60 bytes, then walks the entry's two-byte id list and puts
    every object back at its saved position, on the first point of its path. */

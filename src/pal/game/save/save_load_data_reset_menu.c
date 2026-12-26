@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/memcard.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 typedef struct {
     char pad_00[0x32C];
@@ -9,7 +11,6 @@ typedef struct {
     int f344;
 } Table;
 extern Table g_copy_setup_data;
-extern MemoryCardState g_memcard_state;
 extern char g_is_pal_video[] __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern int g_iop_block_table __attribute__((sda));
@@ -17,9 +18,6 @@ extern int g_current_weapon_channel __attribute__((sda));
 extern int g_save_menu_flags __attribute__((sda));
 extern int g_hero_moby_default[];
 extern int mem_compute_sized_offset(int, void *);
-extern int snd_pump_music_and_disc_read(int);
-extern int load_read_disc_with_pause(int, int, int);
-extern void mem_copy_aligned(void *, void *, int);
 extern void save_load_packet(char *);
 
 /* Loads the saved game data into memory, restores it, and then resets the save menu state back to its starting values. */

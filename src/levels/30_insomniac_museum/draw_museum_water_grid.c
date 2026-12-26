@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/render.h"
 
 typedef struct {
     float position[4][4];
@@ -20,10 +21,7 @@ extern float g_museum_water_grid_points[24][24][2];
 extern float g_museum_water_refract_uv[24][24][2];
 extern float g_museum_water_reflect_uv[24][24][2];
 extern unsigned char g_museum_water_brightness[24][24];
-extern unsigned long GetEffectTextureDescriptor(int);
 extern void UpdateMuseumWaterGridOptics(void *);
-extern void VU1_addGSregister(unsigned int, unsigned long);
-extern void draw_world_quad(void *, int, int);
 
 /* Draw the 24-by-24 grid twice as quads: once with the coordinates in D_L30_00236760 and once,
    raised by D_L30_001AEBF0 and blended by the packed GS ALPHA value, with those in D_L30_00237960. */

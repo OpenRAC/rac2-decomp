@@ -1,4 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/collision.h"
+#include "game/hero.h"
 /* func_US2_L11_00452BAC, the v2.00 copy of func_L11_00451178: the Joba sentry's patrol, alert,
  * attack and launch states. The same C, except case 9: func_002AEB60 is gone from this release,
  * so the func_003280C8 branch runs once through a latch at state+0x2DA, cleared when the state
@@ -21,7 +28,6 @@
  * - Case 11 preserves func_002B1C20's unsigned 64-bit return. Its early exit keeps the
  *   low-bit test in control flow; the compound OR spelling adds a 32-bit normalization.
  */
-#include "common.h"
 #include "pvars/joba_turret_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -44,16 +50,6 @@ extern char g_identity_l11_matrix[] MACRO_ADDR;
 
 extern void turret_enemy_update_b(u8 *);
 extern void moby_set_state(u8 *, s32, s32);
-extern s32 math_random_int_below(s32);
-extern void anim_start_blended(u8 *, s32, s32, s32);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern void FastVecSub(void *, void *, void *);
-extern float vec_get_heading_angle(u8 *, void *, u8 *);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern s32 flag_set_second_pending(u8 *);
-extern s32 flag_set_first_pending(u8 *);
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern u8 *arena_get_center_point(u8 *);
 extern void flamethrower_robot_pick_wander_point(u8 *, u8 *);
@@ -66,32 +62,18 @@ extern s32 FastDecTimer(void *);
 extern s32 CollLine(void *, void *, s32, void *, void *);
 extern s32 enemy_aim_at_group_entity_in_cone_c(u8 *);
 extern s32 moby_turn_toward_target_and_step(u8 *, float *, float);
-extern int coll_update_controller(u8 *, void *, void *);
 extern s32 moby_step_controller(u8 *, void *, float);
-extern s32 fast_bsphere_check(void *, float);
 extern void moby_transform_joint_point(u8 *, s32, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_add_random_offset(float *, float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
 extern void *part_spawn_gravity_fade(void *, void *, s32, u32, s32, s32, s32, float, float, float, s32);
 extern s32 coll_sweep_from_object(void *, void *, float, u32, float, float, s32, s32, s32);
 extern void *part_spawn_cloud(void *, void *, s32, s32, u32, s32, float, float, float, float, float);
-extern s32 math_random_int_range(s32, s32);
 extern int coll_check_move_to_point(u8 *, void *);
 extern float moby_get_anim_value(u8 *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void *part_spawn_spinning_effect_moby(float, u8 *, void *, void *, s32, s32);
 extern unsigned long moby_dispatch_action_by_kind(u8 *, void *);
 extern void moby_set_anim_type_three(u8 *, s32, s32);
 extern void flamethrower_robot_deactivate(u8 *);
-extern void mat_get_euler_angles(void *, void *);
-extern int hero_set_control_motion_and_step(u8 *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void get_moby_joint_matrices(u8 *, s32, s32 *, void *);
 extern void moby_rotate_about_point(float, float, float, u8 *, void *);
-extern void euler_rotation_basis(void *, void *);
 extern void flamethrower_robot_finish_frame(u8 *);
 extern void flamethrower_robot_add_lights(u8 *);
 extern void gfx_add_draw_callback_third(void (*)(u8 *), void *);
@@ -293,18 +275,18 @@ void flamethrower_l11_robot_update_us2(Moby *object)
                 particle.f[2] = 0.1f;
                 particle.f[3] = 1.0f;
                 for (j = 0; j < 2; j++) {
-                    u8 *part = part_spawn_cloud(&near_point, tmpl, 15, 60, 0x606060, 3,
+                    Particle *part = part_spawn_cloud(&near_point, tmpl, 15, 60, 0x606060, 3,
                         105000.0f, 21000.0f, 1.0f, -0.0002f, 0.0f);
                     if (part) {
-                        part[2] = *g_flamethrower_palette.ids;
-                        part[3] = 0x44;
+                        part->texture = *g_flamethrower_palette.ids;
+                        part->blend = 0x44;
                         if (math_random_int_range(0, 1)) {
                             u8 *tail;
                             u16 alpha;
-                            part[3] = 0x48;
+                            part->blend = 0x48;
                             alpha = 127;
-                            *(u32 *)(part + 4) = 0x70707F;
-                            tail = part + 0x20;
+                            part->color = 0x70707F;
+                            tail = part->data;
                             tail[0x11] = 0x70;
                             tail[0x12] = 0x70;
                             tail[0x13] = 0x70;

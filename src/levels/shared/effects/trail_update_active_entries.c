@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 typedef struct {
     char pad[0x138];
     int f138;

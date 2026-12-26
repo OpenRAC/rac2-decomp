@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"

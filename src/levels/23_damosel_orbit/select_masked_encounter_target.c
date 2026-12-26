@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* The level state fields the target picker reads. */
 typedef struct {
@@ -46,21 +48,6 @@ extern void mothership_push_path_history();
 
 extern int mothership_is_single_rejected_bit(u64);
 
-extern int math_random_int_below(int);
-
-extern float fast_vec_dist(float *, float *);
-
-extern float FastVecDot(float *, float *);
-
-extern void FastVecCross(float *, float *, float *);
-
-extern void vec_negate_and_forward(void *, void *, void *);
-
-extern void FastVecSub(float *, float *, float *);
-
-extern void vec_scale_to_length(float *, float *, float);
-
-extern float math_fabs(float);
 
 /* Picks one of the targets whose bits are set in the mask: at random, or the one nearest,
    farthest or best aligned, and latches its side and result in the state. */

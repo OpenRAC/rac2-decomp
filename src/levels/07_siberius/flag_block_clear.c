@@ -1,8 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/siberius_ship.h"
 #include "structs/moby.h"
 #include "pvars/siberius_boss.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusTurretVars {
@@ -92,9 +96,6 @@ extern u16 *g_moby_l07_group_lists[];
 extern u8 *g_moby_l07_array[] __attribute__((sda));
 extern s32 g_entity_group_count[] __attribute__((sda));
 
-extern s32 math_random_int_below(s32 n);
-
-extern s32 fast_dec_word_timer(s32 *counter);
 
 /* Picks at random one of the group's entities that are in state 1: counts them, draws an index
    below the count, then walks the list again stepping the index down (func_00282948) until it
@@ -187,13 +188,9 @@ u8 *boss_get_attack_mode(Moby *moby)
 
 /* func_L07_003F7BF0 is defined in L07_003F7BF0-g8.c. */
 
-extern void moby_update_ground_check(u8 *a);
 
 extern void func_002A0F48(u8 *a);
 
-extern void moby_transform_joint_point(u8 *a, s32 b, void *c);
-
-extern void copy_matrix3x4(u8 *a, void *b);
 
 /* func_L07_003F8010 is defined in L07_003F8010-copy.c. */
 
@@ -203,15 +200,11 @@ extern void copy_matrix3x4(u8 *a, void *b);
 
 /* func_L07_003F8780 is defined in L07_003F4578-g8.c (this unit has no $gp access for it). */
 
-extern void FastVecSub(u8 *a, u8 *b, u8 *c);
 
 extern void vec_transform_by_object_or_given(u8 *a, u8 *b, u8 *c, s32 d);
 
 /* func_L07_003F8828 is defined in L07_003F8828-copy.c. */
 
-extern void matrix_mul_vec3(u8 *a, u8 *b, u8 *c);
-
-extern void FastVecAdd(u8 *a, u8 *b, u8 *c);
 
 /* func_L07_003F8898 is defined in L07_003F8898-copy.c. */
 
@@ -237,7 +230,6 @@ extern SibRec128 *g_shooter_mount_table;
 
 /* func_L07_003F8D90 is defined in L07_003F8D90.c. */
 
-extern void anim_start_blended(u8 *a0, s32 a1, s32 a2, s32 a3);
 
 /* Picks the boss's idle animation (one set while no attack mode is active, another while one is) and changes it only if it differs. */
 void boss_select_idle_anim(Moby *moby)
@@ -472,9 +464,6 @@ void path_upload_points_to_world(Moby *moby, s32 index)
 
 /* func_L07_00410588 is defined in L07_00410588-snapshot.c. */
 
-extern void euler_rotation_basis(u8 *a, u8 *b);
-
-extern void moby_update_attached_transforms(u8 *a, u8 *b);
 
 /* Builds the object's matrix from its angles, then updates its attached record. */
 void moby_build_matrix(Moby *moby)

@@ -1,17 +1,20 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/hero.h"
 #include "pvars/snivelak_activation.h"
 #include "pvars/snivelak.h"
 #include "pvars/snivelak_aiming_and_debris.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/ui.h"
 
-extern void moby_set_state(void *, s32, s32);
-
-extern void euler_rotation_basis(void *, void *);
-
-extern void multiply_matrix3x3(void *, void *, void *);
-
-extern void transform_vector(void *, void *, void *);
 
 extern s32 g_snivelak_attach_rotation __attribute__((sda));
 
@@ -25,7 +28,6 @@ extern float g_snivelak_hover_height_offset __attribute__((sda));
 
 extern float g_snivelak_hover_limit __attribute__((nosda));
 
-extern void anim_start_blended(void *, s32, s32, void *);
 
 extern u32 g_current_map_index[1];
 
@@ -35,37 +37,12 @@ extern float g_snivelak_angle_rate __attribute__((sda));
 
 extern char g_camera_l16_position[];
 
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-
-extern s32 FloatToInt(float);
-
-extern float fast_vec_dist(void *, void *);
-
-extern void moby_update_ground_check(void *);
-
-extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
-
-extern void gfx_update_color_fade(void *, void *);
-
-extern void *moby_get_hit(void *, s32, s32);
 
 extern s32 FastDecTimer(void *);
 
-extern float moby_update_aim_target_strength(void *, void *);
 
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 
-extern void DeleteMoby(void *);
-
-extern void SetDeathBits(void *, s32, s32);
-
-extern float math_interpolate_between_limits(s32, s32, float, float);
-
-extern void vec_store_transformed_entry(void *, s32, void *, float, float);
-
-extern void moby_init_child_from_parent(void *, void *);
-
-extern void math_approach_target_with_braking(void *, float, float, float, float);
 
 extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, float, float,
                           s32, s32, s32, s32);
@@ -78,15 +55,9 @@ extern char g_str_snivelak_voice_debug_b[] __attribute__((nosda));
 
 extern void STUB_printf(void *);
 
-extern s32 snd_resume_music_stream(void);
-
-extern int fast_dec_word_timer(void *);
 
 extern void snd_play_unplayed_voice_line(void *, s32, s32);
 
-extern s32 math_random_int_range(s32, s32);
-
-extern float math_random_angle(void);
 
 extern void gfx_draw_beam_quads_glows_alt(void *, s32, s32, s32, float, float, float, s32, void *);
 
@@ -110,13 +81,13 @@ void snivelak_attach_child_to_parent_pose(Moby *child, u8 *parent)
 void snivelak_play_voice_cues(Moby *moby)
 {
     SnivelakVars *vars;
-    u8 *hero;
+    Hero *hero;
     u8 *voice;
 
     vars = moby->pvars;
     hero = g_hero_l16_moby;
-    if (*(s32 *)(hero + 0x2294) == 0x39) {
-        if (*(s32 *)(hero + 0x1B8) == 0) {
+    if (hero->state.current == HERO_STATE_DYING) {
+        if (hero->state_timer == 0) {
             STUB_printf(g_str_snivelak_voice_debug_a);
             snd_play_unplayed_voice_line(moby, 0x1C, 0x20);
             g_snivelak_voice_cue_count++;
@@ -138,7 +109,7 @@ void snivelak_play_voice_cues(Moby *moby)
 void snivelak_switch_fly_hover_state(Moby *moby)
 {
     SnivelakVars *vars;
-    u8 *hero;
+    Hero *hero;
 
     vars = moby->pvars;
     if (vars->has_started != 0) {
@@ -150,8 +121,8 @@ void snivelak_switch_fly_hover_state(Moby *moby)
         }
     } else {
         hero = g_hero_l16_moby;
-        if (*(s32 *)(hero + 0x2294) != 0x81
-            && vars->initial_height + g_snivelak_hover_height_offset < *(float *)(hero + 0xD8)) {
+        if (hero->state.current != HERO_STATE_BOUNCE_JUMP
+            && vars->initial_height + g_snivelak_hover_height_offset < hero->motion.near_ground_point[2]) {
             vars->rise_speed = 0;
             vars->has_started = 1;
             if (moby->next_seq != 0x16)
@@ -170,7 +141,7 @@ void snivelak_switch_fly_hover_state(Moby *moby)
 s32 snivelak_boss_update(Moby *moby)
 {
     SnivelakAimingAndDebrisVars *vars;
-    u8 *hit;
+    Impact *hit;
     float speedA;
     float speedB;
     float zero;
@@ -218,19 +189,19 @@ s32 snivelak_boss_update(Moby *moby)
             moby->shadow_range = 0x16;
         }
     }
-    math_update_wrapped_angle_offset(moby, &vars->bob_phase, &vars->bob_offset, g_snivelak_angle_limit,
+    moby_bob(moby, &vars->bob_phase, &vars->bob_offset, g_snivelak_angle_limit,
                   g_snivelak_angle_rate * 0.00029088825f, -1.0f);
     gfx_update_color_fade(moby, &vars->reaction.fade.timer);
     hit = moby_get_hit(moby, 0x10000, 0);
     if (FastDecTimer(&vars->info.hit_timer) == 0)
         hit = 0;
     if (hit != 0) {
-        float v = *(float *)(hit + 0x2C);
+        float v = hit->damage;
 
         if (vars->reaction.own_class_damage != 0.0f
-            && *(u8 **)(hit + 0x20) != 0
-            && moby->oclass == *(s16 *)(*(u8 **)(hit + 0x20) + 0xAA))
-            *(float *)(hit + 0x2C) = v * vars->reaction.own_class_damage;
+            && hit->source != 0
+            && moby->oclass == *(s16 *)(*(u8 **)((char *)hit + 0x20) + 0xAA))
+            hit->damage = v * vars->reaction.own_class_damage;
         moby->hit_slot = MOBY_NO_HIT;
     }
     damage = moby_update_aim_target_strength(moby, hit);
@@ -257,31 +228,12 @@ extern float g_snivelak_part_threshold __attribute__((nosda));
 extern u8 *g_linked_node_state_ptr __attribute__((nosda));
 extern float g_snivelak_camera_distance __attribute__((sda));
 extern float g_snivelak_camera_height __attribute__((sda));
-extern void follow_camera_set_distance(s32, float, float);
-extern void follow_camera_set_height(float, float);
-extern float IntToFloat(s32);
-extern void hud_start_overlay(s32, s32, float);
 extern s32 g_frame_l16_counter[] __attribute__((sda));
 extern u8 *snivelak_spawn_rock_projectile(void *, s32);
 extern s32 moby_pack_handle(void *);
-extern void moby_set_light_color(void *, s32);
-extern void value_set_and_smooth(void *, void *, s32, s32, float);
-extern void moby_transform_joint_point(void *, s32, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern char *SpawnEA7Moby(void *, void *, void *, s32, float);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
+extern void joint_turn_set_cheat_scale(void *, void *, s32, s32, float);
 extern float g_snivelak_shot_speed __attribute__((sda));
 extern u8 g_snivelak_shot_origin[] __attribute__((nosda));
-extern void FastVecScale(void *, void *, float);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float FastAddRotations(float, float);
-extern void moby_update_eased_node(void *, void *, s32, float, float);
 extern u8 g_turret_aim_vector[] __attribute__((nosda));
 extern float g_turret_ease_rate_a __attribute__((sda));
 extern float g_turret_ease_rate_b __attribute__((sda));
@@ -312,7 +264,7 @@ void snivelak_part_update(Moby *moby)
     if (state->first_light) moby_set_light_color(state->first_light, value);
     if (state->second_light) moby_set_light_color(state->second_light, value);
     if (moby->state_time < 0xFFFF) ++moby->state_time;
-    value_set_and_smooth(state->body, &state->body_turn, 2, 1, 4.0f);
+    joint_turn_set_cheat_scale(state->body, &state->body_turn, 2, 1, 4.0f);
 }
 
 /* Aims the turret part at the hero and swivels it, limited to a safe angle. */
@@ -348,6 +300,6 @@ void turret_l16_aim_at_hero(Moby *moby)
         scale = 0.085f;
         state->joint0_turn.goal[2] = FastAddRotations(state->joint0_turn.rot[2], 0.523598849773407f);
     }
-    moby_update_eased_node(moby, &state->joint0_turn, 0, g_turret_ease_rate_a * scale, g_turret_ease_rate_b * scale);
-    moby_update_eased_node(moby, &state->joint1_turn, 1, g_turret_ease_rate_a * scale, g_turret_ease_rate_b * scale);
+    joint_turn_update(moby, &state->joint0_turn, 0, g_turret_ease_rate_a * scale, g_turret_ease_rate_b * scale);
+    joint_turn_update(moby, &state->joint1_turn, 1, g_turret_ease_rate_a * scale, g_turret_ease_rate_b * scale);
 }

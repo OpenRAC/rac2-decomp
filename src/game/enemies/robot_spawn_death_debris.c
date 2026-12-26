@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/camera.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,20 +24,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
 #include "structs/vector.h"
 
-
-extern void *cam_moby_create(void *, s32, s16, s32, void *, void *, void *, s32, f32, f32);
-extern void FastVecAdd(Vec3f *, Vec3f *, Vec4f *);
-extern void vec_scale_to_length(Vec4f *, void *, f32);
-extern void matrix_mul_vec3(Vec3f *, Vec3f *, void *);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
-extern f32 math_random_float_range(f32, f32);
-extern f32 math_random_angle(void);
 extern void part_update_fading_debris(void);
 extern s32 g_ground_check_inhibit;
 

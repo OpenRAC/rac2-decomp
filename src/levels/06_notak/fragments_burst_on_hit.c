@@ -1,17 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
 /* Emit the collision burst and six fragments, then retire the triggering object. */
-extern void SpawnExplosionEffects(char *, char *, int, float, float, int, int, int,
-                          float, float, float, float, int, float, int, int, int, int, int);
-extern void vec_random_direction(float *, float, float);
-extern float math_fabs(float);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, int);
 
-extern char *moby_get_hit(char *, int, int);
-extern int PlayMobySound(int, int, char *);
-extern void DeleteMoby(char *);
-extern void FastVecAdd(char *, char *, char *);
 extern char g_effect_vector[] __attribute__((sda));
 /* When hit, bursts the object into a flash and six flying fragments, then removes it. */
 void fragments_burst_on_hit(Moby *obj)

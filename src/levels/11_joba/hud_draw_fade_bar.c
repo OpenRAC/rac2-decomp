@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaHudDrawVars {
@@ -16,10 +17,6 @@ extern s32 g_fade_bar_color_b __attribute__((sda));
 extern s32 g_fade_bar_margin __attribute__((sda));
 extern short g_screen_adjust_offsets[];
 extern float IntToFloat(short);
-extern void VU1_addGSregister(int, long long);
-extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
-extern long long GetEffectTextureDescriptor(int);
-extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, unsigned long long, unsigned long long);
 
 /* Same body as func_L02_004002E0, with this function's own callees. */
 /* Draws a full-screen fade and a sweeping bar that follow a countdown timer. */

@@ -1,4 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 /* func_L01_003C0408 (Oozla): steer a moby around its arena centre towards its target.
    Each mode-1 branch stores the height itself and `return distance` follows the inner
    if/else, so the return-value copy is a block of its own: the scheduler cannot hoist
@@ -6,21 +9,9 @@
    -1000 fallback's store (through $f1) is not cross-jumped with it.
    -frac2-hazard-labels keeps the forward branch into the division on its hazard nop
    (docs/build/compiler-notes.md, Labels on hazard nops). */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/swamp_monster.h"
-
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float math_fabs(float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void moby_set_animation_and_speed(void *, int, int, int);
-extern int moby_l01_turn_toward_target(void *, void *);
-extern int moby_step_at_own_position_factor(void *, float);
 
 /* 128-byte arena rows with a full 16-byte centre at +0x30. */
 typedef struct {

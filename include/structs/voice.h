@@ -147,4 +147,6 @@ typedef struct SoundVoices {
     s16 fade_timer; /* 0x17BA frames */
 } SoundVoices;
 
+extern SoundVoices g_sound_state;
+
 #endif /* STRUCTS_VOICE_H */

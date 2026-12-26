@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
 
 typedef struct { u8 pad00[0x86]; s16 state; } MobyView;
 typedef struct {
@@ -14,8 +16,6 @@ extern CameraView g_active_camera;
 extern s32 g_current_game_mode __attribute__((sda));
 extern f32 g_coll_hit_position[4];
 extern s32 CollLine(void *, void *, s32, void *, s32);
-extern int GetCollHitMaterial(void);
-extern float coll_get_ground_height_at_position(float *, void *);
 
 /* Probe down from the camera target for up to six hits; grounded when a floor is within reach. */
 void cam_update_grounded(void)

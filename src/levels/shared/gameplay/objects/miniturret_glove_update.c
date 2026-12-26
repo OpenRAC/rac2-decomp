@@ -3,15 +3,14 @@
 #include "structs/hero.h"
 #include "pvars/miniturret_glove.h"
 #include "structs/pad.h"
+#include "game/audio.h"
 
 extern void miniturret_glove_draw(char *);
 
-extern PadState g_pad_state;
 extern void CalculateAimedLaunchVelocity(void *, void *, float, float, float, float, int, int);
 extern int coll_trace_projectile_to_impact(void *, void *, void *, void *, char *, int, int, float);
 extern int fast_dec_word_timer(void *), weapon_spend_ammo(int, int);
 extern void start_equipped_item_animation(void), cancel_hero_item_animation(void), ref_L00_003EAA58_00(void *, char *);
-extern int PlayMobySound(int, int, char *);
 extern char *miniturret_spawn_shot(void *, void *);
 /* Updates the Miniturret Glove: it aims, then shoots a miniturret after a short wind-up. */
 void miniturret_l00_glove_update(Moby *self)
@@ -21,7 +20,7 @@ void miniturret_l00_glove_update(Moby *self)
     MiniturretGloveVars *vars = self->pvars;
     int ready;
     float reach;
-    char *shot;
+    Moby *shot;
     moby_transform_joint_to_world(self, 0, muzzlePos);
     aimPosPtr = aimPos;
     reach  =  g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f;
@@ -50,7 +49,7 @@ void miniturret_l00_glove_update(Moby *self)
         if (fast_dec_word_timer(&vars->timer)) {
             PlayMobySound(0, 0, self);
             shot = miniturret_spawn_shot(muzzlePos, aimPosPtr);
-            *(char **)(shot + 0xB8) = self;
+            shot->parent = self;
             cancel_hero_item_animation();
             self->state = 3;
             vars->timer = 10;

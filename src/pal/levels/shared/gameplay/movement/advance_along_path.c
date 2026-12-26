@@ -1,18 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "pvars/robot_guard.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 extern float g_enemy_path_speed __attribute__((sda));
 extern u8 g_path_zone_table[];
-extern void FastVecSub(float *, const float *, const float *);
-extern float FastVecLength(float *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern float coll_probe_ground_height_below(void *, int, float);
 
 /* Moves the enemy along a path toward the next point and says when it has reached the end (PAL: 50 Hz step). */
 int AdvanceAlongPath_pal(Moby *moby, u8 *path) {

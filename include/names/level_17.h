@@ -220,7 +220,7 @@
 #define g_tether_l17_height_table           D_L17_0023AB60
 #define g_tether_link_point_table           D_L17_0023ABA0
 #define g_tether_l17_node_table             D_L17_0023ABB0
-#define g_item_l17_material_table           D_L17_00263470
+#define g_weapon_l17_table                  D_L17_00263470
 #define g_menu_l17_row_payload              D_L17_00287EE0
 #define g_level_menu_source_table           D_L17_0028C420
 #define g_vendor_l17_price_table            D_L17_0028C550

@@ -1,20 +1,18 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 
 extern int g_weapon_menu_disabled SDATA(D_001A8FBC);
-extern u8 g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
 typedef struct { int active; unsigned char pad04[0x38]; unsigned short label; unsigned char pad3E[0x50]; unsigned short value; unsigned char pad90[0x50]; } MapClass;
-extern WeaponRow g_weapon_table[];
 typedef struct { int active; int selected; int handle; int busy; } MapMenuGlobals;
 extern MapMenuGlobals g_weapon_menu_entry MACRO_ADDR;
 extern int D_001A8FB0_gp SDATA(D_001A8FB0);
 extern void gauge_update_fade_counters(char *);
 extern int menu_draw_progress_bar_panel(char *);
 extern int weapon_get_usable_selected(void);
-extern int hud_set_slot_contents(int, int, void *, void *, void *, int, int);
-extern void set_animation_parameter(int, int);
 extern void menu_init_small_panel(char *);
 extern int hud_return_zero(void);
 extern void hud_init_counter_element(void *);

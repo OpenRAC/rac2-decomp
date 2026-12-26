@@ -3,27 +3,25 @@
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 typedef struct {
     u8 pad0[0x10]; u8 count; u8 sound; u8 triggers; u8 pad1[9]; s32 frames[1];
 } AnimEntry;
 typedef struct { u8 pad[0x48]; AnimEntry *seqs[1]; } AnimModel;
 
-extern SoundVoices g_sound_state;
 extern u8 g_hero_current_anim_buffer[];
 extern u8 g_hero_next_anim_buffer[];
 extern float g_hero_action_curve_table[][25];
 extern void hero_clear_anim_flags(void);
-extern void mem_copy_aligned(void *, void *, s32);
 extern s32 anim_copy_entry_data(char *, s32, s32, s32);
-extern void hero_clear_queued_anim(void);
 extern void anim_sync_second_to_main(void);
-extern s32 FloatToInt(float);
-extern s32 PlayMobySound(s32, s32, char *);
-extern void snd_stop_voice(s32);
 extern void hero_update_linked_object_clock(void);
 extern void hero_sync_linked_object_clock(void);
-extern float moby_get_anim_value(char *);
 
 /* Advances the hero animation, applies queued frames and sound triggers, and
    records the animation frame delta. */

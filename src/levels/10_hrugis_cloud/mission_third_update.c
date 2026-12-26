@@ -1,17 +1,13 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/hero.h"
+#include "game/text.h"
 
 extern int g_mission_initialized __attribute__((sda));
 extern int g_mission_progress_flag __attribute__((section(".data")));
-extern void music_Unpause(void);
-extern void entry_init_all_registered(void);
-extern void hero_set_state_value_a(int);
-extern unsigned char **level_get_object_list(void);
-extern int level_get_saved_value(void);
-extern void entry_spawn_list_objects_with_flag(void *, int);
 extern void cloud_destroy_leftover_objects(void);
 extern void cloud_spawn_objects(int, void *);
-extern void *level_find_object_by_class_id(int);
-extern int list_count_ready_objects(void *);
 extern void hrugis_finish_mission_reward(void *, int);
 
 /* Mission controller for the third challenge: sets up on the first frame, then ends the round

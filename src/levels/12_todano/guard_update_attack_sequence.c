@@ -1,16 +1,16 @@
 #include "common.h"
 #include "pvars/guard.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
 extern s32 g_guard_attack_sequence_value __attribute__((sda));
 
 extern s32 path_is_entry_reachable(void *, s32);
-extern s32 enemy_select_path(void *, s32, s32);
-extern s32 math_random_int_range(s32, s32);
 extern void guard_switch_animation(void *, s32, s32, s32);
-extern void moby_set_state(void *, s32, s32);
 extern s32 path_toggle_handle_cache(void *);
 extern s32 func_001163B0(void);
-extern void anim_start_blended(void *, s32, s32, s32);
 /* Runs the guard's attack animation sequence. When one animation finishes it picks the next,
    and it keeps the held partner object in the right pose. */
 void guard_update_attack_sequence(Moby *moby)

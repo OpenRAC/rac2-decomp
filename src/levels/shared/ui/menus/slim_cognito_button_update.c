@@ -1,7 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/moby.h"
 /* The state timer is a 16-bit field incremented through a wider local; its old value decides
    case 4. The rest is the door pair: a child object at index s+8 and an optional push volume. */
-#include "common.h"
 #include "pvars/slim_cognito.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -15,30 +19,12 @@ extern int g_pad_held_flags __attribute__((nosda));
 extern int g_hero_l03_mode[] MACRO_ADDR;
 extern u8 g_str_clank_scene_key[];
 extern CameraSystem g_hero_l03_state_alias;
-extern void moby_set_state(u8 *,int,int);
 extern void level_set_bit_in_flag_table(int,int);
-extern int IsPointInCuboid(u8 *,int);
-extern int TryClaimNotice(int,int,int);
 extern int hero_is_allowed_for_mode(int);
-extern int req_push_queue(u8 *,int);
-extern s32 req_launch_queued(u8 *);
-extern int flag_set_first_pending(u8 *);
-extern void vec_scale_to_length(float *,u8 *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern float FastAddRotations(float,float);
-extern void hero_start_target_state(float *,int,float);
-extern float fast_arc_tan(float,float);
-extern float fast_subtract_rotations(float,float);
 extern float math_approach_target_with_direction_mode(float *,float,float *,int,float,float,float);
-extern float FastDiffRots(float,float);
 extern void moby_start_drop(u8 *,int);
-extern int hero_get_target_state_kind(void);
 extern int moby_is_at_stored_height(u8 *);
-extern void hero_start_loader_state(int);
 extern int request_begin_slot(int,int,u8 *,int,int);
-extern void FastVecSub(void *,void *,void *);
-extern float FastVecLength(void *);
-extern void clamp_vector_length(void *,void *,float);
 /* Runs the Slim Cognito button that opens a door: it watches the player, plays the camera when pressed, and opens the linked door. */
 void slim_cognito_button_update(Moby *moby) {
  float vec[4], angle, delta, interpolated[4];
@@ -57,11 +43,11 @@ void slim_cognito_button_update(Moby *moby) {
  case 1:
   level_set_bit_in_flag_table(g_current_map_index[0],1);
   if (g_hero.state.current!=HERO_STATE_RIDE) {
-   if(IsPointInCuboid(&g_hero.motion,vars->cuboid_index_04)) {
+   if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_04)) {
     TryClaimNotice(1,0x2799,1);
     if(hero_is_allowed_for_mode(1) && (g_pad_held_flags&0x10)) moby_set_state(moby,2,-1);
    }
-   if(!g_game_flag_table[0x8c] && IsPointInCuboid(&g_hero.motion,vars->cuboid_index_0C)) {
+   if(!g_game_flag_table[0x8c] && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_0C)) {
     link_index=-1;
     switch(g_current_map_index[0]) {case 3:link_index=0x35;break;case 8:link_index=0x5c;break;case 13:link_index=0x79;break;}
     if(link_index!=-1 && req_push_queue(g_str_clank_scene_key,link_index)) {req_launch_queued(g_str_clank_scene_key);g_game_flag_table[0x8c]=1;moby_set_state(moby,4,-1);}

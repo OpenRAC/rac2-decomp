@@ -1,36 +1,20 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "pvars/joba_drone.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
 
-extern float math_random_float_range(float a, float b);
-extern void vec_scale_to_length(char *a0, void *a1, float f12);
-extern void FastVecAdd(void *a0, void *a1, void *a2);
 extern s32 g_hero_l11_input_blocked __attribute__((sda));
-extern SoundVoices g_sound_state;
 extern char g_camera_l11_position[];
-extern int FloatToInt(float);
-extern void moby_set_state(void *, int, int);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern void get_moby_color(void *, void *, void *, void *);
-extern void moby_update_ground_check(void *);
 extern float moby_update_aim_target_strength_pal(void *, void *);
-extern void *moby_get_hit(void *, unsigned int, int);
-extern float fast_vec_dist(void *, void *);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, char *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void gravity_get_up_direction(void *, void *, int);
 extern void gfx_start_color_fade_pal(void *, void *);
-extern void vec_random_direction(void *, float, float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastVecLength(void *);
-extern float FastAddRotations(float, float);
 extern float func_L00_002EE290(void *);
 extern void drone_update_lock_on(char *);
 extern void drone_reset_to_idle_pal(char *);

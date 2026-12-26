@@ -2,6 +2,8 @@
 #include "pvars/maktar_nebula_swing_platform.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_L02_003EAE10 is a unit of its own: it reads $gp data (hence -G8) and needs the opt-in
    clear profile (-frac2-zero-ti-barrier, docs/build/compiler-notes.md): with it, the load of the
@@ -12,11 +14,6 @@ extern u16 *g_entity_group_lists[];
 extern u8 *D_L02_001B359C_1[] __attribute__((sda));
 extern int g_group_max_index __attribute__((sda));
 
-extern void euler_rotation_basis(float *, float *);
-extern void matrix_from_basis_rows(float *, float *);
-extern void FastVecSub(float *, float *, float *);
-extern void matrix_mul_vec3(float *, float *, float *);
-extern float math_fabs(float);
 
 /* Checks that no other waiting platform of the group sits farther along its
    swing than this one. */

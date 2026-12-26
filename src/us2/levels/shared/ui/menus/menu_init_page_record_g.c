@@ -1,11 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/ui.h"
 
 extern void prompt_bar_set_spacing_us2(void *, float);
-extern void *pool_alloc_cell(void *);
-extern int *ui_use_cell(int, int);
 extern void prompt_bar_init_us2(void *, void *, void *);
-extern char *GetLocalizedString(int);
 extern void prompt_bar_set_texts_us2(void *, int, int, int);
 extern void prompt_bar_set_text_offsets_us2(void *, float, float, float, float, float, float);
 extern int menu_handle_page_input_c_us2(void *, int);
@@ -42,7 +40,6 @@ void menu_l00_init_page_record_g_us2(char *menu, void *parent)
 }
 
 
-
 extern int menu_handle_page_input_e_us2(void *, int);
 
 extern int g_prompt_bar_params_b[2] __attribute__((sda));
@@ -74,7 +71,6 @@ void menu_l00_init_page_record_h_us2(char *menu, void *parent)
     *(int *)(menu + 0x2D8) = 0;
     menu_handle_page_input_e_us2(menu, 0);
 }
-
 
 
 extern int menu_handle_page_input_f_us2(void *, int);

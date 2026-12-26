@@ -1,7 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 /* The moby fields func_L00_003B8E58 reads. */
 
@@ -18,11 +20,9 @@ typedef struct {
 /* The hero fields func_L00_003B8E58 reads. */
 
 extern u32 g_pad_pressed_flags[];        /* controller 1's held buttons (D_00138180 + 0x1A0) */
-extern float *moby_get_private_value_0(Moby *moby);
 extern char *SelectBestTargetInCone(void *origin, void *direction, int *count, Moby **candidates, int capacity,
                          int, int, void *config,
                          float angle0, float angle1, float range, float angle2, float angle3);
-extern float vec_distance_xy(void *from, void *to);
 
 
 extern Moby *D_L06_001B2820_1 __attribute__((sda));
@@ -71,14 +71,6 @@ extern void func_31A658();
 extern void func_310440();
 
 
-
-
-
-
-
-
-
-
 /* func_L00_003B4198 is defined in L00_003B3158-rings.c. */
 
 /* func_L00_003B4560 is defined in L00_003B3158-mesh-g8.c. */
@@ -86,9 +78,7 @@ extern void func_310440();
 /* func_L00_003B4EF8 is defined in L00_003B4EF8-g8.c. */
 
 
-
 /* func_L00_003B5BF8 is defined in L00_003B5BF8-dbg.c. */
-
 
 
 /* func_L00_003B63D8 is defined in L00_003B63D8-counter-g8.c. */
@@ -96,9 +86,6 @@ extern void func_310440();
 
 extern void UpdatePairedActorMovement();
 extern void pair_game_resolve_collisions();
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void euler_rotation_basis(void *, void *);
 extern void func_002A0F48(void *);
 extern char g_cam_follow_matrix[];
 
@@ -159,7 +146,6 @@ void pair_game_destroy_objects(NODE *object)
 
 
 /* func_L00_003B6B70 is defined in L00_003B3158-pair.c. */
-
 
 
 /* Wraps two coordinates around to the opposite side when they go past the edge of the play area. */
@@ -226,8 +212,6 @@ void helper_update_hit_test(NODE *object)
 }
 
 
-
-
 /* Picks a target: the hero's current one while it is live; else, of the class 0xEE1 mobies
    func_002AF580 finds, the preferred one (while controller 1 holds a button of the hero's
    buttonMask) or the first one in range. */
@@ -247,7 +231,7 @@ Moby *SelectCurrentOrPreferredTarget(void *origin, void *direction, Moby *prefer
 
     current = g_hero.lock_target;
     if (current && current->state != 0xFE && current->state != 0xFD) {
-        info = moby_get_private_value_0(current);
+        info = moby_get_target_info(current);
         if (info && *info > 0.0f)
             return g_hero.lock_target;
     }

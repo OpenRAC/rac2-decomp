@@ -4,6 +4,9 @@
 #include "structs/vector.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 
 #define DEGREE 0.017453294f
@@ -23,15 +26,9 @@ typedef struct {
     /* 0x40 */ s32 timer_4;
 } TimedEmitter;
 
-extern void vec_transform_or_copy(void *out, void *position);
 extern void cam_update_screen_fade(void);
-extern int fast_dec_word_timer(void *timer); /* FastDecTimer for a 32-bit timer */
-extern void DeleteMoby(void *moby);
 extern void gfx_register_final_draw_callback(void *draw, void *moby);
 extern void draw_moby_glow_sprites(void);
-extern void math_build_axis_angle_quat(void *out, void *axis, float angle);
-extern void vec_add_transformed_or_copy(void *out, void *vector, void *position);
-extern void *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity);
 /* What the arguments after life are is not known here. */
 extern void *part_spawn_spinning_particle(void *position, void *velocity, unsigned color_start, unsigned color_end,
                                           float size, int life, int, int, int, int, float);

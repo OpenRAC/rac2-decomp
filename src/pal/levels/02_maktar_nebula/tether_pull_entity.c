@@ -3,11 +3,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_PAL_L02_003ED0D8, the PAL copy of func_L02_003E8CE8: the same C and the same unit flags,
    where the spring's 1/3600 becomes 1/2500 and the damping divisor takes PAL's 50 Hz scale,
    (x * 5 + 2) / 6, in floats. */
-
 
 
 extern char *g_moby_l02_pool[3] __attribute__((sda));
@@ -16,11 +17,6 @@ extern float g_tether_pull_step_limit __attribute__((sda));
 extern float g_tether_spring_stiffness __attribute__((sda));
 extern float g_tether_pull_damping __attribute__((sda));
 
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float ApproachValue(float *, float, float);
 
 /* Pulls the tethered entity toward the actor with a spring and damping (PAL timings). */
 void tether_pull_entity_pal(Moby *moby) {

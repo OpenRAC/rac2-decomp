@@ -1,7 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/moby.h"
 /* func_L05_0037A5F8: the HUD markers drawn over level objects (in levels 05, 10, 15, 25).
  * Own unit for -frac2-zero-ti-por (the rotation clear keeps its por + sq to 0($sp)). */
-#include "common.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
 extern float g_hud_marker_x __attribute__((sda));
@@ -17,18 +22,7 @@ extern u8 *g_level_object_list[] NOT_SDA;
 extern u16 *g_spawn_list_table[];
 extern u8 *g_feltzin_target_mobys[] MACRO_ADDR;
 extern CameraSystem g_camera_l05_position;
-extern u64 GetEffectTextureDescriptor(int);
 extern void AppendSubpixelTexturedScreenQuad(float,float,float,float,int,int,int,int,u64,u64);
-extern int level_get_saved_value(void);
-extern char *moby_get_motion_data(u8 *);
-extern float fast_vec_dist(void *,void *);
-extern void euler_rotation_basis(void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void invert_rotation_matrix(void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern float math_ease_out_quad(float);
-extern int FloatToInt(float);
 extern int g_label_mode;
 /* The HUD label idiom, as in src/levels/15_gorn/gorn_hud_draw_sprites.c. */
 static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
@@ -74,7 +68,8 @@ void hud_draw_object_markers(void)
     float offset[4],rotation[4],rotate[12],view[12];
     float distance,x,y,scale,radius;
     u64 texture,color,color2;
-    u8 *object,*state;
+    u8 *state;
+    Moby *object;
     u16 *list,*nextList;
     int i,alpha,c,ty;
     u8 *entry;
@@ -90,7 +85,7 @@ void hud_draw_object_markers(void)
             object = g_feltzin_target_mobys[0]+((*list&0x7FFF)<<8);
             state = (u8 *)moby_get_motion_data(object);
             if (*(int *)(state+0x110) && *(int *)(state+0x14C)) {
-                distance = fast_vec_dist(g_camera_l05_position.to_view[0],object+0x10);
+                distance = fast_vec_dist(g_camera_l05_position.to_view[0],object->position);
                 if (distance <= 128.0f) {
                     radius = g_marker_default_radius;
                     radius *= 0.0078125f;
@@ -98,7 +93,7 @@ void hud_draw_object_markers(void)
                     rotation[2] = 1.5707964f;
                     scale = distance*radius;
                     euler_rotation_basis(rotate,rotation);
-                    FastVecSub(offset,object+0x10,g_camera_l05_position.to_view[0]);
+                    FastVecSub(offset,object->position,g_camera_l05_position.to_view[0]);
                     vec_scale_to_length(offset,offset,scale);
                     invert_rotation_matrix(view,((float *)g_camera_l05_position.follow.hero_delta_up));
                     matrix_mul_vec3(offset,offset,view);
@@ -121,7 +116,7 @@ void hud_draw_object_markers(void)
                     rotation[2] = 1.5707964f;
                     y = g_marker_default_radius;
                     euler_rotation_basis(rotate,rotation);
-                    FastVecSub(offset,object+0x10,g_camera_l05_position.to_view[0]);
+                    FastVecSub(offset,object->position,g_camera_l05_position.to_view[0]);
                     vec_scale_to_length(offset,offset,y);
                     invert_rotation_matrix(view,((float *)g_camera_l05_position.follow.hero_delta_up));
                     matrix_mul_vec3(offset,offset,view);

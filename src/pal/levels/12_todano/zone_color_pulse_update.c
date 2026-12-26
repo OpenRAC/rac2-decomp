@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/math.h"
+
 #include "pvars/zone_color_pulse.h"
 #include "structs/moby.h"
 extern f32 g_burst_piece_params_a[] SDATA(D_L12_001B1F50);
@@ -10,16 +14,10 @@ extern s32 g_burst_piece_effect_id __attribute__((sda));
 extern f32 g_burst_offset_x __attribute__((sda));
 extern f32 g_burst_offset_y __attribute__((nosda));
 extern f32 g_burst_offset_z __attribute__((nosda));
-extern void moby_set_state(void *, int, int);
-extern s32 PlayMobySound(s32, s32, s32);
 extern u8 *g_moby_list_start MACRO_ADDR;
 extern s32 g_frame_l12_counter __attribute__((sda));
 extern u8 *g_tracked_object_ptr __attribute__((nosda));
 extern u8 *g_second_tracked_object __attribute__((nosda));
-extern float IntToFloat(int);
-extern int PulseColor(int, int, float);
-extern int IsPointInCuboid(void *, int);
-extern void moby_set_flag_bit(u8 *, s32);
 extern int second_tracked_object_is_open(void);
 extern s32 g_explosion_piece_effect __attribute__((sda));
 extern f32 g_explosion_piece_table_c[] SDATA(D_L12_001B2280);

@@ -1,7 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/animation.h"
+#include "game/math.h"
 
 /* func_PAL_L03_002FFA00, the PAL copy of func_L03_002FDE30: the USA v2.00 C (a level test
    of 0x33 around the 0xFA0 objects' update, the object list read through a local base),
@@ -26,9 +27,7 @@ extern f32 g_object_scale SDATA(D_L03_001A9420);
 extern s32 g_object_timer SDATA(D_L03_001A9424);
 /* Four rows of three quadwords, filled from twelve joints of one object. */
 extern VecQuad g_joint_world_matrices[][3];
-extern void anim_start_startup_animations(void);
 extern void update_equipment_pieces_pal(void *);
-extern void math_store_angle_update_result(void *, void *, u32, u32, f32);
 extern void emit_scaled_object_particles_pal(void *);
 
 /* Per-frame pass over the Endako objects: flags some, spins the 0xFA0 ones, and runs the map 3 sequence for objects 1 to 3. (PAL: 50 Hz timings) */

@@ -2,18 +2,16 @@
 #include "pvars/security_robot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-#include "include_asm.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 extern void arena_add_waiting_fighter(s32 a0, int a1);
 extern void security_robot_destroy_held_item(char *self, VecQuad *pos);
 extern void security_robot_deactivate(char *a0);
-extern void FastMemSet(char *a0, int a1, int a2);
-extern void AttachManipulator(char *a0, int a1, char *a2);
-extern void vec_random_direction(void *a0, float f12, float f13);
 extern void part_spawn_masked_debris(char *a0, int a1, void *a2, float f12, float f13, float f14,
                         float f15, int a3);
-extern void moby_set_anim_type_three(char *a0, int a1, int a2);
-extern void part_queue_moby_for_glow(char *a0, int a1, char *a2);
 
 /* func_US2_L11_0044B398, the USA v2.00 copy of func_L11_00449970: the same C, and it also clears
    the 0x1000 flag of the halfword at 0x34. */

@@ -1,11 +1,10 @@
-#include "names.h"
+#include "common.h"
 /* Carried from rac3-decomp (src/frontbin/3BE448.c, func_003C2DC0): the same instructions.
    Ages the 16 watched objects of D_001B1AC0: a slot whose object is gone (flag 0x80 at
    +0x20, or +0x42 no longer 0xFF) is cleared; an object at rest that has waited 20 frames
    and whose current entry matches gets +0x44 = 1 - +0x4C and is passed to func_002A05A8;
    otherwise its counter in D_001B1B00 counts up. */
 
-#include "common.h"
 
 typedef struct { u8 p0[0x13]; u8 f13; } WatchEntry;
 typedef struct { u8 p0[0x48]; WatchEntry *arr[1]; } WatchTable;

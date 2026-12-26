@@ -1,53 +1,20 @@
-#include "include_asm.h"
+#include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/animation.h"
+#include "game/particles.h"
+#include "vector_math.h"
 /* Twin beam strips, the resident copy of func_L00_0038ADD0 (same body, its own point
    helpers and up vector). */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern float FastVecDot(void *,void *);
-extern float FastVecLength(void *);
-extern float math_fabs(float);
-extern float FastDiffRots(float,float);
-extern float FastNormalizeAngle(float);
-extern float FastCos(float);
-extern float math_random_float_range(float,float);
-extern float math_random_signed_float_range(float,float);
-extern float math_random_angle(void);
-extern int math_random_int_below(int);
-extern void vec_build_spherical_offset(float *,float,float,float);
 extern char *part_spawn_ground_effect(void *,int,unsigned int,int,int,void *,int,float,float,float);
-extern void moby_init_child_from_parent(void *,void *);
-extern void anim_start_immediate(signed char *,int,int);
-extern void moby_set_light_color(void *,int);
-extern void euler_rotation_basis(void *,void *);
-extern void moby_get_facing_direction(void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecCross(void *,void *,void *);
-extern float FastSin(float);
-extern void quaternion_to_rotation_basis(void *,void *);
-extern void multiply_matrix3x3(void *,void *,void *);
-extern void vec_clear_128(void *);
-extern int slot_alloc_for_object(unsigned char *,unsigned int);
 extern int part_alloc_effect_slot(void *,void *,float,float,float);
-extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void transform_vector(void *,void *,void *);
-extern int math_random_int_range(int,int);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *,void *,int);
-extern void gfx_l00_init_default_block(char *);
 extern void gfx_init_effect_packet(char *);
-extern void part_l00_draw_camera_facing_flash(void *,Vec4 *);
 extern void gfx_draw_facing_glow(void *,Vec4 *);
 extern int func_001163B0(void);
-extern int fast_dec_word_timer(int *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float fast_vec_dist(void *,void *);
 extern Vec4 g_camera_eye_state;
 typedef struct {
     Vec4 point[4];

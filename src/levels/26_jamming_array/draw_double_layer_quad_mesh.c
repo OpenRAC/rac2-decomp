@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 typedef struct { Vec4 vertex[4]; unsigned int color[4]; float uv[4][2]; unsigned long long state[4]; } DrawPacket;
 extern int g_effect_packet_state_values[5] __attribute__((sda));
@@ -12,11 +14,6 @@ extern int g_effect_packet_flags __attribute__((sda));
 extern int g_effect_packet_shift_values[5];
 extern Vec4 g_face_vertices[];
 extern short g_face_vertex_indices[][12];
-extern unsigned long long GetEffectTextureDescriptor(int);
-extern int FloatToInt(float);
-extern float FastSin(float);
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
-extern void draw_world_quad(void *, void *, int);
 
 /* Builds a four-vertex draw packet with fixed GS state words and submits each of the 64 faces of
    the vertex/face tables twice, with UVs scrolled and colours blended from the object's private

@@ -1,7 +1,13 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
 #include "pvars/extermibot.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/particles.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ExtermibotShrinkVars {
@@ -17,10 +23,7 @@ typedef struct ExtermibotShrinkVars {
 } ExtermibotShrinkVars;
 
 
-
 extern int math_random_int_below(int);
-extern u8 *part_spawn_gravity_fade(void *, void *, int, unsigned, int, int, int,
-                          float, float, float, int);
 extern u8 g_explosion_effect_desc[] __attribute__((sda));
 extern u8 *g_particle_template_table[];
 extern void FastVecSub(void *, void *, void *);
@@ -66,8 +69,6 @@ void enemy_update_body_parts(u8 *moby) {
     }
 }
 
-extern void gfx_draw_billboard_quad(void *arg0, s32 arg1, u32 arg2, s32 arg3, float arg4,
-                          float arg5, float arg6);
 
 /* Spawns two quick glow flashes at one of the object's joints. */
 void part_spawn_joint_glow_flashes(u8 *moby) {
@@ -91,7 +92,6 @@ extern s32 g_max_l18_group_index[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 
-extern s32 IsPointInCuboid(u8 *, s32);
 
 /* The part of the object's state both tests read: two lists of four ids (a at 0x00, b at 0x10),
    the halfword flags that go with them (c at 0x20, d at 0x28) and the word at 0x74. */
@@ -234,8 +234,6 @@ s32 door_check_close_condition(Moby *moby, u8 *heroPos)
 
 extern int *g_path_l18_table[];
 
-
-extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
 
 /* Wakes the leader after its trigger fires and sends it moving. */
 void leader_start_moving(Moby *moby) {
@@ -414,7 +412,6 @@ s32 extermibot_find_nearest_protopet(Moby *moby)
     return nearest != 0;
 }
 
-extern void moby_set_controller_speed_limits(u8 *arg0, float, float, float, float);
 
 /* Sets the turning and speed limits for slow movement. */
 void extermibot_set_slow_limits(u8 *moby) {
@@ -427,9 +424,6 @@ void extermibot_set_fast_limits(u8 *moby) {
 }
 
 extern u8 g_data_block_base[];
-extern void snd_stop_voice(s32 arg0);
-extern int PlayMobySound(s32 arg0, s32 arg1, u8 *arg2);
-extern void DeleteMoby(void *arg0);
 extern char *SpawnExplosion(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                            s32 arg6, s32 arg7, float arg8, float arg9, s32 arg10, s32 arg11,
                            s32 arg12, s32 arg13);
@@ -611,7 +605,8 @@ void extermibot_fire_shot_at_target(Moby *moby)
 {
     float pos[4], delta[4], end[4], vel[4];
     ExtermibotVars *vars = moby->pvars;
-    u8 *shot, *particle;
+    Particle *particle;
+    Moby *shot;
     int colorSeed;
     float launchHeight;
 
@@ -623,11 +618,11 @@ void extermibot_fire_shot_at_target(Moby *moby)
     particle = part_spawn_gravity_fade(pos, g_explosion_effect_desc, 3, 0x808080, colorSeed, 127, 16,
                             840000.0f, 840000.0f, 0.0f, 0);
     if (particle)
-        particle[2] = g_particle_template_table[0][0];
+        particle->texture = g_particle_template_table[0][0];
     particle = part_spawn_gravity_fade(pos, g_explosion_effect_desc, 3, 0x608080, (colorSeed + 128) % 255,
                             127, 16, 840000.0f, 840000.0f, 0.0f, 0);
     if (particle)
-        particle[2] = g_particle_template_table[0][0];
+        particle->texture = g_particle_template_table[0][0];
     FastVecSub(delta, vars->cable_goal, pos);
     vec_scale_to_length(delta, delta, 0.3f);
     FastVecAdd(pos, pos, delta);
@@ -641,7 +636,7 @@ void extermibot_fire_shot_at_target(Moby *moby)
     shot = fireball_spawn(moby, pos, vel, 30, 0.0019444444915279746f,
                          (float)vars->info.attack_damage[0]);
     PlayMobySound(7, 0, moby);
-    *(float *)(shot + 0x2C) = 0.005f;
+    shot->scale = 0.005f;
 }
 
 /* Starts the attack timer by clearing one counter and setting another to 1. */

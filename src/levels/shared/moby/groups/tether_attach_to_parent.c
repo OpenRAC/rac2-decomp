@@ -1,18 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 
 /* A union keeps the vector field at a fixed stack offset without extending
  * the lifetime of a cast-derived pointer across the matrix helper calls. */
-extern void euler_to_matrix(void *, void *);
-extern void copy_matrix_rotation(void *, void *);
-extern void multiply_matrix(void *, void *, void *);
-extern void copy_matrix3x4(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void func_002A10E8(void *);
 /* Keeps the attached piece in place next to its parent, easing its height and copying the parent's turn. */
-void tether_attach_to_parent(char *parent, char *context)
+void visibomb_place_flame(char *parent, char *context)
 {
     VecQuad matrices[12];
     union { VecQuad quad; float f[4]; } offset;

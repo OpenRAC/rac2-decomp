@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/render.h"
 
 /* The sky's two piece renderers, called by func_002E3940: func_002E3998 draws textured pieces,
    func_002E3BD8 Gouraud-shaded ones. Each visible piece is copied by toSPR DMA into one of two
@@ -37,7 +38,6 @@ extern void gfx_process_render_entry_b(int, int, int, int);
 extern void gfx_process_render_entry_c(int, int, int, int);
 extern void DmaToSpr(int, int, int);
 extern void DmaToSprSync(void);
-extern void VU1_addGSregister(int, long);
 
 /* Draws the textured pieces of the sky, loading each piece into fast memory while the previous one is drawn. */
 void gfx_sky_textured_pieces_draw(Sky *sky)

@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 
 /* Keep the destination address as the assembler's absolute-address macro. */
 extern char g_arena_anchor_pos[] __attribute__((sda));
@@ -9,8 +11,6 @@ extern void actor_collect_matching_indices(char *);
 extern void sway_update_pieces(char *);
 extern void actor_advance_cycle_timer(char *);
 extern void hero_update_height_zone_flags(char *);
-extern void set_scale_matrix(char *, float);
-extern void moby_set_state(u8 *, s32, s32);
 
 /* Updates this actor: sets up a fixed point and its camera on the first frame, then runs its per-frame checks. */
 void camera_point_actor_update(Moby *moby) {

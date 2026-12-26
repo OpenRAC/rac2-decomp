@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+
 #include "structs/moby.h"
 extern f32 g_guard_anim_rate_a __attribute__((sda));
 extern f32 g_guard_anim_rate_b __attribute__((sda));
@@ -8,7 +8,6 @@ extern f32 g_guard_switch_rate_a __attribute__((sda));
 extern f32 g_guard_switch_rate_b __attribute__((sda));
 extern f32 g_guard_anim_rate_c __attribute__((sda));
 extern f32 g_guard_anim_rate_d __attribute__((sda));
-extern void moby_set_controller_speed_limits(u8 *, f32, f32, f32, f32);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 typedef struct StateData {
     u8 pad_0[97];

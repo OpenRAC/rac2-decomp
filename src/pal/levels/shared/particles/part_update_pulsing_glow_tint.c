@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pvars/challenge_controller.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 typedef struct {
     int a;
@@ -12,9 +13,6 @@ typedef struct {
 extern L02Pair2 g_glow_turn_pair;
 extern L02Pair g_glow_low_pair;
 extern L02Pair g_glow_high_pair;
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern int FastTweenColor(int, int, float);
 
 /* Turns the two angles at state +0x128 towards the pair at D_L02_001AFE20, then tints the
    owner: kind 5 blends from the mean of both angles' sines, any other kind from the larger of

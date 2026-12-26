@@ -2,10 +2,8 @@
 #include "pvars/spark_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float IntToFloat(int);
 extern void part_l00_spawn_spark_spray_2_pal(void *);
 
 /* Creates a short-lived trail object and sprays sparks at its position (PAL: same as v1.01). */

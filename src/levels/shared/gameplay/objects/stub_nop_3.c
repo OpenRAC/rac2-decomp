@@ -7,40 +7,35 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/ui.h"
+#include "game/text.h"
+#include "game/hero.h"
+#include "game/camera.h"
 
 typedef struct { int entry[6]; } V1306Table;
 typedef struct { VecQuad q[5]; } __attribute__((aligned(16))) V1306Packet;
 typedef struct { char pad[4]; unsigned char flag; char mid[107]; float f70; char tail[108]; } V1306Material;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern V1306Packet g_particle_packet_template;
 extern V1306Table g_big_explosion_table_a, g_big_explosion_table_b;
 extern char g_camera_l00_position[], g_area_hit_targets[];
 typedef struct { char pad[0x160]; float amount; int unused, duration, state; } ScalarTransitionPulseView;
 extern ScalarTransitionPulseView g_camera_l00_state;
-extern float IntToFloat(int);
-extern void FastVecScale(char *, char *, float);
-extern void FastVecSub(char *, char *, char *);
-extern void FastVecAdd(char *, char *, char *);
-extern float FastVecDot(char *, char *);
-extern void clamp_vector_length(char *, char *, float);
 extern int coll_process_hit(char *, int, char *, int, float);
-extern void moby_queue_knockback_for_nodes(char *, char *, char *, int, int, int, int, int, float, float, float);
-extern int math_random_int_range(int, int);
 extern char *part_spawn_spinning_debris(char *, char *, int, int, int);
-extern int FloatToInt(float);
 extern int gfx_swap_packed_color_channels(int, int);
 extern char *part_spawn_firework_spark(char *, char *, int, int, float, int, int, float, int, int);
 extern char *part_create_explosion(char *, char *, char *, int, int, int, int, int, float);
 extern void swap_color_channel_words(int *, int *, int *, int);
-extern int PlayMobySound(int, int, char *);
 extern char *moby_spawn_template_effect(void *, char *, int, void *);
 /* Returns the weapon table record that belongs to item 12. */
 static inline V1306Material *V1306Current(void) { return (V1306Material *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon; }
 
-extern int math_random_int_below(int mode);
-
-extern float coll_get_ground_height_at_position(char *object, char *local);
 
 extern void func_00282D30_7(char *local, int value, float scale);
 
@@ -76,9 +71,6 @@ typedef struct {
 } Owner;
 #endif
 
-extern float math_ease_out_quad(float value);
-
-extern void mat_build_rotation_toward_vector(void *out, void *in, void *tmp, int mode, float value);
 
 extern void moby_l00_place_part_from_direction(void *owner, void *out);
 
@@ -118,7 +110,6 @@ extern void moby_fade_colour_by_countdown(char *object);
 
 extern void func_00300190_3(char *target, char *source);
 
-extern void shop_trigger_current_state_effect(char *target, char *source);
 
 extern void weapon_update_hit_sweep(char *object);
 
@@ -131,7 +122,6 @@ void stub_l00_nop_3(void)
  * D_L00_001B1EA8, with a per-class dispatch. */
 /* Runs the level's per-frame update: goes through every object and updates a few special kinds, then runs the shared effect updates. */
 
-extern void SetBackgroundColor(int, int, int);
 
 extern int request_begin_slot(int, int, int, int, int);
 
@@ -140,9 +130,6 @@ extern int request_begin_slot(int, int, int, int, int);
  * its value is read from the retail bytes at every place. */
 extern unsigned int ref_L00_0036F480_00(void);
 
-extern void game_reset_frame_counters(void);
-
-extern int UpdateSoundVoices();
 
 extern u8 *func_002A08A0(void);
 
@@ -152,15 +139,11 @@ extern void func_002A05A8(char *);
 
 extern void func_002A0F48(void *);
 
-extern void hero_l00_update_frame_2(void);
-
-extern void cam_update_state(void);
 
 extern void UpdateObjectPreviewSequence(void);
 
 extern void part_update_all(void);
 
-extern void game_update_idle_frame_counters(void);
 
 extern u32 g_save_menu_flags __attribute__((sda));
 
@@ -230,8 +213,6 @@ typedef struct {
 
 extern Pool g_moby_pool_entries;
 
-
-extern float vec_dist_squared(char *origin, char *point);
 
 /* Keep the pool entry nearest to the fixed origin: the count is re-read every
  * pass, so the loop bound stays live in memory. */
@@ -304,9 +285,7 @@ void moby_update_via_shared_handler(void)
 /* func_L00_00382910 is defined in L00_00382910.c. */
 
 
-
 /* func_L00_00382F28 is defined in L00_0037E898-g8.c. */
-
 
 
 /* func_L00_00384248 is defined in L00_0037E898-trail-g8.c. */
@@ -316,8 +295,6 @@ void moby_update_via_shared_handler(void)
 /* func_L00_00384C20 is matched in L00_00384C20.c (built with -fno-strength-reduce). */
 
 /* func_L00_00384CA8 is defined in L00_00384CA8-qcopy.c. */
-
-
 
 
 /* func_L00_00387370 is defined in L00_00387370-g8-qcopy.c. */
@@ -476,25 +453,25 @@ void moby_l00_follow_source_position_2(void *object)
     Vec4f input;
     Vec4f output;
     Moby *base = (char *)object;
-    char *state;
+    MiniturretVars *state;
     Moby *source;
     MobyClass *kind;
     char *extra;
 
     input.w = 0.0f;
     state = base->pvars;
-    input.x = *(float *)(state + 0x74);
-    input.y = *(float *)(state + 0x78);
-    input.z = *(float *)(state + 0x7c);
-    source = *(char **)(state + 0x70);
+    input.x = state->last_x;
+    input.y = state->last_y;
+    input.z = state->last_z;
+    source = state->attached;
     func_00282CF0_12(&output,
         (const Vec4f *)source->position, &input);
     func_00282CC0_24((Vec4f *)base->position, &output,
         (Vec4f *)base->position);
-    source = *(char **)(state + 0x70);
-    *(float *)(state + 0x74) = source->position[0];
-    *(float *)(state + 0x78) = source->position[1];
-    *(float *)(state + 0x7c) = source->position[2];
+    source = state->attached;
+    state->last_x = source->position[0];
+    state->last_y = source->position[1];
+    state->last_z = source->position[2];
     kind = source->pclass;
     if (kind->type == 0x12) {
         extra = source->pvars;
@@ -620,7 +597,6 @@ int record_is_current_flag_set(void)
 }
 
 
-
 extern unsigned char g_hero_override_flag __attribute__((sda));
 
 /* Measured partial layouts; the original types and game roles are unknown. */
@@ -637,9 +613,6 @@ typedef struct Node {
     struct Node *next;
 } Node;
 
-
-
-extern float fast_vec_dist(char *object, char *other);
 
 extern int pickup_start_fly_to_target(char *object, int value, float first, float second);
 
@@ -708,14 +681,6 @@ next:
     }
 }
 
-
-extern float fast_arc_tan(float first, float second);
-
-extern float FastDiffRots(float value, float angle);
-
-extern float FastVecLength(char *object);
-
-extern void vec_scale_to_length(char *object, char *other, float value);
 
 /* Fold an angle into the measured 1.8325959 ceiling, ease the remaining gap and
  * hand the result to the setter. */

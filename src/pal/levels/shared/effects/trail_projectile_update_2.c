@@ -1,7 +1,6 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/particles.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -15,7 +14,6 @@ typedef struct TrailL03L03ProjectileUpdatePal2Vars {
 extern void FastVecAdd(void *,void *,void *),FastVecScale(void *,void *,float),make_hit_descriptor(void *,u8 *,int,void *,float),moby_set_state(u8 *,u8,int),part_l00_spawn_spark_burst_3_pal(void *,int,int),vec_random_direction(float *,float,float),DeleteMoby(u8 *);
 extern int CollLine(void *,void *,int,int,void *),FastDecTimer(void *),math_random_int_below(int);
 extern float math_random_float_range(float,float);
-extern void *part_spawn_gravity_fade(void *,void *,int,int,int,int,int,float,float,float,int);
 extern u8 g_effect_descriptor_default[] __attribute__((sda));
 extern u8 g_collision_start_point[];
 

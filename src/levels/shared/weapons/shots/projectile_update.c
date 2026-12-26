@@ -3,29 +3,15 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/render.h"
 
-extern void moby_set_state(void *, int, int);
-extern float fast_arc_tan(float, float);
-extern float vec_length_xy(char *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(float *, const float *, const float *);
-extern void vec_scale_to_length(char *, char *, float);
-extern int PlayMobySound(int, int, char *);
-extern void snd_stop_voice(int);
-extern int fast_dec_word_timer(void *);
-extern void DeleteMoby(void *);
-extern void gfx_add_draw_callback_third(void *, void *);
-extern SoundVoices g_sound_state;
 extern int func_001163B0(void);
-extern void euler_rotation_basis(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *, void *, float);
 extern int CollLine(void *, void *, int, int, int);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void QueueMobyImpact(void *, void *);
-extern char *moby_get_private_value_0(void *);
-extern void moby_forward_position_call(void *, void *, int);
 extern void moby_update_effect_by_class(char *);
 extern void SpawnActorPuff(void *);
 extern void part_spawn_trail_at_owner(void *);
@@ -97,7 +83,7 @@ void projectile_l02_update(Moby *moby)
                 *(unsigned short *)(hit_packet + 0x1a) = (u16)moby->oclass;
                 QueueMobyImpact(hit_moby, hit_packet);
                 PlayMobySound(1, 0, moby);
-                info = moby_get_private_value_0(hit_moby);
+                info = moby_get_target_info(hit_moby);
                 if (info) {
                     moby_forward_position_call(hit_moby, &step, 1);
                     FastVecScale(&impact, &step, *(float *)(info + 0x10));

@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+
 #include "pvars/expanding_effect.h"
 #include "pvars/projectile4482.h"
 #include "structs/moby.h"
@@ -11,14 +15,8 @@ extern float g_impact_spark_scale_a __attribute__((sda));
 extern float g_projectile_hit_radius_alt __attribute__((sda));
 extern float g_projectile_hit_radius_normal __attribute__((sda));
 extern char *g_hit_l05_result __attribute__((nosda));
-extern void vec_scale_to_length(void *, void *, float);
 extern int coll_process_hit(void *, float, int, char *, void *);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern int math_random_int_range(int, int);
 extern char *part_spawn_spinning_spark_pal(void *, float, float, float, float, int, void *, u32, int);
-extern int math_random_int_below(int);
 
 /* Queues an impact request (func_00277F48) from the object at pos, then, when the
    object in D_L05_001BFB18 has class 0x956, spawns twenty spark particles there. */
@@ -30,7 +28,8 @@ void projectile_l05_impact_spawn_pal(Moby *object, Projectile4482Vars *state, fl
     int spin;
     float angle_a, angle_b;
     float count, speed, spread;
-    char *particle, *data;
+    char *data;
+    Particle *particle;
 
     params.flags = 0x810000;
     params.source = object;
@@ -63,13 +62,13 @@ void projectile_l05_impact_spawn_pal(Moby *object, Projectile4482Vars *state, fl
             particle = part_spawn_spinning_spark_pal(pos, 0.0f, 1.0f, 1.0f, speed * 210000.0f, spin,
                                      &direction, 0x7fffffff, 0);
             if (particle) {
-                *(short *)(particle + 0xA) = 100;
-                data = particle + 0x20;
-                particle[8] = math_random_int_below(255);
-                particle[3] = 0x44;
+                particle->timer = 100;
+                data = particle->data;
+                particle->spin = math_random_int_below(255);
+                particle->blend = 0x44;
                 *(int *)(data + 4) = 2;
                 data[0xA] = 127;
-                data[0xB] = *(unsigned char *)(particle + 0xA);
+                data[0xB] = *(unsigned char *)((char *)particle + 0xA);
             }
         }
     }
@@ -78,11 +77,6 @@ void projectile_l05_impact_spawn_pal(Moby *object, Projectile4482Vars *state, fl
 extern float g_limited_blast_count __attribute__((sda));
 extern s32 g_blast_slot_used[5] MACRO_ADDR;
 extern u8 g_camera_l05_state[];
-extern s32 fast_bsphere_check(void *, float);
-extern float fast_vec_dist(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastArcSin(float);
 extern void part_spawn_blue_explosion_pal(void *);
 
 /* spawns object 0x1193 at pos with parent's orientation, when one of the five slots is free:
@@ -175,11 +169,8 @@ void *part_spawn_limited_blast_pal(u8 *pos, u8 *parent, s32 flag, float scale, s
 extern int g_glow_ring_draw_target_moby __attribute__((sda));
 extern int g_current_map_index;
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern float FastAddRotations(float, float);
 extern void slot_add_value_clamped(int, int);
 extern void resident_msg_box_init_localized_pal(int, int, int);
-extern int snd_play_from_class_bank(int, int, char *, int);
-extern void DeleteMoby(void *);
 extern void glow_l05_ring_draw_2_pal(void *);
 
 /* Turns the object towards the global target and clamps its aim cone; a target within

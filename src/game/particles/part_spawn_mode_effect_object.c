@@ -2,6 +2,10 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 typedef float AlignedVec4[4] __attribute__((aligned(16)));
 
@@ -21,14 +25,9 @@ typedef struct {
 
 
 extern s16 g_effect_object_id MACRO_ADDR;
-extern WeaponRow g_weapon_table[];
 extern s32 g_menu_choice_table[] MACRO_ADDR;
 
 extern void shop_setup_preview_object(void);
-extern void DeleteMoby(void *moby);
-extern s32 load_is_class_cached(s32 oclass);
-extern void LoadClassIntoFreeCacheSlot(s32 oclass);
-extern s16 snd_pump_music_and_disc_read(s32 unk_mode);
 extern void SwitchCachedDiscAsset(s32 oclass);
 extern Moby *part_init_shared_effect_object(s32 oclass, s32 seq);
 

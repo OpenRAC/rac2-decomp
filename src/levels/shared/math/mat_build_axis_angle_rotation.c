@@ -1,17 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 /* The default-profile sibling of L04_002CC748.c: this body's two quadword copies
    are a separate lq and sq, not the grouped copy that file's -frac2-qcopy emits. */
-#include "common.h"
 #include "structs/vector.h"
 
-
-extern void multiply_matrix(void *dst, void *a, void *b);
-extern void mat_get_euler_angles(f32 *src, f32 *out);
-extern f32 FastCos(f32 angle);
-extern f32 FastSin(f32 angle);
 extern void func_L03_002EFB60(void *dst, void *src, f32 scale);
 extern void level_draw_helper(void *dst, void *a, void *b);
-extern void set_identity_matrix(void *dst);
 
 /* Builds the rotation by angle about axis, I + sin(angle) K + (1 - cos(angle)) K K
    with K the skew matrix of axis, and hands it to func_002AB6D8 with this

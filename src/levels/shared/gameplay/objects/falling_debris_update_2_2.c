@@ -3,28 +3,23 @@
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/render.h"
 
 /* Advances a falling object through impact, particle emission and fade-out. */
 extern int g_debris_initialized __attribute__((sda));
 typedef struct { char pad[0x34]; int owner; char tail[8]; } ParticleRecord;
 extern ParticleRecord g_debris_particle_records[100];
-extern MusicStreamState g_music_state;
 extern char g_spark_origin_quad[0x30];
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_clear_128(void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
 extern float FastAddRotations(float, float), fast_vec_dist(void *, void *);
 extern void part_claim_spark_record(void *), SpawnObjectParticle(void *, void *, float);
 extern int moby_place_at_collision_point(void *, void *);
 extern void hero_check_hit_by_object(void *);
-extern int PlayMobySound(int, int, void *);
 extern float math_random_angle(void), math_random_float_range(float, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern void part_spawn_white_flash(void *, void *, int, float);
-extern int fast_dec_word_timer(int *);
 extern void DeleteMoby(void *), part_update_orbiting_sparks(void *), part_update_object_particles(void *);
-extern void gfx_add_draw_callback_third(void *, void *);
 extern char g_debris_draw_callback_data[];
 /* Updates a falling piece of debris: it falls, bursts into sparks when it hits something, then fades and goes away. */
 void falling_l04_debris_update_2(Moby *self)

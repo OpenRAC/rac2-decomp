@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* Turns a hue angle, saturation, brightness and alpha into a packed colour. */
 unsigned int gfx_hsv_to_packed_color(float angle, float saturation, float value, int alpha)
 {

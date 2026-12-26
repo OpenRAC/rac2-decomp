@@ -1,5 +1,5 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
 /* func_002B49E0 starts a request for slot `index`. Its result is the first of these that applies:
  * -1 when D_0018C2EC is zero; -3 when index is not negative and D_001A8B88[index] is non-zero; -2
  * when mode is 1 and the stack D_001B1D50 already holds 8 words (D_001AA100); 0 when D_001A8BB8

@@ -1,14 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 extern s32 linked_moby_is_finished(u8 *);
 extern void linked_moby_trigger_burst(u8 *);
-extern s32 fast_dec_word_timer(s32 *);
-extern void moby_set_state(u8 *, u8, s32);
-extern void DeleteMoby(void *);
 extern u8 *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32,
                           f32, f32, s32, s32, s32, void *);
-extern void vec_scale_to_length(f32 *, void *, f32);
 extern void part_spawn_masked_debris(f32, f32, f32, f32, char *, s32, f32 *, u8);
 
 /* level 12 data reached through $gp (small-data) */

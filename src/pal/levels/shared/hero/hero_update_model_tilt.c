@@ -2,11 +2,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
-extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
-extern void euler_to_matrix(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Updates the hero model for one special state. It tilts the model and copies a height value onto it, then moves the model by a small offset (PAL). */
 void hero_update_model_tilt_pal(void)
@@ -16,7 +15,7 @@ void hero_update_model_tilt_pal(void)
     float m[16];
 
     if (o->state.current == HERO_STATE_FREEZE_IN_WATER)
-        math_update_wrapped_angle_offset(o->moby, &o->bob_phase, &o->bob_offset, 0.3f, 0.13962635f, -1.0f);
+        moby_bob(o->moby, &o->bob_phase, &o->bob_offset, 0.3f, 0.13962635f, -1.0f);
     if (o->grind_rolls == 0)
         return;
     if (o->rail_switching != 0)

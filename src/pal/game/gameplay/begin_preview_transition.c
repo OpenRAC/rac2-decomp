@@ -3,6 +3,7 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
 
 /* func_PAL_00300130, the PAL copy of func_002FF0D8: the same C, where the
    transition's length is scaled to 50 Hz and read as the int it is. A unit of
@@ -28,10 +29,6 @@ typedef struct {
 extern Transition g_object_preview_state __attribute__((sda));
 extern int g_preview_music_flag SDATA(D_001AD7E4) __attribute__((sda));
 extern int g_preview_timer SDATA(D_001AD7E8) __attribute__((sda));
-extern MusicStreamState g_music_state;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
-extern float IntToFloat(int);
 extern char *part_init_shared_effect_object(int, int);
 
 /* Fills the transition from the preview vectors, asks the voice player for
@@ -40,7 +37,7 @@ void BeginPreviewTransition_pal(void)
 {
     g_object_preview_state.count = ((s32)(g_preview_frame_count) * 5 + 2) / 6;
     g_object_preview_state.rate = 1.0f / IntToFloat(g_object_preview_state.count);
-    qcopy(g_object_preview_state.from, (&g_hero.motion));
+    qcopy(g_object_preview_state.from, (g_hero.motion.pos));
     qcopy(g_object_preview_state.to, (g_hero.motion.rot));
     g_object_preview_state.elapsed = 0;
     if (!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track == -1) {

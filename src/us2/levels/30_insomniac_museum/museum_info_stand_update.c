@@ -1,17 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/museum_info.h"
 #include "structs/pad.h"
-extern PadState g_pad_state;
 extern int g_current_map_index;
 extern char *g_museum_entries __attribute__((sda));
-extern void anim_start_blended(void *, int, int, int);
-extern void cam_reset_entry(int);
-extern int TryClaimNotice(int, int, int);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
 extern void museum_info_stand_advance_state(char *);
 
 /* Updates a museum info stand: waits for the player to look at it and press the button, then moves the hero to the exhibit and back. */
@@ -61,10 +59,10 @@ void museum_info_stand_update_us2(Moby *object) {
         if (hero->ground_moby == object && hero->grounded_frames != 0) {
             TryClaimNotice(8, id, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
-                char *entry = g_museum_entries + (state->entry << 8);
+                Moby *entry = g_museum_entries + (state->entry << 8);
 
                 museum_info_stand_advance_state(entry);
-                hero_reset_position_and_direction(entry + 0x10, entry + 0xF0, 0x6F, 1);
+                hero_reset_position_and_direction(entry->position, entry->rot, 0x6F, 1);
                 hero->hide_hero = 1;
             }
         }

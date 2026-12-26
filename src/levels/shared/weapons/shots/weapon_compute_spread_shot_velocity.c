@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
 typedef struct {
     u8 pad00[0x50];
@@ -10,18 +11,13 @@ typedef struct {
 } TableEntry;
 
 extern u8 g_hoverbomb_weapon_index[];
-extern WeaponRow g_weapon_l00_table[];
 extern u8 g_scratch_vec_secondary[];
 extern int g_spread_shot_count __attribute__((sda));
 extern float g_spread_shot_angle __attribute__((sda));
 
-extern void vec_scale_to_length(void *, void *, float);
 extern void math_compute_aim_direction(void *, void *, float, float, float);
 extern void vec_compute_object_to_target(void *, void *, void *, float);
-extern float IntToFloat(int);
-extern float FastAddRotations(float, float);
 extern void math_build_axis_angle_quat(float, void *, void *);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
 
 /* Build a per-frame step vector in out from the hero or object, rotated by a mode-dependent spread. */
 void weapon_compute_spread_shot_velocity(Moby *obj, u8 *out, int mode, u8 *flag)

@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShotUpdateHitCheckVars {
@@ -9,7 +12,6 @@ typedef struct ShotUpdateHitCheckVars {
     /* 0x1C */ f32 unk_1C;
 } ShotUpdateHitCheckVars;
 
-extern void vec_scale_to_length(float *, float *, float);
 typedef struct {
     u8 pad[0x18];
     u8 *f18;
@@ -27,8 +29,6 @@ typedef struct {
 } L23Hit;
 extern s32 CollLine(void *, void *, s32, void *, s32);
 extern void make_hit_descriptor(float, L23Hit *, u8 *, s32, L23Vec *);
-extern void QueueMobyImpact(u8 *, L23Hit *);
-extern int actuator_play_pattern(s32);
 extern void part_start_random_scale_effect(void *, s32, s32);
 
 /* the object's first record is set up against the table entry, then its marker byte is set */
@@ -36,14 +36,14 @@ void shot_update_hit_check_pal(Moby *shot, void *ray_start) {
     ShotUpdateHitCheckVars *payload = shot->pvars;
     L23Vec dir;
     L23Hit hit;
-    u8 *hit_moby;
+    Moby *hit_moby;
 
     if (CollLine(ray_start, shot->position, 0, shot, 0) == 0) {
         return;
     }
     hit_moby = g_last_ray_hit.f18;
     if (hit_moby != 0) {
-        if (*(s16 *)(hit_moby + 0xAA) == 0x7E5) {
+        if (hit_moby->oclass == 0x7E5) {
             return;
         }
         vec_scale_to_length(dir.v, (float *)payload, 1.0f);

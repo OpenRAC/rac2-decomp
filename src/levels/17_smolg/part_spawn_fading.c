@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 extern u8 *g_particle_color_table;
 extern u8 *part_alloc(int);
 extern int func_001163B0(void);
-extern int FloatToInt(float);
 /* Creates a small glowing particle on an object that fades out over its lifetime. */
 u8 *part_l17_spawn_fading(u8 *object,int color,int lifetime,float size)
 {

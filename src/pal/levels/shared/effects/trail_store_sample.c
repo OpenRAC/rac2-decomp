@@ -2,6 +2,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/collision.h"
 
 typedef struct {
     Vec4 pos;            /* 0x00 */
@@ -33,10 +35,6 @@ extern int g_hero_locked_flag MACRO_ADDR;
 extern int g_trail_sample_count __attribute__((sda));
 extern char *level_get_slot_body(int, int);
 extern int *level_get_slot_header(int, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Starts a new trail slot for a moby: builds its axes from the source direction and the camera (PAL: sample count at 50 Hz). */
 void trail_store_sample_pal(Actor *self)

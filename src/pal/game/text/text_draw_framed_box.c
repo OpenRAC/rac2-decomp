@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/text.h"
+#include "game/render.h"
 
 
 /* Text box laid out by func_00337C10/func_00337E30: text at +0xA8, its line table at +0x1D8. */
@@ -8,10 +10,6 @@ extern int sprintf(char *, char *, ...); /* formats into a buffer */
 extern char g_str_framed_box_fmt_single_spaced[], g_str_framed_box_fmt_double_spaced[], g_str_framed_box_fmt_single_plain[], g_str_framed_box_fmt_double_plain[];
 extern char g_str_framed_box_fmt_single_short[], g_str_framed_box_fmt_double_short[], g_str_string_format[];
 extern int g_screen_width[] __attribute__((sda)); /* screen size: [1] = height */
-extern void text_draw_window_small(unsigned short *layout, unsigned long style, unsigned char *text, int length);
-extern void text_draw_window_medium(unsigned short *layout, unsigned long style, unsigned char *text, int length);
-extern void text_draw_window_large(unsigned short *layout, unsigned long style, unsigned char *text, int length);
-extern void gfx_draw_rounded_box(int top, int bottom, int left, int right, int alpha, int color);
 extern void text_box_draw_frame_pal(char *, unsigned int, unsigned int, float, float, float, float);
 
 /* Reads a float through a pointer field; returns when it is zero or when a word field is zero, otherwise calls a helper, adjusts a float loaded from another pointer field by half or all of the helper's result depending on a small mode word, and finally calls a second helper with three pointers and three floats taken from the object and from two further pointer fields. */

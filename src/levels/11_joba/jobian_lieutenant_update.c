@@ -2,6 +2,13 @@
 #include "pvars/tribe_fighter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/animation.h"
+#include "game/math.h"
 
 extern void *g_group_id_lists[];
 
@@ -9,41 +16,20 @@ extern void *g_group_id_lists[];
 extern u8 *g_moby_l11_table;
 
 extern s32 g_active_rider_count;
-extern f32 coll_probe_ground_height_below(void *, s32, f32);
-extern s32 FloatToInt(f32);
-extern s32 path_build_route_nodes(void *, s32, void *, s32);
 extern void STUB_printf(void *, ...);
 extern char g_str_jobian_lieutenant_debug[];
-extern f32 math_random_signed_float_range(f32, f32);
-extern s32 math_random_int_below(s32);
-extern void moby_set_flag_bit(void *, s32);
 /* Void: no direct call reads $v0, and a void definition matches every place. */
-extern void moby_set_controller_speed_limits(void *, f32, f32, f32, f32);
 
 extern char g_str_debug_lieutenant[];
 extern char g_camera_l11_position[];
 extern s32 g_enemy_spawn_enabled, g_tribe_group_limit, g_arena_progress_level;
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *, s32, s32);
-extern void anim_start_blended(void *, s32, s32, s32);
 extern void func_002A0F48(void *);
-extern void moby_copy_joint_transform_to_object(void *, void *, s32, s32);
-extern f32 fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern void moby_transform_joint_point(void *, s32, void *);
 extern void func_002A05A8(void *);
-extern void copy_matrix3x4(void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, f32);
-extern void mat_normalize_columns(void *);
 extern void func_002A10E8(void *);
 extern void part_spawn_explosion_with_sparks(void *, void *, f32, f32, s32);
-extern s32 moby_apply_damage_to_object(void *, void *, s32);
 extern void part_l11_spawn_paired_sparks(void *, s32);
-extern void gfx_start_color_fade(void *, void *);
 extern void MarkGroupClassCF5CF6Members(void *);
-extern s32 moby_count_group_not_in_state(s32, s32);
 extern s32 hero_check_distance_zones(void *, void *, s32, s32, f32, f32, s32);
-extern void SetDeathBits(void *, s32, s32);
 
 /* Initializes linked objects, updates damage, and releases children on removal. */
 s32 jobian_lieutenant_update(Moby *object) {
@@ -336,12 +322,6 @@ typedef struct {
     VecQuad corner;
 } EffectQuadFrame;
 
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
 extern char g_camera_l11_position[];
 /* The two uv columns: macro-addressed tables, so each base is one la. */
 extern float g_saur_beast_beam_uv_u[] __attribute__((sda));
@@ -353,14 +333,14 @@ extern float g_saur_beast_beam_uv_v[] __attribute__((sda));
 void saur_beast_draw_beam_quad(Moby *obj, void *q)
 {
     EffectQuadFrame quad_frame;
-    char *vars;
+    TribeFighterVars *vars;
     int i;
 
     quad_frame.saved = *(VecQuad *)q;
     vars = obj->pvars;
-    FastVecSub(quad_frame.c, vars + 0x230, vars + 0x240);
-    FastVecSub(quad_frame.a, vars + 0x230, g_camera_l11_position);
-    FastVecSub(quad_frame.b, vars + 0x240, g_camera_l11_position);
+    FastVecSub(quad_frame.c, &vars->parts, &vars->parts.last_health);
+    FastVecSub(quad_frame.a, &vars->parts, g_camera_l11_position);
+    FastVecSub(quad_frame.b, &vars->parts.last_health, g_camera_l11_position);
     FastVecCross(quad_frame.a, quad_frame.a, quad_frame.c);
     vec_scale_to_length(quad_frame.a, quad_frame.a, 0.1f);
     FastVecCross(quad_frame.b, quad_frame.b, quad_frame.c);
@@ -374,13 +354,13 @@ void saur_beast_draw_beam_quad(Moby *obj, void *q)
         quad_frame.quad.uv[i][0] = g_saur_beast_beam_uv_u[i * 2];
         quad_frame.quad.uv[i][1] = g_saur_beast_beam_uv_v[i * 2];
     }
-    FastVecSub(&quad_frame.corner, vars + 0x230, quad_frame.a);
+    FastVecSub(&quad_frame.corner, &vars->parts, quad_frame.a);
     quad_frame.quad.position[0] = quad_frame.corner;
-    FastVecAdd(&quad_frame.corner, vars + 0x230, quad_frame.a);
+    FastVecAdd(&quad_frame.corner, &vars->parts, quad_frame.a);
     quad_frame.quad.position[1] = quad_frame.corner;
-    FastVecSub(&quad_frame.corner, vars + 0x240, quad_frame.b);
+    FastVecSub(&quad_frame.corner, &vars->parts.last_health, quad_frame.b);
     quad_frame.quad.position[2] = quad_frame.corner;
-    FastVecAdd(&quad_frame.corner, vars + 0x240, quad_frame.b);
+    FastVecAdd(&quad_frame.corner, &vars->parts.last_health, quad_frame.b);
     quad_frame.quad.position[3] = quad_frame.corner;
     draw_world_quad(&quad_frame.quad, 0, 0);
 }
@@ -396,14 +376,14 @@ extern float g_saur_beast_beam_uv_v[] __attribute__((sda));
 void saur_beast_draw_beam_quad_overlay(Moby *obj, void *q)
 {
     EffectQuadFrame quad_frame;
-    char *vars;
+    TribeFighterVars *vars;
     int i;
 
     quad_frame.saved = *(VecQuad *)q;
     vars = obj->pvars;
-    FastVecSub(quad_frame.c, vars + 0x230, vars + 0x240);
-    FastVecSub(quad_frame.a, vars + 0x230, g_camera_l11_position);
-    FastVecSub(quad_frame.b, vars + 0x240, g_camera_l11_position);
+    FastVecSub(quad_frame.c, &vars->parts, &vars->parts.last_health);
+    FastVecSub(quad_frame.a, &vars->parts, g_camera_l11_position);
+    FastVecSub(quad_frame.b, &vars->parts.last_health, g_camera_l11_position);
     FastVecCross(quad_frame.a, quad_frame.a, quad_frame.c);
     vec_scale_to_length(quad_frame.a, quad_frame.a, 0.05f);
     FastVecCross(quad_frame.b, quad_frame.b, quad_frame.c);
@@ -417,13 +397,13 @@ void saur_beast_draw_beam_quad_overlay(Moby *obj, void *q)
         quad_frame.quad.uv[i][0] = g_saur_beast_beam_uv_u[i * 2];
         quad_frame.quad.uv[i][1] = g_saur_beast_beam_uv_v[i * 2];
     }
-    FastVecSub(&quad_frame.corner, vars + 0x230, quad_frame.a);
+    FastVecSub(&quad_frame.corner, &vars->parts, quad_frame.a);
     quad_frame.quad.position[0] = quad_frame.corner;
-    FastVecAdd(&quad_frame.corner, vars + 0x230, quad_frame.a);
+    FastVecAdd(&quad_frame.corner, &vars->parts, quad_frame.a);
     quad_frame.quad.position[1] = quad_frame.corner;
-    FastVecSub(&quad_frame.corner, vars + 0x240, quad_frame.b);
+    FastVecSub(&quad_frame.corner, &vars->parts.last_health, quad_frame.b);
     quad_frame.quad.position[2] = quad_frame.corner;
-    FastVecAdd(&quad_frame.corner, vars + 0x240, quad_frame.b);
+    FastVecAdd(&quad_frame.corner, &vars->parts.last_health, quad_frame.b);
     quad_frame.quad.position[3] = quad_frame.corner;
     draw_world_quad(&quad_frame.quad, 0, 0);
     quad_frame.quad.texture = GetEffectTextureDescriptor(0x10);

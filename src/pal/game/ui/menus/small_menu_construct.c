@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
+#include "game/ui.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 
 extern char *func_L00_0042BAD0_6(u8 *);
@@ -13,8 +17,6 @@ extern unsigned long long func_00347EA0_1(u8 *);
 
 
 /* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */
-extern void *sprite_construct(void *);
-extern char *label_construct(char *);
 extern void *bar_construct(void *);
 extern void *icon_construct(void *);
 /* func_0033F218 is in 0033F030-radial-g8.c. */
@@ -38,16 +40,11 @@ typedef struct {
 
 /* the table, in the memory a program replaces from 0x1A7C80 on: every program has
    its own copy of it at that address */
-extern int snd_play_from_global_bank(int, unsigned int, void *);
-extern void *memset(void *, int, unsigned int);
-extern void widget_set_position(void *, float, float, float, float);
 
 /* Moves the selection of a menu's table: the buttons 0x1000 and 0x4000 move the page,
    0x8000 and 0x2000 the column and 0x40 asks for the entry's value, which is then kept
    in the state. The page moves compare against a variable, so that the compiler keeps
    the -1 in a register, as the retail code does. */
-extern void *sprite_construct(void *);
-extern char *label_construct(char *);
 extern void *bar_construct(void *);
 extern void *icon_construct(void *);
 /* Sets up the six parts of a small menu and returns it. */

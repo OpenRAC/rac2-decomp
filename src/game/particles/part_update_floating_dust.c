@@ -1,8 +1,9 @@
+#include "common.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
-#include "names.h"
 #include "structs/particles/floating_dust.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 /* The part of the hero's state that starts at his position. */
 typedef struct {
@@ -15,7 +16,6 @@ typedef struct {
 extern int g_game_time __attribute__((sda));
 extern char g_active_camera[];
 
-extern void vec_transform_or_copy(void *out, void *vector);
 
 /* Updates a floating speck of dust: it slows down, sinks and sways, a hero who moves close by pushes it away, and it
    fades out at the end of its life. */

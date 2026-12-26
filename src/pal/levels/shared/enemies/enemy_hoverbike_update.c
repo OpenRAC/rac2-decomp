@@ -1,9 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/math.h"
 /* func_PAL_L04_00408A58, the PAL copy of func_L04_004045E0: the same C, where func_L04_00403530
    becomes func_PAL_L04_00407940; func_L04_004027B0 becomes func_PAL_L04_00406B68;
    func_L04_00400EE0 becomes func_PAL_L04_00405268; func_L04_004044B8 becomes
    func_PAL_L04_00408930; func_L04_00404100 becomes func_PAL_L04_00408578; 300 becomes 250. */
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/enemy_hoverbike.h"
 #include "structs/vector.h"
@@ -14,23 +19,12 @@ extern char g_camera_l04_position[];
 extern VecQuad g_collision_quad;
 extern const Axes4045E0 g_hoverbike_axes;
 
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern int coll_test_point(void *, int, void *, float);
 extern void racer_compute_route_lengths(u8 *);
-extern void FastVecScale(void *, void *, float);
-extern float math_random_float_range(float, float);
 extern void UpdateRouteFollowerPace_pal(u8 *, u8 *);
 extern void racer_update_boost_pad_contact_pal(u8 *, u8 *);
 extern void hoverbike_update_racing_movement_pal(u8 *, u8 *);
 extern void racer_update_checkpoint_progress_pal(u8 *, u8 *);
 extern void racer_update_bike_lean_pal(u8 *, u8 *);
-extern s32 FindNearestRoutePointIndex(void *, void *, s32);
-extern float IntToFloat(int);
-extern void anim_sample_key_track(float, float, void *, void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern float FastVecDot(void *, void *);
 extern void FindNearestRoutePoint(u8 *, u8 *, void *, void *, void *, void *);
 
 /* Update of the path follower: state 0 lands it, scales its three axes and draws six random
@@ -66,9 +60,9 @@ void enemy_hoverbike_update_pal(Moby *moby)
         moby->shadow_range = 8;
     }
     if ((u8 *)vars->target != 0) {
-        if (((u8 *)vars->target)[0x20] == 1 || ((u8 *)vars->target)[0x20] == 4 || ((u8 *)vars->target)[0x20] == 0)
+        if (vars->target->state == 1 || vars->target->state == 4 || vars->target->state == 0)
             return;
-        if (((u8 *)vars->target)[0x20] == 2 && (u8)(((u8 *)vars->target)[0xBC] - 5) < 2)
+        if (vars->target->state == 2 && (u8)(((u8 *)vars->target)[0xBC] - 5) < 2)
             (vars->place_penalty)++;
     }
     switch (moby->state) {
@@ -104,7 +98,7 @@ void enemy_hoverbike_update_pal(Moby *moby)
     case 1:
         break;
     case 2:
-        if ((u8 *)vars->target != 0 && ((u8 *)vars->target)[0x20] == 2 && ((u8 *)vars->target)[0xBC] == 0)
+        if ((u8 *)vars->target != 0 && vars->target->state == 2 && ((u8 *)vars->target)[0xBC] == 0)
             return;
         UpdateRouteFollowerPace_pal(moby, vars);
         racer_update_boost_pad_contact_pal(moby, vars);

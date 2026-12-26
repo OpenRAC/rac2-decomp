@@ -3,6 +3,8 @@
 #include "pvars/receiver_bot.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 /* func_PAL_L18_0042BF58, the PAL copy of func_L18_004273F0: unit of its own, -G8 and -frac2-qcopy as the template. */
 
@@ -17,9 +19,7 @@ extern char *g_path_pointer_table[];
 
 extern void STUB_printf(char *fmt, int a1, int a2);
 extern float path_find_best_point_by_id(void *a0, void *a1, void *a2, int a3, float f12);
-extern void moby_set_state(u8 *a0, int a1, int a2);
 extern void moby_wake_linked_enemy_pal(u8 *a0);
-extern float vec_distance_xy(void *a0, void *a1);
 
 /* Picks the closest idle enemy to this spawner's target point and wakes it up with the spawner's settings (PAL). */
 void spawner_activate_nearest_enemy_pal(Moby *moby)
@@ -38,7 +38,7 @@ void spawner_activate_nearest_enemy_pal(Moby *moby)
         if (vars->jump_points == -1) {
             STUB_printf(g_str_spawner_debug, moby->uid, g_frame_l18_counter);
         } else {
-            path_find_best_point_by_id(target_pos, moby->position, &g_hero.motion, vars->jump_points, 0.0f);
+            path_find_best_point_by_id(target_pos, moby->position, g_hero.motion.pos, vars->jump_points, 0.0f);
             found_path_point = 1;
         }
     } else {
@@ -61,28 +61,28 @@ void spawner_activate_nearest_enemy_pal(Moby *moby)
     }
 
     if (best_moby != 0) {
-        u8 *best_vars;
+        ReceiverBotVars *best_vars;
         int timer_max;
         best_moby->in_view = 1;
         timer_max = g_enemy_timer_max;
         best_moby->flags &= ~MOBY_HIDDEN;
         best_vars = best_moby->pvars;
-        *(int *)(best_vars + 0x36C) = vars->start_path;
-        *(int *)(best_vars + 0x370) = vars->entry_path;
-        *(int *)(best_vars + 0x374) = vars->fight_path;
-        *(int *)(best_vars + 0x378) = *(s32 *)vars->path_index;
-        *(int *)(best_vars + 0x360) = vars->sight_area;
-        *(int *)(best_vars + 0x364) = vars->alert_sight_area;
-        *(u16 *)(best_vars + 0x390) = ((s32)(timer_max) * 5 + 2) / 6;
-        *(int *)(best_vars + 0x38C) = *(s32 *)vars->path_index;
-        best_vars[0x39A] = 1;
-        best_vars[0x399] = 2;
-        *(u16 *)(best_vars + 0x392) = vars->notice_delay;
+        best_vars->start_path = vars->start_path;
+        best_vars->entry_path = vars->entry_path;
+        best_vars->fight_path = vars->fight_path;
+        *(int *)((char *)best_vars + 0x378) = *(s32 *)vars->path_index;
+        best_vars->sight_area = vars->sight_area;
+        best_vars->alert_sight_area = vars->alert_sight_area;
+        best_vars->alert_timer = ((s32)(timer_max) * 5 + 2) / 6;
+        best_vars->path = *(s32 *)vars->path_index;
+        best_vars->was_hit = 1;
+        best_vars->wake_flags = 2;
+        best_vars->state_timer = vars->notice_delay;
         if (found_path_point) {
             moby_set_state(best_moby, 0, 4);
-        } else if (best_vars[0x3EA] != 0 && *(int *)(best_vars + 0x3B4) != -1 &&
-                   ((u8 *)((*(int *)(best_vars + 0x3B4) << 8) + (int)D_L18_001B281C_sda))[0x20] != 0xFE &&
-                   ((u8 *)((*(int *)(best_vars + 0x3B4) << 8) + (int)D_L18_001B281C_sda))[0x20] != 0xFD) {
+        } else if ((*(u8 *)((char *)best_vars + 0x3EA)) != 0 && best_vars->carrier_slot != -1 &&
+                   ((u8 *)((best_vars->carrier_slot << 8) + (int)D_L18_001B281C_sda))[0x20] != 0xFE &&
+                   ((u8 *)((best_vars->carrier_slot << 8) + (int)D_L18_001B281C_sda))[0x20] != 0xFD) {
             moby_wake_linked_enemy_pal(best_moby);
         } else {
             moby_set_state(best_moby, 0, 3);

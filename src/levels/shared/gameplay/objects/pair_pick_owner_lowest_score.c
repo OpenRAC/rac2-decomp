@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 extern int pair_find_owner_key_value(char *key, char *owner);
 
 /* the owner in list[0..count) with the lowest score for key (-1 = no score), optionally only

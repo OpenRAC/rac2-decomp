@@ -1,8 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 /* func_PAL_00339BF8: needs -frac2-keep-block-zero-copy (cse keeps `i = length`); see
    docs/build/compiler-notes.md. */
 
-extern void *memset(void *, int, unsigned int);
 extern int text_measure_width_small(unsigned char *text, int length); /* text width */
 
 /* Text box laid out by func_PAL_00339B88: text at +0xA8, its line table at +0x1D8. */

@@ -1,21 +1,16 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
 /* Nonmatching: 332/328 bytes.
  * Profile: -O2 -G8 -ffunction-sections.
  * Placement checks: US: 0/1; US2: 0/1; PAL: 0/1.
  * 332/328 bytes. The complete prefix and count-up copy loop agree until an additional NOP at +0x10c shifts the back edge and epilogue. The reviewed qcopy emits two words but is counted as one instruction by post-DBR loop padding (MATCHING-BLOCKERS section30). The subtraction scratch now reserves the full16 bytes written by the callee.
  * Reopen with an independently qualified loop-padding/compiler profile or meaningful loop source change. Indexed helpers and the grouped TI/barrier profile retain this extra NOP; no dummy padding is added.
  */
-#include "common.h"
 #include "pvars/orbiting_shard.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-
-extern void moby_init_child_from_parent(void *, void *);
-extern void FastVecSub(float *, void *, void *);
-extern float vec_length_xy(float *);
-extern float fast_arc_tan(float, float);
-extern float math_random_float_range(float, float);
 extern float g_yeedil_shot_base_timer __attribute__((sda));
 
 

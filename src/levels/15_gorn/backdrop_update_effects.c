@@ -1,20 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/backdrop.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/hero.h"
 extern int g_backdrop_grid_enabled __attribute__((sda));
 extern char *g_moby_base __attribute__((sda));
 extern void DrawScrollingGridLayers(void *,int);
-extern int fast_dec_word_timer(void *);
-extern float math_random_float_range(float,float);
-extern void math_apply_axis_rotation_to_quat(void *,void *,void *,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
 extern char *part_spawn_timed_effect_between_points(void *,void *);
-extern int math_random_int_below(int);
-extern int FloatToInt(float);
 extern void gorn_part_spawn_spark_burst(void *,int,int);
-extern int snd_play_from_class_bank(int,int,void *,int);
-extern void hero_apply_damage(float);
 /* Draws the backdrop's scrolling grid and, each time a random timer of 90 to 350 frames runs
    out, spawns one or two effects between heights 800 and 400 around the tracked moby. If that
    moby is then at or above height 565 or at or below 415, it also throws sparks just ahead of

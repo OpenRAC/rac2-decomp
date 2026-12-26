@@ -2,6 +2,11 @@
 #include "pvars/barlow_tribesman.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/animation.h"
 
 extern u8 g_barlow_trigger_started;
 extern u8 g_barlow_start_trigger_data;
@@ -11,9 +16,6 @@ extern u8 *g_linked_record_table[] __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u8 g_request_l04_queue[];
 extern u8 g_camera_l04_position[];
-extern f32 fast_vec_dist(void *, void *);
-extern f32 IntToFloat(int);
-extern f32 math_fabs(f32);
 extern u8 g_str_linked_groups_debug_a[];
 extern u8 g_str_linked_groups_debug_b[];
 extern u8 g_barlow_l04_path_points_a[] __attribute__((sda));
@@ -54,16 +56,7 @@ extern u8 g_barlow_l04_path_points_b_2[];
 extern f32 func_30F468(f32 a, f32 b);
 extern f32 func_30FE88(f32 a, f32 b);
 extern f32 func_30FE40(f32 a, f32 b);
-extern float FastVecLength(void *);
-extern void FastVecSub(void *, void *, void *);
-extern int ComputeRegionRouteHeading(void *, void *, void *, void *, int, void *, void *, f32, f32);
 extern f32 math_approach_target_with_direction_mode(void *, f32, f32, f32, f32, void *, int);
-extern f32 FastDiffRots(f32, f32);
-extern float math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
-extern f32 ApproachValue(f32 *, f32, f32);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern int moby_move_over_ground(void *, void *, void *, f32, f32, f32, f32, int);
 
 /* Walks the object toward a target while turning to face it. Returns 1 when it has arrived and finished turning, or when it has been stuck for too long (PAL: 50 Hz timings). */
 int enemy_walk_toward_target_pal(Moby *moby, void *target, f32 desired_heading, f32 speed, f32 stop_distance, f32 margin) {
@@ -107,12 +100,9 @@ int enemy_walk_toward_target_pal(Moby *moby, void *target, f32 desired_heading, 
 
 extern int FastDecTimer(void *moby);
 extern void gfx_update_color_fade_pal(void *moby, void *a1);
-extern void moby_update_eased_node(void *moby, void *a1, s32 a2, f32 f12, f32 f13);
 extern void value_set_and_smooth_pal(void *moby, void *a1, s32 a2, s32 a3, f32 f12);
 extern s32 g_game_tick_counter[] __attribute__((sda));
 extern s32 func_342228(void *moby, void *a1);
-extern s32 req_push_queue(u8 *moby, s32 a1);
-extern s32 req_launch_queued(void *moby);
 extern u16 *g_moby_l04_group_lists[];
 
 /* Counts down the object's timers, ages the object by one tick and updates its animation blending (PAL: rates for 50 Hz). */
@@ -129,7 +119,7 @@ void enemy_tick_timers_blend_pal(Moby *moby) {
         moby->state_time = timer_value + 1;
     }
     vars += 0x2C0;
-    moby_update_eased_node(moby, vars, 4, 0.0432f, 0.43200004f);
+    joint_turn_update(moby, vars, 4, 0.0432f, 0.43200004f);
     value_set_and_smooth_pal(moby, vars, 4, 1, 2.5f);
 }
 

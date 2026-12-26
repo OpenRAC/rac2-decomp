@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/render.h"
+#include "vector_math.h"
 /* Adapted from RAC1 draw_light_quads (src/game/draw.c). */
 typedef float FVec4[4] __attribute__((aligned(16)));
 typedef struct { FVec4 v; } FRow;
@@ -6,9 +8,6 @@ typedef struct { FRow pos; FRow dir; } LightRec;
 extern float g_quad_uv_rows __attribute__((sda));
 extern LightRec g_ground_shadows[];
 extern int g_ground_shadow_count;
-extern long long GetEffectTextureDescriptor(int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void draw_world_quad(void *, int, int);
 /* Draws one quad for each light record, centered on its position, sized by the position's w and
    flattened against the record's direction. */
 void DrawLightQuads(void) {

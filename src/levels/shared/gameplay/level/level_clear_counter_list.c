@@ -1,6 +1,9 @@
-#include "include_asm.h"
-#include "structs/moby.h"
 #include "common.h"
+#include "structs/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
 extern int g_counter_list_head;
 extern int g_counter_list_count_a __attribute__((sda));
@@ -39,7 +42,6 @@ extern int g_hit_streak_state;
 extern int g_hit_streak_hud_slot;
 extern int D_L00_001B2084_1 __attribute__((sda));
 extern void level_l00_call_module_handler_9(void);
-extern int hud_close_element_by_key(int);
 
 /* If the value matches the current one, resets that state and releases the resource, returning 1. */
 int level_release_matching_resource(int value) {
@@ -87,9 +89,6 @@ int coll_point_inside_record_volume(void *transform, int index)
 }
 
 extern void moby_transform_joint_point(void *, int, void *);
-extern void euler_rotation_basis(void *, void *);
-extern void copy_matrix3x4(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 extern char *g_moby_array_base;
 extern char *g_tie_matrix_table;
 extern char *g_shrub_matrix_table;
@@ -101,17 +100,9 @@ typedef struct {
     short index;
     unsigned char end, joint, type, copy_matrix, period, phase;
 } AttachedTransformEntry;
-extern void FastMemCopy(void *, void *, int);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void vec_copy_helper_b(void *, void *, void *);
-extern void copy_matrix_rotation(void *, void *);
-extern void mat_get_euler_angles(void *, void *);
 extern void func_002A0F48(void *);
 extern void gfx_setup_scale_record(int, int);
-extern float FastVecLength(void *);
-extern int FloatToInt(float);
-extern void scale_vector(void *, void *, float);
 extern int g_frame_l00_counter __attribute__((sda));
 extern char *g_shrub_table;
 extern char *g_shrub_l00_class_table[];

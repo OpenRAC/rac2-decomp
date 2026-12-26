@@ -1,7 +1,10 @@
+#include "common.h"
 #include "structs/world_quad.h"
 #include "structs/hero.h"
-#include "names.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 /* KEPT: built with -G8, as retail reads the spin counter and the default colours through $gp. */
 
@@ -11,12 +14,6 @@ extern int ref_L00_002FDBD8_00; /* linker name; what it holds is not known */
 extern int g_billboard_pair_spin_ticks[] __attribute__((sda));
 extern int g_billboard_pair_default_colors[2] __attribute__((sda));
 
-extern float square_root(float value);
-extern float FastNormalizeAngle(float angle); /* brings an angle back into one turn (assumed) */
-extern void euler_to_matrix(float *out, float *angles);
-extern void multiply_matrix(float *out, float *a, float *b);
-extern u64 GetEffectTextureDescriptor(int texture);
-extern void draw_world_quad(void *quad, float *matrix, int unk_mode);
 
 /* Draws two flat glowing squares at a place. They face a direction and spin in opposite ways. Some game modes do not
    show them. */

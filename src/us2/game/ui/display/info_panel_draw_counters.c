@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/text.h"
 
 extern char g_str_string_format[];
 extern char g_str_status_format[]; /* "%d/%d": sits where v1.01 has "%d" (D_001ADF98), but plain "%d" is elsewhere in v2.00 */
 extern int g_info_panel_counter_shift_x __attribute__((sda));
 extern char g_map_overlay_state[];
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
 extern void label_set_alignment(char *, int);
 extern void label_draw_us2(char *);

@@ -1,10 +1,30 @@
-typedef unsigned char u8;
-#include "include_asm.h"
-#include "names.h"
-extern int moby_step_controller(u8 *owner, u8 *input, float factor);
+#include "common.h"
+#include "structs/moby.h"
+#include "structs/moby_blocks.h"
+#include "structs/vector.h"
+#include "game/moby.h"
 
-/* Steps the moby controller toward the moby's own position with the given factor (PAL). */
-int moby_step_at_own_position_factor_pal(u8 *moby, float factor)
+/* Measured partial C views; original types and object ownership are unknown. */
+
+
+/* Runs the movement step on an object using its own position and the given factor. */
+int moby_step_at_own_position_factor_pal(Moby *owner, float factor)
 {
-    return moby_step_controller(moby, moby + 0x10, factor);
+    return moby_step_controller(owner, owner->position, factor);
 }
+
+
+/* func_002B52A0 is defined in 002B52A0-g8.c. */
+
+/* func_002B5678 is defined in 002B5678-copy.c. */
+
+/* func_002B5828 is matched in 002B5828.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
+
+
+/* func_002B5E48 is matched in 002B5E48.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
+
+/* func_002B5EF8 is matched in 002B5EF8.c (built with -g). */
+
+
+/* func_002B60B0 is matched in 002B60B0.c. */
+

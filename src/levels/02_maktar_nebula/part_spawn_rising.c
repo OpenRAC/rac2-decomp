@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_L02_003DBA70 is a unit of its own: retail clears its velocity vector as plain C, with the
    zero materialised (`por $v0,$zero,$zero` ... `sq $v0,0($sp)`), which -frac2-zero-ti-por keeps,
@@ -15,13 +17,6 @@ extern float g_rising_particle_push_length __attribute__((sda));
 extern char g_rising_particle_spawn_record[4] __attribute__((sda));
 extern char g_camera_l02_position[];
 
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_add_random_offset(float *, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern void *enemy_spawn_record(void *, void *, void *, void *, int);
 
 /* Spawns arg1 particles at the point arg0 raised by D_L02_001B0524 and pushed along the vector
    from D_L02_001BA500, each with a random upward speed (a sixtieth of the range D_L02_001B051C ..

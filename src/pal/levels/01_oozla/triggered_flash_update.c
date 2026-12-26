@@ -1,14 +1,12 @@
 #include "common.h"
 #include "pvars/triggered_flash.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern double g_fade_in_param_c __attribute__((sda));
 extern double g_fade_in_param_b __attribute__((sda));
 extern double g_fade_in_param_a __attribute__((sda));
-extern void moby_set_state(unsigned char *, int, int);
-extern void *moby_get_hit(unsigned char *, int, int);
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, int, int);
-extern void DeleteMoby(void *);
 extern int g_oozla_intro_timer;
 extern int ref_L01_00412E00_00 __attribute__((sda));
 

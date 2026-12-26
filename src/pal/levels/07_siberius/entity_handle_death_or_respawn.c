@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/siberius_group_entity.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -8,17 +11,8 @@
 #include "structs/vector.h"
 
 extern void SetDeathBits_pal(void *, int, int);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_set_length_xy(void *, void *, float);
 extern void *SpawnExplosion_pal(void *, s32, s32, s32, s32, s32, s32, s32, float, float, s32, s32, s32, s32);
-extern int moby_transform_point_by_attachment(void *, void *, void *, void *);
 extern void part_spawn_masked_debris_pal(void *, int, void *, float, float, float, float, int);
-extern void moby_set_state(u8 *, int, int);
-extern void DeleteMoby(void *);
-extern SoundVoices g_sound_state;
 extern float g_death_explosion_scale __attribute__((sda));
 
 /* Handles a group member being killed: stops its sound, spawns an explosion and debris, and either respawns it or removes it (PAL: 50 Hz timings). */
@@ -73,12 +67,6 @@ void entity_handle_death_or_respawn_pal(Moby *moby) {
     }
 }
 
-extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
-extern void vec_random_direction(void *, float, float);
-extern int math_random_int_range(int, int);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
 extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
 extern float g_particle_pair_height __attribute__((sda));
 extern float g_particle_pair_speed __attribute__((sda));

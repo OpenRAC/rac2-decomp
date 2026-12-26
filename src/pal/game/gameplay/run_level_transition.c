@@ -1,6 +1,6 @@
-#include "names.h"
-/* func_PAL_002ED320, the PAL copy of func_002EC408: the same C, where rename func_00298F00 becomes func_PAL_00299898; rename func_002B7CE0 becomes func_PAL_002B8898; rename func_002EAB18 becomes func_PAL_002EBA30; rename func_002B9000 becomes func_PAL_002B9BB8; rename func_002E9268 becomes func_PAL_002EA0B0; rename func_002EA8E8 becomes func_PAL_002EB800; rename func_00133710 becomes func_00133700; rename func_00132828 becomes func_00132818; rename func_001336D0 becomes func_001336C0. */
 #include "common.h"
+#include "game/audio.h"
+/* func_PAL_002ED320, the PAL copy of func_002EC408: the same C, where rename func_00298F00 becomes func_PAL_00299898; rename func_002B7CE0 becomes func_PAL_002B8898; rename func_002EAB18 becomes func_PAL_002EBA30; rename func_002B9000 becomes func_PAL_002B9BB8; rename func_002E9268 becomes func_PAL_002EA0B0; rename func_002EA8E8 becomes func_PAL_002EB800; rename func_00133710 becomes func_00133700; rename func_00132828 becomes func_00132818; rename func_001336D0 becomes func_001336C0. */
 extern unsigned char g_map_unlocked_flags[] __attribute__((sda));
 extern char D_00188660[], g_scene_music_state[], D_00152C00[], D_001393E0[], D_001B9040[], D_001BAF80[], D_001BADC0[], D_001AC1E0[], D_001C5540[], D_00240450[], D_001B8840_raw[] __asm__("D_001B8840");
 extern int g_equipment_pieces[];
@@ -12,7 +12,6 @@ extern int snd_Pump(void), snd_CheckLoadInProgress(int), sceGsSyncV(int), update
 extern char *CreateMoby(int);
 extern void moby_clear_object_slots(), snd_set_reverb_ex(), snd_release_command_batches(), snd_clear_all_voices(), snd_wait_for_music_idle(), snd_UnloadBank(), STUB_printf(), SetBackgroundColor(), mc_update_state_pal(), map_update_state_machine(), gfx_remove_dma_handlers(), FadeToBlack(), load_copy_setup_entry(), SpawnEquipmentPieces(), part_init_effect_table(), SubmitBufferedDmaChain(), gfx_swap_packet_buffer(), PutDrawBufferSmall(), gfx_queue_second_strip_packet(), gfx_append_draw_list_header(), pad_poll_ports_pal(), gfx_wait_for_dma_status_bits(), InitializeLevelRuntime_pal(), transition_draw_background_pal();
 extern int LoadLevelChunkFromDisc();
-extern void snd_ResolveBankXREFS();
 extern int g_small_data_value[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));

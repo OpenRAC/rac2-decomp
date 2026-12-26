@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/music.h"
 #include "structs/memcard.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/save.h"
 
 /* func_PAL_002F6F08, the PAL copy of func_002F5FB8 (src/game/gameplay/reset_frame_counters.c): the same C, with PAL's own
    callees, and like v2.00 it clears the queued dialog voice before waiting for the sound streams. */
@@ -11,9 +15,6 @@ typedef struct {
     TocFile files[0];
 } Toc;
 extern char g_copy_setup_data[];
-extern MusicStreamState g_music_state;
-extern int cutscene_map_id_to_index(int);
-extern void gfx_reset_packet_buffer(void);
 typedef unsigned long long U64_5FB8;
 typedef struct { U64_5FB8 packet; unsigned short tex0, tex1; short width, height; } Display_5FB8;
 typedef struct { int frame; short *frames; char pad[0x2C]; int field34, active, mode; } Stream_5FB8;
@@ -28,19 +29,11 @@ extern int g_movie_play_flag;
 extern int g_movie_play_mode __attribute__((sda));
 extern int g_movie_next_size __attribute__((sda));
 extern int g_movie_chunk_state[];
-extern MemoryCardState g_memcard_state;
 extern char g_str_movie_name[];
 extern void resident_msg_box_init_short(int, int);
 extern void req_flush_queue(void *);
-extern int request_end_slot(int,int);
-extern void gfx_wait_for_dma_status_bits(int);
 extern int func_00126288(void *,short,short,short,short,short,short,short);
-extern void FlushCache(int);
 extern int sceGsExecLoadImage(void *,void *);
-extern int gfx_wait_paths_idle(int,int);
-extern void snd_clear_all_voices(void);
-extern void snd_wait_for_music_idle(void);
-extern int snd_CheckLoadInProgress(int);
 extern void mc_update_state_pal(void);
 extern int load_read_disc_with_pause_pal(char *,int,int);
 extern int mpeg_play_movie_2_pal(void *,void *,char *,char *,int,int);

@@ -1,6 +1,6 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "vector_math.h"
 
 extern float func_002A7878_1(float low, float high);
 extern u8 *func_002A08A0(void);
@@ -18,7 +18,6 @@ typedef struct Node {
     Kind *kind;
     struct Node *next;
 } Node;
-extern float fast_vec_dist(char *object, char *other);
 extern int pickup_start_fly_to_target(char *object, int value, float first, float second);
 extern int moby_is_ammo(char *object);
 extern int pickup_check_stock_increase(char *value);

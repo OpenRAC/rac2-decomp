@@ -2,28 +2,17 @@
 #include "pvars/oozla_hero_grabber.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/audio.h"
 
 extern float g_grabber_field_value __attribute__((sda));
 extern float g_grabber_scale_factor __attribute__((sda));
-extern float moby_get_anim_value(void *);
-extern void moby_set_state(void *, int, int);
-extern void anim_start_blended(void *, int, int, int);
-extern int FloatToInt(float);
-extern int actuator_play_pattern(int);
-extern void actuator_end_looping_waves(int);
-extern int fast_dec_word_timer(void *);
-extern int PlayMobySound(int, int, void *);
-extern int math_random_int_below(int);
-extern void hero_record_play_counters(void);
 extern void part_init_effect_record(void *, void *, int, float);
-extern void QueueMobyImpact(int, void *);
-extern void hero_start_move_state_walk_or_run(int);
-extern s32 SetHeroMoveState(int, int);
-extern void set_hero_animation(int, int, float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_clamp_length(void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_clear_128(void *);
 
 /* Updates a creature that waits for the player, grabs and holds him while it plays its animation, then lets go. The player is dragged towards it while he is held. */
 void hero_grabber_update(Moby *moby)

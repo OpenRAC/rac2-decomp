@@ -1,16 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern float math_square(float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int FastTweenColor(int, int, float);
-extern void vec_transform_or_copy(char *, char *);
+#include "game/math.h"
+#include "vector_math.h"
+
 extern int FastDecTimer(char *);
 extern void part_kill(char *);
-extern void FastVecAdd(char *, char *, char *);
-extern void FastVecScale(char *, char *, float);
-extern void vec_scale_to_length(float *, float *, float);
 
 /* func_002C8A38 is defined in 002C8A38.c. */
 

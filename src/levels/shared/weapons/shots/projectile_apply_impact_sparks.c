@@ -1,22 +1,18 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/projectile4482.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
 
 extern float g_impact_spark_scale_b __attribute__((sda));
 extern float g_impact_spark_scale_a __attribute__((sda));
 extern float g_projectile_hit_radius_alt __attribute__((sda));
 extern float g_projectile_hit_radius_normal __attribute__((sda));
 extern char *g_hit_l05_result __attribute__((nosda));
-extern void vec_scale_to_length(void *, void *, float);
 extern int coll_process_hit(void *, float, int, char *, void *);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern int math_random_int_range(int, int);
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, float, int, void *, u32, int);
-extern int math_random_int_below(int);
 
 
 /* Queues an impact request (func_00277F48) from the object at pos, then, when the
@@ -29,7 +25,8 @@ void projectile_apply_impact_sparks(Moby *object, Projectile4482Vars *state, flo
     int spin;
     float angle_a, angle_b;
     float count, speed, spread;
-    char *particle, *data;
+    char *data;
+    Particle *particle;
 
     impact.flags = 0x810000;
     impact.source = object;
@@ -62,13 +59,13 @@ void projectile_apply_impact_sparks(Moby *object, Projectile4482Vars *state, flo
             particle = SpawnSpinningSparkParticle(position, 0.0f, 1.0f, 1.0f, speed * 210000.0f, spin,
                                      &direction, 0x7fffffff, 0);
             if (particle) {
-                *(short *)(particle + 0xA) = 120;
-                data = particle + 0x20;
-                particle[8] = math_random_int_below(255);
-                particle[3] = 0x44;
+                particle->timer = 120;
+                data = particle->data;
+                particle->spin = math_random_int_below(255);
+                particle->blend = 0x44;
                 *(int *)(data + 4) = 2;
                 data[0xA] = 127;
-                data[0xB] = *(unsigned char *)(particle + 0xA);
+                data[0xB] = *(unsigned char *)((char *)particle + 0xA);
             }
         }
     }

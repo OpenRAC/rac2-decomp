@@ -1,12 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/animation.h"
+
 #include "pvars/portal.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
 extern unsigned char g_game_flag_table[0x100];
-extern void FastVecSub(void *, void *, void *);
 extern char *g_moby_l02_pool __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned char g_moby_group_flags[];
@@ -14,21 +16,11 @@ extern unsigned char g_game_flag_table[];
 extern unsigned char g_map_visited_flags[] __attribute__((sda));
 extern unsigned int g_pad_held_flags __attribute__((nosda));
 extern unsigned char g_message_queue[];
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern void moby_set_flag_bit(void *, int);
-extern void state_set_flag_one(void);
 extern void part_start_record_effect_by_index(int, int);
-extern void level_capture_checkpoint_state(void *, void *);
 extern void snd_play_indexed_us2(int);
 extern void vec_transform_by_object_or_given(void *, void *, void *, int);
-extern int TryClaimNotice(int, int, int);
-extern void data_set_small_value_and_refresh(int, int);
-extern int req_push_queue(void *, int);
-extern int req_launch_queued(void *);
 extern void moby_call_helper_two_one(void);
 extern void game_set_stored_value_pair(void (*)(void), void *);
-extern void moby_mark_flag_and_append_to_list(int);
 
 /* Update for a portal moby. On the first frame it sets up its look and level link; later it sends the hero to the linked level when they step into it (USA v2.00). */
 void portal_update_us2(Moby *moby) {
@@ -54,7 +46,7 @@ void portal_update_us2(Moby *moby) {
             state_set_flag_one();
             g_game_flag_table[0x71] = 1;
             part_start_record_effect_by_index(vars->first_record, vars->second_record);
-            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+            level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             if (g_map_visited_flags[4] && !g_game_flag_table[0xa5]) {
                 g_game_flag_table[0xa5] = 1;
                 snd_play_indexed_us2(4);
@@ -63,7 +55,7 @@ void portal_update_us2(Moby *moby) {
     }
     case 1:
         if (g_hero.ground_moby == moby && g_hero.grounded_frames) {
-            FastVecSub(position, (&g_hero.motion), moby->position);
+            FastVecSub(position, (g_hero.motion.pos), moby->position);
             vec_transform_by_object_or_given(moby, position, position, 0);
             if (position[2] < -0.6f) {
                 int map_index;
@@ -77,7 +69,7 @@ void portal_update_us2(Moby *moby) {
                     dest = 26;
                 }
                 if (g_pad_held_flags & 0x10) {
-                    level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+                    level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
                     data_set_small_value_and_refresh(dest, 1);
                     if (dest == 26) g_game_flag_table[1] = 1;
                 }

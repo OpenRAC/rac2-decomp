@@ -1,11 +1,9 @@
 #include "common.h"
 #include "structs/voice.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/collision.h"
 
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float coll_get_heightmap_height(void *);
-extern int snd_set_slot_field(int, int);
-extern int snd_start_from_table_entry(int, int, void *, int);
 
 extern struct {
     char prefix[0x140];
@@ -13,7 +11,6 @@ extern struct {
 } D_L01_001B9380;
 
 
-extern SoundVoices g_sound_state;
 extern float g_open_air_blend __attribute__((sda));
 extern float g_frame_delta_scale __attribute__((sda));
 

@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/camera_point_actor.h"
 #include "pvars/combat_actor.h"
@@ -9,6 +8,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/animation.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarActorPrepareVars {
@@ -39,19 +46,10 @@ typedef struct MaktarActorReviveVars {
 
 /* func_L02_003DB310 is defined in L02_003DB310-reinit-g8.c. */
 
-extern void moby_set_state(char *, int, int);
-
-extern void snd_stop_voice(int);
-
-extern void anim_start_blended(char *, int, int, int);
 
 extern void func_002A05A8(char *);
 
-extern void DeleteMoby(char *);
 
-extern void moby_detach_manipulator(char *, char *);
-
-extern SoundVoices g_sound_state;
 
 extern char *g_moby_l02_pool __attribute__((sda));
 
@@ -129,7 +127,6 @@ void brawler_clear_damage_stage_latch(Moby *actor) {
         state->is_hurt = 0;
 }
 
-extern void moby_set_state();
 
 /* Tells whether the watched entity is awake and the actor's health has dropped
    below the limit for its current damage stage. */
@@ -162,9 +159,6 @@ done:
 
 extern char g_camera_l02_position;
 
-extern float fast_vec_dist();
-
-extern void moby_update_ground_check();
 
 /* Makes the actor react when the hero comes within 64 units of it. */
 void brawler_head_react_hero_near(Moby *actor) {
@@ -184,9 +178,6 @@ void brawler_head_react_hero_near(Moby *actor) {
 
 /* func_L02_003E7370 is defined in L02_003E7370-g8.c. */
 
-extern int flag_set_first_pending(char *);
-extern int fast_dec_word_timer(int *);
-extern int FloatToInt(float);
 extern int g_slot_reel_symbol_table[3][9];
 
 /* The actor's state, as far as this function goes: three tracks of nine positions each. */
@@ -249,18 +240,10 @@ void slot_machine_update_reels(Moby *actor) {
     }
 }
 
-extern void FastVecAdd(void *, void *, void *);
-extern void math_random_planar_offset(float *, float);
-extern void moby_compute_local_point(char *, float *, float, float, float);
-extern int PlayMobySound(int, int, void *);
-extern void part_spawn_bolt_pickups(char *, int, int, int, int, int, float);
 extern int PickAmmoDropItem(char *, int *);
 extern char *SpawnWeaponAmmoPickup(float *, int, int, int);
-extern void FastVecScale(char *, char *, float);
 extern u8 *moby_create_effect_at_position(float *, int);
 extern void STUB_printf(const char *, ...);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
-extern void value_set_entry_by_index(int, int);
 extern char g_str_slot_award[];
 extern int g_hovering_object_count __attribute__((sda));
 extern int g_one_shot_flag __attribute__((sda));
@@ -325,7 +308,7 @@ prize_jackpot:
     if (g_player_stats.once == 0) {
         g_player_stats.once = 1;
         snd_play_from_global_bank(1, 0, 0);
-        value_set_entry_by_index(0x1233, -1);
+        msg_box_show_short_text_id(0x1233, -1);
         g_one_shot_flag = 1;
     }
     g_player_bolts += 300;
@@ -401,7 +384,6 @@ typedef struct {
 } State;
 
 extern char *g_route_polygons[];
-extern float vec_distance_xy(char *, char *);
 
 /* Moves the actor along its path when the hero gets closer to the next or the
    previous path point, and returns the hero's distance to the closest point. */
@@ -434,13 +416,6 @@ float path_update_progress(Moby *actor) {
     return current_distance;
 }
 
-extern float math_fabs(float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void math_approach_target_with_braking(void *, float, float, float, float);
-extern void set_follow_camera_orbit_clamp_mode(int);
-extern void follow_camera_start_slide(void);
 extern float g_path_heading_easing_scale __attribute__((sda));
 extern char *g_route_polygons[];
 
@@ -535,15 +510,7 @@ int path_is_hero_near_point(Moby *actor) {
     return 0;
 }
 
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int FloatToInt(float);
-extern float FastAddRotations(float, float);
-extern void enemy_spawn_child_parts(void *, void *, int, int);
 extern void enemy_attach_turn_child_parts(float, void *, void *, int, void *);
-extern void group_sync_counter(void *, void *);
-extern void *moby_get_hit(void *, int, int);
-extern int moby_apply_damage_to_object(void *, void *, int);
 extern void actor_tear_down(Moby *);
 extern void actor_update_loop_effect(Moby *);
 extern char g_zero_l02_vector[] __attribute__((sda));
@@ -657,7 +624,7 @@ void swaying_actor_update(Moby *actor) {
     }
 }
 
-extern void value_set_and_smooth(char *, char *, float, int, int);
+extern void joint_turn_set_cheat_scale(char *, char *, float, int, int);
 
 extern int coll_sweep_from_object(char *, char *, int, float, float, float, int, int, int);
 
@@ -667,11 +634,10 @@ void actor_update_hit_timer(Moby *actor) {
 
     if (actor->state_time < 0xFFFF)
         (actor->state_time)++;
-    value_set_and_smooth(actor, &state->joint7_turn, 2.5f, 7, 1);
+    joint_turn_set_cheat_scale(actor, &state->joint7_turn, 2.5f, 7, 1);
     coll_sweep_from_object(actor, actor->position, 0x4000000, 1.3f, 1.0f, 1.0f, 0, 1, 0);
 }
 
-extern void mat_build_rotation_from_angles(char *, char *);
 
 /* func_L02_003F1608 is defined in L02_003F1608.c. */
 
@@ -709,9 +675,6 @@ done:
     state->unk_4EA = 0;
 }
 
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-
-extern void set_moby_color(void *, u8, u8, u8);
 
 /* Sets the actor up: re-registers its sub-objects and arms its effects. */
 void actor_revive(Moby *actor, int value) {

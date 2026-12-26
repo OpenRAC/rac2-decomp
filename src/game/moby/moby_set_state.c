@@ -4,8 +4,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-
-
+#include "game/gameplay.h"
 
 
 /* The campaign: call-bearing bodies reproduced by the reconstructed toolchain
@@ -415,8 +414,6 @@ found:
 }
 
 
-
-
 /* Subtracts from the top byte of a packed number, stopping at 0, and says whether it reached 0. */
 int color_decrease_alpha(int *packed, int amount) {
     int word = *packed;
@@ -425,8 +422,6 @@ int color_decrease_alpha(int *packed, int amount) {
     *packed = (word & 0xFFFFFF) | (count << 24);
     return count == 0;
 }
-
-
 
 
 extern float coll_probe_ground_height_below(void *, int, float);
@@ -548,7 +543,6 @@ void QueueMobyImpact(Moby *moby, HitInfo *request)
 /* func_002A8F70 is in 002A7750-records.c. */
 
 
-
 extern int g_surface_box_count __attribute__((sda));
 extern int g_height_plane_active __attribute__((sda));
 typedef struct { float x, y, height, radius; } HeightPlane;
@@ -556,7 +550,6 @@ extern HeightPlane g_height_plane __attribute__((sda));
 extern int SampleSurfaceHeightMap(float *, float, float, float);
 extern float math_fabs(float);
 extern float vec_distance_xy(void *, void *);
-extern void set_vector_unit_z(void *);
 
 /* Finds the ground height at a position, using the level floor or a special flat area. */
 float coll_get_ground_height_at_position(float *position, void *direction)
@@ -579,7 +572,6 @@ float coll_get_ground_height_at_position(float *position, void *direction)
 }
 
 extern void multiply_quaternions(void *, void *, void *);
-extern void build_axis_rotation_quaternion(void *, int, float);
 
 /* Builds a rotation from three axis angles and combines them into one. */
 void mat_build_rotation_from_angles(void *out, float *angles) {
@@ -598,7 +590,6 @@ void mat_build_rotation_from_angles(void *out, float *angles) {
 extern int g_ground_check_inhibit[] __attribute__((sda));
 extern float g_coll_hit_position[];
 extern float g_coll_ground_height;
-extern void scale_vector(void *, void *, float);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -660,9 +651,6 @@ int color_tween(int first, int second, float amount) {
 }
 
 
-
-
-
 typedef struct RecordView {
     char pad0[4];
     short s4;
@@ -680,13 +668,13 @@ typedef struct SourceView {
     float f2C;
 } SourceView;
 
-extern RecordView *moby_get_private_value_0(s32);
-extern char *moby_get_private_value_4(s32);
+extern RecordView *moby_get_target_info(s32);
+extern char *moby_get_hit_reaction(s32);
 extern u8 moby_get_kind_slot(u8 *);
 
 /* Tracks which target the player is aiming at and returns an updated strength value, with a short delay before switching. */
 f32 moby_update_aim_target_strength(s32 id, SourceView *src) {
-    RecordView *rec = moby_get_private_value_0(id);
+    RecordView *rec = moby_get_target_info(id);
     f32 result = 0.0f;
     if (rec != 0) {
         u8 *target = rec->p18;
@@ -732,10 +720,10 @@ f32 moby_update_aim_target_strength(s32 id, SourceView *src) {
             }
             if ((f32)rec->s4 <= 1.0f && result > 0.0f && result < 1.0f) result = 1.0f;
             if (src->f24 & 0x100000) {
-                u8 *slot = moby_get_private_value_4(id);
+                u8 *slot = moby_get_hit_reaction(id);
                 if (slot != 0) slot[0x18] = 1;
             } else {
-                u8 *slot = moby_get_private_value_4(id);
+                u8 *slot = moby_get_hit_reaction(id);
                 if (slot != 0) slot[0x18] = 0;
             }
         }

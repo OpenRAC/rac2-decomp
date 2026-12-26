@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaHudDrawUs2Vars {
@@ -16,10 +17,7 @@ extern s32 g_screen_wipe_band_color_end __attribute__((sda));
 extern s32 g_screen_wipe_margin __attribute__((sda));
 extern short g_screen_adjust_offsets[];
 extern float IntToFloat(short);
-extern void VU1_addGSregister(int, long long);
-extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
 extern long long tex_get_effect_descriptor_us2(int);
-extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, unsigned long long, unsigned long long);
 
 /* func_US2_L11_0044754C, the USA v2.00 copy of func_L11_00445B30: the same C as
    func_US2_L02_00401A20, with the height at +0x1F4 of the object's state. */

@@ -1,4 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/text.h"
+#include "game/save.h"
 /* func_PAL_L15_00436368, the PAL copy of func_L15_004307E0: the same C, where the timers scale
    to 50 Hz (30 to 25, 60 to 50, 10 to 8), the first frame also frees the two objects in
    D_L15_001B1584 and D_L15_001B1588, the distance step runs along +0xC0 rather than +0xA0, and
@@ -18,7 +26,6 @@
    decrement after it retail's registers (the table pointer in $v0, the counter in $v1); a
    void declaration swaps them. */
 
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
@@ -51,29 +58,10 @@ extern int g_gorn_challenge_count;
 extern u8 *g_moby_base;
 extern CollisionHit g_hit_l15_result;
 
-extern void music_Unpause(void);
-extern void DeleteMoby(void *);
-extern void entry_init_all_registered(void);
-extern void hero_set_state_value_a(s32 a0);
-extern u8 **level_get_object_list(void);
-extern s32 level_get_saved_value(void);
 extern void entry_spawn_list_objects_with_flag_pal(u8 *a0, s32 a1);
-extern void *level_find_object_by_class_id(int);
-extern int group_count_alive(void *);
-extern int fast_dec_word_timer(void *);
-extern void effect_remove_family_mobys(void);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void mat_get_euler_angles(void *, void *);
 extern void ship_start_transition_pal(void *, void *, int);
 extern void snd_clamp_copy_volumes(void);
-extern int MemcardSave(int, int);
-extern void moby_set_flag_bit(void *, int);
-extern void hero_set_state_value_c(int);
-extern void moby_mark_flag_and_append_to_list(int);
 extern void gorn_finish_challenge_stage_pal(void *, int);
 
 void gorn_cutscene_update_pal(Moby *self)

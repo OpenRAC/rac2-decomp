@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/animation.h"
+#include "vector_math.h"
+
 #include "pvars/guard.h"
 #include "structs/moby.h"
 typedef struct TodanoPartnerBlock { float x[12]; } TodanoPartnerBlock;
@@ -10,20 +14,14 @@ extern u8 g_hero_prev_position[];
 extern void guard_init_state_with_partner_pal(u8 *);
 extern void enemy_apply_stored_values_helper(u8 *);
 extern void path_hand_state_to_nearest_pal(u8 *);
-extern void moby_destroy_linked(u8 *);
 extern void guard_update_aim_point(u8 *);
 extern int moby_apply_damage_to_object_pal(u8 *, void *, int);
 extern int part_spawn_damage_debris_pal(u8 *, void *, void *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern int math_random_int_below(int);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
-extern void FastVecScale(void *, void *, float);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(u8 *);
 extern int weapon_select_aim_target(u8 *, int, int, int, float, float);
 extern u8 g_hero_l12_state_records[];
 extern s32 func_315148();
-extern void moby_set_state();
 extern s32 func_32D988();
 extern s32 func_2F15C8(void *arg0);
 extern s32 func_3205F8(void *arg0, s32 arg1, s32 arg2);
@@ -32,15 +30,11 @@ extern s32 g_moby_list_start __attribute__((sda));
 extern s32 D_L12_001B2E9C_2;
 extern u16 *g_moby_l12_group_lists[];
 extern s32 g_current_map_index __attribute__((sda));
-extern s32 GetFirstMobyInGroup(u8 **out, s32 kind, s32 arg2, s32 arg3);
-extern s32 GetNextMobyInGroup(u8 **out, u32 value, s32 arg2, s32 arg3);
 extern u8 g_item_owned_flags[] __attribute__((sda));
-extern u8 g_unlocked_item_flags MACRO_ADDR;
+extern u8 g_cheats MACRO_ADDR;
 extern u32 g_object_state_flags_f, g_pad_held_flags;
 extern u8 g_requirement_queue[];
-extern char *GetLocalizedString(int);
 extern s32 *g_path_zone_table[];
-extern s32 point_in_path_xy(void *, void *, s32);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 
 /* Handles the guard being hurt (PAL). When it is hit or dies, it hands its helper objects over to its partner object and resets itself. */
@@ -130,15 +124,8 @@ void guard_handle_hit_handover_pal(Moby *moby) {
 }
 
 
-extern void moby_update_eased_node(void *,void *,int,float,float);
-extern void moby_copy_color(u8 *,u8 *);
 extern f32 math_approach_target_with_direction_mode(void *,void *,int,float,float,float,float);
 extern void guard_spray_flame_sprites_pal(u8 *);
-extern void FastVecSub(void *,void *,void *);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float,float);
-extern float fast_subtract_rotations(float,float);
-extern float math_random_float_range(float,float);
 
 /* Aims the guard's partner object and its two hand objects at the target, and shakes them randomly when the guard is stunned (PAL). */
 void guard_aim_partner_hands_pal(Moby *moby) {
@@ -156,7 +143,7 @@ void guard_aim_partner_hands_pal(Moby *moby) {
             *(f32 *)&vars->patrol_area=fast_subtract_rotations(-fast_arc_tan(vec_length_xy(vec),vec[2]),*(float *)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0xF4));
             *(f32 *)&vars->target_in_patrol_area=fast_subtract_rotations(fast_arc_tan(vec[0],vec[1]),*(float *)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0xF8));
         }
-        moby_update_eased_node(*(void **)&vars->head_turn.manip.quat[2],vars->unk_210,3,0.028800001f,0.43200004f);
+        joint_turn_update(*(void **)&vars->head_turn.manip.quat[2],vars->unk_210,3,0.028800001f,0.43200004f);
         if(!*(u8 *)((u8 *)vars + 0x30F) && (((u8 *)*(void **)&vars->head_turn.manip.quat[2]))[0x42]>=8 && (((u8 *)*(void **)&vars->head_turn.manip.quat[2]))[0x42]<11) {
                 for(i=0;i<2;i++) {
                     u8 *hand_vars=(u8 *)vars+i*0x80;
@@ -176,7 +163,7 @@ void guard_aim_partner_hands_pal(Moby *moby) {
                 *(float *)(hand_vars+0x388)=math_random_float_range(-1.57079637f,1.57079637f)*0.5f;
             }
         }
-        for(i=0;i<2;i++) moby_update_eased_node(*(void **)&vars->head_turn.manip.quat[2],((u8 *)vars->head_turn.rot)+i*0x80,i+7,0.028800001f,0.43200004f);
+        for(i=0;i<2;i++) joint_turn_update(*(void **)&vars->head_turn.manip.quat[2],((u8 *)vars->head_turn.rot)+i*0x80,i+7,0.028800001f,0.43200004f);
     }
 }
 

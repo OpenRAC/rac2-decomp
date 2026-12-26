@@ -1,10 +1,12 @@
 /* KEPT: built with -G8 for the settings below and with -g, which gives retail's order of the loops. */
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 /* The part of the active camera that this file uses. */
 typedef struct {
@@ -26,9 +28,6 @@ typedef struct {
 extern CameraView g_active_camera;
 extern char g_part_tex_l00_by_type[];
 extern char g_default_effect_vector[] __attribute__((sda));
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
-                         float, float, float, float, int, float, int, int, int, int, int);
-extern int fast_bsphere_check(void *sphere, float distance); /* 1: the sphere is in view and near (assumed) */
 extern void cam_set_zoom_effect(float distance);
 extern Particle *SpawnSpinningSparkParticle(void *position, float unk_a, float unk_b, float size_factor, float size, int spin_speed, void *velocity, int color, int unk_c);
 extern Particle *part_spawn_gravity_fade(void *position, void *velocity, int life, int color, int spin_speed, int start_alpha, int end_alpha, int position_w, float start_size, float end_size, float gravity);

@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 extern u8 g_str_water_floater_debug[];
 extern float g_water_floater_scale __attribute__((sda));
@@ -13,14 +15,7 @@ extern float g_water_floater_limit __attribute__((sda));
 extern float g_water_floater_push_radius __attribute__((sda));
 extern void STUB_printf(void *,int,int);
 extern float level_get_water_height(void);
-extern float math_random_angle(void);
-extern void moby_set_state(void *,int,int);
-extern void moby_scale_owner_words_by_angles(void *,void *,void *,float,float,float);
 extern float math_step_damped_spring(float *,float *,float,float,float,float);
-extern float vec_distance_xy(void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
 /* Initializes a floating object and keeps its motion above the water surface. */
 /* Drifts on the water, bobbing with the waves. It is nudged aside when the hero gets close. */
 void water_floater_update(Moby *moby)
@@ -49,7 +44,7 @@ void water_floater_update(Moby *moby)
         *(VecQuad *)snapshots[0] = *(VecQuad *)moby->position;
         *(VecQuad *)snapshots[1] = *(VecQuad *)snapshots[0];
         water_height = level_get_water_height();
-        moby_scale_owner_words_by_angles(moby, &vars->tilt_phase, &vars->turn_phase, g_water_floater_scale,
+        moby_wobble(moby, &vars->tilt_phase, &vars->turn_phase, g_water_floater_scale,
                       g_water_floater_angle_a * 0.00029088825f,
                       g_water_floater_angle_b * 0.00029088825f);
         math_step_damped_spring(moby->position, (float *)(vars->velocity), vars->goal_x,

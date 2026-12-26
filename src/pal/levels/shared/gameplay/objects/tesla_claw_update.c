@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/moby.h"
+
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -18,25 +20,19 @@ typedef struct {
     short ammoTimer, cooldown, targetReady, secondaryReady, targetTimer, secondaryTimer;
     int sound;
 } DualBeamState;
-extern PadState g_pad_state;
-extern SoundVoices g_sound_state;
 extern float g_beam_damping_factor NOT_SDA;
 extern u8 g_tesla_claw_weapon_index[];
-extern WeaponRow g_weapon_l00_table[];
 typedef struct { float color[3]; float pad; float pos[3]; float radius; } Light;
 extern Light g_light_table[];
 extern int g_tesla_claw_active __attribute__((sda)), g_tether_beam_cooldown __attribute__((sda));
 extern u32 g_frame_counter, g_current_map_index;
 extern Statistics g_statistics_table[], g_progress_statistics[];
-extern int get_ammo(int);
-extern int weapon_spend_ammo(int, int);
 extern int fast_dec_word_timer(int *), FastDecTimer(short *);
 extern void hud_add_moby_marker(void *, u32, void *, int, int, int, float, float, float);
 extern s16 gfx_add_point_light(void *, int, float, float);
 extern int PlayMobySound(int, int, char *), snd_is_voice_playing_for_owner(void *, int);
 extern float fast_arc_tan(float, float), FastDiffRots(float, float), fast_vec_dist(void *, void *), IntToFloat(int);
 extern void gravity_get_up_direction(void *, void *, int), FastVecScale(void *, void *, float), FastVecAdd(void *, void *, void *);
-extern char *moby_get_private_value_0(char *);
 extern void matrix_mul_vec3(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 extern void initialize_electric_water_bolt_effect_pal(char *), hero_l00_tether_beam_update_pal(char *), beam_draw_ribbons_pal(void *);
 extern void ref_L00_00392530_00(void (*)(void *), void *), snd_stop_voice(int);
@@ -102,7 +98,7 @@ void tesla_l00_claw_update_pal(Moby *actor) {
             if (beam->target && beam->targetReady) {
                 limit = 50;
                 beam->targetAge++;
-                entry = moby_get_private_value_0(beam->target);
+                entry = moby_get_target_info(beam->target);
                 if (entry && *(short *)(entry + 4) == 1) limit = 5;
                 if (beam->targetAge >= ((s32)(limit) * 5 + 2) / 6) {
                     beam->target = 0;
@@ -112,7 +108,7 @@ void tesla_l00_claw_update_pal(Moby *actor) {
             if (beam->secondary && beam->secondaryReady) {
                 limit = 50;
                 beam->secondaryAge++;
-                entry = moby_get_private_value_0(beam->secondary);
+                entry = moby_get_target_info(beam->secondary);
                 if (entry && *(short *)(entry + 4) == 1) limit = 5;
                 if (beam->secondaryAge >= ((s32)(limit) * 5 + 2) / 6) {
                     beam->secondary = 0;

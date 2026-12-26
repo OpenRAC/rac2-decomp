@@ -2,6 +2,7 @@
 #include "pvars/spark_lane.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 typedef struct { float value[4], phase[4], rate[4]; } SparkTimers;
 
@@ -21,14 +22,6 @@ extern s32 g_spark_color_max[];
 extern float g_spark_life_max[];
 extern s32 g_spark_particle_type_max[];
 
-extern float math_random_float_range(float, float);
-extern s32 math_random_int_below(s32);
-extern void matrix_mul_vec3(void *, void *, char *);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, char *);
-extern s32 math_random_int_range(s32, s32);
 /* The EE preserves integer and FP argument order independently. */
 extern void *part_spawn_hero_relative(void *, void *, s32, float, u8, u8, s32);
 

@@ -1,14 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/charge_boots_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-
-
-
-
-
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/ui.h"
 
 extern int func_002A77E0_3(int x);
 
@@ -46,15 +42,9 @@ void glow_effect_init_vars_pal(Moby *self)
 }
 
 
-extern void moby_set_state(char *arg, int mode, int value);
 extern void glow_effect_init_vars_pal(Moby *arg);
 extern void glow_ring_effect_update_pal(char *arg);
-extern float vec_distance_xy(char *arg, char *table);
-extern float math_fabs(float value);
 extern void value_set_entry_by_index_pal(int arg, int value);
-extern void help_unlock_entry(int arg);
-extern int moby_handle_request_slot_state(int arg);
-extern void DeleteMoby(char *arg);
 extern unsigned char g_action_flag __attribute__((sda));
 extern void func_002E6EF8(void (*f)(char *), char *arg);
 

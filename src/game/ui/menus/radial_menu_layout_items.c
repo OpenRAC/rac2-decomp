@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "vector_math.h"
 
 extern int g_radial_slot_count;
 extern float D_gp_F73C __attribute__((sda));
@@ -7,8 +8,6 @@ extern float D_gp_F740 __attribute__((sda));
 extern int D_gp_F748 __attribute__((sda));
 extern int D_gp_F744 __attribute__((sda));
 
-extern float FastCos(float);
-extern float FastSin(float);
 extern void radial_menu_place_item(void *, int, int, int, int);
 
 /* Puts eight radial menu items on a circle and lifts the selected one. */

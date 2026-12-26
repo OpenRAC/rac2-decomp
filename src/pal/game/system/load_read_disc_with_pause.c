@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern short func_002B7CE0_1(int);
 extern int func_002B7B18_1(char *, int, int);

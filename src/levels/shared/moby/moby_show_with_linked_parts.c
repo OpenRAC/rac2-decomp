@@ -1,7 +1,6 @@
-#include "names.h"
+#include "common.h"
 /* Clears the visible flag of an object and of its three linked parts, and copies each
    present part's 64-bit word at 0x38 back into the object. */
-#include "common.h"
 #include "structs/moby.h"
 
 /* Unhides a moby and the up to three linked parts listed at pvars+0x14, and copies each present

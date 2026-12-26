@@ -3,6 +3,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/math.h"
+#include "vector_math.h"
 #define WBYTE(p,o) (*(unsigned char *)((char *)(p)+(o)))
 #define WSHORT(p,o) (*(short *)((char *)(p)+(o)))
 typedef struct {
@@ -12,9 +14,6 @@ typedef struct {
 } SearchOutput;
 extern short g_moby_search_results[] MACRO_ADDR __attribute__((sda));
 extern char *g_moby_l04_pool;
-extern int IsPointInCuboid(void *, int);
-extern int point_in_path_xy(void *, void *, int);
-extern float vec_distance_xy(void *, void *);
 
 /* Picks the hero, or the closest listed moby of class 0xCB or 0x76C in state 3 that lies within
    distance and passes the area (or region) tests, and fills out with its position and motion.
@@ -46,7 +45,7 @@ int FindHeroOrMobyTarget(Moby *source, SearchOutput *out, int *areas, int count,
             next = (char *)out->next;
         } while (0);
         for (; i < limit; i++) {
-            if (IsPointInCuboid(&g_hero.motion, areas[i])) {
+            if (IsPointInCuboid(g_hero.motion.pos, areas[i])) {
                 best = 0;
                 result = 2;
                 break;
@@ -57,7 +56,7 @@ int FindHeroOrMobyTarget(Moby *source, SearchOutput *out, int *areas, int count,
         previous = (char *)out->previous;
         next = (char *)out->next;
         if (region && regionCount > 0
-            && !point_in_path_xy(&g_hero.motion, region, regionCount)) {
+            && !point_in_path_xy(g_hero.motion.pos, region, regionCount)) {
             best = 0;
             result = 2;
         }

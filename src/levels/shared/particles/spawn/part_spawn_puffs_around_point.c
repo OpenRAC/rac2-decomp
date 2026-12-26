@@ -1,6 +1,7 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 /* The moby's own data, as far as this function reads it. */
 typedef struct {
@@ -8,8 +9,6 @@ typedef struct {
     /* 0x380 */ f32 puff_center[4];
 } PuffVars;
 
-extern void *part_l01_spawn_glow(void *position, int start_color, int end_color, float start_size, float end_size,
-                                 int life);
 
 /* Spawns count flat puffs that grow and fade, each at a random place at most 0.6 from a point of the moby's. */
 void part_spawn_puffs_around_point(Moby *moby, int count)

@@ -2,6 +2,10 @@
  * becomes 388, the two text ids become 0x30f5 and 0x2c5f, and the text sits one unit further left. */
 #include "common.h"
 #include "structs/weapon_row.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/text.h"
 
 typedef struct { int id, kind, spare[3], owned; } ItemRow;
 typedef struct {
@@ -15,19 +19,11 @@ typedef struct {
     int count;
 } ListState;
 extern ListState g_vendor_menu_state;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern float g_pal_aspect_scale[] MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR, g_screen_height MACRO_ADDR;
-extern void gfx_set_scissor_clamped(int,int,int,int);
-extern int subtract_integer_with_clamp(int);
-extern void DrawFramebufferRect(int,int,int,int,int,int,unsigned int);
-extern int GetIconFrame(int,int);
 extern unsigned int ui_get_item_color(int);
-extern void hud_draw_sprite_gradient(int,int,int,int,int,unsigned int *);
-extern char *GetLocalizedString(int);
-extern int text_run_helper_first_set(char *,int,float);
+extern int text_measure_width_first_font(char *,int,float);
 extern void draw_large_text_edge_faded_us2(float,float,unsigned long,float,char *,int);
 
 #define screen_y(y) ((int)(D_001B2280[0] * (y) + 0.5f) + (D_001A7B90 ? 4 : 0))
@@ -77,11 +73,11 @@ void shop_draw_vendor_item_select_list_us2(void)
             hud_draw_sprite_gradient(icon,y+4,screen_y(329),40,(int)(g_pal_aspect_scale[0]*40.0f+0.5f),colors);
             if (g_vendor_menu_state.rows[index].owned) {
                 char *text = GetLocalizedString(0x30f5);
-                int tx = (text_run_helper_first_set(text,-1,0.75f) >> 1) - 25;
+                int tx = (text_measure_width_first_font(text,-1,0.75f) >> 1) - 25;
                 draw_large_text_edge_faded_us2((float)(y - tx - 1),(float)screen_y(366),0x80f0f0f0UL,0.75f,text,-1);
             } else if (g_vendor_menu_state.rows[index].kind == 1) {
                 char *text = GetLocalizedString(0x2c5f);
-                int tx = (text_run_helper_first_set(text,-1,0.75f) >> 1) - 25;
+                int tx = (text_measure_width_first_font(text,-1,0.75f) >> 1) - 25;
                 draw_large_text_edge_faded_us2((float)(y - tx - 1),(float)screen_y(366),0x80f0f0f0UL,0.75f,text,-1);
             }
         }

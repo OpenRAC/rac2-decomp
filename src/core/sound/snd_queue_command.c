@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 /* func_00132DF0, 736 bytes: 989snd's snd_SendIOPCommandNoWait (rac1's func_0012E820
    twin). A bare command goes out at once through the command RPC when nothing is
@@ -31,8 +33,6 @@ extern void snd_PrepareReturnBuffer(void *, int);
 extern int sif_rpc_is_handle_valid(void *);
 extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, int);
 extern void printf(char *, ...);
-extern void FlushCache(int);
-extern int snd_Pump(void);
 extern void snd_PostMessage(void);
 
 /* Puts command COMMAND with SIZE bytes of DATA in the current batch. CALLBACK gets the answer and CALLBACK_DATA when it is

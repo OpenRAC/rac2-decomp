@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 extern void gfx_convert_float_pair_bias_coords(void *, int *, int *, int);
-extern char *moby_get_private_value_0(u8 *);
-extern int subtract_integer_with_clamp(int);
-extern float IntToFloat(int);
-extern float fast_vec_dist(void *, void *);
 extern int CollLine(void *, void *, int, void *, void *);
 extern u8 *g_target_l05_list[];
 typedef struct { int object_class, screen_range; float world_range; } TargetRule;
@@ -45,7 +44,7 @@ u8 *ship_find_lock_target(void *position, u8 **excluded, u8 *current)
     for (; (object = *cursor) != 0; cursor++) {
         if (!object->in_view)
             continue;
-        parameters = (u8 *)moby_get_private_value_0(object);
+        parameters = (u8 *)moby_get_target_info(object);
         if (!parameters || *(float *)parameters <= 0.0f)
             continue;
         kind = target_class(object);

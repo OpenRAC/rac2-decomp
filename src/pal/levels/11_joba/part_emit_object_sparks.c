@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 typedef float V4_L11_447018[4] __attribute__((aligned(16)));
 typedef struct {
@@ -10,11 +13,6 @@ typedef struct {
     V4_L11_447018 pos;
 } Spark;
 extern char *arena_get_center_point(char *);
-extern void vec_add_random_offset(void *, float);
-extern void vec_clear_128(void *);
-extern float math_random_float_range(float, float);
-extern s32 math_random_int_below(s32);
-extern s32 math_random_int_range(s32, s32);
 extern void *enemy_spawn_record(void *, void *, void *, s32, s32);
 extern s32 g_object_spark_chance __attribute__((sda));
 extern s32 g_object_spark_type_min __attribute__((sda));
@@ -123,15 +121,8 @@ typedef struct {
     u8 pad366[0x36E - 0x366];
     s16 f36E;
 } JobState;
-extern s32 FloatToInt(float);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern void *moby_get_hit(void *, s32, s32);
 extern s32 moby_apply_damage_to_object_pal(void *, void *, s32);
-extern void matrix_from_basis_rows(void *, void *);
-extern void gravity_get_up_direction(void *, void *, s32);
 extern s32 arena_is_point_in_inner_zone(s32, void *);
-extern void moby_set_state(void *, s32, s32);
 extern char g_camera_l11_position[];
 extern s32 g_enemy_ai_frozen;
 extern void security_robot_deactivate(void *);

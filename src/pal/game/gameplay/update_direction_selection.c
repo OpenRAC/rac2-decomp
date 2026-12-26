@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/ui_pal.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 
-extern PadState g_pad_state;
 extern float g_list_menu_input_threshold __attribute__((sda));
-extern float square_root(float);
-extern float fast_arc_tan(float, float);
 #define RANGES (*(float (**)[2])(object + 0x144))
 
 /* Picks the selected direction from the stick angle (or the d-pad when the stick is idle), with a short delay between changes, and returns it. (PAL) */

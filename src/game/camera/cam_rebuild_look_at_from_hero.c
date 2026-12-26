@@ -3,8 +3,8 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 extern char g_camera_l00_state[];
-extern void vec_scale_to_length(float *, float *, float);
 extern void cam_compute_aim_angles(float *, float *, float *, float *, float *, float *);
 
 /* Rebuilds the camera look-at data from the hero's current view. */

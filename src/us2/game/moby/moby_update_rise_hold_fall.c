@@ -1,13 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+
 #include "structs/moby.h"
 extern void surface_grid_build_control(void *);
-extern float math_random_float_range(float, float);
-extern void moby_set_state(unsigned char *, unsigned char, int);
-extern int flag_set_first_pending(unsigned char *);
-extern int fast_dec_word_timer(int *);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern void surface_grid_update_wave_tables(void *);
 extern void surface_grid_update_heights(void *);
 extern void surface_grid_update_us2(void *);

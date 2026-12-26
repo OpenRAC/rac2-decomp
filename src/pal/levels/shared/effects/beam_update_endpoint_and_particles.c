@@ -4,6 +4,11 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BeamUpdateEndpointAndParticlesVars {
@@ -23,22 +28,13 @@ extern HitView g_collision_l02_result __attribute__((nosda));
 extern float g_impact_size_min __attribute__((sda)),g_impact_size_max __attribute__((sda));
 extern float g_ground_effect_gravity __attribute__((sda));
 extern u32 g_ground_effect_color_a __attribute__((sda)),g_ground_effect_color_b __attribute__((sda));
-extern void gravity_get_up_direction(void *,void *,int);
-extern void FastVecAdd(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
 extern int CollLine(void *,void *,int,void *,int);
-extern int PlayMobySound(int,int,void *);
 extern void part_spawn_impact_particles_pal(void *,int,int);
 extern void part_spawn_spark_ring_burst_pal(u8 *,void *);
 extern void part_init_effect_record(char *,int,int,float);
 extern int coll_process_hit(void *,int,void *,void *,float);
-extern int fast_dec_word_timer(int *);
-extern float math_random_float_range(float,float);
-extern int math_random_int_below(int);
-extern float IntToFloat(int);
 extern int func_001163B0(void);
 extern u8 *part_spawn_ground_effect(void *,int,u32,float,float,int,int,void *,int,float);
-extern void DeleteMoby(void *);
 extern void moby_update_spinning_frame_orientation_pal(u8 *);
 
 /* Move and test the beam endpoint, then emit its fading or impact particles.

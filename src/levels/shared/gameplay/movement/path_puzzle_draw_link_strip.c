@@ -1,23 +1,20 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct { Vec v[4]; u32 color[4]; float uv[4][2]; u64 regs[4]; } __attribute__((aligned(16))) Packet;
 extern int g_path_puzzle_strip_texture __attribute__((sda));
 extern float g_path_puzzle_strip_step __attribute__((sda)),g_path_puzzle_strip_width __attribute__((sda));
 extern float g_path_puzzle_strip_u_table[] SDATA(D_L03_001B0C28);
 extern float g_path_puzzle_strip_v_table[] __attribute__((sda));
-extern void gfx_init_quad_packet_state(void *,int,int,int);
-extern void copy_matrix_rotation(void *,void *);
-extern void FastVecCross(void *,void *,void *);
 extern float FastVecDot(void *,void *),FastVecLength(void *),fast_arc_tan(float,float);
-extern int FloatToInt(float);
 extern float FastSin(float),FastCos(float),math_random_float_range(float,float);
 extern void vec_scale_to_length(void *,void *,float),quaternion_to_rotation_basis(void *,void *);
 extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *),matrix_mul_vec3(void *,void *,void *);
-extern void draw_world_quad(void *,void *,int);
-extern u32 FastTweenColor(u32,u32,float);
-extern void lerp_vector(void *,void *,void *,float);
 /* Draws a curved glowing strip between two points on the puzzle ball, fading from one colour to another. */
 void path_puzzle_draw_link_strip(Moby *moby,u32 start_color,u32 end_color,void *start_point,void *end_point,float phase,int innerColor)
 {

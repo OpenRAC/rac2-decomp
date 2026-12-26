@@ -1,5 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "game/save.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 /* func_US2_00278FD0, the USA v2.00 copy of func_00278FC0: the same C, with the row table's text
    ids moved and the middle rows chosen by language (g_currentLanguage, D_001A7BB4). The arms
@@ -49,15 +52,10 @@ extern int g_screen_width __attribute__((sda));
 extern float g_screen_fade __attribute__((sda));
 /* The level's state word, a per-level external (see func_002799A8 in 00274128.c). */
 extern int g_level_sequence_state __attribute__((sda));
-extern int request_end_slot(int, int);
 extern void table_set_slot_values(int, int, int, int, int, int, int, int, int, int, unsigned);
-extern int load_start_disc_read(int, int, int);
-extern int fast_dec_word_timer(void *);
 extern void load_relocate_data_table_offsets(void);
 extern int data_advance_to_next_item_group(void);
 extern int data_query_shared_block(void);
-extern float ApproachValue(float *p, float a, float b);
-extern int UpdateSoundVoices(void);
 
 /* Plays the disc player sequence: registers the row table, then streams each row's frames from disc and advances until the sequence ends (USA v2.00: text ids moved, rows chosen by language). */
 void seq_update_disc_player_us2(void)

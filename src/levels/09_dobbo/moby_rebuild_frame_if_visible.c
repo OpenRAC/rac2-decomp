@@ -2,13 +2,10 @@
 #include "pvars/patrol_drone.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
-
-extern int math_random_int_below(int);
-extern float IntToFloat(int);
-extern int fast_bsphere_check(float *, float);
-extern void moby_transform_joint_point(char *, int, char *);
-extern void vec_scale_to_length(float *, float *, float);
 
 /* If the object is on screen, rebuilds its camera-facing frame and asks for it to be drawn. */
 void moby_rebuild_frame_if_visible(unsigned char *moby) {

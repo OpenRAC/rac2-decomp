@@ -1,6 +1,11 @@
-#include "names.h"
-/* func_PAL_L16_003C6A00, the PAL copy of func_L16_003C2C08: the same C, where rename func_L14_004272D8 becomes func_PAL_L14_0042C988; rename func_00288E18 becomes func_PAL_00289730; rename func_0032DA58 becomes func_PAL_0032F3B8; rename func_002B0A68 becomes func_PAL_002B15D8; rename func_L00_0030DD70 becomes func_PAL_L00_0030FBC0. */
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/hero.h"
+/* func_PAL_L16_003C6A00, the PAL copy of func_L16_003C2C08: the same C, where rename func_L14_004272D8 becomes func_PAL_L14_0042C988; rename func_00288E18 becomes func_PAL_00289730; rename func_0032DA58 becomes func_PAL_0032F3B8; rename func_002B0A68 becomes func_PAL_002B15D8; rename func_L00_0030DD70 becomes func_PAL_L00_0030FBC0. */
 #include "structs/voice.h"
 #include "structs/moby.h"
 typedef struct {
@@ -9,7 +14,6 @@ typedef struct {
     int flags, sound; float amount;
 } ObjectState;
 extern u8 g_moby_group_flags[];
-extern SoundVoices g_sound_state;
 extern int g_current_map_index MACRO_ADDR;
 extern u16 g_state_update_id NOT_SDA;
 extern int g_hero_l16_block_flag MACRO_ADDR;
@@ -31,31 +35,16 @@ typedef struct {
 extern EffectControls g_camera_l16_state;
 extern u8 g_particle_template[] MACRO_ADDR;
 extern float g_camera_l16_position[4];
-extern void moby_set_state(u8 *,s32,s32);
 extern float moby_get_linked_float(const u8 *);
 extern void part_spawn_spark_side_pal(void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
 extern int coll_sweep_from_object(u8 *,void *,int,int,int,int,float,float,float);
-extern int PlayMobySound(int,int,char *);
-extern void snd_stop_voice(s32);
 extern int subtitle_request_voice_line_pal(int,int);
 extern void gfx_add_draw_callback_first(void (*)(void *),void *);
 extern void DrawRotatingGroupInstances(void *);
-extern void *moby_get_hit(void *,u32,s32);
-extern void FastVecSub(void *,void *,void *);
 extern char *part_spawn_blast_effect_moby_pal(void *,void *,void *,float);
-extern void mat_get_euler_angles(float *,float *);
 extern void part_spawn_masked_debris_pal(char *,int,float *,u8,float,float,float,float);
-extern int moby_count_group_not_in_state(int,int);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *,char *,...);
 extern int level_l00_call_module_handler_with_arg_9_pal(char *,int);
-extern int fast_dec_word_timer(int *);
-extern void moby_mark_table_entry_flagged(unsigned int);
-extern void DeleteMoby(void *);
-extern float FastAddRotations(float,float);
-extern int PulseColor(int,int,float);
 
 /* Object state machine: it moves along its direction as the level value from
  * func_L16_003960E8 rises, bursts once that value reaches 1 (effects, shake, a

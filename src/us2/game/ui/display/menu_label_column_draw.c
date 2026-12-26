@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern void F70997ba9_FUN_002FC560(int a, int b);
 extern void F70997ba9_FUN_0027C540(int a);

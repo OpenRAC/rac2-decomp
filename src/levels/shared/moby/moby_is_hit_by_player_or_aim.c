@@ -1,8 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
+#include "game/hero.h"
 
-extern int hero_is_current_selected_id(char *object);
 extern int CollLine(void *a, void *b, int mode, void *self, int flag);
 extern int g_coll_line_hit_moby_l14;
 

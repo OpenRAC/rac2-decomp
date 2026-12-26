@@ -2,18 +2,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern void FastVecSub(char *, void *, char *);
-extern void clamp_vector_length(char *, char *, float);
-extern float FastDiffRots(float, float);
-extern float math_ease_out_quad(float);
-extern float FastVecLength(char *);
 extern float math_approach_target_with_direction_mode(char *, float, float, float, float, char *, int);
-extern void math_approach_target_with_braking(float *, float, float, float, float);
 extern float func_002EAB28(float, float);
 extern float func_002EB478(float, float);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecAdd(char *, char *,char *);
 /* Moves the object toward a target point at a speed that depends on how far it must turn. Returns 0 when its path point changed, otherwise 1. */
 int path_move_moby_turn_speed(Moby *obj, void *buf, float distance)
 {

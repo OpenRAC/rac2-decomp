@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -27,10 +29,6 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 
-
-
-extern s32 fast_dec_word_timer(s32 *timer);
-extern void moby_get_facing_direction(void *position, void *out);
 extern void part_claim_trail_node(void *owner, void *offset, s32 alpha);
 
 /* Moves the debris pieces of an owner: they circle the hero's facing direction and move along it, leave a glowing

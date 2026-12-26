@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* func_0032A140: a blast object with its own unit for -G8 (the $gp store to D_001B0590) and for its
  * jump table. Mode 2 grows the radius and scatters debris, then hits every object in range once.
  *
@@ -9,8 +9,6 @@
  * the hoisted constants are the mask, 1.0f, 3303, 3000 and 1 but not 5627.925f, 5 or 3.
  * `phase` is a variable of its own so that it, and the 1.0f, are allocated within their block.
  */
-#include "include_asm.h"
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 

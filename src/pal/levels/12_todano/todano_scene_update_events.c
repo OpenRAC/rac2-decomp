@@ -1,4 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/particles.h"
+#include "game/moby.h"
 /* func_PAL_L12_00301DD8, the PAL copy of func_L12_00300410: the same C, with a level test of 0x33
    around the 0xFA0 objects' update, 1/60 becoming 0.02, the emitters' spawn counts and the
    event timers scaled to 50 Hz and the 0xFA0 update's float going to 0.07330384f (x 6/5).
@@ -6,8 +11,6 @@
    base + 0x18C in the loop, loop.c's first pass still hoists 0xFA0 ahead of the pointer's giv
    and leaves 0x33 to the second. The emitter loop counts up, so dbra sets its counter after
    the hoisted 6. */
-#include "include_asm.h"
-#include "common.h"
 #include "structs/vector.h"
 
 /* Per-frame Todano scene update: flag, refresh or rotate the tracked objects, register the
@@ -59,24 +62,12 @@ extern int g_scene_spawn_param_f[] __attribute__((sda));
 extern int g_scene_spawn_param_i[] __attribute__((sda));
 extern int g_scene_spawn_param_h[] __attribute__((sda));
 
-extern void anim_start_startup_animations(void);
 extern void update_equipment_pieces_pal(void *);
-extern void math_store_angle_update_result(void *, void *, unsigned int, unsigned int, float);
 extern void gfx_add_draw_callback_first(void (*)(void), void *);
 extern void todano_refresh_scene_tuning(void);
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern char *part_spawn_scaling(void *, void *, unsigned int, int, int, int, int, int);
-extern void DeleteMoby(void *);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern char *part_spawn_blast_effect_moby_pal(void *, void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_add_random_offset(void *, float);
-extern void FastVecSub(void *, void *, void *);
 extern unsigned char *part_l00_spawn_spinning_pal(void *, void *, int);
 
 void todano_scene_update_events_pal(void)

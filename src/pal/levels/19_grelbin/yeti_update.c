@@ -1,6 +1,10 @@
-#include "names.h"
-/* func_PAL_L19_004205C8, the PAL copy of func_L19_0041B078: the same C, where rename func_L19_0041BFD0 becomes func_PAL_L19_00421568; rename func_002A7470 becomes func_PAL_002A7E68; rename func_002A6C58 becomes func_PAL_002A7650; rename func_L01_00321178 becomes func_PAL_L01_00323068; rename func_002AEB60 becomes func_PAL_002AF6C0; rename func_002B4FF0 becomes func_PAL_002B5BA8; rename func_L02_00331440 becomes func_PAL_L02_00333638; scale timer; scale func_002A7820(480,600). */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+/* func_PAL_L19_004205C8, the PAL copy of func_L19_0041B078: the same C, where rename func_L19_0041BFD0 becomes func_PAL_L19_00421568; rename func_002A7470 becomes func_PAL_002A7E68; rename func_002A6C58 becomes func_PAL_002A7650; rename func_L01_00321178 becomes func_PAL_L01_00323068; rename func_002AEB60 becomes func_PAL_002AF6C0; rename func_002B4FF0 becomes func_PAL_002B5BA8; rename func_L02_00331440 becomes func_PAL_L02_00333638; scale timer; scale func_002A7820(480,600). */
 #include "pvars/yeti.h"
 #include "structs/hero.h"
 
@@ -8,37 +12,13 @@ extern int g_active_yeti_count __attribute__((sda));
 extern int g_max_active_yetis __attribute__((sda));
 extern char *g_moby_l19_array __attribute__((sda));
 extern void *g_group_ptr_table[];
-extern int moby_is_in_selected_zone(void *);
 extern int yeti_init_stats_pal(void *);
-extern void DeleteMoby(void *);
-extern int moby_count_group_not_in_state(int,int);
-extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern int fast_dec_word_timer(void *);
-extern int math_random_int_range(int,int);
-extern int flag_set_second_pending(void *);
-extern int flag_set_first_pending(void *);
-extern int moby_dispatch_action_by_kind(void *,void *);
 extern void SetDeathBits_pal(void *,int,int);
-extern void part_queue_moby_for_glow(void *,int,void *);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float,float);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(void *,float,float,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void moby_set_controller_speed_limits(void *,float,float,float,float);
 extern int moby_l01_turn_toward_target_pal(void *,void *);
-extern float vec_distance_xy(void *,void *);
-extern float fast_arc_tan(float,float);
-extern int moby_start_effect_from_entry(void *,float);
 extern int math_is_value_within_step_pal(void *,float);
-extern float FastDiffRots(float,float);
 extern int moby_turn_toward_target_and_step_pal(void *,void *,float);
-extern float moby_get_anim_value(void *);
 extern int coll_test_hit_at_bone(float,float,float,void *,int,int,int,int,int);
-extern float FastAddRotations(float,float);
-extern float FastCos(float);
-extern float FastSin(float);
 extern int moby_move_to_target_temp_limits_pal(void *,void *,int,float,float,float);
 extern void moby_update_timers_attachment(void *);
 

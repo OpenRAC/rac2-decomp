@@ -1,11 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
-extern float FastSin(float);
 extern char *g_moby_l02_pool __attribute__((sda));
 extern char *g_entity_group_lists[];
-extern float FastAddRotations(float, float);
 extern int g_group_max_index __attribute__((sda));
 typedef int L02Word;
 extern L02Word g_group_max_index __attribute__((sda));
@@ -17,10 +17,6 @@ typedef struct L02PairWord {
     int b;
 } L02PairWord;
 extern L02PairWord g_chickenbot_color_pair;
-extern float FastAddRotations(float, float);
-extern int FastTweenColor(int, int, float);
-extern void moby_transform_joint_point(char *, int, void *);
-extern void gfx_add_draw_callback_first(void *, void *);
 typedef struct L02Kind330 {
     char pad[0x328];
     float f328;

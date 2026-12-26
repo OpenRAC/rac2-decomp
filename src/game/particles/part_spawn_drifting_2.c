@@ -1,5 +1,5 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "structs/particles/slowing_fade_2.h"
 #include "vector_math.h"
 

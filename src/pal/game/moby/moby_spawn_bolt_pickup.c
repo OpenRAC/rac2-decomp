@@ -2,6 +2,11 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/render.h"
 
 extern float g_bolt_pickup_scale_1 SDATA(ref_00302470_03);
 extern float g_bolt_pickup_scale_5 SDATA(ref_00302470_04);
@@ -13,21 +18,7 @@ extern float g_bolt_pickup_scale_1000 SDATA(ref_00302470_09);
 extern int g_bolt_pickup_light_color SDATA(ref_00302470_01);
 extern Vec4 g_bolt_spawn_cull_origin __attribute__((nosda));
 extern int g_player_state_shorts[] MACRO_ADDR;
-extern float fast_vec_dist(void *, void *);
 extern char *CreateMoby(int);
-extern void euler_rotation_basis(void *, void *);
-extern void moby_set_light_color(void *, int);
-extern void get_moby_color(void *, u32 *, u32 *, u32 *);
-extern void gfx_pack_render_command_fields(unsigned long long *, unsigned long long,
-    unsigned long long, unsigned long long, unsigned long long);
-extern void set_moby_color(void *, u32, u32, u32);
-extern int math_random_int_below(int);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void math_build_axis_angle_quat(void *, int, float);
 extern int pickup_start_fly_to_target_pal(char *, char *, float, float);
 extern void func_002A0F48(void *);
 

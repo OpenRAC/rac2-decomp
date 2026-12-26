@@ -3,12 +3,15 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/animation.h"
+#include "game/save.h"
 
 
 /* An offset from a macro-addressed symbol is two words long and never fills a
    delay slot, while a bare macro-addressed scalar can. Retail shows both. */
-extern u8 g_level_flag_bytes[] MACRO_ADDR, g_price_flag_block[] MACRO_ADDR, g_unlocked_item_flags MACRO_ADDR;
+extern u8 g_level_flag_bytes[] MACRO_ADDR, g_price_flag_block[] MACRO_ADDR, g_cheats MACRO_ADDR;
 #define D_001A7BDA D_001A7BD8[2]
 #define D_L17_001A7C8F D_L17_001A7C88[7]
 extern s32 g_message_switch_busy_flags[] MACRO_ADDR;
@@ -30,29 +33,21 @@ extern void moby_reset_matching_effects(s32);
 extern void moby_set_state(s32, s32, s32);
 extern void moby_reset_vars_defaults(s32);
 extern int IsPointInCuboid(void *, s32);
-extern int req_push_queue(void *, s32);
 extern void level_apply_index_for_key(s32);
-extern s32 req_launch_queued(void *);
-extern int game_is_either_mode_two(void);
-extern void hero_reset_position_and_direction(s32, s32, s32, s32);
-extern int hero_is_reachable_for_count(s32, s32, float);
 extern void module_call_table_handler(s32), text_print_localized_formatted(s32, s32, s32);
 extern void moby_mark_flag_and_append_to_list(s32), snd_play_indexed(s32), DeleteMoby(s32);
-extern int MemcardSave(s32, s32);
 extern int FastDecTimer(s32), fast_dec_word_timer(s32);
 extern float math_random_float_range(float, float);
 extern int FloatToInt(float);
-extern void anim_start_blended(s32, s32, s32, s32);
 extern float vec_distance_xy(s32, void *), fast_arc_tan(float, float), FastDiffRots(float, float);
 extern float FastVecLength(void *), FastAddRotations(float, float);
 extern void vec_build_spherical_offset(s32, float, float, float), FastVecAdd(s32, s32, s32);
 extern void FastVecSub(void *, void *, void *);
 extern float fast_subtract_rotations(float, float), vec_length_xy(void *);
-extern void moby_update_eased_node(s32, s32, s32, float, float);
 
 /* A constant rate reaches the argument register directly, so each call loads it again. */
 static inline void update_joint(s32 obj, s32 joint, s32 index, float speed, float rate) {
-    moby_update_eased_node(obj, joint, index, speed, rate);
+    joint_turn_update(obj, joint, index, speed, rate);
 }
 
 /* Runs a machine that sells something for bolts: it checks the price, takes the bolts and
@@ -76,7 +71,7 @@ void UpdateBoltPurchaseMoby(Moby *obj) {
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid((&g_hero.motion), ((BoltPurchaseVars *)data)->cuboid_index) && req_push_queue(g_request_l17_queue, 0x89)) {
+        if (IsPointInCuboid((g_hero.motion.pos), ((BoltPurchaseVars *)data)->cuboid_index) && req_push_queue(g_request_l17_queue, 0x89)) {
             level_apply_index_for_key(obj);
             req_launch_queued(g_request_l17_queue);
             moby_set_state(obj, 2, -1);
@@ -177,7 +172,7 @@ destroy:
     active = 0;
     if (!obj->next_seq) {
         active = 1;
-        if (vec_distance_xy((int)obj->position, (&g_hero.motion)) < 8.f
+        if (vec_distance_xy((int)obj->position, (g_hero.motion.pos)) < 8.f
             && FastDiffRots(obj->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0],
                                                          g_hero.motion.body_center[1] - obj->position[1])) < 1.5707964897155762f) {
             if (FastVecLength(g_hero.motion.displacement) > .01f) ((BoltPurchaseVars *)data)->look_frames = 120;
@@ -216,7 +211,7 @@ destroy:
         ((BoltPurchaseVars *)data)->neck_yaw = yaw * .4f;
     }
 
-    if (g_unlocked_item_flags) ((BoltPurchaseVars *)data)->talk_distance = 2.75f;
+    if (g_cheats) ((BoltPurchaseVars *)data)->talk_distance = 2.75f;
     update_joint(obj, data, 0, speed, .3f);
     update_joint(obj, data + 0x80, 1, speed, .3f);
 }

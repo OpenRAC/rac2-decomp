@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_PAL_L02_003ED450, the PAL copy of func_L02_003E9040: the same C, where the timer takes
    PAL's 50 Hz scale and is stored after the two zero stores. It is a unit of its own: it needs
@@ -37,13 +38,6 @@ extern int g_tether_lateral_phase __attribute__((sda));
 
 extern int g_tether_l02_wave_phase_2 __attribute__((sda));
 
-extern void FastVecSub(void *, void *, void *);
-
-extern void vec_scale_to_length(void *, void *, float);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern void vec_clear_128(void *);
 
 /* Resets the tether's strand points, heights and wave phases once when they are flagged dirty (PAL timing scale). */
 void tether_reset_strands_pal(Moby *moby) {

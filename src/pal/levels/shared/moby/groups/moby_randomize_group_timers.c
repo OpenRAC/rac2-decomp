@@ -1,12 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 extern char *g_moby_l02_pool __attribute__((sda));
 extern char *g_entity_group_lists[];
 extern int g_group_max_index __attribute__((sda));
 typedef int L02Word;
 extern L02Word g_group_max_index __attribute__((sda));
-extern int math_random_int_range(int, int);
 struct L02GroupObject {
     char pad[0x21];
     unsigned char group;

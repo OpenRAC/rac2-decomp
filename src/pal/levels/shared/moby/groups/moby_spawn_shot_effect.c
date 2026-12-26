@@ -1,14 +1,10 @@
-#include "names.h"
-/* func_PAL_L05_0041EA08, the PAL copy of func_L05_00419CC8: the same C, where expr 0.016666668f becomes 0.020000001f. */
 #include "common.h"
+#include "vector_math.h"
+/* func_PAL_L05_0041EA08, the PAL copy of func_L05_00419CC8: the same C, where expr 0.016666668f becomes 0.020000001f. */
 #include "pvars/feltzin_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern int FloatToInt(float);
-extern float math_random_angle(void);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
 extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 extern void gfx_draw_energy_blast(char *);
 extern float g_shot_base_speed __attribute__((sda));

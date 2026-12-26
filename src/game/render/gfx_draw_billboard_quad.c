@@ -2,18 +2,11 @@
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 typedef struct { WorldQuad packet; Vec4 basis[3]; Vec4 position; Vec4 euler; Vec4 rotation[3]; } DrawFrame;
-extern void gfx_init_quad_packet_state(WorldQuad *, s32, s32, s32);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecCross(void *, void *, void *);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void FastVecScale(void *, void *, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(WorldQuad *, s32, s32);
 extern u8 g_camera_eye_state[];
 extern f32 g_billboard_quad_corners[][4];
 

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RingEffectVars {
@@ -10,8 +12,6 @@ typedef struct RingEffectVars {
 extern int g_ring_effect_sprite SDATA(D_L11_001B1DB4);
 extern int g_ring_l11_effect_color SDATA(D_L11_001B1DB8);
 extern float g_ring_effect_size SDATA(D_L11_001B1DBC);
-extern float math_random_angle(void);
-extern void gfx_draw_billboard_quad(void *, int, int, int, float, float, float);
 
 /* Draws a pair of glowing sprites at each point of the ring effect, one large and one smaller. */
 void joba_ring_effect_draw_sprites(Moby *object)

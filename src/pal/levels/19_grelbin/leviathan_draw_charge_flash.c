@@ -1,16 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "pvars/leviathan.h"
-extern float math_random_float_range(float, float);
-extern void moby_transform_joint_point(void *, int, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float math_random_angle(void);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
 extern void part_spawn_random_direction_effect(void *, float, float);
 extern void gfx_draw_billboard_quad(void *, int, int, float, int, float, float);
 extern char *part_spawn_fading_drift(void *, void *, int, int, int, int, int, int, float, float, float);

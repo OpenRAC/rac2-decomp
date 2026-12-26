@@ -4,15 +4,13 @@
 #include "pvars/yeedil_boss.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 extern char *g_path_point_tables[];
 extern CameraSystem g_hero_l20_extra_state;
 extern int g_yeedil_force_minion_spawn __attribute__((sda));
-extern float vec_distance_xy(void *,void *);
-extern float fast_arc_tan(float,float);
-extern float FastDiffRots(float,float);
 extern float coll_probe_ground_height_below(void *,int,float);
 extern int coll_test_point(void *,float,int,int);
-extern int math_random_int_below(int);
 extern char *moby_activate_linked_child(char *,void *);
 extern char *yeedil_boss_place_group_member(char *,void *);
 /* Picks a spawn point on the arena edge that is in front of the camera and not too close to the hero or the enemy, then launches a helper there. */

@@ -1,6 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/audio.h"
+#include "game/text.h"
+#include "game/math.h"
+#include "game/save.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MissionFirstVars {
@@ -24,14 +33,8 @@ extern void func_00307C68(char *a0, int a1, int a2, int a3, f32 f12, f32 f13, f3
    alpha byte; the first alpha also sets +0x1C of this level's D_L10_001C7800 record. */
 extern int g_mission_progress_flag __attribute__((section(".data")));
 extern int g_mission_initialized __attribute__((sda));
-extern void music_Unpause(void);
-extern void entry_init_all_registered(void);
-extern void hero_set_state_value_a(int);
-extern void *level_get_object_list(void);
-extern int level_get_saved_value(void);
 extern void cloud_destroy_leftover_objects(void);
 extern void cloud_spawn_objects(int, int);
-extern void hero_set_state_value_c(int);
 extern int g_hud_blink_timer_first __attribute__((sda));
 extern int g_hud_blink_timer_second __attribute__((sda));
 extern int g_no_first_completion_flag __attribute__((sda));
@@ -39,32 +42,15 @@ extern int g_mission_completion_counts __attribute__((sda));
 extern int g_state_frame_count __attribute__((sda));
 extern char *g_moby_base_table;
 extern void *CreateEnergyStrip(void *, void *, int, int, int, int, int, int, float, float, float, float);
-extern int fast_dec_word_timer(void *);
 extern void mission_store_completion_counts(void);
-extern int MemcardSave(int, int);
-extern void moby_set_flag_bit(void *, int);
-extern void moby_mark_flag_and_append_to_list(int);
 
 typedef struct { int idx; u8 pad[0x28]; int f2C; } MissionState;
 extern MissionState g_mission_state;
 extern u8 *g_spot_record_table;
-extern void entry_spawn_list_objects_with_flag(void *, int);
-extern void moby_scatter_group_on_radius(void *, void *, f32);
-extern void moby_set_group_random_push(void *, void *, f32);
 extern void hrugis_set_group_states(void *);
-extern void *level_find_object_by_class_id(int);
-extern int group_count_alive(void *);
 extern void hrugis_finish_mission_reward(void *, int);
-extern int list_count_ready_objects(void *);
-extern void FadeToBlack(int);
 extern void hrugis_reset_mission_state(void *);
 
-extern int math_random_int_range(int low, int high);
-extern f32 math_random_float_range(f32 low, f32 high);
-extern f32 math_random_angle(void);
-extern void gfx_draw_billboard_quad(void *at, int kind, unsigned int colour, int count, f32 size,
-                          f32 rate, f32 spin);
-extern f32 IntToFloat(int);
 extern u8 g_cloud_puff_table[];
 
 /* First call: resets the D_L10_001B13A4 block, marks every class-0xF85 moby, spawns 75

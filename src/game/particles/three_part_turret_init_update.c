@@ -1,5 +1,9 @@
 /* KEPT: built with -G8, as retail reads g_moby_group_count and g_turret_part_scale through $gp. */
 #include "structs/three_part_turret.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/animation.h"
 
 #define ROTOR_CLASS 0xAA2 /* moby class 2722 */
 #define OTHER_CLASS 0x9B4 /* moby class 2484, an enemy of the same group */
@@ -14,23 +18,12 @@ typedef struct {
 extern void three_part_turret_alert_group(Moby *moby);
 extern u16 *g_moby_group_lists[]; /* each entry: the number of a moby, the last one with the top bit set */
 extern char *g_moby_pool_start;
-extern void moby_set_controller_speed_limits(Moby *moby, float acceleration, float max_speed, float turn_acceleration, float max_turn_speed);
 extern int CollLine(void *from, void *to, int flags, void *skip, int hit);
 extern char g_coll_hit_position[];
-extern float coll_probe_ground_height_below(void *position, int unk_mode, float height);
-extern void moby_set_state(void *moby, int state, int behavior);
-extern void anim_start_blended(void *moby, int seq, int frame, int blend_frames);
 extern char *g_vec_record_table; /* records of 0x80 bytes with a position at 0x30 */
 extern float g_turret_part_scale __attribute__((sda));
 extern void func_002A0F48(void *moby);
-extern void moby_copy_joint_transform_to_object(void *moby, void *object, int joint, int unk_mode);
-extern void moby_transform_joint_point(void *moby, int joint, void *out_matrix);
-extern void vec_clear_128(void *out);
-extern void transform_vector(void *out, void *vector, void *matrix);
-extern void FastVecAdd(void *out, void *a, void *b);
-extern int moby_apply_damage_to_object(void *moby, void *reaction, int special);
 extern int g_moby_group_count __attribute__((sda));
-extern int moby_count_group_not_in_state(int group, int state);
 extern int hero_check_distance_zones(void *moby, Moby **out_hero, int near_area, int far_area, void *position, float near_distance, float far_distance);
 
 /* Sets the enemy up in its first frame, with its three rotors. In every frame it keeps the rotors in place, takes the
@@ -46,7 +39,7 @@ void three_part_turret_init_update(Moby *moby)
     int hit_result;
     u16 *member;
     Moby *other;
-    void *other_vars;
+    TurretVars *other_vars;
 
     if (moby->state == 0) {
         vars->walk = &vars->walk_settings;
@@ -186,8 +179,8 @@ void three_part_turret_init_update(Moby *moby)
                     }
                 } else if (other->oclass == TURRET_CLASS) {
                     other_vars = other->pvars;
-                    if (((TurretVars *)other_vars)->may_attack == 0) {
-                        ((TurretVars *)other_vars)->may_attack = 1;
+                    if (other_vars->may_attack == 0) {
+                        other_vars->may_attack = 1;
                         goto group_done_0;
                     }
                 }
@@ -214,8 +207,8 @@ void three_part_turret_init_update(Moby *moby)
                     }
                 } else if (other->oclass == TURRET_CLASS) {
                     other_vars = other->pvars;
-                    if (((TurretVars *)other_vars)->may_attack == 0) {
-                        ((TurretVars *)other_vars)->may_attack = 1;
+                    if (other_vars->may_attack == 0) {
+                        other_vars->may_attack = 1;
                         goto group_done_1;
                     }
                 }

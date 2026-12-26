@@ -1,15 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 extern float g_lift_travel_height __attribute__((sda));
 extern float g_lift_rise_frames __attribute__((sda));
 extern float g_lift_lower_frames __attribute__((sda));
 extern float g_lift_trigger_distance __attribute__((sda));
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float vec_distance_xy(void *, void *);
-extern void moby_set_state(void *, int, int);
-extern int flag_set_first_pending(void *);
-extern int PlayMobySound(int, int, void *);
 typedef struct { u8 *other; float angle, height, time; } LiftState;
 /* Lowers and rotates the lift, waits for the linked object to leave, then resets it. */
 void grelbin_lift_update(Moby *moby)

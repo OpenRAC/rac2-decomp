@@ -1,13 +1,12 @@
 #include "common.h"
 #include "pvars/oscillating_height.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 /* Update a rising platform and retire it near either endpoint. */
-extern void anim_start_immediate(char *, int, int);
-extern float FastDiffRots(float, float);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern int PlayMobySound(int, int, char *);
 extern char *g_moby_l06_table __attribute__((nosda));
 extern float g_oscillation_speed __attribute__((sda));
 

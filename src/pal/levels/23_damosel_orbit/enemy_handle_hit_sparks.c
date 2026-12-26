@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/impact.h"
+#include "vector_math.h"
+#include "game/moby.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -17,7 +19,6 @@ extern float g_mothership_hit_damage_scale __attribute__((sda));
 extern float g_mothership_hit_damage_floor __attribute__((sda));
 extern char *g_mothership_boss_moby __attribute__((sda));
 extern char g_hero_l23_state_block[];
-extern char *moby_get_hit(char *, int, int);
 extern int FastDecTimer(char *);
 extern int mothership_is_held(void);
 extern void boss_start_fight_once_pal(void);
@@ -25,11 +26,6 @@ extern void gfx_start_color_fade_pal(char *, char *);
 extern void gfx_update_color_fade_pal(char *, char *);
 extern void part_l23_spawn_hit_sparks_pal(char *);
 extern void mothership_attach_hit_effect(char *);
-extern float math_random_signed_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
 extern char *cam_moby_create_pal(char *, int, int, int, char *, char *, float *, float, float, int);
 extern void moby_fade_out_update_pal(void);
 
@@ -39,7 +35,7 @@ extern void moby_fade_out_update_pal(void);
 /* Handles hits on the mothership: counts the damage, spawns hit sparks and flies off pieces by their mask. (PAL) */
 void enemy_handle_hit_sparks_pal(Moby *moby) {
     DamoselEnemyHandleVars *vars = moby->pvars;
-    char *hit;
+    Impact *hit;
     int spark_count;
     int i;
     float vec[3];
@@ -57,16 +53,16 @@ void enemy_handle_hit_sparks_pal(Moby *moby) {
     if (hit != 0) {
         vars->unk_147 = 0xFF;
         gfx_start_color_fade_pal(moby, (char *)vars + 0x140);
-        part_l23_spawn_hit_sparks_pal(*(char **)(hit + 0x20));
+        part_l23_spawn_hit_sparks_pal(hit->source);
         if (vars->damage_ratio <= g_mothership_hit_damage_floor) {
             mothership_attach_hit_effect(hit);
             vars->damage_ratio = g_mothership_hit_damage_floor;
         } else {
-            vars->damage_ratio = vars->damage_ratio - *(float *)(hit + 0x2C);
+            vars->damage_ratio = vars->damage_ratio - hit->damage;
         }
         if (vars->damage_ratio <= g_mothership_hit_damage_floor)
             vars->damage_ratio = g_mothership_hit_damage_floor;
-        if (*(short *)(*(char **)(hit + 0x20) + 0xAA) != 0x118F)
+        if (*(short *)(*(char **)((char *)hit + 0x20) + 0xAA) != 0x118F)
             vars->timer = 0x11;
         if (moby->parts_left != 0) {
             float health_ratio;

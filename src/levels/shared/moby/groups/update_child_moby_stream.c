@@ -1,34 +1,13 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 /* Built with -g: retail has the two-nop floor that the line label before the division
    gives (docs/build/compiler-notes.md, "Division/root scheduling and padding"). */
 
-
-typedef struct {
-    u8 pad00[0x24];
-    float scale;                /* 0x24 */
-} MobyClass;
-
-typedef struct {
-    u8 pad00[0x10];
-    float position[4];          /* 0x10 */
-    u8 state;                   /* 0x20 */
-    u8 pad21[0x23 - 0x21];
-    u8 alpha;                   /* 0x23 */
-    MobyClass *mclass;          /* 0x24 */
-    u8 pad28[0x2C - 0x28];
-    float scale;                /* 0x2C */
-    u8 pad30[0x68 - 0x30];
-    void *vars;                 /* 0x68 */
-    u8 pad6C[0xAA - 0x6C];
-    s16 oClass;                 /* 0xAA */
-    u8 padAC[0xC0 - 0xAC];
-    float forward[4];           /* 0xC0: first row of the rotation matrix */
-    u8 padD0[0xE0 - 0xD0];
-    float up[4];                /* 0xE0: third row */
-    VecQuad rotation;              /* 0xF0 */
-} Moby;
 
 /* The instance data of the stream's owner. */
 typedef struct {
@@ -38,11 +17,7 @@ typedef struct {
 } StreamVars;
 
 extern Moby *CreateMoby(int);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 
-extern void moby_init_child_from_parent(void *a0, int a1);
-extern void set_moby_color(void *moby, int r, int g, int b);
 
 /* Keeps five child mobies (class 0xF10 for an owner of class 0xCEF, 0xF0F otherwise)
    streaming along the owner's forward axis, spawning them on the first call: each call
@@ -51,7 +26,7 @@ extern void set_moby_color(void *moby, int r, int g, int b);
    and turns from yellow (252 + 2g, 224g, 6g with g = (1 - t)^4) to red. */
 void UpdateChildMobyStream(Moby *moby)
 {
-    StreamVars *vars = moby->vars;
+    StreamVars *vars = moby->pvars;
     Moby **children;
     float *offsets;
     Moby *child;
@@ -70,7 +45,7 @@ void UpdateChildMobyStream(Moby *moby)
     int i;
     VecQuad shift;
 
-    if (moby->oClass == 0xCEF /* moby class 3311 */) {
+    if (moby->oclass == 0xCEF /* moby class 3311 */) {
         first = -2;
         spacing = 0.85f;
         start = -2;
@@ -96,7 +71,7 @@ void UpdateChildMobyStream(Moby *moby)
             child = CreateMoby(id);
             if (child) {
                 moby_init_child_from_parent(child, 0);
-                child->rotation = moby->rotation;
+                (*(VecQuad *)child->rot) = (*(VecQuad *)moby->rot);
                 children[i] = child;
                 offsets[i] = first;
             } else {
@@ -114,13 +89,13 @@ void UpdateChildMobyStream(Moby *moby)
             offset = start;
         offsets[i] = offset;
 
-        FastVecScale(&shift, moby->forward, offset);
+        FastVecScale(&shift, moby->rot_rows, offset);
         FastVecAdd(children[i]->position, moby->position, &shift);
-        FastVecScale(&shift, moby->up, 0.15f);
+        FastVecScale(&shift, moby->rot_rows[2], 0.15f);
         FastVecAdd(children[i]->position, children[i]->position, &shift);
 
         t = (offset - start) / length;
-        children[i]->scale = children[i]->mclass->scale * (minScale + (1 - t) * scaleRange);
+        children[i]->scale = children[i]->pclass->scale * (minScale + (1 - t) * scaleRange);
         if (t < 0.25f)
             alpha = t * 4;
         else if (t > 0.75f)

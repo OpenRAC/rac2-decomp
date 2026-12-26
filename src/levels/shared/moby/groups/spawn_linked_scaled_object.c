@@ -2,10 +2,10 @@
 #include "pvars/spinning_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 
-extern f32 math_random_angle(void);
-extern void set_identity_rotation_rows(void *);
 extern void part_init_effect_slots(void *);
 extern int g_linked_object_spawn_counter;
 

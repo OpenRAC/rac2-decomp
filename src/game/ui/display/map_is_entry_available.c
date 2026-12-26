@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* Functions of 00294BC8.c that retail built without the first scheduling pass.
 
    Without it the two halves of the table's address stay ahead of the masked

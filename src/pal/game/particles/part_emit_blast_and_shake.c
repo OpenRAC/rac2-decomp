@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_PAL_0032F7C8, the PAL copy of func_0032DD40: the same C at 50 Hz, with scaled rates, life spans and frame counts.
  * Its first two loops take separate counters. Uses -G8 small data and -g to retain the retail loop scheduling. */
@@ -18,16 +20,9 @@ extern char g_part_tex_l00_by_type[];
 extern char g_default_effect_vector[] __attribute__((sda));
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
-extern int fast_bsphere_check(void *, float);
-extern float fast_vec_dist(void *, void *);
 extern void cam_set_zoom_effect_pal(float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
 extern float fast_arc_tan(float, float), math_random_signed_float_range(float, float);
 extern float math_random_float_range(float, float), FastAddRotations(float, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern char *part_spawn_spinning_spark_pal(void *, float, float, float, float, int, void *, int, int);
 extern char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, int, float, float, float);
 /* Alternate typed interleavings preserve the EE integer and FP argument banks. */

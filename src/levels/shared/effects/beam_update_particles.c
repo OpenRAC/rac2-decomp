@@ -2,6 +2,9 @@
 #include "pvars/moving_beam.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
 typedef struct {
     char p0[16];
     char timer[2];
@@ -13,12 +16,7 @@ typedef struct {
     float pos[9];
     float vel[9];
 } Particle;
-extern Particle *level_get_slot_body(int, int);
 extern int FastDecTimer(void *);
-extern float FastAddRotations(float, float);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int g_hero_locked_flag[] __attribute__((sda));
 
 /* Moves every active beam particle along its path and counts how many are still alive. */

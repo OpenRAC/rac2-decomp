@@ -1,19 +1,12 @@
-#include "names.h"
-/* func_PAL_L20_0044E630, the PAL copy of func_L20_00448A18: the same C, where scale func_002A7820(D_L20_001B2388, D_L20_001B238C). */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+/* func_PAL_L20_0044E630, the PAL copy of func_L20_00448A18: the same C, where scale func_002A7820(D_L20_001B2388, D_L20_001B238C). */
 #include "pvars/yeedil_debris.h"
 #include "structs/moby.h"
 
-
-extern void moby_init_child_from_parent(void *, void *);
-
-extern float math_random_float_range(float, float);
-
-extern void vec_random_direction(float *, float, float);
-
 extern void func_002A0F48(void *);
 
-extern int math_random_int_range(int, int);
 
 extern float g_debris_l20_scale_max __attribute__((nosda));
 extern float g_debris_l20_angle_max __attribute__((nosda));

@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -12,7 +12,6 @@ typedef struct YeedilMobyStartVars {
 } YeedilMobyStartVars;
 
 extern float g_path_movement_seconds __attribute__((sda));
-extern void moby_set_state(char *, int, int);
 
 /* Starts the object moving along a path from a given start position (PAL: 50 Hz frame count). */
 void moby_start_path_movement_pal(Moby *moby, char *path, char *start_pos)

@@ -3,19 +3,14 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/moby.h"
 
 
 extern u8 *g_moby_l11_table;
-extern SoundVoices g_sound_state;
 extern VecQuad g_identity_l11_matrix __attribute__((sda));
 extern s32 g_pulsing_platform_linked_counter __attribute__((sda));
-extern f32 FastAddRotations(f32, f32);
-extern f32 FastCos(f32);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
-extern s32 PlayMobySound(s32, s32, u8 *);
-extern void snd_stop_voice(s32);
 
 /* Waits for its trigger object to become active, then bobs the object out and back in a smooth wave with a sound, and repeats. */
 void pulsing_platform_linked_update(u8 *moby_arg) {
@@ -23,7 +18,7 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
     u8 *moby_table = g_moby_l11_table;
     Moby *entity = moby_arg;
     PulsingPlatformLinkedVars *state = entity->pvars;
-    u8 *target = moby_table + state->target_index * 256;
+    Moby *target = moby_table + state->target_index * 256;
     switch (entity->state) {
     case 0:
         state->ride.flags |= 4;
@@ -35,7 +30,7 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
         /* fall through */
     case 1: {
         VoicePoolRow *sound_slot;
-        if (state->has_target && *(u8 *)(target + 0x20) == 2) {
+        if (state->has_target && target->state == 2) {
             sound_slot = VOICE_ROW(state->sound);
             if ((u8 *)sound_slot->voice.moby == entity) {
                 if (!sound_slot->voice.state)
@@ -69,7 +64,7 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
     }
     case 3: {
         VoicePoolRow *sound_slot;
-        if (*(u8 *)(target + 0x20) != 2) {
+        if (target->state != 2) {
             sound_slot = VOICE_ROW(state->sound);
             if ((u8 *)sound_slot->voice.moby == entity) {
                 if (!sound_slot->voice.state)
@@ -103,5 +98,5 @@ void pulsing_platform_linked_update(u8 *moby_arg) {
         break;
     }
     }
-    mat_combine_and_store(&state->ride, &g_identity_l11_matrix, entity->rot, entity->rot);
+    moby_ride_from_poses(&state->ride, &g_identity_l11_matrix, entity->rot, entity->rot);
 }

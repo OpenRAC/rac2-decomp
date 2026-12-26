@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 typedef struct { u8 pad[0x70]; long f70, f78, f80, f88; } QuadPacket;
 extern void gfx_init_quad_packet_state(QuadPacket *, int, int, int);
 typedef struct {
@@ -11,12 +12,6 @@ typedef struct {
 } UiDrawPacket;
 extern float g_camera_eye_state[];
 extern Vec4 g_billboard_quad_corners[];
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
 extern void draw_world_quad(void *, int, int);
 extern void gfx_world_to_screen_unit(int, float *, float *);
 

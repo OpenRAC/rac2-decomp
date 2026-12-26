@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/math.h"
+
 #include "pvars/destructible_machine.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
@@ -8,18 +11,9 @@
 extern void part_spawn_radial_emitters(char *);
 extern void part_spawn_debris_pieces_pal(char *);
 extern void object_ring_spin_update_pal(char *);
-extern void *moby_get_hit(char *, int, int);
-extern int moby_count_group_not_in_state(int, int);
-extern void moby_set_state(char *, int, int);
-extern int flag_set_first_pending(char *);
-extern void set_moby_color(char *, int, int, int);
-extern int PlayMobySound(int, int, char *);
-extern int fast_dec_word_timer(char *);
-extern int snd_play_from_global_bank(int, int, int);
 extern void value_set_entry_by_index_pal(int, int);
 extern char *moby_spawn_large_explosion_pal(char *, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_scaled_bolts_pal(char *, int, float);
-extern void DeleteMoby(char *);
 extern int g_machine_hit_counter;
 extern int g_machine_hit_flag[] __attribute__((sda));
 extern int D_L06_001B3758_gp SDATA(D_L06_001B3758);

@@ -1,8 +1,7 @@
-#include "names.h"
+#include "common.h"
 /* func_PAL_L00_003B4AD8, the PAL copy of func_L00_003B1270: the same C, where the 480-frame slot age
    becomes 400, D_L00_001AF82C and D_L00_001AF830 are read as ints, and both spawn values take the
    50 Hz scale. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -53,15 +52,15 @@ void fireboot_weapon_update_pal(Moby *m)
         break;
     case 2:
         if (g_pad_pressed_flags & g_hero.items[0].button_mask) {
-            entry = RecordHeroTrailNode((&g_hero.motion));
+            entry = RecordHeroTrailNode((g_hero.motion.pos));
             if (entry) {
                 slot = g_trail_slot_head - 1;
                 random = ((s32)(g_fireboot_debris_count_base + (func_001163B0() & 7)) * 5 + 2) / 6;
-                result = part_spawn_debris_two_mode((&g_hero.motion), slot, 0, random, 1, (unsigned char)(((s32)(g_fireboot_debris_kind_base + (func_001163B0() & 3)) * 5 + 2) / 6), m, 1, 1);
+                result = part_spawn_debris_two_mode((g_hero.motion.pos), slot, 0, random, 1, (unsigned char)(((s32)(g_fireboot_debris_kind_base + (func_001163B0() & 3)) * 5 + 2) / 6), m, 1, 1);
                 *(int *)(entry + 0x10) = result;
             } else {
                 random2 = ((s32)(g_fireboot_debris_count_base + (func_001163B0() & 7)) * 5 + 2) / 6;
-                part_spawn_debris_two_mode((&g_hero.motion), 0, 1, random2, 1, (unsigned char)(((s32)(g_fireboot_debris_kind_base + (func_001163B0() & 3)) * 5 + 2) / 6), m, 1, 1);
+                part_spawn_debris_two_mode((g_hero.motion.pos), 0, 1, random2, 1, (unsigned char)(((s32)(g_fireboot_debris_kind_base + (func_001163B0() & 3)) * 5 + 2) / 6), m, 1, 1);
             }
         }
         break;

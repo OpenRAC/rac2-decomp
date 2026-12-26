@@ -1,6 +1,5 @@
-#include "include_asm.h"
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 
 /* Functions whose retail body reaches level data through $gp (small data area). */
 extern void func_2EE5B0(void *, void *, void *);

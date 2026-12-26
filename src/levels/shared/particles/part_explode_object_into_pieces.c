@@ -1,5 +1,8 @@
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/camera.h"
 
 /* What moves with the pieces. */
 #define EXPLODE_NO_BOLTS 1
@@ -24,11 +27,7 @@ extern int g_explode_piece_counter;
 extern int ref_L00_0032A258_00 __attribute__((sda));
 extern char g_str_explode_debug[];
 extern void part_spawn_scaled_bolts(Moby *moby, int count, float);
-extern void moby_get_anim_entry_count(Moby *moby, int *part_flags, int *part_count);
-extern int PlayMobySound(int sound, int, Moby *moby);
 /* A moby that flies and fades out; spin is in degrees per second, what life counts in is not known. */
-extern Moby *cam_moby_create(Moby *moby, int kind, int oclass, int part, void *position, void *rotation, void *velocity,
-                             int alpha, float spin, float life);
 extern void STUB_printf(void *format);
 
 /* Breaks a moby into its parts, which fly off with a random speed, and drops bolts. Each part in kind_mask is made as

@@ -1,9 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern f32 math_random_signed_float_range(f32 low, f32 high);
 extern f32 g_default_effect_vector[] __attribute__((sda));
 typedef struct {
     VecQuad position;
@@ -14,10 +14,6 @@ typedef struct {
     int f20;
 } State;
 extern int part_alloc_effect_slot(void *obj, f32 x, f32 y, f32 z, void *src);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void vec_scale_to_length(void *, void *, float);
 extern VecQuad hero_copy_vector_to_out(int, VecQuad *);
 extern VecQuad hero_copy_vector_to_out(int, VecQuad *);
 

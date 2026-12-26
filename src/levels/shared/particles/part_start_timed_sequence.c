@@ -1,4 +1,8 @@
 #include "structs/timed_sequence.h"
+#include "game/animation.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/hero.h"
 
 #define HERO_STATE_WATCHES 0x6F /* the hero stands still while the scene is shown (assumed) */
 
@@ -11,11 +15,7 @@ extern f32 g_selected_object_vec_table[1] __attribute__((sda));
 extern f32 g_camera_rotation_table[1] __attribute__((sda));
 extern s32 g_camera_mode_table[1] __attribute__((sda));
 
-extern void SetCamera5Pose(void *position, void *target, s32, s32, s32);
 extern void SetCamera5Mode(s32, s32 mode);
-extern void object_copy_vector_to_selected(void *vector);
-extern void cam_set_state_rotation(void *rotation);
-extern s32 hero_l18_set_move_state(s32 state, s32);
 
 /* Starts the scene that the moby has chosen: it places the camera and stops the hero. */
 void part_start_timed_sequence(Moby *moby)

@@ -3,6 +3,10 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 typedef struct {
     int value, displayChoice, selectionMask, requiredBits, unused;
@@ -15,16 +19,11 @@ typedef struct {
     int timer;
 } PreviewDisplay;
 
-extern PadState g_pad_state;
 extern MenuSystem g_menu_system;
 extern PreviewDisplay g_preview_display;
 typedef struct { int selection; } PreviewSelection;
 extern PreviewSelection g_preview_selection __attribute__((sda));
 extern unsigned int g_equipment_bits;
-extern int snd_play_from_global_bank(int, int, int);
-extern int math_ping_pong_blend_values(int, int, int, int, int);
-extern float FastAddRotations(float, float);
-extern void gfx_pack_render_command_fields(void *, int, int, int, int);
 extern void func_002A0F48(void *);
 
 /* Lets the player move through the model preview list with left and right, turns the shown model toward a set angle (or by the stick) and highlights the matching part. */

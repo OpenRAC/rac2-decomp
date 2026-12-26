@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/moby.h"
 typedef struct { char pad[0x10]; int collision; } GateClass;
@@ -8,18 +11,10 @@ typedef struct { int child[4]; int destroy_on_child; int close_volume; int block
 extern short *g_turn_state_table[];
 extern Moby *g_moby_array_base;
 extern char g_default_vector[] MACRO_ADDR;
-extern int moby_count_group_not_in_state(int,int);
-extern float vec_distance_xy(void *,void *);
-extern int IsPointInCuboid(void *,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *,void *,void *);
 extern int coll_test_point(void *,float,int,void *);
-extern int PlayMobySound(int,int,void *);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void part_spawn_masked_debris_pal(void *,int,void *,float,float,float,float,int);
-extern void DeleteMoby(void *);
 
 /* Updates a gate: opens when the player is near, closes again, and breaks if a linked object is destroyed (PAL copy). */
 void aranos_gate_update_pal(Moby *moby)
@@ -43,8 +38,8 @@ void aranos_gate_update_pal(Moby *moby)
             } while(*ids++>=0);
         }
         if(vec_distance_xy(moby->position,g_hero.motion.pos)<6.0f &&
-           !IsPointInCuboid(&g_hero.motion,ctx->close_volume) &&
-           !IsPointInCuboid(&g_hero.motion,ctx->block_volume)) {
+           !IsPointInCuboid(g_hero.motion.pos,ctx->close_volume) &&
+           !IsPointInCuboid(g_hero.motion.pos,ctx->block_volume)) {
             moby->state=1; moby->glow_color=0x24c102;
             if(moby->next_seq!=1) anim_start_blended_pal(moby,1,0,0);
             moby->collision=0;
@@ -57,7 +52,7 @@ void aranos_gate_update_pal(Moby *moby)
                     other->collision=((GateClass *)other->pclass)->collision;
                 } while(*ids++>=0);
             }
-        } else if(IsPointInCuboid(&g_hero.motion,ctx->close_volume)) moby->state=5;
+        } else if(IsPointInCuboid(g_hero.motion.pos,ctx->close_volume)) moby->state=5;
         for(i=0;i<4;i++) {
             if(ctx->child[i]!=-1) {
                 Moby *other=g_moby_array_base+ctx->child[i];
@@ -115,7 +110,7 @@ void aranos_gate_update_pal(Moby *moby)
     part_spawn_masked_debris_pal(moby,255,point_a,3,6,3,6,255);
     DeleteMoby(moby);return;
 closing:
-    if(moby->state==3 && IsPointInCuboid(&g_hero.motion,ctx->close_volume)) {
+    if(moby->state==3 && IsPointInCuboid(g_hero.motion.pos,ctx->close_volume)) {
         moby->state=4;
         if(moby->next_seq!=3)anim_start_blended_pal(moby,3,0,0);
     }

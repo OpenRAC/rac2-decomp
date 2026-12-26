@@ -1,16 +1,11 @@
-#include "names.h"
-/* func_PAL_L00_00424EF0, the PAL copy of func_L00_0041FC20: the same C, where rename func_L00_0033E888 becomes func_PAL_L00_00340CA0. */
 #include "common.h"
+#include "vector_math.h"
+/* func_PAL_L00_00424EF0, the PAL copy of func_L00_0041FC20: the same C, where rename func_L00_0033E888 becomes func_PAL_L00_00340CA0. */
 #include "structs/vector.h"
 
 extern float g_camera_l00_position[];
 extern float g_default_vector[] MACRO_ADDR;
 extern float math_random_float_range(float, float), math_random_angle(void), math_random_signed_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void *part_spawn_spinning_particle_pal(float, float, void *, void *, int, int, int, int, int, int, int);
 extern void *part_spawn_pulled_particle(float, void *, float, int, int, int, int, float *, int, int, short, int);
 

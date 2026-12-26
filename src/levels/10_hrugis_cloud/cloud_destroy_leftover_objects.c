@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern unsigned char *g_cloud_object_list;
-extern void DeleteMoby(void *);
 
 /* Like func_L05_0037B108 without its first three kinds, with this function's own callees. */
 /* Removes the leftover effect and decoration objects of several classes from the object list. */

@@ -1,7 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
-typedef unsigned char u8;
 extern char *g_movie_player_state[] __attribute__((sda));
 extern int mpeg_vibuf_reset(void *);
 extern void mpeg_vobuf_reset(u8 *);

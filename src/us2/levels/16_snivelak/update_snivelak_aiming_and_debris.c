@@ -2,6 +2,10 @@
 #include "pvars/snivelak_aiming_and_debris.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/audio.h"
+#include "game/math.h"
 
 /* Interfaces as the call sites load them; ignored results stay unqualified.
  * Retail's call to func_L16_00404E40 loads a1, f12 and f13 although the callee
@@ -12,10 +16,7 @@ extern void anim_start_blended(void *, int, int, int), moby_set_state(void *, in
 extern void SetDeathBits_us2(void *, int, int), vec_random_direction(void *, float, float);
 extern float math_fabs(float), math_random_signed_float_range(float, float), math_random_float_range(float, float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern u8 *cam_moby_create(void *, int, int, int, void *, void *, void *, u8, float, float);
-extern void moby_fade_out_update(void *), hero_copy_field_to_moby(void *), DeleteMoby(void *);
-extern int PlayMobySound(int, int, void *);
+extern void moby_fade_out_update(void *), moby_copy_hero_light(void *), DeleteMoby(void *);
 extern void *part_create_flash(void *, int, int, int, int, int, int, int, float, int, int);
 extern int moby_start_effect_from_entry(int, float), path_check_entry_for_moby(char *, int);
 extern int path_follow_points(void *, void *, float, float);
@@ -24,7 +25,6 @@ extern float math_approach_target_with_direction_mode(float *, float *, float, f
 extern int math_is_value_within_step_us2(void *, float);
 extern void *snivelak_spawn_aimed_shot(void *, void *, void *, int, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern void boss_turret_update(void *);
 extern float g_particle_template[4] __attribute__((sda));
 extern u8 *g_aim_target_moby NOT_SDA;
@@ -48,7 +48,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
     SnivelakAimingAndDebrisVars *state = moby->pvars;
     float position[4] __attribute__((aligned(16)));
     float aim[4] __attribute__((aligned(16)));
-    u8 *child;
+    Moby *child;
     int i, attack;
     float angle, pitch;
     float *pitchField3, *pitchField6, *pitchField7, *pitchField5;
@@ -100,7 +100,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
                 FastVecAdd(position, position, g_particle_template);
                 child = cam_moby_create(moby, 1, moby->oclass, i,
                     moby->position, moby->rot, position, 255, 30.0f, 15.0f);
-                *(void (**)(void *))(child + 0x64) = moby_fade_out_update;
+                child->update = moby_fade_out_update;
             }
             PlayMobySound(0, 0, moby);
             part_create_flash(moby->position, 0, 15, 10, 10, 10, 15, 1, 2.0f, 1, 1);
@@ -119,7 +119,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
             FastVecAdd(position, position, g_particle_template);
             child = cam_moby_create(moby, 3, 0xecb, 0, moby->position,
                 moby->rot, position, 255, 180.0f, 25.0f);
-            hero_copy_field_to_moby(child);
+            moby_copy_hero_light(child);
             DeleteMoby(moby);
             return;
         }

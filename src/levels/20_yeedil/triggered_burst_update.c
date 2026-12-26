@@ -1,6 +1,11 @@
 #include "common.h"
 #include "pvars/triggered_burst.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 extern char *D_L20_001B2F9C_1 __attribute__((sda));
 
 extern float g_burst_trigger_progress __attribute__((sda));
@@ -10,26 +15,12 @@ extern float g_burst_trigger_progress __attribute__((sda));
 extern char g_effect_color_table[];
 extern char D_L20_001A8F20_1[];
 
-extern void *moby_get_hit(char *, int, int);
 
 extern void func_0032F5B0(char *, int, int);
 
-extern void vec_local_offset_to_world(char *, char *, f32, f32, f32);
-
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
-                         float, float, float, float, int, float, int, int, int, int, int);
 
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
 
-extern void part_spawn_scaled_bolts(char *, int, f32);
-
-extern int PlayMobySound(int, int, char *);
-
-extern int flag_set_first_pending(char *);
-
-extern int fast_dec_word_timer(char *);
-
-extern void DeleteMoby(char *);
 
 /* Updates moby class 4890: waits for its trigger, puts out a burst of effects and a sound, then removes itself after a short timer. */
 void triggered_l20_burst_update(char *moby_arg) {

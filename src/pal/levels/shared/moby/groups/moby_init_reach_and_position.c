@@ -1,19 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/space_enemy_and.h"
 #include "structs/moby.h"
 
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern int g_feltzin_challenge_state[];
-extern float math_random_float_range(float, float);
-extern char *moby_get_motion_data(char *);
-extern void FastVecAdd(void *, void *, void *);
 extern int g_feltzin_challenge_state[];
 extern char *g_feltzin_enemy_table __attribute__((sda));
 extern void moby_init_spawned_sub_object_pal(char *, int);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(void *, float, float, float);
 
 /* Gives the object its reach: the table's entry for the object's id picks the record, and
  * the record takes the cone the object was given. */

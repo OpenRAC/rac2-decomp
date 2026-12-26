@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,7 +22,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "pvars/triggered_push.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -43,7 +42,7 @@ void triggered_push_update(Moby *object) {
     f32 ratio ;
     StackArgs args;
     s32 count;
-    if (*(volatile u8 *)&object->state == 0 && ref_L00_003CF438_00((s32)&g_hero.motion, state->cuboid) != 0) {
+    if (*(volatile u8 *)&object->state == 0 && ref_L00_003CF438_00((s32)g_hero.motion.pos, state->cuboid) != 0) {
         *(volatile u8 *)&object->state = 1;
         state->push_count = 0;
         ref_L00_003CF438_01(0, 0, object);

@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 typedef struct {
     s32 v[8];
 } IdTable;
@@ -16,7 +15,7 @@ typedef struct {
 } CheatEntry;
 extern IdTable g_cheat_id_table;
 extern StringTable g_cheat_string_table;
-extern char g_unlocked_item_flags[] __attribute__((sda));
+extern char g_cheats[] __attribute__((sda));
 extern unsigned char g_cheat_unlocked_flags[] __attribute__((sda));
 extern CheatEntry g_cheat_list[];
 
@@ -33,7 +32,7 @@ int menu_cheat_list_enter_pal(void)
             break;
         if (g_cheat_unlocked_flags[ids.v[i]] != 0) {
             g_cheat_list[count].value = strings.v[i];
-            g_cheat_list[count].id = (int)(g_unlocked_item_flags + ids.v[i]);
+            g_cheat_list[count].id = (int)(g_cheats + ids.v[i]);
             g_cheat_list[count].a = 0xBD7;
             g_cheat_list[count].b = 0xBD8;
             g_cheat_list[count].c = 0;

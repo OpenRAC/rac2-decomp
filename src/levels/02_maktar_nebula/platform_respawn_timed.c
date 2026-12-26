@@ -1,13 +1,11 @@
 #include "common.h"
 #include "pvars/countdown_explosive.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/hero.h"
 
 extern int g_platform_pulse_colors __attribute__((sda));
 extern int g_platform_pulse_color_end NOT_SDA;
-extern int PulseColor(int, int, float);
-extern void moby_set_state(char *, int, int);
-extern void moby_set_flag_bit(char *, int);
-extern int moby_fuse_linked_objects(void *, void *, void *, void *, int);
 
 /* Puts the timed platform back in its starting place, ready to be used again. */
 void platform_respawn_timed(Moby *self)

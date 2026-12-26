@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
 /* func_L11_004580E8 (2,476 bytes, Joba level 11 only). Own unit:
  * -O2 -G8 -ffunction-sections -g -frac2-sched-call-addr-float -frac2-la-float-vars-last
  * (config/cflags.txt). Case 0 stores its floats in retail's order (0x4C gravity, then 0x20,
@@ -8,20 +10,16 @@
  * 0.1 takes $f0 before gravity and limit (case 0), as retail (docs/build/compiler-notes.md).
  * Owner standard of 12 November 2026; forced on everywhere they change 136 and 436 functions.
  */
-#include "common.h"
 #include "pvars/joba_shot2.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
 
-extern int FloatToInt(float);
 extern float IntToFloat(int),math_random_float_range(float,float),vec_length_xy(void *),FastAddRotations(float,float),vec_distance_squared_xy(void *,void *);
 extern int math_random_int_below(int),CollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float),flag_set_first_pending(void *),fast_dec_word_timer(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
 extern void *moby_get_hit(void *,unsigned int,int);
 extern int moby_turn_toward_target_and_step(void *,void *,float);
-extern float math_step_value_toward_target(void *,void *,float,float,float,float);
-extern int FastDecTimer(void *);
 extern void moby_set_state(void *,int,int),FastVecAdd(void *,void *,void *),vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float),reflect_vector(void *,void *,void *),LerpVector4(void *,void *,void *,float),snd_stop_voice(int),part_init_effect_record(void *,void *,int,float);
 extern void gfx_add_draw_callback_third(void (*)(void *),void *);
 extern int coll_process_hit(float,void *,int,void *,void *);
@@ -33,11 +31,10 @@ extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,i
 extern void moby_set_controller_speed_limits(void *,float,float,float,float);
 extern void joba_shot_spawn_smoke(void *);
 extern CollisionHit g_collision_l11_result;
-extern SoundVoices g_sound_state;
 /* Whether the moby hit belongs to the same class as this one's owner. */
-static inline int func_IsOwnerClass(char *hit,JobaShot2Vars *vars) {
+static inline int func_IsOwnerClass(Moby *hit,JobaShot2Vars *vars) {
  int same=0;
- if(hit && vars->unbreakable)same=*(s16 *)(hit+0xAA)==*(s16 *)(((char *)vars->unbreakable)+0xAA);
+ if(hit && vars->unbreakable)same=hit->oclass==*(s16 *)(((char *)vars->unbreakable)+0xAA);
  return same;
 }
 extern VecQuad g_identity_l11_matrix;
@@ -56,7 +53,8 @@ extern Vec3f g_joba_shot_fade_color;
 /* Per-frame update of a flying shot (moby class 3616): it bounces off walls, fades its colour, explodes with damage when done, and drops out if it falls below the floor. */
 void joba_shot_update(Moby *moby) {
  JobaShot2Vars *pvars=moby->pvars;
- char *center,*voice;
+ char *center;
+ VoicePoolRow *voice;
  union { struct { float a[4],b[4],c[4]; } v; char damage[48]; } scratch;
  float f; int i,n; unsigned int red,green,blue;
  /* States: 0 set up, 2 and 3 flying (3 is rising after a bounce), 4 color fade, 5 climbing and
@@ -153,7 +151,7 @@ void joba_shot_update(Moby *moby) {
    coll_process_hit(g_joba_shot_hit_damage,moby->position,16,moby,scratch.damage);
    moby->collision=0;moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(moby,1,-1);
   if(snd_is_voice_playing_for_owner(moby,pvars->sound)) {
-   int sound=pvars->sound;if(sound!=-1){voice=VOICE_ROW(sound);if((char *)((VoicePoolRow *)voice)->voice.moby==moby&&((VoicePoolRow *)voice)->voice.state)snd_stop_voice(sound);}
+   int sound=pvars->sound;if(sound!=-1){voice=VOICE_ROW(sound);if((char *)voice->voice.moby==moby&&voice->voice.state)snd_stop_voice(sound);}
    pvars->sound=-1;
   }return;
   }

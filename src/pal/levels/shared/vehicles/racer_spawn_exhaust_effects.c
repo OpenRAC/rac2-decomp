@@ -1,6 +1,8 @@
-#include "names.h"
-/* func_PAL_L04_00410920, the PAL copy of func_L04_0040C368: the same C, where rename func_0033BB18 becomes func_002A7878. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/audio.h"
+/* func_PAL_L04_00410920, the PAL copy of func_L04_0040C368: the same C, where rename func_0033BB18 becomes func_002A7878. */
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -8,13 +10,6 @@
 extern const VecQuad g_exhaust_effect_offsets[3];
 extern unsigned char g_exhaust_effect_params_a[], g_exhaust_effect_params_b[];
 extern int g_exhaust_fade_timer __attribute__((sda));
-extern SoundVoices g_sound_state;
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_add_random_offset(void *, float);
-extern float math_random_float_range(float, float);
-extern void *part_spawn_object_relative_particle(void *, void *, void *, void *, int);
-extern void snd_stop_voice(int);
 
 /* Spawns the exhaust particles at the three exhaust points of the bike; the amount and speed grow
    with the engine strength and fade out when the bike idles (PAL). */
@@ -49,13 +44,13 @@ void racer_spawn_exhaust_effects_pal(unsigned char *self)
         if (scale > 1.0f) scale = 1.0f;
         else if (scale < 0.5f) scale = 0.5f;
         {
-            unsigned char *moby = object;
+            Moby *moby = object;
 
             for (i = 0; i < 3; i++) {
                 if (i == 1) parameters = g_exhaust_effect_params_b;
                 else parameters = g_exhaust_effect_params_a;
-                matrix_mul_vec3(point, &offsets[i], moby + 0xc0);
-                FastVecAdd(point, point, moby + 0x10);
+                matrix_mul_vec3(point, &offsets[i], moby->rot_rows);
+                FastVecAdd(point, point, moby->position);
                 point[3] = 0.0f;
                 qcopy(first, point);
                 qcopy(second, point);

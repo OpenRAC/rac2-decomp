@@ -1,39 +1,22 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "pvars/siberius_entity_sender.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
 extern float coll_get_ground_distance_below(void *, void *, void *);
-extern char *moby_get_private_value_2(void *);
-extern int IsPointInCuboid(void *, int);
-extern int flag_is_third_pending_set(void *);
-extern void moby_set_state(void *, int, int);
-extern int flag_set_first_pending(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int fast_dec_word_timer(void *);
 extern unsigned char *entity_find_last_idle_member(int, int *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern int coll_test_point(void *, float, int, void *);
 extern void entity_send_and_shrink(void *, void *, void *, int);
-extern int PlayMobySound(int, int, void *);
-extern float ApproachValue(void *, float, float);
-extern float FastAddRotations(float, float);
 extern void gfx_add_draw_callback_first(void (*)(char *), void *);
 extern void entity_draw_glow_disc(char *);
-extern int math_random_int_below(int);
-extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float math_random_float_range(float, float);
-extern int FastTweenColor(int, int, float);
-extern int math_random_int_range(int, int);
-extern float IntToFloat(int);
 extern void *part_spawn_hero_relative(void *, void *, int, float, int, int, int);
 typedef struct Collision1310 { char pad[0x18]; void *object; } Collision1310;
 extern Collision1310 g_collision_l07_result;
@@ -66,12 +49,12 @@ void entity_sender_update_pal(Moby *moby)
             moby->position[2] = height;
         }
         vars->unk_20=-1;
-        if (g_collision_l07_result.object && moby_get_private_value_2(g_collision_l07_result.object))
+        if (g_collision_l07_result.object && moby_get_ride(g_collision_l07_result.object))
             vars->platform=(int)g_collision_l07_result.object;
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if (IsPointInCuboid(&g_hero.motion,vars->cuboid_index) || flag_is_third_pending_set(moby)) moby_set_state(moby,2,-1);
+        if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index) || flag_is_third_pending_set(moby)) moby_set_state(moby,2,-1);
         break;
     case 2:
         if (flag_set_first_pending(moby) && moby->next_seq!=1) anim_start_blended_pal(moby,1,0,17);

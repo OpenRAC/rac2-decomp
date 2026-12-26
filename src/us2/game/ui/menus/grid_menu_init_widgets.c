@@ -2,6 +2,9 @@
 #include "structs/ui_us2.h"
 #include "structs/weapon_row.h"
 #include "enums/item_id.h"
+#include "game/particles.h"
+#include "game/text.h"
+#include "game/audio.h"
 
 extern void *F449e2f67_FUN_003361A8(char *menu);
 extern char *F449e2f67_FUN_00336968(char *menu);
@@ -28,16 +31,11 @@ char *item_screen_construct_us2(UiItemScreen *menu)
 }
 
 
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
-extern void sprite_init(void *, void *, void *);
 extern void label_init_us2(void *, void *, void *);
 extern int *widget_get_colors(void *);
 extern void label_set_alignment(void *, int);
 extern void widget_set_scale(void *, float, float, float, float);
-extern void sprite_set_image(void *, void *, int);
-extern void icon_init(void *, void *, void *);
-extern char *GetLocalizedString(int);
 extern void label_set_text(void *, int);
 extern int item_screen_update_us2();
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[], g_menu_widget_desc_third[], g_menu_widget_desc_fourth[], g_menu_frame_desc[], g_menu_panel_desc[];
@@ -244,7 +242,6 @@ void item_screen_move_small_group_us2(UiItemScreen *state, unsigned int buttons)
 }
 
 
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern short g_grid_menu_choice_value;
 
 /* Moves the cursor between the four groups from the pad buttons and stores the chosen value. */
@@ -278,9 +275,7 @@ void item_screen_move_single_us2(UiItemScreen *menu, unsigned int buttons)
 /* func_US2_00345298, the v2.00 copy of func_00344378: the same lookup, where mode 2 has its own
    case: at index 7, with flag 0x31 set and flag 7 clear, it reads entry 0x31. The shared body is
    reached by goto, and the one `return 0` follows that case, because retail keeps both there. */
-extern u8 g_item_slot_to_record[];
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
-extern WeaponRow g_weapon_table[];
 typedef struct { int v[4]; } Ids;
 extern Ids g_grid_menu_text_ids;
 

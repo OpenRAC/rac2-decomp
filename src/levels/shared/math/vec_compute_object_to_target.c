@@ -1,19 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 
 /* The 128-bit unit the group copy needs. */
 
-extern float *moby_get_private_value_0(char *);
-
-extern void FastVecScale(void *, void *, f32);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern void vec_scale_to_length(void *, void *, f32);
 
 /* Fetches the record the caller names, then either builds a vector from the
    object's own fields or copies the object's second vector, and hands the
@@ -24,7 +17,7 @@ void vec_compute_object_to_target(Moby *object, char *target, char *result, f32 
     char buf[32];
     float *record;
 
-    record = moby_get_private_value_0(object);
+    record = moby_get_target_info(object);
     if (record != 0) {
         FastVecScale(buf + 0x10, object->rot_rows[2], *(f32 *)((char *)record + 0x10));
         FastVecAdd(buf, object->position, buf + 0x10);

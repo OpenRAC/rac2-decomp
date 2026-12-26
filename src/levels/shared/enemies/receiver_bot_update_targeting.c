@@ -2,6 +2,12 @@
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/hero.h"
 
 /* Typed views cover the fields this update reads; unknown fields retain their offsets. */
 typedef union {
@@ -26,29 +32,13 @@ extern int g_receiver_targeting_frames __attribute__((sda));
 extern float g_receiver_targeting_distance __attribute__((sda));
 extern float g_enemy_smooth_time;
 extern int shooter_init(void *);
-extern void DeleteMoby(void *);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern void moby_update_eased_node(void *,void *,int,float,float);
-extern int moby_apply_damage_to_object(void *,void *,int);
 extern void moby_apply_pending_speed_limits(void *);
 extern void shooter_flag_group(void *,int);
-extern void SetDeathBits(void *,int,int);
 extern void spawner_activate_nearest_enemy(void *);
-extern void moby_set_state(void *,int,int);
 /* EE argument banks preserve the pointer/index/point/force and range/height
  * orders while this declaration places the range pair before the optional point. */
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
-extern int flag_is_third_pending_set(void *);
 extern void level_store_value_pair(int,int);
-extern void SetCamera5Pose(void *,void *,int,int,int);
-extern void object_copy_vector_to_selected(void *);
-extern void cam_set_state_rotation(void *);
-extern s32 hero_l18_set_move_state(int,int);
-extern float vec_distance_xy(void *,void *);
-extern void moby_set_flag_bit(void *,int);
-extern void moby_start_or_forward_anim(void *,int,int,float);
-extern int TryClaimNotice(int,int,int);
 /* Refreshes targeting and combat reactions, including the player capture transition. */
 void receiver_bot_update_targeting(Moby *moby) {
     ReceiverBotVars *state = moby->pvars;
@@ -66,10 +56,10 @@ void receiver_bot_update_targeting(Moby *moby) {
     }
     if (!(state->spawn_kind & 0x80) || moby->oclass != MOBY_CLASS_RECEIVER_BOT) {
         state->head_turn.scale = 0.0f;
-        moby_update_eased_node(moby, &state->head_turn,4,1.0f,1.0f);
+        joint_turn_update(moby, &state->head_turn,4,1.0f,1.0f);
     } else if (g_player_bolts[0x4F]) {
         state->head_turn.scale = 0.5f / g_enemy_smooth_time;
-        moby_update_eased_node(moby,&state->head_turn,4,1.0f,1.0f);
+        joint_turn_update(moby,&state->head_turn,4,1.0f,1.0f);
     }
     if (moby->behavior != RECEIVER_BOT_IS_CONTROLLED && moby->command != 1 && moby->behavior != RECEIVER_BOT_IS_TAKEN && !g_hero_frozen_flag && g_hero.state.current != HERO_STATE_STAND_STILL) {
         hit = moby_apply_damage_to_object(moby,&state->reaction,0);

@@ -1,19 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
 /* Fuse an object with up to three linked objects: record each link, its offset and
    relative angles in the inverse frame, then reset the object to the new pose.
    The object fields are written as expressions at each use. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 extern int moby_pack_handle(char *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_pack_to_word(float *, int *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void mat_get_euler_angles(float *, float *);
-extern void euler_rotation_basis(void *, void *);
 
 typedef struct {
     char pad00[0x10];

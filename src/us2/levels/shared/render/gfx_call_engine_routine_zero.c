@@ -1,7 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
-typedef long s64;
 extern void menu_draw_pause_panels(s64);
 
 /* calls the measured callee with zero */

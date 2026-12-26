@@ -1,23 +1,20 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/hero.h"
+#include "game/math.h"
+
 #include "pvars/notak_path_gunner.h"
 #include "structs/moby.h"
 
-extern void moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern int math_random_int_range(int, int);
-extern int PlayMobySound(int, int, char *);
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[];
 extern char *g_path_list[];
-extern float path_l01_compute_segment_lengths(char *);
-extern void FastMemSet(char *, int, int);
 extern int actor_choose_path_goal(char *);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
 extern void trigger_linked_object(char *);
-extern void math_update_wrapped_angle_offset(char *, char *, char *, float, float, float);
-extern void moby_scale_owner_words_by_angles(char *, char *, char *, float, float, float);
 
 /* Sets up the path follower the first time, then handles its hits and keeps its turning in step (PAL: 50 Hz timings). */
 int follower_init_and_check_hits_pal(Moby *obj)
@@ -63,7 +60,7 @@ int follower_init_and_check_hits_pal(Moby *obj)
         if ((unsigned int)(hit - 4) < 2) moby_set_state((char *)obj, 8, -1);
     }
     if (state->reaction.flags & 3) obj->collision = 0;
-    math_update_wrapped_angle_offset((char *)obj, (char *)state + 0x280, (char *)state + 0x284, .3f, 0.027925273f, -1);
-    moby_scale_owner_words_by_angles((char *)obj, (char *)state + 0x288, (char *)state + 0x28C, .1047197655f, 0.0062831864f, 0.007330384f);
+    moby_bob((char *)obj, (char *)state + 0x280, (char *)state + 0x284, .3f, 0.027925273f, -1);
+    moby_wobble((char *)obj, (char *)state + 0x288, (char *)state + 0x28C, .1047197655f, 0.0062831864f, 0.007330384f);
     return 0;
 }

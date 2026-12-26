@@ -1,9 +1,15 @@
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "vector_math.h"
 /* func_PAL_L13_004280E8, the PAL copy of func_L13_004230B0: the same C, where rename func_L00_002D70A0 becomes func_PAL_L00_002D7850; expr 0.016666668f becomes 0.02f; scale I(d,0x74); scale I(d,0x78); lit 6 becomes 5. */
 /* Update the vertical platform, its motion sound, and its pulsing tint.
  * State 1 checks the automatic height transitions after handling its trigger.
  */
-#include "common.h"
 #include "pvars/boldan_vertical_platform.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -12,16 +18,7 @@
 extern SoundVoices g_sound_state NOT_SDA;
 extern u8 *g_hit_l13_result;
 extern int g_game_l13_frame_counter MACRO_ADDR;
-extern void snd_stop_voice(int);
-extern int hero_is_current_selected_id(void *);
 extern u8 *cam_alloc_override_slot_pal(int);
-extern void cam_end_override(void *);
-extern void moby_set_state(void *,int,int);
-extern int coll_test_point(void *,int,void *,float);
-extern int PlayMobySound(int,int,void *);
-extern float math_step_value_toward_target(float *,float *,float,float,float,float);
-extern void FastVecSub(void *,void *,void *);
-extern void mat_combine_and_store(void *,void *,void *,void *);
 void UpdateBoldanVerticalPlatform_pal(Moby *moby) {
     BoldanVerticalPlatformVars *vars=moby->pvars;
     u8 old_pos[16] __attribute__((aligned(16)));
@@ -119,5 +116,5 @@ void UpdateBoldanVerticalPlatform_pal(Moby *moby) {
     color=(fade<<8)|0x7F000000;
     moby->glow_color=(fade<<16)|color|fade;
     FastVecSub(delta,moby->position,old_pos);
-    mat_combine_and_store(&vars->ride,delta,old_rot,moby->rot);
+    moby_ride_from_poses(&vars->ride,delta,old_rot,moby->rot);
 }

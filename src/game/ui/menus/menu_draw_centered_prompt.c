@@ -1,11 +1,10 @@
 #include "common.h"
+#include "game/text.h"
+#include "game/gameplay.h"
 
 extern void SetupGifPaging(int);
 extern void resident_tab_screen_draw(void);
 extern float g_hud_scale[] __attribute__((sda));
-extern char *GetLocalizedString(s32);
-extern int text_draw_centered_small(int, int, u64, u8 *, int);
-extern void DoGifPaging(void);
 
 /* Draw the centered panel text in scaled screen coordinates. */
 int help_page_draw(void)

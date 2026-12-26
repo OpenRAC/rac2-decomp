@@ -2,6 +2,8 @@
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -16,7 +18,6 @@
  */
 extern void SetupGifPaging(long);
 
-extern void DoGifPaging(void);
 
 void SetupGifPaging(long);
 
@@ -57,12 +58,10 @@ long widescreen_page_draw(void)
   return 0;
 }
 
-extern PadState g_pad_state;
 extern MenuSystem g_menu_system;
 extern UiState *g_ui __attribute__((sda));
 extern int resident_list_page_update(int);
 extern int list_page_get_selected_record(int);
-extern void menu_start_action(int);
 
 /* Handles button input for a menu page and, if the preview button is pressed, sends the selected entry as a menu message. */
 int old_options_page_update(void)

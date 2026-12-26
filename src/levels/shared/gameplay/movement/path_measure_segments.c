@@ -1,8 +1,6 @@
 #include "common.h"
+#include "vector_math.h"
 
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *, void *, float);
 
 /* Measures a path of 2D points: for each segment it stores the length, the direction and where the segment starts, and it gives the total length. */
 void path_measure_segments(int n, int (*pts)[2], float (*dirs)[4], float *lens, float *starts, float *total)

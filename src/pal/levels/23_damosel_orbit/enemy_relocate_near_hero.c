@@ -1,23 +1,20 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/moby.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern char g_hero_position[];
-extern char g_hero[];
 extern char *g_hero_moby;
 extern int g_enemy_relocate_slot_count __attribute__((sda));
 extern int g_boss_part_index __attribute__((sda));
 extern int g_enemy_relocate_count __attribute__((sda));
 extern void *D_L23_002AB170[];
 extern void mothership_project_point_onto_surface(char *, float);
-extern int math_random_int_below(int);
 extern void boss_find_nearest_path_point(char *, char *, int);
 extern void enemy_reset_calm(char *);
-extern void moby_set_state(char *, int, int);
-extern void moby_play_anim_and_link(char *, int, int, int, int, float);
 
 /* Eight ways to place the offset vector v[6] (which of the two vectors at 0xC0 and 0xD0 of the
    target, or the average of two of them), picked by func_002A77E0(8). The dispatch reads the
@@ -49,7 +46,7 @@ c3:
     FastVecScale((char *)&v[6], g_hero_moby + 0xD0, -50.0f);
     goto tail;
 c4: {
-    char *b = g_hero;
+    char *b = ((u8 *)&g_hero);
 
     FastVecScale((char *)&v[4], *(char **)(b + 0x2290) + 0xD0, 50.0f);
     FastVecScale((char *)&v[2], *(char **)(b + 0x2290) + 0xC0, 50.0f);
@@ -58,7 +55,7 @@ c4: {
     goto tail;
 }
 c5: {
-    char *b = g_hero;
+    char *b = ((u8 *)&g_hero);
 
     FastVecScale((char *)&v[2], *(char **)(b + 0x2290) + 0xC0, 50.0f);
     FastVecScale((char *)&v[5], *(char **)(b + 0x2290) + 0xD0, -50.0f);
@@ -67,7 +64,7 @@ c5: {
     goto tail;
 }
 c6: {
-    char *b = g_hero;
+    char *b = ((u8 *)&g_hero);
 
     FastVecScale((char *)&v[5], *(char **)(b + 0x2290) + 0xD0, -50.0f);
     FastVecScale((char *)&v[3], *(char **)(b + 0x2290) + 0xC0, -50.0f);
@@ -76,7 +73,7 @@ c6: {
     goto tail;
 }
 c7: {
-    char *b = g_hero;
+    char *b = ((u8 *)&g_hero);
 
     FastVecScale((char *)&v[3], *(char **)(b + 0x2290) + 0xC0, -50.0f);
     FastVecScale((char *)&v[4], *(char **)(b + 0x2290) + 0xD0, 50.0f);

@@ -1,6 +1,9 @@
-#include "names.h"
-/* func_PAL_L00_003F5068, the PAL copy of func_L00_003F0CC8: the same C, where rename func_0032B598 becomes func_PAL_0032CDB0; rename func_0032ABC0 becomes func_PAL_0032C3B0; rename func_0032AA30 becomes func_PAL_0032C220. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+/* func_PAL_L00_003F5068, the PAL copy of func_L00_003F0CC8: the same C, where rename func_0032B598 becomes func_PAL_0032CDB0; rename func_0032ABC0 becomes func_PAL_0032C3B0; rename func_0032AA30 becomes func_PAL_0032C220. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -13,7 +16,6 @@
    entry, scales each record's pair of floats and asks the slot manager to refresh
    them, then folds the two level globals into the table's offset. */
 
-extern float FastAddRotations(float a0, float a1);
 
 /* func_L00_003EFA98 and func_L00_003EFD00: two 64-face quad renderers. Each builds a textured
    packet from the level's $gp tuning words, scales a diagonal matrix by the object's size, and
@@ -21,8 +23,6 @@ extern float FastAddRotations(float a0, float a1);
    the object's basis (0xC0) and position (0x10) plus an offset, and draws the quad. */
 
 extern Vec4 g_quad_sphere_vertices[];
-extern void FastVecAdd(void *, void *, void *);
-extern float IntToFloat(int);
 /* One 0x30-byte joint of the chain func_L00_003F5870 lays out. */
 /* Places one joint of a table entry's chain at `position`: its angle, length and two
    rates come from level tuning values, then func_L00_003F5870 lays out its offset and
@@ -49,30 +49,15 @@ extern float g_lightning_burst_angles[137][2];
 extern char *g_area_hit_targets[];
 extern Light g_light_table[];
 extern int g_lightning_burst_object __attribute__((sda));
-extern float math_random_angle(void);
-extern float IntToFloat(int);
-extern float math_square(float);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern void FastVecSub(Vec4 *, const Vec4 *, const Vec4 *);
-extern void vec_scale_to_length(Vec4 *, const Vec4 *, float);
 extern int CollLine(Vec4 *, Vec4 *, int, char *, int);
 extern void part_claim_lightning_bolt_pal(char *, Vec4 *, int);
 extern void part_claim_debris_piece_pal(char *);
-extern int fast_dec_word_timer(int *);
 extern int coll_process_hit(Vec4 *, int, char *, HitInfo *, float);
 extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
-extern void QueueMobyImpact(char *, HitInfo *);
 /* Retail passes the object in $a0 although the matched definition in src/game/hero/hero_check_hit_by_object.c
    takes no parameters, so this caller declares it without a prototype. */
 extern void math_init_random_direction_table();
 extern void part_init_trail_sparkle_pairs_pal(void *);
-extern void DeleteMoby(void *);
-extern void gfx_free_point_light(int);
-extern float FastCos(float);
-extern int FloatToInt(float);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void euler_rotation_basis(Vec4 *, const Vec4 *);
 extern void part_update_debris_pieces(int);
 extern void part_update_trail_nodes(s8 *);
 extern void part_update_lightning_bolts(char *);

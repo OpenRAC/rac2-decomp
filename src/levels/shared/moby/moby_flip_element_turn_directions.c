@@ -1,5 +1,5 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/and_dispatch.h"
 #include "pvars/chickenbot.h"
 #include "pvars/projectile3.h"
@@ -10,6 +10,13 @@
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyHasVars {
@@ -54,40 +61,17 @@ typedef struct MobyAttachVars {
     /* 0x18 */ s32 child_18;
 } MobyAttachVars;
 
-extern void vec_clear_128(void *);
-extern void vec_random_direction(void *, float, float);
-
-extern void DeleteMoby(void *);
 
 extern int FastDecTimer(void *);
 
-extern void FastVecSub(float *, const float *, const float *);
 
 extern void vec_transform_by_object_or_given(unsigned char *, unsigned char *, unsigned char *, int);
 
-extern float fast_arc_tan(float, float);
 
-extern float vec_length_xy(char *);
-
-extern float math_random_float_range(float, float);
-
-extern float math_random_angle(void);
-
-extern float FastCos(float);
-
-extern float FastSin(float);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern void moby_update_eased_node(void *, void *, int, float, float);
-
-extern void value_set_and_smooth(void *, void *, int, float, int);
+extern void joint_turn_set_cheat_scale(void *, void *, int, float, int);
 
 extern void vec_subtract_vec4(void *, void *, void *);
 
-extern void vec_scale_to_length(char *, char *, float);
-
-extern float FastVecDot(void *, void *);
 
 extern char *g_route_polygons[];
 
@@ -103,7 +87,6 @@ extern float func_00283BE0_7(float, float);
 
 extern void func_002833F0_2(void *, void *);
 
-extern int snd_play_from_class_bank(int, int, void *, int);
 
 extern void *func_801234F0(float);
 
@@ -113,19 +96,6 @@ extern void hero_start_target_state(void *, int, float);
 
 extern char g_str_angles_debug[];
 
-extern void SetDeathBits(void *, int, int);
-
-extern void data_set_small_value_and_refresh(int, int);
-
-extern f32 fade_reduce_value(float);
-
-extern int PadPressedWithin(int, int, int);
-
-extern void moby_set_state(void *, int, int);
-
-extern s32 snd_resume_music_stream(void);
-
-extern void anim_start_blended(void *, int, int, int);
 
 extern void UpdateRotatingBouncingEffect(void);
 
@@ -133,35 +103,23 @@ extern void gfx_add_draw_callback_third(void *, void *);
 
 extern void part_spawn_fading_spark(void);
 
-extern int moby_aim_at_target_offset(char *, char *);
 
-extern int moby_l01_turn_toward_target(char *, char *);
-
-extern int moby_turn_toward_target_and_step(char *, float *, float);
-
-extern MusicStreamState g_music_state;
 
 extern int g_tether_lock_active __attribute__((sda));
 
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 
 extern long long GetEffectTextureDescriptor(char *);
 
-extern float vec_distance_xy(void *, void *);
-
-extern int IsPointInCuboid(void *, int);
 
 /* The level's three trigger boxes and the point they hold. */
 extern char g_trigger_boxes[];
 
 extern char g_hero_position[];
 
-extern void euler_to_matrix(float *, float *);
 
 extern void draw_world_quad(char *, float *, int);
 
 /* The emitter table in the boot's resident memory, a ring of 0x70-byte records. */
-extern SoundVoices g_sound_state;
 
 /* The level's own emitter counter, in the level's data. */
 extern int g_snd_emitter_cooldown __attribute__((sda));
@@ -172,21 +130,6 @@ extern void part_spawn_puff_at_moby(void *);
 
 extern void moby_push_nearby_sideways(void *);
 
-extern void moby_update_attached_transforms(void *, void *);
-
-extern void multiply_matrix3x3(void *, void *, void *);
-
-extern void copy_matrix_rotation(void *, void *);
-
-extern void mat_get_euler_angles(float *, float *);
-
-extern int PlayMobySound(int, int, char *);
-
-extern int snd_is_voice_playing_for_owner(int, int);
-
-extern void snd_stop_voice(int);
-
-extern int fast_dec_word_timer(void *);
 
 /* The packet reset, which the levels place in two copies: the one this function calls
    differs from level to level. */
@@ -270,11 +213,7 @@ void moby_flip_element_turn_directions(Outer *outer)
 extern char g_camera_l02_position[];
 /* Two-float interface of the range RNG; other callers in this unit use an older declaration. */
 extern float func_002A7878_range(float, float) __asm__("func_002A7878");
-extern int math_random_int_below(int);
-extern float math_random_signed_float_range(float, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-extern int FloatToInt(float);
 
 /* Emits paired particles with opposite spin and randomized velocities. */
 void part_l02_spawn_spinning_pairs(float *pos, int count) {
@@ -282,7 +221,7 @@ void part_l02_spawn_spinning_pairs(float *pos, int count) {
     float size, angle;
     int i;
     int sign;
-    char *particle;
+    Particle *particle;
     FastVecSub(direction, (float *)g_camera_l02_position, pos);
     vec_scale_to_length((char *)offset, (char *)direction, 0.3f);
     direction[2] = 0;
@@ -303,9 +242,9 @@ void part_l02_spawn_spinning_pairs(float *pos, int count) {
         pos[1] += math_random_signed_float_range(0, 0.15f);
         pos[2] += math_random_signed_float_range(0, 0.15f);
         particle = part_spawn_ground_effect(origin, 60, size * 0.1f, size, 0xDDFF1010, 0, sign, velocity, 0, 0.002f);
-        if (particle) particle[9] = FloatToInt(4.0f) + 0x70;
+        if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
         particle = part_spawn_ground_effect(origin, 60, size * 0.07f, size * 0.7f, 0xDDFF1010, 1, -sign, velocity, 0, 0.002f);
-        if (particle) particle[9] = FloatToInt(4.0f) + 0x70;
+        if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
 
@@ -367,8 +306,6 @@ int moby_is_hero_inside_trigger_boxes(Moby *moby)
     return 0;
 }
 
-extern int moby_count_group_not_in_state(int, int);
-extern float FastAddRotations(float, float);
 /* (a, b, phase) with its float first: the EE passes each bank in order. */
 extern u32 PulseColor(float, u32, u32);
 extern void gfx_pack_render_command_fields(void *, u32, int, int, int);
@@ -472,7 +409,6 @@ void turret_l02_aim_at_hero(char *moby) {
    placement-table address reloads; the body itself reads no $gp data). */
 
 extern int g_group_max_index __attribute__((sda));
-extern float fast_vec_dist(void *, void *);
 
 typedef struct L02NearObject {
     char pad[0x21];
@@ -538,7 +474,6 @@ void moby_delay_group_except_nearest(L02NearObject *owner)
 typedef int L02Word;
 
 extern L02Word g_group_max_index __attribute__((sda));
-extern int math_random_int_range(int, int);
 
 typedef struct L02GroupObject {
     char pad[0x21];
@@ -615,12 +550,8 @@ void moby_set_group_state_timer(unsigned char *owner) {
 extern int g_current_map_index[] __attribute__((sda));
 extern char *g_enemy_init_table __attribute__((sda));
 extern char g_arena_anchor_pos[] __attribute__((sda));
-extern float coll_get_ground_distance_below(void *, void *, void *);
-extern void moby_update_ground_check(void *);
-extern int moby_apply_damage_to_object(void *, void *, int);
 extern void chickenbot_alert_group(void *);
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
-extern void gravity_get_up_direction(void *, void *, int);
 
 /* Sets up an enemy when it first appears, with its speed, size and turn limits. Then it checks hits and plays its starting animation. */
 void enemy_init(Moby *obj) {
@@ -729,8 +660,8 @@ void moby_reset_turn_place(Moby *moby) {
     if (counter <= 0xFFFE)
         moby->state_time = counter + 1;
     sub_obj = vars + 0x260;
-    moby_update_eased_node(moby, sub_obj, 0, 0.03f, 0.3000000119209289550781250f);
-    value_set_and_smooth(moby, sub_obj, 0, 1.79999995231628417968750f, 1);
+    joint_turn_update(moby, sub_obj, 0, 0.03f, 0.3000000119209289550781250f);
+    joint_turn_set_cheat_scale(moby, sub_obj, 0, 1.79999995231628417968750f, 1);
 }
 
 /* Defined in L02_003CEA28.c. */
@@ -825,11 +756,6 @@ typedef struct L02PairWord {
 
 extern L02PairWord g_chickenbot_color_pair;
 
-extern float FastAddRotations(float, float);
-
-extern int FastTweenColor(int, int, float);
-
-extern void moby_transform_joint_point(char *, int, void *);
 
 extern void gfx_add_draw_callback_first(void *, void *);
 
@@ -907,10 +833,7 @@ typedef struct {
 
 extern L02Ranges_CF1B8 g_puff_count_ranges;
 
-extern void vec_clear_128(void *);
-extern int math_random_int_below(int);
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
-extern void vec_random_direction(void *, float, float);
 
 /* Spawns two small effect puffs at the object, one on the spot and one a little below. */
 void part_spawn_two_puffs(Moby *self)
@@ -1118,7 +1041,7 @@ void moby_reset_scale_switch_state3(Moby *moby) {
 }
 
 /* Calls the shared helper with the number 10000. */
-void moby_call_helper_10000(void) {
+void fade_reduce_by_10000(void) {
     fade_reduce_value(10000.0f);
 }
 
@@ -1193,7 +1116,7 @@ void gfx_draw_aimed_effect_packet(char *pos, int color_low, int alpha, char *res
 
 /* Below 6000 in the low half-word, while the high one reads three. */
 /* Calls a helper when the player's two values hit a certain setting. */
-void moby_check_hero_values_call_helper(void) {
+void snd_resume_stream_if_ready(void) {
     if (g_music_state.secondary.state == STREAM_READY && g_music_state.secondary.track < 0x1770)
         snd_resume_music_stream();
 }

@@ -1,5 +1,5 @@
-#include "include_asm.h"
 #include "common.h"
+#include "game/gameplay.h"
 
 typedef struct {
     s32 offset;
@@ -33,8 +33,6 @@ typedef struct {
 extern StreamBank g_copy_setup_data;
 extern u8 *g_sound_bank_buffer MACRO_ADDR;
 
-extern void FlushCache(int);
-extern int sceSifSetDma(SifDma *, int);
 extern int sceSifDmaStat(int);
 extern int load_start_disc_read_with_callback(void *, int, int, void (*)(int *, int), StreamLoad *);
 extern void load_release_class_cache_slot(int *p, int a1);

@@ -435,7 +435,7 @@
 #define g_tweak_item_ptrs                    D_L30_00260E30
 #define g_tweak_item_labels                  D_L30_00260EB0
 #define g_tweak_item_ranges                  D_L30_00260F30
-#define g_item_l30_material_table            D_L30_002693F0
+#define g_weapon_l30_table                   D_L30_002693F0
 #define g_museum_row_payload                 D_L30_0028DE60
 #define g_museum_source_entries              D_L30_002923A0
 #define g_track_slot_table                   D_L30_0029D0E0

@@ -1,16 +1,14 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/world_quad.h"
+#include "vector_math.h"
+#include "game/render.h"
 extern float g_flare_source_scale __attribute__((sda)), g_flare_axis_scale __attribute__((sda));
 extern int g_flare_color_default __attribute__((sda)), g_flare_color_alt __attribute__((sda)), g_flare_l00_texture_id __attribute__((sda));
 extern float g_flare_source_matrix[4][4] __attribute__((sda));
 extern float g_arc_fade_scale MACRO_ADDR;
 extern char g_camera_l00_position[];
 extern void FastVecScale(void *, void *, float), FastVecAdd(void *, void *, void *);
-extern u64 GetEffectTextureDescriptor(s32);
-extern s32 math_random_int_below(s32);
-extern float IntToFloat(s32);
-extern int FloatToInt(float);
 extern void FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float), FastVecCross(void *, void *, void *);
 extern void transform_vector(void *, void *, void *), draw_world_quad(void *, void *, int);
 /* Builds a camera-facing quad around a point on the actor's local axis. */

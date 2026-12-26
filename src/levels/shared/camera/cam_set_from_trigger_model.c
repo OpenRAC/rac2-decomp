@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 typedef struct {
     char pad0[0x10];
@@ -36,11 +37,6 @@ typedef struct {
     short idx;
 } Self;
 
-extern float math_fabs(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
 extern RecordView *g_camera_def_table;
 extern float g_cam_trigger_model_param_a __attribute__((sda));
 extern float g_cam_trigger_model_param_b __attribute__((sda));

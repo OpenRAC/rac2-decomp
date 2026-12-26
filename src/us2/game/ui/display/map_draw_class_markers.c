@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/ui.h"
 
 /* func_US2_00298AA8: new in USA v2.00, no v1.01 counterpart. On levels 8 and 19 it pulses a marker
  * on the map (an arrow with a shadow, or an icon) over every moby of the classes the level lists. */
@@ -20,8 +21,6 @@ extern s32 g_screen_line_offset __attribute__((sda));
 
 /* The callers load all five arguments, though this body reads only the two pointers. */
 extern int GetSpecialMapCoordinates(float x, float y, float *u, float *v, int level);
-extern void map_convert_world_to_map_position(float x, float y, float *u, float *v, int level);
-extern int GetIconFrame(int key, int index);
 extern void DrawHudSpriteSubpixel(int icon, int x, int y, int w, int h, int alpha, unsigned int color);
 extern void gfx_draw_screen_line(int x0, int y0, int x1, int y1, u64 color, int flags);
 

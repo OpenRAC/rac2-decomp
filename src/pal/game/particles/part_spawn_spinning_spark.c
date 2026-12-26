@@ -1,15 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_PAL_002BE9A8, the PAL copy of func_002BDCE8: the same C, where 10 becomes 8, 30 becomes 25,
    and the spin is multiplied by 1.2f, written out in each arm of its sign test. */
-#include "common.h"
 #include "structs/vector.h"
 
 extern char *part_alloc(int);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
 extern unsigned char *g_part_tex_trail;
 
 /* Spawns a spinning spark near position (jittered by up to jitter on each axis)

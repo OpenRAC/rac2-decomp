@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -44,15 +46,8 @@ extern unsigned char g_gauge_palette_ptr[4] __attribute__((sda));
 extern int g_low_health_blink_timer __attribute__((sda));
 extern int g_screen_height;
 extern unsigned g_palette_copy[];
-extern void gfx_append_vectors_to_packet(int, int, unsigned long, int, unsigned long);
 extern unsigned long tex_get_effect_descriptor_us2(int);
-extern int FloatToInt(float);
 extern float FastVecLength(void *), math_fabs(float), FastAddRotations(float, float);
-extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, unsigned long, unsigned long);
-extern void AppendRotatedSpriteQuad(float, float, float, float, float,
-                              int, int, unsigned long, int, int, int, int, float, float);
-extern char *GetLocalizedString(int);
-extern int text_draw_centered_medium(int, int, unsigned long, int, int);
 static __inline__ unsigned long PackGaugeFlag(unsigned long flags,
                                               unsigned char value, int shift)
 {

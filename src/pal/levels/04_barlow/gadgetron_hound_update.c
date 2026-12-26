@@ -1,4 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 /* func_PAL_L04_00451F20, the PAL copy of func_L04_0044C598: the same C at 50 Hz. Timers and rates
  * are rescaled, and the three random waits go from x*60 to (x*300+2)/6 frames.
  */
@@ -7,7 +14,6 @@
  * references to its base. Integer and FP arguments to func_002A7CA0 retain their
  * order within each EE register bank.
  */
-#include "common.h"
 #include "pvars/gadgetron_hound.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -17,33 +23,17 @@ extern int g_current_map_index __attribute__((sda));
 extern char *g_moby_l04_pool[] __attribute__((sda));
 extern float g_hound_chase_range __attribute__((sda)), g_hound_move_speed __attribute__((sda));
 extern void barlow_enemy_update_common_pal(char *);
-extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern void anim_start_immediate(char *,int,int);
-extern int fast_dec_word_timer(int *);
 extern int FastDecTimer(short *);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int,int);
-extern float math_random_float_range(float,float);
-extern int FloatToInt(float);
-extern unsigned int moby_dispatch_action_by_kind(void *,void *);
 extern void SetDeathBits_pal(void *,int,int);
-extern void part_queue_moby_for_glow(void *,int,int);
-extern float ApproachValue(float *,float,float);
 extern void moby_wander_around_home_point_pal(void *,void *,float,float);
-extern float fast_arc_tan(float,float);
-extern float FastAddRotations(float,float);
 extern float MobySpringTurn(void *,float,float *,float,float,float);
-extern float vec_distance_xy(void *,void *);
 extern int math_is_value_within_step_pal(char *,float);
-extern int PlayMobySound(int,int,char *);
 extern int coll_test_hit_at_bone(float,float,float,void *,int,int,int,int,int);
 extern float FastCos(float), FastSin(float);
-extern void add_vectors(void *,void *,void *);
 extern int object_pull_toward_hero_pal(char *);
 extern void barlow_enemy_update_movement_pal(char *);
 extern void enemy_turn_toward_hero(u8 *);
-extern void DeleteMoby(void *);
 
 /* Per-frame update for the Gadgetron Hound of Cuddly Death (moby class 4022): picks between idling, wandering, turning and attacking, falls back if it drops too low, and runs the shared enemy helpers (PAL: 50 Hz timings). */
 void gadgetron_hound_update_pal(Moby *moby)

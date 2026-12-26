@@ -3,6 +3,9 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 
 extern void hero_play_footstep_sound_dust(int arg0, int arg1, int arg2, int arg3);
@@ -52,7 +55,6 @@ extern float ApproachValue(float *p, float a, float b);
 
 extern int func_00283CF0_6(float value);
 
-extern float SplitFloatFraction(float *buffer, float value);
 
 #ifndef RAC2_T_V4_FBFDC087A
 #define RAC2_T_V4_FBFDC087A
@@ -82,7 +84,6 @@ typedef struct { int w[9]; } S36;
 #endif
 
 
-
 extern S36 g_effect_l00_record_buffer;
 
 extern void func_L00_003116A8_1(int, int, S36 *, char *);
@@ -100,9 +101,6 @@ extern int func_002761F8_2(char *first, char *second, int mode, int flag, int ex
 
 extern float func_00282E48_4(char *source, short *table);
 
-extern float fast_vec_dist(void *source, void *table);
-
-extern int moby_is_in_special_class_range(void *object);
 
 extern int hero_slot_item_id(int index);
 
@@ -120,11 +118,7 @@ typedef struct {
 extern short D_L00_001BF220_2[];
 
 
-
-
-
 extern void hero_build_relative_point(f32, f32, f32, f32 *, s32);
-
 
 
 typedef struct {
@@ -179,8 +173,6 @@ void hero_check_targeting_triggers(void)
         return;
     }
 }
-
-
 
 
 /* reads a global mode value; for 8, 9 or 19 probes two engine queries and returns 1 if either reports true, else 0 */
@@ -495,7 +487,7 @@ void cam_update_blend_angles(void)
     D_L00_0025BE10_1.f6D4 = 0.05f;
     D_L00_0025BE10_1.f6D8 = 0.3f;
 
-    surface_distance = fast_vec_dist(((HeroBlock *)&g_hero.motion), D_L00_001BF220_2);
+    surface_distance = fast_vec_dist(((HeroBlock *)g_hero.motion.pos), D_L00_001BF220_2);
     closeness = 1.3f - (surface_distance - g_hero.capsule_radius);
     strength = closeness * 0.9615385f;
     pitch_angle = strength * (-70.0f * 0.017453294f);
@@ -564,7 +556,7 @@ void hero_clear_slot_records(void)
 /* func_L00_002ADB40 is defined in L00_002ADB40.c. */
 
 /* forwards an output pointer, three pinned floating constants and selector one to the typed helper */
-void hero_get_offset_vector(f32 *output) {
+void hero_get_overhead_hand_pos(f32 *output) {
  hero_build_relative_point(0.3f,0.0f,1.34f,output,1);
 }
 
@@ -627,7 +619,6 @@ u32 hero_get_value_or_default(u8 *object,u32 value) {
 }
 
 
-
 /* Returns a saved value from a ring of the last 32 float values, going back by the given number of steps. */
 float hero_get_recent_float(int count)
 {
@@ -646,7 +637,6 @@ float hero_get_recent_float(int count)
     ring = &hero->yaw_history[1];
     return *(float *)(ring + ((start + 31) % 32) * 4);
 }
-
 
 
 /* func_L00_002AE0C8 is defined in L00_002AE0C8-regions.c. */

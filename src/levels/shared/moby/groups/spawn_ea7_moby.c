@@ -1,18 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float vec_length_xy(char *);
-extern float math_random_angle(void);
-extern void math_apply_axis_rotation_to_quat(char *, char *, char *, float);
-extern void euler_rotation_basis(char *, char *);
-extern float math_random_float_range(float, float);
 /* The EE passes the seven integer and three float arguments in separate banks. */
 extern void *part_spawn_ground_effect(void *, int, int, float, int, int, int, float, float, int);
-extern int PlayMobySound(int, int, char *);
 
 extern float g_effect_object_scale __attribute__((sda));
 extern int g_sign_sparkle_color_a __attribute__((sda));

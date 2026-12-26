@@ -1,9 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 /* Runs every frame for the enemy: counts down its timers, and counts up two frame counters. */
 /* func_L18_00428048 (180 bytes; levels 18, 19, 20): the per-frame tick of an object's
    controller block: rearms its timer, steps two countdowns (func_00282978 returns a value;
    declaring the callees void moves the counter into $v0), and hands it on. */
-#include "common.h"
 #include "pvars/receiver_bot.h"
 #include "structs/moby.h"
 
@@ -12,10 +13,8 @@ extern int g_enemy_timer_min __attribute__((sda));
 extern int g_enemy_timer_max __attribute__((sda));
 extern f32 g_enemy_smooth_time __attribute__((sda));
 
-extern int math_random_int_range(int, int);
 extern int FastDecTimer(void *);
-extern int fast_dec_word_timer(void *);
-extern void value_set_and_smooth(char *, char *, int, int, float);
+extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
 
 /* Per-frame timer tick for an enemy moby. When the byte at pvars+0x39A is set it clears it and
    re-rolls the countdown at +0x390 if that is below the threshold; it then counts down the
@@ -37,5 +36,5 @@ void enemy_tick_timers(Moby *moby) {
     if (moby->state_time <= 0xFFFE) {
         moby->state_time += 1;
     }
-    value_set_and_smooth(moby, pvars->look, 1, 1, g_enemy_smooth_time);
+    joint_turn_set_cheat_scale(moby, pvars->look, 1, 1, g_enemy_smooth_time);
 }

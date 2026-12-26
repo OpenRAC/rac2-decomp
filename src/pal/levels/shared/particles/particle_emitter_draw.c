@@ -2,6 +2,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ParticleL04EmitterDrawVars {
@@ -52,18 +54,7 @@ extern RPoint g_particle_vertex_offsets_a[],g_particle_vertex_offsets_b[];
 extern int g_particle_quad_indices[][4];
 extern float g_particle_l04_uv_v_table_2[],g_particle_l04_uv_u_table_2[],g_particle_uv_scroll_table[];
 extern float ref_L04_003C4050_00;
-extern u64 GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *,int,int);
 extern u32 FastDecTimer(s16 *);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecCross(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void transform_vector(void *,void *,void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern void VU1_addGSregister(int,u64);
 extern void part_init_from_ranges(void *,int);
 
 static inline void TransformVertex(RPoint *v, Vec4 *m)

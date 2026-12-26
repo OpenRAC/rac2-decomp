@@ -1,14 +1,13 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/space_explosion.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern float g_effect_slot_state __attribute__((sda));
 extern char *g_spawned_effect_mobys[] MACRO_ADDR;
 extern int g_spawned_effect_times[] MACRO_ADDR;
 extern int g_glow_effect_blends[] MACRO_ADDR;
 extern int g_feltzin_mission_index MACRO_ADDR;
-extern void DeleteMoby(void *object);
 
 /* Spawns a 0x986 object into the first free one of five slots, passing VALUE and its slot in its
    state. The slot table is reset on first use (count -1); when all five are taken and EVICT is

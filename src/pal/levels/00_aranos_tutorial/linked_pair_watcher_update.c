@@ -1,15 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+
 #include "pvars/aranos_linked_pair.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 extern unsigned char *g_moby_array_base __attribute__((sda));
-extern void moby_set_state(char *, int, int);
 extern void part_spawn_masked_debris_pal(char *, int, void *, unsigned char, float, float, float, float);
-extern int PlayMobySound(int, int, char *);
-extern void DeleteMoby(char *);
 
 /* Waits for either of two linked mobys to be removed, then plays a sound and effect and marks itself spawned (PAL). */
 void linked_pair_watcher_update_pal(Moby *moby) {

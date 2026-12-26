@@ -3,6 +3,7 @@
 #include "structs/vector.h"
 #include "structs/particles/falling_drop.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 
 /* WaterDrop.kind */
@@ -16,7 +17,6 @@ typedef struct {
     f32 by_kind[4];
 } GravityTable;
 
-extern int color_tween(int from, int to, float amount);
 extern float g_frame_time_scale __attribute__((sda));
 extern char g_camera_eye_state[];
 /* KEPT: size comes before life here; the order in part_spawn_falling_drop's definition gives other code. */

@@ -1,16 +1,16 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "pvars/chain_creature.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
 extern int g_moby_l11_table __attribute__((sda));
 extern char g_camera_l11_position[];
-extern void FastVecSub(float *, const float *, const float *);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
 extern void part_spawn_blast_burst_pal(char *, char *);
 extern void rotor_aim_at_entry_pal(char *, int, int);
 extern void chain_creature_clear_sound_flags(char *);
@@ -23,16 +23,6 @@ extern void chain_creature_fire_projectile_pal(char *);
 extern void LayOutVerletChain(char *);
 extern void chain_creature_update_body_pal(char *);
 extern void moby_set_anim_type_three_pal(char *, int, int);
-extern int flag_set_first_pending(char *);
-extern int PlayMobySound(int, int, char *);
-extern void snd_stop_voice(int);
-extern int snd_is_voice_playing_for_owner(char *, int);
-extern SoundVoices g_sound_state;
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern void euler_rotation_basis(char *, char *);
-extern void vec_random_direction(float *, float, float);
 extern void part_spawn_masked_debris_pal(char *, int, float *, float, float, float, float, unsigned char);
 typedef struct { char pad[0x330]; int children[10]; char gap[0x28]; unsigned char flags[10]; } ChildSlots;
 void chain_creature_update_damage_pal(char *);

@@ -1,16 +1,14 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "structs/vector.h"
-
+#include "game/particles.h"
 
 extern s32 g_frame_l09_counter[];
 
 extern float math_random_float_range(char *, float, float);
 extern s32 math_random_int_range(s32, s32);
 extern void FastVecAdd(void *, void *, char *);
-extern char *part_spawn_scaling(void *, void *, s32, s32, s32, s32, s32, s32);
 
 /* Sprays the flame sprites of the object's grabbed target: while the target is the live flame moby it draws two bursts at each of its two hand points. */
 void trooper_draw_flame_sprays(Moby *moby)

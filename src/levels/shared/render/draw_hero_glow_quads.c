@@ -2,8 +2,13 @@
  * src/overlays/shared/hero_idle_and_animation.c. */
 /* Draws the hero glow and the queued effects for the current mode. */
 #include "common.h"
+#include "enums/cheat.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/hero.h"
+#include "game/math.h"
 
 typedef struct {
     unsigned char pad0[0x21C];
@@ -34,16 +39,7 @@ typedef struct {
     unsigned int f2524;               /* 0x2524 */
 } HeroView;
 extern int g_game_l00_mode MACRO_ADDR;
-extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
-extern void gfx_l00_draw_billboard_quad(void *, unsigned int, float, float);
-extern float IntToFloat(int);
-extern float FastSin(float);
-extern int FloatToInt(float);
-extern void gfx_set_clear_color_packet(int, int, int, int);
-extern void VU1_addGSregister(unsigned int, unsigned long long);
-extern int hero_slot_item_id(int);
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
-extern float ApproachValue(float *, float, float);
+extern unsigned char g_cheats[] __attribute__((sda));
 
 void DrawHeroGlowQuads(void)
 {
@@ -93,7 +89,7 @@ void DrawHeroGlowQuads(void)
         gfx_l00_draw_billboard_quad((g_hero.glow_pos[3]), 0x300000C0U, 0.25f, 0.08f);
     } else if (g_hero.vehicle_mode == HERO_AS_CLANK) {
         size = g_hero.antenna_flash_timer ? 0.101500004529953f : 0.07f;
-        if (g_unlocked_item_flags[3]) {
+        if (g_cheats[CHEAT_BIG_HEAD_CLANK]) {
             g_hero.glow_pos[3][2] -= 0.01f;
             size *= 1.7f;
         } else {

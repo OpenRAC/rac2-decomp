@@ -2,13 +2,11 @@
 #include "pvars/particle_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/audio.h"
 
-extern void moby_set_state(unsigned char *, unsigned char, int);
-extern void *moby_get_hit(void *, unsigned int, int);
 extern void SpawnTintedEffects(void *, void *, int, int, void *, unsigned int, void *, float, float, float, float);
-extern void part_spawn_scaled_bolts(void *, int, float);
-extern int PlayMobySound(int, int, char *);
-extern void DeleteMoby(void *);
 
 /* Idle, active, and terminal states of an effect emitter. */
 /* Updates an effect object (moby class 4808): it waits to be hit, then throws out a burst of particles and disappears. */

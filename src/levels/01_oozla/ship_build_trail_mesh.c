@@ -1,19 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/vector.h"
-
-
-extern void *part_alloc(int);
-
-extern void moby_transform_joint_to_world(void *, int, void *);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern void vec_scale_to_length(void *, void *, float);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern int FloatToInt(float);
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/moby.h"
 
 extern int func_001163B0(void);
 

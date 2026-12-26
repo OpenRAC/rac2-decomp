@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "game/moby.h"
 
 /* A unit of its own for -mno-split-addresses (config/cflags.txt): the resident byte is then
    one assembler operand, which the assembler expands to the retail's absolute lui + load
@@ -6,15 +8,14 @@
    high-part register of its own; the flag would change the other bodies of the old unit. */
 
 extern u8 g_removal_trigger_flag;
-extern void DeleteMoby(void *a0);
 
 /* Marks the object at 0x68 busy and notifies the owner once the 0xBC flag is clear. */
 /* Keeps the object around until it is triggered or the level is over, then removes it. */
 void triggered_removal_update(u8 *moby)
 {
-    u8 *moby_alias = moby;
+    Moby *moby_alias = moby;
 
-    *(u32 *)(*(u8 **)(moby_alias + 0x68) + 0x5C) |= 1;
-    if (*(u8 *)(moby_alias + 0xBC) != 0 || g_removal_trigger_flag != 0)
+    *(u32 *)(moby_alias->pvars + 0x5C) |= 1;
+    if (moby_alias->command != 0 || g_removal_trigger_flag != 0)
         DeleteMoby(moby_alias);
 }

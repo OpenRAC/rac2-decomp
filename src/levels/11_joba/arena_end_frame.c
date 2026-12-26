@@ -1,22 +1,19 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
-
-
-
-
-
-
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/collision.h"
 
 /* Dispatches an indexed polygon query through the already integrated helper. */
 typedef struct { s32 field00; u8 remainder[12]; } JobaPolygonHeaderView;
 
 extern JobaPolygonHeaderView *g_path_l11_table[];
 
-extern s32 point_in_path_xy(f32 *point, f32 *vertices, s32 count);
 
 /* Consumes one positive counter selected by the measured class identifier. */
 typedef struct {
@@ -129,8 +126,6 @@ typedef struct {
 } GroupVars;
 extern char *g_moby_group_entries __attribute__((sda));
 extern unsigned short *g_fighter_target_lists[];
-extern float fast_arc_tan(float, float);
-extern void euler_rotation_basis(void *, void *);
 extern void enemy_init_state(void *, int, int);
 
 /* Sends the first free fighter of one kind toward a target point. */
@@ -173,7 +168,6 @@ s16 arena_get_fighter_count(Moby *obj) {
     return *(s16 *)(obj->pvars + 0x200);
 }
 
-extern s32 moby_has_free_child_slot_state2(u8 *);
 extern s32 moby_has_any_child_slot_used(u8 *);
 extern void moby_attach_child_first_free_slot(u8 *, u8 *);
 
@@ -508,7 +502,6 @@ void arena_set_group_a_active_count(Moby *object, s32 count) {
     }
 }
 
-extern s32 moby_get_busy_flag(u8 *);
 extern void moby_set_busy_flag(u8 *);
 extern void moby_clear_busy_flag(u8 *);
 
@@ -556,7 +549,6 @@ void arena_set_group_b_active_count(Moby *object, s32 count) {
     }
 }
 
-extern float vec_distance_squared_xy(void *, void *);
 
 /* Over the entities of the object's group (state word 0xC0): first resets the "armed" halfword
    (1 -> 0) of the state of every entity of the four measured classes and reports its class to
@@ -680,11 +672,9 @@ void arena_mark_nearest_fighters_to_attack(Moby *object) {
 /* func_L11_00441FB8 lives in L11_00441FB8.c. */
 
 extern s32 arena_is_target_outside(u8 *, u8 *, s32);
-extern void moby_set_anim_type_three(u8 *, s32, s32);
 extern void security_robot_kill(u8 *, s32, s32);
 extern s32 drone_is_state_at_least_four(u8 *);
 extern void part_queue_moby_for_glow(u8 *, s32, void (*)(u8 *));
-extern void hero_record_play_counters(void);
 
 /* Hands every entity of the object's group (state word 0xC0) that the shared test func_L11_00441FB8
    accepts, and whose state byte is not 0xFE, 0xFD or below 3, to the handler of its class (the
@@ -693,22 +683,22 @@ extern void hero_record_play_counters(void);
 void arena_update_fighters_inside(Moby *object) {
     u8 *state = object->pvars;
     u16 *cursor;
-    u8 *member;
+    Moby *member;
     Hero *player;
 
     FOR_EACH_ID(cursor, 0xC0) {
         member = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
         if (member == 0)
             break;
-        if (member[0x20] == 0xFE)
+        if ((member->state) == 0xFE)
             continue;
-        if (member[0x20] == 0xFD)
+        if ((member->state) == 0xFD)
             continue;
-        if (member[0x20] < 3)
+        if ((member->state) < 3)
             continue;
         if (arena_is_target_outside(object, member, 0) == 0)
             continue;
-        switch (*(s16 *)(member + 0xAA)) {
+        switch (member->oclass) {
         case 0xD98 /* Joba security robot */:
             security_robot_kill(member, 0, 0);
             break;
@@ -749,12 +739,11 @@ void arena_update_fighters_inside(Moby *object) {
 
 /* func_L11_00442B60 is defined in its dedicated source unit. */
 
-extern void moby_finish_release_child(u8 *);
 
 /* Runs func_L02_003A6F78 on every entity of the object's two groups (state words 0x178 and
    0x174); an empty group, or a group word of 0xFF, ends the function. */
 /* Runs the same helper on every member of the two spawn point groups. */
-void arena_run_helper_on_spawn_groups(Moby *object) {
+void arena_release_spawn_groups(Moby *object) {
     u8 *state = object->pvars;
     u16 *cursor;
     u16 *first_entry;
@@ -855,7 +844,6 @@ def:
 /* func_L11_00445B30 is defined in L11_00445B30-g-g8.c. */
 
 
-extern MusicStreamState g_music_state;
 
 /* Claims the shared call slot for the state entry the caller's class identifier
    selects, unless the slot is already busy or waiting. */
@@ -900,7 +888,6 @@ fail:
 /* func_L11_00446020 lives in L11_00446020-g8.c. */
 
 /* hands the state's 0x1C4 field to the shared helper, after the caller's argument */
-extern int coll_point_inside_record_volume(void *, int);
 
 /* Tells whether a point is inside the arena's inner zone. */
 int arena_is_point_in_inner_zone(Moby *object, u8 *point) {

@@ -1,22 +1,12 @@
 #include "common.h"
 #include "pvars/triggered_anchor_mover.h"
+#include "vector_math.h"
 
 /* func_PAL_L17_003C7908, the PAL copy of func_L17_003C3AF0: the same C, where the period
    D * 60 becomes the 50 Hz (D * 300 + 2) / 6. */
 
 extern float g_anchor_move_seconds __attribute__((sda));
 
-extern void FastVecSub(float *, float *, float *);
-
-extern void FastVecAdd(float *, float *, float *);
-
-extern void FastVecScale(float *, float *, float);
-
-extern float FastCos(float);
-
-extern float IntToFloat(s32);
-
-extern s32 FloatToInt(float);
 
 /* Scales the sub-object's angle by pi, takes the frame it names and measures the object's
    own height against the frame's, writing the difference into the sub-object. */

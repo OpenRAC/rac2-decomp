@@ -1,20 +1,20 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/text.h"
 /* func_PAL_0034FD60, the PAL copy of func_0034DB98: the same C, where panel100 grows by 0x10 and
    the padding after the text element by another 0x10, callee func_00336A78 becomes
    func_PAL_00338770 and func_0027F640 becomes func_PAL_0027FB48. PAL's languages change the
    thousands separator: language 4 also takes the dot, the dot's offsets are 11 and -35, and
    language 2 draws no separator at all. */
 
-extern void sprite_draw(void *);
 extern void icon_draw(void *);
 extern void label_draw_pal(void *);
 extern float *widget_get_scale(void *);
 extern float *widget_get_position(void *);
 extern unsigned int *widget_get_colors(void *);
 extern void meter_draw(void *);
-extern unsigned long GetEffectTextureDescriptor(int);
 extern void FontPrintScaled_pal(float, float, unsigned long, char *, int, float, unsigned long, unsigned char *);
-extern int text_draw_centered_large(int, int, unsigned long, char *, int);
 extern int sprintf(char *, char *, ...);
 extern int g_notice_owner[] __attribute__((sda));
 extern int g_player_bolts[] __attribute__((sda)); /* the player's bolts */

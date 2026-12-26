@@ -1,10 +1,8 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 typedef struct { unsigned char pad[142]; unsigned short f8E; unsigned char rest[80]; } Entry;
-extern WeaponRow g_weapon_l00_table[];
 
 extern int math_l00_return_argument_2(int);
-extern u8 g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
 
 /* Adds ammo to a weapon slot and caps it at the weapon limit. Returns how much did not fit. */

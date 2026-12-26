@@ -1,15 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
 /* func_PAL_L00_004169B0, the PAL copy of func_L00_00411B30: the same C, where 0.033333335f becomes
    0.040000003f; func_L00_00412928 becomes func_PAL_L00_004177A8. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-
-#include "include_asm.h"
 
 #ifndef RAC2_T_NODE16_F23626AD8
 typedef struct Node16 Node16;
@@ -46,19 +43,10 @@ struct Node24 {
 #ifndef RAC2_T_OBJ_F23626AD8
 #endif
 
-extern void gravity_get_up_direction(char *a0, void *a1, int a2);
-
-extern void FastVecScale(void *a0, void *a1, float f12);
 
 extern char g_tumbling_piece_records[];
-extern char *moby_get_private_value_0(char *);
-extern float FastAddRotations(float, float);
 extern float FastCos(float), FastSin(float), IntToFloat(int);
-extern void FastVecAdd(void *, void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern int fast_dec_word_timer(void *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void QueueMobyImpact(void *, void *);
 extern void part_emit_spark_particle_pairs_pal(void *, int, int);
 /* Moves each of this object's 48 flying pieces toward its target. When a piece arrives it hits the target with damage and sparks, and the piece is freed (PAL: 50 Hz hit speed). */
 void tumbling_pieces_update_pal(Moby *moby)
@@ -74,7 +62,7 @@ void tumbling_pieces_update_pal(Moby *moby)
         current_pos = record + 0x20;
         qcopy(current_pos, record + 0x40);
         if (*(char **)(record + 0xb4)) {
-            link_data = moby_get_private_value_0(*(char **)(record + 0xb4));
+            link_data = moby_get_target_info(*(char **)(record + 0xb4));
             if (link_data) {
                 gravity_get_up_direction(*(char **)(record + 0xb4) + 0x10, offset_vec, 1);
                 FastVecScale(offset_vec, offset_vec, *(float *)(link_data + 0x10));
@@ -105,7 +93,7 @@ void tumbling_pieces_update_pal(Moby *moby)
         *(float *)(record + 0x18) = -FastSin(*(float *)(record + 0x8C)) * *(float *)(record + 0xA4);
         qcopy(record + 0x30, record + 0x50);
         if (*(char **)(record + 0xb0)) {
-            link_data = moby_get_private_value_0(*(char **)(record + 0xb0));
+            link_data = moby_get_target_info(*(char **)(record + 0xb0));
             if (link_data) {
                 gravity_get_up_direction(*(char **)(record + 0xb0) + 0x10, offset_vec, 1);
                 FastVecScale(offset_vec, offset_vec, *(float *)(link_data + 0x10));

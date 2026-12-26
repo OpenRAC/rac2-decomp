@@ -1,42 +1,19 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/camera.h"
+#include "vector_math.h"
+
 #include "pvars/tube.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern void get_moby_color(void *, int *, int *, int *);
-extern void moby_set_state(void *, int, int);
-extern float vec_distance_xy(void *, void *);
-extern int TryClaimNotice(int, int, int);
 extern int hero_is_allowed_for_mode(int);
-extern int PlayMobySound(int, int, void *);
-extern float FastAddRotations(float, float);
-extern void hero_start_target_state(void *, int, float);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
-extern int flag_is_third_pending_set(void *);
-extern int hero_get_target_state_kind(void);
 extern s32 hero_l03_set_move_state_us2(int, int);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void hero_start_loader_state(int);
-extern int flag_set_first_pending(void *);
-extern float ApproachValue(void *, float, float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
-extern void cam_reset_entry(int);
-extern void vec_scale_to_length(void *, void *, float);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern int FastTweenColor(int, int, float);
-extern void set_moby_color(void *, int, int, int);
-extern int math_random_int_below(int);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern void vec_clear_128(void *);
-extern float IntToFloat(int);
-extern void FastVecAdd(void *, void *, void *);
 extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void tube_start_draw_effect(void *);
@@ -81,7 +58,7 @@ void tube_start_update_us2(Moby *moby)
         break;
     case 1:
         if (g_hero.ground_moby==moby && g_hero.grounded_frames
-            && vec_distance_xy(moby->position,(&g_hero.motion))<2.0f) {
+            && vec_distance_xy(moby->position,(g_hero.motion.pos))<2.0f) {
             TryClaimNotice(8,0x12FB,1);
             if (hero_is_allowed_for_mode(8) && (g_pad_held_flags[0]&0x10)) {
                 PlayMobySound(0,0,moby);
@@ -106,7 +83,7 @@ void tube_start_update_us2(Moby *moby)
             old_timer = timer++;
             moby->state_time = timer;
             if (old_timer < 0xB5) break;
-            FastVecSub(pos,(&g_hero.motion),moby->position);
+            FastVecSub(pos,(g_hero.motion.pos),moby->position);
             if (FastVecDot(pos,(g_hero.motion.velocity))<0.0f) qzero((g_hero.motion.velocity));
             if (moby->state_time>=0x169) {
                 moby_set_state(moby,1,-1);

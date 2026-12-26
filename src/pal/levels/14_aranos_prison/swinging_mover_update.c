@@ -1,29 +1,21 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "vector_math.h"
+
 #include "pvars/swinging_mover.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
 extern char *g_moby_l14_pool __attribute__((sda));
-extern SoundVoices g_sound_state;
-extern void moby_set_state(void *, int, int);
-extern void FastVecSub(void *dst, void *a, void *b);
-extern float FastVecLength(void *);
-extern void FastVecCross(void *dst, void *a, void *b);
 extern int moby_count_used_child_slots(char *);
-extern int flag_set_first_pending(void *);
-extern int IsPointInCuboid(void *, int);
 extern void moby_wake_children(char *);
-extern int fast_dec_word_timer(int *);
-extern int hero_is_current_selected_id(void *);
-extern float fast_vec_dist(void *, void *);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
 extern void moby_place_from_group_matrices(char *, float);
 extern void moby_clear_dead_linked(char *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* A two-position mover. State 0 stores its two end points (which one is the current
    position depends on word 0x70) and each linked entity's distance to them; state 1 waits on
@@ -101,7 +93,7 @@ void swinging_mover_update_pal(Moby *self)
         break;
     case 1:
         flag_set_first_pending(self);
-        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index) != 0) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) != 0) {
             moby_set_state(self, 2, -1);
         }
         break;
@@ -177,5 +169,5 @@ void swinging_mover_update_pal(Moby *self)
     }
     moby_clear_dead_linked(self);
     FastVecSub(delta, self->position, pos);
-    mat_combine_and_store(&vars->ride, delta, rot, self->rot);
+    moby_ride_from_poses(&vars->ride, delta, rot, self->rot);
 }

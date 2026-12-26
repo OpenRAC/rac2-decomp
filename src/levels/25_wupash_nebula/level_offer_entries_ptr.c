@@ -1,11 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef unsigned char u8;
-
-typedef signed int s32;
-
-typedef float f32;
+#include "common.h"
 
 /* The level's own live-object count lives in the small-data area; the list it walks
    is far larger than the eight-byte threshold, so it keeps absolute addressing. */

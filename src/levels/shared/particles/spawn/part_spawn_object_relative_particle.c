@@ -5,10 +5,10 @@
 #include "structs/vector.h"
 #include "structs/particles/owner_following_spark.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 
 extern int func_001163B0(void); /* rand */
-extern void matrix_from_basis_rows(void *out, void *rows);
 extern u8 *ref_L00_0033C0D0_00; /* the picture; this is the linker's name for it */
 
 /* Spawns a spark that moves with its owner: it keeps its offset as the owner sees it. With adds it makes what is

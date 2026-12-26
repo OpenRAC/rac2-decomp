@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/camera.h"
+
 #include "structs/hero.h"
 typedef struct {
     short pending;
@@ -38,19 +43,12 @@ void UpdateDelayedSounds_pal(void)
 
 
 extern int g_hero_ledge_move_flag;
-extern void euler_to_matrix(void *a, void *b);
-extern void euler_rotation_basis(void *a, void *b);
-extern void hero_reset_speeds_and_vectors(void);
-extern void level_release_slot_list(void *p);
 extern void cancel_hero_item_animation_pal(void);
-extern void attachment_reset_all(void);
 extern s32 hero_l00_set_move_state_pal(int a0, int a1);
 extern void anim_start_object_at_frame(int a0, int a1);
 extern void hero_l00_update_ground_contact(void);
-extern float fast_vec_dist(void *a, void *b);
 extern void tracked_moby_set_state_pal(int a0, int a1);
 extern void global_object_start_pal(void *a, int b);
-extern void cam_reset_default(void);
 extern void level_apply_nearest_env_preset(void *p);
 typedef struct {
     u8 pad000[0x34E];
@@ -80,8 +78,8 @@ void hero_reset_position_and_direction_pal(void *position, void *direction, int 
     euler_to_matrix(res, hero + 0x10);
     euler_rotation_basis(res->object + 0xC0, hero + 0x10);
     hero_reset_speeds_and_vectors();
-    level_release_slot_list(hero + 0x1860);
-    level_release_slot_list(hero + 0x19B0);
+    moby_trail_end(hero + 0x1860);
+    moby_trail_end(hero + 0x19B0);
 
     res->flags3A4 &= ~1;
     res->flags3A4 &= ~2;

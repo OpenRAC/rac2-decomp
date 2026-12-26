@@ -4,6 +4,13 @@
 #include "pvars/joba_tribesman.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/particles.h"
+#include "game/render.h"
 
 extern int g_active_rider_count;
 extern int g_level_event_state;
@@ -14,29 +21,11 @@ extern int g_tribe_group_limit;
 extern unsigned short *g_group_id_lists[];
 extern Vec4 g_camera_l11_position;
 extern char g_str_rider_debug_index[], g_str_debug_rider[];
-extern float coll_probe_ground_height_below(void *, int, float);
-extern int FloatToInt(float);
-extern int path_build_route_nodes(void *, int, void *, int);
 extern void STUB_printf(const char *, ...);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_below(int);
-extern void moby_set_flag_bit(unsigned char *, int);
-extern void moby_set_controller_speed_limits(unsigned char *, float, float, float, float);
-extern void moby_set_state(unsigned char *, int, int);
-extern void anim_start_blended(void *, int, int, int);
 extern void func_002A0F48(void *);
-extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern void DeleteMoby(void *);
-extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
-extern int moby_apply_damage_to_object(void *, void *, int);
 extern void part_l04_spawn_spinning_pairs(void *, int);
-extern void gfx_start_color_fade(int, char *);
 extern void tribesman_alert_group(void *);
-extern int moby_count_group_not_in_state(int, int);
 extern int hero_check_distance_zones(void *, int *, int, int, void *, float, float);
-extern void SetDeathBits(void *, int, int);
 
 /* A group's ID list entry names an object; bit 15 only marks the list's last entry. */
 static inline int group_entry_id(unsigned short *entry)
@@ -352,10 +341,10 @@ int joba_rider_update_us2(Moby *object)
             unsigned short id;
             ids = g_group_id_lists[object->group];
             do {
-                char *member;
+                Moby *member;
                 id = *ids;
                 member = g_moby_l11_table + (id & 0x7fff) * 0x100;
-                other_state = *(char **)((u8 *)member + 0x68);
+                other_state = member->pvars;
                 if (*(int *)((u8 *)other_state + 0x294) == 0) {
                     *(int *)((u8 *)other_state + 0x294) = 1;
                     break;

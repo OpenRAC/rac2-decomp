@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,13 +24,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern void set_moby_color();
 extern void func_002A0F48();
-extern void anim_start_blended();
 
 
 /* Creates the Swingshot hook at the owner's grip, remembers its owner and follow distance, and returns it. */

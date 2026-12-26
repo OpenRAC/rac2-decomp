@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/text.h"
 
 extern unsigned char g_option_flag_a __attribute__((sda));
 extern unsigned char g_option_flag_b __attribute__((sda));
@@ -87,7 +88,6 @@ char *camera_screen_construct_us2(UiToggleScreen *object)
 }
 
 
-
 /* Destroys the four option menu's prompt bar. (USA v2.00) */
 char *helpdesk_screen_construct_us2(UiToggleScreen *object)
 {
@@ -151,16 +151,12 @@ typedef struct { int ids[2]; } SolTextPair;
 extern SolTextPair g_sound_screen_text_pair;
 extern char g_str_sound_screen_format[];
 extern void bar_draw(void *);
-extern void text_draw_right_aligned_medium(int, int, unsigned long, char *, int);
-extern int text_draw_centered_medium(int, int, unsigned long, char *, int);
 extern char g_str_toggle_menu_format[];
 extern void prompt_bar_draw_us2(void *);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
 extern SolTextPair g_toggle_menu_text_pair;
 extern char g_str_toggle_menu_format[];
 extern void prompt_bar_draw_us2(void *);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
 
 /* func_0033D028 uses small data in 0033D028-g8.c. */
@@ -228,8 +224,6 @@ int subtitles_screen_update_us2 (UiToggleScreen *object, int flags)
 }
 
 
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
-
 /* Draws the single-toggle menu's option line. (USA v2.00) */
 void subtitles_screen_draw_us2(UiToggleScreen *object)
 {
@@ -258,7 +252,6 @@ char *controls_screen_construct_us2(UiToggleScreen *object)
 }
 
 
-
 /* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
 
 
@@ -268,7 +261,6 @@ char *vibration_screen_construct_us2(UiToggleScreen *object)
     Ffb202470_FUN_0033AB50(&object->prompts);
     return object;
 }
-
 
 
 /* Updates a single-toggle menu: confirm flips its option byte. (USA v2.00) */
@@ -293,7 +285,6 @@ int vibration_screen_update_us2 (UiToggleScreen *object, int flags)
 }
 
 
-
 /* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
 
 
@@ -303,7 +294,6 @@ char *single_toggle_d_construct_us2(UiToggleScreen *object)
     Ffb202470_FUN_0033AB50(&object->prompts);
     return object;
 }
-
 
 
 /* Updates a single-toggle menu: confirm flips its option byte. (USA v2.00) */
@@ -339,7 +329,6 @@ char *single_toggle_e_construct_us2(UiToggleScreen *object)
 }
 
 
-
 /* Updates a single-toggle menu: confirm flips its option byte. (USA v2.00) */
 int single_toggle_e_update_us2 (UiToggleScreen *object, int flags)
 {
@@ -362,8 +351,6 @@ int single_toggle_e_update_us2 (UiToggleScreen *object, int flags)
 }
 
 
-
-
 extern int list_menu_get_selected_index_us2(int);
 
 /* Returns the list page's record at the selected index. (USA v2.00) */
@@ -373,7 +360,6 @@ int list_page_get_selected_record_us2(UiListPage *owner)
     result = list_menu_get_selected_index_us2(owner);
     return (int)owner->rows + result * 0x14;
 }
-
 
 
 /* Gives the list widget its records and remembers them. (USA v2.00) */
@@ -406,9 +392,6 @@ int list_page_update_us2(UiListPage *object, int flags)
     option_list_set_position_us2(second, (object->position)[0], (object->position)[1]);
     return (flags >> 6) & 1;
 }
-
-
-
 
 
 /* Updates a simple page: places the prompt bar and returns whether confirm is pressed. (USA v2.00) */
@@ -452,8 +435,5 @@ char *planet_screen_construct_us2(UiPlanetScreen *object)
     cam_init_object_table_d(&object->name_label);
     return object;
 }
-
-
-
 
 

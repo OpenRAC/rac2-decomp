@@ -4,7 +4,12 @@
 #include "structs/three_part_turret.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
 
 
 /* The animations, named after the state that plays them (assumed). */
@@ -33,30 +38,9 @@ extern char g_str_turret_ticks_debug[];
 extern void STUB_printf(const char *format, ...);
 extern void gfx_register_world_draw_callback(void (*draw)(Moby *), Moby *moby);
 extern void gfx_register_overlay_draw_callback(void (*draw)(Moby *), Moby *moby);
-extern void FastVecSub(void *out, void *a, void *b);
-extern float vec_length_xy(void *vector);
-extern float fast_vec_dist(void *a, void *b);
-extern float vec_distance_xy(void *a, void *b);
-extern float fast_arc_tan(float x, float y); /* atan2 (assumed) */
-extern void euler_rotation_basis(void *out, void *angles);
-extern float FastDiffRots(float a, float b);
-extern void DeleteMoby(void *moby);
-extern float moby_get_anim_value(Moby *moby); /* the frame it is at (assumed) */
-extern void anim_start_blended(Moby *moby, int seq, int frame, int blend_frames);
-extern void moby_set_state(Moby *moby, int state, int behavior);
-extern int math_random_int_range(int low, int high);
-extern float moby_turn_toward_position(Moby *moby, void *target, void *speed, float acceleration, float damping, float max_speed);
-extern float coll_probe_ground_height_below(void *position, int unk_mode, float height);
 extern int coll_test_hit_at_bone(Moby *moby, int joint, float radius, float damage, int mode, float unk_z, int unk_a, int unk_b, int unk_c);
 extern float math_spring_float_to_goal(s32 value, float goal, s32 speed, float acceleration, float damping, float max_speed);
 extern float vec_spring_to_target(s32 position, s32 target, s32 speed, float acceleration, float damping, float max_speed);
-extern float math_step_value_toward_target(float *value, void *speed, float goal, float acceleration, float damping, float max_speed);
-extern void moby_scale_owner_words_by_angles(Moby *moby, void *tilt_phase, void *turn_phase, float amplitude, float tilt_step, float turn_step);
-extern int moby_dispatch_action_by_kind(Moby *moby, void *reaction);
-extern s32 flag_set_second_pending(Moby *moby); /* 1 in the first frame of a behavior */
-extern int moby_turn_toward_target_and_step(Moby *moby, float *target, float angle);
-extern int moby_step_controller(Moby *moby, void *position, float yaw);
-extern void moby_set_controller_speed_limits(Moby *moby, float acceleration, float max_speed, float turn_acceleration, float max_turn_speed);
 extern void three_part_turret_init_update(Moby *moby);
 extern void three_part_turret_update_parts(Moby *moby);
 extern void three_part_turret_draw_effects(Moby *moby);
@@ -179,7 +163,7 @@ void three_part_turret_update(Moby *moby)
     case TURRET_IDLES:
         break;
     case TURRET_HOVERS:
-        moby_scale_owner_words_by_angles(moby, &vars->sway_phase, &vars->sway_turn, 0.06981318f, 0.052359886f, 0.013089972f);
+        moby_wobble(moby, &vars->sway_phase, &vars->sway_turn, 0.06981318f, 0.052359886f, 0.013089972f);
         break;
     case TURRET_DROPS:
         vars->ticks++;

@@ -1,11 +1,16 @@
 /* func_PAL_L16_002B30E8, the PAL copy of func_L16_002B3250: the same C, where rename func_L00_0037E5F0 becomes func_PAL_L00_00381328; rename func_L16_002C0BC8 becomes func_PAL_L16_002C0CB0; rename func_L00_002A4EF8 becomes func_PAL_L00_002A4D58. */
 /* Apply a validated contact impulse to the player. */
 #include "common.h"
+#include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/camera.h"
 
 
 typedef struct {
@@ -30,19 +35,10 @@ extern s32 g_snivelak_state __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
-extern float fade_get_value(void);
 extern float fade_reduce_value_pal(float);
-extern s32 FloatToInt(float);
-extern void hero_clear_tracked_slots(void);
-extern void FastVecSub(void *, void *, void *);
 extern void hero_build_relative_point(void *, s32, float, float, float);
 extern s32 hero_l16_set_move_state_pal(unsigned long, unsigned long);
-extern u8 *moby_get_hit(u8 *, s32, s32);
 extern void AdjustPlayerHealth_pal(s32);
-extern int hero_play_sound(s32, s32);
-extern void hero_flatten_push_vector(void *, s32, float, float);
-extern void cam_scale_view_space_height(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Applies the hit reaction (damage, sound, push) when the hero touches a contact object (PAL). Returns 1 when the contact counts. */
 s32 hero_handle_contact_reaction_pal(s32 apply_reaction) {
@@ -116,10 +112,10 @@ s32 hero_handle_contact_reaction_pal(s32 apply_reaction) {
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
             && !(entry->f24 & 8)) {
-            u8 *effect_slot = moby_get_hit(g_hero.moby, 1, 0);
+            Impact *effect_slot = moby_get_hit(g_hero.moby, 1, 0);
 
             if (effect_slot != 0) {
-                AdjustPlayerHealth_pal(FloatToInt(*(float *)(effect_slot + 0x2C)));
+                AdjustPlayerHealth_pal(FloatToInt(effect_slot->damage));
             }
             if (g_hero.health.hp == 0) {
                 hero_l16_set_move_state_pal(HERO_STATE_HURT, 1);

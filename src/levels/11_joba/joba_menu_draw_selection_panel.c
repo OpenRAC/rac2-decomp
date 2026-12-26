@@ -1,6 +1,5 @@
-#include "names.h"
-/* Draws the menu panel: header box, value line, count line and labels. */
 #include "common.h"
+/* Draws the menu panel: header box, value line, count line and labels. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
@@ -52,7 +51,7 @@ extern int g_selection_panel_hint_b_color __attribute__((sda));
 extern float g_hud_label_y_param;
 extern char g_str_count_line_format[],g_str_challenge_label_format[];
 extern unsigned char g_item_slot_to_record[],g_game_flag_table[];
-extern WeaponRow g_item_l11_record_table[];
+extern WeaponRow g_weapon_l11_table[];
 extern int *g_arena_challenge_table[] SDATA(D_L11_001B14F8);
 #define TABLE D_L11_001B14F8
 #define SEL (*(short *)(state+0x1e8))
@@ -117,7 +116,7 @@ void joba_menu_draw_selection_panel(Moby *moby) {
         half=0.5f;
         if(!g_game_flag_table[arena_get_challenge_flag_index(TABLE[i][2])]) continue;
         if(i>=11 && !flag_is_byte_set()) continue;
-        if(i==8 && !(&g_item_l11_record_table[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
+        if(i==8 && !(&g_weapon_l11_table[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
         next_hint_text=((char *)GetLocalizedString(0x2f41)); next_hint_y=hud_coord((float)g_selection_panel_next_hint_y, g_hud_label_y_param, half); next_hint_color=g_selection_panel_next_hint_color; text_draw_small(g_selection_panel_next_hint_x,next_hint_y,next_hint_color,next_hint_text,func_001157AC(next_hint_text)); break;
     }
     half=0.5f;

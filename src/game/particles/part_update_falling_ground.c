@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/collision.h"
+#include "game/render.h"
 
 /* A drop that falls to the ground and a spark that follows a moby. */
 /* KEPT: built with -mno-split-addresses, because retail reads the game mode with one lui/lw macro. */
@@ -11,7 +13,6 @@
 
 #define FALL_AREA_MAX 512.0f
 
-extern float coll_get_heightmap_height(void *position);
 extern float g_particle_ground_vector[]; /* added to the position each frame */
 extern float g_particle_floor_offset;
 extern float g_particle_min_floor_height;
@@ -64,7 +65,6 @@ update:
 
 extern int g_current_game_mode;
 /* FastTweenColor */
-extern int color_tween(int from, int to, float amount);
 
 /* Updates a spark that slows down, grows and changes colour. In normal play it moves with its owner and goes when
    the owner does; in the other game modes (assumed) it drifts freely. */

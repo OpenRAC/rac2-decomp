@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/save.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "vector_math.h"
+
 #include "pvars/spinning_collectible.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -21,25 +26,15 @@ extern u8 *g_pickup_first_moby __attribute__((sda));
 extern int g_collectible_spin_timer __attribute__((sda));
 extern int g_collectible_state_word __attribute__((sda));
 extern int g_collectible_flags[] __attribute__((sda));
-extern float math_random_angle(void);
 extern void moby_init_randomized_vars_pal(void *);
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
 extern void gold_bolt_glow_rings_update_pal(void *);
-extern int math_random_int_below(int);
 extern void part_spawn_sparkle_drift_pal(void *);
-extern float fast_vec_dist(void *, void *);
 extern void value_set_entry_by_index_pal(int, int);
-extern int MemcardSave(int, int);
-extern int PlayMobySound(int, int, void *);
-extern void DeleteMoby(void *);
 extern void cam_blend_moby_update(void *);
 extern void gold_bolt_update_pal(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void set_hero_animation_pal(int, int, float);
-extern int fast_dec_word_timer(void *);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
-extern void cam_set_mode_state(int);
 typedef union { float f[0x40]; int i[0x40]; s16 h[0x80]; u16 uh[0x80]; } Fields;
 
 /* Updates a spinning collectible: bobs and spins in place, sparkles, and when the hero touches it, records it as taken and saves (PAL). */

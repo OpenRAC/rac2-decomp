@@ -1,16 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/falling_chunk.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 
-extern float math_random_angle(void);
-extern float math_random_float_range(float angle, float speed);
-extern float FastCos(float angle);
-extern float FastSin(float angle);
-extern int math_random_int_range(int angle, int speed);
-extern int math_random_int_below(int angle);
 extern void *part_spawn_water_drop_pal(char *p, float *q, int angle, int speed);
 
 /* func_00329768 uses small data in 00329768-g8.c. */
@@ -38,9 +34,6 @@ void part_emit_spark_burst_pal(char *self)
 }
 
 extern unsigned char *g_hit_result[];
-extern MusicStreamState g_music_state;
-extern int snd_resume_music_stream(void);
-extern void moby_set_byte_on_group(int, int);
 extern void STUB_printf(const char *, ...);
 extern char g_str_hero_under_falling_debug[];
 extern int g_surface_height_tiles[] __attribute__((sda));

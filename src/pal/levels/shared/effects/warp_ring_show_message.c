@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
 
-extern int TryClaimNotice(int, int, int);
 
 /* The func_L02_004114A0 message pick for the five level-13 states. Each case calls on
    its own: with one shared body the five labels would collapse into three ranges and

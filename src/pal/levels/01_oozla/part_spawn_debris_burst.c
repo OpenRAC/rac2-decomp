@@ -1,7 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/particles.h"
 /* func_PAL_L01_003DED38, the PAL copy of func_L01_003DA740: the same C at 50 Hz, with the frame
  * constants rescaled and the particle lifetimes passed through the 5/6 scale. */
-#include "common.h"
 #include "pvars/falling_object2852.h"
 #include "structs/moby.h"
 
@@ -29,13 +31,6 @@ extern f32 g_debris_second_accel_w __attribute__((sda));
 extern f32 g_debris_second_angle_spread_a __attribute__((sda));
 extern f32 g_debris_second_angle_spread_b __attribute__((sda));
 extern s32 g_debris_count_b __attribute__((sda));
-extern f32 fast_arc_tan(f32, f32);
-extern f32 vec_length_xy(void *);
-extern f32 math_random_float_range(f32, f32);
-extern f32 FastAddRotations(f32, f32);
-extern s32 FloatToInt(f32);
-extern void vec_build_spherical_offset(void *, f32, f32, f32);
-extern u8 *part_spawn_trail(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 extern s32 func_001163B0(void);
 /* Spawns the debris particle burst for the object, thrown in the direction of its velocity (PAL: 50 Hz rates). */
 void part_spawn_debris_burst_pal(Moby *moby) {
@@ -45,7 +40,7 @@ void part_spawn_debris_burst_pal(Moby *moby) {
     FallingObject2852Vars *state = moby->pvars;
     f32 yaw, pitch, speed, angle;
     s32 i, life_a, life_b, life_c;
-    u8 *particle;
+    Particle *particle;
     u8 *position;
     f32 *dest;
     vel[3]=g_debris_vel_w;
@@ -72,7 +67,7 @@ void part_spawn_debris_burst_pal(Moby *moby) {
         life_b=FloatToInt((math_random_float_range(g_debris_color_b_base,g_debris_color_b_base*1.2f)*5.0f+2.0f)*0.16666667f);
         life_c=FloatToInt((math_random_float_range(g_debris_color_c_base,g_debris_color_c_base*1.2f)*5.0f+2.0f)*0.16666667f);
         particle=part_spawn_trail(pos,vel,accel,g_debris_sprite_a,g_debris_sprite_b,life_a,life_b,life_c,-1);
-        if(particle && (func_001163B0()&1)) particle[3]=0x48;
+        if(particle && (func_001163B0()&1)) particle->blend=0x48;
     }
     vel[3]=g_debris_second_vel_w;
     accel[3]=g_debris_second_accel_w;
@@ -95,6 +90,6 @@ void part_spawn_debris_burst_pal(Moby *moby) {
         life_b=FloatToInt((math_random_float_range(g_debris_second_color_b_base,g_debris_second_color_b_base*1.2f)*5.0f+2.0f)*0.16666667f);
         life_c=FloatToInt((math_random_float_range(g_debris_second_color_c_base,g_debris_second_color_c_base*1.2f)*5.0f+2.0f)*0.16666667f);
         particle=part_spawn_trail(pos,vel,accel,g_debris_second_sprite_a,g_debris_second_sprite_b,life_a,life_b,life_c,-1);
-        if(particle && (func_001163B0()&1)) particle[3]=0x48;
+        if(particle && (func_001163B0()&1)) particle->blend=0x48;
     }
 }

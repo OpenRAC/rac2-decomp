@@ -1,10 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 extern int SegmentCrossPolyline(int, void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int path_push_point_away(int, void *, void *, float);
 
 /* Moves a point toward a target along a path, stopping just short of any wall in the way. The result is kept inside the path's allowed area and keeps the target height. */

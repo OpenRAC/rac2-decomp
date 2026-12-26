@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/audio.h"
 /* func_PAL_L23_0041F458, the PAL copy of func_L23_0041A3B8: the same C, where rename func_L23_00422540 becomes func_PAL_L23_00427920; rename func_L23_0041BF18 becomes func_PAL_L23_00420FF8; rename func_L23_004280D8 becomes func_PAL_L23_0042D620; rename func_0032C700 becomes func_PAL_L00_003FB330. */
 /* func_PAL_L23_0041F458: Damosel effect trigger. Kind 0xF objects spawn the burst at
    D_L23_001B3850 along the object's state direction and play sound 0x21; kinds 0x10 and
@@ -11,7 +13,6 @@
    int, as its matched definition does. -mno-split-addresses keeps retail's adjacent
    lui/addiu pairs; D_L23_001B3850 is MACRO_ADDR so each use rematerializes its address. */
 
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/mothership.h"
 
@@ -25,15 +26,11 @@ extern char g_mothership_shot_origin[] MACRO_ADDR;
 
 extern char g_mothership_aim_direction[];
 
-extern void vec_scale_to_length(char *, char *, float);
-
-extern void FastVecSub(char *, char *, char *);
 
 extern char *directed_shot_create_pal(char *, char *, float *);
 
 extern unsigned char *flying_shot_create_child_pal(char *, char *, char *, int, float);
 
-extern int snd_start_in_slot(int, int, int);
 
 extern char *SpawnExplosion_pal(char *, int, int, int, int, int, int, int, float, float, int, int, int, char *);
 

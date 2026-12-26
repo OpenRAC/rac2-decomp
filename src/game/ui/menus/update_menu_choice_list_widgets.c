@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 /* Menu list update: shows the widgets for the current mode, places the five fixed widgets and
    the list rows relative to the menu origin, greys out disabled rows, then steps the selection
@@ -22,13 +26,6 @@ typedef struct { int enabled[7]; } EnabledSet; /* at menu + 0x418, one per list 
 extern float g_list_menu_value_float __attribute__((sda));
 extern const float g_list_menu_positions[10] __attribute__((section(".sdata")));
 
-extern void widget_set_visible(void *, int);
-extern void sprite_set_frame(void *, float);
-extern float *widget_get_position(void *);
-extern int *widget_get_colors(void *);
-extern void widget_set_scale(void *, float, float, float, float);
-extern int math_ping_pong_blend_values(int, int, int, int, int);
-extern int snd_play_from_global_bank(int, int, void *);
 
 /* Replaces a negative index with the last one. */
 static inline void WrapLow(int *index, int last)

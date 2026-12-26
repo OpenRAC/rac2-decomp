@@ -1,11 +1,9 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/hero.h"
 
 
 /* Measured partial C views; original types and object ownership are unknown. */
-
-
-extern int item_list_get_selected(unsigned char *owner);
 
 
 /* Returns the id of the entry selected in the menu's list. */

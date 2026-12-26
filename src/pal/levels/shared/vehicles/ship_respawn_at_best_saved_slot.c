@@ -1,14 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 extern char *g_path_l05_entry_table MACRO_ADDR;
 extern char *g_feltzin_target_mobys MACRO_ADDR;
 extern char *g_linked_point_table MACRO_ADDR;
 extern char g_ship_saved_position[] MACRO_ADDR;
-extern float fast_vec_dist(char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
-extern s32 math_random_int_below(s32);
 extern void UpdateDrivenMobyTransform_pal(char *);
 extern void ship_restore_settings(void);
 

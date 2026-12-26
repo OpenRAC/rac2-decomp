@@ -1,9 +1,8 @@
 #include "common.h"
 #include "pvars/flying_enemy3987.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
-extern char *moby_get_motion_data(u8 *);
-extern void moby_init_spawned_sub_object(char *, int);
 extern void follower_start_random_push(unsigned char *);
 
 /* Restores the flying object's state and its linked motion record. */

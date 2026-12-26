@@ -1,26 +1,21 @@
-#include "names.h"
-/* func_PAL_L00_002B6488, the PAL copy of func_L00_002B6560: the same C, where scale p- becomes entries[p->index].duration. */
 #include "common.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+/* func_PAL_L00_002B6488, the PAL copy of func_L00_002B6560: the same C, where scale p- becomes entries[p->index].duration. */
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
 
-extern int hero_slot_item_id(int);
-extern void hero_apply_mode_transform(void *, void *, float);
 extern float cam_get_view_space_height(void *);
-extern void cam_set_view_space_height(void *, void *, float);
-extern void cam_offset_point_in_view_space(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern f32 ApproachValue(float *, float, float);
-extern float square_root(float);
-extern void snd_update_slot_object(int, int, int);
-extern void snd_stop_voice(int);
 /* The EE passes the three floats independently of the two integer arguments. */
 extern void hero_build_relative_point(void *, float, float, float, int);
 extern int CollLine(void *, void *, int, int, int);
 
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
-extern SoundVoices g_sound_state;
 extern int g_pad_pressed_flags[];
 
 typedef struct {

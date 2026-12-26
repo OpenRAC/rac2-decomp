@@ -1,6 +1,4 @@
-#include "ps2_hw.h"
-#include "names.h"
-typedef unsigned char u8;
+#include "common.h"
 extern char *g_movie_player_state[] __attribute__((sda));
 extern char *g_movie_read_buffer __attribute__((sda));
 extern int g_movie_buffer_base __attribute__((sda));
@@ -28,7 +26,7 @@ extern void sceMpegInit(void);
 extern void readBufCreate(u8 *);
 extern int mpeg_dec_init(void *, int, int, void *, int, int, void *, int);
 extern int mpeg_audio_init(void *, void *, int, int);
-extern int mpeg_call_helper_return_one(void *, int, int, void *, char *);
+extern int mpeg_add_stream_callback(void *, int, int, void *, char *);
 extern void mpeg_vobuf_init(void *, int, int, int);
 extern int CreateThread(struct AudioDecoderThreadArgs *);
 extern int StartThread(int, void *);
@@ -56,8 +54,8 @@ int mpeg_start_player(int stream_source, int source_mode, int callback_context) 
                   ((char *)g_movie_player_state[0]) + 0xD6040, 0x200);
     mpeg_audio_init(((char *)g_movie_player_state[0]) + 0xD9100, ((char *)g_movie_player_state[0]) + 0x50040, 0x2000,
                   g_movie_buffer_base + 0x1D01C0);
-    mpeg_call_helper_return_one(((char *)g_movie_player_state[0]) + 0xD9048, 0, 0, mpeg_feed_decoder_callback, g_movie_player_state[0]);
-    mpeg_call_helper_return_one(((char *)g_movie_player_state[0]) + 0xD9048, 3, callback_context, mpeg_copy_packet_to_audio_buffer, g_movie_player_state[0]);
+    mpeg_add_stream_callback(((char *)g_movie_player_state[0]) + 0xD9048, 0, 0, mpeg_feed_decoder_callback, g_movie_player_state[0]);
+    mpeg_add_stream_callback(((char *)g_movie_player_state[0]) + 0xD9048, 3, callback_context, mpeg_copy_packet_to_audio_buffer, g_movie_player_state[0]);
     mpeg_vobuf_init(((char *)g_movie_player_state[0]) + 0xD9168,
                   (g_movie_buffer_base & 0x0FFFFFFF) | 0x20000000,
                   g_movie_buffer_base + 0x1A0000, 2);

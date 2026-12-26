@@ -1,16 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/collision.h"
 /* func_002B5D38: -frac2-zero-ti-por gives retail's por zero vector; the two copies from
  * the resident blocks are qcopy(); the block at 0x1BAF80 is read through one local base,
  * as retail holds it in $a3. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/vector.h"
 
-
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern int coll_test_point(void *, int, void *, float);
 extern char g_collision_hit[];
 extern char g_coll_hit_point[];
 

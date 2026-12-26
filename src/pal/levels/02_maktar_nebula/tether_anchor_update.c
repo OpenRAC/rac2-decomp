@@ -1,19 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern float math_random_angle(void);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern int FloatToInt(float);
-extern void moby_set_state(char *, int, int);
 extern void *part_spawn_object_following_effect(void *, char *, int, float, int, int, float, int, int, int);
-extern int flag_is_third_pending_set(char *);
-extern int PlayMobySound(int, int, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 typedef struct { unsigned short value; } FlagA180;
 extern FlagA180 g_tether_flag_state NOT_SDA;
 extern float g_tether_anchor_max_position __attribute__((sda));

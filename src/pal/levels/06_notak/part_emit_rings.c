@@ -1,15 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_PAL_L06_00405FA8, the PAL copy of func_L06_00402230: the same C with the spawn delay scale
    1/60 becomes 0x3CA3D70B, one ulp above 1/50, written 0.020000001f; the callee is PAL's
    func_PAL_L06_00469110. */
-#include "common.h"
 #include "structs/moby.h"
 
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float math_random_float_range(float low, float high);
-extern void matrix_mul_vec3(float *out, float *in, char *matrix);
 extern char *part_spawn_spark_moby_pal(char *moby, float *position, float *velocity,
                              int flags, float size, float life);
 

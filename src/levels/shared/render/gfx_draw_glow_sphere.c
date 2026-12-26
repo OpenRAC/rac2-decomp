@@ -1,7 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "game/particles.h"
 
 /* func_L00_003C4B98 needs -fno-sched-interblock (config/cflags.txt): retail's inner-loop
    arms keep the index load common to both and the increments at the join. The basis pointer
@@ -19,16 +22,6 @@ extern float g_glow_sphere_unit_points[][4];
 extern float g_glow_sphere_glint_uvs[][2];
 extern float g_glow_sphere_quad_points[][4];
 extern short g_glow_sphere_quad_indices[][4];
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void VU1_addGSregister(unsigned int, unsigned long);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern void font_queue_vu_state(void);
-extern void part_draw_glint_effect(int, void *, void *, void *, int);
-extern void draw_world_quad(void *, void *, int);
 
 /* The quad func_00280B90 draws: four corners, their colours and texture coordinates, then the
    four GS register values it is drawn with. */
@@ -140,11 +133,6 @@ extern char g_spark_slot_records[] __attribute__((nosda));
 
 extern void lightning_draw_curve(char *a0, char *a1);
 
-extern int math_random_int_range(int a, int b);
-
-extern float math_random_angle(void);
-
-extern void gfx_draw_billboard_quad(char *a, int b, unsigned int c, int d, float e, float f, float g);
 
 /* Walks the level's table of records and draws the two sprites of the record the owner
    holds, when that record is still free. The record's own field is the owner, the one

@@ -1,9 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "game/hero.h"
 /* func_PAL_L00_0043E798, the PAL copy of func_L00_00438E90: the same C. */
 
 void* menu_init_two_sub_objects(void* param_1);
 
-extern int item_list_get_selected(unsigned char *owner);
 
 /* Calls two helpers on object-plus-8 using the pointer at plus-684; when flag bit 6 is set and the plus-680 word is zero, calls a third helper and normalizes the measured byte cell to 0 or 1; returns flag bit 6. */
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */

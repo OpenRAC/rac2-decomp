@@ -1,12 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 extern float g_platform_half_width __attribute__((sda));
 extern float g_platform_half_height __attribute__((sda));
-extern void matrix_from_basis_rows(void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void transform_vector(void *,void *,void *);
-extern float math_fabs(float);
 /* Checks whether a point is just under an object and inside its footprint. Returns 1 if so. */
 int platform_is_point_below(Moby *object,Vec4 *point)
 {

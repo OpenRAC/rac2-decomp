@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/audio.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateShipWeaponsVars {
@@ -35,12 +36,10 @@ extern void FastVecSub(void *,void *,void *),FastVecAdd(void *,void *,void *),ve
 /* The sound call and the four spawners below return a value this function ignores. Declaring them
    void changes the code: their call_value is what ends the zero register's dependence on the later
    `v0 = 5`, which orders each clear's por after its constant and keeps the upgrade test in v1. */
-extern int PlayMobySound(int,int,void *);
 extern void slot_subtract_value_clamped(int,int);
 extern char *moby_spawn_shot_effect(void *,void *,float,void *,int,int,int,int,int);
 extern char *space_shot_spawn_by_kind(void *,void *,int,void *,int),*space_shot_spawn(void *,void *,int,void *,int),*projectile_spawn_with_target(void *,void *,int,void *,int,int),*projectile_l05_spawn(void *,void *,int,void *,int);
 extern int snd_play_from_class_bank(int,int,void *,int),actuator_play_waves(void *);
-extern void snd_stop_voice(int);
 /* Fires the ship's weapons for one frame: a pair of shots on input bit 0x40, four weapons on
    input bit 0x20, each behind its own timer, and a held weapon on 0x80, whose ammunition
    recharges every third frame while it is released. */
@@ -50,7 +49,7 @@ void UpdateShipWeapons(Moby *moby, char *driver)
     Vec4 aim, base, muzzle_left, shot_dir, muzzle_right, kick;
     char *driverState = *(char **)((u8 *)driver + 0x70);
     UpdateShipWeaponsVars *vars = moby->pvars;
-    char *shot;
+    Moby *shot;
     int mode, index;
 
     if (*(short *)((u8 *)driverState + 0xd8) && (g_feltzin_mission_index & 1))
@@ -71,7 +70,7 @@ void UpdateShipWeapons(Moby *moby, char *driver)
         PlayMobySound(3, 0, moby);
         shot = moby_spawn_shot_effect(moby, &muzzle_left, -1.0f, &shot_dir, 0x2020ff, 0x20207f, 0, mode, 0);
         if (shot) {
-            char *shot_vars = *(char **)((u8 *)shot + 0x68);
+            char *shot_vars = shot->pvars;
             *(int *)((u8 *)shot_vars + 0x28) = 0;
             *(float *)((u8 *)shot_vars + 0x10) += *(float *)((u8 *)driverState + 0x30);
             *(float *)((u8 *)shot_vars + 0x14) += *(float *)((u8 *)driverState + 0x34);
@@ -89,7 +88,7 @@ void UpdateShipWeapons(Moby *moby, char *driver)
         FastVecSub(&shot_dir, &base, &muzzle_right);
         shot = moby_spawn_shot_effect(moby, &muzzle_right, 1.0f, &shot_dir, 0x2020ff, 0x20207f, 0, mode, 0);
         if (shot) {
-            char *shot_vars = *(char **)((u8 *)shot + 0x68);
+            char *shot_vars = shot->pvars;
             *(int *)((u8 *)shot_vars + 0x28) = 0;
             *(float *)((u8 *)shot_vars + 0x10) += *(float *)((u8 *)driverState + 0x30);
             *(float *)((u8 *)shot_vars + 0x14) += *(float *)((u8 *)driverState + 0x34);

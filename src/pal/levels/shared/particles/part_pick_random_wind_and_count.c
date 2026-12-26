@@ -1,7 +1,6 @@
-#include "names.h"
+#include "common.h"
 /* func_PAL_L01_0039C7E8, the PAL copy of func_L01_003993C8: the same C, where the rate constant
    becomes 0.020000001f and both swing bounds take the 50 Hz scale, the 10.0f bound through a local. */
-#include "common.h"
 
 /* Sets the random swing band and derives its duration from the resulting speed. */
 extern float g_wind_min_count SDATA(D_L01_001AF638);

@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/animation.h"
 
-extern f32 math_random_angle(void);
-extern void anim_start_blended(u8 *, s32, s32, s32);
 extern f32 g_thrown_object_scale_factor __attribute__((sda));
 
 /* Measured state prefix; total allocation extent is unspecified. */

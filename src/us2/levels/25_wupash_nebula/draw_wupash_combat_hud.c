@@ -1,6 +1,11 @@
-#include "names.h"
-/* func_US2_L25_0040E7A8, the USA v2.00 copy of func_L25_0040D208: the same C, where rename func_L05_003263F8 becomes func_US2_L05_00327640; rename func_L00_0030CF60 becomes func_US2_0029CC48. */
 #include "common.h"
+#include "game/text.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "game/math.h"
+/* func_US2_L25_0040E7A8, the USA v2.00 copy of func_L25_0040D208: the same C, where rename func_L05_003263F8 becomes func_US2_L05_00327640; rename func_L00_0030CF60 becomes func_US2_0029CC48. */
 
 extern char g_hud_l25_state[] __attribute__((nosda));
 extern char g_str_hud_message_format[] __attribute__((nosda)), g_str_l25_hud_ammo_format[] __attribute__((nosda));
@@ -9,7 +14,6 @@ extern char *g_hud_icon_a __attribute__((sda)), *g_hud_icon_b __attribute__((sda
 extern char *g_hud_icon_c __attribute__((sda));
 extern char *g_hud_l25_resource_base MACRO_ADDR;
 extern float g_hud_screen_scale MACRO_ADDR;
-extern int fast_dec_word_timer(void *);
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 
 extern char *g_hud_fill_icon_a __attribute__((sda)), *g_hud_fill_icon_b __attribute__((sda));
@@ -24,20 +28,8 @@ typedef struct { int active, pad1[2], capacity, maximum, count; short pad2[2], i
 extern InventoryEntry g_inventory_table[] __attribute__((nosda));
 typedef struct { u8 r, g, b, a; } Rgba;
 extern void hud_draw_fading_icon_pairs(int,int,int,int);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *,char *,...);
-extern void text_draw_medium(int,int,u64,char *,int);
-extern void text_draw_small(int,int,u64,char *,int);
-extern void *image_table_find(char *,int);
-extern float IntToFloat(int);
-extern void gfx_draw_scaled_object(char *,float,float,int,float,float);
-extern int table_find_last_used_entry(int);
-extern int FastTweenColor(unsigned int,unsigned int,float);
-extern void gfx_draw_screen_rectangle(int,int,int,int,int,void *);
-extern int GetIconFrame(int,int);
-extern void hud_draw_sprite_gradient(int,int,int,int,int,void *);
 extern void level_store_value_plus_one_us2(int);
-extern int level_lookup_step_table(void);
 extern void hud_draw_scaled_us2(void);
 extern void hud_draw_object_markers(void);
 

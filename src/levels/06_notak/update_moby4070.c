@@ -1,7 +1,16 @@
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/hero.h"
 /* -G16 -Wa,-G16 lets the two 9-byte state-transition tables (nw + old * 3) take retail's $gp form.
  * Both func_0029F338(self); return; tails are written out: jump2 cross-jumps them after sched2, and
  * until then the second a0 set in case 14's block gives a0 = self its extra dependent. */
-#include "common.h"
 #include "pvars/moby4070.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -19,37 +28,13 @@ extern int g_ripple_l06_disturb_x __attribute__((sda));
 extern u8 g_next_state_table[9] __attribute__((sda));
 extern u8 g_next_anim_table[9] __attribute__((sda));
 extern void STUB_printf(const char *, ...);
-extern int coll_test_point(void *, int, void *, float);
-extern int GetCollHitMaterial(void);
-extern int fast_dec_word_timer(void *);
-extern float math_fabs(float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern int FloatToInt(float);
-extern void DeleteMoby(void *);
-extern void anim_start_blended(void *, int, int, int);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
 extern float MobySpringTurn(void *, float, void *, float, float, float);
-extern int moby_move_over_ground(void *, void *, void *, float, float, float, float, int);
-extern int point_in_path_xy(void *, void *, int);
-extern float coll_get_ground_height_at_position(void *, void *);
-extern void gfx_update_color_fade(void *, void *);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern int IsPointInCuboid(void *, int);
 extern void *part_spawn_ripple(void *, void *, int, float, float);
-extern int PlayMobySound(int, int, void *);
 extern void RippleDisturb(int, int, int, float, float, float, float);
-extern s32 hero_l00_set_move_state(int, int);
 extern void moby_update_empty_alt(void *, void *, void *);
-extern float math_turn_angle_toward_target(void *, float, float, float, float, float);
 extern int math_blend_scaled_count(void *, void *, int, int, float, float);
 extern int func_001163B0(void);
-extern int mine_fall(void *, void *);
+extern int knockback_step(void *, void *);
 extern int moby_find_nearest_target(void *, void *, float);
 extern void part_update_attached_scale(void *, int, void *, float);
 extern int actor_classify_headroom(void *, void *);
@@ -458,7 +443,7 @@ void UpdateMoby4070(Moby *self) {
             }
             break;
         case 12:
-            if (mine_fall(self, &vars->fall) & 1) {
+            if (knockback_step(self, &vars->knock) & 1) {
                 actor_start_size_anim(self, vars);
             }
             break;
@@ -468,7 +453,7 @@ void UpdateMoby4070(Moby *self) {
             }
             break;
         case 14:
-            if (mine_fall(self, &vars->fall) & (self->anim_flags & 2)) {
+            if (knockback_step(self, &vars->knock) & (self->anim_flags & 2)) {
                 SpawnExplosionEffects(self, vars->drift, NULL, 0.0f, 0.0f, 3, 3, 5, 2.0f, 1.0f, 4.0f, 1.0f, -1, 7.0f, 0, 1, -1, 0, 0x810001);
                 DeleteMoby(self);
                 return;

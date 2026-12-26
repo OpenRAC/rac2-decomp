@@ -2,21 +2,16 @@
 #include "pvars/spark_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "vector_math.h"
 extern s32 g_spark_burst_flag_bit __attribute__((sda));
 extern u8 g_spark_piece_params_a[8] __attribute__((sda));
 extern u8 g_spark_piece_params_b[8] __attribute__((sda));
 extern u8 g_spark_piece_params_c[8] __attribute__((sda));
 extern void *part_spawn_object_following_effect(void *,void *,s32,s32,s32,s32,s32,s32,f32,f32);
-extern void moby_set_state(void *,s32,s32);
-extern void *moby_get_hit(void *,s32,s32);
-extern void part_explode_object_into_pieces(void *,void *,void *,void *,s32,s32,s32,s32,s32,s32,s32);
-extern void part_spawn_scaled_bolts(void *,s32,f32);
-extern void moby_compute_local_point(void *,void *,f32,f32,f32);
 extern char *SpawnExplosion(void *,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,f32,f32);
-extern void SpawnExplosionEffects(void *,void *,void *,f32,f32,s32,s32,s32,f32,f32,f32,f32,s32,f32,s32,s32,s32,s32,s32);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void SpawnTintedEffects(void *,void *,f32,s32,s32,void *,f32,u32,s32,f32,f32);
-extern void DeleteMoby(void *);
 /* Waits for a hit, then bursts into sparks and sound and removes itself or stays in a final state. */
 void spark_l01_burst_update(void *moby_arg) {
     Vec4 offset, tmp, up;

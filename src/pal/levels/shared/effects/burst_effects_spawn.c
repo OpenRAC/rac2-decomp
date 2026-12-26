@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/particles.h"
 /* func_PAL_L00_00412C28, the PAL copy of func_L00_0040DF58: the same C, with the particle counts and
  * lifetimes scaled to 50 Hz ((x * 5 + 2) / 6, the fire lifetimes at the calls) and the per-frame rates
  * multiplied by 6/5. The flash group reads the object's position into a local before the forward-vector
@@ -9,7 +11,6 @@
  * up in the source: the loop pass reverses them after hoisting the colour table address, which is what
  * orders the first loop's preheader. The emitters take their float parameters interleaved with the ints.
  */
-#include "common.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 
@@ -20,20 +21,6 @@ typedef struct { u8 pad[0x140]; float target[4]; } CameraView;
 typedef struct { u8 pad[0xD4]; u8 *sparkColors; u8 pad2[0x98]; u8 *fireColors; } EffectTables;
 extern CameraView g_camera_l00_state;
 extern EffectTables g_part_tex_l00_by_type;
-extern u8 *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern float fast_arc_tan(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern u8 *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern char *part_spawn_shockwave_ring(void *, void *, void *, int, int, int, int, int, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
 typedef struct BurstPayload {
     u8 pad00[4];
     int kind;
@@ -50,7 +37,6 @@ typedef struct BurstParticle {
     BurstPayload payload;
 } BurstParticle;
 extern u8 *SpawnSpinningSparkParticle(void *, float, float, int, void *, int, int, float, float);
-extern float IntToFloat(int);
 typedef struct BurstSettings {
     u8 pad00[0x14];
     float scale;

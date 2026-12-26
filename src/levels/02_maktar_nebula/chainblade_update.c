@@ -3,6 +3,12 @@
 #include "pvars/chainblade.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/audio.h"
 
 typedef int Quadword __attribute__((mode(TI)));
 /* Partial current dispatch context; the payload's full extent is not inferred. */
@@ -22,49 +28,27 @@ extern int g_chainblade_story_active __attribute__((sda));
 extern int g_one_shot_flag;
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
 extern void chainblade_handle_hits(char *);
-extern float vec_distance_xy(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float moby_get_anim_value(char *);
-extern int flag_set_second_pending(u8 *);
-extern int flag_set_first_pending(u8 *);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern void chainblade_end_chain_throw(char *);
 extern int cam_hook_return_minus_one(char *);
-extern void anim_start_blended(char *, int, int, int);
-extern void moby_set_state(u8 *, s32, s32);
 extern void chainblade_step_follow_point(char *);
 extern void chainblade_steer_toward(char *, Quadword *, float, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
 extern void chainblade_clear_phase_flag(char *);
 extern void brawler_advance_damage_stage(char *);
 extern void arena_set_current_boss(char *, char *);
 /* Keeps func_002B50E0's int result in v0. */
-extern int moby_step_at_own_position(char *);
 extern void chainblade_pick_idle_anim(char *, int);
-extern float vec_distance_squared_xy(void *, void *);
-extern int moby_l01_turn_toward_target(char *, char *);
-extern float FastDiffRots(float, float);
 /* Retail passes self at every site; the leaf does not read it. */
 extern void chainblade_reset_trail(char *);
 extern void chainblade_start_swing_hit(char *, int);
 extern void chainblade_record_trail_sample(char *, int);
 extern int chainblade_should_take_off(char *);
 extern int chainblade_is_helper_ready(char *);
-extern DispatchFlags moby_dispatch_action_by_kind(void *, DispatchContext *);
 /* Extra caller slots are retained at this legacy entry; its leaf ignores them. */
-extern void moby_set_anim_type_three(void *, int, int);
-extern int snd_play_from_global_bank(int, int, void *);
-extern void value_set_entry_by_index(int, int);
 extern void part_queue_moby_for_glow(char *, int, void (*)(char *));
 extern void chainblade_reset_to_idle(char *);
-extern int moby_step_at_own_position_factor(u8 *, float);
 extern void chainblade_pick_wander_goal(char *);
-extern int FastDecTimer(short *);
 extern int chainblade_should_land(char *);
 extern int chainblade_move_to_throw_position(char *);
-extern void vec_clear_128(Quadword *);
 extern void chainblade_start_chain_throw(char *, int);
 extern int chainblade_update_chain_throw(char *, int);
 extern void chainblade_update_effects_timers(char *);
@@ -203,7 +187,7 @@ void chainblade_update(Moby *self)
             int storyActive = g_chainblade_story_active;
             self->anim_speed=1.0f;
             if (storyActive && !g_item_enabled_flags[ITEM_PLAIN_PACK]) {
-                g_item_enabled_flags[ITEM_PLAIN_PACK]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index(0x1233,-1); g_one_shot_flag=1;
+                g_item_enabled_flags[ITEM_PLAIN_PACK]=1; snd_play_from_global_bank(1,0,0); msg_box_show_short_text_id(0x1233,-1); g_one_shot_flag=1;
             }
             part_queue_moby_for_glow(self,0,chainblade_reset_to_idle);
             if (((char *)((ChainbladeVars *)state)->boss) && (u8)((char *)((ChainbladeVars *)state)->boss)[0x20]!=254 && (u8)((char *)((ChainbladeVars *)state)->boss)[0x20]!=253 && (u8)((char *)((ChainbladeVars *)state)->boss)[0x20]>2) {

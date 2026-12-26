@@ -1,28 +1,21 @@
-#include "names.h"
-/* func_PAL_L00_003BEE68, the PAL copy of func_L00_003BB1F8: the same C, where rename func_L00_003BD510 becomes func_PAL_L00_003C11A0; scale (char *)func_002A7820_1(8, 20); rename func_002EE178_1 becomes func_00282D30; rename func_802EE3D0_1 becomes func_00282F20; rename func_802EE138_1 becomes func_00282CF0; rename func_002A7878_2 becomes func_002A7878; rename func_002A7820_1 becomes func_002A7820. */
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/ui.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+/* func_PAL_L00_003BEE68, the PAL copy of func_L00_003BB1F8: the same C, where rename func_L00_003BD510 becomes func_PAL_L00_003C11A0; scale (char *)func_002A7820_1(8, 20); rename func_002EE178_1 becomes func_00282D30; rename func_802EE3D0_1 becomes func_00282F20; rename func_802EE138_1 becomes func_00282CF0; rename func_002A7878_2 becomes func_002A7878; rename func_002A7820_1 becomes func_002A7820. */
 #include "pvars/moving_effect.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void euler_rotation_basis(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void shop_trigger_current_state_effect(void *, void *);
-extern float FastVecLength(void *);
-extern void mat_build_rotation_toward_vector(void *, void *, void *, int, float);
-extern int coll_test_point(void *, int, void *, float);
 extern char *g_hit_l00_result;
 extern char g_collision_position[];
 typedef struct { float x, y, z; int unused; float position[4]; } EffectLightRecord;
 extern EffectLightRecord g_light_table[];
-extern float FastVecDot(void *, void *);
-extern void reflect_vector(void *, void *, void *);
 extern void part_l00_spawn_spark_burst_2_pal(float *, float *, int, int);
-extern int PlayMobySound(int, int, void *);
 extern void spark_spawn_orbit(char *, char *);
 
 extern void func_802EE138_1(float *off, float *v, char *p);
@@ -183,7 +176,6 @@ void part_l00_spawn_spark_burst_2_pal(float *position, float *direction, int cou
 /* Read the word at offset 0x 18 through the pointer stored at owner offset 0x 68. */
 /* The four floats are declared before the two other arguments, which sets the order this caller
    evaluates them in (the registers are the same either way). */
-extern void euler_rotation_basis(void *out, void *in);
 
 /* Copies the caller's 16-byte block into a stack scratch area, runs the three-argument starter on
    it, then fills the scratch area's upper half from the state block's 0xB4 float and the pair

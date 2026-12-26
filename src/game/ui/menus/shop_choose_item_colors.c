@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "enums/item_id.h"
+#include "game/gameplay.h"
 
 /* func_00336F20's two colour tables are 4 and 2 words at $gp (0x001ADAF8, 0x001ADB08 in the
    boot; D_001ADB10 follows them), hence a unit of its own with -G16 and the assembler's -G16. */
 
-extern u8 g_item_slot_to_record[];
 typedef struct {
     int enabled;
     unsigned char level;
@@ -13,11 +13,9 @@ typedef struct {
     int cost;
     unsigned char pad70[0x70];
 } ItemRow;
-extern WeaponRow g_weapon_table[];
 extern unsigned int g_item_level_colors[4] __attribute__((sda));
 extern unsigned int g_item_short_set_colors[2] __attribute__((sda));
 extern int menu_count_chain_entries_after_head(int);
-extern int flag_is_byte_set(void);
 
 /* Items 12, 14, 17, 18 and 53, which use the two-entry colour table. */
 static __inline__ int itemInShortSet(int item)

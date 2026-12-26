@@ -4,6 +4,16 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/ui.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/collision.h"
 
 typedef struct {
     Vec4f start, end, velocity;
@@ -45,44 +55,20 @@ extern int update_handle SDATA(D_L00_001B2C28);
 
 extern char *g_active_tether_object[] MACRO_ADDR;
 extern float g_ring_effect_angles[][2];
-extern void moby_forward_position_call(void *, void *, int);
-extern void moby_get_facing_direction(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern int GetCollHitMaterial(void);
-extern void vec_scale_to_length(void *, void *, float);
-extern int ForceClaimNotice(int, int, int);
-extern float math_random_angle(void);
-extern float math_random_signed_float_range(float, float);
 extern void level_store_value_pair(int, void (*)(void *));
 extern int spider_bot_draw_timer(void *);
 extern void ref_L00_003FFBA0_00(void);
 extern void linked_object_activate_data(void);
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void shop_trigger_current_state_effect(void *, void *);
-extern void vec_add_object_direction_scaled(void *, void *, float);
-extern s32 hero_l00_set_move_state(int, int);
 extern void cam_switch_to_camera_27(void *, void *, void *);
-extern void anim_start_blended(void *, int, int, int);
-extern int PlayMobySound(int, int, void *);
 extern void pad_read_clamped_stick(void *), moby_steer_heading_to_aim(void *), vehicle_update_speed_and_move(void *);
 extern void nearby_typed_objects_notify(void *), snd_play_on_threshold_crossing(void);
-extern int fast_dec_word_timer(void *);
-extern int CollideSweptSphere(UpdateQuery *);
-extern int weapon_get_group(int);
-extern void vec_clear_128(void *);
-extern float FastVecLength(void *);
-extern char *part_spawn_blast_effect_moby(void *, void *, void *, float);
 extern void QueueRadialMobyImpacts(void *);
-extern void table_clear_entry_flag(int), slot_free(int), DeleteMoby(void *);
+extern void effect_slot_free(int), manipulator_free(int), DeleteMoby(void *);
 extern void copy_matrix_rotation(void *, void *), mat_get_euler_angles(void *, void *);
-extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
 extern void euler_rotation_basis(void *, void *), vehicle_update_gun_aiming(void *);
 extern void gfx_register_final_draw_callback(void (*)(void *), void *);
 extern void func_L00_00401FF0(void *);
-extern void part_queue_ground_shadow(void *, float);
 
 /* Advances launch, grounded movement, falling and teardown states of a timed actor. */
 /* Updates the Turret Spider Bot (moby class 3705): it is launched, moves along the ground, falls, and is removed when its time runs out. */
@@ -273,10 +259,10 @@ void UpdateTimedGroundActor(Moby *obj)
             hero_l00_set_move_state(HERO_STATE_IDLE, 1);
         if (*(short *)(g_follow_camera_object + 0x86) == 27)
             ref_L00_003FFBA0_00();
-        table_clear_entry_flag(update_handle);
-        slot_free(vars->first_light);
-        slot_free(vars->second_light);
-        slot_free(vars->third_light);
+        effect_slot_free(update_handle);
+        manipulator_free(vars->first_light);
+        manipulator_free(vars->second_light);
+        manipulator_free(vars->third_light);
         g_global_object_data = 0;
         level_store_value_pair(0, 0);
         DeleteMoby(obj);

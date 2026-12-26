@@ -3,6 +3,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
 
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct { char pad[0x80]; Vec position; } PlayerView;
@@ -29,18 +35,6 @@ extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 typedef struct { char pad[0x464]; unsigned char locked[1]; } Entry;
 extern Entry g_level_save_state_backup;
-extern int hero_is_current_selected_id(void *);
-extern float math_fabs(float);
-extern void FastVecSub(void *, void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern void moby_set_state(void *, int, int);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
-extern int IsPointInCuboid(void *, int);
-extern void mat_combine_and_store(void *, void *, void *, void *);
-extern s32 flag_set_first_pending(void *);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
 
 #define Z(o) (*(float *)((o) + 0x18))
 #define W(o) (*(unsigned short *)((o) + 0xB2))
@@ -174,7 +168,7 @@ play2:
         flag_set_first_pending(obj);
         if (s->lowerZ < Z(((unsigned char *)obj))) {
             if (Z(((unsigned char *)obj)) - ((PlayerView *)&g_hero)->position[2] < 2.8f && Z(((unsigned char *)obj)) > ((PlayerView *)&g_hero)->position[2]) {
-                if (IsPointInCuboid(&g_hero.motion, s->contact) == 0) {
+                if (IsPointInCuboid(g_hero.motion.pos, s->contact) == 0) {
                     math_step_value_toward_target((float *)&obj->position[2], (float *)&s->speed, s->lowerZ, 0.0028000001f, 0.0024f, 0.120000005f);
                     s->timer++;
                 }
@@ -201,5 +195,5 @@ play2:
         break;
     }
     FastVecSub(delta, ((Moby *)obj)->position, old);
-    mat_combine_and_store(s->body, delta, oldRot, ((Moby *)obj)->rot);
+    moby_ride_from_poses(s->body, delta, oldRot, ((Moby *)obj)->rot);
 }

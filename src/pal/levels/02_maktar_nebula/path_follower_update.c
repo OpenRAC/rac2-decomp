@@ -3,17 +3,15 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern void DeleteMoby(char *);
 extern void path_init_bounds(char *);
-extern int FloatToInt(float);
-extern void moby_set_state(char *, int, int);
 extern int path_is_hero_near_point(char *);
 extern float path_update_progress(char *);
 extern void path_update_hero_heading_pal(char *);
-extern float ApproachValue(float *, float, float);
 extern int g_frame_l02_counter __attribute__((sda));
-extern PadState g_pad_state;
 
 /* The actor's state machine (byte at +0x20): 0 prepares it, 1 waits for the target to come within
    range on its own frame of eight, 2 follows the pad until the state asks to restart. */

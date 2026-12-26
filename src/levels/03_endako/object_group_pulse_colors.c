@@ -1,7 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/endako_object_group.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 /* func_L03_00421930 is defined in L03_00421930.c. */
 
@@ -13,11 +15,6 @@ extern s32 g_object_group_count[] __attribute__((sda));
 extern u8 *g_moby_record_base[] __attribute__((sda));
 extern u16 *g_entity_id_lists[];
 
-extern void DeleteMoby(void *);
-extern float FastNormalizeAngle(float);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern s32 FastTweenColor(s32, s32, float);
 
 /* State 0 checks the group word of the state block (a group that is out of range, empty or -1
    removes the object); otherwise it sets the step to -3 degrees, turns the +8 word from degrees

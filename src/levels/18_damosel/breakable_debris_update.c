@@ -2,21 +2,13 @@
 #include "pvars/breakable_debris4486.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
-extern float math_random_float_range(float, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void part_explode_object_into_pieces(void *,void *,void *,void *,int,int,int,int,int,unsigned char,int);
-extern void DeleteMoby(void *);
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 extern int g_debris_piece_lifetime __attribute__((sda));
 extern int g_debris_piece_spread_range __attribute__((sda));
 extern int g_debris_piece_speed_range __attribute__((sda));
 extern int g_debris_piece_offset __attribute__((sda));
-extern int math_random_int_below(int);
-extern void moby_compute_local_point(void *, void *, float, float, float);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void *part_spawn_spark_moby(void *,void *,void *,int,float,float);
 /* Updates a breakable object (moby class 4486): when it is hit, it spawns a handful of debris pieces and disappears. */
 void breakable_l18_debris_update(Moby *moby) {

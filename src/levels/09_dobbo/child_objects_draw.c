@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
 
-extern int fast_bsphere_check(void *, float);
 extern int g_track_entry_ids[];
-extern float IntToFloat(int);
 extern void gfx_draw_spinning_layered_quads(void *);
 extern void light_ring_draw(void *);
 extern void *track_find_farthest_entry(int index, int *table);

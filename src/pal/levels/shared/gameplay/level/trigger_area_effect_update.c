@@ -2,6 +2,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/camera.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/animation.h"
 
 /* Own unit: retail's PRE leaves the `!active && d->state` arm's load in place,
  * which takes gcse on the unsplit flow graph (tools/compiler/README.md). */
@@ -39,20 +44,9 @@ extern Row *ref_L01_003D4270_00 __attribute__((sda));
 extern char *g_path_l01_table[];
 extern char g_camera_l01_position[];
 
-extern int IsPointInCuboid(void *, int);
-extern int moby_count_group_not_in_state(int, int);
-extern void cam_end_override(void *);
 extern Pool *cam_alloc_override_slot_pal(int);
-extern void FastVecSub(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(void *, void *);
-extern void SetCamera5Pose(void *, void *, int, int, int);
-extern void object_copy_vector_to_selected(void *);
-extern void cam_set_state_rotation(void *);
 extern int ship_get_docking_state(void);
 extern void SetCamera5Mode(int, int);
-extern void cam_set_mode_state(int);
-extern int fast_bsphere_check(void *, float);
 
 
 /* Camera trigger area: while the hero is inside it and its conditions are clear, it overrides the camera (or points it at a target), and gives the camera back when the hero leaves. */

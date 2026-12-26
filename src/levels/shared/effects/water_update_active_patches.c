@@ -1,15 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef int s32;
-
-typedef unsigned int u32;
-
-typedef unsigned char u8;
-
-typedef unsigned short u16;
-
-typedef float f32;
+#include "common.h"
 
 /* The level's ripple state, read and written through $gp: a flag byte, the clock float
    the two frame functions share, and the two row indexes the frame walks.  Their

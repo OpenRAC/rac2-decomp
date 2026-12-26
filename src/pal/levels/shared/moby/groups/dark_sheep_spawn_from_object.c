@@ -1,7 +1,11 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 typedef struct {
     u8 pad00[4];
@@ -40,21 +44,10 @@ typedef struct {
 extern s32 g_hero_action_blocked_flag[] __attribute__((sda));
 extern s32 g_hero_locked_flag[] __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
-extern WeaponRow g_weapon_l00_table[];
 
-extern void vec_clear_128(void *);
-extern void copy_matrix_rotation(void *, void *);
 extern Moby *CreateMoby(int);
-extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
 extern void SetDeathBits_pal(void *, int, int);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern Link *moby_get_private_value_0(void *);
-extern void mat_get_euler_angles(float *, float *);
-extern float fast_arc_tan(float, float);
-extern struct { char pad[0x80]; float x, y; } g_hero;
 extern short g_dark_sheep_moby_index_list[] __attribute__((sda));
 extern void AddMobyToIndexList(void *, short *, short);
 
@@ -84,7 +77,7 @@ Moby *dark_sheep_spawn_from_object_pal(Moby *self) {
             mat_get_euler_angles(mtx, new_moby->rot);
         } else {
             vec_clear_128(new_moby->rot);
-            new_moby->rot[2] = fast_arc_tan(new_moby->position[0] - g_hero.x, new_moby->position[1] - g_hero.y);
+            new_moby->rot[2] = fast_arc_tan(new_moby->position[0] - g_hero.motion.pos[0], new_moby->position[1] - g_hero.motion.pos[1]);
         }
         new_moby->state = 1;
         vars->f56 = 0;
@@ -105,7 +98,7 @@ Moby *dark_sheep_spawn_from_object_pal(Moby *self) {
         if (self->flags & 0x1000) {
             SetDeathBits_pal(self, 0, 3);
         }
-        link = moby_get_private_value_0(self);
+        link = moby_get_target_info(self);
         if ((link != 0 && link->mode == 1) || link->mode == 2) {
             link->mode = 2;
         } else {

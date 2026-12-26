@@ -1,16 +1,13 @@
-#include "names.h"
-/* Test the camera trigger volumes, marking the descriptor done when none apply. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
+/* Test the camera trigger volumes, marking the descriptor done when none apply. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
 extern char *g_camera_def_table __attribute__((section(".sdata")));
 extern char *g_follow_camera_object;
-extern float math_fabs(float);
-extern float vec_distance_xy(char *, char *);
-extern int IsPointInCuboid(char *, int);
-extern int coll_point_inside_record_volume(char *, int);
-extern int coll_is_point_inside_unit_sphere(char *, int);
 typedef struct { char pad[0x30]; char pos[16]; char rest[0x40]; } Entry_b0898;
 extern Entry_b0898 *g_aranos_launch_poses __attribute__((section(".sdata")));
 /* Tests whether the camera's trigger still applies: returns 1 when the hero's mode, movement and
@@ -36,16 +33,16 @@ int cam_test_trigger_volumes(Camera *camera)
     /* Outside hero states 0x62 and 0x63 the hero must be almost still. */
     if ((unsigned int)(g_hero.state.current - 0x62) >= 2 && g_hero.motion.flat_speed > 0.016666668f) return 0;
     if (*(int *)(settings + 0xC) >= 0) {
-        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy((&g_hero.motion), g_aranos_launch_poses[*(int *)(settings + 0xC)].pos) < 3.0f) return 1;
-        if (IsPointInCuboid(&g_hero.motion, *(int *)(settings + 0xC))) return 1;
+        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy((g_hero.motion.pos), g_aranos_launch_poses[*(int *)(settings + 0xC)].pos) < 3.0f) return 1;
+        if (IsPointInCuboid(g_hero.motion.pos, *(int *)(settings + 0xC))) return 1;
     }
     if (*(int *)(settings + 0x10) >= 0) {
-        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy((&g_hero.motion), g_aranos_launch_poses[*(int *)(settings + 0x10)].pos) < 3.0f) return 1;
-        if (coll_point_inside_record_volume(&g_hero.motion, *(int *)(settings + 0x10))) return 1;
+        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy((g_hero.motion.pos), g_aranos_launch_poses[*(int *)(settings + 0x10)].pos) < 3.0f) return 1;
+        if (coll_point_inside_record_volume(g_hero.motion.pos, *(int *)(settings + 0x10))) return 1;
     }
     if (*(int *)(settings + 8) >= 0) {
-        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy((&g_hero.motion), g_aranos_launch_poses[*(int *)(settings + 8)].pos) < 3.0f) return 1;
-        if (coll_is_point_inside_unit_sphere(&g_hero.motion, *(int *)(settings + 8))) return 1;
+        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy((g_hero.motion.pos), g_aranos_launch_poses[*(int *)(settings + 8)].pos) < 3.0f) return 1;
+        if (coll_is_point_inside_unit_sphere(g_hero.motion.pos, *(int *)(settings + 8))) return 1;
     }
     *(short *)(settings + 0x26) = 1;
     return 0;

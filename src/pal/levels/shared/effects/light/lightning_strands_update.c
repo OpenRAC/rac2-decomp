@@ -3,6 +3,8 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* Allocates a record and tags it released-empty; returns it, or zero when the allocation failed. */
 typedef struct {
@@ -25,12 +27,6 @@ extern SettingsBank g_shot_settings_bank;
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern WeaponRow g_weapon_l00_table[];
 
 
 extern Vector g_cam_follow_matrix[3];   /* camera basis rows */
@@ -38,7 +34,6 @@ extern Vector g_cam_follow_matrix[3];   /* camera basis rows */
     /* collision hit point */
 /* Spawns a projectile (moby 0xED7) from owner at position, aimed at target or along the view. */
 extern int FastDecTimer(void *);
-extern void math_l00_interpolate_cubic_vector(void *, void *, void *, void *, void *, float);
 extern short g_strand_timers[] __attribute__((sda));
 extern short g_strand_alphas[] __attribute__((sda));
 extern short g_strand_periods[] __attribute__((sda));

@@ -3,12 +3,12 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/collision.h"
+#include "game/math.h"
 extern void crawler_update_hits_aim(void *), herd_animal_init(void *), crawler_choose_goal(void *), crawler_tick_timers(void *), crawler_spawn_spit_effect(void *);
 extern int math_random_int_below(int),math_random_int_range(int,int),func_001163B0(void);
 extern int moby_l08_is_linked_running(int),moby_l08_is_linked_gone_2(int),moby_l08_is_linked_gone(int),moby_l08_is_linked_running_or_gone(int);
 extern void STUB_printf(void *,int,int),anim_start_blended(void *,int,int,int),moby_set_state(void *,int,int);
 extern int SelectNearestListedMoby(void *,void *,float,float,int,int,int,int);
-extern int fast_dec_word_timer(void *);
 extern int moby_step_at_own_position(void *);
 extern void DeleteMoby(void *);
 extern float moby_get_anim_value(void *);
@@ -21,7 +21,6 @@ extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *),ve
 extern int CollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float);
 extern void reflect_vector(void *,void *,void *),FastVecScale(void *,void *,float);
 extern float vec_distance_xy(void *,void *),fast_arc_tan(float,float),FastDiffRots(float,float);
-extern s32 math_closest_point_on_polygon_edge(void *,void *,void *,int);
 extern u8 g_str_debug_object_ids[];
 extern CollisionHit g_collision_l08_result;
 extern u8 *g_path_list_table[];

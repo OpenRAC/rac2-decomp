@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+
 typedef struct { int id, kind; int rest[4]; } ActionItem;
 typedef struct { u8 pad[0x80]; int index, active; u8 gap[0xb8]; ActionItem items[0]; } ActionModel;
 extern ActionModel g_purchase_menu_model;
@@ -12,9 +13,6 @@ extern ActionClass g_weapon_l00_table[];
 extern int g_player_bolts;
 extern int g_is_pal_video;
 extern float g_menu_slide_scale;
-extern char *GetLocalizedString(int id);
-extern int GetSelectedShopItemPrice(void);
-extern int text_draw_centered_medium(int x, int y, unsigned long style, u8 *text, int length);
 #define SELECTED (MODEL + D_L00_0022F7C0.index * 24)
 #define KIND (*(int *)(SELECTED+0x144))
 #define ENTRY (&D_L00_00262570[D_00139568[*(int *)(SELECTED+0x140)]])

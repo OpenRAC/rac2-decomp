@@ -1,4 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "vector_math.h"
 /* func_US2_002CB038 (1,316 bytes), the USA v2.00 copy of func_002CA070 (src/game/ui/menus/menu_enter_pause_state.c):
  * the same C, plus the 0x30-byte copy into the pause state (+0x200); the view reset and its three
  * calls became one call to func_US2_002CAFD8.
@@ -18,7 +22,6 @@
  *   model, not retail's global rule: forced on for every USA v1.01 unit it changes 13 functions.
  *   Allowed by owner ruling, 12 November 2026.
  */
-#include "common.h"
 
 typedef struct {
     u8 pad0[0x8];
@@ -116,27 +119,17 @@ extern u8 g_pause_camera_state[];
 extern u8 g_camera_eye_state[];
 
 extern void menu_set_pause_scale_inverse(float);
-extern void menu_start_action(void *);
 extern void menu_draw_level_select_list(void);
 extern int RebuildLevelSelectAvailability(int);
 extern void menu_ring_list_step_forward(void *);
-extern void map_set_current_and_refresh(int);
-extern int menu_update_entry_states(void);
-extern void FastVecScale(void *, void *, float);
-extern void UpdateViewContext(void);
 extern void cam_reset_active_position(void);
-extern void gfx_build_view_matrices(void);
-extern void gfx_wait_for_dma_status_bits(int);
 extern int sceGsSyncV(int);
 extern void menu_stream_chunk_table_init(int);
-extern void gfx_reset_packet_buffer(void);
 extern void map_reset_cache_and_reload(void);
 extern void hud_unlink_bank_group(int);
 extern void LoadStashedHudBanks(int);
 extern void gfx_copy_image_to_gs_blocks(int, int, int);
 extern void menu_upload_pause_background_to_gs(void);
-extern void select_moby_context(int);
-extern void mem_copy_aligned(void *, void *, int);
 extern void view_reset_fov_and_fog(void);
 
 /* Sets up the pause or cutscene screen: picks the menu page for the current state, resets the camera and screen buffers, and lays out the memory areas used while paused (USA v2.00). */

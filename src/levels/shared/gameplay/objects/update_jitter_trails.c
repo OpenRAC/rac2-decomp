@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 
 extern short g_jitter_trail_timers[] MACRO_ADDR;
@@ -8,12 +10,6 @@ extern Vec4 g_trail_points[][5];    /* trail points: [trail][point] */
 extern Vec4 D_L00_0023D9E0_1[][5];  /* the same table: the name each point's predecessor is read through */
 extern Vec4 g_camera_l00_position;
 extern float g_jitter_effect_speed __attribute__((sda));
-extern void part_spawn_random_direction_effect(void *, float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 
 /* Four five-point trails: one whose timer runs out is re-aimed from the object's position with
    random bends, a live one jitters each segment. */

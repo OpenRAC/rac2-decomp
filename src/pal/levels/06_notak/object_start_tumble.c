@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "pvars/breakable_object4050.h"
 #include "pvars/breakable_object_alt.h"
 #include "pvars/wake_actors.h"
@@ -12,15 +15,10 @@ typedef struct NotakObjectStartVars {
     /* 0x08 */ f32 unk_08;
 } NotakObjectStartVars;
 
-extern void FastVecAdd(char *, char *, char *);
-extern int FloatToInt(float);
-extern void set_moby_color(char *, int, int, int);
-extern void vec_scale_to_length(char *, char *, float);
 extern int g_machine_hit_counter __attribute__((sda));
 extern int g_machine_hit_flag __attribute__((sda));
 extern void moby_fade_out_update_pal();
 extern void object_start_tumble(char *);
-extern int FloatToInt(float);
 
 /* Pushes the moby away and starts its tumbling fall with a burst of effects. */
 void object_start_tumble_pal(Moby *moby)
@@ -40,12 +38,7 @@ void object_start_tumble_pal(Moby *moby)
     }
 }
 
-extern void moby_set_state(char *, int, int);
-extern void *moby_get_hit(char *, int, int);
-extern int PlayMobySound(int, int, char *);
 extern void part_spawn_scaled_bolts_pal(char *, int, float);
-extern void DeleteMoby(char *);
-extern void FastVecScale(char *, char *, float);
 extern void part_spawn_debris_mask_pal(char *, int, void *, int, float, float, float, float);
 
 /* A breakable object: waits to be hit, then bursts into particles and disappears. */
@@ -112,7 +105,6 @@ void breakable_object_alt_update_pal(Moby *moby)
 
 extern short *g_group_l06_id_lists[];
 extern char *g_moby_l06_table[] __attribute__((sda));
-extern float math_random_angle(void);
 extern void part_emit_spark_burst_remove_pal(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
 

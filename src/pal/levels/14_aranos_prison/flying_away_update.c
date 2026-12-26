@@ -1,23 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "pvars/flying_away.h"
 #include "structs/moby.h"
 
-extern void FastVecAdd(void *dst, void *src, void *src2);
-extern void moby_set_state();
 extern void moby_forward_transform_to_handler();
-extern int flag_is_third_pending_set();
-extern int flag_set_first_pending();
-extern int PlayMobySound();
-extern void set_vector_unit_z();
-extern void FastVecAdd(void *dst, void *src, void *src2);
-extern void FastVecCross(void *dst, void *src, void *mtx);
-extern void vec_scale_to_length(void *dst, void *src, float s);
-extern float FastAddRotations(float a, float b);
-extern float math_fabs(float a);
-extern void DeleteMoby();
-extern void gfx_add_draw_callback_first();
 extern void gfx_draw_flipbook_billboard();
 extern float g_flying_away_speed __attribute__((sda));
 extern float g_flying_away_rate __attribute__((sda));

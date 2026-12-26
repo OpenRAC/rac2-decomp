@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw18Vars {
@@ -19,10 +21,6 @@ typedef struct GfxDraw18Vars {
 
 
 extern short g_thruster_glow_enabled;
-extern void FastVecAdd(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
-extern int fast_dec_word_timer(char *);
-extern float FastAddRotations(float, float);
 extern void gfx_l04_draw_billboard_sprite(char *, int, int, int, float, float, float, float);
 
 /* Draws glowing sprites at the back of the object. Their colour changes while a timer runs. */

@@ -1,17 +1,10 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/hero.h"
 
-
-extern void FastVecScale(char *dst, char *src, float k);
-
-extern void FastVecAdd(void *out, void *in, void *m);
-
-extern float coll_probe_ground_height_below(char *a, int b, float f);
-
-extern float math_fabs(float);
-
-extern void hero_start_target_state(char *a, int b, float f);
 
 #ifndef RAC2_T_V4_5098
 #define RAC2_T_V4_5098

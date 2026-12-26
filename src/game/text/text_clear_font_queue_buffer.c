@@ -1,19 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
 /* -G8 siblings for src/game/text/measure_text_width.c: these need the small-data addressing
    mode (absolute lui forms and gp-relative loads). */
 
-typedef float f32;
-typedef int s32;
-typedef signed char s8;
-typedef unsigned char u8;
 
 extern void FastMemSet(void *, int, int);
 extern char g_font_queue_buffer[];
 extern int g_font_queue_count;
-extern f32 IntToFloat(s32);
-extern s32 FloatToInt(f32);
 
 /* Clears a data buffer and resets a related counter. */
 void text_clear_font_queue_buffer(void) {

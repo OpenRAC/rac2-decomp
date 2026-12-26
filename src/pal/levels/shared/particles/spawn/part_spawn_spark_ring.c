@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 typedef struct {
     unsigned char pad0[4];
@@ -18,11 +18,6 @@ extern int g_spark_ring_color __attribute__((sda));
 extern unsigned char g_spark_ring_alpha __attribute__((sda));
 extern float g_spark_ring_max_growth __attribute__((sda));
 extern float g_camera_l00_position[];
-extern void FastVecSub(void *, void *, void *);
-extern float IntToFloat(int);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern int math_random_int_below(int);
 extern u8 *part_spawn_spinning_spark_pal(u8 *p, float fa, float fb, float fc, float fd, int v, void *local, int a3, int t0);
 
 /* Spawns a ring of sparks around the object, spread evenly around the line to the camera. (PAL: 50

@@ -3,15 +3,11 @@
 #include "pvars/homing_projectile1497.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
-extern void gravity_get_up_direction(void *,void *,int);
-extern void vec_scale_to_length(void *,void *,float);
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 extern unsigned char g_seeker_weapon_index;
-extern WeaponRow g_weapon_l00_table[];
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern void get_moby_color(void *,int *,int *,int *);
-extern void FastVecCross(void *,void *,void *);
-extern void anim_start_immediate(void *,int,int);
 extern int part_alloc_effect_slot(void *,float,float,float,int);
 /* Spawns a seeker projectile (moby class 0xD01) at `position` flying with `velocity`, with a
    lifetime set by how long the seeker weapon's speed takes to cover 40 units. The fourth

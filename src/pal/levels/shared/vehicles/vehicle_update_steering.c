@@ -1,11 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
 /* func_PAL_L08_003D1540, the PAL copy of func_L08_003CD708: the same C, where the smoothing
  * rates are scaled by 1.44 and the limits by 1.2 for 50 Hz, and the angle constants change. */
-#include "common.h"
 #include "pvars/vehicle_handle.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
-extern PadState g_pad_state;
 extern int g_vehicle_steering_flag __attribute__((sda)),g_vehicle_active_flag __attribute__((sda));
 extern float g_vehicle_bank_limit_a __attribute__((sda));
 extern float g_vehicle_bank_limit_b __attribute__((sda));
@@ -34,7 +33,6 @@ extern float g_vehicle_turn_step_scale __attribute__((sda));
 extern float g_vehicle_tick_turn_scale __attribute__((sda));
 extern float g_vehicle_bank_approach_rate __attribute__((sda));
 extern float math_spring_float_to_goal(float *,float *,float,float,float,float);
-extern float ApproachValue(float *,float,float);
 extern float math_approach_with_velocity(float *,float,float *,float,float,float,int);
 extern float fast_subtract_rotations(float,float),FastAddRotations(float,float),math_fabs(float);
 

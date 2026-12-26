@@ -1,13 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_L00_00403CB8 in its own unit (default flags): it registers arg in the
    first free one of the 16 slots at 0x001B2C30 or, when func_L00_00403C30 says
    the table is busy, evicts a random slot (both release hooks see it) and puts
    arg there. The plain indexed loop is what gives retail its second walking
    pointer and the copy in the beqz delay slot. */
-#include "common.h"
 extern int *g_sheep_active_list[] MACRO_ADDR;
 extern int sheep_is_active_list_full(void);
-extern int math_random_int_below(int n);
 extern void func_L00_00403900(int *v);
 extern void func_L00_00403C68(int *v);
 

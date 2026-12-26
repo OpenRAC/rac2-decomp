@@ -1,7 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* The three resident copy helpers in this unit need the grouped `lq`/`sq`
    profile with its scheduler barrier (-frac2-qcopy -frac2-qcopy-barrier). */
@@ -48,7 +50,6 @@ void moby_restore_vectors(void)
     }
 }
 
-extern void FastVecAdd(char *first, char *second, char *third);
 
 /* Copies the resident object's two vectors and asks the engine to rebuild its
    matrix when the object's type says so. */
@@ -79,9 +80,7 @@ typedef struct {
 extern int g_reticle_screen_params[] __attribute__((sda));
 extern Marks g_hud_reticle_marks;
 extern void DrawTargetReticle(void);
-extern void gfx_project_world_point_to_screen(void *, void *);
 extern void gfx_draw_screen_sprite(void *, float, float);
-extern float IntToFloat(int);
 
 /* Draws the reticle, then draws each marker on the screen at its projected spot. */
 void hud_draw_reticle_and_markers(void) {
@@ -116,7 +115,7 @@ void hud_draw_reticle_and_markers(void) {
 }
 
 extern char g_active_camera[];
-extern unsigned char g_cheat_flags[] __attribute__((sda));
+extern unsigned char g_cheat_mirrored_levels[] __attribute__((sda));
 extern void cam_update_scalar_transition(void);
 extern void cam_update_second_scalar_transition(void);
 extern void cam_select_coll_masks(void);
@@ -124,9 +123,6 @@ extern void cam_update_follow_hero(void);
 extern int cam_update_active(void);
 extern void cam_begin_mode_change(void *);
 extern int stub_empty_21(void);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void mat_get_euler_angles(void *, void *);
 extern void cam_update_shake(void *, int);
 extern void cam_update_grounded(void);
 extern void gfx_blend_fog_from_cam_region(void *);
@@ -173,7 +169,7 @@ void cam_update_state(void) {
     cam_update_shake(tail - 0x1F0, 2);
     cam_update_grounded();
     gfx_blend_fog_from_cam_region(tail - 0x230);
-    if (g_cheat_flags[0])
+    if (g_cheat_mirrored_levels[0])
         FastVecCross(tail + 0x10, tail + 0x20, tail);
     cam_update_fov_transition();
     qzero(tail + 0x50);

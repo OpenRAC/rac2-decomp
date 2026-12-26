@@ -1,4 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "structs/particle.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/collision.h"
+#include "game/particles.h"
 /* func_L02_0040A4A8: own unit for -frac2-gcse-unsplit-edges (hero %hi kept in $s1 across case 7).
  * The second particle loop's preheader follows loop.c move_movables: a movable is hoisted in
  * the first pass only while threshold * savings * lifetime >= the loop's insn count, with the
@@ -13,7 +21,6 @@
  * func_L00_0042AB40 taking one argument, func_002A8C28 with its first float before the int,
  * int flags from func_002B1C20, and an explicit goal = state + 0x2C0 local.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/flamethrower_robot.h"
@@ -26,40 +33,14 @@ typedef struct {
 typedef struct { u8 pad00[0x5C]; u8 *ids; } L02_Palette;
 extern L02_Palette g_chain_link_palette;
 extern void flamethrower_robot_update_common(u8 *);
-extern void moby_set_state(u8 *, u8, s32);
-extern s32 math_random_int_below(s32);
-extern void anim_start_blended(void *, s32, s32, s32);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(void *, void *);
-extern int moby_l01_turn_toward_target(char *, char *);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern char *arena_get_camera_point(char *);
 extern void robot_pick_random_walk_target(u8 *, void *);
 extern void flamethrower_robot_save_state_turn(u8 *);
-extern float FastDiffRots(float, float);
-extern s32 moby_dispatch_action_by_kind(void *, SDataCallDispatchContext *);
-extern void moby_set_anim_type_three(void *, s32, s32);
 extern void flamethrower_robot_knock_out(u8 *);
-extern s32 flag_set_first_pending(u8 *);
-extern s32 flag_set_second_pending(u8 *);
 extern s32 arena_get_state_word(char *);
-extern s32 coll_point_inside_record_volume(void *, s32);
 extern s32 cam_hook_return_minus_one(char *);
-extern int moby_step_at_own_position_factor(void *, float);
-extern s32 moby_turn_toward_target_and_step(char *, float *, float);
-extern s32 moby_step_controller(void *, void *, float);
 extern s32 robot_turn_toward_target(u8 *);
-extern s32 fast_bsphere_check(void *, float);
-extern void moby_transform_joint_point(char *, s32, char *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_add_random_offset(float *, float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern void *part_spawn_gravity_fade(void *, void *, s32, u32, s32, s32, s32, float, float, float, s32);
 extern s32 coll_sweep_from_object(void *, void *, float, u32, float, float, s32, s32, s32);
-extern void *part_spawn_cloud(void *, void *, s32, s32, u32, s32, float, float, float, float, float);
-extern s32 math_random_int_range(s32, s32);
 extern void flamethrower_robot_update_hit_effects(u8 *);
 extern void flamethrower_robot_draw_glow_trails(u8 *);
 extern void gfx_add_draw_callback_third(void (*)(u8 *), void *);
@@ -246,18 +227,18 @@ void flamethrower_l02_robot_update(Moby *object)
                 particle.f[2] = 0.1f;
                 particle.f[3] = 1.0f;
                 for (j = 0; j < 2; j++) {
-                    u8 *part = part_spawn_cloud(&near_point, tmpl, 15, 60, 0x606060, 3,
+                    Particle *part = part_spawn_cloud(&near_point, tmpl, 15, 60, 0x606060, 3,
                         105000.0f, 21000.0f, 1.0f, -0.0002f, 0.0f);
                     if (part) {
-                        part[2] = *g_chain_link_palette.ids;
-                        part[3] = 0x44;
+                        part->texture = *g_chain_link_palette.ids;
+                        part->blend = 0x44;
                         if (math_random_int_range(0, 1)) {
                             u8 *tail;
                             u16 alpha;
-                            part[3] = 0x48;
+                            part->blend = 0x48;
                             alpha = 127;
-                            *(u32 *)(part + 4) = 0x70707F;
-                            tail = part + 0x20;
+                            part->color = 0x70707F;
+                            tail = part->data;
                             tail[0x11] = 0x70;
                             tail[0x12] = 0x70;
                             tail[0x13] = 0x70;

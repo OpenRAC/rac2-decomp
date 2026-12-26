@@ -5,9 +5,10 @@
 #include "structs/moby.h"
 #include "structs/camera_view.h"
 #include "structs/hit_info.h"
-
-
-extern float math_random_angle(void);
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 
 /* The twenty-four 0xB0-byte records at D_L05_00233560 (the layout L05_0037B6D0.c uses). */
@@ -31,21 +32,12 @@ extern float g_homing_hit_value_a __attribute__((sda));
 extern float g_homing_speed_alt __attribute__((sda));
 extern float g_homing_speed_normal __attribute__((sda));
 
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastAddRotations(float, float);
-extern int fast_dec_word_timer(void *);
-extern unsigned char *space_explosion_allocate_slot(void *, int, int);
-extern void DeleteMoby(void *);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern void record_claim_effect_slot_pal(void *, void *, int);
 extern void record_animate_owned(char *);
 extern void record_update_owned_effects(char *);
 extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 extern int coll_process_hit(void *, float, int, char *, void *);
-extern int GetCollHitMaterial(void);
 extern int coll_test_point(void *, float, int, void *);
 extern void SubmitFlightStateHitRecord(char *, char *, char *);
 extern char *moby_spawn_large_explosion_pal(char *, int, int, int, int, int, int, int, int, int, int, float);

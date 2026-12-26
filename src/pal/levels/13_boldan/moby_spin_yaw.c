@@ -4,16 +4,15 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
 
-extern f32 FastAddRotations(f32, f32);
 extern f32 g_hero_l13_height_limit __attribute__((sda));
 extern u8 g_str_rising_platform_sound[];
 extern u8 g_moby_group_flags[];
 extern u8 *g_moby_slot_table __attribute__((sda));
 extern u8 *D_L13_001B291C_2;
-extern f32 vec_distance_xy(void *, void *);
-extern f32 fast_vec_dist(void *, void *);
-extern SoundVoices g_sound_state;
 extern u8 g_str_linked_door_msg_a[];
 extern u8 g_str_linked_door_msg_b[];
 extern u8 g_game_flag_table[];
@@ -49,8 +48,6 @@ extern u32 g_frame_counter[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] __attribute__((sda));
 extern s32 g_scene_trigger_flag[] __attribute__((sda));
 extern s32 g_hint_index;
-extern s32 IsPointInCuboid(void *moby, s32 a1);
-extern int snd_play_from_global_bank(s32 moby, s32 a1, s32 a2);
 extern void value_set_entry_by_index_pal(s32 moby, s32 a1);
 extern int subtitle_request_voice_line_pal(s32 moby, s32 a1);
 
@@ -73,7 +70,7 @@ void trigger_hint_update_pal(Moby *self)
     h = state->phase;
     switch (h) {
     case 0:
-        if (IsPointInCuboid(&g_hero.motion, state->cuboid_index_04) != 0 && g_hero.state.control_mode == HERO_MODE_GRIND)
+        if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_04) != 0 && g_hero.state.control_mode == HERO_MODE_GRIND)
             state->phase = 1;
         break;
     case 1:
@@ -88,7 +85,7 @@ void trigger_hint_update_pal(Moby *self)
         }
         break;
     }
-    if (IsPointInCuboid(&g_hero.motion, state->cuboid_index_00) == 0)
+    if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_00) == 0)
         return;
     timers = g_progress_statistics;
     if (*(u16 *)(timers + 0x1BC) != 0 && !((((int)(g_frame_counter[0]) * 5 + 2) / 6) - *(u32 *)(timers + 0x1C0) > 0x57E40))

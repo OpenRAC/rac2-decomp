@@ -2,6 +2,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/math.h"
 
 /* Small-data controls: the four measured globals the level's script hooks share. */
 extern s32 g_arena_intro_script_handle_a __attribute__((sda));
@@ -93,9 +97,6 @@ extern u8 *D_L11_001B359C_abs[3] __attribute__((sda));
 
 extern s32 arena_is_entity_far_in_direction(u8 *);
 
-extern s32 moby_has_free_child_slot_state2(u8 *);
-
-extern float vec_distance_xy(void *, void *);
 
 #define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 
@@ -116,7 +117,7 @@ void arena_choose_next_squad_member(Moby *obj) {
     u16 *listStart;
     u8 **slots;
     u16 *cursor;
-    u8 *member;
+    Moby *member;
 
     if (slot != 0) {
         if (moby_has_free_child_slot_state2(slot) == 0 && state->spawn_slot < *((u8 *)rec + 0x16) - 1) {
@@ -156,7 +157,7 @@ void arena_choose_next_squad_member(Moby *obj) {
                 if (member == 0)
                     break;
                 if (moby_has_free_child_slot_state2(member)) {
-                    if (vec_distance_xy(member + 0x10, g_hero.motion.pos) > 30.0f) {
+                    if (vec_distance_xy(member->position, g_hero.motion.pos) > 30.0f) {
                         slots = (u8 **)(state->enemy_counts);
                         *(u8 **)((u8 *)slots + (GROUP(0x18C) << 2)) = member;
                         return;
@@ -176,17 +177,6 @@ extern f32 g_arena_fighter_turn_step __attribute__((sda));
 
 extern f32 g_arena_fighter_velocity_scale __attribute__((sda));
 
-extern float FastAddRotations(float, float);
-
-extern float FastCos(float);
-
-extern float FastSin(float);
-
-extern float math_random_float_range(float, float);
-
-extern void FastVecAdd(u8 *, u8 *, u8 *);
-
-extern void euler_rotation_basis(u8 *, u8 *);
 
 extern u8 *arena_get_center_point(u8 *);
 
@@ -281,9 +271,7 @@ s32 arena_place_and_start_fighter(Moby *object, Moby *fighter) {
 extern s32 D_L11_001B35B8_1[] __attribute__((sda));
 extern f32 g_arena_spawn_time_scale __attribute__((sda));
 extern f32 g_arena_spawn_angle_scale __attribute__((sda));
-extern s32 moby_is_state_six(u8 *);
 extern s32 moby_is_state_one_cleared_vars(u8 *);
-extern s32 math_random_int_below(s32);
 extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
 
 /* Leaves the function when the group is 0xFF or empty; the braces it opens close in END_IDS. */
@@ -375,8 +363,6 @@ extern const f32 g_arena_camera_guide_d_z __attribute__((sda));
 extern const f32 g_arena_camera_guide_e_x __attribute__((sda));
 extern const f32 g_arena_camera_guide_e_y __attribute__((sda));
 extern const f32 g_arena_camera_guide_e_z __attribute__((sda));
-extern void *cam_alloc_override_slot(s32);
-extern void cam_end_override(void *);
 extern void follow_camera_turn_to_point_at(void *, f32, f32);
 
 /* The object state's guide vector (state +0x170), allocated while the mode byte is 8 or 9:

@@ -1,17 +1,16 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 typedef struct { int f0; unsigned char *toggle; int pad8[2]; int flags; } ListEntry;
 typedef struct { char pad0[0x34]; ListEntry *list; int cursor; int timer; } ListMenu;
 extern MenuSystem g_menu_system;
-extern PadState g_pad_state;
 extern float g_screen_fade __attribute__((sda));
 extern unsigned char D_001B1F10_sda __attribute__((sda));
 extern unsigned char g_render_flag_byte;
-extern void snd_play_menu_sound_if_enabled(int, int);
 extern int request_begin_slot(int, int, int, int, int);
-extern void FadeToBlack(int);
 
 /* Toggle list input: counts down the fade, handles close and back, moves the cursor and flips the selected entry's switch or starts the action. */
 int menu_toggle_list_update_pal(ListMenu *object)

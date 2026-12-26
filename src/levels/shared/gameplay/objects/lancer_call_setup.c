@@ -1,7 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern void ref_L00_00428560_00(char *);
 
@@ -84,9 +85,6 @@ extern float g_cam_rotation_param;
 
 extern int g_hero_locked_flag;
 
-extern void FastVecAdd(char *, char *, char *);
-
-extern float FastAddRotations(float, float);
 
 extern void TranslateObjectAndView(char *, float *);
 
@@ -165,13 +163,6 @@ extern int global_object_is_busy(void);
 extern int global_object_get_flag(void);
 extern void vec_clear_or_compute(void *, void *);
 extern void cam_clamp_segment_by_collision(void *, void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern void mat_build_rotation_toward_vector(void *, void *, void *, int, float);
 
 extern RecordView *g_camera_def_table;
 extern float g_follow_position_param_a __attribute__((sda));

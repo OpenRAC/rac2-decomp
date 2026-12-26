@@ -1,12 +1,9 @@
-#include "names.h"
-/* func_PAL_002BEB88, the PAL copy of func_002BDEB0: the same C, where wrap (*(float *)(q+12)-1.0f) (({e}) * 1.2f). */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+/* func_PAL_002BEB88, the PAL copy of func_002BDEB0: the same C, where wrap (*(float *)(q+12)-1.0f) (({e}) * 1.2f). */
 extern int FastDecTimer(void *);
 extern void part_kill(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void FastVecAdd(void *,void *,void *);
-extern void vec_transform_or_copy(void *,void *);
 static __inline__ float ParticleLifetimeFraction(float remaining, float lifetime)
 {
  return remaining / lifetime;

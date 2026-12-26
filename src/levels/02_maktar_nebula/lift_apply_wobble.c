@@ -2,9 +2,8 @@
 #include "pvars/maktar_nebula_lift.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
 extern float g_lift_wobble_rot_rate __attribute__((sda));
 extern float g_lift_wobble_x_scale __attribute__((sda));
 extern float g_lift_wobble_x_rate __attribute__((sda));

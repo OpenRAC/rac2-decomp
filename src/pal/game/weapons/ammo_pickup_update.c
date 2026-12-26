@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,32 +15,14 @@ typedef struct {
     u8 pad00[0x38]; s16 sound_multiple, sound_single;
     u8 pad3C[0x8E - 0x3C]; u16 max_ammo; u8 pad90[0x50];
 } AmmoDef;
-extern WeaponRow g_weapon_table[];
-extern u8 g_item_slot_to_record[];
 extern s32 g_item_ammo_counts[];
 extern s32 g_game_time[] __attribute__((sda));
 extern s32 g_ammo_pickup_time[] __attribute__((sda));
 extern s32 D_001B24A8_gp SDATA(D_001B24A8);
-extern s32 fast_dec_word_timer(s32 *);
 extern u32 stub_empty_7(s32, s32);
-extern s32 snd_play_from_class_bank(s32, s32, void *, s32);
-extern f32 ApproachValue(f32 *, f32, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_clear_128(void *);
-extern void vec_scale_to_length(void *, void *, f32);
 extern void value_forward_three_args_pal(s32, s32, s32);
-extern void DeleteMoby(void *);
-extern f32 FastVecLength(void *);
-extern f32 math_fabs(f32);
-extern f32 vec_distance_xy(void *, void *);
 extern f32 func_002A0558(void *, void *);
-extern f32 fast_vec_dist(void *, void *);
-extern f32 FastCos(f32);
-extern s32 coll_test_point(void *, s32, s32, f32);
 extern s32 CollLine(void *, void *, s32, s32, s32);
-extern s32 FloatToInt(f32);
-extern s32 subtract_integer_with_clamp(s32);
 
 /* Updates an ammo pickup. It falls and bounces, fades in when it can be collected, flies to the player when picked up and adds the ammo (PAL copy). */
 void ammo_pickup_update_game_pal(Moby *object)

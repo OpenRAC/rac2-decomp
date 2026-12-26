@@ -1,8 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "game/particles.h"
+#include "game/moby.h"
+#include "vector_math.h"
 /* func_PAL_0032E268, the PAL copy of func_0032CA40: the same C, where the per-frame steps 1/60 become 1/50
  * (0.0166667f, 0.0333333f, 0.0040556f, 0.133333f become 0.02f, 0.04f, 0.00584f, 0.16f) and frame counts
  * pass through the 50 Hz scale ((x) * 5 + 2) / 6.  The two fixed-count loops count up here. */
-#include "common.h"
 #include "pvars/emit_explosion_particles.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -25,18 +27,12 @@ typedef struct {
 } EffectCamera;
 extern EffectCamera g_active_camera;
 /* These typed interleavings preserve the EE integer and floating-point argument banks. */
-extern char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern char *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
-extern char *part_spawn_trail_2(void *, void *, int, float);
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern int math_random_int_range(int, int), FloatToInt(float);
 extern float IntToFloat(int), fast_arc_tan(float, float);
 extern float FastAddRotations(float, float), FastCos(float), FastSin(float);
 extern void FastVecAdd(void *, void *, void *), FastVecScale(void *, void *, float);
 extern void math_build_axis_angle_quat(void *, void *, float), vec_rotate_by_quaternion(void *, void *, void *);
-extern char *part_spawn_shockwave_ring(void *, void *, void *, int, int, int, int, int, float);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, float, int, void *, int, int);
 
 typedef struct {

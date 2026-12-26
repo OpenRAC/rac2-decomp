@@ -1,12 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
 
 extern int g_text_pulse_counter;
 extern unsigned char g_display_mode_flag __attribute__((sda));
 extern float FastCos(float);
 extern int FastTweenColor(float, int, int);
-extern char *GetLocalizedString(int);
-extern int text_draw_centered_medium(int, int, long, unsigned char *, int);
 
 /* Draws a line of text that slowly changes colour back and forth. */
 void text_draw_pulsing_us2(void)

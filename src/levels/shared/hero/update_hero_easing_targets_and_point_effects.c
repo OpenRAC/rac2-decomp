@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/math.h"
 /* Related hero layout and control flow adapted from OpenRAC/rac1-decomp
  * src/overlays/shared/hero_idle_and_animation.c (GPL-3.0). */
 
@@ -22,12 +25,7 @@ typedef struct {
     float f530;
 } PointEffectJoints;
 extern PointEffectJoints g_hero_item_attach_records;
-extern int hero_is_in_special_kind_or_mode(void);
-extern float math_fabs(float);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
 extern void hero_set_level_clock_and_bytes(short, unsigned char, unsigned char, unsigned char, float, float);
-extern float math_random_float_range(float, float);
 extern void part_spawn_spark_effect(void *, void *, float);
 
 /* Drive articulated offsets and emit the active pair of joint effects. */

@@ -1,21 +1,15 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 /* func_PAL_L01_0031C9C0, the PAL copy of func_L01_0031AB20: the same C, where 0.5333333611f
    becomes 0.64000005f; 0.01388888899f becomes 0.020000001f; 0.2666666806f becomes 0.32000002f;
    0.06666667014f becomes 0.080000006f; 0.00555555569f becomes 0.008f; 0.1333333403f becomes
    0.16000001f; 0.002777777845f becomes 0.004f. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/vector.h"
-
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float FastVecDot(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-
-extern void matrix_mul_vec3(void *, void *, void *);
-
 
 typedef struct {
     Vec4 motion;
@@ -47,35 +41,15 @@ typedef struct {
 } MotionCollision;
 extern MotionCollision motionCollision __asm__("D_L01_001BF900");
 
-extern SoundVoices g_sound_state;
 extern int g_oozla_intro_stage[] __attribute__((sda));
 extern MotionPath *g_swamp_patrol_positions[] __attribute__((sda));
 extern float g_ground_l01_height;
-extern void lerp_vector(void *, void *, void *, float);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern void vec_set_length_xy(void *, void *, float);
-extern void euler_rotation_basis(void *, void *);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
-extern void vec_clamp_length(void *, float);
-extern int IsPointInCuboid(void *, int);
-extern int path_push_point_away(int, void *, void *, float);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
 extern int func_L00_002E0200(void *, float, float, int, void *);
 extern int moby_push_out_of_wall(void *, void *, void *, void *);
 
-extern float vec_length_xy(void *);
-
-extern void FastVecScale(void *, void *, float);
 
 extern int CollLine(void *, void *, int, void *, int);
-
-
-extern f32 ApproachValue(void *, float, float);
-
-
-
 
 
 static inline void MotionLandingSpeed(float *speed, float rising, float falling)

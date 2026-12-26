@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
+#include "game/math.h"
 
 typedef struct vec2 {
     float x;
@@ -12,8 +13,6 @@ typedef struct quad {
 extern int g_selected_item_material __attribute__((sda));
 extern short g_player_state_shorts[4];
 extern unsigned char g_item_owned_flags[];
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern int g_menu_input_flags[];
 extern quad g_grid_menu_quad_template;
 extern vec2 g_grid_menu_offsets[];
@@ -37,7 +36,6 @@ extern void item_screen_move_single(char *, unsigned int);
 extern void item_screen_move_main_grid(char *, unsigned int);
 extern void item_screen_move_small_group(char *, unsigned int);
 extern void widget_set_position(char *, float, float, float, float);
-extern int math_ping_pong_blend_values(int, int, int, int, int);
 extern int *widget_get_colors(char *);
 extern void item_screen_place_widgets(char *);
 

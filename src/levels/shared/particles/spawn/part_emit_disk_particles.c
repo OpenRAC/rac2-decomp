@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 
 extern int g_disk_particle_start_color __attribute__((sda)), g_disk_particle_end_color __attribute__((sda));
@@ -16,8 +17,6 @@ extern float g_disk_particle_size_min __attribute__((sda)), g_disk_particle_size
 extern float g_disk_particle_speed_divisor __attribute__((sda)), g_disk_particle_rise_divisor __attribute__((sda));
 extern float g_disk_particle_inherit_scale __attribute__((sda)), g_disk_particle_offset_z __attribute__((sda));
 extern int GetCollHitMaterial(void), func_001163B0(void); /* rand */
-extern Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
-                                  int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
 /* Throws count puffs out from a flat ring around a position, turned like a moby. They slow down to a stop, are
    faster near the middle and take over some of the moby's own velocity. Speeds are in units per second. */

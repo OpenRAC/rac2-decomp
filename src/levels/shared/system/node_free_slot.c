@@ -1,8 +1,7 @@
-#include "names.h"
+#include "common.h"
 /* func_L00_003B0CE8 (184 bytes, 27 levels): frees slot idx and, in every used slot from
    the cursor up to the first free one, replaces references to it with that slot's own
    number; rebuilds the list when the freed slot was the cursor. */
-#include "common.h"
 
 typedef struct { u8 pad0[0xC]; int used; u8 pad10[4]; u8 id[8]; } Slot;
 extern Slot g_effect_path_node_table[];

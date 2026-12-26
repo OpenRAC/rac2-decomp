@@ -1,24 +1,18 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "enums/hero_state.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
 
 extern u8 g_hero[];
 extern u8 g_anim_entry_buffer_low[], g_anim_entry_buffer_high[];
 extern s32 g_hero_vehicle_mode[] __attribute__((sda));
-extern void DeleteMoby(void *);
-extern char *moby_get_private_value_0(u8 *);
 extern void level_store_value_pair(s32, s32);
-extern void hero_reset_speeds_and_vectors(void);
-extern void attachment_reset_all(void);
 extern void menu_init_panel_layout(u8 *);
-extern void weapon_wheel_update_select(u8 *);
-extern int weapon_wheel_draw(u8 *);
 extern s32 hud_set_slot_contents(s32, s32, void (*)(u8 *), void (*)(u8 *), void (*)(u8 *), s32, s32);
-extern s32 level_run_slot_callback(u32);
-extern void hero_clear_tracked_slots(void);
-extern void hero_clear_queued_anim(void);
 extern s32 anim_copy_entry_data(char *, s32, s32, s32);
-extern void cam_reset_default(void);
-extern s32 hero_l20_set_move_state(s32, s32);
 
 /* Apart from the leading state-1 block this is the same code as func_L18_002CFF48
    (src/levels/shared/hero/hero_attach_to_object.c), and it needs the same grouped-copy profile.
@@ -35,7 +29,7 @@ void hero_exit_vehicle_mode(s32 keep)
     s32 value;
     u8 *attached;
     u8 *restored;
-    u8 *current;
+    Moby *current;
 
     if (hero[0x22B4] == 1) {
         *(s32 *)(hero + 0x24D0) = *(s32 *)(hero + 0x24CC);
@@ -51,7 +45,7 @@ void hero_exit_vehicle_mode(s32 keep)
     }
     base = g_hero;
     if (base[0x22B4] == 4) {
-        record = (float *)moby_get_private_value_0(*(u8 **)(base + 0x2290));
+        record = (float *)moby_get_target_info(*(u8 **)(base + 0x2290));
         if (record) *record = (float)*(s32 *)(base + 0x24CC);
         object = *(u8 **)(base + 0xC18);
         qcopy((base + 0x80), (object + 0x10));
@@ -80,12 +74,12 @@ void hero_exit_vehicle_mode(s32 keep)
     *(float *)(g_hero + 0xC24) = 1.0f;
     hero_clear_queued_anim();
     current = *(u8 **)(g_hero + 0x2290);
-    if (current[0x42] != 255) {
-        value = anim_copy_entry_data((char *)current, current[0x42], current[0x40], (s32)g_anim_entry_buffer_low);
+    if ((current->seq) != 255) {
+        value = anim_copy_entry_data((char *)current, (current->seq), (current->frame), (s32)g_anim_entry_buffer_low);
         *(s32 *)(*(u8 **)(g_hero + 0x2290) + 0x58) = value;
     }
     current = *(u8 **)(g_hero + 0x2290);
-    value = anim_copy_entry_data((char *)current, current[0x43], current[0x41], (s32)g_anim_entry_buffer_high);
+    value = anim_copy_entry_data((char *)current, (current->next_seq), (current->next_frame), (s32)g_anim_entry_buffer_high);
     *(s32 *)(*(u8 **)(g_hero + 0x2290) + 0x5C) = value;
     if (*(s32 *)(g_hero + 0x2294) == 0x61) {
         switch (g_hero_vehicle_mode[0]) {

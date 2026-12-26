@@ -1,11 +1,8 @@
-#include "include_asm.h"
-
-
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/space_explosion.h"
 #include "structs/moby.h"
-extern float math_random_float_range(float a, float b);
 extern float g_emitter_vertex_offsets[][4][137][4];
 extern float g_emitter_vertex_speeds[][4][137];
 extern float g_emitter_group_positions[][4][4];
@@ -15,7 +12,6 @@ extern float g_glow_effect_angles_a[] __attribute__((sda)), g_glow_effect_angles
 extern int g_glow_effect_alphas[] __attribute__((sda)), g_glow_effect_timers[] __attribute__((sda));
 extern int g_glow_effect_blends[] __attribute__((sda));
 extern int func_001163B0(void);
-extern void vec_clear_128(void *);
 
 /* Clears the four emitters' 137 vectors of the object's slot, gives each a random speed, and
    starts the emitters around the object's position with random fades and lifetimes. */

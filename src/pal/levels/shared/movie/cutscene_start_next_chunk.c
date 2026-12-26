@@ -1,8 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
 
 extern int load_start_disc_read(int value, char *target);
-extern short snd_pump_music_and_disc_read(int value);
 extern int g_tutorial_probe_context[];
 extern int g_copy_setup_data[];
 

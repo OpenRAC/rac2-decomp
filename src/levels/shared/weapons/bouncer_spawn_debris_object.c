@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 typedef struct {
     VecQuad velocity;
@@ -30,10 +32,6 @@ typedef struct {
 } DebrisObject;
 
 extern DebrisObject *CreateMoby(int);
-extern float math_random_angle(void);
-extern void euler_rotation_basis(void *, void *);
-extern float math_random_float_range(float, float);
-extern void math_build_axis_angle_quat(void *, void *, float);
 extern int part_alloc_effect_slot(void *, void *, float, float, float);
 extern void func_002A0F48(void *);
 extern float g_bouncer_l00_debris_scale_2 __attribute__((sda));

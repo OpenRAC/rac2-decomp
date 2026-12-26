@@ -2,10 +2,8 @@
 #include "pvars/projectile4482.h"
 #include "pvars/trailing_projectile.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
-extern int FloatToInt(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
 extern float g_projectile_l05_frame_time_normal __attribute__((sda));
 extern float g_projectile_l05_frame_time_alt __attribute__((sda));
 extern int g_projectile_l05_spawn_var __attribute__((sda));

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/text.h"
+#include "game/ui.h"
 
 extern unsigned char g_toggle_option_b __attribute__((sda));
 typedef struct { int ids[2]; } SolTextPair;
@@ -7,13 +9,9 @@ typedef struct { int ids[2]; } SolTextPair;
 extern SolTextPair g_sound_screen_text_pair;
 extern char g_str_sound_screen_format[];
 extern void bar_draw(void *);
-extern void text_draw_right_aligned_medium(int, int, unsigned long, char *, int);
-extern int text_draw_centered_medium(int, int, unsigned long, char *, int);
 
 extern char g_str_toggle_menu_format[];
 extern int DrawOptionText(int, int, unsigned long, char *, int) __asm__("func_0027FAA8");
-extern void prompt_bar_draw(void *);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
 
 extern void Fc558ca70_FUN_0033AE28(char *p);
@@ -54,7 +52,6 @@ extern volatile unsigned char Fb1bbe20c_D_001A7BB2 __attribute__((sda));
 
 void* list_page_construct(void* param_1);
 
-extern int prompt_bar_construct(int);
 
 extern unsigned long long option_list_construct(unsigned long long);
 
@@ -103,8 +100,6 @@ char *sound_screen_construct(UiSoundScreen *object)
 }
 
 
-
-
 /* func_0033D028 uses small data in 0033D028-g8.c. */
 
 /* Draws the audio options menu: the two volume sliders and the sound mode line. */
@@ -144,8 +139,6 @@ char *subtitles_screen_construct(UiToggleScreen *object)
 }
 
 
-
-
 /* Handles input for a one-switch option menu: the confirm button flips the switch. */
 int subtitles_screen_update (UiToggleScreen *object, int flags)
 {
@@ -171,10 +164,7 @@ int subtitles_screen_update (UiToggleScreen *object, int flags)
 extern SolTextPair g_toggle_menu_text_pair;
 extern char g_str_toggle_menu_format[];
 /* Resident byte at 0x001A7BB2 is shared by all programs. */
-extern void prompt_bar_draw(void *);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
 
 /* Draws the one-switch option line with its current on/off text. */
 void subtitles_screen_draw(UiToggleScreen *object)
@@ -202,8 +192,6 @@ char *controls_screen_construct(UiToggleScreen *object)
     Ffb202470_FUN_0033AB50(&object->prompts);
     return object;
 }
-
-
 
 
 /* Handles input for the second two-switch option menu: up/down moves the cursor and confirm flips a switch. */
@@ -247,8 +235,6 @@ char *vibration_screen_construct(UiToggleScreen *object)
 }
 
 
-
-
 /* Handles input for a one-switch option menu: the confirm button flips the switch. */
 int vibration_screen_update(UiToggleScreen *object, int flags)
 {
@@ -286,15 +272,12 @@ void vibration_screen_draw(UiToggleScreen *object)
 }
 
 
-
 /* Cleans up a one-switch option menu. */
 char *single_toggle_d_construct(UiToggleScreen *object)
 {
     Ffb202470_FUN_0033AB50(&object->prompts);
     return object;
 }
-
-
 
 
 /* Handles input for a one-switch option menu: the confirm button flips the switch. */
@@ -323,8 +306,6 @@ char *single_toggle_e_construct(UiToggleScreen *object)
 }
 
 
-
-
 /* Handles input for a one-switch option menu: the confirm button flips the switch. */
 int single_toggle_e_update(UiToggleScreen *object, int flags)
 {
@@ -350,8 +331,6 @@ void* list_page_construct(void* object)
   option_list_construct(&((UiListPage *)object)->list);
   return object;
 }
-
-
 
 
 /* Returns the list entry that is currently selected. */

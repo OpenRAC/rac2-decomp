@@ -1,19 +1,10 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
-extern void FastVecSub(char *local, char *first, char *second);
-extern float fast_arc_tan(float a, float b);
-extern void FastVecScale(char *dst, char *src, float scale);
-extern float math_random_float_range(float a, float b);
-extern float math_random_signed_float_range(float a, float b);
-extern int FloatToInt(float f);
-extern float IntToFloat(int v);
-extern float FastAddRotations(float a, float b);
-extern void vec_build_spherical_offset(float *p, float a, float b, float c);
 extern char *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, float fd, int v, char *local,
                             unsigned int color, int flag);
-extern void *part_spawn_cloud(float *out, float *dir, int a, int b, unsigned int color, int id,
-                           float fa, float fb, float fc, float fd, float fe);
 extern char g_camera_l20_position[];
 
 /* Throws 20 bursts of sparks and smoke out from a point. */

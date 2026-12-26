@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
 
 /* func_L02_003D6570 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -13,14 +16,6 @@ extern unsigned int g_single_flare_color __attribute__((sda));
 extern float g_single_flare_facing_threshold __attribute__((sda));
 extern float g_camera_l02_position[4];
 
-extern void moby_transform_joint_to_world(char *, int, void *);
-extern void moby_transform_joint_point(char *, int, void *);
-extern void transform_vector(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern void gfx_l00_draw_billboard_quad(void *, int, float, float);
 
 /* Draws one glow flare at a joint, fading it out when the joint faces away from the camera. */
 void chainblade_draw_joint_flare(char *self, int joint) {

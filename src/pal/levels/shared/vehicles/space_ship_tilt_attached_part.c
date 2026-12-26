@@ -1,23 +1,17 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/space_ship.h"
 #include "structs/vector.h"
 extern int g_space_ship_tilt_value __attribute__((sda));
-extern void moby_transform_joint_point(void *, int, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float vec_get_heading_angle(void *, void *, int);
 extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 extern void func_PAL_002A0F68(void *);
 extern void func_002A0F48(void *);
-extern void FastVecScale(void *, void *, float);
-extern void mat_align_to_dir(void *, void *, void *);
 extern int FastDecTimer(short *);
-extern void FastVecSub(void *, void *, void *);
 
 /* Tilts and turns the ship's attached part to follow the ship, easing its roll toward the wanted angle. (PAL: 50 Hz timings) */
 void space_ship_tilt_attached_part_pal(Moby *obj) {

@@ -2,18 +2,18 @@
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/collision.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 extern char g_facing_hero_state[];
 extern int g_facing_use_axis_point __attribute__((sda));
 extern float g_facing_axis_point[];
 extern int g_facing_use_hero_anchor __attribute__((sda));
-extern void vec_scale_to_length(float *, float *, float);
-extern void set_vector_unit_z(float *);
 
 /* lot10: privately byte-gated bodies. */
 extern s32 sceGsSetDefStoreImage(u8 *, s32, s32, s32, s32, s32, s32, s32);
 
-extern void FlushCache(s32);
 
 extern s32 sceGsExecStoreImage(u8 *, u8 *);
 
@@ -120,7 +120,6 @@ void gfx_upload_image_to_gs_packets(int data, int vram_addr, int size)
     }
 }
 
-extern int log2dim(int);
 
 /* Uploads a texture to the graphics chip in blocks and returns the texture setup value for it. */
 long long tex_upload_blocks_return_setup(int data, int destination, int width, int height)
@@ -281,8 +280,6 @@ void append_dma_tag(int tag) {
 /* func_002FE5A0 is in its own G8 unit. */
 
 extern void moby_get_facing_direction(void *, float *);
-extern void FastVecScale(float *, float *, float);
-extern void FastVecSub(float *, float *, float *);
 
 /* Adds a scaled copy of the direction vector for an object onto another vector. */
 void vec_add_object_direction_scaled(void *object, float *destination, float scale)
@@ -344,15 +341,8 @@ typedef struct {
 
 extern CollisionHit g_sweep_collision_output;
 extern void moby_get_facing_direction(void *, float *);
-extern void vec_scale_to_length(float *, float *, float);
-extern void FastVecScale(float *, float *, float);
-extern void FastVecSub(float *, float *, float *);
-extern void FastVecAdd(float *, float *, float *);
-extern void reflect_vector(float *, float *, float *);
-extern float FastVecDot(float *, float *);
 extern int coll_test_point(float, float *, int, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern int GetCollHitMaterial(void);
 
 /* One collision step: tests the sphere (or a point offset from it) and,
    on a hit that is not ignored, moves it to the contact and either bounces
@@ -426,7 +416,7 @@ int CollideSweptSphere(SweptSphere *sphere)
 extern char g_object_slot_table[];
 
 /* Returns slot number index of the 64-slot table, or nothing if out of range. */
-void *slot_get_by_index(int index) {
+void *manipulator_get(int index) {
     void *result = 0;
     if ((unsigned int)index < 64u)
         result = g_object_slot_table + index * 0x50;
@@ -475,7 +465,7 @@ int slot_alloc_for_object(unsigned char *object, unsigned int flags)
 
 extern void moby_detach_manipulator(char *, char *);
 /* Releases a slot of the 64-slot table. */
-void slot_free(unsigned int index) { if (index < 64u) { char *p = g_object_slot_table + index * 0x50; moby_detach_manipulator(*(char **)(p + 0x40), p); *(char **)(p + 0x40) = 0; } }
+void manipulator_free(unsigned int index) { if (index < 64u) { char *p = g_object_slot_table + index * 0x50; moby_detach_manipulator(*(char **)(p + 0x40), p); *(char **)(p + 0x40) = 0; } }
 
 
 /* func_002FED90 is matched in its own unit, src/game/particles/part_alloc_effect_slot.c (-frac2-qcopy). */
@@ -483,7 +473,7 @@ void slot_free(unsigned int index) { if (index < 64u) { char *p = g_object_slot_
 extern char g_effect_slot_table[];
 
 /* Clears the flag word of one entry in a table of small records. */
-void table_clear_entry_flag(int index) {
+void effect_slot_free(int index) {
     int *p;
     if (index < 0) return;
     p = (int *)((unsigned int)g_effect_slot_table + (index << 5));
@@ -504,7 +494,7 @@ extern void func_002A0F48(void *);
 extern char *g_private_data_moby_base __attribute__((sda));
 extern char *g_private_data_pool __attribute__((sda));
 /* Sets up an object of the given kind and gives it a cleared 128-byte block of private data. */
-void moby_init_with_private_data(Moby *object, int kind)
+void moby_init_with_pvars(Moby *object, int kind)
 {
     char *data;
     moby_init_instance(object, kind);
@@ -518,13 +508,13 @@ void moby_init_with_private_data(Moby *object, int kind)
 /* func_002FF300 is matched in its own unit, src/game/particles/part_init_effect_object.c (default flags). */
 
 extern char *g_effect_object __attribute__((sda));
-extern void moby_init_with_private_data(Moby *, int);
+extern void moby_init_with_pvars(Moby *, int);
 
 /* Sets up the preview object so it is small, hidden at first and ready to show. */
 void shop_setup_preview_object(void)
 {
     Moby *object;
-    moby_init_with_private_data(g_effect_object, 0x3EF);
+    moby_init_with_pvars(g_effect_object, 0x3EF);
     object = g_effect_object;
     object->update_dist = 255;
     object->flags |= 0x43;
@@ -562,7 +552,6 @@ extern float g_preview_basis_scale_b SDATA(D_001AD80C) __attribute__((sda));
 extern float g_preview_basis_scale_c SDATA(D_001AD810) __attribute__((sda));
 extern float g_preview_basis_scale_d SDATA(D_001AD814) __attribute__((sda));
 extern float g_preview_basis_scale_e SDATA(D_001AD818) __attribute__((sda));
-extern float FastAddRotations(float, float);
 extern void euler_rotation_basis(float *, float *);
 extern void shop_spawn_preview_light_burst(void *);
 
@@ -633,15 +622,11 @@ typedef struct {
 extern float g_preview_size_scale SDATA(D_001AD81C) __attribute__((sda));
 extern float g_default_effect_vector[] MACRO_ADDR;
 extern unsigned char *g_part_tex_ground_effect;
-extern float IntToFloat(int);
 extern void lerp_vector(float *, float *, float *, float);
-extern int FloatToInt(float);
 /* The particle constructor of 002BF6F0-c65a0.c, declared with its three
    float parameters after the first five integers (as 0032DD40-g8.c does):
    each register bank keeps its order, and retail sets up the arguments in
    this order. */
-extern Particle_C65A0 *part_spawn_gravity_fade(const float *, const float *, int, unsigned int, int, int, int,
-                                   float, float, float, int);
 
 /* Emits three particles between 0.1 and 9 units in front of the camera,
    at the point the preview timer has reached; their phase advances once
@@ -704,10 +689,6 @@ void shop_draw_preview_dim_overlay(void)
     alpha = g_preview_dim_alpha;
     gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], (alpha << 24) | 0xFFFFFF);
 }
-
-
-
-
 
 
 /* Puts a value in the first free place of a 64-entry list and returns the place, or -1 if full. */

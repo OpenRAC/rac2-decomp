@@ -1,6 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "game/animation.h"
+#include "game/math.h"
 
 /* func_US2_L04_0031E208, the USA v2.00 copy of func_L04_0031D630: the same C, where the mobs of
    type 0xFA0 are also skipped while D_001A79F0 is 0x33. The extra test lengthens the loop, so
@@ -20,9 +21,7 @@ extern MobListStruct g_level_update_mob_list;
 extern s32 g_current_map_index MACRO_ADDR;
 
 /* shared callees, named by their catalogue rows */
-extern void anim_start_startup_animations(void);
 extern void UpdateEquipmentPieces_us2(void *mob);
-extern void math_store_angle_update_result(void *mob, void *p, s32 a2, s32 a3, f32 alpha);
 
 void level_update_mob_list_by_type_us2(void) {
     s32 i;

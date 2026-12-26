@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/weapon_row.h"
+#include "game/gameplay.h"
 
 typedef struct {
     int id, kind, classId, price, marked, upgrade;
@@ -23,13 +24,10 @@ typedef struct {
 } Menu6608Item;
 extern char g_vendor_menu_state[];
 #define MENU_STATE ((Menu6608State *)D_0021F240)
-extern WeaponRow g_weapon_table[];
 /* Through a pointer, so the slot index is evaluated before the table's address. */
-extern u8 g_item_slot_to_record[];
 extern unsigned char g_vendor_item_list[] MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern int g_vendor_price_table[][5];
-extern int flag_is_byte_set(void);
 extern int help_store_id_in_slot_list(int);
 extern int menu_count_chain_entries_after_head(int);
 extern void shop_mark_bought_special_items_owned(void);

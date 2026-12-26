@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/chain_creature.h"
 #include "structs/moby.h"
 
@@ -27,13 +27,8 @@ void rotor_tick_timers_pal(Moby *obj)
     }
 }
 
-extern int math_random_int_below(int);
 extern float g_rotor_aim_motion_speed __attribute__((sda));
 extern int g_moby_l11_table;
-extern void FastVecSub(void *dst, void *a, void *b);
-extern void vec_scale_to_length(void *dst, void *src, float scale);
-extern void vec_add_random_offset(float *p, float f);
-extern int math_random_int_below(int n);
 extern char *arena_get_center_point(char *object);
 extern void arena_set_boss_owner(char *object, int value);
 extern void InitializeRandomizedObjectMotion(void *a0, void *a1, float f0, float f1);

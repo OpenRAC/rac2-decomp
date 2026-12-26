@@ -1,5 +1,5 @@
-/* func_PAL_L18_0044C9C0, the PAL copy of func_L18_00447128: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_0032D758 becomes func_PAL_0032F0B8; rename func_L18_002E0070 becomes func_PAL_L18_002E01E0; rename func_L00_0041A5C0 becomes func_PAL_L00_0041F868; rename func_L00_0041BAE8 becomes func_PAL_L00_00420D90; lit 10.0f becomes 12.0f. */
 #include "common.h"
+/* func_PAL_L18_0044C9C0, the PAL copy of func_L18_00447128: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_0032D758 becomes func_PAL_0032F0B8; rename func_L18_002E0070 becomes func_PAL_L18_002E01E0; rename func_L00_0041A5C0 becomes func_PAL_L00_0041F868; rename func_L00_0041BAE8 becomes func_PAL_L00_00420D90; lit 10.0f becomes 12.0f. */
 #include "pvars/damosel_lava_gun.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -8,9 +8,16 @@
 #include "structs/hit_info.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/moby.h"
 
 extern u8 g_sound_state[], g_item_slot_to_record[];
-extern PadState g_pad_state;
 extern WeaponRow g_weapon_l18_table[];
 typedef struct DamoselHitRecord {
     float direction[4];
@@ -26,32 +33,14 @@ extern u8 *g_lava_gun_slot_body __attribute__((sda));
 extern u8 *g_lava_gun_buffer_b __attribute__((sda));
 extern u8 *g_nearby_hit_targets[];
 extern int g_hero_l18_busy_flag, g_game_l18_mode_state;
-extern void table_clear_entry_flag(int);
-extern int AcquireEntitySlot(void *, int, void *);
-extern u8 *level_get_slot_body(int, int);
+extern void effect_slot_free(int);
 extern unsigned char *mem_align_up_sixteen_alt(void *);
-extern void snd_stop_voice(int);
-extern void anim_start_blended_with_flags(void *, int, int, int, int);
-extern int fast_dec_word_timer(void *);
-extern int get_ammo(int);
 extern float math_spring_float_to_goal(void *, void *, float, float, float, float);
-extern int weapon_spend_ammo(int, int);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int PlayMobySound(int, int, void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_process_hit(float, void *, int, void *, int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
-extern void QueueMobyImpact(void *, void *);
 extern int StartAttachedEffect_pal(void *, int, void *);
 extern s32 hero_l18_set_move_state_pal(int, int);
-extern void vec_clear_128(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_compute_object_to_target(void *, void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void AppendVectorRingEntry(void *, void *, void *, int);
 extern void lava_gun_update_blobs_pal(void *);
 extern void lava_gun_update_ring_entries(void *);
@@ -74,7 +63,7 @@ void lava_l18_gun_update_pal(Moby *obj)
         for (i = 0; i < 35; i++) {
             u8 *entry = g_lava_gun_entries + i * 64;
             if (*(int *)(entry + 0x38) >= 0) {
-                table_clear_entry_flag(*(int *)(entry + 0x38));
+                effect_slot_free(*(int *)(entry + 0x38));
                 *(int *)(entry + 0x38) = -1;
             }
         }

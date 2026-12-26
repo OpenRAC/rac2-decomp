@@ -1,6 +1,10 @@
 #include "common.h"
 #include "pvars/snivelak_activation.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 /* Preserve the observed integer/FP argument banks and the dispatcher's 64-bit flags. */
 extern void small_enemy_part_update(u8 *), turret_l16_aim_at_hero(u8 *), EmitSnivelakBoneParticles(u8 *);
@@ -17,14 +21,9 @@ extern DispatchFlags moby_dispatch_action_by_kind(
     void *, DispatchContext *);
 extern void vec_random_direction(void *, float, float), FastVecAdd(void *, void *, void *);
 extern float math_fabs(float), math_random_float_range(float, float), math_random_signed_float_range(float, float);
-extern u8 *cam_moby_create(void *, int, int, int, void *, void *, void *, int, float, float);
-extern void moby_init_child_from_parent(void *, void *), hero_copy_field_to_moby(void *), moby_fade_out_update(void *);
-extern float coll_probe_ground_height_below(void *, int, float);
+extern void moby_init_child_from_parent(void *, void *), moby_copy_hero_light(void *), moby_fade_out_update(void *);
 extern char *part_l13_spawn_flash(void *, int, int, int, int, int, int, int, float, int, int);
 extern void SetDeathBits(void *, int, int), DeleteMoby(void *);
-extern int math_is_value_within_step(void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern u8 *snivelak_spawn_spark_projectile(void *, void *, void *, int, float);
 extern int path_check_entry_for_moby(char *, int);
 extern float g_particle_template[] __attribute__((sda));
@@ -91,7 +90,7 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
             child = CreateMoby(0x10ce);
             moby_init_child_from_parent(child, moby);
             child->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);
-            hero_copy_field_to_moby(child);
+            moby_copy_hero_light(child);
             part_l13_spawn_flash(moby->position, 0, 45, 40, 40, 40, 45, 1, 1.0f, 1, 1);
             g_camera_l16_state.lifetime = 90;
             g_camera_l16_state.strength = 0.2f;
@@ -106,7 +105,7 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
             FastVecAdd(velocity, velocity, g_particle_template);
             child = cam_moby_create(moby, 3, 0xecb, 0, moby->position,
                 moby->rot, velocity, 255, 180.0f, 25.0f);
-            hero_copy_field_to_moby(child);
+            moby_copy_hero_light(child);
             SetDeathBits(moby, 0, 3);
             DeleteMoby(moby);
             return;

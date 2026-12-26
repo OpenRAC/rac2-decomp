@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 /* func_PAL_L08_003DC0D0, the PAL copy of func_L08_003D7FB8: the same C at 50 Hz, where 0.016666668f
    becomes 0.020000001f, 0.16666667f becomes 0.2f, 0.0083333338f becomes 0.010000001f, 10 and 30 go
@@ -9,16 +11,6 @@
    u leave in the first loop pass, in retail's order, so 5.0f goes first in the second pass, and
    col1's initial value holds that pass at 59 real insns, which keeps 2.0f in the loop. */
 
-
-extern void vec_add_random_offset(float *, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern void FastVecScale(void *, void *, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int FastTweenColor(int, int, float);
-extern int FloatToInt(float);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 /* Shoots out a burst of 200 yellow sparks from the object that inherit its movement (PAL: 50 Hz timings). */
 void part_spawn_yellow_spark_burst_pal(char *moby, char *base_velocity) {

@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/audio.h"
 /* func_L23_0041A3B8: Damosel effect trigger. Kind 0xF objects spawn the burst at
    D_L23_001B3850 along the object's state direction and play sound 0x21; kinds 0x10 and
    0xC, once the timer threshold is reached and the blink mask is full, aim it at arg1 and
@@ -10,10 +12,8 @@
    int, as its matched definition does. -mno-split-addresses keeps retail's adjacent
    lui/addiu pairs; D_L23_001B3850 is MACRO_ADDR so each use rematerializes its address. */
 
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/mothership.h"
-
 
 extern float g_mothership_aim_dot __attribute__((sda));
 
@@ -25,15 +25,11 @@ extern char g_mothership_shot_origin[] MACRO_ADDR;
 
 extern char g_mothership_aim_direction[];
 
-extern void vec_scale_to_length(char *, char *, float);
-
-extern void FastVecSub(char *, char *, char *);
 
 extern char *directed_shot_create(char *, char *, float *);
 
 extern unsigned char *flying_shot_create_child(char *, char *, char *, int, float);
 
-extern int snd_start_in_slot(int, int, int);
 
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, char *);
 

@@ -1,11 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
 extern char *g_mothership_boss_moby __attribute__((sda));
 extern int g_boss_part_age_counter __attribute__((sda));
 extern unsigned char g_game_flag_table[];
 extern void level_store_value_pair(int, int);
 extern void level_set_dependent_value(void);
-extern void DeleteMoby(void *);
 
 /* Releases the five slot objects and the level object, then raises three flags. The flags are
  * written through a pointer set after the calls, as retail's `lui`/`addiu` base with the 0x88 and

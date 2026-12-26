@@ -1,8 +1,10 @@
 #include "common.h"
 #include "pvars/effect_spawner2724.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/render.h"
 
-extern void moby_set_state(char *, int, int);
 extern int g_arena_l02_active_flag[3];
 extern int g_hovering_object_count;
 extern int g_effect_spawner_last_frame;
@@ -11,12 +13,7 @@ extern int g_spawner_explode_param __attribute__((sda));
 extern float g_piece_explode_param_c __attribute__((sda));
 extern float g_piece_explode_param_b __attribute__((sda));
 extern float g_piece_explode_param_a __attribute__((sda));
-extern void moby_set_state();
-extern void *moby_get_hit(void *, int, int);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void DrawRotatingObjectGroupEffects();
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int, int, int, int);
-extern void part_spawn_scaled_bolts(void *, int, float);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
 /* One step of an actor, by its state byte (+0x20). State 0 marks the actor (+0x30), moves it to

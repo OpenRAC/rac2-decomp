@@ -5,7 +5,7 @@
 
 /*
  * Class 1632.
- * Its update: hit_relay_helper_update.
+ * Its update: hit_relay_update.
  */
 typedef struct RelayHelperVars {
     /* 0x00 */ u8 pad_00[0x50];

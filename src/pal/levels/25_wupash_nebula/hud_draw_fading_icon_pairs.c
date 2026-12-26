@@ -1,6 +1,9 @@
-#include "names.h"
-/* func_PAL_L25_00412938, the PAL copy of func_L25_0040DE40: the same C. */
 #include "common.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/math.h"
+#include "vector_math.h"
+/* func_PAL_L25_00412938, the PAL copy of func_L25_0040DE40: the same C. */
 
 /* func_PAL_L25_00412938, this level's copy of func_L10_00424CD0 (DrawFadingHudIconPairs, in
    src/levels/10_hrugis_cloud/draw_fading_hud_icon_pairs.c): the same C, with this level's data, the timer
@@ -30,15 +33,9 @@ extern float g_hud_screen_scale;
 extern int g_hud_l25_layout_mode;
 extern Block g_hud_sprite_color;
 extern char g_str_hud_map_index_format[] MACRO_ADDR;
-extern void *image_table_find(void *, s32);
 /* (sprite, color, x, y, scale, alpha, angle) */
 extern void gfx_draw_scaled_object_two_axes(void *, u32, f32, f32, f32, f32, f32);
-extern s32 fast_dec_word_timer(void *);
-extern f32 IntToFloat(s32);
-extern int GetIconFrame(s32, s32);
-extern void hud_draw_sprite_gradient(void *, s32, s32, s32, s32, Block *);
 extern s32 sprintf(char *, const char *, ...);
-extern void text_draw_medium(s32, s32, u64, char *, s32);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)

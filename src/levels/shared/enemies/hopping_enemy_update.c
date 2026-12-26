@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "pvars/hopping_enemy.h"
 #include "structs/hero.h"
@@ -11,37 +16,12 @@ extern float g_hopping_enemy_random_range[] __attribute__((sda));
 extern float D_L12_001B21C8_gp[] SDATA(D_L12_001B21C8);
 extern int g_frame_l12_counter[] __attribute__((sda));
 extern void hopping_enemy_init_react(void *);
-extern int flag_set_second_pending(void *);
-extern int flag_set_first_pending(void *);
-extern void moby_set_controller_speed_limits(void *,float,float,float,float);
-extern int math_random_int_range(int,int);
-extern int math_random_int_below(int);
 extern int FastDecTimer(void *);
-extern void moby_set_state(void *,int,int);
-extern void anim_start_blended(void *,int,int,int);
-extern int moby_dispatch_action_by_kind(void *,void *);
 extern void hopping_enemy_play_death_blast(void *);
-extern int coll_point_inside_region(void *,int);
-extern void vec_clear_128(void *);
-extern float FastVecDot(void *,void *);
-extern float fast_vec_dist(void *,void *);
-extern float vec_distance_xy(void *,void *);
-extern float math_random_angle(void);
-extern float math_random_float_range(float,float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *,void *,void *);
-extern void path_clamp_move_to_area(void *,void *,void *,int,float);
 extern int moby_step_shared_movement(void *,void *,int);
-extern int moby_check_target_point_from_offset(void *,void *);
-extern int moby_count_group_side_from_object(void *,int,int);
 extern void moby_turn_toward_target_limited(void *);
-extern float fast_arc_tan(float,float);
-extern int moby_start_effect_from_entry(void *,float);
-extern int math_is_value_within_step(void *,float);
 extern int coll_test_hit_at_bone(void *,int,int,int,int,int,float,float,float);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
-extern void vec_scale_to_length(void *,void *,float);
 extern void part_spawn_falling_puff(void *);
 extern void hopping_enemy_tick_timers(void *);
 extern void pulsing_group_update(void *);

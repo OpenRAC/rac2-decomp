@@ -1,6 +1,6 @@
-#include "names.h"
-/* func_PAL_L08_003D1A30, the PAL copy of func_L08_003CDB78: the same C, where rename func_002ABBB8 becomes func_PAL_002AC718; rename func_L08_002D2ED8 becomes func_PAL_L08_002D3078; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L00_002D2168 becomes func_PAL_L00_002D2668. */
 #include "common.h"
+#include "vector_math.h"
+/* func_PAL_L08_003D1A30, the PAL copy of func_L08_003CDB78: the same C, where rename func_002ABBB8 becomes func_PAL_002AC718; rename func_L08_002D2ED8 becomes func_PAL_L08_002D3078; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L00_002D2168 becomes func_PAL_L00_002D2668. */
 #include "pvars/vehicle_handle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -18,9 +18,7 @@ extern int g_current_map_index;
 extern void vec_scale_to_length(void *,void *,float),FastVecAdd(void *,void *,void *);
 extern int coll_test_point(void *,int,float,void *);
 extern int CollLine(void *,void *,int,void *,void *);
-extern float fast_vec_dist(void *,void *);
 extern void FastVecSub(void *,void *,void *),reflect_vector(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern int snd_play_from_class_bank(int,int,void *,int),GetCollHitMaterial(void);
 extern int hero_l08_set_move_state_pal(int,int);

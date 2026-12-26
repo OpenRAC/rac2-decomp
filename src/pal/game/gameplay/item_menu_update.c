@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
 
 extern f32 g_item_menu_first_offset_x __attribute__((sda));
 extern f32 g_item_menu_second_offset_x __attribute__((sda));
@@ -11,7 +12,6 @@ extern f32 g_item_menu_second_offset_y;
 extern f32 g_item_menu_third_offset_y;
 extern f32 g_item_menu_fourth_offset_y;
 extern f32 g_item_menu_list_offset_y;
-extern void widget_set_position(void *a0, f32 a1, f32 a2, f32 a3, f32 a4);
 extern void item_list_set_position(void *a0, f32 a1, f32 a2);
 extern void item_list_screen_update_title_pal(void *a0);
 extern void item_list_screen_update_empty_label_pal(void *a0);

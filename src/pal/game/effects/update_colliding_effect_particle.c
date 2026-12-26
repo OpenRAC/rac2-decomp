@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_PAL_002BBCC0: the PAL copy of func_002BB100 (src/game/effects/update_colliding_effect_particle.c), with its per-frame
    steps for 50 Hz: the colour, alpha, size and spin steps are each multiplied by 1.2f. */
 extern float Fe617c30b_FUN_00283CE0(int);
-extern int FloatToInt(float);
 extern void part_kill(char *);
-extern void FastVecAdd(char *, char *, char *);
 typedef struct ParticleConfig_BB100 {
     float force[4];
     float minimum[4];
@@ -34,12 +34,8 @@ typedef struct Particle_BB100 {
     ParticleMotion_BB100 motion;
 } Particle_BB100;
 extern int FastDecTimer(void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern void vec_add_along_axis(void *, void *, void *, float);
-extern void euler_to_matrix(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void clamp_vector_length(void *, void *, float);
 extern float g_coll_hit_normal[];
 static __inline__ int frac_byte(float value, float scale)
 {

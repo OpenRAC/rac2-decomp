@@ -1,9 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
 /* func_PAL_L00_003D9580, the PAL copy of func_L00_003D54B0 (4,496 bytes): the same C, with the 50 Hz values.
  * Timers and blend counts scale by 5/6 (4 to 3, 10 to 8, 15 to 12, and func_002A7820's result written out),
  * and speeds by 6/5. The equal blend counts are why more arm tails cross-jump here than in the USA body.
  */
-#include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -49,42 +54,18 @@ typedef struct FlyingL00L00EnemyUpdateVars {
 
 
 extern int g_game_l00_mode MACRO_ADDR;
-extern SoundVoices g_sound_state;
 extern char g_default_vector[] __attribute__((sda));
 extern char g_str_flying_enemy_debug[];
 
 extern int robot_init_check_health_pal(char *);
-extern void DeleteMoby(void *);
-extern int flag_set_second_pending(char *);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern float math_fabs(float);
-extern void moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int math_random_int_range(int, int);
-extern float vec_distance_xy(void *, void *);
-extern void *moby_get_hit(void *, u32, s32);
-extern int moby_dispatch_action_by_kind(char *, char *);
-extern int PlayMobySound(int, int, char *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void robot_spawn_death_debris_pal(void *);
 extern void SetDeathBits_pal(char *, int, int);
 extern int moby_step_at_own_position_pal(char *);
-extern void moby_scale_owner_words_by_angles(char *, char *, char *, float, float, float);
-extern float moby_turn_toward_position(char *, char *, char *, float, float, float);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void snd_stop_voice(s32);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern void STUB_printf(const char *, ...);
-extern void euler_rotation_basis(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float vec_length_xy(void *);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern float fast_vec_dist(void *, void *);
-extern float FastDiffRots(float, float);
 extern int moby_turn_toward_target_and_step_pal(char *, void *, float);
 extern int moby_step_controller_pal(char *, void *, float);
 extern void part_spawn_joint_hit_effects_pal(float, char *, void *, int);
@@ -138,7 +119,7 @@ void flying_l00_l00_enemy_update_pal(Moby *self)
         }
         break;
     case 2: {
-        char *hit;
+        Moby *hit;
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         if (vars->unk_258 == 1 && vars->unk_294 != 0 && vars->unk_2B0 == 0) {
@@ -155,7 +136,7 @@ void flying_l00_l00_enemy_update_pal(Moby *self)
         }
         hit = moby_get_hit(vars->child, 0x10000, 0);
         if (hit != 0 && vars->unk_26 <= 0) {
-            vars->unk_20 -= *(float *)(hit + 0x2C);
+            vars->unk_20 -= hit->scale;
             *(u8 *)(((char *)vars->child) + 0xA8) = 0xFF;
             vars->unk_26 = 0xc;
             if (vars->unk_2B0 == 0) {
@@ -245,7 +226,7 @@ void flying_l00_l00_enemy_update_pal(Moby *self)
             moby_step_at_own_position_pal(self);
         break;
     case 3:
-        moby_scale_owner_words_by_angles(self, (char *)vars + 0x2A4, (char *)vars + 0x2A8, 0.06981318f, 0.062831864f, 0.015707966f);
+        moby_wobble(self, (char *)vars + 0x2A4, (char *)vars + 0x2A8, 0.06981318f, 0.062831864f, 0.015707966f);
         break;
     case 5: {
         VoicePoolRow *slot = VOICE_ROW(vars->sound);

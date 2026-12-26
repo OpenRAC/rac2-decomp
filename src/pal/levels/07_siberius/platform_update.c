@@ -1,10 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/hero.h"
+
 #include "pvars/simple_platform.h"
 #include "structs/moby.h"
 
-extern void moby_set_state(u8 *, int, int);
 extern float g_platform_scale_factor __attribute__((sda));
 extern float g_platform_motion_param __attribute__((sda));
 extern float g_platform_height_tolerance __attribute__((sda));
@@ -14,10 +15,6 @@ extern int g_platform_wave_param_a __attribute__((sda));
 extern int g_platform_wave_param_b;
 extern void pushable_moby_update_pal(u8 *, float, u8 *, float, float, int);
 extern void lift_keep_height_pal(u8 *);
-extern float IntToFloat(int);
-extern int PulseColor(int, int, float);
-extern void FastVecSub(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Updates the moving platform: starts it up, moves it along its path and makes it pulse in colour (PAL: 50 Hz timings). */
 void platform_update_pal(Moby *moby)
@@ -48,5 +45,5 @@ void platform_update_pal(Moby *moby)
         moby->glow_color = PulseColor(g_platform_wave_param_a, g_platform_wave_param_b, phase - 3.1415927f);
     }
     FastVecSub(delta, moby->position, old_position);
-    mat_combine_and_store(&vars->ride, delta, old_rotation, moby->rot);
+    moby_ride_from_poses(&vars->ride, delta, old_rotation, moby->rot);
 }

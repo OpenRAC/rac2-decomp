@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/save.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShipVars {
@@ -9,10 +12,7 @@ typedef struct ShipVars {
     /* 0x1C */ s32 unk_1C;
 } ShipVars;
 
-extern int slot_find_active_in_chain(int);
-extern float *moby_get_private_value_0(void *);
 extern void *ship_find_lock_target(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
 extern float FastVecLength(void *),FastVecDot(void *,void *);
 extern float FastArcSin(float),math_fabs(float);
 extern int CollLine(void *,void *,int,void *,int);
@@ -29,7 +29,7 @@ void ship_update_target_lock(Moby *object)
  int index=slot_find_active_in_chain(1);
     char *table;
     int limit;
-    char *target;
+    Moby *target;
     float *health;
     float length,dot;
     if(index<0 || *(int *)((table=g_spawn_entry_table)+index*40+20)<=0) {
@@ -51,9 +51,9 @@ void ship_update_target_lock(Moby *object)
         *(char * *)&state->next_target=nextTarget;
     } else {
         {
-            if ((u8)target[0x20] == 0xfe) goto invalid;
-            if ((u8)target[0x20] == 0xfd) goto invalid;
-            health=moby_get_private_value_0(target);
+            if ((u8)(target->state) == 0xfe) goto invalid;
+            if ((u8)(target->state) == 0xfd) goto invalid;
+            health=moby_get_target_info(target);
             if(health && *health<=0.0f) {
                 invalid:
                 state->unk_1C=state->target=0; return;

@@ -8,7 +8,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/animation.h"
 
 
 typedef struct {
@@ -71,20 +74,8 @@ typedef struct {
 } PrisonGuardVars;
 
 
-extern float coll_get_ground_distance_below(void *position, void *owner, void *output);
-extern float fast_vec_dist(void *, void *);
-extern void DeleteMoby(void *);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_angle(void);
-extern void moby_set_state(void *, int, int);
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_update_ground_check(void *);
-extern int moby_apply_damage_to_object(char *object, char *state, int special);
 extern void group_marker_alert_guards(unsigned char *);
 extern int weapon_select_aim_target(char *self, int index, void *point, int force, float range, float height);
-extern void gravity_get_up_direction(char *a0, char *a1, int a2);
 
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_aim_l14_blocked_flag;

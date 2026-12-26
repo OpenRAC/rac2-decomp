@@ -1,7 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/math.h"
 
 typedef struct {
     u8 pad00[0x30];
@@ -15,12 +15,6 @@ typedef struct {
 
 extern VecQuad g_default_effect_vector MACRO_ADDR;
 
-extern float math_fabs(float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastArcSin(float);
 extern void ref_L00_003BFC98_00(void *, void *, int);
 
 /* Checks whether the target is turned away from where the object faces by more than the given number of degrees. Returns 1 if there is no target. */

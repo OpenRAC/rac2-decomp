@@ -3,6 +3,11 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/chain_creature.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/moby.h"
 extern void func_32E480(char *, char *, int, float, float, float, int, int, int);
 /* A path stores its point count in a 16-byte header, followed by vectors. */
 typedef struct RotorPath {
@@ -16,14 +21,6 @@ typedef struct RotorPath {
 /* A basis vector whose fourth word is cleared as an integer. */
 /* A rotor moby, and each 256-byte record of the level's table has the same layout. */
 extern RotorPath *g_path_l11_table[];
-extern SoundVoices g_sound_state;
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, char *);
-extern float IntToFloat(int);
-extern float math_lerp_float(float, float, float);
-extern f32 ApproachValue(float *, float, float);
-extern float FastVecDot(void *, void *);
-extern float fast_vec_dist(void *, void *);
 
 /* func_L11_00432628 is defined in L11_00432628-dust.c. */
 
@@ -35,11 +32,6 @@ extern float fast_vec_dist(void *, void *);
    takes the vectors at a (at +0x00) and b (at +0x20) and the float f (at +0x3C). */
 /* Hands two reads of the state's quadword to the two measured stage helpers. */
 extern char g_camera_l11_position[];
-extern void FastVecSub(void *, const void *, const void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
 /* Stops the object's sound if its slot still belongs to it, then forgets the slot. */
 
 /* Five-stage mover driven by the parent's state byte: when the parent reaches 2 it starts its
@@ -52,14 +44,10 @@ extern int FloatToInt(float);
 
 /* Re-arms the measured stage guard, then clears it. */
 /* Same body as func_L02_003F16F0, with this function's own callees. */
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
 extern void func_002A05A8(char *);
-extern void anim_start_blended(void *, int, int, int);
 
 extern void func_002A05A8(char *);
 
-extern void moby_set_state(void *, int, int);
 
 /* Retires the measured stage-46 record: clears the guard, drops the effect and re-tags the object. */
 /* func_L11_00436B78 is defined in L11_00436B78-flags.c. */
@@ -101,7 +89,6 @@ void chain_creature_update_linked(void *object);
 /* func_L11_00438880 lives in L11_00438880-g-g8.c. */
 
 /* Clears the two 16-bit flags at 0x374/0x376 of the object held at 0x68. */
-extern void vec_random_direction(float *, float, float);
 
 /* Emits a projectile from the next enabled record, with a fifteen-frame delay. */
 /* Chooses the state-dependent path, then finds its nearest point. */
@@ -170,7 +157,6 @@ int chain_creature_follow_path_pal(Moby *object)
 
 /* func_L11_00439950 is defined in L11_00432628-reset-g64.c. */
 
-extern void snd_stop_voice(int a);
 
 extern RotorPath *g_path_l11_table[];
 
@@ -178,9 +164,7 @@ extern RotorPath *g_path_l11_table[];
 /* Picks the measured 3/4 code from the counter at 0x364 of the object at 0x68. */
 /* func_L11_00439DD0 is defined in L11_00439DD0-g8.c. */
 
-extern int FloatToInt(float);
 extern void drone_kill_with_effects(char *);
-extern float fast_vec_dist(void *, void *);
 extern char g_camera_l11_position[];
 
 extern void func_32E480(char *p, char *q, int a, float b, float c, float d, int e, int f, int g);
@@ -189,9 +173,6 @@ extern void func_32E480(char *p, char *q, int a, float b, float c, float d, int 
 /* func_L11_0043A680 is defined in L11_0043A680-g8.c. */
 
 /* True when the byte at 0x20 is above the measured small-id range. */
-extern void vec_random_direction(float *out, float a, float b);
-extern float math_random_float_range(float a, float b);
-extern int PlayMobySound(int index, int a1, char *a2);
 /* Spawns the object's jitter effect while its flag byte is set, then retires the state. */
 void drone_kill_with_effects(char *obj);
 

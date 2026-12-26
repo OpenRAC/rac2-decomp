@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,10 +23,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/ui.h"
 
-extern s32 snd_play_from_global_bank(s32 a, s32 b, s32 c);
 extern void quick_select_screen_add_item(void *o, void *p, s32 n);
 extern s16 g_menu_item_table_first[][5];
 

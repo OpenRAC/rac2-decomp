@@ -2,6 +2,10 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/collision.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
 
 extern int g_museum_dust_big_param_a __attribute__((sda));
 extern int g_museum_dust_param_a __attribute__((sda));
@@ -67,29 +71,8 @@ typedef struct {
 extern CollisionHit g_collision_l30_result;
 extern void hover_read_inputs_full(float *,float *,float *,float *,float *,float *);
 extern void part_spawn_museum_dust_burst(void *,void *,int,float,float,float,float,float,float);
-extern float FastVecLength(void *);
-extern float FastVecDot(void *,void *);
-extern float math_fabs(float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastAddRotations(float,float);
-extern float fast_subtract_rotations(float,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecCross(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void transform_vector(void *,void *,void *);
-extern void matrix_from_basis_rows(void *,void *);
 extern void moby_transform_joint_to_world(void *,int,void *);
-extern float IntegerPower(int,float);
-extern float coll_probe_ground_height_below(void *,int,float);
 extern void make_hit_descriptor(void *,void *,int,void *,float);
-extern void mat_get_euler_angles(void *,void *);
-extern int GetCollHitMaterial(void);
-extern int coll_process_triangles(void *,float);
-extern int coll_test_point(void *,int,void *,float);
 extern int coll_process_hit(void *,int,void *,void *,float);
 /* Moves the hover vehicle for one frame from the player's steering, speed, height and what it bumps into. */
 void UpdateHoverVehicleMotion(Moby *object,int input)

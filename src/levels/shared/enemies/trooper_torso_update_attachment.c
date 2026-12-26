@@ -1,18 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/animation.h"
 
 /* Keep the attachment and random-angle paths separate, as in retail. */
 extern void level_apply_colour_tint(char *);
-extern void moby_copy_color(char *, char *);
 extern void trooper_draw_flame_sprays(char *);
 extern f32 math_approach_target_with_direction_mode(void *, void *, int, float, float,float, float);
-extern void FastVecSub(void *, void *,void *);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void moby_update_eased_node(char *,void *, int, float, float);
-extern float math_random_float_range(float, float);
 
 /* Keeps the trooper torso attached to the enemy and turns its head and arms toward the hero. */
 void trooper_torso_update_attachment(Moby *object)
@@ -44,7 +41,7 @@ void trooper_torso_update_attachment(Moby *object)
         angle=fast_arc_tan(point[0],point[1]);
         data->torso_turn.goal[2]=fast_subtract_rotations(angle,data->torso->rot[2]);
     }
-    moby_update_eased_node(data->torso,&data->torso_turn,3,0.02f,0.3f);
+    joint_turn_update(data->torso,&data->torso_turn,3,0.02f,0.3f);
     if (!data->is_blind && (unsigned)data->torso->seq>=8 && (unsigned)data->torso->seq<11) {
         for(i=0;i<2;i++) {
             char *part=(u8 *)data+i*0x80;
@@ -72,5 +69,5 @@ void trooper_torso_update_attachment(Moby *object)
         }
     }
     for(i=0;i<2;i++)
-        moby_update_eased_node(data->torso,(u8 *)data+0x320+i*0x80,i+7,0.02f,0.3f);
+        joint_turn_update(data->torso,(u8 *)data+0x320+i*0x80,i+7,0.02f,0.3f);
 }

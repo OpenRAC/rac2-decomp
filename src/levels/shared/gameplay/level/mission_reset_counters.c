@@ -1,5 +1,4 @@
-#include "names.h"
-typedef unsigned char u8;
+#include "common.h"
 typedef struct GornConfig { int words[10]; } GornConfig;
 extern char g_mission_state[];
 extern GornConfig g_reward_slot_table[];

@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
+#include "vector_math.h"
 /* func_L04_0040DCA8 (740 bytes, 6 places): builds a textured quad packet (corner vertices,
  * UVs and colours). Own unit: -O2 -G0 -ffunction-sections -frac2-sched-clear-holds-store
  * (config/cflags.txt). The corners are stored in plain order, c0.y..c3.w. In retail the
@@ -6,18 +8,13 @@
  * the packet ahead of c1.w; the switch models that (docs/build/compiler-notes.md). Owner
  * standard of 12 November 2026; forced on for every USA v1.01 unit it changes 5 functions.
  */
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern void FastVecSub(void *,void *,void *), vec_scale_to_length(void *,void *,float);
 extern void FastVecCross(void *,void *,void *), FastVecScale(void *,void *,float), FastVecAdd(void *,void *,void *);
 typedef struct { float u, v; } UVPair;
 typedef struct { float vertices[4][4]; int colors[4]; UVPair uv[4]; long state[4]; } B971Packet;
-extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern float FastCos(float), FastSin(float);
-extern void transform_vector(void *, void *, void *);
-extern void VU1_addGSregister(int, unsigned long long);
-extern void draw_world_quad(void *, int, int);
 extern char g_camera_l04_position[];
 /* Draws a flat glowing sprite that faces the camera at a position. It can be turned by an angle and squashed. */
 void gfx_l04_draw_billboard_sprite(VecQuad *position, int texture, int color, int flags, float scale, float size, float angle, float skew)

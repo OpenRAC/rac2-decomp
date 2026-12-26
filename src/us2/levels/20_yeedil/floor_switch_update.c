@@ -1,14 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern int FloatToInt(float);
-extern void moby_set_state(unsigned char *, int, int);
-extern float vec_distance_xy(void *, void *);
-extern void moby_set_flag_bit(unsigned char *, int);
-extern void moby_mark_table_entry_flagged(unsigned int);
 extern void hero_exit_vehicle_mode_us2(int);
 /* The level's object table: 0x100 bytes per object. */
 typedef struct {
@@ -46,7 +41,7 @@ void floor_l20_switch_update_us2(Moby *object)
     } else if (object->state == 1) {
         float distance;
         moby_transform_joint_to_world((char *)object, 0, (char *)point);
-        distance = vec_distance_xy((&g_hero.motion), point);
+        distance = vec_distance_xy((g_hero.motion.pos), point);
         state->activated = 0;
         if (g_hero.ground_moby == object && g_hero.grounded_frames &&
             distance < object->scale * 0.5f / object->pclass->scale) {

@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/render.h"
+#include "vector_math.h"
 
 
 extern char *g_lava_gun_ring_entries __attribute__((sda));
-extern void table_clear_entry_flag(int);
 extern int part_alloc_effect_slot(void *, void *, float, float, float);
 
 extern void gfx_init_sprite_packet_large(char *packet);
-extern float math_random_float_range(float low, float high);
 extern int func_001163B0(void);
 
 /* One 0x40-byte entry of the ring at D_L00_001B144C. */
@@ -35,15 +35,15 @@ typedef struct {
 } RingOwner;
 
 /* Append two vectors to the 35-entry ring and replace the entry's effect handle. */
-void AppendVectorRingEntry(char *self, VecQuad *first, VecQuad *second, int value)
+void AppendVectorRingEntry(RingOwner *self, VecQuad *first, VecQuad *second, int value)
 {
-    RingState *state = ((RingOwner *)self)->state;
+    RingState *state = self->state;
     RingEntry *slot = (RingEntry *)(state->head * 0x40 + g_lava_gun_ring_entries);
 
     qcopy(&slot->first, first);
     qcopy(&slot->second, second);
     if (slot->handle >= 0)
-        table_clear_entry_flag(slot->handle);
+        effect_slot_free(slot->handle);
     slot->handle = part_alloc_effect_slot(self, slot, 1.0f, 1.0f, 1.0f);
     slot->value = value;
     slot->f34 = 0;

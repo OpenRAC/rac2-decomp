@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/text.h"
+#include "game/particles.h"
 
 /* func_PAL_00343690, the PAL copy of func_00341610: the same C, where the second
    record's 1.0f and 8 become 0.0f and 7, the child object moves to 0x238, the records
@@ -8,9 +10,7 @@ extern int g_tab_screen_tab_values __attribute__((sda));
 extern char g_tab_screen_records[];
 extern void option_list_set_selected_pal(void *, int);
 extern void option_list_set_rows_pal(unsigned char *, float *);
-extern char *GetLocalizedString(int);
 extern void label_set_text(void *, unsigned int);
-extern void sprite_set_frame(void *, float);
 
 void tab_screen_switch_tab_pal(UiTabScreen *self, int idx)
 {

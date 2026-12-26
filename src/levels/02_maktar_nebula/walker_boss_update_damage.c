@@ -1,20 +1,18 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "structs/moby.h"
 #include "pvars/brawler_legs.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/render.h"
 
 extern int g_moby_l02_pool[] __attribute__((sda));
 /* Read-only view: these loads may pass the state stores, as in retail. */
 extern const int D_L02_001B359C_1[] __attribute__((sda));
 extern int g_boss_damage_totals[];
-extern int FloatToInt(float);
-extern void get_moby_color(char *, void *, void *, void *);
-extern void FastMemSet(void *, int, int);
 extern void brawler_switch_off_actor(char *);
-extern void *moby_get_hit(char *, int, int);
-extern float moby_update_aim_target_strength(char *, void *);
-extern void gfx_start_color_fade(int, char *);
-extern void moby_set_state(char *, int, int);
-extern void moby_copy_joint_transform_to_object(char *, char *, int, int);
 extern int weapon_select_aim_target(char *, int, int, int, float, float);
 extern void chainblade_advance_health_phase(char *);
 extern void arena_set_current_boss(void *, void *);
@@ -33,12 +31,12 @@ typedef struct InitPrefix {
 /* Sets up a Maktar walker boss on its first frame, then handles damage taken, its health, and hit reactions every frame. */
 void walker_boss_update_damage(Moby *moby) {
     BrawlerLegsVars *vars = moby->pvars;
-    char *owner_moby;
+    Moby *owner_moby;
     Moby *body_part;
     char *legs_moby;
     char *legs_moby2;
-    char *hit_info;
-    char *hit_source;
+    Impact *hit_info;
+    Moby *hit_source;
     float damage_amount;
     if (moby->state == 0) {
         InitPrefix *init_vars = (InitPrefix *)vars;
@@ -59,7 +57,7 @@ void walker_boss_update_damage(Moby *moby) {
         init_vars->ready = 0;
         init_vars->enabled = 0;
         owner_moby = (char *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + D_L02_001B359C_1[0]);
-        *(unsigned short *)(owner_moby + 0x34) |= 6;
+        owner_moby->flags |= 6;
         vars->delay = 60;
         get_moby_color(moby, &vars->color, &vars->color_2, &vars->color_3);
         FastMemSet(&vars->part_170, 0, 0x40);
@@ -76,9 +74,9 @@ void walker_boss_update_damage(Moby *moby) {
     }
     hit_info = moby_get_hit(moby, 0x10000, 0);
     damage_amount = moby_update_aim_target_strength(moby, hit_info);
-    if (hit_info && *(char **)(hit_info + 0x20)) {
-        hit_source = *(char **)(hit_info + 0x20);
-        if (*(short *)(hit_source + 0xAA) == 0xC89 /* moby class 3209 */ || *(short *)(hit_source + 0xAA) == 0xBFE /* moby class 3070 */)
+    if (hit_info && hit_info->source) {
+        hit_source = hit_info->source;
+        if (hit_source->oclass == 0xC89 /* moby class 3209 */ || hit_source->oclass == 0xBFE /* moby class 3070 */)
             damage_amount *= 0.35f;
     }
     if (damage_amount > 0.0f) {
@@ -116,8 +114,8 @@ void walker_boss_update_damage(Moby *moby) {
         qcopy(vars->target_position, body_part->position);
     if (vars->info.morph == 2) {
         hit_source = vars->hit_source;
-        if (hit_source && *(unsigned char *)(hit_source + 0x20) != 254 && *(unsigned char *)(hit_source + 0x20) != 253 &&
-            *(unsigned char *)(hit_source + 0x20) >= 3) {
+        if (hit_source && hit_source->state != 254 && hit_source->state != 253 &&
+            hit_source->state >= 3) {
             chainblade_advance_health_phase(vars->hit_source);
             arena_set_current_boss(moby->parent, vars->hit_source);
         }

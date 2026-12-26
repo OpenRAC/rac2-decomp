@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* func_PAL_L01_003D0A08, the PAL copy of func_L01_003CC930: the same C with 50 Hz values.
  * Timers 240, 180, 120, 40, 20 become 200, 150, 100, 33, 17; per-frame rates are scaled by 6/5
  * (0.05f and 0.050000004f both become 0.060000002f, so retail keeps it in a saved register);
@@ -6,10 +6,8 @@
  * PAL's (x * 5 + 2) / 6 is written out with a multiply by the constant 1/6.
  * -O2 -G16 -Wa,-G16 -ffunction-sections -frac2-hazard-labels, as the template's unit.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
 
 extern s32 g_oozla_intro_stage;
 extern u8 *g_moby_l01_table;

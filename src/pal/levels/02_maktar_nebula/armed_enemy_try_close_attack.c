@@ -1,19 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/armed_enemy.h"
 #include "structs/moby.h"
 
-extern int math_random_int_below(int);
-extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int armed_enemy_has_partner_in_group(char *);
 extern u8 *g_moby_l02_pool[] __attribute__((sda));
-extern int math_random_int_below(int);
-extern float vec_distance_xy(char *, char *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern int math_random_int_below(int);
 
 /* Picks the idle variant the actor should play, from its distance and heading. */
 int armed_enemy_try_close_attack_pal(Moby *object) {

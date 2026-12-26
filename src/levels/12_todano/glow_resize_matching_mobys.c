@@ -6,16 +6,19 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/render.h"
+#include "game/hero.h"
+#include "game/ui.h"
+#include "game/save.h"
 
-extern void moby_update_eased_node(void *,void *,int,float,float);
-extern void moby_copy_color(u8 *,u8 *);
 extern f32 math_approach_target_with_direction_mode(void *,void *,int,float,float,float,float);
 extern void guard_spray_flame_sprites(u8 *);
-extern void FastVecSub(void *,void *,void *);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float,float);
-extern float fast_subtract_rotations(float,float);
-extern float math_random_float_range(float,float);
 
 typedef struct TodanoPartnerBlock { float x[12]; } TodanoPartnerBlock;
 typedef struct TodanoPartnerSlot { u8 pad[0x38]; u8 *object; u32 tail; } TodanoPartnerSlot;
@@ -24,16 +27,7 @@ extern u8 g_hero_prev_position[];
 extern void InitStateDataWithPartner(u8 *);
 extern void enemy_apply_stored_values_helper(u8 *);
 extern void path_hand_state_to_nearest(u8 *);
-extern void moby_destroy_linked(u8 *);
 extern void guard_update_aim_point(u8 *);
-extern int moby_apply_damage_to_object(u8 *, void *, int);
-extern int part_spawn_damage_debris(u8 *, void *, void *);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern int math_random_int_below(int);
-extern void anim_start_blended(void *, s32, s32, s32);
-extern void FastVecScale(void *, void *, float);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(u8 *);
 extern int weapon_select_aim_target(u8 *, int, int, int, float, float);
 
 extern u8 g_hero_l12_state_records[];
@@ -68,11 +62,6 @@ extern u16 *g_moby_l12_group_lists[];
 
 extern s32 g_current_map_index __attribute__((sda));
 
-extern s32 GetFirstMobyInGroup(u8 **out, s32 kind, s32 arg2, s32 arg3);
-
-extern s32 GetNextMobyInGroup(u8 **out, u32 value, s32 arg2, s32 arg3);
-
-extern void gfx_l00_draw_billboard_quad(void *arg0, s32 arg1, f32 arg2, f32 arg3);
 
 typedef struct UpdateVars {
     u8 pad[0x100];
@@ -86,37 +75,16 @@ typedef struct UpdateVars {
 /* An offset from a small symbol is retail's tied lui/load and lui $at/store, kept out of delay
    slots: these globals are read and written as elements, not as bare symbols. */
 extern u8 g_item_owned_flags[] __attribute__((sda));
-extern u8 g_unlocked_item_flags MACRO_ADDR;
+extern u8 g_cheats MACRO_ADDR;
 extern u32 g_object_state_flags_f, g_pad_held_flags;
 extern int g_partner_mode_words[] __attribute__((sda));
 extern int g_glow_resize_flags[] __attribute__((sda));
 extern u8 g_requirement_queue[];
-extern void moby_reset_matching_effects(u8 *);
 extern void func_002A0F48(u8 *);
-extern void moby_set_state(void *, s32, s32);
-extern void moby_reset_vars_defaults(u8 *);
-extern int hero_is_reachable_for_count(u8 *, int, float);
 extern void level_apply_index_for_key(u8 *);
-extern int req_push_queue(void *, int);
-extern s32 req_launch_queued(void *);
 extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9(void *,int);
 extern void text_print_localized_formatted(int,int);
-extern int game_is_either_mode_two(void);
-extern void DeleteMoby(u8 *);
-extern void moby_set_byte_on_group(int,int);
-extern void help_unlock_entry(int);
-extern void value_set_entry_by_index(int,int);
-extern int MemcardSave(int,int);
-extern int fast_dec_word_timer(int *);
-extern int FloatToInt(float);
-extern float vec_distance_xy(void *,void *);
-extern float FastDiffRots(float,float);
-extern float FastVecLength(void *);
-extern float FastAddRotations(float,float);
-extern void vec_build_spherical_offset(void *,float,float,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void moby_copy_joint_transform_to_object(u8 *,u8 *,int,int);
 
 /* func_L12_003A0F00 is defined in L12_00398E50-mirror.c. */
 
@@ -151,7 +119,7 @@ void glow_resize_matching_mobys(Moby *object) {
 /* Inlined, so its 0.3f is a constant loaded at each call rather than a pseudo shared across
    the first call. */
 static __inline__ void TurnJoint(void *self, void *joint, int index, float rate) {
-    moby_update_eased_node(self,joint,index,rate,0.3f);
+    joint_turn_update(self,joint,index,rate,0.3f);
 }
 
 /* Updates the item trade NPC (moby class 2001). It spawns a partner object, talks to the hero,
@@ -263,7 +231,7 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
                 g_item_owned_flags[ITEM_QWARK_STATUETTE] = 0;
                 g_item_owned_flags[0x69] = 0;
                 help_unlock_entry(7);
-                value_set_entry_by_index(0x1245,-1);
+                msg_box_show_short_text_id(0x1245,-1);
                 MemcardSave(0,-1);
                 DeleteMoby(self);
                 return;
@@ -318,7 +286,7 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
         *(float *)((u8 *)vars+0x68) = turn*0.6f;
         *(float *)((u8 *)vars+0xE8) = turn*0.4f;
     }
-    if (g_unlocked_item_flags) *(float *)((u8 *)vars+0x70) = 2.75f;
+    if (g_cheats) *(float *)((u8 *)vars+0x70) = 2.75f;
     TurnJoint(self,vars,0,rate);
     TurnJoint(self,(u8 *)vars+0x80,1,rate);
     if (vars->partner) moby_copy_joint_transform_to_object(self,vars->partner,2,0);
@@ -365,9 +333,6 @@ void squirrel_alert_group(Moby *object) {
 }
 
 extern s32 *g_path_zone_table[];
-extern s32 point_in_path_xy(void *, void *, s32);
-extern void anim_start_blended(void *, s32, s32, s32);
-extern void moby_set_state(void *, s32, s32);
 
 /* Finds the Mutant Test-Squirrel in a group whose zone contains the given object, wakes it up
    and makes it go for that object. */
@@ -533,7 +498,7 @@ void guard_aim_partner_hands(Moby *moby) {
             *(f32 *)&vars->patrol_area=fast_subtract_rotations(-fast_arc_tan(vec_length_xy(offset),offset[2]),*(float *)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0xF4));
             *(f32 *)&vars->target_in_patrol_area=fast_subtract_rotations(fast_arc_tan(offset[0],offset[1]),*(float *)(((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0xF8));
         }
-        moby_update_eased_node(*(void **)&vars->head_turn.manip.quat[2],vars->unk_210,3,0.02f,0.3f);
+        joint_turn_update(*(void **)&vars->head_turn.manip.quat[2],vars->unk_210,3,0.02f,0.3f);
         if(!*(u8 *)((u8 *)vars + 0x30F) && (((u8 *)*(void **)&vars->head_turn.manip.quat[2]))[0x42]>=8 && (((u8 *)*(void **)&vars->head_turn.manip.quat[2]))[0x42]<11) {
                 for(i=0;i<2;i++) {
                     u8 *joint_vars=(u8 *)vars+i*0x80;
@@ -553,7 +518,7 @@ void guard_aim_partner_hands(Moby *moby) {
                 *(float *)(joint_vars+0x388)=math_random_float_range(-1.57079637f,1.57079637f)*0.5f;
             }
         }
-        for(i=0;i<2;i++) moby_update_eased_node(*(void **)&vars->head_turn.manip.quat[2],((u8 *)vars->head_turn.rot)+i*0x80,i+7,0.02f,0.3f);
+        for(i=0;i<2;i++) joint_turn_update(*(void **)&vars->head_turn.manip.quat[2],((u8 *)vars->head_turn.rot)+i*0x80,i+7,0.02f,0.3f);
     }
 }
 

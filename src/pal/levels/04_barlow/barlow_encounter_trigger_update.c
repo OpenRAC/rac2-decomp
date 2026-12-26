@@ -7,9 +7,11 @@
 #include "pvars/linked_groups_toggle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 
-extern void DeleteMoby(void *a0);
 extern void func_40A090(int a0, u8 *a1, u8 *a2, u8 *a3, u8 *a4, u8 *a5);
 
 /* func_L04_00456628: the sda incomplete arrays keep retail's absolute macro loads
@@ -19,14 +21,7 @@ extern u8 g_game_flag_table[];
 extern s32 g_game_tick_counter[] __attribute__((sda));
 extern u8 *g_linked_record_table[] __attribute__((sda));
 extern void hero_reset_position_and_direction_pal(void *a0, void *a1, s32 a2, s32 a3);
-extern s32 IsPointInCuboid(void *a0, void *a1);
 
-extern void DeleteMoby(void *a0);
-extern int flag_is_third_pending_set(u8 *a0);
-extern void moby_mark_table_entry_flagged(u32 a0);
-extern s32 req_push_queue(u8 *a0, s32 a1);
-extern s32 req_launch_queued(void *a0);
-extern void game_set_slowdown_factor(void);
 
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
@@ -98,7 +93,7 @@ void barlow_item_pickup_trigger_update_pal(Moby *object) {
         object->update_dist = 0xFF;
     }
     if (object->state == 1) {
-        if (IsPointInCuboid(&g_hero.motion, vars->volume) != 0) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->volume) != 0) {
             if (g_inventory_have_flags[0x1F] != 0) {
                 g_game_flag_table[0x12] = 1;
                 DeleteMoby(object);

@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/math.h"
+#include "game/hero.h"
 
 extern unsigned char g_hero_input_enabled __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern int g_hero_special_flag __attribute__((sda));
-extern void FastMemZero16(void *, int);
-extern int hero_l03_set_move_state(int, int);
 
 /* Reads the hero's button action this frame and switches the hero to the matching state (jump, glide, swing and so on). */
 void hero_handle_action_input(void)

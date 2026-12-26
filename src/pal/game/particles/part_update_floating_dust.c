@@ -1,23 +1,12 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
-extern void vec_transform_or_copy(char *, char *);
-extern void FastVecScale(char *, char *, float);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
-extern float math_random_float_range(float, float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 extern int FastDecTimer(char *);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
 extern void part_kill(char *);
 extern int g_game_time __attribute__((sda));
 extern char g_active_camera[];
-extern float fast_vec_dist(char *, char *);
-extern void FastVecSub(char *, char *, char *);
 
 /* Floating dust: slows, sways with the camera, is pushed away from the hero when close, and
    fades in and out by its remaining life. */

@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* Draw six beam quads and two endpoint glows from the object's beam state.
  * The object pointer occupies the sixth integer argument slot. */
@@ -64,17 +66,6 @@ extern float g_beam_base_length_c __attribute__((nosda));
 extern float g_camera_l23_position[];
 
 extern void effect_reset_record(L23Quad *);
-extern void gfx_init_quad_packet_state(L23Quad *, s32, s32, s32);
-extern void draw_world_quad(L23Quad *, void *, s32);
-extern void FastVecAdd(float *, float *, float *);
-extern void FastVecSub(float *, float *, float *);
-extern void FastVecCross(float *, float *, float *);
-extern void vec_scale_to_length(float *, float *, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
-extern float math_random_angle(void);
-extern void gfx_draw_billboard_quad(u8 *, s32, u32, s32, float, float, float);
 
 /* Draws a glowing beam with scrolling texture and a bright spot at its end. */
 void gfx_l23_draw_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unused4, Moby *obj) {

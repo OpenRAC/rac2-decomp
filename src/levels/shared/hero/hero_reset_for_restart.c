@@ -1,18 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/ui.h"
 
 extern s32 g_hero_mode_state[] __attribute__((sda));
 
-extern void DeleteMoby(s32);
-extern void set_animation_parameter(s32, s32);
-extern void attachment_reset_all(void);
-extern int hud_set_slot_contents(s32, s32, void *, void *, void *, s32, s32);
-extern int level_run_slot_callback(s32);
-extern void hero_clear_tracked_slots(void);
-extern void hero_clear_queued_anim(void);
 extern s32 anim_copy_entry_data(char *, s32, s32, char *);
-extern int hero_l22_set_move_state(s32, s32);
 extern char g_str_hud_slot_text_c[];
 extern char g_str_hud_slot_text_b[];
 extern char g_str_hud_slot_text_a[];

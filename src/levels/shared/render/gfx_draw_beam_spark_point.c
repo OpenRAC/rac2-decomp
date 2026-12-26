@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw7Vars {
@@ -12,17 +15,7 @@ typedef struct GfxDraw7Vars {
 } GfxDraw7Vars;
 
 extern void ref_L02_00422D68_00(char *);
-extern float math_random_float_range(float,float);
-extern void lerp_vector(void *,void *,void *,float);
-extern u64 GetEffectTextureDescriptor(int);
 extern int func_001163B0(void);
-extern int math_random_int_range(int,int);
-extern float fast_arc_tan(float,float);
-extern float vec_distance_xy(void *,void *);
-extern float math_random_angle(void);
-extern void euler_to_matrix(void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void draw_world_quad(void *,void *,int);
 extern void gfx_draw_spark_streak(u8 *,void *);
 /* Observed target prefix: retail addresses its position at base + 0x140. */
 typedef struct { u8 reserved[0x140]; float position[4]; } FlareTargetView;

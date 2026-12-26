@@ -1,13 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/hero.h"
+
 #include "pvars/homing_bomb.h"
 #include "pvars/siberius_beam.h"
 #include "pvars/siberius_ship.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
 
 extern f32 g_bomb_scale __attribute__((sda));
 
@@ -35,7 +34,6 @@ extern u8 *g_matrix_l07_record_table;
 
 extern s32 g_ship_phase_state;
 
-extern void hero_reset_position_and_direction(void *obj, void *pos, s32 a2, s32 a3);
 
 extern void gfx_setup_scale_record(s32 id, s32 a1);
 

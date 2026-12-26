@@ -1,18 +1,11 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 extern s32 g_vaporizer_joint_use_local_up MACRO_ADDR;
 extern float g_vaporizer_joint_offset_w __attribute__((sda));
-extern void gravity_get_up_direction(void *, void *, int);
-extern float math_fabs(float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 typedef struct {
     float offset[4];

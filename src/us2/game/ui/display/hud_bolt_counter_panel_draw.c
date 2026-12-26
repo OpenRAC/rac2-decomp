@@ -1,9 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "game/text.h"
 /* func_US2_0034E8D8, the USA v2.00 copy of func_0034DB98 (src/game/ui/display/hud_item_bolt_draw.c): the same C,
    where panel100 grows by 0x10 (every later member moves up 0x10), the gap after the text
    element grows from 8 to 0x18 bytes, and language 4 also takes the "." separator. */
 
-extern void sprite_draw(void *);
 extern void icon_draw(void *);
 extern void label_draw_us2(void *);
 extern float *widget_get_scale(void *);
@@ -12,7 +13,6 @@ extern unsigned int *widget_get_colors(void *);
 extern void meter_draw(void *);
 extern unsigned long tex_get_effect_descriptor_us2(int);
 extern void text_draw_scaled_us2(float, float, unsigned long, char *, int, float, unsigned long, unsigned char *);
-extern int text_draw_centered_large(int, int, unsigned long, char *, int);
 extern int sprintf(char *, char *, ...);
 extern int g_notice_owner[] __attribute__((sda));
 extern int g_player_bolts[] __attribute__((sda)); /* the player's bolts */

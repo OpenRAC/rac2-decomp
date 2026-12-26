@@ -1,13 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "vector_math.h"
 
 
 extern unsigned char g_swingshot_peer_flag;
 extern int D_L00_002A27F0[];
-extern void anim_start_blended(void *, int, int, int);
-extern void DeleteMoby(void *);
 extern void func_002A10E8(void *);
-extern void DeleteMoby(void *);
 
 /* Updates the Swingshot hook. It copies the Swingshot's state into matching animations and removes itself when the Swingshot is gone (PAL build). */
 void swingshot_hook_update_pal(Moby *self)
@@ -100,9 +101,6 @@ finish:
 extern char *g_turret_target_moby __attribute__((sda));
 extern float g_tick_time_scale[] __attribute__((sda));
 extern void moby_carry_with_surface(char *, char *);
-extern int cam_moby_update(unsigned char *);
-extern int math_random_int_below(int);
-extern void moby_set_state(unsigned char *, unsigned char, int);
 
 /* Waits to be hit or set off at random, then fades out and removes itself (PAL build). */
 void moby_fade_out_update_pal(Moby *self)

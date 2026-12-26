@@ -4,6 +4,10 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 typedef struct {
     float out0[4];           
@@ -29,24 +33,8 @@ typedef struct {
     float f74;
     char pad_78[0xE0 - 0x78];
 } Class;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
-extern void FastVecScale(void *out, void *in, float scale);
-extern void FastVecAdd(void *out, void *in1, void *in2);
-extern void FastVecSub(char *out, char *first, char *second);
-extern void vec_scale_to_length(void *out, void *in, float scale);
-extern float FastAddRotations(float angle, float step);
-extern float FastCos(float angle);
-extern float FastSin(float angle);
-extern char *moby_get_private_value_0(char *object);
-extern void moby_forward_position_call(char *object, void *out, int mode);
-extern void lerp_vector(void *out, void *from, void *to, float t);
-extern float IntToFloat(int ticks);
-extern int fast_dec_word_timer(void *timer);
 extern void make_hit_descriptor(void *packet, char *owner, int flags, void *direction, float amount);
-extern void QueueMobyImpact(char *target, void *packet);
 extern int StartAttachedEffect_pal(char *target, int kind, int value);
-extern int PlayMobySound(int index, int mode, char *object);
 extern void part_l00_spawn_spark_burst_2_pal(void *pos, void *direction, int count, unsigned int color);
 static inline Class *Class3BBB68At(int index)
 {
@@ -101,7 +89,7 @@ void effect_update_spark_slots_pal(Moby *owner)
         slot->out1[1] = FastSin(slot->ang1[1]) * slot->amp1[1];
         slot->out1[2] = -FastSin(slot->ang1[2]) * slot->amp1[2];
         if (slot->target) {
-            other = moby_get_private_value_0(slot->target);
+            other = moby_get_target_info(slot->target);
             if (other) {
                 moby_forward_position_call(slot->target, v, 1);
                 FastVecScale(v, v, *(float *)(other + 0x10));

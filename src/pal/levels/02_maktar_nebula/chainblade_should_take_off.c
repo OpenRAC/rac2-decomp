@@ -3,10 +3,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
 
 /* func_PAL_L02_003D8D80, the PAL copy of func_L02_003D4D00: the same C, where scale 0x1F4 - *(short *)(state + 0x32A). */
 
-extern int math_random_int_below(int);
 
 extern void chainblade_free_chain_links(char *);
 
@@ -83,7 +83,6 @@ void chainblade_draw_blade_flares(char *self);
 
 /* Whether the object's variant byte is one of the later ones. */
 /* func_L02_003D7330 is defined in L02_003D7330-g8.c. */
-
 
 
 /* Builds a four-float vector and hands it to the two vector helpers, tints the three colour

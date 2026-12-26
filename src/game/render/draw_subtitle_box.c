@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/render.h"
 
 /* func_00289AA8, split from 00288D88.c: its jump table is this unit's only .rodata, and its
  * callee func_00289AA0 stays in 00288D88.c. Default -G0 profile, no cflags line. */
@@ -28,10 +29,7 @@ extern unsigned char g_is_pal_video[] __attribute__((sda));
 #define SUBTITLE_SETTING (*(unsigned short *)&D_001A7B90[4])
 #define SUBTITLE_BOX_SETTING (D_001A7B90[5])
 
-extern void gfx_draw_rounded_box(int top, int bottom, int left, int right, int alpha, int color);
 extern void hud_draw_box_frame(int alpha, int color, float top, float bottom, float left, float right);
-extern void FontSetWindow(unsigned short *, int, int, int, int, int, int, int, int);
-extern void text_draw_window_medium(unsigned short *, unsigned long long, unsigned char *, int);
 extern void subtitle_empty_b(void);
 
 /* Draws the subtitle box and its text, growing, showing and shrinking it by state. */

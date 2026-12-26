@@ -1,7 +1,8 @@
 /* func_PAL_L00_00410418, the PAL copy of func_L00_0040B838: the same C, where D_L00_001B0FE4 is scaled for 50 Hz. */
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
 
 typedef struct { char pad[0x10]; f32 f10; char pad14[0xA]; u16 flags; } Link;
 
@@ -21,12 +22,7 @@ extern s32 g_clank_zapper_timer __attribute__((sda));
 extern s16 g_strand_timers[3];
 extern s16 g_strand_periods[3];
 extern Moby *CreateMoby(int);
-extern Link *moby_get_private_value_0(void *);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecScale(void *, void *, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern f32 IntToFloat(int);
-extern f32 math_random_angle(void);
+extern Link *moby_get_target_info(void *);
 extern void func_002A0F48(void *);
 
 /* Creates a Clank Zapper at a position, attached to a parent object, with random spin. (PAL: 50 Hz timings) */
@@ -49,10 +45,10 @@ Moby *clank_zapper_spawn_pal(f32 *pos, int param, f32 *parent, int extra)
         *(s32 *)&zapper->parent = param;
         zapper->state = 0;
         qcopy(vars->vec, parent + 4);
-        vars->vec[2] += moby_get_private_value_0(parent)->f10;
+        vars->vec[2] += moby_get_target_info(parent)->f10;
         if (parent != 0) {
             qcopy(attach_position, parent + 4);
-            link = moby_get_private_value_0(parent);
+            link = moby_get_target_info(parent);
             if (link != 0) {
                 gravity_get_up_direction(parent + 4, view_direction, 1);
                 FastVecScale(view_direction, view_direction, link->f10);
@@ -68,7 +64,7 @@ Moby *clank_zapper_spawn_pal(f32 *pos, int param, f32 *parent, int extra)
         vars->f1C = extra;
         *(f32 **)((char *)vars + 0xC) = parent;
         if (parent != 0) {
-            link = moby_get_private_value_0(parent);
+            link = moby_get_target_info(parent);
             if (link != 0)
                 link->flags |= 0x80;
         }

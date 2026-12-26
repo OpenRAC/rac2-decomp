@@ -2,11 +2,9 @@
 #include "pvars/sliding_object.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/animation.h"
 
-
-extern void moby_set_state(char *, int, int);
-extern void anim_start_blended(char *, int, int, int);
-extern void *moby_get_hit(char *, int, int);
 
 /* Moves a sliding object between its rest position and its moved position when triggered, and puts it back when its animation ends. */
 void sliding_object_update(Moby *moby) {

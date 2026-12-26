@@ -1,10 +1,8 @@
-#include "include_asm.h"
-
-
-
-
-
 #include "common.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/clank_scene.h"
@@ -41,11 +39,8 @@ void object_restore_linked_after_scene_pal(Moby *moby)
 }
 
 extern u8 *g_moby_record_base[] __attribute__((sda));
-extern f32  FastAddRotations(f32 moby, f32 a1);
 extern void hero_reset_position_and_direction_pal(char *moby, char *a1, s32 a2, s32 a3);
 extern void SetHeroMode_pal(s32 moby, s32 a1, char *a2);
-extern void cam_reset_entry(s32 moby);
-extern void script_queue_keyed_request(s32 moby, s32 a1);
 extern u8   g_clank_scene_done_flag;
 
 /* The actor's per-frame update: the entry's flags are cleared, its record is copied
@@ -75,6 +70,5 @@ void clank_scene_finish_pal(Moby *moby)
     script_queue_keyed_request(vars->request_key_20, -1);
     g_clank_scene_done_flag = 1;
 }
-
 
 

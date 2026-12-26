@@ -2,8 +2,9 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
+#include "game/moby.h"
+#include "game/math.h"
 
-extern void DeleteMoby(void *moby);
 extern void anim_start_blended_pal(void *, int, int, int);
 typedef struct {
     char pad0[6];
@@ -61,7 +62,6 @@ typedef struct {
 extern HeroItemDefinition g_weapon_l00_table[];
 extern void SwitchCachedDiscAsset_pal(int);
 extern Moby *CreateMoby(int);
-extern void FastMemSet(void *, int, int);
 extern char *tether_create_holder(int);
 extern int g_ring_animation_counter[] __attribute__((sda));
 

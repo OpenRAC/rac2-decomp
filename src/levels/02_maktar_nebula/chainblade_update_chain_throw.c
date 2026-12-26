@@ -2,24 +2,19 @@
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* The trajectory table has at least the five observed entries; full extent unknown. */
 extern float g_chainblade_throw_trajectory[] SDATA(D_L02_001B0190);
 extern float g_chainblade_chain_offset_a __attribute__((sda));
 extern float g_chainblade_chain_offset_b __attribute__((sda));
 extern float g_chainblade_ground_height;
-extern void moby_transform_joint_point(char *, int, char *);
-extern void copy_matrix3x4(void *, void *);
-extern void mat_normalize_columns(void *);
-extern float FastCos(float);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void moby_copy_joint_transform_to_object(char *, char *, int, int);
 extern void func_002A10E8(char *);
 extern void chainblade_free_effect_trail(char *);
 extern char *chainblade_spawn_effect_trail(void *, void *, float);
-extern int FloatToInt(float);
 /* NOTE REVIEW: typed int/FP interleaving (AGENTS.md): each bank's order, the stack arguments and the return
  * match 0032C700-explosion.c. Floats-first is the order the matched callers L16_0041EE90-g8.c,
  * shared/L00_003AB388-hit.c, shared/L00_003F5390-g8.c and shared/L04_00402D90.c use; it puts the

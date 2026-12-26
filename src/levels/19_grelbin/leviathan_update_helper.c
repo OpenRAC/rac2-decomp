@@ -246,7 +246,7 @@ int leviathan_update_helper(GrelbinMoby *moby)
     if(moby->ai_mode) {
         vars->w2F8=func_00326D70(moby,vars->w2F4,vars->f214*1.5f,0,0.f,0);
         if(vars->w2F4==-1) {
-            if(func_002EBB00(moby->position,&g_hero.motion)<32.f) vars->w2F8=1;
+            if(func_002EBB00(moby->position,g_hero.motion.pos)<32.f) vars->w2F8=1;
             else vars->w2F8=0;
         }
     }

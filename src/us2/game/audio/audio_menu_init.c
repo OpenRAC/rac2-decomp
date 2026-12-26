@@ -1,24 +1,12 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/particles.h"
 
-extern void prompt_bar_set_spacing(void *, float);
-extern void *pool_alloc_cell(void *);
-extern int *ui_use_cell(int, int);
-extern void prompt_bar_init(void *, void *, void *);
-extern char *GetLocalizedString(int);
-extern void prompt_bar_set_texts(void *, int, int, int);
-extern void prompt_bar_set_text_offsets(void *, float, float, float, float, float, float);
 extern int sound_screen_update(void *, int);
 extern int g_sound_screen_prompt_ids[2] __attribute__((sda));
 extern char g_circle_menu_icon_data[];
-extern void bar_init(void *, int, int, void *, void *);
-extern void bar_set_height(void *, int);
-extern void bar_set_max(void *, int);
-extern void bar_set_value(void *, int);
-extern void bar_set_fill_colors(void *, int, int);
-extern void bar_set_other_colors(void *, int, int);
-extern void bar_set_back_color(void *, int);
-extern void bar_set_unk_38(void *, int);
 
 /* Sets up the audio menu: prompt bar, texts and the two volume meters. */
 void sound_screen_init_us2(UiSoundScreen *object, UiPool *argument)

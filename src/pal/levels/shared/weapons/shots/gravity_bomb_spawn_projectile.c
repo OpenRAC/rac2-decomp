@@ -1,10 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/gravity_bomb.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern float math_random_float_range(float,float);
 extern int part_alloc_effect_slot(char *,int,float,float,float);
 extern void func_002A0F48(char *);
 

@@ -1,22 +1,21 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/audio.h"
+
 #include "pvars/warp_pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern void moby_set_state(void *, int, int);
-extern int hero_is_current_selected_id(void *);
-extern int TryClaimNotice(int, int, int);
 extern int g_pad_held_flags[];
 extern int g_warp_state __attribute__((sda));
 extern char *g_hero_ptr_table[];
 extern float g_warp_pad_glow_amount;
 extern char *g_linked_object_table;
-extern float ApproachValue(float *, float, float);
 extern void load_scene_chunk_pal(int, int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
-extern void snd_stop_voice(int);
 
 /* Warp pad: when the hero stands on it and presses the button, glows, loads the linked scene and moves the hero to the target (PAL: 50 Hz timings). */
 void warp_pad_update_pal(Moby *obj)

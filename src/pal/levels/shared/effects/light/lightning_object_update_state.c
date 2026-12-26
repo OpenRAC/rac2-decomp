@@ -1,11 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+
 #include "pvars/flying_enemy3987.h"
 #include "structs/moby.h"
-extern char *moby_get_motion_data(void *);
-extern int math_random_int_below(int);
-extern int PlayMobySound(int, int, char *);
 extern void SpawnSpaceProjectile(float, float, float, void *, int, int, int, float, int, int, int);
 
 /* Kills the object: the type at 0x20 picks the effect, and the hit state at 0x268

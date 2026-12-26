@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawInterpolatedBeamLayersVars {
@@ -35,12 +36,6 @@ extern float g_beam_length2_end __attribute__((sda));
 extern float g_beam_extent2_end __attribute__((sda));
 extern int g_beam_count2_end __attribute__((sda));
 
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int FastTweenColor(int, int, float);
 /* EE ABI: A0-A3 hold position, direction, count, color;
  * F12-F14 hold width, height, extent. */
 extern void part_spawn_sprite_line(void *, void *, int, float, float, float, int);

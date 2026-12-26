@@ -1,6 +1,10 @@
-#include "names.h"
-/* func_PAL_L00_003F3210, the PAL copy of func_L00_003EEE90: the same C, where rename func_L00_003EF560 becomes func_PAL_L00_003F38E0; rename func_0032D758 becomes func_PAL_0032F0B8; expr 0.6666667f becomes 0.8000001f; expr 0.16666667f becomes 0.20000002f. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/save.h"
+/* func_PAL_L00_003F3210, the PAL copy of func_L00_003EEE90: the same C, where rename func_L00_003EF560 becomes func_PAL_L00_003F38E0; rename func_0032D758 becomes func_PAL_0032F0B8; expr 0.6666667f becomes 0.8000001f; expr 0.16666667f becomes 0.20000002f. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,7 +13,6 @@
 #include "enums/item_id.h"
 typedef float Vec4BF0[4] __attribute__((aligned(16)));
 extern WeaponRow g_weapon_l00_table[] __attribute__((nosda));
-extern u8 g_item_slot_to_record[];
 typedef struct { char pad[0x160]; float amount; int unused, timer, state; } Camera4BF0;
 extern Camera4BF0 g_camera_l00_state;
 extern char *g_blast_alloc_base __attribute__((sda));
@@ -19,26 +22,13 @@ extern float g_blast_scroll_u __attribute__((sda));
 extern float g_blast_scroll_v __attribute__((sda));
 extern char *D_L00_001B2BB4_1 MACRO_ADDR;
 extern char *g_area_hit_targets[];
-extern int save_is_record_value(short,int);
-extern void vec_transform_or_copy(void *,void *);
-extern int AcquireEntitySlot(void *,int,void *);
-extern char *level_get_slot_body(short,int);
 extern int mem_align_up_sixteen(int);
 extern void part_spawn_trail_record(void *,int,void *,void *,float);
 extern void blast_spawn_burst_particles_pal(void *,void *);
-extern int fast_bsphere_check(void *,float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 extern int coll_process_hit(void *,int,void *,int,float);
-extern char *moby_get_private_value_0(void *);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
 extern void make_hit_descriptor(float,void *,void *,int,void *);
-extern void QueueMobyImpact(void *,void *);
 extern int StartAttachedEffect_pal(void *,int,int);
-extern int fast_dec_word_timer(void *);
 extern void effect_clear_records_and_flag(void);
-extern void DeleteMoby(void *);
 extern void effect_update_owner_records(void *);
 extern void ref_L00_003EEE90_00(void (*)(void *),void *);
 extern void blast_run_effect_frame(void *);
@@ -97,7 +87,7 @@ void blast_l00_update_pal(Moby *object)
         scale*=6.0f;
         count=coll_process_hit(object->position,0,object,0,scale+0.001f);
         for(i=0;i<count;i++) {
-            if((moby_get_private_value_0(g_area_hit_targets[i]) || (*(unsigned short *)(g_area_hit_targets[i]+0x34)&0x4000)) && g_area_hit_targets[i]!=g_hero.moby && *(short *)(g_area_hit_targets[i]+0xAA)!=0xA5A) {
+            if((moby_get_target_info(g_area_hit_targets[i]) || (*(unsigned short *)(g_area_hit_targets[i]+0x34)&0x4000)) && g_area_hit_targets[i]!=g_hero.moby && *(short *)(g_area_hit_targets[i]+0xAA)!=0xA5A) {
                 FastVecSub(direction,g_area_hit_targets[i]+0x10,object->position);
                 vec_scale_to_length(direction,direction,1.0f);
                 vec_scale_to_length(&hit,&hit,1.0f);

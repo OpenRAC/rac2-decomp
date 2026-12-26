@@ -1,8 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern void gravity_get_up_direction(char *moby, void *a1, int a2);
-extern void FastVecScale(void *moby, void *a1, float f12);
+#include "game/collision.h"
+#include "vector_math.h"
+
 extern void lightning_arcs_update_owned_pal(char *moby);
 extern char g_tracked_target_records[];
 

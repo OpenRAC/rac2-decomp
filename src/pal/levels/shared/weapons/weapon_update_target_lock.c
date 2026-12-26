@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/chopper.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,9 +9,8 @@
 extern int g_current_map_index MACRO_ADDR;
 extern Vec4 g_camera_l00_position;
 extern int FastDecTimer(void *);
-extern char *moby_get_private_value_0(unsigned char *);
+extern char *moby_get_target_info(unsigned char *);
 extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *);
-extern void vec_build_spherical_offset(float *,float,float,float);
 extern unsigned char *moby_get_or_find_target(void *,void *,int,float,float,float,float,float);
 extern float fast_vec_dist(void *,void *),math_fabs(float);
 extern void hud_add_moby_marker(void *,unsigned int,void *,int,int,int,float,float,float);
@@ -41,7 +40,7 @@ void weapon_update_target_lock_pal(Moby *object)
         context->target_18=target;
     } else if(g_hero.item_mode) context->target_14=0;
     if((void *)context->target_14) {
-        descriptor=(unsigned char *)moby_get_private_value_0((void *)context->target_14);
+        descriptor=(unsigned char *)moby_get_target_info((void *)context->target_14);
         if(descriptor) {
             FastVecScale(&projection,context->target_14->rot_rows[2],*(float *)((char *)(descriptor) + 0x10));
             FastVecAdd(&point,context->target_14->position,&projection);

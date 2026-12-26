@@ -1,26 +1,12 @@
 /* func_PAL_L00_002A4788, the PAL copy of func_L00_002A4928: the same C, where func_L00_002D5EB8
    becomes func_PAL_L00_002D6408; 180 becomes 150; 300 becomes 250. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-typedef struct {
-    char pad0[0x10];
-    Vec4 pos;             /* 0x10 */
-    char pad20[0x14];
-    unsigned short flags;   /* 0x34 */
-    char pad36[0x2C];
-    unsigned char unk_62;      /* 0x62 */
-    char pad63[0x1B];
-    unsigned char unk_7E;      /* 0x7E */
-    char pad7F[0x2B];
-    short oclass;           /* 0xAA */
-    char padAC[0x14];
-    Vec4 basis;           /* 0xC0 */
-    char padD0[0x10];
-    Vec4 fwd;             /* 0xE0 */
-    Vec4 axis;            /* 0xF0 */
-} Moby;
 typedef union {
     unsigned char b[0x2540];
     unsigned short h[0x12A0];
@@ -55,17 +41,11 @@ extern VecQuad g_camera_offset_vector[] __attribute__((sda));
 extern char g_hero_placement[];
 extern Record g_hero_item_attach_records[];
 
-extern void FastMemSet(void *, int, int);
-extern void euler_rotation_basis(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern void vec_clear_128(void *);
 extern void hero_l00_update_ground_contact(void);
 extern void update_hero_moby(void);
 extern void anim_start_object_at_frame(int, int);
 extern void hero_update_collection_progress_pal(void);
-extern int math_random_int_range(int, int);
 
 
 void InitializeHero_pal(void)
@@ -85,17 +65,17 @@ void InitializeHero_pal(void)
         actor = &g_moby_array_base[0][i];
         if (actor->oclass == 0) {
             ((Moby *)g_hero.moby) = actor;
-            euler_rotation_basis(&actor->basis, &actor->axis);
-            vec_scale_to_length(&far, &((Moby *)g_hero.moby)->fwd, -3.0f);
-            vec_scale_to_length(&near, &((Moby *)g_hero.moby)->fwd, 1.0f);
+            euler_rotation_basis(actor->rot_rows, actor->rot);
+            vec_scale_to_length(&far, &((Moby *)g_hero.moby)->rot_rows[2], -3.0f);
+            vec_scale_to_length(&near, &((Moby *)g_hero.moby)->rot_rows[2], 1.0f);
             FastVecAdd(&near, &near, g_hero.motion.pos);
             FastVecAdd(&far, &far, g_hero.motion.pos);
             if (CollLine(&near, &far, 2, ((Moby *)g_hero.moby), 0) != 0)
                 qcopy(g_hero.motion.pos, &g_hero_l00_position);
             ((Moby *)g_hero.moby)->flags |= 2;
             g_hero.own_moby = ((Moby *)g_hero.moby);
-            g_hero.motion.rot[2] = ((Moby *)g_hero.moby)->axis.f[2];
-            qcopy(g_hero.motion.pos, &((Moby *)g_hero.moby)->pos);
+            g_hero.motion.rot[2] = ((Moby *)g_hero.moby)->rot[2];
+            qcopy(g_hero.motion.pos, &((Moby *)g_hero.moby)->position);
             hero_l00_update_ground_contact();
             update_hero_moby();
             anim_start_object_at_frame(0, 0);
@@ -105,8 +85,8 @@ void InitializeHero_pal(void)
         }
     }
     if (g_current_map_index_word[0] == 1 || g_current_map_index_word[0] == 8)
-        ((Moby *)g_hero.moby)->unk_7E |= 1;
-    ((Moby *)g_hero.moby)->unk_62 = 0xFF;
+        (*(unsigned char *)((char *)((Moby *)g_hero.moby) + 0x7E)) |= 1;
+    ((Moby *)g_hero.moby)->lod_dist = 0xFF;
     if (g_menu_choice_table[0] == 0)
         g_menu_choice_table[0] = 30;
 

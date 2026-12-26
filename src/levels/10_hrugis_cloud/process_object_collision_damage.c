@@ -1,5 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 /* A colour flash: func_002AB800 starts it, func_002AB8C0 plays it. */
 typedef struct {
@@ -25,20 +30,10 @@ typedef struct {
     f32 damage;                 /* 0x2C */
 } MobyHit;
 
-extern MobyHit *moby_get_hit(Moby *moby, u32 flags, s32 clear);
-extern void gfx_update_color_fade(Moby *moby, ColorFlash *flash);
-extern void gfx_start_color_fade(Moby *moby, ColorFlash *flash);
-extern s32 fast_dec_word_timer(s32 *timer);
-extern f32 math_random_float_range(f32 min, f32 max);
-extern s32 FloatToInt(f32 value);
 extern char *part_spawn_shockwave_burst(f32 *position, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5,
                               s32 a6, s32 a7, s32 a8, s32 a9, s32 a10, f32 scale);
 /* Defined with (object, bonus) in L10_00424028-reward-g8.c; this call also passes 10. */
 extern void hrugis_drop_reward(Moby *moby, s32 bonus, s32 a2);
-extern s32 moby_is_in_use(Moby *moby);
-extern void moby_release_from_group(Moby *moby);
-extern void moby_reset_action_state(Moby *moby);
-extern s32 snd_play_from_class_bank(s32 index, s32 value, Moby *moby, s32 kind);
 
 /* Counted down by func_00282948 on each hit: class 0xF8E plays its hit sound when it has
    run out, and sets it to 10 to 20 again. */

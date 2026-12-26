@@ -1,13 +1,9 @@
 #include "common.h"
 #include "pvars/joba_arena.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 extern u8 *g_moby_l11_table[] __attribute__((sda));
-extern float math_random_float_range(float, float);
-extern s32 math_random_int_below(s32);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
 extern float g_l11_laser_speed_range[] __attribute__((sda));
 extern float g_arena_spawn_delay_range[] __attribute__((sda));
 extern s32 g_robot_laser_particle_count __attribute__((sda));
@@ -19,9 +15,6 @@ extern s32 g_robot_laser_color_range[] __attribute__((sda));
 extern float g_robot_laser_radius_min __attribute__((sda));
 extern float g_robot_laser_radius_max[] __attribute__((sda));
 extern float g_robot_laser_offset[4] __attribute__((sda));
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_random_angle(void);
-extern s32 math_random_int_range(s32, s32);
 extern void *part_spawn_hero_relative(void *, void *, s32, float, s32, s32, s32);
 
 /* Advances four animation phases and emits particles around the referenced object.

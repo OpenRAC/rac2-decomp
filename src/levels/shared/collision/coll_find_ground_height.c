@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 
 extern s32 CollLine(void *first, void *second, s32 mode, void *object, s32 flags);

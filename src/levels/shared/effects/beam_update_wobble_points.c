@@ -1,26 +1,22 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/lancer.h"
 #include "pvars/minirocket_tube.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
-extern int fast_dec_byte_timer(void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int math_random_int_below(int);
 extern char *SpawnSpinningSparkParticle(float, void *, float, float, int, void *, float, unsigned int, int);
-extern int FloatToInt(float);
-extern float math_random_signed_float_range(float, float);
-extern char *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 typedef struct { char prefix[0xD4]; unsigned char *material; } SceneMaterialPrefix;
 extern SceneMaterialPrefix g_part_tex_l00_by_type;
 
 extern float func_00283B98_2(float, float);
 
-extern float FastCos(float);
-
-extern float FastSin(float);
 
 extern void func_00282CF0_9(char *local, char *first, char *second);
 
@@ -36,9 +32,6 @@ extern float func_002A7878_5(float, float);
 
 extern float func_002A7940_2(void);
 
-extern void gfx_draw_billboard_quad(char *, int, int, int, float, float, float);
-
-extern void get_moby_joint_matrices(char *p, int one, int *w, char *out);
 
 extern void func_00282D30_3(char *a, char *out, float f);
 
@@ -54,7 +47,6 @@ extern void *projectile_spawn_targeted(int a, void *b, int c, char *d, float e, 
 
 extern void func_00282F20_1(char *, char *, float);
 
-extern void FastVecCross(char *, char *, char *);
 
 extern char *func_L00_0032A088_1();
 
@@ -67,7 +59,6 @@ extern void gfx_reset_draw_quad(WorldQuad *);
 
 
 /* func_L00_003A1580 is defined in L00_003A1580-g8.c. */
-
 
 
 /* func_L00_003A2018 is defined in L00_003A2018-curve.c. */
@@ -98,8 +89,6 @@ void beam_update_wobble_points(int unused, float *points, int point_count)
         point += 32;
     } while (--remaining != 0);
 }
-
-
 
 
 /* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
@@ -186,7 +175,6 @@ void weapon_get_attachment_world_pos(Moby *moby, int joint_index, char *out, cha
 /* func_L00_003A2EE0 is defined in L00_003A2EE0-g8.c. */
 
 
-
 /* Emit layered sparks while the object's effect timer remains active. */
 void EmitLayeredSparks(Moby *moby)
 {
@@ -270,7 +258,6 @@ void weapon_spawn_muzzle_effect(Moby *moby)
 /* func_L00_003A5FC0 is defined in L00_003A5FC0-contact.c. */
 
 
-
 /* Emit the two layers of a short particle trail. */
 void EmitParticleTrailLayers(Moby *moby)
 {
@@ -288,7 +275,7 @@ void EmitParticleTrailLayers(Moby *moby)
     FastVecAdd(point, point, step);
     FastVecScale(step, moby->rot_rows[2], -0.03333333507f);
     for (i = 8; i >= 0; i--) {
-        char *particle;
+        Particle *particle;
         int rotation;
         jitter[0] = point[0] + math_random_signed_float_range(0.0f, 0.1f);
         jitter[1] = point[1] + math_random_signed_float_range(0.0f, 0.1f);
@@ -299,11 +286,10 @@ void EmitParticleTrailLayers(Moby *moby)
         particle = part_spawn_gravity_fade(point, g_default_vector, 4, 0x203080, rotation, 16, 16,
                                  262500.0f, 262500.0f, 0.0f, 1);
         if (particle)
-            *(unsigned char *)(particle + 2) = *g_part_tex_l00_by_type.material;
+            particle->texture = *g_part_tex_l00_by_type.material;
         FastVecAdd(point, point, step);
     }
 }
-
 
 
 /* func_L00_003A7E78 is defined in L00_003A7E78.c. */
@@ -321,7 +307,6 @@ void moby_build_axis_vectors(Moby *moby, char *direction)
     func_00282F20_1(other, other, one);
     FastVecCross(moby->rot_rows[2], other, base);
 }
-
 
 
 /* func_L00_003A8238 is defined in L00_003A8238-impact.c. */

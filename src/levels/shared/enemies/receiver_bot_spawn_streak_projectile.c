@@ -2,15 +2,10 @@
 #include "pvars/spark_shot4707.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
-extern float fast_arc_tan(float, float);
-extern float vec_length_xy(void *);
 extern char *part_spawn_sized(char *, int, float, unsigned int, float, int);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecLength(void *);
-extern int FloatToInt(float);
-extern int PlayMobySound(int, int, char *);
 
 /* Creates a streaking projectile that flies along a direction with a trail, and tells the Receiver Bot owner that it fired. */
 char *receiver_bot_spawn_streak_projectile(void *position, Moby *owner, float *direction,

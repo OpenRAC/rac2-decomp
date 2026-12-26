@@ -1,23 +1,18 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/audio.h"
 typedef struct { char pad[0x10]; int collision; } GateClass;
 typedef struct { int child[4]; int destroy_on_child; int close_volume; int block_volume; int group; } GateContext;
 extern short *g_turn_state_table[];
 extern Moby *g_moby_array_base;
 extern char g_default_vector[] MACRO_ADDR;
-extern int moby_count_group_not_in_state(int,int);
-extern float vec_distance_xy(void *,void *);
-extern int IsPointInCuboid(void *,int);
-extern void anim_start_blended(void *,int,int,int);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *,void *,void *);
 extern int coll_test_point(void *,float,int,void *);
-extern int PlayMobySound(int,int,void *);
-extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,int);
-extern void DeleteMoby(void *);
 /* Updates a gate: opens when the player is near, closes again, and breaks if a linked object is destroyed. */
 void gate_l00_update(Moby *gate)
 {
@@ -40,8 +35,8 @@ void gate_l00_update(Moby *gate)
             } while(*group_entry++>=0);
         }
         if(vec_distance_xy(gate->position,g_hero.motion.pos)<6.0f &&
-           !IsPointInCuboid(&g_hero.motion,context->close_volume) &&
-           !IsPointInCuboid(&g_hero.motion,context->block_volume)) {
+           !IsPointInCuboid(g_hero.motion.pos,context->close_volume) &&
+           !IsPointInCuboid(g_hero.motion.pos,context->block_volume)) {
             gate->state=1; gate->glow_color=0x24c102;
             if(gate->next_seq!=1) anim_start_blended(gate,1,0,0);
             gate->collision=0;
@@ -54,7 +49,7 @@ void gate_l00_update(Moby *gate)
                     member->collision=((GateClass *)member->pclass)->collision;
                 } while(*group_entry++>=0);
             }
-        } else if(IsPointInCuboid(&g_hero.motion,context->close_volume)) gate->state=5;
+        } else if(IsPointInCuboid(g_hero.motion.pos,context->close_volume)) gate->state=5;
         for(i=0;i<4;i++) {
             if(context->child[i]!=-1) {
                 Moby *member=g_moby_array_base+context->child[i];
@@ -115,7 +110,7 @@ void gate_l00_update(Moby *gate)
     part_spawn_masked_debris(gate,255,probe_mid,3,6,3,6,255);
     DeleteMoby(gate);return;
 closing:
-    if(gate->state==3 && IsPointInCuboid(&g_hero.motion,context->close_volume)) {
+    if(gate->state==3 && IsPointInCuboid(g_hero.motion.pos,context->close_volume)) {
         gate->state=4;
         if(gate->next_seq!=3)anim_start_blended(gate,3,0,0);
     }

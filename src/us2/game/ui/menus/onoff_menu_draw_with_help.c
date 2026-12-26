@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/text.h"
 
 typedef struct SolIds {
     int ids[2];
@@ -10,11 +11,7 @@ extern int g_screen_width __attribute__((sda));
 extern int g_widescreen_flag __attribute__((sda));
 extern float g_hud_scale __attribute__((sda));
 extern void prompt_bar_draw_us2(void *);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
-extern void FontSetWindow(void *, int, int, int, int, int, int, int, int);
-extern void text_draw_window_small(void *, unsigned long, char *, int);
 
 /* Draws the on/off option menu: the prompt bar, the widescreen option line and the help text. (USA v2.00) */
 void progressive_scan_screen_draw_us2(UiToggleScreen *object)

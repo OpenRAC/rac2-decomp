@@ -1,7 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 /* func_PAL_L03_00387350, the PAL copy of func_L03_003844D8: the same C, where 1.0f/60.0f becomes
  * 0.020000001f and the last three emitter values take the 50 Hz scale. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef struct { int id[16]; } ParticleIds;
@@ -10,12 +12,6 @@ extern float g_effect_count_scale __attribute__((sda)), g_effect_lower_bound __a
 extern float g_effect_upper_bound __attribute__((nosda)), g_effect_param_min __attribute__((nosda)), g_effect_param_max __attribute__((nosda));
 extern float g_effect_velocity_min __attribute__((sda)), g_effect_velocity_max __attribute__((nosda)), g_effect_spread_min __attribute__((nosda)), g_effect_spread_max __attribute__((nosda));
 extern unsigned int g_effect_color_start __attribute__((sda)), g_effect_color_end __attribute__((nosda)), g_effect_flags __attribute__((sda)), g_effect_start_value __attribute__((nosda)), g_effect_end_value __attribute__((nosda));
-extern int fast_bsphere_check(void *, float);
-extern float math_random_float_range(float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
-extern void *part_spawn_trail(void *, void *, void *, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, int);
 /* Spawns trails of coloured particles from each of the sixteen linked effect records. (PAL: 50 Hz) */
 void linked_effect_spawn_particles_pal(Moby *moby)
 {

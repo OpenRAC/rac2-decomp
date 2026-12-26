@@ -1,10 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 
 /* func_US2_0027B858, the v2.00 copy of func_0027B2F8: the same C without the unk_A0 and unk_A4 stores. */
-extern float IntToFloat(int);
-extern void UpdateViewContext(void);
-extern void gfx_apply_display_config(void);
 
 /* Partial view of the shared screen/render state. */
 typedef struct {
@@ -84,5 +83,5 @@ void gfx_init_view_context_us2(void)
     view->center_y = half_height_f;
     view->center_x4 = view->center_x * 4.0f;
     view->center_y4 = half_height_f * 4.0f;
-    gfx_apply_display_config();
+    gfx_update_fog();
 }

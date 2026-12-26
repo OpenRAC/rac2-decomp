@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
 
 /* Only the fields copied into the saved state are described here. */
 typedef struct {
@@ -29,7 +30,6 @@ extern struct { char pad[0x48]; short count; } g_music_state;
 extern int g_map_mode;
 extern unsigned char g_fog_color MACRO_ADDR, g_fog_color_green MACRO_ADDR, g_fog_color_blue MACRO_ADDR;
 extern float g_checkpoint_float_a MACRO_ADDR, g_checkpoint_float_b MACRO_ADDR, g_checkpoint_float_c MACRO_ADDR, g_checkpoint_float_d MACRO_ADDR;
-extern void mem_copy_aligned(void *, void *, int);
 
 /* Takes a snapshot of the map progress, two positions and several game values so they can be restored later. */
 void level_capture_checkpoint_state(void *vec_a, void *vec_b) {

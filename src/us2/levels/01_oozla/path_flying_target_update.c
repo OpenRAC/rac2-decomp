@@ -1,12 +1,16 @@
-#include "names.h"
-/* func_US2_L01_003A6FB8, the USA v2.00 copy of func_L01_003A5BB8: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/math.h"
+/* func_US2_L01_003A6FB8, the USA v2.00 copy of func_L01_003A5BB8: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
 #include "pvars/oozla_path_flying.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-
-extern void FastVecAdd(char *, char *, char *);
 
 /* func_L01_003B57A8 is defined in L01_003835D8.c. */
 
@@ -17,24 +21,11 @@ extern int g_flying_target_tick_count __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_flying_path_mode;
-extern void DeleteMoby(void *);
-extern float fast_vec_dist(void *,void *);
-extern float math_fabs(float);
 extern void path_sample_position(float,void *,int,void *,void *,int);
-extern void anim_start_blended(void *,int,int,int);
-extern void *moby_get_hit(void *,int,int);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern int snd_play_from_global_bank(int,int,int);
 extern void value_set_entry_by_index_us2(int,int);
-extern int flag_set_first_pending(void *);
 extern void part_spawn_explosion_with_sparks(void *,void *,int,float,float);
-extern int PlayMobySound(int,int,void *);
-extern float FastAddRotations(float,float);
-extern float coll_probe_ground_height_below(void *,int,float);
-extern void moby_set_state(void *,int,int);
 extern void OozlaSpawnSplashParticles(void *);
 extern void part_spawn_scaled_bolts(void *,int,float);
-extern int fast_dec_word_timer(void *);
 /* Flies a target along its path. When it is shot it falls into the water, makes a splash and disappears. */
 void path_flying_target_update_us2(Moby *object)
 {

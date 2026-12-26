@@ -2,20 +2,18 @@
 #include "pvars/spark_records.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 extern char g_spark_l00_records[];
 extern VecQuad g_hero_l00_position;
-extern int fast_dec_word_timer(void *);
 extern void part_emit_spark_burst_at_moby_pal(char *);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern void spark_record_claim_pal(char *, void *, int);
 extern void spark_records_update(char *);
 extern void part_spawn_drifting_particles_pal(char *);
 extern void beam_glow_sprites_update_owned_pal(char *);
-extern void DeleteMoby(char *);
 extern void ref_L00_004170A8_00(void (*)(char *), char *);
 
 /* Updates the spark effect object (moby class 5022). Each frame it picks a random spot nearby for a new spark, and when its time is up it frees all the sparks and removes itself. */
@@ -55,10 +53,6 @@ void spark_l00_effect_update_pal(Moby *object)
     }
 }
 
-extern float IntToFloat(int);
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern int math_random_int_range(int, int);
 extern void ref_L00_00417868_00(void *, void *, void *, void *, void *, float);
 extern void ref_L00_00417868_01(void *, int, void *, int);
 

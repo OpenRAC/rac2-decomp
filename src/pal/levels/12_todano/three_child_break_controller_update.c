@@ -1,6 +1,8 @@
-#include "names.h"
-/* func_PAL_L12_004221E8, the PAL copy of func_L12_0041CF10: the same C, where rename func_002B0A68 becomes func_PAL_002B15D8; rename func_L12_0041E8F8 becomes func_PAL_L12_00423C50; rename func_0032C700 becomes func_PAL_L00_003FB330; scale D_L12_001B1DA0 / 2; wrap D_L12_001B1DA0 (((int)({e}) * 5 + 2) / 6). */
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+/* func_PAL_L12_004221E8, the PAL copy of func_L12_0041CF10: the same C, where rename func_002B0A68 becomes func_PAL_002B15D8; rename func_L12_0041E8F8 becomes func_PAL_L12_00423C50; rename func_0032C700 becomes func_PAL_L00_003FB330; scale D_L12_001B1DA0 / 2; wrap D_L12_001B1DA0 (((int)({e}) * 5 + 2) / 6). */
 #include "structs/moby.h"
 
 extern int g_current_map_index __attribute__((sda));
@@ -12,14 +14,10 @@ extern int g_break_controller_duration __attribute__((sda));
 
 extern int linked_moby_is_finished(void *);
 extern void linked_moby_trigger_burst_pal(void *);
-extern void moby_set_state(void *, int, int);
-extern int fast_dec_word_timer(void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void part_spawn_masked_debris_pal(void *, int, void *, float, float, float, float, u8);
 /* GPR and FP arguments retain their respective EE ABI order. */
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int,
                          int, int, int, int, float, float);
-extern void DeleteMoby(void *);
 
 /* Waits for three linked mobys to be ready, lifts them all, then blows them up together and counts the break as saved progress (PAL: 50 Hz timings). */
 void three_child_break_controller_update_pal(Moby *self)

@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -23,13 +24,11 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #ifndef NULL
 #define NULL 0
 #endif
 
 extern char *strncpy(void *dst, s8 *src, s32 n);
-extern void SignalSema(s32 h);
 extern s32 PollSema(s32 h);
 extern void sif_process_cmd_queue_b(s32 a, s32 b);
 extern s32 sceSifCallRpc(void *a, s32 b, s32 c, void *d, s32 e, void *f, s32 g, s32 h, s32 i);

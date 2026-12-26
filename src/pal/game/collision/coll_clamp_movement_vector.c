@@ -1,14 +1,11 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_PAL_00274928, the PAL copy of func_00274A88: the same C. */
 /* func_PAL_00274928 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
 
-
-extern float FastVecLength(void *);
-extern float FastSin(float);
-extern void vec_set_direction_with_complement(float *, float *, float);
-extern void multiply_quaternions(void *, void *, void *);
 
 void coll_clamp_movement_vector_pal(void *unused, float *output, const VecQuad *input)
 {

@@ -1,10 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The trail drawn behind an object: three textured layers along the 35-entry
  * position ring at D_L00_001B144C. */
-
 
 
 /* A strip packet handed to func_00280B90. */
@@ -34,14 +35,6 @@ typedef struct {
 extern TrailPoint *g_lava_gun_ring_entries __attribute__((sda));
 extern Vec4 g_camera_l00_position;
 
-extern long long GetEffectTextureDescriptor(int);
-extern float math_random_float_range(float low, float high);
-extern void draw_world_quad(void *packet, int, int);
-extern void FastVecSub(void *dst, void *a, void *b);
-extern void FastVecScale(void *dst, void *src, float scale);
-extern void FastVecCross(void *dst, void *a, void *b);
-extern void vec_scale_to_length(void *dst, void *src, float length);
-extern void transform_vector(void *dst, void *src, void *matrix);
 /* Not the same function in every level. */
 extern void ref_L00_0041B1B8_00(void *packet);
 

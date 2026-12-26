@@ -1,22 +1,19 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/particles.h"
 /* func_L09_0037FCE8: the water sheet draw callback of Dobbo and Yeedil.
  * Adapted from public OpenRAC/rac1-decomp draw_pokitaru_ocean
  * (src/overlays/shared/homing_missile_and_water_sheet.c, GPL-3.0): RAC2 drops
  * the far quad and the height fade, and lifts each grid layer 0.05 above the
  * water height. Own unit: -G8 for the gp-relative wave speeds, -g for the
  * nops before the strip's div.s. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
-extern void FastVecAdd(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecScale(void *,void *,float);
-extern int FastTweenColor(int,int,float);
-extern u64 GetEffectTextureDescriptor(int);
-extern float vec_length_xy(void *);
-extern void raise_kernel_trap(void);
 typedef struct { float u, v; } UV;
 typedef struct {
     int strip_start_color;
@@ -36,12 +33,6 @@ typedef struct {
 typedef struct { char pad[0x140]; float x, y, z; } CameraView;
 typedef struct { char pad[0x228]; float f228, f22C; } Fog;
 
-extern void VU1_addGSregister(unsigned int, unsigned long long);
-extern void font_queue_vu_state(void);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float IntToFloat(int);
-extern void part_draw_glint_effect(int, void *, void *, void *, int);
 extern int g_current_map_index MACRO_ADDR;
 extern char g_fog_state[];
 extern int g_water_sheet_disable MACRO_ADDR;

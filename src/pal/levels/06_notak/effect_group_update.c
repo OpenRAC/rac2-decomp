@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "vector_math.h"
+
 #include "pvars/therm_water.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,13 +14,7 @@ extern int g_effect_group_counts[] SDATA(D_L06_001B1858);
 extern int g_effect_context_a SDATA(D_L06_001B187C);
 extern int g_effect_context_b SDATA(D_L06_001B1880);
 extern void effect_pool_clear(void), gfx_add_draw_callback_third(void);
-extern int snd_start_in_slot(int, int, char *);
-extern void snd_stop_voice(int);
 extern void water_init_object_pal(void *), water_update_controller_pal(void *), water_advance_controller_state(void *), water_update_ripple_patches(void *);
-extern void water_add_splash_entry(char *, float);
-extern float math_fabs(float);
-extern float math_step_value_toward_target(char *, char *, float, float, float, float);
-extern int IsPointInCuboid(char *, int);
 typedef struct {
     int kind, count; char *items, *models, *data; int *states; char *aux, *more;
     int *a, *b; unsigned char *owner; void (*update)(void), (*callback)(void);

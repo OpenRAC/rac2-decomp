@@ -1,11 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/particles.h"
 /* func_PAL_L00_003B7FC0, the PAL copy of func_L00_003B4560: the same C, where wrap D_L00_001AF9E0 (({e}) * 1.2f). */
 /* func_PAL_L00_003B7FC0 needs -G8 (sda reads) and -frac2-sticky-volatile-refs:
  * retail leaves the slot of `jal func_00280328` empty because reorg's forward
  * search stops at qcopy's volatile asm, as in func_L00_002A9460 and
  * func_L00_003C5310 (see tools/compiler/README.md).
  */
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern float g_mesh_uv_scroll __attribute__((sda)), g_mesh_uv_scroll_rate __attribute__((sda)), g_mesh_scale __attribute__((sda));
@@ -20,9 +21,6 @@ extern u32 g_effect_mesh_colors_a[], g_effect_mesh_colors_b[];
 extern u64 GetEffectTextureDescriptor(int);
 extern void VU1_addGSregister(int,u64), font_queue_vu_state(void);
 extern void FastVecSub(void *,void *,void *), vec_scale_to_length(void *,void *,float), FastVecCross(void *,void *,void *), transform_vector(void *,void *,void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void part_draw_glint_effect(int,void *,int,void *,int);
 static inline void MeshStorePoint(Vec3f *point, Vec4 *value)
 {
     point->x = value->f[0];

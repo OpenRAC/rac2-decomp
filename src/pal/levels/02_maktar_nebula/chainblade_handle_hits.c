@@ -1,14 +1,13 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "pvars/chainblade.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 extern int g_chainblade_story_active __attribute__((sda));
 extern int g_boss_damage_totals[];
 extern float g_camera_l02_position[4];
-extern int FloatToInt(float);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(char *);
-extern void *moby_get_hit(char *, int, int);
 extern int moby_apply_damage_to_object_pal(char *, void *, int);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void brawler_advance_damage_stage(char *);
@@ -19,7 +18,7 @@ extern int weapon_select_aim_target(char *, int, int, int, float, float);
 /* Sets up the Chainblade's starting values on its first frame, then handles the hits it takes and the hurt animations. */
 void chainblade_handle_hits_pal(Moby *self) {
     ChainbladeVars *state = self->pvars;
-    char *damage;
+    Impact *damage;
 
     if (self->state == 0) {
         g_chainblade_story_active = 1;
@@ -59,15 +58,15 @@ void chainblade_handle_hits_pal(Moby *self) {
         if (damage) {
             if (self->state < 5 ||
                 (self->state == 10 && state->previous_state < 5))
-                *(int *)(damage + 0x2C) = 0;
+                *(int *)((char *)damage + 0x2C) = 0;
             {
-                char *source = *(char **)(damage + 0x20);
+                Moby *source = damage->source;
                 if (source) {
-                    if (*(short *)(source + 0xAA) == 0xC89 || *(short *)(source + 0xAA) == 0xBFE)
-                        *(float *)(damage + 0x2C) *= 0.3f;
+                    if (source->oclass == 0xC89 || source->oclass == 0xBFE)
+                        damage->damage *= 0.3f;
                 }
             }
-            g_boss_damage_totals[state->info.hit_kind] += (int)(*(float *)(damage + 0x2C) * 32.0f);
+            g_boss_damage_totals[state->info.hit_kind] += (int)(damage->damage * 32.0f);
         }
         if (moby_apply_damage_to_object_pal(self, &state->reaction.fade.timer, 0)) {
             if (self->collision == 0)

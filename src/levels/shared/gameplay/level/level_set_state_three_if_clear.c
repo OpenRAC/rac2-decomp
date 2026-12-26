@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern unsigned int g_save_menu_flags;
 extern int g_save_menu_screen_alias_1;

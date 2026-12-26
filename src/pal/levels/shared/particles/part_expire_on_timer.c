@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 void part_kill(void *);
 int FastDecTimer(short *);
 

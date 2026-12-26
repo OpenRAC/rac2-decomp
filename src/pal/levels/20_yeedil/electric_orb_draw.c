@@ -1,11 +1,5 @@
-#include "include_asm.h"
-
-
-
-
-
-
 #include "common.h"
+
 extern void electric_orb_draw_arms(char *);
 extern void electric_orb_draw_ball(char *);
 extern void electric_orb_update_trails(char *);

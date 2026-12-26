@@ -1,10 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
 
-extern void moby_set_light_color(void *a0, int a1);
-extern void moby_set_state(char *, int, int);
 extern void goal_controller_update(void *);
 extern int g_hoverbomb_light_color __attribute__((sda));
 extern float g_hoverbomb_scale __attribute__((sda));

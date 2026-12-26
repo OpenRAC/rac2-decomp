@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
@@ -29,14 +31,9 @@ typedef struct {
     char pad23cc[0x24b8 - 0x23cc];
     float speed, raw_speed;
 } HeroFrame;
-extern PadState g_pad_state;
 extern int FastDecTimer(void *);
 extern int hero_get_movement_mode_pal(void);
-extern float vec_length_xy(void *);
 extern void hero_l00_update_state_machine_pal(void);
-extern void euler_to_matrix(void *, void *);
-extern void set_identity_matrix(void *);
-extern void matrix_from_basis_rows(void *, void *);
 extern void hero_update_collision_capsule_pal(void);
 extern void hero_probe_ground_and_ledge_pal(void);
 extern void hero_l00_update_timers_pal(void);

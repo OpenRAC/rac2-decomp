@@ -1,27 +1,23 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
-
+#include "vector_math.h"
+#include "game/math.h"
 
 extern unsigned char g_hero_item_attach_records[];
-extern int fast_dec_word_timer(int *);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
 
 /* Adapted from RAC1's hero_idle_and_animation.c (GPL-3.0).
  * Refreshes four idle rotation targets and copies them to their manipulators.
  */
 void UpdateHeroIdleRandomRotationTargets_pal(void) {
-    char *base = (char *)&g_hero;
+    Hero *base = (char *)&g_hero;
     int *q;
     char *g;
     int i, j;
     char *tbl;
 
-    if (*(int *)(base + 0x2294) != 0) return;
-    if (*(unsigned char *)(*(int *)(base + 0x2290) + 0x43) != 0) return;
-    q = (int *)(base + 0x11F0);
+    if (base->state.current != HERO_STATE_IDLE) return;
+    if (*(unsigned char *)(((int)base->moby) + 0x43) != 0) return;
+    q = (int *)(base->idle_joint_timers);
     g = base;
     tbl = g_hero_item_attach_records;
     for (i = 0; i < 4; i++) {
@@ -59,7 +55,5 @@ void UpdateHeroIdleRandomRotationTargets_pal(void) {
         }
     }
 }
-
-
 
 

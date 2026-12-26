@@ -5,6 +5,10 @@
  * UVs and four 64-bit states belong to one fully initialized C object. */
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 typedef struct { float x, y, z, w; } RotorVector __attribute__((aligned(16)));
 typedef struct { RotorVector rows[4]; } RotorMatrix;
@@ -24,15 +28,6 @@ extern int g_frame_l00_counter MACRO_ADDR;
  * Retail writes X and passes the full vector through GP, Y/Z/W absolutely. */
 extern RotorVector g_spinning_quad_rotors[] MACRO_ADDR;
 extern RotorVector D_L00_001AF7C0_gp[] SDATA(D_L00_001AF7C0) __attribute__((sda));
-extern float square_root(float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float IntToFloat(int);
-extern float FastNormalizeAngle(float);
-extern void euler_to_matrix(void *, void *);
-extern void multiply_matrix(void *, void *, void *);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
 
 /* Draws two flat spinning pictures at the object, one for each side. */
 void gfx_draw_spinning_quad_pair(Moby *object)

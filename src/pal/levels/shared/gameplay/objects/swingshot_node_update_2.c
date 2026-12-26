@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -18,13 +19,7 @@ extern void set_hero_animation_pal(int, int, float);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern int CollLine(void *, void *, int, void *, void *);
 extern void gfx_add_draw_callback_first(void (*)(char *), char *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float fast_vec_dist(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int PlayMobySound(int, int, char *);
 extern s32 swingshot_hook_spawn_pal(s32 arg0, f32 fparg0);
 extern void DrawWavyLinkStrip(char *);
 

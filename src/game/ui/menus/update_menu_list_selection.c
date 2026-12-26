@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/audio.h"
 
 /* Menu selection stepping: up or down moves through the entries, wrapping at both ends and
    skipping empty ones. Its own unit: the low wrap goes through a pointer, so its branch only
    becomes a conditional move after the loop pass, which leaves retail's -1 inside the loop. That
    needs the jump pass after gcse gone (-frac2-gcse-unsplit-edges). The padding nop at the loop
    head follows from it. */
-extern int snd_play_from_global_bank(int, int, void *);
 
 
 static inline void WrapLow(int *index, int last)

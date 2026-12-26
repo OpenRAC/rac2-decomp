@@ -5,10 +5,10 @@
 #include "structs/vector.h"
 #include "structs/particles/growing_fading.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 
 extern u8 *g_forward_particle_byte; /* the picture */
-extern void moby_get_facing_direction(void *position, void *out);
 
 /* Spawns a cloud that drifts the way moby_get_facing_direction gives for its owner. When the w of position is -1 it
    starts 0.3 behind the owner. */

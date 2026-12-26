@@ -10,7 +10,7 @@ void FindGrindRail(void)
 {
     struct { float contact[4]; float position[4]; s32 rail; s32 segment; float parameter; s32 kind; } probe __attribute__((aligned(16)));
     Hero *hero;
-    char *hero_base;
+    Hero *hero_base;
     Hero *hero_refreshed;
     s32 mode_value;
     float gap;
@@ -31,7 +31,7 @@ void FindGrindRail(void)
             *(VecQuad *)probe.position = *(VecQuad *)&g_hero.motion;
             if (nearest_rail_point(probe.position, &probe.rail, probe.contact, &probe.segment, &probe.parameter, &probe.kind, 0, 0, 0) != 0) {
                 hero_base = ((char *)&g_hero + 0x80) - 0x80;
-                if (*(s32 *)(hero_base + 0x2294) == 0x28 && *(s32 *)(hero_base + 0x694) != 0 && probe.rail == *(s32 *)(hero_base + 0x630))
+                if (hero_base->state.current == HERO_STATE_GRIND_JUMP && hero_base->rail_gap_jump != 0 && probe.rail == ((s32)hero_base->rail_spline))
                     return;
                 hero_refreshed = &g_hero;
                 gap = hero_refreshed->motion.pos[2] - probe.contact[2];

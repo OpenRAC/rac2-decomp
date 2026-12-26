@@ -2,6 +2,8 @@
 #include "structs/menu.h"
 #include "structs/ui_us2.h"
 #include "structs/memcard.h"
+#include "game/ui.h"
+#include "game/audio.h"
 
 /* func_US2_002DD888, the USA v2.00 copy of func_002DCB58, at -G32 like v1.01's unit. The same C, where the
    word D_001B1A3C becomes the accessors func_US2_00299960/68 (one extra saved register), the back test also
@@ -12,7 +14,6 @@ typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; int f44; 
 typedef struct { char p00[0x12C]; int f12c; char p130[0x40]; int f170; } SaveScreen;
 
 extern PadState g_pad_state;
-extern MemoryCardState g_memcard_state;
 extern SaveScreen g_page_save_question;
 extern int g_save_menu_cursor[];
 extern UiState *g_ui;
@@ -33,11 +34,7 @@ extern int pending_request_get_us2(void);
 extern int pending_request_take_us2(void);
 extern void save_start_to_slot(int, int);
 extern void menu_set_confirm_pending(void);
-extern int menu_send_request(int, char *);
 extern int request_begin_slot(int, int, int, int, int);
-extern int menu_get_counter(void);
-extern int menu_get_mode(void);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 
 /* Handles the save-game slot menu: moves the cursor over the four slots, asks before overwriting a used slot, and updates the slot summary after a save finishes. */
 int save_slot_menu_update_us2(SaveMenu *menu)

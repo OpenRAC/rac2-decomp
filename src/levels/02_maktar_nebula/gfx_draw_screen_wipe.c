@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarGfxDraw2Vars {
@@ -16,10 +17,6 @@ extern s32 g_screen_wipe_band_color_end __attribute__((sda));
 extern s32 g_screen_wipe_margin __attribute__((sda));
 extern short g_screen_adjust_offsets[];
 extern float IntToFloat(short);
-extern void VU1_addGSregister(int, long long);
-extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
-extern long long GetEffectTextureDescriptor(int);
-extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, unsigned long long, unsigned long long);
 
 /* Draws the transition overlay. The height at +0x124 of the object's state drops by D_L02_001B14F8;
    func_00283CE0 turns it into a ratio, which is divided by the screen height (D_001A6480[0xA9]) and

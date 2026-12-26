@@ -8,6 +8,14 @@
 #include "structs/collision.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/particles.h"
+#include "game/collision.h"
+#include "game/render.h"
 
 /* the level-class table entry, 0xE0 bytes */
 typedef struct {
@@ -34,57 +42,20 @@ typedef struct {
     s32 i20;
 } CollQuery;
 
-extern u8 g_item_slot_to_record[];
-extern SoundVoices g_sound_state;
-extern WeaponRow g_weapon_l00_table[];
 extern CollisionHit g_collision_result __attribute__((aligned(16)));
 extern char g_camera_l00_position[];
 extern f32 g_guided_rocket_turn_rate __attribute__((sda));
 
-extern u8 *level_get_slot_body(int id, int index);
-extern int *level_get_slot_header(int id, int index);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void reflect_vector(void *, void *, void *);
-extern float FastVecDot(void *, void *);
 extern int FastDecTimer(void *);
-extern int fast_dec_word_timer(void *);
-extern float math_fabs(float);
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_move_angle_toward_target(float, float, float);
-extern float *moby_get_private_value_0(char *);
 extern char *SelectBestTargetInCone(void *, void *, int *, float, float, int, int, int,
                            float, float, float, int, int);
 extern int CollLine(void *, void *, int, void *, void *);
 extern void part_l00_spawn_hit_sparks(void *, int, int);
-extern int PlayMobySound(int, int, void *);
 extern int StartAttachedEffect(char *, int, int);
 extern char *guided_rocket_create(int, void *, int, int, int, int);
 extern float missile_steer_toward_target(char *, void *, void *);
-extern void part_steer_effect_direction(int, void *, int);
-extern void table_clear_entry_flag(int);
-extern void DeleteMoby(void *);
-extern void level_release_slot_list(void *);
-extern void moby_update_transform_history_followers(void *, int);
-extern void snd_stop_voice(int);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
 extern void ref_L00_0041CB80_00(void *, void *);
 extern void rocket_draw_trail(void *);
-extern int FastTweenColor(int, int, float);
-extern void copy_matrix_rotation(void *, void *);
-extern void mat_get_euler_angles(void *, void *);
 
 /* Flies the guided rocket (class 2170) each frame: steers toward its target, bounces off or explodes on hits, updates its trail, and removes it when it ends. */
 void guided_rocket_update(Moby *rocket)
@@ -128,7 +99,9 @@ void guided_rocket_update(Moby *rocket)
     int target_lost;
     int parent;
     int j1, j2, j3, j5, j6, n;
-    char *voice, *ended_voice, *trail_record, *split_trail_record, *follower, *split_follower, *history_point;
+    VoicePoolRow *voice;
+    char *trail_record, *split_trail_record, *follower, *split_follower, *history_point;
+    VoicePoolRow *ended_voice;
     int glow_color_a;
     int glow_color_b;
     int coll_flags;
@@ -137,7 +110,7 @@ void guided_rocket_update(Moby *rocket)
     vars = rocket->pvars;
     base = (char *)level_get_slot_body(vars->key, vars->slot_handle);
     if (base == 0) {
-        table_clear_entry_flag(vars->effect_slot);
+        effect_slot_free(vars->effect_slot);
         DeleteMoby(rocket);
         return;
     }
@@ -179,12 +152,12 @@ void guided_rocket_update(Moby *rocket)
         target = vars->info;
         if (target == 0 || target->state == MOBY_FREE || target->state == MOBY_DELETED
             || target->draw_dist == 0 || !(target->flags & MOBY_IS_TARGET)
-            || ((target_health = moby_get_private_value_0(target)) != 0 && *target_health <= turn)) {
+            || ((target_health = moby_get_target_info(target)) != 0 && *target_health <= turn)) {
             target_lost = 1;
         }
         if (vars->info != 0 && target_lost == 0) {
             if (vars->timer_18 == 0) {
-                target_info = moby_get_private_value_0(vars->info);
+                target_info = moby_get_target_info(vars->info);
                 if (target_info != 0) {
                     FastVecScale(vec_b, view_dir, target_info[4]);
                     FastVecAdd(vec_a, ((char *)vars->info) + 0x10, vec_b);
@@ -221,17 +194,17 @@ void guided_rocket_update(Moby *rocket)
             || rocket->position[2] < 2.0f || rocket->position[2] > 1021.0f) {
             if (vars->trail_index >= 0) {
                 ((int *)flags)[vars->trail_index] = 0;
-                level_release_slot_list(slots + vars->trail_index * 0x150);
+                moby_trail_end(slots + vars->trail_index * 0x150);
                 vars->trail_index = -1;
             }
             if (vars->sound != -1) {
                 voice = VOICE_ROW(vars->sound);
-                if ((char *)((VoicePoolRow *)voice)->voice.moby == rocket && ((VoicePoolRow *)voice)->voice.state != VOICE_FREE) {
+                if ((char *)voice->voice.moby == rocket && voice->voice.state != VOICE_FREE) {
                     snd_stop_voice(vars->sound);
                 }
             }
             vars->sound = -1;
-            table_clear_entry_flag(vars->effect_slot);
+            effect_slot_free(vars->effect_slot);
             DeleteMoby(rocket);
             return;
         }
@@ -251,7 +224,7 @@ void guided_rocket_update(Moby *rocket)
                 hit_moby = g_collision_result.surface < 1;
             }
             if (hit_moby != 0) {
-                info = moby_get_private_value_0((char *)g_collision_result.moby);
+                info = moby_get_target_info((char *)g_collision_result.moby);
                 if (info != 0) {
                     if (*(u8 *)((char *)info + 9) == 1) {
                         PlayMobySound(3, 0, rocket);
@@ -470,7 +443,7 @@ void guided_rocket_update(Moby *rocket)
         if (vars->trail_index >= 0) {
             copy_matrix_rotation(mat, rocket->rot_rows);
             mat_get_euler_angles(mat, rocket->rot);
-            moby_update_transform_history_followers(slots + vars->trail_index * 0x150, 0);
+            moby_trail_update(slots + vars->trail_index * 0x150, 0);
         }
         if (snd_is_voice_playing_for_owner(rocket, vars->sound) == 0) {
             vars->sound = PlayMobySound(1, 4, rocket);
@@ -479,18 +452,18 @@ void guided_rocket_update(Moby *rocket)
     case 1:
         if (vars->trail_index >= 0) {
             ((int *)flags)[vars->trail_index] = 0;
-            level_release_slot_list(slots + vars->trail_index * 0x150);
+            moby_trail_end(slots + vars->trail_index * 0x150);
             vars->trail_index = -1;
         }
         if (vars->sound != -1) {
             ended_voice = VOICE_ROW(vars->sound);
-            if ((char *)((VoicePoolRow *)ended_voice)->voice.moby == rocket && ((VoicePoolRow *)ended_voice)->voice.state != VOICE_FREE) {
+            if ((char *)ended_voice->voice.moby == rocket && ended_voice->voice.state != VOICE_FREE) {
                 snd_stop_voice(vars->sound);
             }
         }
         vars->sound = -1;
         part_spawn_explosion_with_sparks(rocket, rocket->position, -1, 0.5f, 5.0f);
-        table_clear_entry_flag(vars->effect_slot);
+        effect_slot_free(vars->effect_slot);
         DeleteMoby(rocket);
         break;
     }

@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/moby.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -10,14 +12,6 @@ typedef struct PartUpdateFadingDebrisVars {
     /* 0x04 */ f32 unk_04;
 } PartUpdateFadingDebrisVars;
 
-extern void FastVecSub(float *off, float *v, char *p);
-extern void vec_scale_to_length(float *dst, float *src, float angle);
-extern void moby_transform_joint_point(char *, int, float *);
-extern void FastVecAdd(float *, float *, float *);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern void vec_add_random_offset(float *, float);
 extern int coll_sweep_from_object(char *, float *, float, int, float, float, int, int, int);
 extern void *part_spawn_gravity_fade(float *, float *, float, float, float, int, int, int, int, int, int);
 extern unsigned char *part_spawn_cloud_pal(float *, float *, int, int, int, int,
@@ -38,7 +32,7 @@ void part_spawn_joint_hit_effects_pal(char *object, float *position, int joint, 
     float drift[4] __attribute__((aligned(16)));
     int i, j;
     float start, end, gravity;
-    unsigned char *particle;
+    Particle *particle;
 
     moby_transform_joint_point(object, joint, matrix);
     qcopy(axis, matrix + 4);
@@ -69,15 +63,15 @@ void part_spawn_joint_hit_effects_pal(char *object, float *position, int joint, 
         particle = part_spawn_cloud_pal(near, drift, 12, 60, 0x606060, 3,
                                  1.05e+05f, 2.1e+04f, 1.0f, -0.0002f, 0.0f);
         if (particle) {
-            particle[2] = *g_particle_texture_table[23];
-            particle[3] = 0x44;
+            particle->texture = *g_particle_texture_table[23];
+            particle->blend = 0x44;
             if (math_random_int_range(0, 1)) {
                 unsigned char *payload;
                 unsigned short alpha;
-                particle[3] = 0x48;
+                particle->blend = 0x48;
                 alpha = 127;
-                *(unsigned int *)(particle + 4) = 0x70707F;
-                payload = particle + 0x20;
+                particle->color = 0x70707F;
+                payload = particle->data;
                 payload[0x11] = 0x70;
                 payload[0x12] = 0x70;
                 payload[0x13] = 0x70;
@@ -88,10 +82,7 @@ void part_spawn_joint_hit_effects_pal(char *object, float *position, int joint, 
 }
 
 
-
-extern void DeleteMoby(void *);
 extern int cam_moby_update_pal(char *);
-extern void moby_set_state(unsigned char *, unsigned char, int);
 
 /* Updates one piece of robot debris: it flies, then fades out and goes away. */
 void part_update_fading_debris_pal(Moby *object)

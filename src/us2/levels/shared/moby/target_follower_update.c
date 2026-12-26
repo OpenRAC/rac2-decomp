@@ -5,6 +5,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/particles.h"
 
 
 typedef struct Vec {
@@ -50,27 +55,9 @@ extern Vec g_follower_color_vec __attribute__((sda));
 extern s32 g_follower_scatter_params[2] __attribute__((sda));
 extern s32 g_follower_scatter_params_b[2] __attribute__((sda));
 
-extern void moby_init_child_from_parent(void *, void *);
-extern void BuildObjectAttachmentTransforms(void *, void *, s32, s32, s32, s32, s32, s32);
 extern void level_set_record_payload_by_key(void *, int, int, void *);
-extern void vec_clear_128(void *);
-extern float fast_arc_tan(float, float);
-extern void *moby_get_hit(void *, s32, s32);
-extern void euler_rotation_basis(void *, void *);
-extern float math_fabs(float);
-extern void ScatterObjectPieces(void *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
-extern s32 math_random_int_range(s32, s32);
-extern void part_spawn_bolt_pickups(void *, s32, s32, s32, s32, s32, float);
-extern s32 snd_play_from_class_bank(s32, s32, void *, s32);
 extern void part_spawn_random_spark_rays(char *, char *, float, float);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern s32 PlayMobySound(s32, s32, void *);
-extern void DeleteMoby(void *);
-extern s32 fast_bsphere_check(void *, float);
-extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
-extern void moby_scale_owner_words_by_angles(void *, void *, void *, float, float, float);
-extern float FastAddRotations(float, float);
-extern void moby_update_attached_transforms(void *, void *);
 
 /* Handler for a follower object: spawns its child, then turns on contact into a burst of scattered pieces, bolts and sparks, otherwise spins its parts (US2 copy of target_l00_follower_update). */
 void target_l00_follower_update_us2(Moby *follower)
@@ -183,9 +170,9 @@ void target_l00_follower_update_us2(Moby *follower)
         if (fast_bsphere_check(vars, 500.0f) == -1)
             return;
         if (vars->unk_34 > 0.0f)
-            math_update_wrapped_angle_offset(follower, &vars->unk_20, &vars->unk_24, vars->unk_30, vars->unk_34 * 0.000290888245f, vars->base_z);
+            moby_bob(follower, &vars->unk_20, &vars->unk_24, vars->unk_30, vars->unk_34 * 0.000290888245f, vars->base_z);
         if (vars->unk_3C > 0.0f)
-            moby_scale_owner_words_by_angles(follower, &vars->unk_28, &vars->unk_2C, vars->unk_38 * 0.017453294f, vars->unk_3C * 0.000290888245f,
+            moby_wobble(follower, &vars->unk_28, &vars->unk_2C, vars->unk_38 * 0.017453294f, vars->unk_3C * 0.000290888245f,
                           0.0058177654f);
         follower->rot[2] = FastAddRotations(follower->rot[2], vars->spin * 0.000290888245f);
         vars->angle = FastAddRotations(vars->angle, vars->spin * 0.000290888245f);

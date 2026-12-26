@@ -17,8 +17,8 @@ typedef struct OozlaPathFerryVars {
     /* 0x294 */ s32 inbound_path;
     /* 0x298 */ s32 next_path;
     /* 0x29C */ f32 stop_distance;
-    /* 0x2A0 */ f32 roll_phase;
-    /* 0x2A4 */ f32 pitch_phase;
+    /* 0x2A0 */ f32 wobble_phase;
+    /* 0x2A4 */ f32 wobble_turn;
     /* 0x2A8 */ f32 base_z;
     /* 0x2AC */ Moby *child;
     /* 0x2B0 */ f32 lookahead;

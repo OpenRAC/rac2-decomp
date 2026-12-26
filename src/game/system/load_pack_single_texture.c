@@ -1,4 +1,7 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/audio.h"
 
 /* The disc table of contents: four words per pack, sectors relative to base. */
 typedef struct { int a, b, c, d; } PackEntry;
@@ -13,14 +16,8 @@ extern char *g_load_base_pointer;
 extern int g_vram_clut_first[] __attribute__((sda));
 extern int g_vram_image_address[] __attribute__((sda));
 extern long g_tex_fill_table[] __attribute__((sda));
-extern void FlushCache(int);
-extern int log2dim(int);
-extern short snd_pump_music_and_disc_read(int);
-extern void gfx_wait_for_dma_status_bits(int);
-extern int load_read_disc_with_pause(void *, int, int);
 extern int func_00126288(void *, short, short, short, short, short, short, short);
 extern int sceGsExecLoadImage(void *, void *);
-extern int gfx_wait_paths_idle(int, unsigned short);
 
 /* Reads the second part of pack index into the load buffer and uploads the
    one texture record there, as RAC1's LoadPifAsPSMT8H does: its 16x16 CLUT

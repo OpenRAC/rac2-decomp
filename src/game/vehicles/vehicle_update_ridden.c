@@ -4,6 +4,17 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "game/render.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/hero.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct VehicleVars {
@@ -58,44 +69,20 @@ extern int update_handle SDATA(D_001B2858);
 
 extern char *g_turret_target_moby[] MACRO_ADDR;
 extern float g_ring_angle_table[][2];
-extern void gravity_get_dir_at_object(void *, void *, int);
-extern void moby_get_facing_direction(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern int GetCollHitMaterial(void);
-extern void vec_scale_to_length(void *, void *, float);
-extern int ForceClaimNotice(int, int, int);
-extern float math_random_angle(void);
-extern float math_random_signed_float_range(float, float);
 extern void level_store_value_pair(int, void (*)(void *));
 extern int hud_draw_timer_b(void *);
-extern void cam_call_helper(void);
+extern void cam_clear_moby_in_view(void);
 extern void object_set_root_data_active(void);
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void shop_trigger_current_state_effect(void *, void *);
-extern void vec_add_object_direction_scaled(void *, void *, float);
-extern unsigned int stub_empty_8(int, int);
 extern void cam_switch_to_camera_27(void *, void *, void *);
-extern void anim_start_blended(void *, int, int, int);
-extern int PlayMobySound(int, int, void *);
 extern void pad_read_clamped_stick(void *), moby_steer_heading_to_aim(void *), vehicle_update_speed_and_move(void *);
 extern void moby_push_nearby_away(void *), snd_play_on_threshold_crossing(void);
-extern int fast_dec_word_timer(void *);
-extern int CollideSweptSphere(UpdateQuery *);
-extern int weapon_get_group(int);
-extern void vec_clear_128(void *);
-extern float FastVecLength(void *);
-extern char *part_spawn_blast_effect_moby(void *, void *, void *, float);
 extern void QueueRadialMobyImpacts(void *);
-extern void table_clear_entry_flag(int), slot_free(int), DeleteMoby(void *);
+extern void effect_slot_free(int), manipulator_free(int), DeleteMoby(void *);
 extern void copy_matrix_rotation(void *, void *), mat_get_euler_angles(void *, void *);
-extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
 extern void euler_rotation_basis(void *, void *), vehicle_update_gun_aiming(void *);
 extern void gfx_register_final_draw_callback(void (*)(void *), void *);
 extern void part_draw_ring_effect_and_trail(void *);
-extern void part_queue_ground_shadow(void *, float);
 
 
 /* Advances launch, grounded movement, falling and teardown states of a timed actor. */
@@ -160,7 +147,7 @@ void vehicle_update_ridden(Moby *obj)
         action = hero->state.current;
         if (action == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode == 2 || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
             action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
-            cam_call_helper();
+            cam_clear_moby_in_view();
             (obj->state) = 7;
             object_set_root_data_active();
             vars->ridden_vehicle = 0;
@@ -193,7 +180,7 @@ void vehicle_update_ridden(Moby *obj)
         (obj->state) = 3;
         PlayMobySound(2, 0, obj);
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
-            cam_call_helper();
+            cam_clear_moby_in_view();
             (obj->state) = 9;
             vars->ridden_vehicle = 0;
         }
@@ -213,7 +200,7 @@ void vehicle_update_ridden(Moby *obj)
             vars->ridden_vehicle = 10;
         }
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
-            cam_call_helper();
+            cam_clear_moby_in_view();
             (obj->state) = 9;
             vars->ridden_vehicle = 0;
         }
@@ -265,7 +252,7 @@ void vehicle_update_ridden(Moby *obj)
             (obj->state) = 6;
             obj->flags |= 0x41;
             if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
-                cam_call_helper();
+                cam_clear_moby_in_view();
                 vars->ridden_vehicle = 0;
             } else
                 vars->ridden_vehicle = g_ridden_vehicle_value;
@@ -286,11 +273,11 @@ void vehicle_update_ridden(Moby *obj)
         if (g_hero.state.current == HERO_STATE_VISIBOMB)
             stub_empty_8(0, 1);
         if (*(short *)(g_camera_state_ptr + 0x86) == 27)
-            cam_call_helper();
-        table_clear_entry_flag(update_handle);
-        slot_free(vars->unk_6C);
-        slot_free(vars->unk_70);
-        slot_free(vars->unk_74);
+            cam_clear_moby_in_view();
+        effect_slot_free(update_handle);
+        manipulator_free(vars->unk_6C);
+        manipulator_free(vars->unk_70);
+        manipulator_free(vars->unk_74);
         g_hud_timer_b_state = 0;
         level_store_value_pair(0, 0);
         DeleteMoby(obj);

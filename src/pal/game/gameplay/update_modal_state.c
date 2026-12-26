@@ -15,6 +15,12 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/save.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 /* Modal state observed by the menu and camera transition handlers. */
 typedef struct {
@@ -68,7 +74,6 @@ struct CameraObject {
 };
 
 extern ModalState g_modal_state;
-extern PadState g_pad_state;
 extern int g_vis_fallback_mode;
 extern int g_save_menu_screen;
 extern int g_save_menu_flags;
@@ -85,7 +90,6 @@ extern ModalSelection g_menu_system;
 extern int *g_save_packet_buffer NOT_SDA;
 extern unsigned short g_subtitle_history[];
 extern unsigned char g_render_flag_byte;
-extern MemoryCardState g_memcard_state;
 extern int g_modal_state_word[];
 extern int g_frontend_done_flag __attribute__((sda));
 extern int g_small_data_value[] __attribute__((sda));
@@ -99,7 +103,7 @@ typedef struct {
 } ModalCamera;
 extern ModalCamera g_camera_eye_state;
 extern float g_camera_vector_scratch[4] __attribute__((sda));
-extern unsigned char g_cheat_flags;
+extern unsigned char g_cheat_mirrored_levels;
 extern int g_current_map_index;
 extern CameraObject *g_moby_pool_start;
 extern CameraObject *g_moby_pool_end;
@@ -111,7 +115,6 @@ extern int g_widescreen_flag;
 
 extern int UpdateSoundVoices_pal(void);
 extern int request_begin_slot(int, int, int, int, unsigned char *);
-extern void FadeToBlack(int);
 extern int flag_get_word(void);
 extern void flag_clear_word(void);
 extern int menu_get_pending_value_pal(void);
@@ -121,44 +124,25 @@ extern int menu_is_known_screen_active(void);
 extern int menu_get_saved_value(void);
 extern void save_load_packet(int *);
 extern void menu_clear_confirm_pending(void);
-extern int request_end_slot(int, int);
 extern void save_load_game_data_reset_menu_pal(void);
 extern void load_data_and_setup_callback(void);
 extern void level_restart_keep_progress_pal(int);
-extern void FastVecSub(void *, const void *, const void *);
-extern float FastVecLength(void *);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
-extern void vec_scale_to_length(void *, const void *, float);
-extern void FastVecAdd(void *, const void *, const void *);
 extern void cam_update_follow_rotation_pal(char *, int);
-extern void matrix_mul_vec3(void *, const void *, const void *);
-extern void vec_clamp_length(float *, float);
-extern void FastVecScale(void *, const void *, float);
 extern void cam_offset_direction(char *);
 extern void cam_apply_stick_roll_pal(float *);
-extern void matrix_from_basis_rows(void *, const void *);
-extern void mat_get_euler_angles(float *, float *);
-extern void lerp_vector(void *, const void *, const void *, float);
-extern void mat_build_rotation_from_angles(void *, float *);
-extern void quaternion_nlerp(void *, const void *, const void *, float);
-extern void quaternion_to_rotation_basis(const void *, void *);
 extern void level_hook_hero_button_hold_timers(void);
 extern void hud_request_letterbox_bars(void);
 extern void menu_set_state_word_three(void);
 extern int hud_set_slot_contents(int, int, void (*)(unsigned char *), void (*)(), void (*)(), int, int);
 extern void menu_init_panel_layout(unsigned char *);
-extern void weapon_wheel_update_select();
-extern int weapon_wheel_draw();
 extern void weapon_wheel_init(unsigned char *);
 extern void UpdateRadialMenuSelection();
 extern int DrawRadialSelectorPanel();
 extern void resident_notice_timers_update(void);
 extern void level_forward_value_b_pal(int);
-extern void level_forward_value(int);
 extern void hud_clear_flag_b(void);
 extern void hud_clear_flag_a(void);
 extern void request_set_setting_b_pal(int);
-extern int snd_play_from_global_bank(int, int, void *);
 extern void gfx_apply_screen_aspect_mode(void);
 
 /* Run the active modal dialog, camera return, or display-confirmation phase. */
@@ -549,7 +533,7 @@ accept_reload:
                 /* The transition publishes its separate state word before capturing the return pose. */
                 { extern int g_vis_update_mode; g_vis_update_mode = 2; }
                 qcopy(g_modal_state.return_position, g_camera_eye_state.position);
-                if (g_cheat_flags) {
+                if (g_cheat_mirrored_levels) {
                     FastVecScale(g_camera_eye_state.matrix + 4, g_camera_eye_state.matrix + 4, -1.0f);
                     mat_get_euler_angles(g_camera_eye_state.matrix, g_modal_state.return_angles);
                     FastVecScale(g_camera_eye_state.matrix + 4, g_camera_eye_state.matrix + 4, -1.0f);
@@ -570,7 +554,7 @@ accept_reload:
             mat_build_rotation_from_angles(target, g_modal_state.camera_angles);
             quaternion_nlerp(transform, delta, target, g_modal_state.fraction);
             quaternion_to_rotation_basis(transform, g_camera_eye_state.matrix);
-            if (g_cheat_flags)
+            if (g_cheat_mirrored_levels)
                 FastVecScale(g_camera_eye_state.matrix + 4, g_camera_eye_state.matrix + 4, -1.0f);
             if (g_modal_state.fraction >= 1.0f)
                 request_end_slot(0, 0);

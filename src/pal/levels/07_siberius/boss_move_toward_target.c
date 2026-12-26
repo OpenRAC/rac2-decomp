@@ -1,11 +1,9 @@
-#include "names.h"
+#include "common.h"
 /* func_PAL_L07_003FC8D0, the PAL copy of func_L07_003F80B8: the same C, where func_L07_003F8430
    becomes func_PAL_L07_003FCC48; 0.0034906589426100254f becomes 0.005026549f; 0.20943955f becomes
    0.25132746f; 0.00027777778f becomes 0.00040000002f; 1.0f / 60.0f becomes 0.020000001f;
    0.0000048481375f becomes 6.981318e - 06f; 0.000290888245f becomes 0.0003490659f. */
-#include "include_asm.h"
 
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/siberius_boss.h"

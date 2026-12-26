@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 /* Needs the quadword copy (-frac2-qcopy with the barrier) and -fno-gcse. The table base is an `sda` incomplete array so the assembler expands it as one `la` in the loop instead of cc1 hoisting the %hi out of it. */
 
@@ -9,18 +13,8 @@ extern int g_oozla_intro_stage __attribute__((sda));
 extern char g_str_swamp_splash[];
 extern void func_002A6CF0(char *, int, int);
 extern float level_get_water_height(void);
-extern void *moby_spawn_scaled_effect(float *, float);
-extern void set_moby_color(void *, int, int, int);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern void *part_spawn_ripple(void *, void *, int, float, float);
-extern void *part_spawn_water_drop(void *, void *, int, int);
 extern float g_water_l01_height[] __attribute__((sda));
-
 
 
 /* Makes a water splash with bubbles and drops where the swamp monster hits the water. It will not repeat for a few frames. */

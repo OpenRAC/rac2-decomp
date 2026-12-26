@@ -3,6 +3,9 @@
 #include "pvars/hoverbike_racer.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct { char prefix[0x108]; float stick; char pad[0xA4]; unsigned int held; } PadState;
@@ -18,20 +21,7 @@ extern void level_clear_leftover_flag(void *);
 /* The EE passes the float arguments in their own registers; listing the 0x22 ahead of the 0.0f
    keeps both banks in order and gives retail's argument setup. */
 extern void hud_add_moby_marker(void *, unsigned int, float, void *, int, float, int, float, int);
-extern float math_fabs(float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern int FastTweenColor(int, int, float);
-extern float math_random_float_range(float, float);
-extern float ApproachValue(float *, float, float);
 extern float pad_read_float_history(int);
-extern float ReadPadFloatHistory(int);
 extern unsigned char *homing_rocket_spawn_pal(unsigned char *, float *, unsigned char *, float, float, float, float, float);
 
 

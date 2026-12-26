@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_L02_003E9040 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -35,13 +36,6 @@ extern int g_tether_lateral_phase __attribute__((sda));
 
 extern int g_tether_l02_wave_phase_2 __attribute__((sda));
 
-extern void FastVecSub(void *, void *, void *);
-
-extern void vec_scale_to_length(void *, void *, float);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern void vec_clear_128(void *);
 
 /* Sets up the tether strand points the first time it runs, laying them out in
    a straight line and clearing their motion. */

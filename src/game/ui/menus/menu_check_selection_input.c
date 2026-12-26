@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* SPDX-License-Identifier: GPL-3.0-only
  * OpenRAC nonmatching d43c3b99b984fb63556c844a21ee99e8e31d2deb; nonmatching/game/func_002D5048.c
  */
@@ -25,7 +25,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
 
@@ -36,7 +35,6 @@ typedef struct {
     char reserved1c[0x118];
     int fallback;
 } CallbackState;
-extern PadState g_pad_state;
 extern MenuSystem g_menu_system;
 extern unsigned char g_language;
 extern int g_menu_selection_input_state __attribute__((nosda));

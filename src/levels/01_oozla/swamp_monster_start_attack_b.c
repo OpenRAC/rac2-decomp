@@ -1,20 +1,15 @@
 #include "common.h"
 #include "pvars/debris_piece.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/render.h"
 
 extern int func_001163B0(void);
 
-extern int math_random_int_range(int, int);
 
-extern void moby_set_state(void *, int, int);
-
-extern void moby_set_animation_and_speed(void *, int, int, int);
-
-extern int FastDecTimer(void *);
-
-extern void gfx_update_color_fade(void *, void *);
-
-extern void value_set_and_smooth(void *, void *, int, int, float);
+extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
 
 /* Small data reached through $gp: these are only one instruction at -G8. */
 extern unsigned short g_swamp_monster_attack_b_value __attribute__((sda));
@@ -128,18 +123,10 @@ void swamp_monster_update_timers(Moby *moby)
     FastDecTimer((char *)vars + 0x2DE);
     FastDecTimer((char *)vars + 0x2DA);
     FastDecTimer((char *)vars + 0x2DC);
-    value_set_and_smooth(obj, (char *)vars + 0x220, 10, 1, g_swamp_monster_smooth_target);
+    joint_turn_set_cheat_scale(obj, (char *)vars + 0x220, 10, 1, g_swamp_monster_smooth_target);
 }
 
 /* Oozla debris update. */
-extern int fast_dec_word_timer(void *);
-extern void DeleteMoby(void *);
-extern int FloatToInt(float);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern float g_debris_drift_scale __attribute__((sda));
 extern char g_coll_line_hit_point[];

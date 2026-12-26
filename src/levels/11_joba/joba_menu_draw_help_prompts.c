@@ -1,4 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 /* func_L11_00443940: the help-prompt HUD lines (labels 0x49/0x48, then a pulsing colour
  * from func_00283D38, the 0x4b line when the selection is nonzero and the first available
  * 0x4a entry after it). Twin of func_L02_003FDDE8.
@@ -6,7 +10,6 @@
  * the label copy); x3 is that draw's own x. The label_y dead-test helper, set-once constant
  * locals and func_00300A00's bank-preserving argument order (x before colour) are allowed by
  * owner rulings (2026-11-08/09). */
-#include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/pad.h"
@@ -26,18 +29,12 @@ typedef struct {
 extern u8 *g_help_prompt_table;
 extern float g_hud_label_y_param;
 extern int g_arena_progress_level;
-extern PadState g_pad_state;
 extern unsigned char g_item_slot_to_record[], g_game_flag_table[];
-extern WeaponRow g_item_l11_record_table[];
+extern WeaponRow g_weapon_l11_table[];
 /* The class pointer table is addressed through gp. */
 extern int *g_arena_challenge_table[] SDATA(D_L11_001B14F8);
-extern void gfx_append_draw_list_packet_c(void);
-extern void *image_table_find(u8 *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, float, int, float, float, float, float);
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
 extern int arena_get_challenge_flag_index(unsigned int);
-extern int flag_is_byte_set(void);
-extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern float g_help_prompt_label_scale __attribute__((sda));
 extern int g_help_prompt_label_x __attribute__((sda));
 extern int g_help_prompt_label_y __attribute__((sda));
@@ -112,7 +109,7 @@ void joba_menu_draw_help_prompts(Moby *moby, int enabled)
             if (!g_game_flag_table[arena_get_challenge_flag_index(g_arena_challenge_table[i][2])]) continue;
             if (i >= 11 && !flag_is_byte_set()) continue;
             if (i == 8) {
-                MenuRecord *choice = (MenuRecord *)&g_item_l11_record_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                MenuRecord *choice = (MenuRecord *)&g_weapon_l11_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                 if (!choice->enabled) continue;
             }
             label = image_table_find(g_help_prompt_table + 0x8710, 0x4a);

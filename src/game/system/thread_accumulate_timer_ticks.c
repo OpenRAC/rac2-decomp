@@ -1,6 +1,4 @@
-#include "ps2_hw.h"
 #include "common.h"
-#include "include_asm.h"
 
 /* Both accumulator words live in small data, so this file is built with -G8.
    They differ from program to program, so they carry no level. */

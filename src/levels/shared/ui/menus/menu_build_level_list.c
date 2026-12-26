@@ -1,10 +1,8 @@
-#include "names.h"
+#include "common.h"
 /* Build the menu rows in level order and select the current owner entry.
  * The +4 row field holds the level menu-data descriptor.
  * The list-pointer word is reloaded on every search step, as in retail.
  */
-#include "include_asm.h"
-#include "names.h"
 
 typedef struct { unsigned short id, kind; void *payload; unsigned short value, pad; } InitEntry12;
 extern int g_menu_entry_ids[];

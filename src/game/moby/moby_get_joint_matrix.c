@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,14 +24,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/moby.h"
 
-extern void scale_vector(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void vec_fast_helper_e(void *, unsigned long long);
-extern void FastVecScale(void *, void *, float);
 /* Builds a joint's position matrix and optional point list from the moby's animation data. Returns how many points it wrote. */
 int moby_get_joint_matrix(Moby *obj, char *m, char *out, int index) {
     char *class_data = obj->pclass;

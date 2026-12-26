@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern unsigned int g_dma_packet_cursor __attribute__((sda));
 extern char *g_fs_aa_buffer_table __attribute__((section(".sdata")));

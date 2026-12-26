@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawBeamSegmentsOrRibbonsVars {
@@ -14,14 +17,6 @@ extern char g_camera_l00_position[];
 extern char g_lightning_strand_points[];
 extern float g_clank_zapper_cone_angle __attribute__((sda));
 extern float g_clank_zapper_normal_length __attribute__((sda));
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void draw_world_quad(void *, int, int);
 extern void DrawRibbonWithHalo(void *, int, int, float, float, float, int, int, int);
 
 /* Draws two camera-facing beam segments outside the angle threshold,

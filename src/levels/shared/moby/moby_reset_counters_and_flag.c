@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/feltzin_projectile.h"
 #include "pvars/space_pickup_c.h"
 #include "pvars/space_pickup_d.h"
@@ -8,7 +9,15 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-#include "include_asm.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/ui.h"
+#include "game/audio.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyResetVars {
@@ -29,13 +38,6 @@ void moby_reset_counters_and_flag(Moby *moby)
     pvars->unk_1B8 = 0;
 }
 
-extern void vec_clear_128(void *target);
-
-extern void matrix_mul_vec3(void *a, void *b, void *c);
-
-extern void FastVecAdd(void *a, void *b, void *c);
-
-extern int part_l00_alloc_effect_slot_2(void *p, float, float, float, float, float);
 
 extern int g_wobbling_light_slot __attribute__((sda));
 
@@ -75,19 +77,12 @@ extern void func_426D98(int);
 
 extern int g_current_map_index;
 
-extern float fast_vec_dist(void *, void *);
 
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 
-extern float FastAddRotations(float, float);
 
 extern void slot_add_value_clamped(int, int);
 
-extern void resident_msg_box_init_localized(int, int, int);
-
-extern int snd_play_from_class_bank(int, int, char *, int);
-
-extern void DeleteMoby(void *);
 
 extern void glow_ring_draw_sprites(char *);
 
@@ -259,20 +254,10 @@ void space_pickup_home_and_reward_d(Moby *moby)
 }
 
 extern void stub_l05_empty(void *);
-extern int fast_dec_word_timer(void *);
-extern float vec_distance_xy(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int GetCollHitMaterial(void);
 extern void part_spawn_sprite_pair_burst(void *, int, u32, void *);
-extern float coll_project_point_on_segment(void *, void *, void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
 extern int coll_process_hit(void *, int, void *, void *, float);
-extern void QueueMobyImpact(void *, HitInfo *);
 extern void light_spot_add_nearby_object(void *);
-extern void gfx_add_draw_callback_third(void *, void *);
 extern void gfx_draw_energy_blast(void *);
 extern char g_projectile_target_pos[], g_camera_l05_state[];
 extern u8 *g_nearby_l05_mobys[];
@@ -374,14 +359,8 @@ finish:
     gfx_add_draw_callback_third(gfx_draw_energy_blast, moby);
 }
 
-extern void FastVecScale(void *, void *, float);
-extern int coll_test_point(void *, int, void *, float);
 extern void projectile_apply_impact_sparks(void *, void *, void *);
 extern void *part_spawn_shockwave_burst(void *, int, int, int, int, int, int, int, int, int, int, float);
-extern unsigned char *space_explosion_allocate_slot(void *, int, int);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern char *part_spawn_trailing_spark(void *, void *, int, int, int, int, float);
 extern float g_projectile_hit_radius_alt __attribute__((sda));
 extern float g_projectile_hit_radius_normal __attribute__((sda));
 extern char g_projectile_pos_scratch[], g_collision_l05_result[];
@@ -412,7 +391,7 @@ void UpdateProjectile(Moby *moby)
     Projectile4482Vars *pvars = moby->pvars;
     int hit;
     int i;
-    char *particle;
+    Particle *particle;
     float value;
     float angle;
     float radius;
@@ -484,15 +463,15 @@ void UpdateProjectile(Moby *moby)
         if (pvars->is_large) {
             particle = part_spawn_trailing_spark(trail_position, trail_velocity, 0x4FFF0040, 0x1FFF0040, 10, 1, 30000.0f);
             if (particle)
-                particle[2] = g_part_tex_l05_by_type[97][7];
+                particle->texture = g_part_tex_l05_by_type[97][7];
             particle = part_spawn_trailing_spark(trail_position, trail_velocity, 0x4FFF2040, 0x1FFF2040, 10, 1, 15000.0f);
         } else {
             particle = part_spawn_trailing_spark(trail_position, trail_velocity, 0x4F00FF20, 0x1F00FF20, 10, 1, 30000.0f);
             if (particle)
-                particle[2] = g_part_tex_l05_by_type[97][7];
+                particle->texture = g_part_tex_l05_by_type[97][7];
             particle = part_spawn_trailing_spark(trail_position, trail_velocity, 0x4F20FF20, 0x1F20FF20, 10, 1, 15000.0f);
         }
         if (particle)
-            particle[2] = g_part_tex_l05_by_type[97][7];
+            particle->texture = g_part_tex_l05_by_type[97][7];
     }
 }

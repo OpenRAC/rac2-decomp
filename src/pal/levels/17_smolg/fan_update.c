@@ -1,23 +1,16 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 /* func_PAL_L17_003D0B70, the PAL copy of func_L17_003CC850: the same C, where 1.0f / 60.0f becomes
    0.020000001f; 0.0011111112544313073f becomes 0.0015584417f; 0.0005555556272156537f becomes
    0.0007894737f. */
-#include "common.h"
 #include "pvars/fan.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern f32 FastSin(f32);
-
-
-
 extern f32 g_fan_var_value SDATA(D_L17_001B04BC);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 FastDiffRots(f32, f32);
-extern f32 FastCos(f32);
-extern f32 ApproachValue(void *, f32, f32);
-extern void add_vectors(void *, void *, void *);
 
 extern s32 coll_is_point_inside_bounds(u8 *obj, VecQuad *a1, f32 f1, f32 f2);
 void fan_l17_update_pal(Moby *obj)

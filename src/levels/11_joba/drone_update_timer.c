@@ -7,6 +7,14 @@
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 
 /* The actor object: position, stage and flags at fixed offsets, its state block behind `state`. */
 
@@ -76,33 +84,15 @@ typedef struct {
 extern int coll_process_hit(int, int, void *, int, float);
 extern void moby_queue_hit(void *, void *, int, float, float *, float *);
 extern Moby *g_damage_target_list[];
-extern int FloatToInt(float);
-extern HitRecord *moby_get_hit(void *, int, int);
-extern int moby_apply_damage_to_object(void *, void *, int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
 extern char g_camera_l11_position[];
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float fast_subtract_rotations(float, float);
-extern float math_random_signed_float_range(float, float);
-extern void gfx_add_draw_callback_third(void *, char *);
 
 extern void func_00282D30_2(char *dst, char *src, float scale);
-extern void moby_set_state(void *a0, int a1, int a2);
-extern void gfx_update_color_fade(void *a0, void *a1);
-extern void set_moby_color(void *a0, int a1, int a2, int a3);
 extern int coll_sweep_from_object(void *a0, void *a1, int a2, float f12, float f13, float f14,
                           int a3, int t0, int t1);
 extern void gfx_l11_draw_beam_strips();
 extern void gfx_l11_draw_billboard_flare();
 extern void joba_effect_spawn_quad();
-extern float fast_arc_tan(float a, float b);
-extern float math_random_float_range(float a, float b);
-extern float FastCos(float x);
-extern float FastSin(float x);
 
-extern void anim_start_blended(void *a0, int a1, int a2, int a3);
 
 extern void func_002A05A8(void *a0);
 
@@ -112,28 +102,11 @@ extern int arena_consume_waiting_fighter(char *p, int id);
 
 extern int weapon_select_aim_target(void *a0, int a1, int a2, int a3, float f12, float f13);
 
-extern void moby_set_controller_speed_limits(void *a0, float f12, float f13, float f14, float f15);
-
-extern s32 math_random_int_range(int a0, int a1);
-
-extern float math_random_angle(void);
-
-extern void gfx_draw_billboard_quad(void *a0, void *a1, void *a2, float f12, float f13,
-                          float f14, int a3);
-
-extern int part_spawn_damage_debris(void *a0, void *a1, void *a2, int a3);
 
 extern void func_002A0F48(void *a0);
 
-extern void gfx_add_draw_callback_first(void *a0, void *a1);
 
-extern void moby_init_child_from_parent(char *, char *);
-extern int IsPointInCuboid(void *, int);
-extern void transform_vector(void *, void *, void *);
 extern u8 *hoverbike_bomb_spawn(u8 *, u8 *, u8 *, float);
-extern float FastAddRotations(float, float);
-extern void FastVecScale(void *, void *, float);
-extern void *part_spawn_object_relative_particle(char *, void *, void *, void *, int);
 extern int g_l11_companion_record_index[] NOT_SDA __attribute__((sda));
 /* 64-byte records indexed by D_L11_001B089C[0]. */
 typedef struct { int unused; int flags; char pad[56]; } Entry61308;
@@ -169,29 +142,13 @@ extern L11AimVector g_camera_l11_state;
 
 extern void part_reset_quad_record_c(char *pkt);
 
-extern long long GetEffectTextureDescriptor(char *p);
-
-extern float vec_distance_xy(void *p, float *v);
-
-extern void euler_to_matrix(float *matrix, float *quat);
-
-extern void FastVecSub(float *out, float *a, float *b);
-
-extern void vec_scale_to_length(float *dst, float *src, float scale);
-
-extern void draw_world_quad(char *pkt, float *matrix, int mode);
-extern void snd_stop_voice(int index);
-
-extern int snd_play_from_class_bank(int index, int value, char *object, int kind);
 
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int,
                          int, int, int);
 
-extern void vec_clear_128(void *);
 
 extern int moby_spawn_linked(char *, int, float, float);
 
-extern SoundVoices g_sound_state;
 
 extern void fighter_reset_to_idle(Moby *);
 extern void fighter_update_lock_on(Moby *);

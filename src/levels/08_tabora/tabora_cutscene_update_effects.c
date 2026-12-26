@@ -6,6 +6,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
 
 
 typedef struct TaboraParticleData {
@@ -65,27 +69,7 @@ extern int g_frame_l08_counter MACRO_ADDR;
 extern float g_tabora_rotation_angles[4] MACRO_ADDR;
 extern float g_cutscene_rotation_speed_x __attribute__((sda));
 extern float g_cutscene_rotation_speed_y, g_cutscene_rotation_speed_z, g_cutscene_rotation_speed_w;
-extern void anim_start_startup_animations(void);
-extern void UpdateEquipmentPieces(void *);
-extern void math_store_angle_update_result(void *, void *, int, int, float);
 extern void moby_copy_group_word_to_members(void);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void euler_rotation_basis(void *, void *);
-extern float FastAddRotations(float, float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float math_fabs(float);
-extern int FastTweenColor(int, int, float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern void vec_random_direction(void *, float, float);
-extern void vec_add_random_offset(void *, float);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern TaboraParticle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, int, float, int);
 extern void SpawnTintedEffects(int, void *, int, int, void *, int, int, float, float, float, float);

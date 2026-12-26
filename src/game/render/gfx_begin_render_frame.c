@@ -1,6 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/math.h"
 /* Advances the stage cursor by 0x10, mirrors the clock, builds the view matrix and restarts the two render packets. */
-extern void FlushCache(int);
 extern void gfx_append_vif_unpack_data(unsigned int, void *, unsigned int);
 extern int g_vram_frame_base __attribute__((sda));
 extern int g_vram_cursor __attribute__((sda));
@@ -8,9 +10,6 @@ extern unsigned char *g_dma_packet_cursor __attribute__((sda));
 extern unsigned char *g_render_frame_cursor __attribute__((sda));
 extern char g_camera_eye_state[];
 extern int g_gfx_register_block_b[];
-extern void set_identity_matrix(float *);
-extern void FastVecScale(void *, void *, float);
-extern void multiply_matrix(char *, char *, char *);
 extern void func_002EF480(void);
 extern void gfx_build_render_list_markers(void);
 extern void gfx_write_register_with_sync(void *, unsigned int, unsigned int);

@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/particles.h"
 
 typedef int EffectWord __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } EffectVector __attribute__((aligned(16)));
@@ -10,22 +13,10 @@ typedef struct {
     unsigned long primitive, texture, mode, registers;
 } EffectPacket;
 typedef struct { u8 prefix[0x140]; EffectVector position; } EffectCameraView;
-extern unsigned long GetEffectTextureDescriptor(int);
-extern float math_random_float_range(float, float);
 extern int func_001163B0(void);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, void *, int);
 #define EFFECT_COPY(destination, source) (*(EffectWord *)(destination) = *(EffectWord *)(source))
 
 extern EffectCameraView g_twin_beam_camera_view;
-extern void gfx_l00_init_default_block(char *);
-extern void part_l00_draw_camera_facing_flash(void *, float *);
 
 /* Construct two camera-facing ribbons with independently sized end caps. */
 void gfx_l00_draw_twin_beam_ribbons(Moby *owner)

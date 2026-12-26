@@ -1,16 +1,8 @@
-#include "names.h"
-/* func_PAL_L04_0040B520, the PAL copy of func_L04_00407078: the same C, where wrap func_002A7878(60.0f, 120.0f) (({e}) * 5.0f + 2.0f) * 0.. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+/* func_PAL_L04_0040B520, the PAL copy of func_L04_00407078: the same C, where wrap func_002A7878(60.0f, 120.0f) (({e}) * 5.0f + 2.0f) * 0.. */
 #include "structs/moby.h"
-extern void euler_rotation_basis(void *, void *);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *, void *, float);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void vec_random_direction(void *, float, float);
 extern void func_002A0F48(void *);
 
 /* Spawns a debris piece moby of the given kind at a position, with random velocity, spin and lifetime where none is given (PAL: 50 Hz timings). */

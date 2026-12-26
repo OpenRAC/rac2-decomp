@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "pvars/falling_object2852.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,16 +12,12 @@ extern f32 g_falling_object_scale_blend __attribute__((sda));
 extern f32 g_falling_object_spin_rate __attribute__((sda));
 extern f32 g_falling_object_collision_radius __attribute__((sda));
 extern u8 *g_hit_l01_result __attribute__((nosda));
-extern void FastVecAdd(void *, void *, void *);
 extern void part_spawn_debris_burst_pal(void *);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern f32 level_get_water_height_pal(void);
 extern s32 coll_test_point(void *, s32, f32, s32);
 extern void part_l01_spawn_explosion_particles_pal(void *, void *);
 extern int coll_cast_object_line(s32, void *, void *, f32, f32, s32, s32, s32, s32);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void DeleteMoby(void *);
-extern void part_queue_ground_shadow(void *, f32);
 
 /* Updates a falling object. It drifts down while spinning and casts a shadow, then bursts into particles when it hits the ground or the water (PAL: 50 Hz rates). */
 void falling_l01_object_update_pal(Moby *moby) {

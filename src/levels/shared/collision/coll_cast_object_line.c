@@ -2,13 +2,11 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
 
 
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 /* Known 36-byte query fields; alignment supplies the measured 48-byte slot. */
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecScale(void *, void *, float);
 extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
 extern int CollLine(char *, char *, int, char *, void *);
 

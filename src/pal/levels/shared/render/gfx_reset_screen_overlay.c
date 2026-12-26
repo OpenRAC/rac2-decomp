@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 extern void func_002F0538(int);
 extern void func_002E7D48(int, int, int, int);
 extern unsigned int g_screen_overlay_color;

@@ -1,8 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/particles.h"
 /* func_PAL_L20_003A28D8, the PAL copy of func_L20_0039F968: the same C. */
 /* func_PAL_L20_003A28D8 is a unit of its own: the history-copy loop needs -frac2-mult-add-no-flatten
    (docs/build/compiler-notes.md) so its source cursor keeps retail's i*400 + (D - 16) grouping. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -12,14 +16,6 @@ typedef struct ElectricOrbUpdateTrailsVars {
     /* 0x04 */ u32 unk_04;
 } ElectricOrbUpdateTrailsVars;
 
-extern void FastVecScale(void *, const void *, float);
-extern void FastVecAdd(void *, const void *, const void *);
-extern int level_is_resident_flag_clear(void);
-extern void math_build_axis_angle_quat(void *, int, float);
-extern void vec_rotate_by_quaternion(void *, const void *, const void *);
-extern void vec_add_random_offset(float *, float);
-extern float FastVecLength(const void *);
-extern unsigned char *part_spawn_bluish_fade(void *, int, int, int);
 extern void gfx_draw_ribbon_strip(void *, int, int, int, unsigned int, unsigned int, unsigned int, unsigned int,
                              int, int, int, float, float, float);
 extern Vec4 g_orb_arm_vectors[][25];
@@ -43,7 +39,7 @@ void electric_orb_update_trails_pal(Moby *object) {
     int *counts = g_orb_trail_counts;
     unsigned char *level = g_orb_trail_levels;
     ElectricOrbUpdateTrailsVars *state = object->pvars;
-    unsigned char *particle;
+    Particle *particle;
     int j, last;
     float length, limit;
     FastVecScale(&offset, object->rot_rows[2], g_electric_trail_offset_scale);
@@ -87,14 +83,14 @@ void electric_orb_update_trails_pal(Moby *object) {
             particle = part_spawn_bluish_fade(tip, 8, 0, 1);
             if (particle) {
                 float size = g_electric_trail_size * 210000.0f;
-                *(unsigned int *)(particle + 4) = g_electric_particle_color | state->unk_04;
-                *(float *)(particle + 0xC) = size;
-                particle[2] = (*(unsigned char **)(level + 0xF8))[1];
+                particle->color = g_electric_particle_color | state->unk_04;
+                particle->size = size;
+                particle->texture = (*(unsigned char **)(level + 0xF8))[1];
             }
             particle = part_spawn_bluish_fade(tip, 8, 0, 1);
             if (particle) {
-                *(float *)(particle + 0xC) = g_electric_trail_size * 63000.00390625f;
-                *(unsigned int *)(particle + 4) = 0x407F7F7F;
+                particle->size = g_electric_trail_size * 63000.00390625f;
+                particle->color = 0x407F7F7F;
             }
         }
         gfx_draw_ribbon_strip(points, 25, 14, 14, g_electric_ribbon_color_a, g_electric_ribbon_color_a & 0xFFFFFF,

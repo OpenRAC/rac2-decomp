@@ -1,10 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
-extern int fast_dec_word_timer();
-extern int math_random_int_range(int, int);
 extern void value_set_and_smooth_pal(u8 *, u8 *, s32, s32, f32);
 extern u8 *g_swamp_patrol_positions __attribute__((sda));
 

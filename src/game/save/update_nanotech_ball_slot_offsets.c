@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_00313600: -G8 unit, so the two float scales are $gp reads. func_002ACEC0 has its
  * real prototype (the draft called it undeclared), and the loop indexes the two tables,
  * which strength reduction turns into retail's pointer pair and %hi registers. */
@@ -20,8 +21,6 @@ extern char g_nanotech_ball_slot_axes[];
 extern char g_nanotech_ball_slot_offsets[];
 extern float g_nanotech_slot_rotation_step __attribute__((sda));
 extern float g_nanotech_base_length __attribute__((sda));
-extern void vec_scale_to_length(void *, void *, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 
 /* Turns each of the eight nanotech ball slot offsets by one step around its axis and resets it
    to the ball's base length. */

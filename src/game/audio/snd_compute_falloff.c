@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,10 +23,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
-extern f32 IntToFloat();
-extern s32 FloatToInt(f32);
 
 /* Fades a sound volume from loud to quiet as the distance grows from the near limit to the far limit. */
 s32 snd_compute_falloff(s32 curve, f32 distance, f32 near_distance, f32 far_distance) {

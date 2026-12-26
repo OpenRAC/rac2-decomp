@@ -6,6 +6,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 extern float g_sweeper_bot_speed_fast SDATA(D_L03_001B1BA4) __attribute__((sda));
 extern float g_sweeper_bot_speed_slow SDATA(D_L03_001B1BA0) __attribute__((sda));
@@ -25,39 +29,25 @@ extern u8 *g_linked_effect_records[] __attribute__((sda));
 extern u8 *D_L03_001B2B0C_gp SDATA(D_L03_001B2B0C) __attribute__((sda));
 extern u8 *g_collision_hit_result NOT_SDA;
 extern void sweeper_bot_update_core_pal(void *);
-extern int IsPointInCuboid(void *,int);
 extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern float vec_distance_xy(void *,void *);
 extern int flag_set_second_pending(void *);
-extern float math_random_signed_float_range(float,float);
 extern int moby_dispatch_action_by_kind(void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern int PlayMobySound(int,int,void *);
 extern void part_spawn_explosion_with_sparks_pal(void *,void *,int,float,float);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
 extern void part_spawn_masked_debris_pal(void *,int,void *,float,float,float,float,int);
-extern int snd_play_from_global_bank(int,int,void *);
 extern void value_set_entry_by_index_pal(int,int);
 extern void SetDeathBits_pal(void *,int,int);
 extern void DeleteMoby(void *);
-extern int math_random_int_range(int,int);
 extern float math_random_float_range(float,float),math_random_angle(void),FastCos(float),FastSin(float);
 extern void path_clamp_move_to_area(void *,void *,void *,int,float);
 extern int flag_set_first_pending(void *),moby_l01_turn_toward_target_pal(void *,void *);
-extern float fast_arc_tan(float,float);
 extern int moby_start_effect_from_entry(void *,float);
 extern int fast_dec_word_timer(void *),flag_is_third_pending_set(void *);
 extern int enemy_aim_toward_target_pal(void *,void *,int,float,float,float);
 extern int moby_move_to_target_temp_limits_pal(void *,void *,int,float,float,float);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
-extern float coll_probe_ground_height_below(void *,int,float);
-extern int coll_test_point(void *,int,void *,float);
 extern void moby_set_flag_bit(void *,int),sweeper_bot_reset_delays_pal(void *);
 extern int moby_fuse_linked_objects(void *,void *,void *,int,int);
-extern void transform_vector(void *,void *,void *);
 extern int path_check_point_reached(void *);
 extern void sweeper_bot_update_warning_light_pal(void *);
 /* Updates the actor's combat and movement states, including hiding and respawning. */
@@ -89,7 +79,7 @@ void UpdateEndakoRespawningEnemy_pal(Moby *moby) {
         if(state->aim.found==1) {
             moby_set_state(moby,5,2);
             if(moby->next_seq) anim_start_blended_pal(moby,0,0,8);
-        } else if(vec_distance_xy(moby->position,(&g_hero.motion))>24.0f && state->idle_delay==0) moby_set_state(moby,1,0);
+        } else if(vec_distance_xy(moby->position,(g_hero.motion.pos))>24.0f && state->idle_delay==0) moby_set_state(moby,1,0);
         break;
     case 2:
         if(flag_set_second_pending(moby)) { float upper=D_L03_001B1B98_abs[1]; state->turn_side=math_random_signed_float_range(g_sweeper_bot_turn_range,upper)*0.017453294f; }
@@ -106,7 +96,7 @@ void UpdateEndakoRespawningEnemy_pal(Moby *moby) {
             FastVecAdd(&vec_a,&vec_a,moby->position);
             PlayMobySound(2,0,moby);
             part_spawn_explosion_with_sparks_pal(moby,&vec_a,-1,0.333f,0.0f);
-            FastVecSub(&vec_b,moby->position,(&g_hero.motion));
+            FastVecSub(&vec_b,moby->position,(g_hero.motion.pos));
             vec_b.f[2]=0;
             vec_scale_to_length(&vec_b,&vec_b,0.120000005f);
             part_spawn_masked_debris_pal(moby,31,g_effect_descriptor_default,3.0f,6.0f,3.0f,6.0f,255);
@@ -183,7 +173,7 @@ void UpdateEndakoRespawningEnemy_pal(Moby *moby) {
         angle=fast_arc_tan(state->aim.position[0]-moby->position[0],state->aim.position[1]-moby->position[1]);
         moby_start_effect_from_entry(moby,angle);
         enemy_aim_toward_target_pal(moby,state->aim.position,16,state->turn_side,-1.0f,-1.0f);
-        if(moby->state_time>50 && vec_distance_xy(moby->position,(&g_hero.motion))<scale*speed) {
+        if(moby->state_time>50 && vec_distance_xy(moby->position,(g_hero.motion.pos))<scale*speed) {
             moby_set_state(moby,6,-1);
             if(moby->next_seq!=1) anim_start_blended_pal(moby,1,0,8);
         }
@@ -221,7 +211,7 @@ void UpdateEndakoRespawningEnemy_pal(Moby *moby) {
                     coll_sweep_from_object(moby,&vec_b,0x10001,0,1,0,state->move.radius,2.0f,1.0f);
                     moby_fuse_linked_objects(moby,&vec_a,g_linked_effect_records[0]+state->home_cuboid*128+0x70,0,0);
                 } else {state->timer_2D8=((s32)math_random_int_range(10,20)*5+2)/6;}
-            } else if(vec_distance_xy((&g_hero.motion),state->home)>5.0f) {
+            } else if(vec_distance_xy((g_hero.motion.pos),state->home)>5.0f) {
                 moby_set_flag_bit(moby,0);sweeper_bot_reset_delays_pal(moby); state->reaction.flags=0;state->info.health=(float)state->info.max_health;
                 moby_set_state(moby,9,-1);
                 moby->flags=(moby->flags&0xffbe)|0x1000;moby->collision=moby->pclass->collision;

@@ -1,10 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern void part_kill(char *);
-extern int FloatToInt(float);
-extern int fast_dec_word_timer(char *);
-extern float FastAddRotations(float, float);
 extern int g_particle_fade_lifetime __attribute__((sda));
 
 /* func_PAL_002BC6A0, the PAL copy of func_002BBA38: the same C, with the frame count scaled to 50 Hz. */

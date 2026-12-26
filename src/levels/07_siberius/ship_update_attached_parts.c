@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -16,7 +15,6 @@ extern void func_3152C0(void *,void *);
 extern void func_317618(void *,void *,void *,void *);
 extern void func_313DD8(void *,f32,f32);
 extern void func_355188(s32);
-extern SoundVoices g_sound_state;
 typedef struct { f32 v[4]; } Vec;
 extern Vec g_ship_attach_offsets_left[2] __attribute__((sda));
 extern Vec g_ship_attach_offsets_right[2] __attribute__((sda));
@@ -27,7 +25,8 @@ void ship_update_attached_parts(Moby *moby)
  f32 mat[16],oldpos[4],oldrot[4],delta[4],rot[4];
  SiberiusShipVars *vars=moby->pvars;
  Moby *child;
- u8 *part_vars,*sound;
+ u8 *part_vars;
+ VoicePoolRow *sound;
  s32 i,sound_id,side;
  Moby *attachment;
  u8 *new_part_vars;
@@ -80,7 +79,7 @@ void ship_update_attached_parts(Moby *moby)
     sound_id=vars->sound_id;
     if(sound_id!=-1) {
      sound=VOICE_ROW(sound_id);
-     if((u8 *)((VoicePoolRow *)sound)->voice.moby==moby && ((VoicePoolRow *)sound)->voice.state) func_355188(sound_id);
+     if((u8 *)sound->voice.moby==moby && sound->voice.state) func_355188(sound_id);
     }
     vars->sound_id=-1;
     attachment->in_view=0;

@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 
 void func_0027C540_3(long);
 void func_0027C660_3(void);
@@ -89,7 +89,6 @@ return_value:
 }
 
 extern void SetupGifPaging(int a);
-extern void DoGifPaging(void);
 extern void module_l00_call_handler_19(void);
 
 /* Sets up GIF paging, runs one level module handler, finishes paging and returns zero. */

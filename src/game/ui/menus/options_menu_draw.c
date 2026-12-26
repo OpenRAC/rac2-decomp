@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/ui.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/math.h"
 
 /* func_002D3FA0 (2,468 bytes, 28 places): the options page with three rectangles and labels.
  * Own unit: -O2 -G8 -ffunction-sections -fno-gcse -frac2-frame-pointer-liveness -frac2-la-fp-const-first
@@ -22,23 +26,11 @@ extern float g_hud_scale[] __attribute__((sda));
 typedef struct { unsigned char bytes[16]; } MenuCorners;
 extern MenuCorners g_options_menu_corners;
 extern char g_str_two_string_fmt[];
-extern int math_ping_pong_blend_values(int, int, int, int, int);
-extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
-extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
-extern int GetIconFrame(int, int);
-extern void hud_draw_sprite_gradient(int, int, int, int, int, MenuCorners *);
-extern void hud_draw_sprite(int, int, int, int, int, int);
-extern char *GetLocalizedString(int);
-extern int text_draw_centered_medium(int, int, unsigned long long, char *, int);
-extern int text_draw_centered_small(int, int, unsigned long long, char *, int);
 extern int sprintf(char *, char *, ...);
 extern void DrawPreviewChoiceIcon(int, int);
-extern void gfx_set_scissor_clamped(int, int, int, int);
 extern void DrawMobysSetup(void), mem_fill_scratch_area(void), mem_save_scratch_area(void);
 extern void tex_upload_object_textures(char *, int), mem_restore_scratch_area(void);
-extern int tex_run_upload_and_setup(void);
-extern void render_environment_mapped_object(char *);
 extern void SetupGifPaging(int), DoGifPaging(void);
 extern UiState *g_ui[] __attribute__((sda));
 extern int g_hud_mode;

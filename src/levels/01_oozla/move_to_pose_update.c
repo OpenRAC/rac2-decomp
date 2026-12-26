@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 /* func_L01_00405300, in a unit of its own: retail reaches its globals with
    assembler macro loads (-mno-split-addresses), which keep its branches from
@@ -32,13 +35,6 @@ extern AttachObject *g_moby_l01_table __attribute__((sda));
 extern PoseRecord *g_swamp_patrol_positions MACRO_ADDR;
 extern unsigned char g_hero_input_enabled[];
 extern unsigned char g_hero_override_flag[];
-extern float FastCos(float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_move_angle_toward_target(float, float, float);
-extern void moby_set_state(void *, int, int);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Eases into its table pose once its command byte is set, its linked moby is
    missing or dying (state 0xFE/0xFD), D_001A7B0B is clear or D_001A7B2A set;
@@ -86,6 +82,6 @@ void move_to_pose_update(Moby *moby)
     }
     if (moby->state < 3) {
         FastVecSub(delta, moby->position, position);
-        mat_combine_and_store(p->track, delta, rotation, moby->rot);
+        moby_ride_from_poses(p->track, delta, rotation, moby->rot);
     }
 }

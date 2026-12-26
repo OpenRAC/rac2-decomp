@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* Decodes the map screen occlusion data into the destination, using the compressed method when the first bit of the source is set. */
 void map_decode_occlusion(char *destination, unsigned char *source, int argument)

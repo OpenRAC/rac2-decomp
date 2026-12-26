@@ -2,6 +2,10 @@
 #include "pvars/tribe_fighter.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/animation.h"
 
 extern u8 g_barlow_trigger_started;
 extern u8 g_barlow_start_trigger_data;
@@ -11,9 +15,6 @@ extern u8 *g_linked_record_table[] __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u8 g_request_l04_queue[];
 extern u8 g_camera_l04_position[];
-extern f32 fast_vec_dist(void *, void *);
-extern f32 IntToFloat(int);
-extern f32 math_fabs(f32);
 extern u8 g_str_linked_groups_debug_a[];
 extern u8 g_str_linked_groups_debug_b[];
 extern u8 g_barlow_l04_path_points_a[] __attribute__((sda));
@@ -54,16 +55,7 @@ extern u8 g_barlow_l04_path_points_b_2[];
 extern f32 func_30F468(f32 a, f32 b);
 extern f32 func_30FE88(f32 a, f32 b);
 extern f32 func_30FE40(f32 a, f32 b);
-extern float FastVecLength(void *);
-extern void FastVecSub(void *, void *, void *);
-extern int ComputeRegionRouteHeading(void *, void *, void *, void *, int, void *, void *, f32, f32);
 extern f32 math_approach_target_with_direction_mode(void *, f32, f32, f32, f32, void *, int);
-extern f32 FastDiffRots(f32, f32);
-extern float math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
-extern f32 ApproachValue(f32 *, f32, f32);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern int moby_move_over_ground(void *, void *, void *, f32, f32, f32, f32, int);
 
 /* Walks the object toward a target point while turning to face it. Returns 1 once it has
    arrived or has been stuck too long (PAL: 50 Hz rates). */
@@ -108,7 +100,6 @@ int saur_beast_walk_to_target_pal(Moby *object, void *target, f32 desired_headin
 
 extern void gfx_update_color_fade_pal(char *object, char *p);
 extern int FastDecTimer(char *p);
-extern void moby_update_eased_node(char *object, char *p, int kind, float f12, float f13);
 extern void value_set_and_smooth_pal(char *object, char *p, int kind, int a3, float f12);
 
 /* re-arms the object's two guard nodes and restarts its measurement window */
@@ -121,7 +112,7 @@ void saur_beast_prepare_two_stage_anim_pal(Moby *object)
     FastDecTimer(&vars->info.hit_timer);
     if (object->state_time <= 0xFFFE)
         object->state_time = object->state_time + 1;
-    moby_update_eased_node(object, &vars->joint4_turn, 4, 0.0432f, 0.43200004f);
+    joint_turn_update(object, &vars->joint4_turn, 4, 0.0432f, 0.43200004f);
     value_set_and_smooth_pal(object, &vars->joint4_turn, 4, 1, 3.5f);
 }
 

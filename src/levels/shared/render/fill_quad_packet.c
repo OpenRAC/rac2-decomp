@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/render.h"
 
 typedef struct QuadPacket {
     VecQuad vertices[4];
@@ -7,7 +8,6 @@ typedef struct QuadPacket {
     f32 uv[4][2];
     long state70, state78, state80, state88;
 } QuadPacket;
-extern void gfx_init_quad_packet_state(QuadPacket *, int, int, int);
 /* Initializes a textured quad packet and fills in its four texture coordinates and vertices,
    giving every corner the same color. */
 void FillQuadPacket(QuadPacket *packet, int texture, int color, f32 (*uv)[2], VecQuad *vertices, int flags) {

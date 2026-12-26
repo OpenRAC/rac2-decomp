@@ -1,7 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
 /* func_PAL_L00_004266C8, the PAL copy of func_L00_004212B8: the same C, where the 15 and 16 frame limits
    become 12 and 13 and the timers are scaled by (D * 5 + 2) / 6. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -29,15 +31,7 @@ typedef struct {
     s16 hEC;
     s16 hEE;
 } Ctl;
-extern int coll_test_point(void *, int, void *, float);
 extern int FastDecTimer(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float FastVecLength(void *);
 extern void hero_copy_vector_to_out(void *, void *);
 extern int cam_resolve_position(void *, int);
 extern float cam_compute_signed_angle_to_point(void *, float);
@@ -55,10 +49,10 @@ extern float g_cam_follow_lerp_factor __attribute__((sda));
 extern char g_camera_move_state[];
 /* Works out where the follow camera wants to be: blends the stored offsets, in a state-dependent way,
    into the hero-relative position (PAL: 50 Hz timings). */
-void cam_follow_compute_position_pal(char *moby, void *out)
+void cam_follow_compute_position_pal(Camera *moby, void *out)
 {
     float move_vec[4], tmp[4];
-    Ctl *ctl = (Ctl *)(*(char **)(moby + 0x70) + 0x60);
+    Ctl *ctl = (Ctl *)(moby->state_buf + 0x60);
     CameraFollow *cam = g_camera_move_state;
     char *axis;
     char *proj;
@@ -108,8 +102,8 @@ void cam_follow_compute_position_pal(char *moby, void *out)
             {
                 FollowCameraState *o;
                 int t;
-                qcopy(moby + 0x40, moby);
-                o = *(char **)(moby + 0x70);
+                qcopy(moby->type_data, moby);
+                o = moby->state_buf;
                 t = (g_camera_default_frame_count * 5 + 2) / 6;
                 { char *m = &o->view;
                 *(s16 *)m = t;
@@ -159,7 +153,7 @@ void cam_follow_compute_position_pal(char *moby, void *out)
         case 7:
             {
                 lerp_vector(ctl->a10, ctl->a30, ctl->a20, (float)ctl->tD4 * ctl->rCC);
-                if (ctl->fD7 == 0 && coll_test_point(moby + 0x30, 0x12, 0, 0.2f) != 0) {
+                if (ctl->fD7 == 0 && coll_test_point(moby->pos, 0x12, 0, 0.2f) != 0) {
                     qcopy(ctl->a30, ctl->a10);
                     ctl->fD7 = 1;
                 }

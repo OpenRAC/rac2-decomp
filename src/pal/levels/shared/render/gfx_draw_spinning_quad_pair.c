@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 typedef struct { float x, y, z, w; } RotorVector __attribute__((aligned(16)));
 typedef struct { RotorVector rows[4]; } RotorMatrix;
@@ -18,15 +21,6 @@ extern int g_game_l00_mode MACRO_ADDR;
 extern int g_frame_l00_counter MACRO_ADDR;
 extern RotorVector g_spinning_quad_rotors[] MACRO_ADDR;
 extern RotorVector D_L00_001AF7C0_gp[] SDATA(D_L00_001AF7C0) __attribute__((sda));
-extern float square_root(float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float IntToFloat(int);
-extern float FastNormalizeAngle(float);
-extern void euler_to_matrix(void *, void *);
-extern void multiply_matrix(void *, void *, void *);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
 
 /* Draws a pair of crossed, spinning textured quads at the object, turned along its direction. */
 void gfx_draw_spinning_quad_pair_pal(Moby *object)

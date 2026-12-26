@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/ui.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,9 +23,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
-extern void update_moby_animation_state(s8 *);
 
 /* Starts an animation on an object right away, with no blending. */
 void anim_start_immediate(s8 *moby, s32 animation, s32 frame) {

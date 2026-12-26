@@ -1,19 +1,13 @@
 #include "common.h"
 #include "pvars/leader.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/render.h"
 
-extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
-extern void moby_scale_owner_words_by_angles(void *, void *, void *, float, float, float);
-extern f32 ApproachValue(void *, float, float);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
 extern float math_approach_target_with_direction_mode(void *, void *, float, float, float, float, int);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastAddRotations(float, float);
 extern void part_l18_spawn_exhaust(void *, void *);
-extern void gfx_add_draw_callback_third(void *, void *);
 extern void gfx_draw_beams_both_tables(void *);
 extern u8 *g_moby_l18_table;
 extern float g_leader_yaw_blend __attribute__((sda));
@@ -43,19 +37,19 @@ void leader_steer(Moby *moby, int turn, int tilt)
 
     if (turn) {
         if (moby->state == 2)
-            math_update_wrapped_angle_offset(moby, &vars->bob_phase, &vars->bob_offset, g_leader_roll_blend,
+            moby_bob(moby, &vars->bob_phase, &vars->bob_offset, g_leader_roll_blend,
                           g_leader_yaw_limit * 0.00029088824f, -1.0f);
         else
-            math_update_wrapped_angle_offset(moby, &vars->bob_phase, &vars->bob_offset, g_leader_yaw_blend,
+            moby_bob(moby, &vars->bob_phase, &vars->bob_offset, g_leader_yaw_blend,
                           g_leader_yaw_limit * 0.00029088824f, -1.0f);
     }
     if (tilt) {
         if (moby->state == 2)
-            moby_scale_owner_words_by_angles(moby, &vars->roll_phase, &vars->pitch_phase, g_leader_roll_scale,
+            moby_wobble(moby, &vars->wobble_phase, &vars->wobble_turn, g_leader_roll_scale,
                           g_leader_pitch_limit * 0.00029088824f,
                           g_leader_pitch_rate * 0.00029088824f);
         else
-            moby_scale_owner_words_by_angles(moby, &vars->roll_phase, &vars->pitch_phase, g_leader_pitch_blend,
+            moby_wobble(moby, &vars->wobble_phase, &vars->wobble_turn, g_leader_pitch_blend,
                           g_leader_pitch_limit * 0.00029088824f,
                           g_leader_pitch_rate * 0.00029088824f);
     } else {

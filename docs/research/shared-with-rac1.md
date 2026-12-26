@@ -104,6 +104,19 @@ The flag bits both constructors set are the same: 0x1, 0x2, 0x4, 0x10, 0x40 and 
 
 `include/structs/moby.h` holds this record. A field nobody has confirmed here is `unk_XX` in it.
 
+### Records that did not change
+
+These records have the same layout in both games. The names in RAC2 come from rac1-decomp.
+
+| Record | Used for |
+|---|---|
+| `Knockback` | How a moby is thrown and comes to rest |
+| `MobyRide` | What the hero gets from a moby that he stands on |
+| `JointTurn` | A joint that turns on its own, such as a big head |
+| `SwingshotNodeVars` | The first 0x38 bytes are RAC1's `SwingTargetVars` |
+| `PadState` | The controller |
+| `g_cheats` | The cheats: big heads and mirrored levels |
+
 ## Particles
 
 A particle is 64 bytes in both games, and the first half is laid out the same: `type` 0x00, `texture`

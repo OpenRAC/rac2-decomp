@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
+#include "game/audio.h"
+#include "game/render.h"
 
 typedef struct { float x, y; } MenuListPosition;
 typedef struct { unsigned int values[4]; } MenuColourQuad;
@@ -7,7 +10,6 @@ typedef struct { int x0, x1, y0, y1; } MenuClipRectangle;
 
 
 extern const int g_menu_list_visible_rows_limit __attribute__((sda));
-extern int snd_play_from_global_bank(int, int, void *);
 
 /* Moves the menu list cursor up or down when the player presses the direction buttons, scrolls smoothly, and works out which entries are on screen. */
 int item_list_update(UiItemList *self, int flags)
@@ -78,9 +80,6 @@ extern MenuClipRectangle g_menu_clip_rect MACRO_ADDR;
 extern MenuClipRectangle menuClipGP SDATA(D_001B23B0);
 extern int g_screen_width MACRO_ADDR, g_screen_height MACRO_ADDR;
 extern int screenWidthGP SDATA(D_001A7340);
-extern void gfx_set_scissor_clamped(int, int, int, int);
-extern int GetIconFrame(int, int);
-extern void hud_draw_sprite_gradient(int, int, int, int, int, int *);
 
 /* Draws the visible entries of a menu list with their icons, fading them out toward the top and bottom edges. */
 void item_list_draw(UiItemList *object)

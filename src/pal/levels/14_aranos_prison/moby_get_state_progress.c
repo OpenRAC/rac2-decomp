@@ -5,6 +5,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosMobyGetVars {
@@ -18,9 +21,7 @@ typedef struct AranosMobyGetVars {
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern Collision g_projectile_l14_collision;
-extern WeaponRow g_item_l14_materials[];
-extern float math_random_float_range(float, float);
-extern void FastVecAdd(void *dst, void *a, void *b);
+extern WeaponRow g_weapon_l14_table[];
 /* func_L14_00304190 is defined in L14_00304190-zp.c (it clears a stack vector with por, which needs -frac2-zero-ti-por). */
 
 /* func_L14_00304280 lives in the -g8 sibling file (it reaches a global through $gp). */
@@ -50,17 +51,9 @@ extern MobList g_l14_mob_list;
 
 /* func_L14_003CB4D8 is defined in L14_003CB4D8-g8.c. */
 
-extern void matrix_from_basis_rows(void *dst, void *src);
-
-extern void FastVecSub(void *dst, void *a, void *b);
 
 extern void vec_transform_by_object_or_given(void *a, void *b, void *c, void *d);
 
-extern float math_fabs(float a);
-
-extern void matrix_mul_vec3(void *dst, void *a, void *mtx);
-
-extern void FastVecAdd(void *dst, void *a, void *b);
 
 extern void entity_apply_corrected_pos(char *e, void *v);
 
@@ -81,8 +74,6 @@ extern int g_group_link_limit __attribute__((sda));
 
 /* func_L14_003DDD38 is defined in L14_00304190-g8.c (it reaches D_L14_001B259C through $gp). */
 
-extern SoundVoices g_sound_state;
-extern int flag_set_first_pending(char *self);
 /* A lift that travels between its start height (0x68) and its target (0x64): state 0 sets it
    up, state 1 waits for the hero (or a trigger) and starts it with its travel sound, states 2
    and 3 ease it up and down and stop the sound on arrival. Riders follow its movement. */
@@ -92,17 +83,9 @@ extern int flag_set_first_pending(char *self);
 
 /* func_L14_003DF100 lives in the -g8 sibling file (its calls pass floats, so it needs real prototypes). */
 
-extern float math_fabs(float a);
-
-extern void matrix_from_basis_rows(void *dst, void *src);
-
-extern void FastVecSub(void *dst, void *a, void *b);
 
 extern void vec_transform_by_object_or_given(void *a, void *b, void *c, void *d);
 
-extern void matrix_mul_vec3(void *dst, void *a, void *mtx);
-
-extern void FastVecAdd(void *dst, void *a, void *b);
 
 extern void entity_apply_corrected_pos(char *e, void *v);
 
@@ -157,7 +140,6 @@ float moby_get_state_progress_pal(Moby *moby) {
    entries (D_00188660, 0x70 bytes each) - a new one when the entry it holds is not its
    own or is free - and turns half a degree; at the end it releases the entry it holds
    when the entry is its own and in use, and forgets it either way. */
-extern int flag_set_first_pending(char *self);
 extern void AdvanceRingState(char *self);
 extern void moby_clear_linked_flag(char *self);
 extern void moby_send_colors_to_linked(char *self);
@@ -190,6 +172,5 @@ void moby_send_colors_to_linked(char *arg0);
 
 void moby_set_child_fade_colors(char *self);
 
-extern float math_random_float_range(float, float);
 /* Resets the record: the four axis pairs, the flags and the packed word. */
 /* func_L14_003F0F38 lives in the -g8 sibling file (it reaches a global through $gp). */

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/ui.h"
 
-extern void update_moby_animation_state(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 
 /* Makes the weapon object copy the hero's current swing animation, or go back to idle (PAL). */
@@ -12,7 +12,7 @@ void weapon_sync_anim_to_hero_pal(Moby *target)
     int state;
     Moby *source;
     int old_state;
-    if (globals->state.current == 0x37) {
+    if (globals->state.current == HERO_STATE_CRANK) {
         source = (unsigned char *)globals->moby;
         old_state = source->next_seq;
         state = 0xB;
@@ -23,10 +23,10 @@ void weapon_sync_anim_to_hero_pal(Moby *target)
             target->seq = state;
             target->next_seq = state;
             target->anim_time = globals->moby->anim_time;
-            target->frame = ((unsigned char *)globals->moby)[0x40];
-            flag = ((unsigned char *)globals->moby)[0x41];
+            target->frame = globals->moby->frame;
+            flag = globals->moby->next_frame;
             target->next_frame = flag;
-            if (((unsigned char *)globals->moby)[0x42] != ((unsigned char *)globals->moby)[0x43])
+            if (globals->moby->seq != globals->moby->next_seq)
                 target->frame = flag;
             update_moby_animation_state(target);
         } else anim_start_blended_pal(target, state, 0, 6);

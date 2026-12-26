@@ -1,7 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-
-extern int option_list_get_selected(char *object);
+#include "common.h"
+#include "game/ui.h"
 
 /* Returns the selected index of the sub-object at +16. */
 int sub_object_get_value_near_pal(char *object)

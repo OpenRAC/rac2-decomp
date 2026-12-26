@@ -1,9 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+
 extern void SetupGifPaging(long);
 extern void level_l00_call_module_handler_7_pal(void);
-extern void DoGifPaging(void);
 
 /* Runs GIF paging around module handler 7, then returns zero. */
 int setup_l00_gif_paging_handler_7_pal(void)
@@ -13,7 +12,6 @@ int setup_l00_gif_paging_handler_7_pal(void)
   DoGifPaging();
   return 0;
 }
-
 
 
 extern void level_l00_call_module_handler_6_pal(void);

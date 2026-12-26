@@ -24,8 +24,8 @@ extern void mpeg_copy_counter(void *);
 
 /* rac1-decomp src/core/0012AC80.c: func_0012BB98 */
 /* Tells whether the video decoder has not decoded any picture yet. */
-int mpeg_has_no_pictures_decoded(void *mpeg) {
-    return ((Wrapper *)mpeg)->obj->unk004 == 0;
+int mpeg_has_no_pictures_decoded(Wrapper *mpeg) {
+    return mpeg->obj->unk004 == 0;
 }
 
 /* rac1-decomp src/core/0012AC80.c: func_0012BBA8 */

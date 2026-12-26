@@ -1,20 +1,13 @@
-#include "names.h"
-/* Follows the attached target (two target kinds) and eases the object toward the computed position. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+/* Follows the attached target (two target kinds) and eases the object toward the computed position. */
 #include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 /* The object table pointer: $gp-relative in delay slots, lui/lw in ordinary flow. */
 extern char *g_moby_l01_table MACRO_ADDR;
-extern float vec_distance_xy(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void clamp_vector_length(void *, void *, float);
-extern void matrix_from_basis_rows(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 /* Keeps the object near the thing it is attached to, easing it toward a spot beside that target each frame. */
 void moby_follow_attached_target(Moby *object)
 {

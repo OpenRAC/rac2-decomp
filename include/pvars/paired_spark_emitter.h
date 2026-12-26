@@ -9,8 +9,8 @@
  */
 typedef struct PairedSparkEmitterVars {
     /* 0x00 */ f32 bob_offset;
-    /* 0x04 */ f32 roll_phase;
-    /* 0x08 */ f32 pitch_phase;
+    /* 0x04 */ f32 wobble_phase;
+    /* 0x08 */ f32 wobble_turn;
     /* 0x0C */ f32 bob_phase;
     /* 0x10 */ s32 timer;
     /* 0x14 */ u8 pad_14[0x4];

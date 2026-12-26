@@ -1,6 +1,13 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 /* func_L16_002F60B8 has a unit of its own (-G8, the quadword copy profile, gcse on): retail
    keeps the scene's %hi in $s7 for the whole body and adds %lo at each use, which is gcse's
@@ -31,22 +38,7 @@ extern SceneEffectTransform g_camera_l16_position;
 extern char g_particle_template[] __attribute__((sda));
 typedef struct { unsigned char prefix[0xD4]; u8 *material; } SceneEffectMaterial;
 extern SceneEffectMaterial g_part_tex_l16_by_type;
-extern void anim_start_startup_animations(void);
-extern void UpdateEquipmentPieces(char *);
-extern void math_store_angle_update_result(char *, float *, int, int, float);
-extern int subtract_integer_with_clamp(int);
-extern void moby_transform_joint_point(char *, int, char *);
-extern void transform_vector(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_below(int);
-extern char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern void moby_init_child_from_parent(char *, char *);
-extern void moby_set_light_color(void *, int);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, u8);
-extern void DeleteMoby(char *);
 
 /* Updates the boss room scene each frame and spawns the smoke and flash effects at the key moments. */
 void snivelak_room_scene_update(void)
@@ -89,7 +81,7 @@ void snivelak_room_scene_update(void)
             do {
                 int random;
                 float scale;
-                char *particle;
+                Particle *particle;
                 randomPosition[0] = position.f[0] + math_random_signed_float_range(0.0f, 0.05f);
                 randomPosition[1] = position.f[1] + math_random_signed_float_range(0.0f, 0.05f);
                 randomPosition[2] = position.f[2] + math_random_signed_float_range(0.0f, 0.05f);
@@ -98,7 +90,7 @@ void snivelak_room_scene_update(void)
                 part_spawn_gravity_fade(randomPosition, g_particle_template, 20, 0x808080, random, 127, 0, scale, scale, 0.0f, 0);
                 scale = 273000.0f;
                 particle = part_spawn_gravity_fade(&position, g_particle_template, 30, 0x406080, random, 16, 0, scale, scale, 0.0f, 0);
-                if (particle) particle[2] = *g_part_tex_l16_by_type.material;
+                if (particle) particle->texture = *g_part_tex_l16_by_type.material;
                 FastVecAdd(&position, &position, step);
                 particleIndex--;
             } while (particleIndex >= 0);

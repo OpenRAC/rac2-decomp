@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs.h"
+#include "game/gameplay.h"
 #include <stdarg.h>
 
 extern int r1_func_0011B2F8();
@@ -92,7 +93,6 @@ int iop_loadfile_buffers_equal(void) {
 
 extern int g_iop_loadfile_state;
 extern char g_iop_loadfile_state_2[];
-extern void *memset(void *, int, int);
 
 /* Marks the module loader as not ready and clears its saved buffer. */
 int iop_loadfile_reset_state(void) {

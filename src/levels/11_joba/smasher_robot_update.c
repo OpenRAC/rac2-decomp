@@ -3,48 +3,26 @@
 #include "structs/hero.h"
 #include "pvars/smasher_robot.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/collision.h"
+#include "game/hero.h"
 extern int g_enemy_ai_frozen;
 extern void smasher_robot_update_aim_and_init(char *);
-extern void moby_set_state(char *, int, int);
-extern void anim_start_blended(char *, int, int, int);
-extern int math_random_int_below(int);
-extern void FastVecSub(void *, void *, void *);
-extern float vec_get_heading_angle(char *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern int flag_set_second_pending(char *);
-extern int flag_set_first_pending(char *);
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern char *arena_get_center_point(int);
 extern int arena_is_point_in_polygon(int, void *);
 extern void smasher_robot_pick_wander_point(char *, void *);
 extern void smasher_robot_start_turn_around(char *);
-extern int moby_l01_turn_toward_target(char *, void *);
-extern int moby_aim_at_target_offset(char *, void *);
-extern int moby_step_at_own_position_factor(char *, float);
-extern int moby_step_controller(char *, void *, float);
 extern int enemy_aim_at_group_entity_in_cone_b(char *);
-extern int moby_turn_toward_target_and_step(char *, void *, float);
-extern int coll_update_controller(char *, void *, void *);
-extern float moby_get_anim_value(char *);
 extern int coll_test_hit_at_bone(char *, int, float, float, int, float, int, int, int);
 extern void gfx_add_draw_callback_first(void (*)(char *), char *);
 extern void joba_submit_scene_effect_params(char *);
 extern void smasher_robot_advance_arm_history(char *);
 extern int coll_check_move_to_point(char *, void *);
-extern int moby_dispatch_action_by_kind(char *, void *);
-extern void moby_set_anim_type_three(char *, int, int);
 extern void smasher_robot_deactivate(char *);
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void mat_get_euler_angles(void *, void *);
-extern int hero_set_control_motion_and_step(char *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void get_moby_joint_matrices(char *, int, void *, void *);
-extern void moby_rotate_about_point(char *, void *, float, float, float);
-extern void euler_rotation_basis(void *, void *);
 extern void smasher_robot_finish_frame(char *);
 
 /* Per-frame update of the Joba smasher robot (moby class 3535): it patrols, chases the hero, smashes with its arms and flies off when destroyed. */

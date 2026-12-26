@@ -503,7 +503,7 @@
 #define g_hero_state_params                 D_L03_00262290
 #define g_hero_l03_float_sequences          D_L03_00262420
 #define g_level_data_buffer                 D_L03_00262610
-#define g_item_l03_record_table             D_L03_00266DA0
+#define g_weapon_l03_table                  D_L03_00266DA0
 #define g_help_voice_state                  D_L03_00282078
 #define g_str_sky_scroll_data               D_L03_00282D40
 #define g_menu_choice_callback              D_L03_0028B810
@@ -680,7 +680,7 @@
 #define endako_boss_update                  func_L03_003F4638
 #define endako_boss_update_damage           func_L03_003F5590
 #define endako_boss_move_along_path         func_L03_003F5B70
-#define endako_boss_update_helpers          func_L03_003F6080
+#define endako_boss_update_parts            func_L03_003F6080
 #define endako_boss_update_attachment       func_L03_003F6158
 #define boss_choose_next_behaviour          func_L03_003F62C8
 #define endako_boss_pick_pose               func_L03_003F6458
@@ -748,7 +748,7 @@
 #define moby_set_packed_fields              func_L03_0042B908
 #define entity_age_and_blend                func_L03_0042B930
 #define global_record_reset                 func_L03_0043AC40
-#define effect_start_scaled_if_set          func_L03_0043AC78
+#define cam_apply_target_offset             func_L03_0043AC78
 #define timer_tick_countdown                func_L03_0043ACD8
 #define cam_update_aim_target_candidate     func_L03_0043AD30
 #define util_return_zero                    func_L03_0043AF30

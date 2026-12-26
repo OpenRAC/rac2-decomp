@@ -8,7 +8,6 @@
 
 extern s32 g_music_volume;
 extern s32 g_effects_volume;
-extern SoundVoices g_sound_state;
 
 /* Sets the starting volume of each of the six sound groups. */
 void snd_set_default_group_volumes(void)

@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/gameplay.h"
 
 extern char g_hud_float_params[];
 extern int g_input_block_flag;
 extern char *g_bolt_counter_base;
 extern int g_radial_menu_layout_x __attribute__((sda));
 extern int g_radial_menu_layout_y __attribute__((sda));
-extern void UpdateViewContext(void);
 extern unsigned int hud_get_ring_icon_alpha(void *);
 extern void radial_menu_layout_items(void *, int, int, int);
 extern void menu_noop_hook(void *);

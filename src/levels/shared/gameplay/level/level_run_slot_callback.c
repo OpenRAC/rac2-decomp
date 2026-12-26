@@ -1,7 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef unsigned int u32;
+#include "common.h"
 
 /* The slot: sixteen bytes of state, then the callback the level installs. */
 typedef struct Slot {

@@ -1,10 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "double_parts.h"
-
-typedef int s32;
-
-typedef unsigned int u32;
 
 /* Construct a double through the original runtime packing routine. */
 typedef DoubleParts DoubleParts44;

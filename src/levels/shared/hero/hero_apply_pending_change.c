@@ -1,6 +1,5 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
 #include "enums/item_id.h"
 
 typedef struct {

@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -23,7 +23,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "pvars/megarocket_cannon.h"
 #include "structs/moby.h"
 
@@ -37,7 +36,7 @@ extern volatile s32 ref_L00_00410430_05;
 /* Starts an effect on the object. Mode 0 creates a new one; other modes set up counters and start it differently. */
 void charge_shot_start_effect(Moby *moby, s32 param, s32 mode) {
     MegarocketCannonVars *state = moby->pvars;
-    void *spawned;
+    Moby *spawned;
     s32 index;
     if (mode == 0) {
         ref_L00_00410430_01(5, 0, moby);
@@ -45,7 +44,7 @@ void charge_shot_start_effect(Moby *moby, s32 param, s32 mode) {
         if (spawned != 0) {
             ref_L00_00410430_00(-1, 1);
             ref_L00_00410430_05 = 1;
-            *(void **)((u8 *)spawned + 0xB8) = moby;
+            spawned->parent = moby;
         }
     } else {
         index = mode - 1;

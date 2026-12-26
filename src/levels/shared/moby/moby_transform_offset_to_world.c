@@ -1,9 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/render.h"
 
 /* Small-data sibling of L00_003A8E28.c: the body below reaches the level's
    globals through $gp (the file gets -G8 by its name, see config/cflags.txt). */
@@ -19,9 +22,6 @@ extern void func_2EDE88();
 
 extern float g_moby_offset_x __attribute__((sda));
 
-extern void matrix_mul_vec3(void *, void *, void *);
-
-extern void FastVecAdd(void *, void *, void *);
 
 /* Builds the local vector {scale, 0, 0, 1}, transforms its copy, then adds the object position. */
 void moby_transform_offset_to_world(Moby *moby, char *out)
@@ -152,15 +152,15 @@ void fireboot_weapon_update(Moby *moby)
         break;
     case 2:
         if (g_pad_pressed_flags & g_hero.items[0].button_mask) {
-            entry = RecordHeroTrailNode((&g_hero.motion));
+            entry = RecordHeroTrailNode((g_hero.motion.pos));
             if (entry) {
                 slot = g_trail_slot_head - 1;
                 random = g_fireboot_debris_count_base + (func_001163B0() & 7);
-                result = part_spawn_debris_two_mode((&g_hero.motion), slot, 0, random, 1, (unsigned char)(g_fireboot_debris_kind_base + (func_001163B0() & 3)), moby, 1, 1);
+                result = part_spawn_debris_two_mode((g_hero.motion.pos), slot, 0, random, 1, (unsigned char)(g_fireboot_debris_kind_base + (func_001163B0() & 3)), moby, 1, 1);
                 *(int *)(entry + 0x10) = result;
             } else {
                 random2 = g_fireboot_debris_count_base + (func_001163B0() & 7);
-                part_spawn_debris_two_mode((&g_hero.motion), 0, 1, random2, 1, (unsigned char)(g_fireboot_debris_kind_base + (func_001163B0() & 3)), moby, 1, 1);
+                part_spawn_debris_two_mode((g_hero.motion.pos), 0, 1, random2, 1, (unsigned char)(g_fireboot_debris_kind_base + (func_001163B0() & 3)), moby, 1, 1);
             }
         }
         break;
@@ -181,12 +181,8 @@ extern int g_moby_link_frame MACRO_ADDR;
 extern char *g_moby_link_table[10][9];
 extern CollisionHit g_moby_link_line_hit;
 extern void raise_kernel_trap(void);
-extern float fast_vec_dist(void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern void part_spawn_sparks_between_mobys(void *, void *);
-extern void anim_start_blended(void *, int, int, int);
-extern int PlayMobySound(int, int, void *);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void DrawMobyLinkQuads(char *);
 
 /* Once per frame, links each listed active moby to every other active moby of class 0x81F within

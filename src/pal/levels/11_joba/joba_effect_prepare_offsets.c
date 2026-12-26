@@ -1,15 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "pvars/joba_beam_shot.h"
-extern void vec_scale_to_length(char *a0, void *a1, float f12);
-extern void math_build_axis_angle_quat(void *a0, void *a1, float f12);
-extern void FastVecScale(char *a0, void *a1, float f12);
-extern void vec_rotate_by_quaternion(void *a0, void *a1, void *a2);
-extern void FastVecAdd(void *a0, void *a1, void *a2);
-extern float fast_subtract_rotations(float a, float b);
-extern void gfx_add_draw_callback_first(void *a0, void *a1);
 extern void joba_effect_update_particles(char *p);
 extern float g_effect_offset_angle __attribute__((sda));
 

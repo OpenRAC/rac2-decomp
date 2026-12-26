@@ -14,8 +14,8 @@ typedef struct ReturningWaypointMoverVars {
     /* 0x64 */ f32 speed;
     /* 0x68 */ u8 pad_68[0x4];
     /* 0x6C */ s32 sound;
-    /* 0x70 */ f32 pitch_phase;
-    /* 0x74 */ f32 roll_phase;
+    /* 0x70 */ f32 wobble_turn;
+    /* 0x74 */ f32 wobble_phase;
     /* 0x78 */ f32 bob_phase;
     /* 0x7C */ f32 bob_offset;
     /* 0x80 */ f32 home[4];

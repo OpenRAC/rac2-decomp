@@ -3,6 +3,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/text.h"
 
 extern u8 g_game_flag_table[];
 /* Read as D_001A7AF8[0x37] (0x001A7B2F): an sda incomplete array with a nonzero
@@ -10,10 +13,7 @@ extern u8 g_game_flag_table[];
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 *g_moby_l18_table;
 extern float FastAddRotations(float, float), math_random_float_range(float, float), math_random_angle(void), math_random_signed_float_range(float, float), vec_distance_xy(void *, void *);
-extern int math_random_int_below(int);
-extern void moby_set_state(void *, int, int);
-extern void vec_build_spherical_offset(void *, float, float, float), DeleteMoby(void *), value_set_entry_by_index(int, int);
-extern int subtitle_request_voice_line(int, int);
+extern void vec_build_spherical_offset(void *, float, float, float), DeleteMoby(void *), msg_box_show_short_text_id(int, int);
 extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float, float, float, int);
 
 /* State 0: unless already collected, spin and emit two particle pairs per frame;
@@ -64,7 +64,7 @@ void ship_part_pickup_update(Moby *obj) {
         u32 old = timer++;
         obj->state_time = timer;
         if (old > 40) {
-            value_set_entry_by_index(0x1293, 120);
+            msg_box_show_short_text_id(0x1293, 120);
             n = g_game_flag_table[0x86] ? 1 : 2;
             if (g_game_flag_table[0x89]) n--;
             if (n > 0) subtitle_request_voice_line(0xa0f, 0x66);

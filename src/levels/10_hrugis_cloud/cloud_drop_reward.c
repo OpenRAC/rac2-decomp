@@ -1,20 +1,16 @@
 #include "common.h"
 #include "pvars/cloud_object.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 typedef struct { char pad[16]; int limit, value; char tail[16]; } RewardSlot;
 extern RewardSlot g_reward_slot_table[];
 extern int g_mission_state[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_map_play_counts[];
-extern int math_random_int_below(int);
-extern int table_find_last_used_entry(int);
-extern char *space_pickup_spawn(char *);
-extern char *moby_spawn_class_a(char *);
-extern char *moby_spawn_class_b(char *);
-extern char *moby_spawn_class_c(char *);
 extern void func_L10_0042E5B8(char *);
-extern char *pickup_spawn_homing(char *);
 extern int g_cloud_reward_dropped __attribute__((sda));
 
 /* Select an available reward kind, update the per-kind and total spawn counts,

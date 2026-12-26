@@ -1,14 +1,14 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/ui.h"
 
 /* func_002D0930 in its own unit, a sibling of func_002D01D0: the cursor and the D_001A7478 write
    go through $gp, so the file is compiled at -G32 (config/cflags.txt). */
 
 
-
-extern PadState g_pad_state;
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern int g_movie_list_cursor __attribute__((sda));
 extern short g_sequence_active_flag[];
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
@@ -17,9 +17,6 @@ typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int 
 extern int D_001A7478_sda __attribute__((sda));
 extern int g_loader_state_word;
 extern char g_loader_movie[];
-extern void menu_restore_saved_screen_image(int);
-extern int req_push_queue(char *, int);
-extern int req_launch_queued(char *);
 extern MenuFields g_movie_menu_fields;
 extern FlagTarget *g_movie_menu_flag_targets[];
 typedef struct { short f0; short text; short enabled; } MenuEntry;

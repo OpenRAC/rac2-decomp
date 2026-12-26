@@ -2,6 +2,8 @@
 #include "structs/menu.h"
 #include "structs/ui_us2.h"
 #include "structs/memcard.h"
+#include "game/audio.h"
+#include "game/ui.h"
 
 /* func_US2_002DDD30, the USA v2.00 copy of func_002DCFE8, at -G32 like v1.01's unit. The same C, where the
    word D_001B1A3C becomes the accessors func_US2_00299960/68 (one extra saved register), the back test also
@@ -11,7 +13,6 @@ typedef struct { char reserved[0x1B4]; int alt; char p1b8[0xC]; int flags; } Pad
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; } SaveMenu;
 
 extern PadState g_pad_state;
-extern MemoryCardState g_memcard_state;
 extern UiState *g_ui;
 extern int g_menu_panel_flag;
 extern int g_save_menu_flags;
@@ -29,17 +30,10 @@ extern char g_page_load[];
 extern void popup_set_row_us2(char *, int);
 extern int pending_request_get_us2(void);
 extern int pending_request_take_us2(void);
-extern void snd_set_default_group_volumes(void);
-extern int snd_pump_music_and_disc_read(int);
-extern void snd_SetPlaybackMode(int);
 extern void load_data_and_setup_callback(void);
-extern int menu_send_request(int, char *);
 extern void save_build_packet(char *);
 extern void menu_init_block_fields(void);
 extern int request_begin_slot(int, int, int, int, int);
-extern int menu_get_counter(void);
-extern int menu_get_mode(void);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 
 int load_slot_menu_update_us2(SaveMenu *menu)
 {

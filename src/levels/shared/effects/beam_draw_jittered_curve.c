@@ -1,12 +1,9 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern float IntToFloat(int);
-extern void FastVecAdd(void *, void *, void *);
 extern void vec_lerp_exact(void *, void *, void *, float);
 extern void vec_l00_interpolate_cubic(void *, void *, void *, void *, void *, float);
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
 extern void beam_draw_ribbon(void *, int, void *, int);
 
 extern void ref_L00_003A2258_00(void *, void *, void *, void *, void *, float);

@@ -1,23 +1,16 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "pvars/megaturret.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 typedef float TurretVec4[4] __attribute__((aligned(16)));
 
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern s32 g_megaturret_shot_param __attribute__((sda));
 
-extern void moby_get_facing_direction(char *, void *);
-extern char *moby_get_private_value_0(char *);
-extern void FastVecScale(void *, char *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void vec_add_transformed_or_copy(void *, void *, void *);
-extern s32 snd_play_from_class_bank(s32, s32, char *, s32);
 extern char *shot_moby_create(void *, void *, float, float, float, float, unsigned char, unsigned char, unsigned char, unsigned char, unsigned short, void *);
 
 
@@ -37,7 +30,7 @@ void megaturret_fire_shot(Moby *moby)
     if (vars->recoil == 0.0f) {
         if (vars->recoil_frames != 0) {
             if ((void *)vars->target != 0) {
-                target_info = moby_get_private_value_0((void *)vars->target);
+                target_info = moby_get_target_info((void *)vars->target);
                 target = (void *)vars->target;
                 qcopy(target_pos, target->position);
                 if (target_info != 0) {

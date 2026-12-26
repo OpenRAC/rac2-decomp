@@ -1,12 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 extern int cam_moby_update_pal(char *);
-extern void moby_set_state(char *, int, int);
 extern int coll_process_hit(float, void *, int, void *, int);
-extern float vec_distance_xy(void *, void *);
-extern void DeleteMoby(void *);
 extern int g_frame_l03_counter;
 extern char *g_nearby_l03_moby_list[];
 extern int g_shared_trace_point __attribute__((sda));

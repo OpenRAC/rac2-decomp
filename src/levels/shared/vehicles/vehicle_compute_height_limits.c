@@ -1,10 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-
 
 typedef struct Mount {
     u8 pad00[0x158];

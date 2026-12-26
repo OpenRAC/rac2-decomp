@@ -3,6 +3,9 @@
 #include "common.h"
 #include "pvars/joba_arena.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 typedef struct { u8 pad0[0x10]; float position[4]; u8 pad20[0x11]; u8 enabled; u16 mask, flags; u8 rest[0xCA]; } JobaRecord461E8;
 extern JobaRecord461E8 *g_moby_l11_table __attribute__((section(".sdata")));
@@ -10,14 +13,6 @@ extern JobaRecord461E8 *D_L11_001B359C_GP SDATA(D_L11_001B359C);
 extern u8 *g_path_l11_table[];
 extern float g_ribbon_scale_target_a __attribute__((sda)), g_ribbon_scale_target_b __attribute__((sda));
 extern float g_ribbon_scale_approach_rate __attribute__((sda)), g_ribbon_phase_speed __attribute__((sda));
-extern void set_identity_rotation_rows(void *);
-extern float ApproachValue(float *,float,float);
-extern float math_fabs(float);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern float math_random_float_range(float,float);
 /* Animates the ribbon: grows or shrinks its scale toward the target and rescales its path
    points and rotation rows (PAL: 50 Hz phase speed). */
 void joba_update_ribbon_scale_pal(Moby *object)

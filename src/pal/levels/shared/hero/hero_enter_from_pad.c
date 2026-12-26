@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+#include "game/audio.h"
+
 #include "pvars/platinum_bolt.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,10 +10,9 @@ extern float FastCos(float), FastSin(float);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
 extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
 extern void FadeToBlack(int), hero_reset_for_area_start(int), hero_reset_position_and_direction_pal(void *, void *, int, int);
-extern int PlayMobySound(int, int, void *);
 extern void SetCamera5Pose(void *, void *, int, int, int), object_copy_vector_to_selected(void *), cam_set_state_rotation(void *);
 extern void anim_start_blended_pal(void *, int, int, int), set_hero_animation_pal(int, int, float);
-extern unsigned char g_state_flag_c;
+extern unsigned char g_cheat_mirrored_hero;
 extern int g_camera_lock_flag;
 
 /* Puts the hero beside the pad, facing away from it, with a fixed camera pose and the arrival animation, then moves the pad moby to its next state (PAL). */
@@ -41,11 +41,11 @@ void hero_enter_from_pad_pal(Moby *moby) {
     SetCamera5Pose(camera_pos, camera_rot, 1, 0, 0);
     object_copy_vector_to_selected(camera_pos);
     cam_set_state_rotation(camera_rot);
-    qcopy_nc(moby->position, (&g_hero.motion));
+    qcopy_nc(moby->position, (g_hero.motion.pos));
     qcopy_nc(moby->rot, (g_hero.motion.rot));
     if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 0);
     set_hero_animation_pal(0x7B, 0, 0.0f);
-    if (g_state_flag_c) moby->flags |= 0x8000;
+    if (g_cheat_mirrored_hero) moby->flags |= 0x8000;
     g_hero.hide_item = 1;
     g_camera_lock_flag = 1;
     moby->state = 2;
@@ -70,9 +70,6 @@ extern float g_bob_base_height __attribute__((sda));
 extern float g_bob_l01_amplitude __attribute__((sda));
 extern float g_bolt_bob_spin_speed __attribute__((sda));
 extern int g_sparkle_chance __attribute__((sda));
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
-extern int math_random_int_below(int);
 extern void gold_bolt_glow_rings_update_pal(Moby *);
 
 /* Updates a gold bolt: sets its height, bobs and spins it while idle, draws its glow rings and sometimes spawns a sparkle (PAL). */

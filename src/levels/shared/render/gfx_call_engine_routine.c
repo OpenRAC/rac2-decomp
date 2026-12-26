@@ -1,6 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 extern void gfx_append_draw_list_header(void);
 
@@ -156,9 +161,6 @@ void gfx_run_draw_callbacks_third(void) {
 }
 
 
-
-
-
 extern int measure_text_width(char *text, int length, char *charset);
 extern char g_text_font_first_set[];
 
@@ -185,14 +187,13 @@ extern int text_measure_width_scaled(void *a0, void *a1, void *a2);
 extern char g_text_font_first_set[];
 
 /* Runs a text helper on two buffers with the first character set. */
-int text_run_helper_first_set(void *first, void *second) {
+int text_measure_width_first_font(void *first, void *second) {
  return text_measure_width_scaled(first, second, g_text_font_first_set);
 }
 
 
 extern unsigned long GetEffectTextureDescriptor(int);
 
-extern void text_draw_line(int, int, unsigned long, char *, int, unsigned long, char *);
 
 /* Draws coloured text at a screen position using the third character set. */
 void text_draw_coloured(int x, int y, unsigned long colour, char *text, int length) {
@@ -201,10 +202,8 @@ void text_draw_coloured(int x, int y, unsigned long colour, char *text, int leng
 }
 
 
-
 extern void gfx_init_view_context(void);
 
-extern void UpdateViewContext(void);
 
 /* Refreshes the engine state and the view. */
 void gfx_refresh_engine_and_view(void) {
@@ -214,20 +213,8 @@ void gfx_refresh_engine_and_view(void) {
 }
 
 
-
-
 /* func_L00_002EBE88 is in L00_002E5918-beams.c. */
 
-
-extern void vec_random_direction(void *, float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_local_offset_to_world(void *, void *, float, float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern void vec_clear_128(void *);
-extern int FastTweenColor(int, int, float);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 /* Spawns a burst of sparks around an object, with colours picked by the palette number. */
 void part_l00_spawn_spark_burst(Moby *object, void *positionOffset, void *velocityOffset,

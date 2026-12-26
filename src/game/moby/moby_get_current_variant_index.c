@@ -1,5 +1,4 @@
-#include "names.h"
-
+#include "common.h"
 
 #ifndef RAC2_T_OBJ_FD7EAF5BF
 #define RAC2_T_OBJ_FD7EAF5BF

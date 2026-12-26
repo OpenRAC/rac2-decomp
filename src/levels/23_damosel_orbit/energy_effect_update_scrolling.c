@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EnergyEffectVars {
@@ -12,9 +14,6 @@ typedef struct EnergyEffectVars {
 /* func_L23_00422798 is a unit of its own: retail clears its local direction as plain C, with the
    zero materialised (`por $v0,$zero,$zero` ... `sq $v0,0($sp)`), which -frac2-zero-ti-por keeps
    (config/cflags.txt). */
-
-
-
 
 
 extern float g_energy_effect_base_size __attribute__((sda));
@@ -41,11 +40,6 @@ extern u32 g_energy_effect_quad_c_color __attribute__((sda));
 
 extern s32 g_energy_effect_quad_c_texture __attribute__((sda));
 
-extern float FastVecLength(void *);
-
-extern float math_random_angle(void);
-
-extern void gfx_draw_billboard_quad(void *, s32, u32, s32, float, float, float);
 
 extern void DrawOrientedQuadsAtPoints(void *, void *, s32, u32, s32, s32, float, float, float);
 

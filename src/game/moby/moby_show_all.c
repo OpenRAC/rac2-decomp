@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/save.h"
+#include "game/render.h"
 
 /* -G8 sibling for src/game/ui/menus/menu_always_return_true.c: the two argument words go out through
    $gp, so this body needs the small-data addressing mode. */
@@ -24,7 +25,6 @@ extern void shadow_draw_pass(int, int);
    src/game/ui/menus/menu_always_return_true.c does not rotate the loop the way retail does. The first
    call returns a word the original keeps in $v0, which is what puts the base
    pointer in $v1. */
-extern int request_end_slot(int, int);
 
 /* The globals this function reads are above the resident data: their addresses
    differ from program to program, so they have no address in their names. */
@@ -83,7 +83,6 @@ extern int g_dma_list_max_size __attribute__((section(".sdata")));
 extern void *g_vram_cursor __attribute__((sda));
 extern char g_str_display_list_size[];
 extern int BuildShrubTextureDma(void *);
-extern void gfx_append_vu1_preset_a(void);
 extern void STUB_printf(const char *, ...);
 
 /* Links the two graphics packet lists together, checks how big the frame got, warns if it is too large and keeps the biggest size seen. */

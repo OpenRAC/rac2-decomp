@@ -4,6 +4,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/hero.h"
 
 /* Word, byte and pointer views of the resident hero state at the offsets read here. */
 
@@ -12,7 +13,6 @@ extern u8 g_hero_moby_default[];
 typedef struct { u8 pad[0x44]; s16 count; u8 pad46[0x18C - 0x46]; u8 *entries[1]; } ObjectTable;
 extern ObjectTable g_tutorial_probe_context;
 extern s32 g_game_l00_mode;
-extern s32 hero_is_action_allowed(void);
 
 /* Sets bit 0 of the halfword flags at +0x34 of the hero's main object, of the three objects of
    each of the seven hero slots (slot 0 is skipped when func_L00_002D6418 says so; in mode 2 a

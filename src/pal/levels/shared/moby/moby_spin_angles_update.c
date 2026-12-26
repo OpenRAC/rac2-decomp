@@ -1,29 +1,23 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 extern u32 g_emitter_pair_table;
-extern u32 flag_is_third_pending_set(u8 *);
 extern f32 g_timer_tick_step __attribute__((sda));
 extern u8 *g_moby_record_base __attribute__((sda));
-extern s32 coll_test_point(void *, s32, void *, f32);
 s32 route_check_points(u32 a0, u8 *first, u8 *second);
 extern s32 FindRouteNodeIndex(u32, f32 *);
-extern f32 vec_distance_xy(void *, f32 *);
-extern f32 coll_probe_ground_height_below(f32 *, s32, f32);
-extern f32 FastAddRotations(f32, f32);
-extern f32 math_random_float_range(f32, f32);
-extern s32 math_random_int_below(s32);
 extern u32 g_path_puzzle_adjacency;
 extern s32 ref_L03_003E3750_00(u8 *, u32);
 extern s32 g_activeGadgetItem;
 extern f32 g_gadget_scale;
 extern f32 g_gadget_approach_value __attribute__((sda));
-extern f32 math_fabs(f32);
 extern u32 path_build_region_link_graph(u8 *, u8 *, u8 *, s32);
-extern s32 ComputeRegionRouteHeading(u8 *, u8 *, void *, u8 *, s32, s32 *, s32 *, float, float);
 extern s32 path_find_route_node_containing_point(u8 *, u8 *, s32, s32 *);
 s32 route_check_object_points(u8 *, u8 *, u8 *);
-extern s32 math_random_int_below(s32);
 extern f32 g_effect_aim_offset_scale;
 
 /* While the object is active, keeps turning its two spin angles (PAL: 50 Hz steps). */

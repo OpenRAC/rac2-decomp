@@ -1,12 +1,9 @@
 #include "common.h"
 #include "pvars/breakable_item.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, s32, s32);
-extern void DeleteMoby(void *);
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32, s32, s32, s32,
-                              s32, s32, s32);
 extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, float, float,
                           s32, s32, s32, s32);
 extern float g_item_piece_offset __attribute__((sda));

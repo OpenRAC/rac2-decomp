@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 
 typedef struct {
@@ -14,9 +16,7 @@ typedef struct {
     char *vars;
 } MobyView;
 
-extern MobyView *CreateMoby(int size);
 extern int part_alloc_effect_slot(MobyView *object, VecQuad *src, float x, float y, float z);
-extern void FastVecSub(void *dst, void *a, void *b);
 
 /* Creates a moby of class 3755 at the given position and fills in its start vector, direction and owner. */
 MobyView *projectile_create(int owner, VecQuad *pos, void *target_pos, VecQuad *start_vec)

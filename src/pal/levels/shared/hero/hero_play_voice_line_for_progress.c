@@ -1,8 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "game/save.h"
 /* func_PAL_L00_002B20F8, the PAL copy of func_L00_002B2200: the same C, where the call ids
  * move up four, 300 becomes 250, and the last call runs once, behind a byte at +0xAB of
  * D_001395B8 that it sets. */
-#include "common.h"
 #include "enums/item_id.h"
 
 extern int g_collection_progress_flag;
@@ -10,8 +11,6 @@ extern int g_voice_line_cooldown __attribute__((sda));
 extern u8 g_progress_flag;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern u8 g_game_flag_table[];
-extern int fast_dec_word_timer(char *);
-extern int save_count_nonzero_flags(void);
 extern int level_get_resident_byte(void);
 extern void value_set_entry_by_index_pal(int, int);
 

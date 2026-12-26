@@ -1,19 +1,11 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 extern int FastDecTimer(short *);
-extern float FastAddRotations(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int FloatToInt(float);
-extern int math_random_int_range(int, int);
 extern void part_spawn_white_flash(Vec4 *, Vec4 *, int, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern unsigned char *part_spawn_scaling(Vec4 *, Vec4 *, unsigned int, unsigned int, int, int, int, int);
 
 /* Timer-relative views and copy lifetimes follow RAC1 emit_hero_timed_effects
  * in overlays/shared/hero_idle_and_animation.c (OpenRAC/rac1-decomp, GPL-3.0). */

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 typedef struct {
     Vec4 point[4];
@@ -9,11 +10,6 @@ typedef struct {
 } Beam;
 
 extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
 extern void draw_world_quad(void *, void *, int);
 extern Vec4 g_camera_l00_position;
 

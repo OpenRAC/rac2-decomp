@@ -1,26 +1,17 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern void tracked_target_offsets_update_pal(void *);
 extern void ref_L00_00410D20_00(void (*)(void *), void *);
 extern void tumbling_pieces_update_pal(void *);
-extern void set_moby_color(void *, int, int, int);
-extern int FastTweenColor(int, int, float);
-extern float FastCos(float);
 extern void target_apply_slot_color(void *);
-extern void vec_clear_128(void *);
 extern void tumbling_piece_spawn(void *, void *, void *, void *, void *, int, int, int, void *, float);
-extern int math_random_int_range(int, int);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
 extern int func_001163B0(void);
 extern int coll_process_hit(void *, int, void *, int, float);
-extern int fast_dec_float_timer(void *);
-extern int fast_dec_word_timer(void *);
-extern float FastAddRotations(float, float);
 typedef struct {
     char data[0x18];
     char *target;
@@ -30,11 +21,11 @@ extern ParticleEffectSlot g_target_spark_slots[];
 extern char *g_target_spark_hit_mobys[];
 
 /* Updates up to 30 glow effects attached to other mobys: pulses their colour, throws sparks near them and frees them when the target is gone (PAL). */
-void part_update_attached_glow_effects_pal(char *moby) {
+void part_update_attached_glow_effects_pal(Moby *moby) {
     float spark_a[4], spark_b[4];
     int i;
 
-    qcopy_nc(moby + 0x10, &g_hero);
+    qcopy_nc(moby->position, &g_hero);
     for (i = 0; i < 30; i++) {
         char *slot;
         Moby *other;

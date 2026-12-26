@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 typedef struct {
     unsigned char pad0[4960];
@@ -17,10 +18,6 @@ typedef struct {
     int field120;
 } Node;
 extern int g_game_l00_mode __attribute__((sda));
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern int FastTweenColor(int, int, float);
-extern void math_store_angle_update_result(int, float *, int, int, float);
 extern int g_glow_fade_mode __attribute__((sda));
 
 /* Fades the colors of the level glow objects back and forth over time (PAL: 50 Hz step sizes). */

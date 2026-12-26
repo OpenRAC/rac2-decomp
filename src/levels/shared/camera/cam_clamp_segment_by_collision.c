@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 extern char *g_camera_def_table;
 extern float g_cam_clamp_segment_low __attribute__((sda));
@@ -8,12 +11,6 @@ extern float g_cam_clamp_segment_high __attribute__((sda));
 extern int g_cam_clamp_segment_steps __attribute__((sda));
 extern char g_hero_l00_position[];
 extern float FastVecLength(void *), IntToFloat(int);
-extern float coll_project_point_on_segment(void *, void *, void *, void *);
-extern int coll_test_point(void *, int, void *, float);
-extern void lerp_vector(void *, void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* Samples expanding collision spheres along a camera segment. A collision
    projects the contact onto that segment and shortens the requested endpoint. */

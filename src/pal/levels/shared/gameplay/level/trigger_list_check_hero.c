@@ -1,15 +1,15 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
 
 typedef struct {
     int entries[64];     
     int count;           
 } Table;
 extern Table g_recorded_moby_classes;
-extern int IsPointInCuboid(void *, int);
-extern void FadeToBlack(int);
-extern void hero_record_play_counters(void);
 extern void ref_L13_0038C1B8_00(int, int);
 
 /* The state byte at +0x20 drives the work: state 0 clears the flag at +0x30 and moves the
@@ -22,7 +22,7 @@ void trigger_list_check_hero_pal(Moby *obj)
     Table *table = obj->pvars;
     int *second_half;
     Hero *hero_state;
-    unsigned char *hero_base;
+    Hero *hero_base;
     int i;
     int j;
     int entry;
@@ -39,17 +39,17 @@ void trigger_list_check_hero_pal(Moby *obj)
             entry = table->entries[i];
             if (entry < 0)
                 continue;
-            if (IsPointInCuboid(&g_hero.motion, entry) == 0)
+            if (IsPointInCuboid(g_hero.motion.pos, entry) == 0)
                 continue;
             if (table->count != 0) {
                 hero_state->glide_boost = 0.25f;
                 continue;
             }
-            hero_base = (unsigned char *)(&g_hero.motion) - 0x80;
-            if (hero_base[0x22B4] != 0) {
+            hero_base = (unsigned char *)(g_hero.motion.pos) - 0x80;
+            if ((hero_base->vehicle_mode) != 0) {
                 FadeToBlack(8);
                 hero_record_play_counters();
-            } else if (*(int *)(hero_base + 0x2294) != 0x74) {
+            } else if (hero_base->state.current != HERO_STATE_FATAL_FALL) {
                 ref_L13_0038C1B8_00(0x74, 1);
             }
         }
@@ -57,7 +57,7 @@ void trigger_list_check_hero_pal(Moby *obj)
             entry = second_half[j];
             if (entry < 0)
                 continue;
-            if (IsPointInCuboid(&g_hero.motion, entry) == 0)
+            if (IsPointInCuboid(g_hero.motion.pos, entry) == 0)
                 continue;
             FadeToBlack(8);
             hero_record_play_counters();

@@ -1,11 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+
 #include "structs/moby.h"
 extern s32 g_current_map_index __attribute__((sda));
-extern void math_store_angle_update_result(void *, s32, s32, s32, float);
 extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
-extern u8 g_unlocked_item_flags[] __attribute__((sda));
+extern u8 g_cheats[] __attribute__((sda));
 extern u8 g_mystic_manipulator_data[] __attribute__((sda));
 extern s32 level_get_saved_count(void);
 extern u8 g_player_stats[] __attribute__((sda));

@@ -2,6 +2,8 @@
 #include "pvars/homing_follower.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 extern int g_hero_l12_control_mode __attribute__((nosda));
 
@@ -16,11 +18,6 @@ extern int g_current_map_index;
 
 extern void *tv_screen_find_nearest(float, float, float);
 
-extern void matrix_mul_vec3(void *, void *, void *);
-
-extern void FastVecScale(void *, void *, float);
-
-extern void FastVecAdd(void *, void *, void *);
 
 extern char g_trail_slice_mesh[];
 
@@ -84,15 +81,6 @@ void todano_build_trail_slice_meshes(void)
         g_trail_slice_state.mesh = 0;
 }
 
-extern float FastVecDot(void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void moby_set_state(void *, int, int);
-extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
-extern int moby_is_state_two(char *);
 extern char *g_homing_follower_check_moby_base __attribute__((sda));
 extern char *g_homing_follower_parent_moby_base;
 extern float g_homing_follower_free_speed __attribute__((sda));
@@ -133,7 +121,7 @@ void homing_follower_update(Moby *object) {
             push[0] = FastCos(object->rot[2]) * sideSpeed * 0.1f;
             push[1] = FastSin(object->rot[2]) * sideSpeed * 0.1f;
             push[2] = 0.0f;
-            mat_combine_and_store(&state->ride, push, object->rot, object->rot);
+            moby_ride_from_poses(&state->ride, push, object->rot, object->rot);
             object->anim_speed = sideSpeed * 59.999996f;
         }
         spinCount = 6;

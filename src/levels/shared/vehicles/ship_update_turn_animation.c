@@ -1,16 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
-extern float FastVecDot(void *, void *);
-extern float FastArcSin(float);
-extern float math_fabs(float);
-extern float IntToFloat(int);
-extern float math_cosine_blend(float,float,float);
-extern void mat_transform_via_copy(void *,void *);
-extern void FastVecCross(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
+#include "vector_math.h"
+#include "game/math.h"
 extern int FastDecTimer(void *);
-extern void quaternion_nlerp(void *,void *,void *,float);
-extern void quaternion_to_rotation_basis(void *,void *);
 extern short g_ship_turn_anim_early __attribute__((sda)), g_ship_turn_anim_default __attribute__((sda));
 /* Smoothly turns the ship toward a new heading over a short time. Returns 1 while the turn is in progress. */
 int ship_update_turn_animation(char *object)

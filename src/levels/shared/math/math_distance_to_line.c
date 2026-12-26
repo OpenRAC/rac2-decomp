@@ -1,7 +1,7 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
-extern float vec_distance_xy(char *, char *);
-extern float square_root(float);
 
 /* Works out how far a point is from a line between two other points. */
 float math_distance_to_line(char *object, char *a1, char *a2) {

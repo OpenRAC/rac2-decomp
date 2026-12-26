@@ -1,8 +1,20 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/glider.h"
 #include "pvars/thrown_object.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/render.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "game/hero.h"
+#include "game/ui.h"
+#include "game/save.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -12,12 +24,7 @@ typedef struct {
 } CollisionResult;
 
 extern CollisionResult g_collision_l08_result;
-extern int coll_test_point(void *, int, void *, float);
-extern void reflect_vector(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void DeleteMoby(void *);
 extern int CollLine(void *, void *, int, void *, int);
-
 
 
 typedef struct { u8 pad_0[0x20]; u8 flags; } FlareMoby;
@@ -33,32 +40,12 @@ extern LensFlare g_lens_flare_2;
 extern u8 g_hero_position_vec[];
 extern int g_lens_l08_flare_base_size;
 extern ScreenExtent g_screen_width __attribute__((sda));
-extern f32 fast_vec_dist(void *, void *);
-extern f32 IntToFloat(int);
-extern void gfx_project_world_point_to_screen(f32 *, void *);
-extern long long GetEffectTextureDescriptor(int);
-extern f32 math_fabs(f32);
-extern int FloatToInt(f32);
-extern void VU1_addGSregister(int, long long);
-extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, long long, long long);
 
 
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-
-
-extern int FloatToInt(float);
-extern char *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 extern int func_001163B0(void);
 extern int coll_test_hit_at_bone(void *, int, int, int, int, int, float, float, float);
-extern void copy_matrix_rotation(void *, void *);
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern unsigned char *effect_create_timed(void *, void *, int, int, int, int, int, float);
 extern int coll_cast_object_line(void *, void *, void *, int, int, int, int, float, float);
-extern float FastAddRotations(float, float);
 
 /* the level's object-handle table entry: 0x100 bytes, indexed by the handle */
 typedef struct {
@@ -190,13 +177,6 @@ void crawler_release_sounds(Ent *moby)
 
 /* func_L08_003D8CA8 is matched in its own unit, src/levels/08_tabora/crawler_choose_goal.c (-g). */
 
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-extern int fast_dec_word_timer(void *);
-extern float math_random_float_range(float, float);
-extern float vec_distance_xy(void *, void *);
-extern int moby_turn_toward_target_and_step(u8 *, void *, float);
-extern float FastVecLength(void *);
-extern float math_fabs(float);
 
 /* Walks the Spitting Dune Crawler toward its goal at the given speed and turn rate, switches its wobble now and then, and sets its animation speed from how fast it moves. */
 int crawler_move_toward_goal(u8 *object, float accel, float unused1, float damping,
@@ -272,18 +252,9 @@ typedef struct {
 } HeightGate;
 extern HeightGate g_init_context;
 extern char g_collision_aim_vector[];
-extern int GetCollHitMaterial(void);
-extern void moby_update_ground_check(void *);
 extern void moby_store_ground_height(void *);
-extern void euler_to_matrix(void *, void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern float fast_arc_tan(float, float);
 /* EE ABI interleaving of (f32 *, f32 *, s32, f32, f32, f32, f32): each bank keeps its order. */
 extern float math_approach_target_with_direction_mode(void *, void *, float, float, float, float, int);
-extern float fast_subtract_rotations(float, float);
-extern void moby_update_eased_node(void *, void *, int, float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
 
 /* Handles hits on the Spitting Dune Crawler and turns its body and three joints to face the hero. */
 void crawler_update_hits_aim(u8 *object)
@@ -372,7 +343,7 @@ void crawler_update_hits_aim(u8 *object)
     }
     {
         int i;
-        for (i = 0; i < 3; i++) moby_update_eased_node(object, state + 0x260 + i * 0x80, 3, 0.02f, 0.4f);
+        for (i = 0; i < 3; i++) joint_turn_update(object, state + 0x260 + i * 0x80, 3, 0.02f, 0.4f);
     }
 }
 
@@ -466,8 +437,6 @@ void crawler_spawn_spit_effect(char *object)
 /* func_L08_003F6E18 is defined in L08_003F6E18-g8.c. */
 
 
-
-
 extern u32 g_far_target_flag;
 
 /* 128-bit copies reach lq/sq only through TImode. */
@@ -535,21 +504,12 @@ void gfx_l08_draw_lens_flare(u8 *object) {
 }
 
 
-extern void moby_set_state(void *, s32, s32);
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_request_l08_queue[];
 extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
 extern s32 g_glider_flag_table[] __attribute__((sda));
 extern u8 *g_collision_box_table[] __attribute__((sda));
-extern s32 IsPointInCuboid(void *, s32);
-extern s32 req_push_queue(void *, s32);
-extern s32 req_launch_queued(void *);
 extern void part_spawn_sparkles_and_glow_rings(u8 *);
-extern s32 game_is_either_mode_two(void);
-extern void hero_reset_position_and_direction(u8 *, u8 *, s32, s32);
-extern void help_unlock_entry(s32);
-extern void value_set_entry_by_index(s32, s32);
-extern int MemcardSave(s32, s32);
 
 /* Updates the Glider moby (class 3675): it rises into place, turns slowly, and when the hero is near it plays a sound and removes itself. */
 void glider_update(u8 *self) {
@@ -568,7 +528,7 @@ void glider_update(u8 *self) {
         break;
     case 1:
         *(float *)(self + 0xF8) = FastAddRotations(*(float *)(self + 0xF8), 0.07853982597589493f);
-        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index) != 0) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) != 0) {
             if (req_push_queue(g_request_l08_queue, 0x5B) != 0) {
                 req_launch_queued(g_request_l08_queue);
                 self[0x20] = 2;
@@ -592,7 +552,7 @@ void glider_update(u8 *self) {
         entry += vars->cuboid * 0x80;
         hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0, 1);
         help_unlock_entry(0x15);
-        value_set_entry_by_index(0x122B, -1);
+        msg_box_show_short_text_id(0x122B, -1);
         MemcardSave(0, -1);
         DeleteMoby(self);
         break;
@@ -647,14 +607,7 @@ void thrown_l08_object_update(char *object)
 }
 
 
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int FloatToInt(float);
-extern char *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 extern int func_001163B0(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Sprays a ring of dust puffs around a point, flying outward and upward. */
 void part_spawn_dust_burst(char *moby, void *position, int count,
@@ -663,7 +616,7 @@ void part_spawn_dust_burst(char *moby, void *position, int count,
 {
     float offset[4], velocity[4], accel[4];
     int fade_in, hold, fade_out;
-    char *particle;
+    Particle *particle;
 
     {
         int i;
@@ -690,18 +643,11 @@ void part_spawn_dust_burst(char *moby, void *position, int count,
             fade_out = FloatToInt(math_random_float_range(30.0f, 60.0f));
             particle = part_spawn_trail(offset, velocity, accel, 0x50204050, 0x7F7F7F, fade_in, hold, fade_out, -1);
             if (particle && (func_001163B0() & 1))
-                particle[3] = 0x48;
+                particle->blend = 0x48;
         }
     }
 }
 
-
-extern f32 math_random_angle(void);
-extern s32 math_random_int_range(s32, s32);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
-extern void FastVecAdd(void *, void *, void *);
-extern void *part_l01_spawn_glow(void *, int, int, float, float, int);
 
 /* five rounds: each picks a direction, two spreads and a life time */
 /* Drops five small sparkles around the creature that float up from the ground. */
@@ -726,8 +672,6 @@ void part_spawn_ground_sparkles(Ent *moby)
         part_l01_spawn_glow(position, 0x38002028, 0x2020, first, second, life);
     }
 }
-
-
 
 
 /* the entry's own two handles and its sound handle are released */
@@ -763,12 +707,8 @@ void snd_stop_queued(Ent *moby)
 }
 
 extern char g_collision_l08_hit_point[];
-extern void FastVecSub(void *, void *, void *);
 extern char *g_path_segment_list;
 extern char *g_moby_array[] __attribute__((sda));
-extern s32 math_closest_point_on_polygon_edge(void *, void *, void *, int);
-extern int coll_test_point_against_shapes(void *, int, int, int, int);
-extern float coll_probe_ground_height_below(void *, int, float);
 
 /* Picks the next point the sandfly flies to: near a friend or the hero, or at random, pushed away from walls. */
 void sandfly_pick_flight_target(Ent *object) {
@@ -837,7 +777,7 @@ void sandfly_pick_random_target(Ent *moby)
     func_2F9DF0((char *)vars + 0x160, (char *)vars + 0x160, (char *)vars + 0x150);
     vars->f168 = vars->f168 + 1.7f;
     if (vars->f1BC != 0) {
-        func_2F9E20(&local, (char *)vars + 0x160, &g_hero.motion);
+        func_2F9E20(&local, (char *)vars + 0x160, g_hero.motion.pos);
         *(s32 *)((char *)&local + 8) = 0;
         func_2FA0B8(&local, &local, 8.0f);
         func_2F9DF0((char *)vars + 0x160, (char *)vars + 0x160, &local);

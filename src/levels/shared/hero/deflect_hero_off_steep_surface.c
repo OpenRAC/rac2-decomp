@@ -2,6 +2,9 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
 
 
 typedef struct {
@@ -21,19 +24,10 @@ typedef struct {
 
 extern CollisionHit g_collision_result;
 
-extern float cam_get_view_space_vector_length(Vec4f *);
 /* Called as (vector, flag, x, y, z); declared with the flag last so the EE passes the
  * floats in f12-f14 and the flag in a1. */
 extern void hero_build_relative_point(Vec4f *, float, float, float, int);
-extern float vec_length_xy(Vec4f *);
-extern void vec_scale_to_length(Vec4f *, Vec4f *, float);
-extern void cam_set_view_space_height(Vec4f *, Vec4f *, float);
-extern void FastVecScale(Vec4f *, Vec4f *, float);
-extern void FastVecAdd(Vec4f *, Vec4f *, Vec4f *);
 extern int CollLine(Vec4f *, Vec4f *, int, s32, int);
-extern int GetCollHitMaterial(void);
-extern float cam_get_view_space_angle(Vec4f *);
-extern float FastVecDot(Vec4f *, Vec4f *);
 
 /* While the hero moves, casts two short rays ahead of it (along its velocity, or along
  * the direction at +0x0 when nearly still or when forced): one from a point at the mode's

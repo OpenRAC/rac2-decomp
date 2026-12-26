@@ -3,19 +3,17 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 
 extern u8 *g_moby_list_start MACRO_ADDR;
-extern void moby_set_state(void *, int, int);
-extern s32 PlayMobySound(s32, s32, s32);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
-extern int IsPointInCuboid(void *, int);
 
 extern char g_hero_prev_position[];
 extern float vec_distance_xy(void *, void *);
-extern int fast_dec_word_timer(void *);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern void FastVecScale(float, void *, void *);
 
 /* Slides the door open while the hero or buddy is near its switch, and closes it again a moment after they leave. */
@@ -35,7 +33,7 @@ void secret_door_update(Moby *self)
         if (vec_distance_xy(self->position, g_moby_list_start + (vars->linked_moby << 8) + 0x10) < 5.0f) {
             vars->closes_behind = state;
             vars->open_delay = 0x3C;
-        } else if ((IsPointInCuboid(&g_hero.motion, vars->cuboid_index) && vars->closes_behind != 0) ||
+        } else if ((IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) && vars->closes_behind != 0) ||
                    (IsPointInCuboid(g_hero_prev_position, vars->cuboid_index) && vars->closes_behind != 0)) {
             vars->open_delay = 0x3C;
         }

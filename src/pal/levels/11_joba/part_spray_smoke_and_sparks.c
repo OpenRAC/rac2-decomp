@@ -1,22 +1,12 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
 
 /* func_PAL_L11_0045F298, the PAL copy of func_L11_00459640: the same C at 50 Hz, where 1.0f / 60.0f
    becomes 0.020000001f, the lifetimes 60, 40, (10, 20) and (25, 60) become 50, 33, (8, 17) and
    (21, 50), and D_L11_001B1FF0 gains a factor of 1.44f (1.2 squared). */
 
-extern void FastVecSub(void *, void *, void *);
-extern float math_random_angle(void);
-extern int math_random_int_range(int a0, int a1);
-extern float math_random_float_range(float a, float b);
-extern float math_random_signed_float_range(float, float);
-extern void vec_scale_to_length(char *a0, void *a1, float f12);
-extern void FastVecScale(char *a0, void *a1, float f12);
-extern void FastVecAdd(void *a0, void *a1, void *a2);
 extern int func_001163B0(void);
-extern int math_random_int_below(int);
-extern int FloatToInt(float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern char *part_spawn_ground_effect(void *, int, int, float, float, float, int, int, void *, int);
 extern void *part_spawn_spinning_particle(void *, void *, int, int, float, float, int, int, int, int, int);
 extern char g_camera_l11_position[];
@@ -35,7 +25,7 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
 {
     float vel[4], pos[4], axis[4], up[4], to_hero[4], step[4], out[4];
     int i, j, sign;
-    char *effect;
+    Particle *effect;
     float size, speed, angle, azimuth;
 
     FastVecSub(axis, g_camera_l11_position, origin);
@@ -63,7 +53,7 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
                 FastVecScale((char *)vel, vel, 1.5f);
                 effect = part_spawn_ground_effect(pos, 50, g_ground_effect_kind_a, size * 0.35f, size, g_ground_effect_param * 1.44f, 0, sign, vel, 0);
                 if (effect)
-                    effect[9] = FloatToInt(4.0f) + 112;
+                    effect->draw_range = FloatToInt(4.0f) + 112;
                 effect = part_spawn_ground_effect(pos, 50, g_ground_effect_kind_b, size * 0.245f, size * 0.7f, g_ground_effect_param * 1.44f, 1, -sign, vel, 0);
             } else {
                 FastVecSub(to_hero, g_camera_l11_position, pos);
@@ -71,7 +61,7 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
                 FastVecAdd(vel, vel, to_hero);
                 effect = part_spawn_ground_effect(pos, 33, g_ground_effect_kind_a, size * 2.05f, size, g_ground_effect_param * 1.44f, 0, sign, vel, 0);
                 if (effect)
-                    effect[9] = FloatToInt(4.0f) + 112;
+                    effect->draw_range = FloatToInt(4.0f) + 112;
                 effect = part_spawn_ground_effect(pos, 33, g_ground_effect_kind_b, size * 1.4350000619888306f, size * 0.7f, g_ground_effect_param * 1.44f, 1, -sign, vel, 0);
             }
         } else {
@@ -79,7 +69,7 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
                 FastVecScale((char *)vel, vel, 1.5f);
                 effect = part_spawn_ground_effect(pos, 50, g_ground_effect_kind_a, size * 0.3f, size, g_ground_effect_param * 1.44f, 0, sign, vel, 0);
                 if (effect)
-                    effect[9] = FloatToInt(4.0f) + 112;
+                    effect->draw_range = FloatToInt(4.0f) + 112;
                 effect = part_spawn_ground_effect(pos, 50, g_ground_effect_kind_b, size * (0.3f * 0.7f), size * 0.7f, g_ground_effect_param * 1.44f, 1, -sign, vel, 0);
             } else {
                 FastVecSub(to_hero, g_camera_l11_position, pos);
@@ -87,12 +77,12 @@ void part_spray_smoke_and_sparks_pal(float *origin, int count, int mode)
                 FastVecAdd(vel, vel, to_hero);
                 effect = part_spawn_ground_effect(pos, 33, g_ground_effect_kind_a, size * 0.25f, size, g_ground_effect_param * 1.44f, 0, sign, vel, 0);
                 if (effect)
-                    effect[9] = FloatToInt(4.0f) + 112;
+                    effect->draw_range = FloatToInt(4.0f) + 112;
                 effect = part_spawn_ground_effect(pos, 33, g_ground_effect_kind_b, size * 0.175f, size * 0.7f, g_ground_effect_param * 1.44f, 1, -sign, vel, 0);
             }
         }
         if (effect)
-            effect[9] = FloatToInt(4.0f) + 112;
+            effect->draw_range = FloatToInt(4.0f) + 112;
     }
     for (j = 1; j >= 0; j--) {
         angle = math_random_float_range(-0.9599312f, -1.3962636f);

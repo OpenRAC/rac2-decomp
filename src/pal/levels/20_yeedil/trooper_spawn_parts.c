@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/yeedil_trooper.h"
 #include "structs/moby.h"
 extern int trooper_spawn_parts(char *, int);
@@ -13,7 +13,6 @@ extern void func_00327AD0(void *);
 extern void func_003381E0(void *, void *);
 extern void func_00338830(void *, u32, int, int);
 extern void func_0032F2D0(void *, int, int, int);
-extern f32 vec_distance_xy(void *, void *);
 
 /* Creates the torso and leg parts if asked, then puts them on the trooper pose. Returns 0 if a part cannot be made. */
 int trooper_spawn_parts_pal(char *moby_arg, int create_parts) {

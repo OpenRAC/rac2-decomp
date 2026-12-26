@@ -1,11 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+
 #include "pvars/path_follower_ai.h"
 #include "structs/moby.h"
-
-extern int ComputeRegionRouteHeading(char *, int, float *, char *, short, char *, char *, float, float);
-extern int moby_step_controller(char *, int, float);
 
 /* Walks the enemy along its path toward a point and turns it to face the way it is going. Returns the path result (PAL copy). */
 int enemy_follow_path_toward_point_pal(Moby *self, int target_point) {

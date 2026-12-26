@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* -G8 unit: the two registry words this body passes by address are small data (the retail reaches
  * them with `addiu $a0,$gp,0x35A0`), so the function lives here; see config/cflags.txt. */

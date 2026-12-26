@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RenderTwoLayerEffectStripVars {
@@ -25,17 +28,6 @@ typedef struct {
 } StripPacket;
 typedef struct { unsigned char pad[0x70]; long f70,f78,f80,f88; } QuadPacket;
 typedef union { unsigned int value; unsigned char bytes[4]; } StripColor;
-extern char *level_get_slot_body(int, int);
-extern void gfx_init_quad_packet_state(QuadPacket *, int, int, int);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern int FastTweenColor(int, int, float);
-extern void draw_world_quad(void *, void *, int);
 extern StripColor g_vaporizer_strip_inner_color_a;
 extern unsigned int D_L00_001B0958_word SDATA(D_L00_001B0958);
 extern StripColor g_vaporizer_strip_outer_color_a;

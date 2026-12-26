@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 /* Owner-reviewed Qwen backlog: observed operations, not recovered original object boundaries. */
 
@@ -25,11 +26,6 @@ unsigned int menu_get_second_value(void)
     return g_menu_second_value;
 }
 
-extern int request_is_current_slot(int);
-extern void snd_ContinueAllSoundsInGroup(int);
-extern void music_Unpause(void);
-extern int snd_Pump(void);
-extern void pad_clear_port_state(void);
 
 /* Ends the menu: undoes the pause sounds when needed and clears the saved menu state. */
 void menu_end(void)

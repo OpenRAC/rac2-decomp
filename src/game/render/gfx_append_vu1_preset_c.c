@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern char *g_dma_packet_cursor __attribute__((sda));
 extern char g_vu1_preset_c_packet[];

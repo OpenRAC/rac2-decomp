@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+
 #include "structs/moby.h"
 extern int g_current_map_index[] __attribute__((sda));
 extern char *g_moby_l02_list_head[] __attribute__((sda));
@@ -9,8 +10,6 @@ extern int g_frame_l02_counter[] __attribute__((sda));
 extern unsigned char g_enemy_count_trigger_low_done __attribute__((nosda));
 extern unsigned char g_enemy_count_trigger_high_done __attribute__((nosda));
 extern int g_one_shot_flag __attribute__((nosda));
-extern void moby_set_state(void *, int, int);
-extern int snd_play_from_global_bank(int, int, int);
 extern void value_set_entry_by_index_pal(int, int);
 
 /* Counts the hovering enemies on the map and fires the one-time reward when few are left. */

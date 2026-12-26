@@ -1,7 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
 
 /* func_L18_003FB620 is in L18_003FB620-particles.c (-G32 settings record). */
 
@@ -19,10 +21,6 @@ extern int g_spark_second_local_offset __attribute__((sda));
 extern int g_spark_second_quad_color __attribute__((sda));
 extern float g_spark_second_quad_width __attribute__((sda));
 extern float g_spark_second_quad_height __attribute__((sda));
-extern void moby_transform_joint_point(s32 arg0, s32 arg1, void *arg2);
-extern void transform_vector(void *arg0, void *arg1, void *arg2);
-extern void FastVecAdd(void *arg0, void *arg1, void *arg2);
-extern void gfx_l00_draw_billboard_quad(void *arg0, s32 arg1, float arg2, float arg3);
 
 /* Spawns a spark effect at the first bone point of the object, using the first set of effect values. */
 void part_spawn_spark_first_bone(Moby *moby) {

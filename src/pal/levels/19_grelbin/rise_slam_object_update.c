@@ -3,19 +3,17 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera_view.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
 
 /* func_PAL_L19_00427570, the PAL copy of func_L19_00421E80: the same behaviour, where the first
    countdown becomes ((x + 60) * 5 + 2) / 6 and its 60 becomes 50. The division's trap check keeps
    stores from crossing it, so the setup here runs in field order. */
 /* The resident position is copied as a complete 16-byte vector elsewhere. */
 extern CameraShake g_hero_l19_state_block;
-extern void moby_set_state(u8 *,u8,int);
-extern int IsPointInCuboid(void *,int);
-extern int flag_set_first_pending(u8 *);
-extern int PlayMobySound(int,int,char *);
-extern int fast_dec_word_timer(int *);
-extern float math_step_value_toward_target(float *,float *,float,float,float,float);
-extern float math_fabs(float);
 extern void part_spawn_dust_puffs(void *);
 
 /* Trigger the rise, wait and fall cycle while maintaining the attached effects. */
@@ -47,7 +45,7 @@ void rise_slam_object_update_pal(Moby *moby)
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if (IsPointInCuboid((&g_hero.motion),vars->cuboid_index)) moby_set_state(moby,2,-1);
+        if (IsPointInCuboid((g_hero.motion.pos),vars->cuboid_index)) moby_set_state(moby,2,-1);
         break;
     case 2:
         if (flag_set_first_pending(moby)) PlayMobySound(0,0,(char *)moby);

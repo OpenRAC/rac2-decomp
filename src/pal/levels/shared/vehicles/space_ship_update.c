@@ -1,4 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/particles.h"
 /* func_PAL_L22_003A0A08, the PAL copy of func_L22_0039D708: the same C, with the PAL
  * callees, the 50 Hz step (D_L22_001AF398 and D_L22_001AF354 as (x * 5 + 2) / 6), and
  * PAL constants at every cross-jumped call site: func_PAL_L22_003A7930's argument 4 -> 3
@@ -12,7 +21,6 @@
  * gives that order in USA, but here its loop note would align the join at 0x3A47F4 with
  * a nop retail does not have.
  */
-#include "common.h"
 #include "pvars/space_ship.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -40,91 +48,28 @@ typedef union {
 
 extern void STUB_printf(void *, ...);
 extern void * cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
-extern void FadeToBlack(int);
-extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(int);
-extern float math_fabs(float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float fast_arc_tan(float, float);
-extern void euler_rotation_basis(void *, void *);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float FastDiffRots(float, float);
 extern void level_store_value_pair_pal(int, int);
 extern void level_set_dependent_value(void);
-extern void DeleteMoby(void *);
-extern float moby_get_anim_value(void *);
 extern void func_PAL_002A0F68(void *);
 extern void func_002A0F48(void *);
 extern void SetDeathBits_pal(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern void vec_random_direction(void *, float, float);
 extern float MobySpringTurn(void *, void *, float, float, float, float);
-extern float moby_turn_toward_position(void *, void *, void *, float, float, float);
-extern int moby_move_over_ground(void *, void *, void *, float, float, float, float, int);
-extern int moby_count_group_not_in_state(int, int);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern void part_init_effect_record(void *, int, int, float);
 extern void make_hit_descriptor(int, int, int, float, int);
 extern int coll_sweep_from_object(int, int, int, float, float, float, int, int, int);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
-extern void QueueMobyImpact(void *, void *);
-extern void * moby_get_hit(void *, int, int);
 extern float math_spring_float_to_goal(int, int, float, float, float, float);
 extern float vec_spring_to_target(int, int, int, float, float, float);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern void mat_get_euler_angles(void *, void *);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, float, float, int);
 extern int math_is_value_within_step_pal(void *, float);
-extern void moby_update_eased_node(void *, void *, int, float, float);
-extern void vec_build_spherical_offset(int, float, float, float);
-extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
-extern float gravity_get_center_distance(void *);
 extern void value_set_entry_by_index_pal(int, int);
-extern int moby_dispatch_action_by_kind(void *, void *);
-extern int flag_set_first_pending(void *);
-extern int flag_set_second_pending(void *);
-extern int flag_is_third_pending_set(void *);
-extern int moby_turn_toward_target_and_step(void *, void *, float);
-extern int moby_step_controller(void *, void *, float);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern int path_follow_nodes(void *, int);
-extern int path_set_follower_nodes(void *, void *, int, int);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int PlayMobySound(int, int, void *);
-extern int snd_play_from_global_bank(int, int, void *);
 extern int game_is_id_in_list(int);
 extern void * SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void object_copy_vector_to_selected(void *);
-extern void cam_set_state_rotation(void *);
-extern void SetCamera5Pose(void *, void *, int, int, int);
 extern void cancel_hero_item_animation_pal(void);
-extern int actuator_play_pattern(int);
-extern void release_moby_animation_slot(void *, void *);
-extern void moby_set_flag_bit(void *, int);
-extern int snd_start_in_slot(int, int, int);
-extern int moby_l01_turn_toward_target(void *, void *);
-extern void part_queue_moby_for_glow(void *, int, void *);
-extern float moby_measure_step_angle(void *, void *, void *);
-extern int moby_check_target_point_from_offset(void *, void *);
 extern void moby_aim_at_target_offset_pal(void *, void *);
-extern u8 *moby_find_linked_object(void *);
-extern void moby_store_position_private(void *, void *);
 extern int moby_call_helper_with_blocks_pal(void *);
 extern int joba_enemy_apply_source_damage(void *);
 extern int tribesman_turn_toward_point(void *, void *, float, float, float, float);
@@ -132,7 +77,6 @@ extern void tribesman_rearm_guard_nodes(void *);
 extern int hero_l22_set_move_state_pal(int, int);
 extern void math_steer_along_direction(void *, void *, void *, void *, float, float, float);
 extern void moby_update_timed(void *);
-extern void arena_push_point_out(void *, float);
 extern void table_decrement_timer(void);
 extern void lane_store_nearest_point_as_current(void *, int);
 extern void lane_find_nearest_point(void *, void *, void *, int);
@@ -428,7 +372,7 @@ void space_ship_update_pal(Moby *moby) {
                 (vars->needs_levitator) = 0;
             }
             if (((u32) ((moby->behavior) - 4) < 2U) && (((u32) ((moby->next_seq) - 0xB) < 2U) == 0)) {
-                val18 = moby_check_target_point_from_offset(moby, (VecQuad *)&g_hero.motion);
+                val18 = moby_check_target_point_from_offset(moby, (VecQuad *)g_hero.motion.pos);
                 (vars->facing_hero) = val18;
             } else {
                 FastVecSub(&scratch[0].q, (VecQuad *)g_hero.motion.pos, moby->position);
@@ -971,7 +915,7 @@ block_183:
                             orbit_update_pal(moby, 0xA, 0, 3, 3, g_space_ship_orbit_arg);
                         }
                         if ((moby_get_anim_value(moby) > 0.0f) && (moby_get_anim_value(moby) < 23.0f)) {
-                            moby_aim_at_target_offset_pal(moby, (VecQuad *)&g_hero.motion);
+                            moby_aim_at_target_offset_pal(moby, (VecQuad *)g_hero.motion.pos);
                         }
                         break;
                     case 10:                        /* switch 3 */
@@ -983,7 +927,7 @@ block_183:
                         if ((moby->anim_flags) & 2) {
                             orbit_update_pal(moby, 0xD, 0, 3, 3, g_space_ship_orbit_arg);
                         }
-                        moby_aim_at_target_offset_pal(moby, (VecQuad *)&g_hero.motion);
+                        moby_aim_at_target_offset_pal(moby, (VecQuad *)g_hero.motion.pos);
                         break;
                     case 13:                        /* switch 3 */
                         if (flag_set_first_pending(moby) != 0) {
@@ -1025,7 +969,7 @@ block_183:
                             }
                         }
                         moby_set_controller_speed_limits(moby, g_space_ship_speed_limit_a * 0.00040000002f, g_space_ship_speed_limit_b * 0.020000001f, g_orbit_param_e * 6.981318e-06f, g_orbit_param_f * 0.0003490659f);
-                        moby_aim_at_target_offset_pal(moby, (VecQuad *)&g_hero.motion);
+                        moby_aim_at_target_offset_pal(moby, (VecQuad *)g_hero.motion.pos);
                         break;
                     }
                     if (((moby->behavior) != 6) && ((vars->flt) > g_space_ship_threshold) && (g_space_ship_boost_timer == 0)) {
@@ -1033,7 +977,7 @@ block_183:
                     }
                     break;
                 case 15:                            /* switch 2 */
-                    moby_aim_at_target_offset_pal(moby, (VecQuad *)&g_hero.motion);
+                    moby_aim_at_target_offset_pal(moby, (VecQuad *)g_hero.motion.pos);
                     FastVecScale(&scratch[0].q, moby->rot_rows, 3.0f);
                     FastVecAdd(&scratch[0].q, &scratch[0].q, moby->position);
                     if (WalkPathIsClear(moby, moby->position, &scratch[0].q) == 0) {
@@ -1427,7 +1371,7 @@ block_183:
                     break;
                 case 1:                             /* switch 2 */
                     if (g_space_ship_timer < 0xC8) {
-                        moby_check_target_point_from_offset(moby, (VecQuad *)&g_hero.motion);
+                        moby_check_target_point_from_offset(moby, (VecQuad *)g_hero.motion.pos);
                         if (flag_set_first_pending(moby) != 0) {
                             orbit_update_pal(moby, 0, 0, 0, 3, 1.0f);
                             anim_start_blended_pal(vars->wreck_part, 7, 0, 0);
@@ -1438,7 +1382,7 @@ block_183:
                     }
                     break;
                 case 2:                             /* switch 2 */
-                    moby_check_target_point_from_offset(moby, (VecQuad *)&g_hero.motion);
+                    moby_check_target_point_from_offset(moby, (VecQuad *)g_hero.motion.pos);
                     if (flag_set_first_pending(moby) != 0) {
                         orbit_update_pal(moby, 0, 0, 3, 3, 1.0f);
                         anim_start_blended_pal(vars->wreck_part, 4, 0, 3);
@@ -1452,7 +1396,7 @@ block_183:
                     }
                     break;
                 case 3:                             /* switch 2 */
-                    moby_check_target_point_from_offset(moby, (VecQuad *)&g_hero.motion);
+                    moby_check_target_point_from_offset(moby, (VecQuad *)g_hero.motion.pos);
                     if (flag_set_first_pending(moby) != 0) {
                         orbit_update_pal(moby, 0, 0, 3, 3, 1.0f);
                         anim_start_blended_pal(vars->wreck_part, 4, 0, 3);
@@ -1492,7 +1436,7 @@ block_183:
                 if (ptr13 == NULL) {
                     (vars->end_effect) = effect_create_attached(moby, moby->position);
                 } else {
-                    moby_store_position_private(ptr13, moby->position);
+                    moby_store_position_in_pvars(ptr13, moby->position);
                 }
                 (vars->anim_value) = moby_get_anim_value(moby);
                 (vars->last_child_anim) = moby_get_anim_value((void *) (vars->child));

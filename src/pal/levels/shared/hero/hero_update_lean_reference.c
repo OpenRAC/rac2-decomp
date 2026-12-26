@@ -1,13 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/hero.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 typedef int Quadword __attribute__((mode(TI)));
-extern void transform_vector(void *a, void *b, void *c);
-extern void FastVecScale(void *a, void *b, float value);
-extern void hero_apply_reference_tilt_rotation(void *a, void *b, int c, float p, float q, float r);
-extern void FastVecSub(void *a, void *b, void *c);
-extern void FastVecAdd(void *a, void *b, void *c);
 typedef struct {
     int a;
     int b;

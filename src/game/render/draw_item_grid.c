@@ -1,21 +1,15 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "enums/item_id.h"
+#include "game/ui.h"
+#include "game/text.h"
+#include "game/particles.h"
 
 /* Adapted from the public RAC1 pause-menu grid renderer (GPL-3.0). */
 
-extern void bar_set_max(unsigned char *, int);
-extern void bar_set_value(char *, int);
-extern int *widget_get_colors(void *);
-extern void widget_set_visible(void *, int);
 extern int widget_is_visible(void *);
-extern void widget_set_position(void *, float, float, float, float);
-extern void icon_set(void *, int, int);
 extern int icon_get_id(void *);
 extern void label_set_text(int, unsigned int);
-extern void bar_set_fill_colors(void *, int, int);
-extern void shop_choose_item_colors(int, unsigned int *, unsigned int *, unsigned int *);
-extern char *GetLocalizedString(int);
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern unsigned char g_item_slot_to_record[];
 extern unsigned char g_game_flag_table[];

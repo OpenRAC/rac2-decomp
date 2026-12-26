@@ -1,22 +1,14 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/gorn_ship.h"
 #include "structs/vector.h"
 extern char *g_path_l15_table[];
-extern char *moby_get_motion_data(unsigned char *);
-extern int fast_dec_word_timer(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void follower_set_push_vector(void *, void *);
-extern int FloatToInt(float);
-extern void FastVecCross(void *, void *, void *);
-extern int PlayMobySound(int, int, void *);
 extern char *g_moby_base __attribute__((sda));
 typedef struct GornOwner {
     char pad00[0x11C];
@@ -28,16 +20,9 @@ typedef struct GornOwner {
 extern char g_ship_route_points[];
 extern char *g_line_hit_result[];
 extern int g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
-extern SoundVoices g_sound_state;
 extern char *SpawnFreeLevelObjectById_pal(int, int);
-extern int moby_process_collision_hit(void *, int, int, int);
-extern int follower_has_reached_target(void *);
-extern void follower_set_state(void *, int);
 extern void follower_l05_update_pal(void *);
-extern int fast_bsphere_check(void *, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern void snd_stop_voice(int);
-extern void mat_get_euler_angles(void *, void *);
 extern char *moby_spawn_large_explosion_pal(void *, int, int, float, int, int, int, int, int, int, int, int);
 extern void gorn_ship_aim_parts(char *);
 extern void gorn_ship_fire_double_shot_pal(char *);
@@ -50,7 +35,9 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
     float up_vec[4], point[4], matrix[16];
     GornShipVars *state = object->pvars;
     GornOwner *owner;
-    char *spawn, *spawn_motion, *route, *entry;
+    char *spawn_motion, *route;
+    VoicePoolRow *entry;
+    Moby *spawn;
     int i, j, next_index, damage_level, sound;
     *(VecQuad *)up_vec = 0;
     up_vec[2] = 1.0f;
@@ -66,14 +53,14 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
             spawn = SpawnFreeLevelObjectById_pal(0x957, 1);
             if (spawn) {
                 spawn_motion = (char *)moby_get_motion_data((unsigned char *)spawn);
-                qcopy_nc(spawn + 0x10, point);
-                vec_scale_to_length(spawn + 0xC0, object->rot_rows[1], state->gun_side ? -1.0f : 1.0f);
-                qcopy_nc(spawn_motion + 0x90, spawn + 0xC0);
-                FastVecCross(spawn + 0xD0, spawn + 0xC0, up_vec);
-                vec_scale_to_length(spawn + 0xD0, spawn + 0xD0, 1.0f);
-                FastVecCross(spawn + 0xE0, spawn + 0xD0, spawn + 0xC0);
-                FastVecScale(spawn_motion + 0x60, spawn + 0xC0, 10.0f);
-                FastVecAdd(spawn_motion + 0x60, spawn + 0x10, spawn_motion + 0x60);
+                qcopy_nc(spawn->position, point);
+                vec_scale_to_length(spawn->rot_rows, object->rot_rows[1], state->gun_side ? -1.0f : 1.0f);
+                qcopy_nc(spawn_motion + 0x90, spawn->rot_rows);
+                FastVecCross(spawn->rot_rows[1], spawn->rot_rows, up_vec);
+                vec_scale_to_length(spawn->rot_rows[1], spawn->rot_rows[1], 1.0f);
+                FastVecCross(spawn->rot_rows[2], spawn->rot_rows[1], spawn->rot_rows);
+                FastVecScale(spawn_motion + 0x60, spawn->rot_rows, 10.0f);
+                FastVecAdd(spawn_motion + 0x60, spawn->position, spawn_motion + 0x60);
                 *(int *)(spawn_motion + 0x130) = 417;
             }
         }
@@ -111,7 +98,7 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
         sound = state->sound;
         if (sound != -1) {
             entry = VOICE_ROW(sound);
-            if ((char *)((VoicePoolRow *)entry)->voice.moby == object && ((VoicePoolRow *)entry)->voice.state) snd_stop_voice(sound);
+            if ((char *)entry->voice.moby == object && entry->voice.state) snd_stop_voice(sound);
         }
         state->sound = -1;
         qcopy_nc(matrix, object->rot_rows);

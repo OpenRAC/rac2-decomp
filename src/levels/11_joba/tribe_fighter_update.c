@@ -3,6 +3,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/collision.h"
 
 /* func_L11_00425F10: the level's two-switch AI update (state 0x95, then animation state 0x20).
    Built -G8 -g in its own unit: D_L11_001B0FEC/0FF8/0FFC are $gp-relative in ordinary flow,
@@ -25,55 +31,18 @@ extern s32 g_tribe_fighter_spark_color_b __attribute__((sda));
 extern f32 g_tribe_fighter_spark_frame_scale __attribute__((sda));
 extern char g_identity_l11_matrix[] __attribute__((sda));
 
-extern void anim_start_blended(u8 *a0, u32 a1, u32 a2, u32 a3);
-extern f32 FastCos(f32 a0);
-extern f32 FastSin(f32 a0);
-extern void FastVecAdd(void *, void *, void *);
 extern s32 jobian_lieutenant_update(u8 *);
-extern f32 vec_distance_xy(void *, void *);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 fast_subtract_rotations(f32, f32);
-extern s32 flag_is_third_pending_set(u8 *);
-extern void moby_set_state(u8 *, s32, s32);
-extern s32 math_random_int_range(s32, s32);
-extern f32 moby_get_anim_value(u8 *);
-extern f32 coll_probe_ground_height_below(void *, s32, f32);
-extern s32 math_random_int_below(s32);
-extern void moby_set_controller_speed_limits(u8 *, f32, f32, f32, f32);
-extern s32 moby_count_group_not_in_state(s32, s32);
-extern u8 *moby_find_linked_object(u8 *);
-extern s32 moby_step_controller(u8 *, void *, f32);
-extern s32 path_follow_nodes(u8 *, void *);
-extern s32 path_set_follower_nodes(u8 *, void *, s32, s32);
-extern s32 moby_l01_turn_toward_target(u8 *, void *);
-extern s32 moby_turn_toward_target_and_step(u8 *, void *, f32);
 extern f32 vec_spring_to_target(void *, void *, void *, f32, f32, f32);
-extern void euler_rotation_basis(void *, void *);
 extern f32 math_spring_float_to_goal(void *, void *, f32, f32, f32, f32);
-extern f32 math_fabs(f32);
-extern s32 math_is_value_within_step(u8 *, f32);
 extern char *SpawnStateVectorMoby(u8 *, f32 *, f32 *, f32);
-extern f32 math_random_float_range(f32, f32);
 extern void *part_spawn_ground_effect(void *, u32, u32, u32, s32, void *, f32, f32, f32, s32);
-extern f32 moby_turn_toward_position(u8 *, void *, void *, f32, f32, f32);
-extern void moby_set_flag_bit(u8 *, s32);
 extern int coll_sweep_from_object(void *, void *, s32, f32, f32, f32, s32, s32, s32);
-extern s32 flag_set_second_pending(u8 *);
-extern void DeleteMoby(void *);
-extern s32 moby_dispatch_action_by_kind(u8 *, void *);
-extern void SetDeathBits(u8 *, s32, s32);
 extern void part_queue_moby_for_glow(u8 *, s32, void *);
-extern void moby_copy_joint_transform_to_object(u8 *, void *, s32, s32);
 extern void part_spawn_explosion_with_sparks(u8 *, void *, f32, f32, s32);
 extern s32 tribesman_tick_linked_clock(u8 *);
 extern void func_002A0F48(void *);
-extern void build_axis_rotation_quaternion(void *, s32, f32);
 extern void saur_beast_prepare_two_stage_anim(u8 *arg0);
 extern int saur_beast_walk_to_target(u8 *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin);
-extern void FastVecSub(void *, void *, void *);
-extern f32 FastDiffRots(f32, f32);
-extern void vec_scale_to_length(void *, void *, f32);
-extern int moby_move_over_ground(void *, void *, void *, f32, f32, f32, f32, int);
 
 /* Updates one of the Joba tribe fighters (a sibling of the Tribesman). It picks animations from its mode, chases and faces the hero, throws spark shots, rides or follows a linked partner, and removes itself when it is done. */
 void tribe_fighter_update(Moby *moby) {
@@ -645,7 +614,7 @@ void tribe_fighter_update(Moby *moby) {
             moby_step_controller(moby, moby->position, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                            g_hero.motion.pos[1] - moby->position[1]));
         } else if (vars->has_route != 0) {
-            if (saur_beast_walk_to_target(moby, &g_hero.motion, moby->rot[2], 7.0f, 0.25f, vars->margin) != 0) {
+            if (saur_beast_walk_to_target(moby, g_hero.motion.pos, moby->rot[2], 7.0f, 0.25f, vars->margin) != 0) {
                 group_id = moby->group;
                 if (g_tribe_group_limit >= group_id && moby_count_group_not_in_state(group_id, -1) >= 2) {
                     moby_table = g_moby_l11_table[0];
@@ -811,7 +780,7 @@ void tribe_fighter_update(Moby *moby) {
         break;
     case 21:
         if (vars->has_route != 0) {
-            if (saur_beast_walk_to_target(moby, &g_hero.motion, moby->rot[2], 7.0f, 0.25f, vars->margin) != 0) {
+            if (saur_beast_walk_to_target(moby, g_hero.motion.pos, moby->rot[2], 7.0f, 0.25f, vars->margin) != 0) {
                 if (moby->next_seq != 0x11)
                     anim_start_blended(moby, 0x11, 0, 0xA);
                 moby_set_state(moby, 0x14, -1);

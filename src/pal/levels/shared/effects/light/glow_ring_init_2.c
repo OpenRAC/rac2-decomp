@@ -1,8 +1,8 @@
 #include "common.h"
 #include "pvars/space_pickup_c.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
-extern int math_random_int_below(int);
 
 /* func_PAL_L05_0042C200, the PAL copy of func_L05_00426810: the same C, where the alpha steps take PAL's 50 Hz scale. */
 /* Sets up the four glow sprites of an L05 ring: random phases, fixed rates and alpha steps, and sizes (PAL: 50 Hz alpha steps). */

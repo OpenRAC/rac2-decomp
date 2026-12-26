@@ -5,6 +5,10 @@
 #include "pvars/proximity_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/text.h"
 
 extern s32 g_path_l17_table[];
 
@@ -17,7 +21,6 @@ extern f32 func_2EF0B0(s32, s32);
 
 extern s32 g_flash_frame_counter __attribute__((sda));
 extern s32 func_2F0108(u32, u32, f32);
-extern f32 FastSin(f32);
 
 extern s32 g_moby_l17_pool __attribute__((sda));
 
@@ -52,10 +55,6 @@ typedef union {
     } f;
 } Vec4;
 
-extern void matrix_from_basis_rows(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern f32 math_fabs(f32);
 
 /* Converts the point into the moby's local frame (using the rows at moby+0xC0) and returns 1 if
    it is within limit_x of the moby along local x and within limit_y along local y, else 0.
@@ -79,11 +78,6 @@ s32 coll_is_point_inside_bounds(Moby *moby, TI128 *point, f32 limit_y, f32 limit
 }
 
 extern f32 g_fan_var_value SDATA(D_L17_001B04BC);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 FastDiffRots(f32, f32);
-extern f32 FastCos(f32);
-extern f32 ApproachValue(void *, f32, f32);
-extern void add_vectors(void *, void *, void *);
 
 /* Blows the player along the direction it faces, like a fan, while the player stands in
    front of it (moby class 2478). */
@@ -201,7 +195,6 @@ void grulch_update_animation(Moby *moby) {
    taken when free or when its holder is in state 0xFE/0xFD, then in mode 1 handed to the
    nearest candidate; returns 1 once this object holds it in mode 2. func_L17_003E6F20
    releases it. */
-extern float fast_vec_dist(void *, void *);
 
 int ClaimNearestObjectSlot(Moby *object)
 {
@@ -209,7 +202,7 @@ int ClaimNearestObjectSlot(Moby *object)
     int index = ((char *)object - base) >> 8;
     SnapperVars *state = object->pvars;
     int other;
-    char *target;
+    Moby *target;
     float *nearest;
     float *best;
     float distance;
@@ -218,7 +211,7 @@ int ClaimNearestObjectSlot(Moby *object)
         return 1;
     other = *((int *)state->group_leader);
     if (other == -1 || (target = base + (other << 8)) == 0
-        || *(u8 *)(target + 0x20) == 0xFE || *(u8 *)(target + 0x20) == 0xFD) {
+        || target->state == 0xFE || target->state == 0xFD) {
         *(s32 *)state->group_leader = index;
         *(s32 *)state->group_state = 1;
         nearest = state->nearest;
@@ -299,12 +292,8 @@ typedef struct { unsigned char pad[0x20]; unsigned char state; unsigned char res
 extern Entity *entity_base_ptr __asm__("D_L17_001B2C1C") __attribute__((sda));
 extern Entity *entity_base_gp SDATA(D_L17_001B2C1C);
 extern float FastAddRotations(float,float), math_random_float_range(float,float), math_random_angle(void), math_random_signed_float_range(float,float);
-extern int math_random_int_below(int);
-extern void vec_build_spherical_offset(void *,float,float,float);
 extern void *part_spawn_ground_effect(void *,int,unsigned,int,int,void *,float,float,float,int);
-extern float vec_distance_xy(void *,void *);
-extern void moby_set_flag_bit(void *,int),moby_set_state(void *,int,int),DeleteMoby(void *),value_set_entry_by_index(int,int);
-extern int subtitle_request_voice_line(int,int);
+extern void moby_set_flag_bit(void *,int),moby_set_state(void *,int,int),DeleteMoby(void *),msg_box_show_short_text_id(int,int);
 /* Spins and sparkles an uncollected pickup; when the player comes within 1.5 units it bumps the
    pickup's saved count and triggers its linked entity, and when inactive it removes itself once
    that entity dies. */
@@ -378,7 +367,7 @@ remove_self:
         }
     }
     {
-        value_set_entry_by_index(0x1292,0x78);
+        msg_box_show_short_text_id(0x1292,0x78);
         count=g_game_flag_table[0x86]?1:2;
         if(g_game_flag_table[0x89])--count;
         if(count>0)subtitle_request_voice_line(0xa0f,0x66);else subtitle_request_voice_line(0xa10,0x67);

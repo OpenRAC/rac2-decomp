@@ -1,8 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/particles.h"
 
 typedef struct {
     s32 busy;
@@ -15,15 +17,6 @@ extern s32 g_debris2_piece_lifetime_a __attribute__((sda));
 extern s32 g_debris2_piece_flags __attribute__((sda));
 extern s32 g_debris2_piece_lifetime_b __attribute__((sda));
 
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *, int, int);
-extern float math_random_float_range(float, float);
-extern void *moby_get_hit(void *, u32, s32);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int, int, int, int);
 
 /* Waits until it is hit, then bursts into a spray of debris, plays a sound and removes itself. */
 void breakable_l18_debris_update_2(Moby *self) {

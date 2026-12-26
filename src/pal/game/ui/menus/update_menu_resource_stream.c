@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+
 typedef struct {
     short text;
     short action;
@@ -85,13 +85,11 @@ typedef struct {
     u8 language;
     u8 pad25[3];
 } Settings;
-extern int request_is_current_slot(int);
 extern short snd_pump_music_and_disc_read_pal(int);
 extern int menu_stream_chunk_get_size(int);
 extern int menu_stream_chunk_set_latch(int);
 extern int menu_stream_chunk_clear_latch(int);
 extern int fast_decompress_pal(int, int);
-extern int load_start_disc_read(int, int, int);
 extern int g_selected_map_index;
 extern MenuPage *g_active_menu_object;
 extern MenuSystem g_menu_system;

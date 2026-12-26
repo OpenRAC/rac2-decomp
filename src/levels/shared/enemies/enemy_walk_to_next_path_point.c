@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
+#include "vector_math.h"
 
 /* func_L09_003F7B28 (292 bytes; 09_dobbo, 12_todano, 20_yeedil). The direction word that
  * retail builds in $t0 (-1, or 1 when the frame's index is below its end) is the fifth integer
@@ -14,7 +15,6 @@ extern int func_L09_0033E8B0_2(char *object, int index, void *out, int a, int b,
 
 extern int path_get_entry_id(int index);
 
-extern float fast_arc_tan(float x, float y);
 
 extern float math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
 

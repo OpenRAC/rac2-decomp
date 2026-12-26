@@ -1,11 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+
 #include "pvars/taxi.h"
 #include "structs/moby.h"
 
 extern int g_current_map_index;
-extern int TryClaimNotice(int, int, int);
 
 /* Picks the notice text to show for a level event, depending on the current map (v2.00 copy). */
 void hud_show_event_notice_us2(Moby *moby, unsigned event) {

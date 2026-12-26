@@ -2,6 +2,10 @@
 #include "pvars/platinum_bolt.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/save.h"
+#include "game/math.h"
 
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_level_progress_flags[];
@@ -17,18 +21,9 @@ extern int g_sparkle_chance __attribute__((sda));
 extern int g_platinum_bolt_counter __attribute__((sda));
 extern int g_platinum_bolt_timer __attribute__((sda));
 extern int g_camera_lock_flag __attribute__((sda));
-extern float math_random_angle(void);
-extern float FastSin(float);
-extern float FastAddRotations(float,float);
-extern float vec_distance_xy(void*,void*);
-extern float math_fabs(float);
-extern int math_random_int_below(int);
 extern void moby_init_randomized_vars(void*),part_draw_bolt_glow_rings(void*),part_spawn_sparkle_trail_above_ground(void*),teleporter_start_arrival(void*),cam_blend_moby_update(void*),bobbing_l01_moby_update(void*);
-extern void value_set_entry_by_index(int,int), DeleteMoby(void*), moby_set_state(void*,int,int), anim_start_blended(void*,int,int,int);
-extern int PlayMobySound(int,int,void*);
-extern int MemcardSave(int,int);
+extern void msg_box_show_short_text_id(int,int), DeleteMoby(void*), moby_set_state(void*,int,int), anim_start_blended(void*,int,int,int);
 extern void set_hero_animation(int,int,float),hero_reset_position_and_direction(void*,void*,int,int),cam_set_mode_state(int);
-extern int fast_dec_word_timer(void*);
 
 /* Updates the Platinum Bolt: it floats and spins, throws off sparkles, and is collected when the hero touches it. */
 void platinum_bolt_update(Moby *moby)
@@ -83,7 +78,7 @@ void platinum_bolt_update(Moby *moby)
             ((unsigned char)player[0x22B4]==3 || !player[0x22B4])) {
             if (!vars->is_visible && *(int *)(player+0x2294)!=0x31) goto inactive;
             g_platinum_bolt_timer=180;
-            value_set_entry_by_index(0x124B,-1);
+            msg_box_show_short_text_id(0x124B,-1);
             g_level_progress_flags[vars->bolt_index+(g_current_map_index<<2)]=1;
             g_platinum_bolt_counter++;
             MemcardSave(0,-1);
@@ -130,7 +125,7 @@ void platinum_bolt_update(Moby *moby)
         if (player->anim_flags&2) set_hero_animation(0,0,30.0f);
         if (!moby->seq && fast_dec_word_timer(&vars->glint_delay)) {
             g_platinum_bolt_timer=180;
-            value_set_entry_by_index(0x124B,-1);
+            msg_box_show_short_text_id(0x124B,-1);
             g_level_progress_flags[vars->bolt_index+(g_current_map_index<<2)]=1;
             g_platinum_bolt_counter++;
             g_camera_lock_flag=0;

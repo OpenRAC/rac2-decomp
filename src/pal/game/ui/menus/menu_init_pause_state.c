@@ -1,4 +1,7 @@
 #include "common.h"
+#include "game/audio.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 
 /* func_PAL_002CAAF0, the PAL copy of func_002C9CF8: the same C, with the flag at 0x1F4 added. */
 
@@ -12,13 +15,7 @@ extern char g_pause_link_second[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_pause_state_word;
 extern int get_pal_return_value_a(void);
-extern int menu_get_mode(void);
-extern void snd_PauseAllSoundsInGroup(int);
-extern void music_Pause(int);
-extern int snd_Pump(void);
 extern void ConfigureMenuChoiceList_pal(void);
-extern void map_set_current_and_refresh(int);
-extern int menu_update_entry_states(void);
 extern void menu_update_unlock_entries_pal(void);
 
 typedef struct {

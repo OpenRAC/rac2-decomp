@@ -119,10 +119,10 @@ void kilonoid_update(Moby *moby)
             }
         }
         displaced = 0;
-        if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP && ref_L00_003D4A20_03(vars->hero_position, &g_hero.motion)>400.0f) displaced = 1;
+        if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP && ref_L00_003D4A20_03(vars->hero_position, g_hero.motion.pos)>400.0f) displaced = 1;
         if (displaced) {
             if (g_current_map_index == 7 && g_hero.ground_moby && g_hero.ground_moby->oclass == 0x11d9 /* moby class 4569 */) {
-                ref_L00_003D4A20_04(scratch, &g_hero.motion, vars->hero_position);
+                ref_L00_003D4A20_04(scratch, g_hero.motion.pos, vars->hero_position);
                 ref_L00_003D4A20_05(moby->position, moby->position, scratch);
             } else {
                 ReleaseSound((signed char)vars->sound_slot, moby);

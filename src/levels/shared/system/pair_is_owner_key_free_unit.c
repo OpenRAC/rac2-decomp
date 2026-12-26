@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* The -G8 body of src/levels/shared/system/pair_is_owner_key_free.c belongs here: its two words are
    reached through $gp, which the unit's own -G0 file cannot produce. Both words are

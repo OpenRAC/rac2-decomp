@@ -1,9 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 /* The impact record handed to QueueMobyImpact (func_002A8E20) and one of the 30 slots of the
    level's attached-effect table (D_L00_002533B0): the effect's two colours, its pulse phase, the
@@ -11,17 +14,8 @@
 typedef struct { int timer, first, second; float phase, damage; char *object; int owner, hold; } Slot;
 
 extern Slot g_health_l00_drain_slots[30];
-extern float FastAddRotations(float, float);
-extern float *moby_get_private_value_0(char *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
-extern void QueueMobyImpact(void *, void *);
-extern int fast_dec_word_timer(void *);
 extern void part_copy_color_to_linked_record(void *);
-extern float FastCos(float);
-extern int FastTweenColor(int, int, float);
-extern void set_moby_color(void *, int, int, int);
 extern void ref_L00_003F87B0_00(void (*)(char *), char *);
 extern void SpawnHealthDrainSparks(char *);
 
@@ -49,7 +43,7 @@ void UpdateHealthDrainSlots(Moby *object)
                 remove = 1;
             if (*(int *)(record->object + 0x98) == 0)
                 remove = 1;
-            health = moby_get_private_value_0(record->object);
+            health = moby_get_target_info(record->object);
             if (health != 0) {
                 *health -= record->damage;
                 if (*health <= 0.0f) {

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/particles.h"
+#include "game/render.h"
 
 /* func_PAL_003426B8, the PAL copy of func_00340638: the same C, where the fields at
    0xA18 and 0x870 move to 0xA78 and 0x880. */
@@ -11,8 +13,6 @@ extern const Word2 g_radial_info_second_word_pair_c;
 extern const Word2 g_info_word_pair_page;
 extern char g_menu_item_table_second[];
 extern UiState *g_ui __attribute__((sda));
-extern void sprite_set_image(void *, void *, int);
-extern void DrawItemGrid(int *);
 
 static __inline__ void initDescriptor_340498(int *f) { f[20] = 0; f[21] = 1; }
 

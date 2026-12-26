@@ -1,13 +1,14 @@
 #include "common.h"
 #include "pvars/space_pickup_home_and_heal.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/ui.h"
+#include "game/audio.h"
+#include "game/moby.h"
 
 extern int g_current_map_index;
-extern float fast_vec_dist(void *, void *);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern float FastAddRotations(float, float);
 extern int func_L05_0037AAC8(int);
-extern int math_random_int_below(int);
 extern int func_0030CBA8(int);
 extern void thrown_object_update(int, int);
 typedef struct L05Slot40 {
@@ -19,9 +20,6 @@ typedef struct L05Slot40 {
     int pad18[4];
 } L05Slot40;
 extern L05Slot40 g_slot_value_table[];
-extern void resident_msg_box_init_localized(int, int, int);
-extern int snd_play_from_class_bank(int, int, char *, int);
-extern void DeleteMoby(void *);
 extern int g_active_effect_moby __attribute__((sda));
 
 extern void space_pickup_draw_red_glow(char *);

@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 
 typedef struct {
@@ -15,11 +17,6 @@ typedef struct {
     float v10[4];
 } Ent;
 
-
-extern void matrix_from_basis_rows(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
 
 /* Transforms a point into the object's space and stores it, scaled, in the given table entry. */
 void vec_store_transformed_entry(Moby *self, int idx, void *p, float x, float y)

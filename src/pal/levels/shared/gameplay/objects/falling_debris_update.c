@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/falling_debris.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
-extern void FastVecAdd(u8 *, u8 *, u8 *);
 extern f32 g_moby_hit_radius_scale __attribute__((sda));
-extern f32 FastAddRotations(f32, f32);
-extern void DeleteMoby(u8 *);
 
 /* Same body as func_L03_0042B930, with this function's own callees. */
 /* Moves and turns a falling piece of debris (moby class 1086), makes it fall faster each frame, and removes it when its time runs out (PAL: 50 Hz gravity). */

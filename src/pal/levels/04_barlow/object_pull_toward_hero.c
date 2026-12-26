@@ -1,9 +1,10 @@
 #include "common.h"
 #include "pvars/gadgetron_hound.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_PAL_L04_00453220, the PAL copy of func_L04_0044D860: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; scale D_L04_001B1898. */
-extern void FastVecSub(char *, char *, char *);
 
 extern u8 g_pull_anim_index;
 extern u8 *g_hero_l04_moby;
@@ -13,15 +14,6 @@ extern f32 g_pull_base_scale __attribute__((sda));
 extern int g_pull_decay_value __attribute__((sda));
 extern f32 g_pull_min_value __attribute__((sda));
 extern void anim_start_blended_pal(void *, int, int, int);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float FastAddRotations(float, float);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float IntToFloat(int);
 
 /* Pulls the moby toward the hero while it shrinks. Returns 1 when the hero is gone or can no longer be followed (PAL: 50 Hz timings). */
 int object_pull_toward_hero_pal(Moby *moby) {

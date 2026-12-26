@@ -1,17 +1,16 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern int FloatToInt(float);
 extern void moby_update_ground_probe(char *);
 extern float coll_point_depth_in_volumes(void *, int, int, int, int);
-extern float path_l01_compute_segment_lengths(void *);
 extern float coll_find_ground_height_floor(void *, float, float, float);
 extern void *puff_spawn_linked_child(void *);
 extern void STUB_printf(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int *g_path_list_table[];
 extern char g_str_hover_init_debug[];

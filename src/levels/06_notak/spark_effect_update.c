@@ -2,14 +2,13 @@
 #include "pvars/spark_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "vector_math.h"
 extern char *part_spawn_object_following_effect(void *, void *, unsigned int, int, int, int, int, float, float, int);
-extern void moby_set_state(char *, int, int);
 extern int func_0035CBA0(char *, int, int);
 extern void func_00350388(char *);
-extern void part_explode_object_into_pieces(char *, void *, void *, void *, int, int, int, int, int, int, int);
-extern void moby_compute_local_point(char *, void *, float, float, float);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void SpawnTintedEffects(char *, void *, int, float, int, void *, float, unsigned int, float, float, int);
 extern float g_spark_effect_param_b __attribute__((sda));
 extern float g_spark_effect_param_c __attribute__((sda));

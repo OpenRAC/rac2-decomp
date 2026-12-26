@@ -2,6 +2,7 @@
 #include "pvars/maktar_nebula_swing_platform.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_L02_003EAA68 is a unit of its own: it needs the opt-in quadword-copy profile with its
    scheduling barrier and the clear's barrier (-frac2-qcopy -frac2-qcopy-barrier
@@ -17,10 +18,6 @@ extern unsigned short *g_entity_group_lists[];
 extern char *g_moby_l02_pool[] __attribute__((sda));
 extern int g_group_max_index[] __attribute__((sda));
 
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastAddRotations(float, float);
 
 /* Sets up the group of swing platforms that share the actor's group number,
    giving each a start position and state. */

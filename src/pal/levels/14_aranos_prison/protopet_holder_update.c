@@ -1,7 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PrisonActorStateUpdateVars {
@@ -28,29 +33,25 @@ typedef struct PrisonActorStateUpdateVars {
 } PrisonActorStateUpdateVars;
 
 extern float g_protopet_distance_threshold __attribute__((sda));
-extern void *moby_get_hit(char *a0, int a1, int a2);
-extern int moby_apply_damage_to_object(char *a0, char *a1, int a2);
 extern void part_spawn_explosion_with_sparks(char *a0, char *a1, float f12, float f13, int a2);
-extern void SetDeathBits(char *a0, int a1, int a2);
-extern void DeleteMoby(char *a0);
 
 /* Resets the moby's scale when its model says so, then lets it fall or die. */
 void protopet_holder_update_pal(char *moby)
 {
     Moby *self = moby;
     char *vars;
-    char *target_moby;
-    char *slot;
+    Moby *target_moby;
+    Impact *slot;
 
     vars = self->pvars;
     slot = (char *)moby_get_hit(moby, 0x10000, 1);
     if (slot != 0) {
-        target_moby = *(char **)(slot + 0x20);
-        if (target_moby != 0 && *(short *)(target_moby + 0xAA) == 0xB69) {
+        target_moby = slot->source;
+        if (target_moby != 0 && target_moby->oclass == 0xB69) {
             if (self->in_view == 0)
-                *(float *)(slot + 0x2C) = 0.0f;
+                slot->damage = 0.0f;
             else
-                *(float *)(slot + 0x2C) = 1.0f;
+                slot->damage = 1.0f;
         }
     }
     moby_apply_damage_to_object(self, vars + 0x60, 0);
@@ -64,18 +65,9 @@ void protopet_holder_update_pal(char *moby)
     }
 }
 
-extern int flag_set_first_pending(void *);
-extern int math_random_int_below(int);
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern int path_advance(void *, void *, int, void *, int, float);
 extern void actor_aim_at_target(void *, void *);
 extern int actor_group_has_active_non_tourist(void *);
-extern int path_measure_moby_against_entry(void *, int, float);
-extern float vec_distance_xy(void *, void *);
-extern int ComputeRegionRouteHeading(void *, void *, void *, void *, int, void *, void *, float, float);
-extern unsigned long moby_dispatch_action_by_kind(void *, void *);
 
 extern char *g_moby_l14_pool;
 extern char *g_platform_projection_table;

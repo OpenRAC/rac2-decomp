@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/render.h"
 
 /* Separate from the SDK unit; -fno-strength-reduce preserves the two
  * eight-byte cursor advances for each sprite's corner pair. */
@@ -10,7 +11,6 @@ typedef struct {
 extern ScreenDF838 g_screen_adjust_offsets;
 extern int *volatile g_dma_packet_cursor MACRO_ADDR;
 
-extern void VU1_addGSregister(int, long);
 
 /* Draws a screen-wide set of thin sprite strips that prepare the buffer used for shadows. */
 void gfx_shadow_buffer_init_strips_draw(void)

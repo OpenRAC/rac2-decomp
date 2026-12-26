@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "vector_math.h"
 
 /* func_PAL_L02_0041B204, the PAL copy of func_L02_004164A8: the same C, where the func_002A7470
    argument 7 becomes 6 and a child taken by func_00312B58 also has its flag bytes and its nibble
@@ -7,11 +11,6 @@
 
 
 typedef struct { u8 *child; float speed,turn,height; } CaptureState;
-extern int moby_is_state_six(void *);
-extern int flag_set_first_pending(void *);
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern float FastAddRotations(float,float);
 
 extern struct { char pad[0x464]; u8 flags[0]; } g_level_active_flags;
 extern struct { char pad[0x464]; u8 flags[0]; } g_cell_flags;

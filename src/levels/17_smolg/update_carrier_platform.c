@@ -18,7 +18,6 @@ typedef struct CarrierMoby {
     short classId; char padac[6]; short uid; char padb4[8];
     unsigned char hit; char padbd[3]; char matrix[0x30]; float rotation[4];
 } CarrierMoby;
-extern SoundVoices g_sound_state;
 extern CarrierMoby *g_moby_l17_pool MACRO_ADDR;
 extern int g_flash_frame_counter[] __attribute__((sda));
 extern CarrierPath *g_path_l17_table[];
@@ -44,8 +43,8 @@ extern float g_carrier_z_step_b __attribute__((sda));
 extern void moby_set_state(void *, int, int);
 extern float math_random_float_range(float, float), IntToFloat(int), FastCos(float), FastSin(float);
 extern int math_random_int_below(int), math_random_int_range(int, int), FloatToInt(float), fast_dec_word_timer(int *);
-extern void DeleteMoby(void *), math_update_wrapped_angle_offset(void *,void *,void *,float,float,float);
-extern void moby_scale_owner_words_by_angles(void *,void *,void *,float,float,float);
+extern void DeleteMoby(void *), moby_bob(void *,void *,void *,float,float,float);
+extern void moby_wobble(void *,void *,void *,float,float,float);
 extern float FastAddRotations(float,float), fast_vec_dist(void *,void *), vec_distance_xy(void *,void *), fast_arc_tan(float,float);
 extern void matrix_mul_vec3(void *,void *,void *), FastVecAdd(void *,void *,void *), add_vectors(void *,void *,void *);
 extern void snd_stop_voice(int);
@@ -142,8 +141,8 @@ void UpdateCarrierPlatform(CarrierMoby *moby)
             } break;
         }
     } else moby->position.f[2]=vars->baseZ;
-    math_update_wrapped_angle_offset(moby,&vars->bobPhase,&vars->bobOffset,bob,360.0f/g_carrier_bob_period*0.00029088825f,moby->position.f[2]);
-    moby_scale_owner_words_by_angles(moby,&vars->swayPhase,&vars->tiltPhase,g_carrier_sway_amplitude,360.0f/g_carrier_sway_period*0.00029088825f,360.0f/g_carrier_tilt_period*0.00029088825f);
+    moby_bob(moby,&vars->bobPhase,&vars->bobOffset,bob,360.0f/g_carrier_bob_period*0.00029088825f,moby->position.f[2]);
+    moby_wobble(moby,&vars->swayPhase,&vars->tiltPhase,g_carrier_sway_amplitude,360.0f/g_carrier_sway_period*0.00029088825f,360.0f/g_carrier_tilt_period*0.00029088825f);
     moby->rotation[2]=FastAddRotations(moby->rotation[2],vars->spin);
     qzero(&offset); offset.f[2]=g_carrier_height_offset_c;
     matrix_mul_vec3(&offset,&offset,moby->matrix);

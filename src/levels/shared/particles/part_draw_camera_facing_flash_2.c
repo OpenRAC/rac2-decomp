@@ -1,13 +1,12 @@
+#include "common.h"
 #include "structs/camera_view.h"
-#include "names.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 #define FLASH_TEXTURE 44
 
-extern unsigned long GetEffectTextureDescriptor(int texture);
-extern void euler_to_matrix(void *matrix, void *angles);
-extern void draw_world_quad(WorldQuad *quad, void *matrix, int);
 extern CameraPosition g_camera_target_view;
 extern void gfx_l00_init_default_block_2(WorldQuad *quad); /* gives a quad its default corners */
 

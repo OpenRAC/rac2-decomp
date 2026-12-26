@@ -1,12 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 extern f32 g_exhaust_puff_offset[4] __attribute__((sda));
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 /* Two puffs at the object's offset point, each with a small random drift and growth. */
 /* Puffs out two small clouds of smoke from the ship. */

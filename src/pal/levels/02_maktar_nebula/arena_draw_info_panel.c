@@ -4,15 +4,16 @@
 #include "structs/hero.h"
 #include "pvars/maktar_nebula_arena.h"
 #include "enums/item_id.h"
+#include "game/text.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 extern void arena_draw_menu_help_prompts(char *, int);
-extern char *GetLocalizedString(int);
-extern long long GetEffectTextureDescriptor(int);
 extern void FontPrintScaled(float, float, long long, char *, float, int, long long, char *);
-extern void FontSetWindow(char *, int, int, int, int, int, int, int, int);
 extern unsigned int func_001157AC(char *);
-extern void text_draw_window_large(char *, long long, char *, int);
-extern void text_draw_window_small(char *, long long, char *, int);
 extern int sprintf(char *, char *, ...);
 extern int arena_get_challenge_save_index(int);
 extern unsigned char g_game_flag_table[0x100];
@@ -101,40 +102,30 @@ void arena_draw_info_panel_pal(Moby *moby) {
     text_draw_window_small(buf1, g_text_l02_window_small_param, text, func_001157AC(text));
 }
 
-extern void moby_set_state(char *, int, int);
 extern char *g_arena_challenge_table_2[] __attribute__((sda));
 extern char *g_arena_challenge_table_2[2] __attribute__((sda));
 extern s32 g_group_max_index[] __attribute__((sda));
-extern s32 moby_is_state_six(char *);
 extern s32 moby_is_state_one_cleared_vars(char *);
-extern s32 math_random_int_below(s32);
-extern s32 moby_has_free_child_slot_state2(char *);
 extern s32 arena_is_entity_far_from_hero(char *);
 extern unsigned char g_game_flag_table[0x100];
 extern int arena_get_challenge_save_index(int);
 extern int arena_start_announcer_message(char *, int);
 extern s32 g_frame_l02_counter;
-extern s32 math_random_int_range(s32, s32);
 extern s32 arena_start_announcer_message(char *, s32);
 extern u8 g_game_flag_table[];
-extern u8 g_item_slot_to_record[];
 typedef struct {
     char pad0[4];
     u8 f4;
     char pad1[0xDB];
 } Record;
-extern WeaponRow g_material_l02_table[];
+extern WeaponRow g_weapon_l02_table[];
 extern s32 hero_l00_set_move_state_pal(s32, s32);
-extern s32 PadPressedWithin(s32, s32, s32 *);
 extern s32 arena_get_challenge_save_index(s32);
-extern s32 flag_is_byte_set(void);
 extern void arena_cancel_challenge_menu_pal(char *);
 extern void arena_draw_info_panel_pal(Moby *);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern const s32 g_actor_idle_message_count_limit __attribute__((sda));
 extern s32 g_actor_message_delay_base __attribute__((sda));
 extern s32 g_player_stats;
-extern s32 fast_dec_word_timer(void *);
 
 /* Calls func_PAL_L00_002C4480(0x6F, 1) unless *(s32 *)g_hero.state.current already is 0x6F.  When the input test
    func_L00_0032EF10(0x40, 0x3C, 0) holds, the object changes state to 7 and its selection (state
@@ -159,12 +150,12 @@ void menu_select_next_usable_pal(Moby *moby) {
             if (i >= 0xC && flag_is_byte_set() == 0)
                 continue;
             if (i == 7) {
-                r = (Record *)&g_material_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
+                r = (Record *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                 if (r->f4 == 0)
                     continue;
             }
             if (i == 8) {
-                r = (Record *)&g_material_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
+                r = (Record *)&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
                 if (r->f4 == 0)
                     continue;
             }

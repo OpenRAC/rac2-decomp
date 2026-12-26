@@ -1,4 +1,7 @@
 #include "common.h"
+#include "game/text.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* func_PAL_L15_00435B68: the PAL copy of v2.00's func_US2_L15_00431C88
  * (src/us2/levels/15_gorn/gorn_reward_panel_draw.c), itself the v2.00 copy of func_L15_00430168: a Gorn HUD
@@ -22,16 +25,8 @@ extern s32 g_gorn_selected_challenge __attribute__((sda));
 extern s32 g_challenge_completed_a[] SDATA(D_L15_001B1520);
 extern s32 g_gorn_reward_table[][3] SDATA(D_L15_001B15D8);
 
-extern f32 IntToFloat(s32);
-extern s32 FloatToInt(f32);
-extern void *image_table_find(void *, s32);
-extern void gfx_draw_scaled_object(void *, f32, f32, s32, f32, f32);
-extern char *GetLocalizedString(s32);
 extern s32 sprintf(char *, char *, ...);
 extern s32 func_001157AC(char *);
-extern s32 text_draw_centered_medium(s32, s32, u64, char *, s32);
-extern s32 text_print_wrapped_default(s32, s32, s32, s32, u64, u8 *, s32);
-extern void text_draw_medium(s32, s32, u64, char *, s32);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)

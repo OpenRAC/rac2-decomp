@@ -1,14 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 typedef struct { int state,next,pad08[2],limit,value,pad18[4]; } L05Slot40;
 extern L05Slot40 g_spawn_entry_table[];
 extern int g_feltzin_challenge_state[];
 extern char *g_hero_l05_moby;
 extern int hero_is_state_flag_set(void);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern int table_find_last_used_entry(int);
 extern void ship_start_record_playback_pal(void *);
 extern void hero_record_play_counters_pal(void);
 

@@ -3,6 +3,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 extern char *g_pickup_slot_table[3][60] __attribute__((section(".data")));
 extern int g_pickup_counts[] MACRO_ADDR;
@@ -13,14 +17,7 @@ extern float g_enemy_random_scale __attribute__((sda));
 extern VecQuad g_spawn_point __attribute__((section(".data")));
 extern float moby_get_class_setting_value(void *);
 extern int pickup_apply_to_ship(void *, void *, int, int);
-extern void moby_set_state(void *, int, int);
-extern float fast_vec_dist(void *, void *);
-extern int fast_dec_word_timer(void *);
-extern int math_random_int_below(int);
 extern int lane_pick_random_point_away_from_ship(void *, int, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void arena_push_point_out(void *, float);
 extern int CollLine(void *, void *, int, int, int);
 extern void SpawnRandomKindAt(void *, int);
 

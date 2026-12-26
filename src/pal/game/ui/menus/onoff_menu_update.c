@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
-extern char *GetLocalizedString(int);
 extern void prompt_bar_set_texts_pal(void *, char *, char *, char *);
 extern void prompt_bar_update_pal(char *p);
-extern void prompt_bar_set_position(char *p, float x, float y);
-extern int snd_play_from_global_bank(int a, int b, int c);
-extern void UpdateViewContext(void);
 extern unsigned char g_display_mode_flag;
 
 /* func_PAL_0033E160, the PAL copy of func_0033C2D8: the same C, with the three-string setup added. */

@@ -1,13 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "pvars/group_switch.h"
 #include "structs/moby.h"
 
-extern void path_sample_position(char *, int, float *, float *, int, float);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern float math_random_float_range(float, float);
 extern float g_bob_l06_amplitude __attribute__((sda));
 
 /* Advance a moving object's path and keep its spacing from the next object. */

@@ -1,17 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 extern int g_current_map_index MACRO_ADDR;
-extern int FloatToInt(float);
 extern int snd_start_from_weights(int, int, int, int, int, int);
 extern void moby_transform_joint_to_world(char *, int, char *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern float FastAddRotations(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 typedef struct Obj_L00_0033BA68 Obj_L00_0033BA68;
 extern Obj_L00_0033BA68 *part_spawn_glow_effect_pal(char *, int, float);
 

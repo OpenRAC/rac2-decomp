@@ -1,16 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "pvars/breakable_machine.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
 extern void moby_set_state(char *, int, int);
-extern float math_random_float_range(float,float);
 extern char *moby_get_hit(char *,int,int);
-extern void FastVecAdd(void *,void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void DeleteMoby(char *);
 extern void part_spawn_scaled_bolts_pal(char *,float,int);
 extern void moby_compute_local_point(char *,float,float,float,void *);
@@ -18,10 +17,7 @@ extern void func_002A0F48(char *);
 extern float moby_update_aim_target_strength_pal(char *,char *);
 extern void gfx_start_color_fade_pal(char *,void *);
 extern void gfx_update_color_fade_pal(char *,void *);
-extern int flag_set_first_pending(char *);
 extern char *SpawnExplosion_pal(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
-extern int PlayMobySound(int,int,char *);
-extern float FastAddRotations(float,float);
 extern int coll_sweep_from_object(char *,void *,float,float,float,int,int,int,int);
 extern void part_spawn_masked_debris_pal(char *,int,void *,int,float,float,float,float);
 extern void part_spawn_crash_debris_pal(char *);

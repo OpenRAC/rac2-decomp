@@ -1,9 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
 /* func_L00_00407C18 needs -G64 -Wa,-G64: its 64-byte corner table D_L00_001B0F20 is reached
    through $gp. Same packet layout as func_L00_00396078. The packet's GS registers are set in
    RAC1's order (texture, flags, mode, primitive), the colours last: sched1 and local-alloc
    then give retail's store order and registers. */
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 extern float g_beam_l00_corner_table[4][4] __attribute__((sda));
@@ -13,14 +14,7 @@ extern float g_beam_quad_offset_scale __attribute__((sda));
 extern int g_beam_l00_quad_color __attribute__((sda));
 extern char g_sheepinator_beam_points[];
 extern char g_camera_l00_position[];
-extern u64 GetEffectTextureDescriptor(int);
-extern void vec_scale_to_length(void *, void *, float);
 extern void func_002EE108(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, int, int);
 /* Two passes of a camera-facing quad placed from object + 0xD0 (scaled by D_L00_001B0F68) and
    D_L00_00254A60: first with colour D_L00_001B0F6C and corner scale D_L00_001B0F60, then
    white with corner scale D_L00_001B0F64. */

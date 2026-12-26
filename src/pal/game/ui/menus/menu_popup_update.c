@@ -2,19 +2,15 @@
 #include "structs/menu.h"
 #include "structs/ui_pal.h"
 #include "structs/pad.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 
 typedef struct { char reserved00[0x1C4]; int flags; } MenuGameState;
 typedef struct { short reserved00, key; int value; } MenuMessage;
-extern PadState g_pad_state;
 extern MenuSystem g_menu_system;
 extern UiState *g_ui[] __attribute__((sda));
-extern int menu_get_counter(void);
-extern int menu_get_mode(void);
-extern void menu_clear_counter(void);
-extern void data_set_small_value_and_refresh(int, int);
 extern int resident_tab_screen_update_alt(int);
 extern char *tab_screen_get_selected_entry(void *);
-extern void menu_start_action(int);
 
 /* Handles popup input: closes on the counter and mode check, confirms or closes on buttons, and starts the selected entry action on X (PAL). */
 int options_page_update_pal(void)

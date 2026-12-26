@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/impact.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/particles.h"
+#include "game/camera.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -74,7 +79,6 @@ extern struct RumbleWave g_ferry_rumble_waves_c;
 extern float level_get_water_height_pal(void);
 extern int func_001163B0(void);
 extern void anim_start_blended_pal(unsigned char *, int, int, int);
-extern void moby_set_state(unsigned char *, int, int);
 extern int math_random_int_below(int);
 extern int math_random_int_range(int, int);
 extern float math_random_float_range(float, float);
@@ -88,23 +92,15 @@ extern float fast_subtract_rotations(float, float), FastDiffRots(float, float);
 extern int FloatToInt(float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
-extern void *moby_get_hit(void *, unsigned int, int);
 extern float math_move_angle_toward_target(float, float, float);
 extern float ApproachValue(float *, float, float);
 extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern float math_approach_target_with_direction_mode(float *, float, float *, int, float, float, float);
 extern void math_approach_target_with_braking(void *, float, float, float, float);
 extern void vec_clamp_length(float *, float), vec_add_random_offset(float *, float);
-extern void mat_combine_and_store(void *, void *, void *, void *);
-extern void moby_update_eased_node(void *, void *, int, float, float);
-extern void moby_scale_owner_words_by_angles(float *, float *, float *, float, float, float);
 extern void value_set_and_smooth_pal(void *, float *, float, int, int);
 extern char *part_spawn_ripple(void *, float, float, void *, int);
-extern void path_sample_position(void *, int, void *, void *, int, float);
-extern int actuator_play_waves(struct RumbleWave *);
-extern void actuator_end_looping_waves(int);
 extern PoolRecord64 *cam_alloc_override_slot_pal(int);
-extern void cam_end_override(unsigned char *);
 
 /* Updates the swamp ferry: it waits for its levers, carries the hero along a path over the water, bobs on the surface and kicks up bubbles. */
 void ferry_update_pal(Moby *moby)
@@ -113,7 +109,8 @@ void ferry_update_pal(Moby *moby)
     FerryUpdateVars *context = moby->pvars;
     char *outbound = g_path_l01_table[context->unk_290];
     char *inbound = g_path_l01_table[context->unk_294];
-    char *hit, *child, *other;
+    char *child, *other;
+    Impact *hit;
     float surface;
     int i, index;
     unsigned char animation;
@@ -170,7 +167,7 @@ void ferry_update_pal(Moby *moby)
         float rate, yaw;
         int i;
         hit = moby_get_hit(moby, 0x10000, 0);
-        if (hit && (!*(char **)((u8 *)hit + 0x20) || *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xAA) != 0xCE7)) {
+        if (hit && (!hit->source || hit->source->oclass != 0xCE7)) {
             if (g_hero.ground_moby == (char *)moby && g_hero.grounded_frames) actuator_play_waves(&g_ferry_rumble_waves_a);
             if (moby->next_seq != 2) anim_start_blended_pal(moby, 2, 5, 3);
             moby_set_state(moby, 3, -1);
@@ -362,15 +359,15 @@ void ferry_update_pal(Moby *moby)
         float rate;
         context->unk_2A8 = moby->position[2];
         moby->position[2] = moby->position[2] - context->unk_2D4 + surface;
-        moby_scale_owner_words_by_angles((float *)moby, (float *)((char *)context+0x2A0), (float *)((char *)context+0x2A4), 0.03490659f, 0.05f, 0.01f);
-        for (i = 0; i < 3; ++i) moby_update_eased_node(moby, (char *)context+0x90+i*0x80, i, 0.028800001f, 0.43200004f);
+        moby_wobble((float *)moby, (float *)((char *)context+0x2A0), (float *)((char *)context+0x2A4), 0.03490659f, 0.05f, 0.01f);
+        for (i = 0; i < 3; ++i) joint_turn_update(moby, (char *)context+0x90+i*0x80, i, 0.028800001f, 0.43200004f);
         if (moby->state != 6 && moby->state != 0 && !math_random_int_below(49)) {
             rate = math_random_float_range(3.0f, 5.0f); i = math_random_int_below(6);
             child = part_spawn_ripple(moby->position, rate, 15600.001f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060U);
             if (child) child[9] = FloatToInt(16.0f)+32;
         }
         FastVecSub(&direction, moby->position, &old_position);
-        if (surface-0.2f < moby->position[2]) mat_combine_and_store((char *)context+0x50, &direction, moby->rot, moby->rot);
+        if (surface-0.2f < moby->position[2]) moby_ride_from_poses((char *)context+0x50, &direction, moby->rot, moby->rot);
     }
     value_set_and_smooth_pal(moby, (float *)((char *)context+0x300), 2.5f, 4, 1);
 }

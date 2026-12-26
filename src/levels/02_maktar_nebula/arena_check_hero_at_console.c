@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 /* A unit of its own (with the old unit's flags) so that the call to func_L02_003FD770 goes through its symbol: PAL has has
    that function as assembly at an address of its own, and a call within one object can only
@@ -7,10 +9,8 @@
 
 extern char g_cutscene_camera_position[8] __attribute__((sda));
 extern char g_cutscene_l02_camera_rotation[8] __attribute__((sda));
-extern float fast_vec_dist(void *, void *);
 extern char g_camera_l02_position[];
 extern int g_hero_at_console_flag;
-extern void moby_set_state(char *, int, int);
 extern void cutscene_setup_camera(char *);
 
 /* Raises the flag at 0x1B32E8. When the point at D_L02_001BA500 is within 0.0001 of the one at

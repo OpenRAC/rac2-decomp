@@ -1,23 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 extern int FastDecTimer(void *);
 extern void part_kill(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int color_tween(int,int,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern float FastVecLength(void *);
-extern float math_random_float_range(float,float);
-extern int math_random_int_range(int,int);
 extern int g_game_time SDATA(D_001B1688);
 extern void *part_spawn_spark_pal(void *,void *,int,int,float,int,int,int,int,int);
 extern int g_ground_check_inhibit;
-extern void gravity_get_up_direction(void *,void *,int);
-extern void vec_transform_or_copy(void *,void *);
 
 /* Updates a spark particle: it falls, fades, and now and then spawns a smaller trailing spark (PAL: 50 Hz timings). */
 void part_update_spark_pal(char *p) {

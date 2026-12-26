@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 
 /* The path record at +0x68 of the puzzle object (see func_L03_003E26C8). */
@@ -24,18 +26,6 @@ extern Vec4f g_moby_basis_matrix[3];
    pairs), which cc1 emits for an sda symbol. */
 extern Vec4f g_puzzle_rotation_quat __attribute__((sda));
 extern Vec4f g_puzzle_target_quat __attribute__((sda));
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecScale(void *, void *, f32);
-extern void FastVecCross(void *, void *, void *);
-extern f32 FastVecDot(void *, void *);
-extern f32 FastVecLength(void *);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 FastSin(f32);
-extern f32 FastCos(f32);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void multiply_quaternions(void *, void *, void *);
 
 /* Works out the orientation the puzzle turns to: the turn that brings its current node onto
    the negated first row of the basis D_L03_001B9BB0, then the roll about that row that

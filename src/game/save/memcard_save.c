@@ -3,7 +3,6 @@
 
 /* Start a memory-card save. Adapted from RAC1 memcard_Save (GPL-3.0),
  * using RAC2's slot layout and the observed byte-sized entry field. */
-extern MemoryCardState g_memcard_state;
 extern char g_cd_clock_buffer[] MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern int g_player_bolts MACRO_ADDR;

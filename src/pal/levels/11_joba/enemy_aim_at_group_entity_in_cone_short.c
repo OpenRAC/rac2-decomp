@@ -3,6 +3,9 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 
 typedef struct {
@@ -27,16 +30,7 @@ extern float g_enemy_aim_max_distance __attribute__((sda));
 extern float g_enemy_l11_aim_cone_degrees __attribute__((sda));
 extern float g_enemy_aim_turn_degrees __attribute__((sda));
 
-extern int fast_bsphere_check(void *vec, float radius);
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
-extern int moby_get_busy_flag(void *);
 
 /* Looks for an entity of the object's group that is in range and inside its view cone, and if
    found turns the object toward it and runs the follow-up call with a tiny turn rate. */

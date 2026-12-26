@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* The retail's two-argument float maximum, 8 bytes at 27 places:
    jr $ra ; 0x460D6028 - the R5900 single-precision MAX.S (COP1 format S,
    funct 0x28; the group's other members are ADDA.S 0x18, MADD.S 0x1C and

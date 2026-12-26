@@ -1,8 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 extern float g_mode_fade_scale __attribute__((sda));
 extern float g_screen_fade;
-extern void FadeToBlack(int);
 
 /* Publishes the slow-down factor and, while the frame rate is below one, asks
    for the six-frame path. */

@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "pvars/falling_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,16 +14,9 @@ extern int g_aim_hit_result NOT_SDA;
 extern float g_falling_object_rate __attribute__((sda));
 extern Vec4 g_falling_object_vec __attribute__((sda));
 extern char g_effect_color_params[] __attribute__((sda));
-extern float coll_probe_ground_height_below(void *, int, float);
 extern int platform_is_player_inside_footprint(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void QueueMobyImpact(void *, void *);
-extern float fast_vec_dist(void *, void *);
 extern void part_spawn_effect_burst(void *, int, int, int, int, int, int, void *);
-extern int PlayMobySound(int, int, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Falling object (PAL): drops to the ground while the player is under it and hurts the player if
    it lands on them, then breaks apart with a burst of effects and a sound. */
@@ -68,5 +64,5 @@ void falling_l17_object_update_pal(Moby *self) {
         }
     }
     FastVecSub(&delta, position, &old_position);
-    mat_combine_and_store(&data->ride, &delta, self->rot, self->rot);
+    moby_ride_from_poses(&data->ride, &delta, self->rot, self->rot);
 }

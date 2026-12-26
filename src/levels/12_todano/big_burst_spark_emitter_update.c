@@ -2,14 +2,12 @@
 #include "pvars/big_burst_spark_emitter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/moby.h"
 
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32, s32, s32, s32, s32, u8, void *);
-extern void vec_local_offset_to_world(void *, void *, f32, f32, f32);
 extern void *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
-extern s32 fast_dec_word_timer(void *);
-extern void moby_set_state(void *, s32, s32);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern s32 math_random_int_range(s32, s32);
 extern void part_l00_spawn_spark_burst(void *, void *, void *, f32, f32, s32, s32, f32, f32, f32);
 /* The complete range record is 32 bytes; this unit uses -G32. */
 extern f32 g_big_burst_piece_positions[8] SDATA(D_L12_001B1FD0) __attribute__((sda));

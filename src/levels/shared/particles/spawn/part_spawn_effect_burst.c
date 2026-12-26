@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 #define POINT_COUNT 16
 
@@ -12,8 +13,6 @@ extern unsigned char g_effect_descriptor_default[] MACRO_ADDR;
 
 /* A random direction (not even: the pitch is random too), with a random length. */
 extern int coll_scatter_points_in_shapes(void *moby, int limit, void *points, int mask, float density);
-extern Moby *part_spawn_flying_fragment(void *source, int kind, void *position, void *rotation, int lifetime,
-                                        int flags, void *velocity, void *spin, void *bounds, float speed);
 
 /* Breaks a moby into flying fragments: count kinds from first on, one of each, and up to limit fragments of random
    kinds at random points inside its shapes. extra_velocity is added to each of them. */

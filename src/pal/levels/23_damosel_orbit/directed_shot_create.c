@@ -1,15 +1,9 @@
-#include "include_asm.h"
-
-
-
 #include "common.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "pvars/timed_record.h"
 #include "structs/moby.h"
-extern void gravity_get_up_direction(void *, void *, int);
-extern void vec_scale_to_length(float *, float *, float);
-extern void FastVecCross(float *, float *, float *);
-extern void FastVecCross(float *, float *, float *);
-extern void vec_scale_to_length(float *, float *, float);
 
 /* func_L23_0041E5B0 is defined in its dedicated source unit. */
 

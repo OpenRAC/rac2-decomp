@@ -2,6 +2,9 @@
 #include "pvars/impact_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
 
 extern float g_rotation_step_degrees __attribute__((sda));
 extern int g_ground_effect_texture_a __attribute__((sda));
@@ -9,17 +12,9 @@ extern int g_ground_effect_texture_b __attribute__((sda));
 extern char *g_aim_target_moby[];
 extern char g_particle_template[] __attribute__((sda));
 extern int coll_sweep_from_object(float, float, float, void *, void *, int, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern void FastVecAdd(void *, void *, void *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int coll_test_point(void *, int, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void vec_clear_128(void *);
-extern float math_random_float_range(float, float);
 extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float, float, float, int);
-extern void DeleteMoby(void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void gfx_draw_two_layered_sprites(void *);
 

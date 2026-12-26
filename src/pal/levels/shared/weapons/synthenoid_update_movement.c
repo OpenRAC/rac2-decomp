@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/moby.h"
 #include "pvars/kilonoid.h"
 #include "structs/hero.h"
@@ -34,7 +33,7 @@ void synthenoid_l00_update_movement_pal(Moby *object, KilonoidVars *state)
     int hit;
     char *target;
     ref_L00_003EBC68_00(difference, state, object->position);
-    distance = ref_L00_003EBC68_01(object->position, &g_hero.motion);
+    distance = ref_L00_003EBC68_01(object->position, g_hero.motion.pos);
     ref_L00_003EBC68_01(object->position, state);
     switch (object->command) {
     case 0:

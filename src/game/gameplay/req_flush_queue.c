@@ -1,15 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 void req_mark_queued_in_flag_table(int);
 
 void req_reset_owner_queue(void*);
 
-typedef unsigned char u8;
 
-typedef int s32;
 
-typedef unsigned int u32;
 
 /* Ordinary integer controller and queue-launch algorithm; static proposals. */
 typedef struct {

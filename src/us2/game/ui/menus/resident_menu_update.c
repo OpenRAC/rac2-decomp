@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/gameplay.h"
 
 extern UiState *g_ui;
 extern int menu_choice_list_update_widgets_us2(void *, int);
@@ -24,7 +25,6 @@ int resident_menu_update_2_us2(int value) {
    projection scale set around it, as the tail of func_0029BF08 does in v1.01. */
 typedef struct { char pad[0xB0]; float scale; } CamCc;
 extern CamCc ref_L00_0030CFE0_01;
-extern void UpdateViewContext(void);
 extern void hud_update_subobject_alt_us2(void *);
 
 void hud_draw_scaled_us2(void)

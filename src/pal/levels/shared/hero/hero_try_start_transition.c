@@ -1,9 +1,6 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
-
-extern int hero_l00_set_move_state(int a0, int a1);
-extern void cancel_hero_item_animation(void);
+#include "game/hero.h"
 
 /* Gates the level transition on the shared block: the state word must be 0, 2 or 3, the byte at
  * +0x22B8 non-zero, the counter at +0x1D8 below 6 and the timer at +0x24B8 below 0.7. */

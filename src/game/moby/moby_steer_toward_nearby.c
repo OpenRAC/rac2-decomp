@@ -1,15 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float fast_arc_tan(float, float);
 extern int coll_process_hit(void *, int, void *, int, float);
-extern int moby_is_in_special_class_range(void *);
-extern float FastDiffRots(float, float);
-extern float vec_length_xy(void *);
-extern float FastCos(float);
-extern float FastSin(float);
 extern char *g_nearby_mobys[];
 
 /* Bends a direction away from or toward nearby objects in front, using the middle heading of those found; returns 1 if any were found. */

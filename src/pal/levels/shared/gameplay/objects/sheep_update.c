@@ -1,4 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/particles.h"
 /* func_PAL_L00_0040779C, the PAL copy of func_L00_00402E50: the same C, where
  * the timers take the 50 Hz scale, the per-frame rates are rescaled and the
  * animation calls blend over 8 frames instead of 10. It has its own unit for
@@ -8,7 +14,6 @@
  * declaration the call sets F0, which ends the F12 copy's dependence on the
  * later calls, and sched2 issues that copy after F14/F15, A0 and A1.
  * The arguments interleave by bank; each bank keeps its order. */
-#include "common.h"
 #include "pvars/sheep.h"
 #include "structs/moby.h"
 
@@ -16,31 +21,10 @@ extern struct { char pad[0x80]; float pos[4]; char gap[0x2200]; int surface; } g
 extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_result;
 extern int g_active_tether_object;
 extern int g_hero_locked_flag, g_hero_action_blocked_flag;
-extern void copy_matrix_rotation(void *,void *);
-extern void mat_get_euler_angles(void *,void *);
-extern int moby_transform_point_and_rotation_by_parent(void *,int,void *,void *,void *,void *);
-extern void euler_rotation_basis(void *,void *);
-extern void *moby_get_hit(void *,int,int);
 extern void explosion_effect_update_pal(void *);
-extern float fast_arc_tan(float,float);
-extern void part_queue_ground_shadow(void *,float);
-extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern float math_random_float_range(float,float);
-extern float vec_distance_xy(void *,void *);
-extern int fast_dec_word_timer(void *);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int,int);
-extern float FastAddRotations(float,float);
 extern void MobySpringTurn(float,void *,void *,float,float,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern int moby_move_over_ground(void *,void *,void *,float,float,float,float,int);
-extern int coll_test_point(void *,int,void *,float);
-extern void moby_forward_position_call(void *,void *,int);
 extern int CollLine(void *,void *,int,void *,int);
-extern int GetCollHitMaterial(void);
-extern float coll_probe_ground_height_below(void *,int,float);
 
 /* Updates a Sheep (moby class 3709): it wanders around, picks a new action now and then, and is removed if it falls into the wrong place. (PAL: 50 Hz timings) */
 void sheep_update_pal(Moby *object)

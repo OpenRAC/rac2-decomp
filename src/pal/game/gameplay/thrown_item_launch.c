@@ -1,8 +1,8 @@
-#include "include_asm.h"
-
-
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -21,12 +21,6 @@ typedef struct {
 } Collision;
 extern Collision g_collision_hit;
 extern Moby *g_moby_list_head __attribute__((sda));
-extern float math_random_float_range(float min, float max);
-extern void FastVecAdd(void *out, void *a, void *b);
-extern void vec_scale_to_length(void *out, void *vector, float scale);
-extern void FastVecScale(void *out, void *vector, float scale);
-extern void reflect_vector(void *out, void *vector, void *normal);
-extern char *moby_get_private_value_2(Moby *moby);
 extern int CollLine(void *start, void *end, int, void *moby, int);
 
 /* Launches self from position with velocity plus a random spread (plus the velocity of the
@@ -56,7 +50,7 @@ void thrown_item_launch_pal(float *position, Moby *self, float *velocity)
     self->scale *= 1.5384616f;
     vec_scale_to_length(&spread, &spread, math_random_float_range(0.00020000001f, 0.002f));
     FastVecAdd(vars->velocity, &spread, velocity);
-    if (g_hero.ground_moby != 0 && moby_get_private_value_2(g_hero.ground_moby) != 0)
+    if (g_hero.ground_moby != 0 && moby_get_ride(g_hero.ground_moby) != 0)
         FastVecAdd(vars->velocity, vars->velocity, (g_hero.motion.displacement));
 
     vars->lifetime = 100;

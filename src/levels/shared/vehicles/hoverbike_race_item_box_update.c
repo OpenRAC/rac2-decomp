@@ -3,6 +3,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/collision.h"
+#include "game/audio.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShieldDomeVars {
@@ -14,7 +20,6 @@ typedef struct ShieldDomeVars {
 
 extern unsigned int g_moby_l04_pool;
 
-extern int fast_dec_word_timer(void *a0);
 
 extern void glow_ring_init_variant(unsigned char *a0);
 
@@ -121,33 +126,12 @@ extern unsigned char *g_linked_record_table __attribute__((sda));
 extern unsigned char *g_route_path_table[];
 extern void moby_start_timed_effect(unsigned char *, unsigned char *);
 extern int moby_count_slot_objects_find_free(unsigned char *, unsigned char *);
-extern void DeleteMoby(void *);
-extern int GetFirstMobyInGroup(unsigned char **, int, int, int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern void anim_start_blended(void *, int, int, int);
 extern int FastDecTimer(short *);
-extern int math_random_int_below(int);
 extern int FindHeroOrMobyTarget(void *, void *, void *, int, void *, int, float);
-extern int math_random_int_range(int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void clamp_vector_length(void *, void *, float);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void math_random_planar_offset(void *, float);
-extern float math_random_float_range(float, float);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void vec_add_random_offset(void *, float);
 extern float weapon_compute_shot_launch_speed(void *, void *, int, float, float);
 extern unsigned char *SpawnChildMoby(void *, void *);
-extern void vec_random_direction(void *, float, float);
 extern void *level_build_spawn_record(void *, void *, void *, void *, void *, void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int PlayMobySound(int, int, void *);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern void SetDeathBits(void *, int, int);
 
 typedef struct {
     char pad0[0x20];
@@ -259,7 +243,7 @@ void LaunchSpawnerMobyUpdate(Moby *moby)
                 int id = ((int *)(vars->targets))[i];
                 if (id != -1) {
                     unsigned char *q = g_linked_record_table + id * 128;
-                    distance = fast_vec_dist((*(L04_EE090Vec *)&g_hero.motion), q + 0x30);
+                    distance = fast_vec_dist((*(L04_EE090Vec *)g_hero.motion.pos), q + 0x30);
                     if (distance < best) {
                         chosen_target = q;
                         best = distance;

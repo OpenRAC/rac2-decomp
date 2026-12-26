@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_PAL_L22_003F9948, the PAL copy of func_L22_003F54B8: the same C. */
 
@@ -29,11 +30,7 @@
  * second turned into radians per frame (pi / 180 / 60), and the amplitude is a level
  * value. The point and both values take per-program names.
  */
-extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_by_object_or_given(void *, void *, void *, int);
-extern int math_random_int_below(int);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 FastAddRotations(f32, f32);
 
 typedef struct {
     u8 pad[0xB0];
@@ -65,7 +62,6 @@ void sway_start_pal(Moby *obj) {
  * $gp; the scale factor it multiplies is at a different address in the other program that
  * carries the function, so it takes a per-program name.
  */
-extern f32 FastAddRotations(f32, f32);
 /* Scales the controller of the object: when the controller is idle its position is copied to
  * the object, otherwise the controller's values are scaled and written back.
  */
@@ -86,4 +82,3 @@ extern f32 FastAddRotations(f32, f32);
  * written to the shared vertex buffer as three strips; then 32 quads are drawn
  * from the ring's index table, the outer two corners pushed out by a factor. */
 extern Vec3f g_ring_vertices[];
-extern void FastVecSub(void *, void *, void *);

@@ -2,18 +2,15 @@
 #include "pvars/breakable_debris.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/animation.h"
 
 /* Debris burst of an Oozla moby: kept in its own -G8 -g unit. */
 
 extern float math_random_float_range(float, float), math_random_angle(void), FastAddRotations(float, float);
-extern void DeleteMoby(void *);
-extern char *moby_l00_spawn_child(void *, int, int);
 extern void vec_scale_to_length(void *, void *, float), FastVecAdd(void *, void *, void *);
 extern void *breakable_spawn_copy(void *, void *);
-extern int PlayMobySound(int, int, void *);
-extern char *moby_get_hit(void *, int, int);
-extern void SetDeathBits(void *, int, int);
-extern void anim_start_blended(void *, int, int, int);
 extern char *debris_l01_spawn_piece(char *, int, void *, void *, int, int, void *, void *, void *, float);
 
 /* Level save state: collected[] is indexed by a moby's save id (s16 at +0xB2). */
@@ -32,7 +29,8 @@ void breakable_l01_debris_update(Moby *moby)
     float rotation[4] __attribute__((aligned(16)));
     float dimensions[4] __attribute__((aligned(16)));
     BreakableDebrisVars *vars=moby->pvars;
-    char *hit_moby,*debris_piece;
+    char *debris_piece;
+    Moby *hit_moby;
     float step,scale,travelled,size_ratio;
     int i,j,save_byte,save_index;
     float distance;
@@ -66,7 +64,7 @@ initial_path:
     }
     else {
     hit_moby=moby_get_hit(moby,0x4010000,0);
-    if(hit_moby && *(float *)(hit_moby+0x2C)>0.0f) {
+    if(hit_moby && hit_moby->scale>0.0f) {
         size_ratio=moby->scale/ moby->pclass->scale;
         scale=size_ratio;
         qcopy(position,moby->rot);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/tumbling_fighter.h"
 #include "pvars/joba_enemy3.h"
 #include "pvars/sliding_part.h"
@@ -8,6 +9,12 @@
 #include "structs/hero.h"
 #include "pvars/chain_creature.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaEnemyInitVars {
@@ -32,7 +39,6 @@ typedef struct JobaEnemyInitVars {
     /* 0x286 */ s16 active;
 } JobaEnemyInitVars;
 
-extern void matrix_mul_vec3(float *, float *, float *);
 extern void func_338398(char *, char *, float, int, int);
 extern void func_32E480(char *, char *, int, float, float, float, int, int, int);
 /* A path stores its point count in a 16-byte header, followed by vectors. */
@@ -96,14 +102,7 @@ typedef struct RotorObject {
 } RotorObject;
 
 extern RotorPath *g_path_l11_table[];
-extern SoundVoices g_sound_state;
 extern void func_3739C0(int);
-extern int PlayMobySound(int, int, char *);
-extern float IntToFloat(int);
-extern float math_lerp_float(float, float, float);
-extern f32 ApproachValue(float *, float, float);
-extern float FastVecDot(void *, void *);
-extern float fast_vec_dist(void *, void *);
 
 extern int g_moby_l11_table __attribute__((sda));
 
@@ -161,22 +160,14 @@ void projectile_run_trail_steps(Moby *moby)
 }
 
 extern char g_camera_l11_position[];
-extern void FastVecSub(void *, const void *, const void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern float math_random_signed_float_range(float, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-extern int FloatToInt(float);
 /* Throws out a burst of puffy particles from a point, each flying off at a random angle and speed. */
 void part_l11_spawn_impact_burst(float *pos, int count) {
     float velocity[4], origin[4], direction[4], axis[4], offset[4];
     float size, angle;
     int i;
     int sign;
-    char *particle;
+    Particle *particle;
     FastVecSub(direction, (float *)g_camera_l11_position, pos);
     vec_scale_to_length((char *)offset, (char *)direction, 0.3f);
     direction[2] = 0;
@@ -197,15 +188,12 @@ void part_l11_spawn_impact_burst(float *pos, int count) {
         pos[1] += math_random_signed_float_range(0, 0.15f);
         pos[2] += math_random_signed_float_range(0, 0.15f);
         particle = part_spawn_ground_effect(origin, 60, size * 0.1f, size, 0x8020FF20, 0, sign, velocity, 0, 0.002f);
-        if (particle) particle[9] = FloatToInt(4.0f) + 0x70;
+        if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
         particle = part_spawn_ground_effect(origin, 60, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
-        if (particle) particle[9] = FloatToInt(4.0f) + 0x70;
+        if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
 
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float vec_distance_xy(void *, void *);
 
 /* Stops the object's sound if its slot still belongs to it, then forgets the slot. */
 static inline void stop_owned_sound(SlidingPartVars *state, char *moby)
@@ -229,7 +217,7 @@ static inline void stop_owned_sound(SlidingPartVars *state, char *moby)
 void sliding_part_update(Moby *moby)
 {
     SlidingPartVars *state = moby->pvars;
-    char *parent = (char *)(g_moby_l11_table + (state->linked_moby << 8));
+    Moby *parent = (char *)(g_moby_l11_table + (state->linked_moby << 8));
     float offset[4];
 
     switch (moby->state) {
@@ -240,7 +228,7 @@ void sliding_part_update(Moby *moby)
         qcopy(state->home, moby->position);
         moby->flags |= 0x800;
     case 1:
-        if (*(unsigned char *)(parent + 0x20) == 2) {
+        if (parent->state == 2) {
             VoicePoolRow *e = VOICE_ROW(state->sound);
 
             if ((char *)e->voice.moby != moby || !e->voice.state)
@@ -264,7 +252,7 @@ void sliding_part_update(Moby *moby)
         }
         break;
     case 3:
-        if (*(unsigned char *)(parent + 0x20) != 2) {
+        if (parent->state != 2) {
             VoicePoolRow *e = VOICE_ROW(state->sound);
 
             if ((char *)e->voice.moby != moby || !e->voice.state)
@@ -350,11 +338,7 @@ done:
     state->is_dying = 0;
 }
 
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
 extern void func_002A05A8(char *);
-extern void set_moby_color(char *, int, int, int);
 extern int moby_spawn_linked(char *, int, float, float);
 
 /* Sets up an enemy when it appears: clears its lock, picks its look (active or resting) and starts its animation. */
@@ -402,13 +386,9 @@ extern void arena_add_waiting_fighter(unsigned char *object, int class_id);
 
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
-extern int snd_play_from_class_bank(int, int, void *, int);
-
-extern void anim_start_blended(void *, int, int, int);
 
 extern void func_002A05A8(char *);
 
-extern void moby_set_state(void *, int, int);
 
 /* Retires the measured stage-46 record: clears the guard, drops the effect and re-tags the object. */
 /* Puts the enemy back to rest: drops its target, plays a small puff and sound if it was visible, and resets its flags. */
@@ -502,8 +482,6 @@ void chain_creature_set_linked_anim(Moby *moby, int animation, int mode, int ble
         anim_start_blended((char *)record, animation, mode, blend);
 }
 
-extern void vec_clear_128(void *);
-extern void FastVecScale(void *, void *, float);
 
 /* A 16-byte aligned vector, copied as one quadword. */
 
@@ -543,7 +521,6 @@ void IntegrateVerletChain(void *object)
 
 /* func_L11_00437FD0 lives in L11_00437FD0.c. */
 
-extern void euler_rotation_basis(char *, char *);
 
 /* Lays the thirteen chain points out from the object's position: the step starts as the
    reversed first basis axis, each segment takes its length from the twelve floats at 0x2F0,
@@ -576,9 +553,6 @@ void LayOutVerletChain(void *object)
     }
 }
 
-extern void FastVecCross(void *a, void *b, void *c);
-
-extern void mat_get_euler_angles(char *a, char *b);
 
 extern f32 math_approach_target_with_direction_mode(char *a, char *b, int c, float d, float e, float f, float g);
 
@@ -672,11 +646,8 @@ void chain_creature_reset_projectile_seq(Moby *moby)
     vars->unk_376 = 0;
 }
 
-extern int FastDecTimer(short *);
-extern void moby_transform_joint_point(void *, int, void *);
 extern char *moby_find_active_in_group(int);
 extern void joba_shot_init(char *, void *, int, int, void *, void *, int, float, float);
-extern void vec_random_direction(float *, float, float);
 
 /* Emits a projectile from the next enabled record, with a fifteen-frame delay. */
 void chain_creature_fire_projectile(RotorObject *obj)
@@ -878,12 +849,8 @@ int chain_creature_pick_move_state(Moby *moby)
 
 /* func_L11_00439DD0 is defined in L11_00439DD0-g8.c. */
 
-extern int FloatToInt(float);
 extern void drone_kill_with_effects(Moby *);
-extern int moby_apply_damage_to_object(char *, char *, int);
 extern int weapon_select_aim_target(char *, int, int, int, float, float);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(char *);
 extern char g_camera_l11_position[];
 
 /* Sets up the flying drone on its first frame, then each frame handles hits and checks whether the hero is very close. */
@@ -952,12 +919,8 @@ int drone_is_state_at_least_four(Moby *moby)
     return moby->state >= 4;
 }
 
-extern void vec_random_direction(float *out, float a, float b);
-extern float math_random_float_range(float a, float b);
 extern void part_spawn_masked_debris(char *self, int mask, float *arg2, unsigned char arg3,
                            float f0, float f1, float f2, float f3);
-extern int PlayMobySound(int index, int a1, char *a2);
-extern void moby_detach_manipulator(char *list, char *node);
 
 /* Spawns the object's jitter effect while its flag byte is set, then retires the state. */
 void drone_kill_with_effects(Moby *obj)
@@ -996,8 +959,6 @@ void drone_kill_with_effects(Moby *obj)
         moby_detach_manipulator(obj, &state->part_260);
 }
 
-extern float fast_arc_tan(float, float);
-extern float FastSin(float);
 
 /* Places out at src plus dist along the heading from src to out's old position, the heading
    and the distance each jittered at random; z comes from src. */

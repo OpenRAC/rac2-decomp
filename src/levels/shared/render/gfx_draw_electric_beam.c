@@ -1,11 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
 /* func_L13_0041AD00: electric beam draw (RAC1 draw_electric_beam shape).
  * Spill slots follow gcse's PRE hash-bucket order, S = (insns at gcse / 2) | 1;
  * retail's order needs S = 181. The set-once constant locals and copies of d
  * read inside the loops each add one insn at gcse and leave the final code
  * unchanged (cprop folds them); j is declared before n for the PRE numbering.
  */
-#include "common.h"
 #include "structs/moby.h"
 
 typedef struct Pkt {
@@ -28,17 +30,6 @@ typedef struct {
     float seg[4][4][4];
 } Beam;
 
-extern void euler_to_matrix(void *, void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_clear_128(void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float IntToFloat(int);
-extern long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
 extern char g_camera_l13_position[];
 extern int g_electric_beam_texture __attribute__((sda));
 extern int g_electric_beam_tex_flags_a __attribute__((sda));

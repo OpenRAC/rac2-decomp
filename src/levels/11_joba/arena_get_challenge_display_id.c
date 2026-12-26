@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* Turns a challenge number into the id of its matching entry, or -1 when it has none. */
 int arena_get_challenge_display_id(unsigned int index)
 {

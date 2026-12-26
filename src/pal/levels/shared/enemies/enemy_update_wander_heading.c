@@ -2,18 +2,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
 
-extern int math_random_int_range(int, int);
-extern float math_random_signed_float_range(float, float);
 extern int moby_l01_turn_toward_target_pal(char *, float *);
-extern float coll_probe_ground_height_below(char *, int, float);
-extern float math_move_angle_toward_target(float, float, float);
 extern void StepAngleTowardTarget(float *, int, float, float);
 extern int FastDecTimer(char *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(char *, char *);
 
 /* Moves an enemy along a wandering heading: picks new headings now and then, steers back toward its home point when too far, and turns away from the hero when near (PAL). Hand-adapted from func_002AE8C0. */
 void enemy_update_wander_heading_pal(Moby *enemy, char *wander, char *context)
@@ -51,7 +46,7 @@ void enemy_update_wander_heading_pal(Moby *enemy, char *wander, char *context)
     } else {
         float limit;
 
-        dist = vec_distance_xy(pos, (&g_hero.motion));
+        dist = vec_distance_xy(pos, (g_hero.motion.pos));
         limit = *(float *)(wander + 0x20);
         if (dist < limit) {
             dist = dist / limit;

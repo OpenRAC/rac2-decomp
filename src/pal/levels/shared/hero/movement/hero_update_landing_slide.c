@@ -1,14 +1,9 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "vector_math.h"
 
 extern float math_spring_float_to_goal(f32 *a, f32 *b, f32 c, f32 d, f32 e, f32 f);
 extern f32 func_00282C48_1(f32 v);
-extern float FastVecLength(char *arg0);
-extern float vec_distance_xy(char *arg0, char *arg1);
-extern float fast_arc_tan(float arg0, float arg1);
-extern float FastCos(float arg0);
-extern float FastSin(float arg0);
 
 /* Walks the resident player block: when the player is moving, has a short range and a
  * small health, the state word selects a new sub-state. The sub-state then drives a turn

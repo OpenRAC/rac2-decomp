@@ -4,6 +4,12 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/render.h"
 
 /* func_PAL_L11_00434418, the PAL copy of func_L11_0042F018: the same C (see that unit for what it
    took), where frame counts become ((s32)(x) * 5 + 2) / 6, speeds gain 6/5 and accelerations 36/25,
@@ -23,47 +29,18 @@ extern void saur_beast_update_base_pal(u8 *);
 extern void saur_beast_step_timer_clear_flags(u8 *);
 extern void saur_beast_draw_beam(u8 *);
 extern void joba_walk_and_scatter_dust_pal(u8 *, void *);
-extern s32 flag_set_second_pending(u8 *);
-extern void moby_set_controller_speed_limits(u8 *, f32, f32, f32, f32);
-extern void moby_set_state(u8 *, s32, s32);
 extern void anim_start_blended_pal(u8 *a0, u32 a1, u32 a2, u32 a3);
-extern s32 math_random_int_range(s32, s32);
-extern s32 math_random_int_below(s32);
-extern s32 point_in_path_xy(void *, void *, s32);
-extern s32 moby_dispatch_action_by_kind(u8 *, void *);
 extern void SetDeathBits_pal(u8 *, s32, s32);
-extern void part_queue_moby_for_glow(u8 *, s32, void *);
-extern void DeleteMoby(void *);
-extern f32 math_random_float_range(f32, f32);
-extern s32 fast_dec_word_timer(void *);
-extern f32 ApproachValue(f32 *, f32, f32);
 extern void moby_wander_around_home_point_pal(u8 *, void *, f32, f32);
 extern s32 path_follow_nodes_pal(u8 *, void *);
-extern s32 path_set_follower_nodes(u8 *, void *, s32, s32);
-extern f32 moby_turn_toward_position(u8 *, void *, void *, f32, f32, f32);
-extern f32 vec_distance_xy(void *, void *);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 FastDiffRots(f32, f32);
 extern s32 moby_l01_turn_toward_target_pal(u8 *, void *);
-extern f32 FastCos(f32 a0);
-extern f32 FastSin(f32 a0);
-extern void FastVecScale(void *, void *, f32);
 extern void make_hit_descriptor(void *, void *, s32, f32, void *);
 extern s32 coll_process_hit(void *, f32, s32, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
 extern s32 moby_move_to_target_temp_limits_pal(u8 *, void *, f32, s32, f32, f32);
-extern f32 moby_get_anim_value(u8 *);
 extern void *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, void *, f32, s32);
 extern s32 coll_test_hit_at_bone(void *, f32, f32, s32, s32, f32, s32, s32, s32);
-extern void moby_set_flag_bit(u8 *, s32);
-extern s32 part_l00_alloc_effect_slot_2(void *, f32, f32, f32, f32, f32);
 extern s32 CollLine(void *, void *, s32, void *, void *);
-extern s32 flag_is_third_pending_set(u8 *);
 extern void part_l04_spawn_paired_sparks_pal(void *, s32);
-extern void gfx_add_draw_callback_first(void *, void *);
-extern void gfx_free_point_light(s32);
 extern s32 moby_step_controller_pal(u8 *, void *, f32);
 extern void anim_play_on_self_and_owner(u8 *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
 
@@ -119,7 +96,7 @@ void saur_beast_update_pal(Moby *moby) {
                 anim_play_on_self_and_owner(moby, 4, 3, 0, 0xA);
             }
         } else if (vars->area_path != -1 &&
-                   point_in_path_xy(&g_hero.motion, (u8 *)g_path_l11_table[vars->area_path] + 0x10,
+                   point_in_path_xy(g_hero.motion.pos, (u8 *)g_path_l11_table[vars->area_path] + 0x10,
                                  *g_path_l11_table[vars->area_path]) != 0) {
             anim_play_on_self_and_owner(moby, 6, 5, 0, 8);
             moby_set_controller_speed_limits(moby, 0.024f, 0.6f, 0.0016755164f, 0.12566373f);
@@ -151,7 +128,7 @@ void saur_beast_update_pal(Moby *moby) {
         if (flag_set_second_pending(moby) != 0)
             moby_set_controller_speed_limits(moby, 0.0048f, 0.120000005f, 0.0016755164f, 0.12566373f);
         if (vars->area_path == -1 ||
-            point_in_path_xy(&g_hero.motion, (u8 *)g_path_l11_table[vars->area_path] + 0x10,
+            point_in_path_xy(g_hero.motion.pos, (u8 *)g_path_l11_table[vars->area_path] + 0x10,
                           *g_path_l11_table[vars->area_path]) == 0) {
             if ((u16)(vars->attack_kind - 1) >= 2) {
                 if (moby->state == 0x11 || moby->state == 0x14 || moby->state == 0x10) {
@@ -326,7 +303,7 @@ void saur_beast_update_pal(Moby *moby) {
         }
         break;
     case 15:
-        joba_walk_and_scatter_dust_pal(moby, &g_hero.motion);
+        joba_walk_and_scatter_dust_pal(moby, g_hero.motion.pos);
         vars->frames_near = vars->frames_near + 1;
         if (vars->target != 0) {
             if (vec_distance_xy(moby->position, g_hero.motion.pos) < 20.0f &&
@@ -351,7 +328,7 @@ void saur_beast_update_pal(Moby *moby) {
     case 19: {
         vars->move.braking = 0.010000001f;
         moby_set_controller_speed_limits(moby, 0.0096f, 0.24000001f, 0.0016755164f, 0.12566373f);
-        moby_l01_turn_toward_target_pal(moby, &g_hero.motion);
+        moby_l01_turn_toward_target_pal(moby, g_hero.motion.pos);
         moby_turn_toward_position(moby, g_hero.moby, &vars->turn_velocity, 0.001f, 0.01f, 0.1f);
         vars->frames_near = vars->frames_near + 1;
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 2.1f) {
@@ -391,7 +368,7 @@ void saur_beast_update_pal(Moby *moby) {
         off[1] = FastSin(moby->rot[2]) * 4.0f;
         off[2] = 0.0f;
         FastVecAdd(off, p, off);
-        moby_l01_turn_toward_target_pal(moby, &g_hero.motion);
+        moby_l01_turn_toward_target_pal(moby, g_hero.motion.pos);
         vars->frames_near = vars->frames_near + 1;
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             anim_play_on_self_and_owner(moby, 2, 2, 0, 8);

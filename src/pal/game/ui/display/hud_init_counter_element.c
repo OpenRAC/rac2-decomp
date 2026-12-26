@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
 typedef struct {
     char pad0[0x8];
@@ -22,13 +22,10 @@ typedef struct {
     int show_timer;
     void *unk_80;
 } HudElem;
-typedef unsigned char u8;
 
 /* Starts a counter element: shows it for 180 frames and sets up its counter values. */
 void hud_init_counter_element_pal(HudElem *element) { element->show_timer = 0xB4; element->unk_48 = 0; element->unk_4A = 0; hud_init_counter_values((u8 *)element); }
 
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 extern float square_root(float);
 extern int hud_pick_anim_frame_pal(void *);
 

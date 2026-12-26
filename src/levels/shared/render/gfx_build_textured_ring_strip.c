@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* func_L05_0042B2C0 (2128 bytes; Feltzin System and three more levels): the ring-strip builder.
  * A FAKEMATCH unit (owner rulings of 13 and 14 November 2026; config/fakematch.tsv). The C is plain:
  * no volatile, no register pins. What is not the authors' is listed at each site:
@@ -9,7 +9,6 @@
  * - two unused locals and one do { } while (0) group.
  * It builds with tools/compiler/transformers/l05_42b2c0_rules.py. The list names insn UIDs, so it
  * holds for this source and these flags only: any change to the function needs a new list. */
-#include "common.h"
 #include "structs/vector.h"
 extern Vec4 g_ring_strip_points[32];
 extern float g_ring_strip_positions[][3], g_ring_strip_uvs[][2], g_ring_ring_uvs[][2];

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/audio.h"
 
 /* func_L17_003C7C70 has a unit of its own: it needs -G8 for its $gp tuning values and -g,
    which gives the nop pairs retail has before each division, and its jump table is this
@@ -18,12 +19,11 @@ extern float g_tilt_platform_tilt_seconds __attribute__((sda));
 extern float g_tilt_platform_return_seconds __attribute__((sda));
 extern float g_tilt_platform_scale_a __attribute__((sda));
 extern float g_tilt_platform_drop_height __attribute__((sda));
-extern void math_update_wrapped_angle_offset(void *,void *,void *,float,float,float),moby_scale_owner_words_by_angles(void *,void *,void *,float,float,float);
+extern void moby_bob(void *,void *,void *,float,float,float),moby_wobble(void *,void *,void *,float,float,float);
 extern int hero_is_current_selected_id(void *),flag_set_first_pending(void *),fast_dec_word_timer(void *),FloatToInt(float);
 extern void moby_set_state(void *,int,int);
-extern int PlayMobySound(int,int,void *);
 extern float IntToFloat(int),math_wrap_angle_to_pi(float),FastSin(float),FastCos(float),FastAddRotations(float,float),FastNormalizeAngle(float);
-extern void FastVecSub(void *,void *,void *),mat_combine_and_store(void *,void *,void *,void *);
+extern void FastVecSub(void *,void *,void *),moby_ride_from_poses(void *,void *,void *,void *);
 typedef struct {
     u8 pad00[0x3e];
     u16 flags3e;
@@ -62,8 +62,8 @@ void tilting_platform_update(UpdateObject *moby)
     pvars->flags8c|=1;
     pvars->flags3e|=8;
     moby->flags34|=0x20;
-    math_update_wrapped_angle_offset(moby,&pvars->a0,&pvars->a4,g_tilt_platform_amplitude,wave_degrees_per_second*degrees_to_radians_per_frame,-1.0f);
-    moby_scale_owner_words_by_angles(moby,&pvars->a8,&pvars->ac,g_tilt_platform_sway_amp,(360.0f/g_tilt_platform_sway_period)*degrees_to_radians_per_frame,(360.0f/g_tilt_platform_tilt_period)*degrees_to_radians_per_frame);
+    moby_bob(moby,&pvars->a0,&pvars->a4,g_tilt_platform_amplitude,wave_degrees_per_second*degrees_to_radians_per_frame,-1.0f);
+    moby_wobble(moby,&pvars->a8,&pvars->ac,g_tilt_platform_sway_amp,(360.0f/g_tilt_platform_sway_period)*degrees_to_radians_per_frame,(360.0f/g_tilt_platform_tilt_period)*degrees_to_radians_per_frame);
     switch(moby->mode) {
     case 0:
         pvars->origin.q=*(VecQuad *)old_position;
@@ -168,6 +168,6 @@ void tilting_platform_update(UpdateObject *moby)
     /* Only while it is still level does the platform carry its riders along. */
     if(moby->mode<3) {
         FastVecSub(displacement,&moby->position,old_position);
-        mat_combine_and_store((u8 *)pvars+0x50,displacement,old_rotation,&moby->rotation);
+        moby_ride_from_poses((u8 *)pvars+0x50,displacement,old_rotation,&moby->rotation);
     }
 }

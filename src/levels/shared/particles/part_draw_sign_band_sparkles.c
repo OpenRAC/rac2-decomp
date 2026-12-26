@@ -1,5 +1,5 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 
 /* Aliases that are part of the object. */
 extern int func_003249F0(int low, int high); /* math_random_int_range */

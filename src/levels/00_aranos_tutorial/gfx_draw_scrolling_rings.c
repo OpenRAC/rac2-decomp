@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosGfxDrawVars {
@@ -8,13 +11,6 @@ typedef struct AranosGfxDrawVars {
     /* 0x200 */ f32 unk_200;
 } AranosGfxDrawVars;
 
-extern void FastVecAdd(void *,void *,void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float IntToFloat(int);
-extern void math_build_axis_angle_quat(void *,void *,float);
-extern void vec_rotate_by_quaternion(void *,void *,void *);
-extern void DrawTwoLayerPolylineRibbon(void *,int,int,int,int,int,float,float,float);
 
 /* Draws two rings of glowing points around the object that scroll slowly. */
 void gfx_draw_scrolling_rings(Moby *obj) {

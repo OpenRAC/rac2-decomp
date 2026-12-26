@@ -1,4 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 /* func_PAL_L04_00413590, the PAL copy of func_L04_0040EF50: the same C, where rename func_L04_0040E460 becomes func_PAL_L04_00412AA0; rename func_L04_0040C0C0 becomes func_PAL_L04_00410678; rename func_L04_003F9320 becomes func_PAL_L04_003FD4F8; rename func_L04_003FA5A8 becomes func_PAL_L04_003FE7B0; rename func_L04_003FBD80 becomes func_PAL_L04_003FFF88; lit 3 becomes 2. */
 
 /* Bodies whose retail bytes reach their globals through $gp: this file is built -G8.
@@ -19,7 +24,6 @@
 /* 0x001A7B90 is the boot's resident data, reached off $gp in the delay slot. */
 /* Updates the record's flag from the two point tests, prints the message when the
    record has one and its counter runs, then advances the counter and the value. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef struct { int v[5]; } AttackChoices;
@@ -42,26 +46,13 @@ extern AttackSettings g_race_challenge_table[];
 extern unsigned char *g_special_moby_list[];
 extern int g_current_race_index __attribute__((sda));
 extern int g_pad_pressed_flags NOT_SDA,g_pad_held_flags NOT_SDA;
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
 extern int coll_process_hit(void *,float,int,void *,int);
-extern int moby_is_in_special_class_range(void *);
 extern void moby_queue_hit(void *,void *,int,void *,void *,float);
 extern void racer_update_boost_pal(void *);
-extern int GetFirstMobyInGroup(void *,int,int,int);
-extern int GetNextMobyInGroup(void *,void *,int,int);
-extern void FastVecSub(void *,void *,void *);
 extern float func_L00_002EE290(void *);
-extern int math_random_int_range(int,int);
-extern int snd_play_from_class_bank(int,int,void *,int);
 extern void part_l04_spawn_burst_pal(void *,void *,int,int);
-extern int fast_dec_word_timer(void *);
-extern void vec_build_spherical_offset(void *,float,float,float);
-extern void add_vectors(void *,void *,void *);
 extern unsigned char *SpawnHomingShot_pal(void *,void *,void *,int);
-extern int PlayMobySound(int,int,void *);
 extern unsigned char *bike_find_aim_target(void *,void *,void *,void *,void *,void *,float,float);
-extern int actuator_play_pattern(int);
 extern void * homing_rocket_spawn_pal(void *,void *,void *,float,float,float,float,float);
 extern void * shield_dome_spawn_pal(void *,void *);
 /* Handles the racer item use each frame: collects item boxes, then fires the current weapon (shot,

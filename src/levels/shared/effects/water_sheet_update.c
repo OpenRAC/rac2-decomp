@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 typedef struct { float u, v; } ScrollLayer;
 
@@ -19,10 +21,6 @@ extern float g_water_sheet_z MACRO_ADDR;
 extern float g_water_sheet_base_z MACRO_ADDR;
 extern int g_frame_l09_counter;
 
-extern int IsPointInCuboid(void *, int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern int FloatToInt(float);
 extern float IntToFloat(int), FastSin(float);
 extern void water_sheet_draw(void *);
 extern void gfx_add_draw_callback_second(void (*)(void *), void *);
@@ -57,7 +55,7 @@ void water_sheet_update(Moby *object)
     for (i = 0; i < 4; i++) {
         if (*(int *)((u8 *)state + (0x40 + i * 4)) == -1)
             continue;
-        if (IsPointInCuboid(&g_hero.motion, *(int *)((u8 *)state + (0x40 + i * 4)))) {
+        if (IsPointInCuboid(g_hero.motion.pos, *(int *)((u8 *)state + (0x40 + i * 4)))) {
             { Hero *h = &g_hero; h->dive_lockout = 0; }
             found = 1;
             break;
@@ -70,7 +68,7 @@ void water_sheet_update(Moby *object)
     for (i = 0; i < 4; i++) {
         if (scan[i] == -1)
             continue;
-        if (IsPointInCuboid(&g_hero.motion, scan[i])) {
+        if (IsPointInCuboid(g_hero.motion.pos, scan[i])) {
             g_water_sheet_base_z = *(float *)((g_dobbo_point_table + scan[i] * 128) + 0x38) + 0.15f;
             break;
         }

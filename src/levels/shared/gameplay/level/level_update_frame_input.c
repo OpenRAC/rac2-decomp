@@ -1,6 +1,11 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/hero.h"
+#include "game/particles.h"
+#include "game/camera.h"
 
 /* -G8 unit with -frac2-gcse-unsplit-edges (config/cflags.txt): retail keeps one %hi of the hero
  * and one of the pad state in saved registers and forms each block's %lo base afresh; the pad's
@@ -37,33 +42,23 @@ extern int level_run_mode_update_zero(void);
 extern int level_is_tracked_object_of_selected_class(int);
 extern int level_is_special_mode_active(void);
 extern void level_update_countdown_state_machine(void);
-extern int PadPressedWithin(int, int, int *);
 extern void hud_request_open(void);
 extern int hud_is_open_done(void);
 extern void hero_update_button_hold_timers(void);
 extern int level_is_counter_positive(void);
 extern int level_get_setting_value(void);
 extern void level_set_global_setting_value(int);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern void hero_update_hit_streak_effect(void);
-extern void module_l00_call_handler_with_arg_4(int);
-extern void module_call_table_handler(int);
-extern void game_reset_frame_counters(void);
 extern void level_run_per_frame_passes(void);
 extern void level_count_active_records(void);
 extern void moby_update_visible_objects(void);
 extern void snd_run_callbacks(void);
-extern void hero_l00_update_frame_2(void);
-extern void part_update_all(void);
 extern void part_l00_update_effect_slots(void);
-extern void cam_update_state(void);
-extern s32 UpdateSoundVoices(void);
 extern void UpdateLightingEnvironment(void);
-extern void gfx_compute_light_direction(void);
+extern void shadow_update_direction(void);
 extern int hud_update_record_timers(int);
 extern void level_run_callbacks(void);
 extern void subtitle_update_state_machine(void);
-extern void game_update_idle_frame_counters(void);
 
 /* Runs one frame of the game: checks button presses for death or pause menus and then runs the normal update steps. */
 void level_update_game_frame_input(void)
@@ -177,7 +172,7 @@ normal:
         cam_update_state();
         UpdateSoundVoices();
         UpdateLightingEnvironment();
-        gfx_compute_light_direction();
+        shadow_update_direction();
         hud_update_record_timers(1);
         level_run_callbacks();
         subtitle_update_state_machine();

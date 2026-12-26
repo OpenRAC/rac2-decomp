@@ -1,5 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/math.h"
 
 /* Puts the object back on its rail: resets the flags, the state block and the
    animation, then places it on the rail point at the current angle. */
@@ -28,13 +33,6 @@ typedef struct {
     f32 rotZ;
 } L11Moby;
 
-extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
-extern void set_moby_color(void *, int, int, int);
-extern int part_spawn_damage_debris(char *, char *, char *);
-extern f32 FastCos(f32 a0);
-extern f32 FastSin(f32 a0);
-extern f32 FastAddRotations(f32 a0, f32 a1);
-extern void euler_rotation_basis(void *a0, void *a1);
 extern f32 *arena_get_center_point(s32 a0);
 
 extern f32 g_joba_orbit_radius __attribute__((sda));

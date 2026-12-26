@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 /* func_PAL_002AF6C0, the PAL copy of func_002AEB60: the same C, where the field at 0x4C becomes 0.6f. */
 
-extern float moby_get_anim_value(void *);
 extern float math_round_to_decimal_places(int, float);
 
 /* Tells whether the moby's animation value has reached the threshold, but is less than one step past it (PAL: step is 0.6). */

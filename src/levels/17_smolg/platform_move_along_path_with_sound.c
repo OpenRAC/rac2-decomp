@@ -3,6 +3,9 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
 
 extern char *g_path_l17_table[];
 extern float g_platform_move_speed __attribute__((sda));
@@ -13,21 +16,9 @@ extern float g_platform_turn_rate __attribute__((sda));
 extern float g_platform_turn_scale __attribute__((sda));
 /* Incomplete view, reading only the measured sound-bank byte at [0]. */
 extern unsigned char g_platform_l17_sound_flag_2[];
-extern SoundVoices g_sound_state;
-extern void FastVecSub(void *,void *,void *);
-extern float FastVecLength(void *);
-extern float fast_vec_dist(void *,void *);
-extern float vec_length_xy(void *);
-extern float ApproachValue(void *,float,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern float fast_arc_tan(float,float);
 extern float math_approach_target_with_direction_mode(void *,float,void *,int,float,float,float);
 /* Same target: p,q,mode in the integer bank; four floats in the FP bank. */
 extern float func_002AAA00_yaw(void *,float,void *,float,float,float,int) __asm__("func_002AAA00");
-extern int snd_is_voice_playing_for_owner(void *,int);
-extern int snd_play_from_class_bank(int,int,void *,int);
-extern void snd_stop_voice(int);
 
 /* Moves along the selected path, turns smoothly, and manages its movement sound. */
 int platform_move_along_path_with_sound(Moby *object,int pathIndex,int *sound)

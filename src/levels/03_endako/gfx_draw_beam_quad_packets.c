@@ -1,16 +1,13 @@
 /* func_L03_003F6BA8: needs -g (nop pairs before div.s) and -fmove-all-movables (loop.c must hoist the edge constant 2, or combine folds the movz into a shift). */
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
 
 typedef struct QuadPacket { VecQuad vertices[4]; int colors[4]; float uv[4][2]; long state70, state78, state80, state88; } QuadPacket;
-extern void moby_transform_joint_point(char *, int, char *);
 extern void FillQuadPacket(QuadPacket *, int, int, float (*)[2], VecQuad *, int);
-extern void vec_clear_128(VecQuad *);
-extern void euler_rotation_basis(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern int FastTweenColor(int, int, float);
-extern void draw_world_quad(void *, void *, int);
 extern int g_beam_l03_quad_texture_a SDATA(D_L03_001B1108);
 extern int g_beam_l03_quad_texture_b __attribute__((sda));
 extern int g_beam_quad_mode_a SDATA(D_L03_001B1138);

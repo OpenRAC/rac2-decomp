@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
 #include "structs/hero.h"
@@ -22,37 +26,23 @@ extern int g_chainblade_story_active __attribute__((sda));
 extern int g_one_shot_flag;
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
 extern void chainblade_handle_hits_pal(char *);
-extern float vec_distance_xy(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float moby_get_anim_value(char *);
-extern int flag_set_second_pending(u8 *);
-extern int flag_set_first_pending(u8 *);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern void chainblade_end_chain_throw(char *);
 extern int cam_hook_return_minus_one(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern void moby_set_state(u8 *, s32, s32);
 extern void chainblade_step_follow_point_pal(char *);
 extern void chainblade_steer_toward_pal(char *, Quadword *, float, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
 extern void chainblade_clear_phase_flag(char *);
 extern void brawler_advance_damage_stage(char *);
 extern void arena_set_current_boss(char *, char *);
 extern int moby_step_at_own_position_pal(char *);
 extern void chainblade_pick_idle_anim_pal(char *, int);
-extern float vec_distance_squared_xy(void *, void *);
 extern int moby_l01_turn_toward_target_pal(char *, char *);
-extern float FastDiffRots(float, float);
 extern void chainblade_reset_trail(char *);
 extern void chainblade_start_swing_hit(char *, int);
 extern void chainblade_record_trail_sample_pal(char *, int);
 extern int chainblade_should_take_off_pal(char *);
 extern int chainblade_is_helper_ready(char *);
-extern DispatchFlags moby_dispatch_action_by_kind(void *, DispatchContext *);
 extern void moby_set_anim_type_three_pal(void *, int, int);
-extern int snd_play_from_global_bank(int, int, void *);
 extern void value_set_entry_by_index_pal(int, int);
 extern void part_queue_moby_for_glow(char *, int, void (*)(char *));
 extern void chainblade_reset_to_idle(char *);
@@ -61,7 +51,6 @@ extern void chainblade_pick_wander_goal(char *);
 extern int FastDecTimer(short *);
 extern int chainblade_should_land_pal(char *);
 extern int chainblade_move_to_throw_position_pal(char *);
-extern void vec_clear_128(Quadword *);
 extern void chainblade_start_chain_throw(char *, int);
 extern int chainblade_update_chain_throw_pal(char *, int);
 extern void chainblade_update_effects_timers_pal(char *);

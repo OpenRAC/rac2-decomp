@@ -4,19 +4,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern void SetDeathBits(void *, int, int);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_set_length_xy(void *, void *, float);
 extern void *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, float, float, s32, s32, s32, s32);
-extern int moby_transform_point_by_attachment(void *, void *, void *, void *);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
-extern void moby_set_state(u8 *, int, int);
-extern void DeleteMoby(void *);
-extern SoundVoices g_sound_state;
 extern float g_death_explosion_scale __attribute__((sda));
 
 /* Handles the entity's death: stops its sound, spawns an explosion and flying pickups, then

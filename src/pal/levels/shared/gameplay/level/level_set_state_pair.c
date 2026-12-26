@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 typedef struct { int a; int b; } Pair;
 typedef struct { char pad[0x7AA8]; Pair pair[4]; } State;

@@ -25,6 +25,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "game/moby.h"
 #ifndef NULL
 #define NULL 0
 #endif
@@ -37,7 +38,6 @@ extern f32 g_trail_sparkle_size __attribute__((sda));
 extern f32 g_trail_sparkle_red_size __attribute__((sda));
 extern Particle *part_spawn_ground_effect(void *position, s32 timer, s32 color, s32 spin_mode, s32 spin_step,
                                           void *velocity, s32 position_w, f32 size, f32 end_size, f32 unk_data_18);
-extern void moby_get_facing_direction(void *position, void *out);
 
 /* Spawns two sprites, a dull red one and a bright one, at each of the 50 points of a trail. The points also move back,
    away from where the hero faces. */

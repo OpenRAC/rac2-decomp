@@ -1,28 +1,17 @@
 #include "common.h"
 #include "pvars/joba_enemy3.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
 extern int g_hero_l11_input_blocked __attribute__((sda));
 extern char g_camera_l11_position[];
-extern int FloatToInt(float);
-extern float math_random_float_range(float,float);
-extern int math_random_int_below(int);
 extern void enemy_reset_to_idle(char *);
-extern char *moby_get_hit(char *,int,int);
 extern char *arena_get_center_point(int);
-extern void FastVecSub(float *,const float *,const float *);
-extern void vec_scale_to_length(char *,char *,float);
-extern float FastVecDot(void *,void *);
-extern float FastVecLength(void *);
-extern int moby_apply_damage_to_object(char *,char *,int);
 extern void enemy_update_target_lock(char *);
-extern void matrix_from_basis_rows(void *,void *);
-extern void gravity_get_up_direction(void *,void *,int);
 extern int arena_is_point_in_inner_zone(int,void *);
-extern void moby_set_state(void *,int,int);
 extern float func_L00_002EE290(void *);
-extern void FastVecAdd(char *,char *,char *);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(char *);
 /* Initializes the object, adjusts hit velocity, and keeps active movement near its target. */
 void flying_enemy_hit_and_init(Moby *moby) {
     char *vars=(moby->pvars), *hit;
@@ -56,9 +45,9 @@ void flying_enemy_hit_and_init(Moby *moby) {
     if((moby->behavior)>=2) {
         hit=moby_get_hit(moby,0x10000,1);
         if(hit) {
-            char *other=(*(char * *)((char *)(hit)+0x20));
+            Moby *other=(*(char * *)((char *)(hit)+0x20));
             if(other && !(moby->in_view) &&
-            ((*(short *)((char *)(other)+0xAA))==0xA03 /* moby class 2563 */ || (*(short *)((char *)(other)+0xAA))==0xB89 /* moby class 2953 */)) (*(int *)((char *)(hit)+0x2C))=0;
+            ((other->oclass)==0xA03 /* moby class 2563 */ || (other->oclass)==0xB89 /* moby class 2953 */)) (*(int *)((char *)(hit)+0x2C))=0;
             if((((JobaEnemy3Vars *)vars)->was_hit)) {
                 char *velocity=hit+0x10;
                 FastVecSub(v,(float *)arena_get_center_point(((int)moby->parent)),(float *)moby->position);
@@ -98,7 +87,7 @@ void flying_enemy_hit_and_init(Moby *moby) {
         (moby->flags)|=0x400;
         if((moby->in_view) && fast_vec_dist(moby->position,g_camera_l11_position)<24.0f) {
             moby_update_ground_check(moby);
-            (moby->shadow_range)=22;
+            moby->shadow_range=22;
         }
     } else (moby->flags)&=0xFBFF;
     if((moby->state)>=2 && (((JobaEnemy3Vars *)vars)->info.morph)==2) enemy_reset_to_idle(moby);

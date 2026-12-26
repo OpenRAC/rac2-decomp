@@ -1,6 +1,10 @@
-#include "names.h"
-/* func_US2_L03_004201B8, the USA v2.00 copy of func_L03_0041EAE0: the same C, where rename func_002B0A18 becomes func_US2_002B1880; rename func_002A6C58 becomes func_US2_002A7AA8. */
 #include "common.h"
+#include "structs/impact.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/animation.h"
+/* func_US2_L03_004201B8, the USA v2.00 copy of func_L03_0041EAE0: the same C, where rename func_002B0A18 becomes func_US2_002B1880; rename func_002A6C58 becomes func_US2_002A7AA8. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
@@ -9,24 +13,10 @@
  * Its state record is written through struct members: their MEMs are
  * in-struct, which lets the scheduler place the $gp scalar loads above the
  * record's stores as retail does. */
-extern void snd_stop_voice(int);
-extern void moby_set_state(void *,int,int);
-extern void anim_start_immediate(void *,int,int);
-extern int FloatToInt(float);
-extern void *moby_get_hit(void *,u32,int);
-extern int moby_apply_damage_to_object(void *,void *,int);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
 extern void *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
-extern void vec_scale_to_length(void *,void *,float);
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,u8);
-extern int snd_play_from_global_bank(int,int,void *);
 extern void value_set_entry_by_index_us2(int,int);
-extern int PlayMobySound(int,int,void *);
 extern void SetDeathBits_us2(void *,int,int);
-extern void DeleteMoby(void *);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(void *);
 extern u8 *g_path_l03_entry_table[] NOT_SDA;
 extern float g_robot_speed_scale __attribute__((sda));
 extern float g_robot_turn_scale __attribute__((sda));
@@ -92,7 +82,7 @@ typedef struct {
 void laser_bot_init_check_hit_us2(Moby *moby) {
     StateEAE0 *vars=moby->pvars;
     float point[4],velocity[4];
-    void *hit;
+    Impact *hit;
     int path_index;
     float move_speed,turn_speed;
     if(moby->state==0) {
@@ -158,8 +148,8 @@ void laser_bot_init_check_hit_us2(Moby *moby) {
         vars->f290=0;
     }
     hit=moby_get_hit(moby,0x10000,0);
-    if(hit && *(u8 **)((u8 *)hit+0x20)) {
-        Moby *other=*(u8 **)((u8 *)hit+0x20);
+    if(hit && hit->source) {
+        Moby *other=hit->source;
         if(other->oclass==MOBY_CLASS_MEGACORP_LASER_BOT && other->position[2]<moby->position[2]+2) moby->hit_slot=MOBY_NO_HIT;
     }
     if(moby_apply_damage_to_object(moby,vars->f60,0) && vars->f20<=0) {

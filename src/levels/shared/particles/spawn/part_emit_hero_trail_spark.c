@@ -1,15 +1,13 @@
+#include "common.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
-#include "names.h"
 #include "structs/particles/water_drop.h"
 #include "vector_math.h"
-
-
-extern Particle *part_spawn_water_drop(void *position, void *velocity, int mode, int frames);
+#include "game/particles.h"
 
 /* Now and then throws up a drop of water near the hero, which moves with the hero. It is done after more than wait
    frames; the next wait is up to max_head_start frames shorter. */
-void part_emit_hero_trail_spark(int max_head_start, int wait)
+void part_emit_hero_water_drop(int max_head_start, int wait)
 {
     Hero *hero = &g_hero;
     float position[4];

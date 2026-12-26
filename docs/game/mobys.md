@@ -70,11 +70,11 @@ More of them have no pointer. The class hands them to the function itself:
 |---|---|---|
 | `ColorFade` | the flash of a hit | `gfx_start_color_fade`, `gfx_update_color_fade` |
 | `Manipulator` | the turn, size and shift of one joint | `AttachManipulator`, `moby_detach_manipulator` |
-| `JointTurn` | turns a joint softly, such as the head | `moby_update_eased_node` |
+| `JointTurn` | turns a joint softly, such as the head | `joint_turn_update` |
 | `WanderState` | strolls about a place | `moby_wander_around_home_point` |
 | `MobyPush` | the hero pushes or drags it | `pushable_moby_update` |
 | `MobySway` | swings when something pushes it | `moby_update_sway` |
-| `MobyFall` | falls, lands and slides along walls | `mine_fall` |
+| `Knockback` | thrown through the air: falls, lands and slides along walls | `knockback_step` |
 
 ### A hit
 

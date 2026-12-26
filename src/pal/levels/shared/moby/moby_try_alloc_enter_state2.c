@@ -1,8 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern int PadPressedWithin(int, int, int);
-extern void moby_set_state(void *, int, int);
+#include "game/gameplay.h"
+#include "game/moby.h"
 
 /* Allocates sixteen of sixty with no owner; on success attaches A0 as kind two. */
 /* Moves the object to state 2 when the pad is pressed (PAL: 50 frame window). */

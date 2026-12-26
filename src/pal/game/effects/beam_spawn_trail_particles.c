@@ -1,23 +1,13 @@
-#include "include_asm.h"
-
-
-
-
 #include "common.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 typedef struct { f32 f[4]; } __attribute__((aligned(16))) V4;
 typedef struct { s32 f00; u8 p04[8]; s32 f0C; V4 v10; } N;
 typedef struct { u8 p00[0x10]; V4 v10; u8 p20[0x48]; N *f68; u8 p6C[0x54]; V4 vC0; } X;
 extern s32 g_game_time __attribute__((sda));
 extern f32 math_random_angle(void), FastCos(f32), FastSin(f32);
-extern f32 math_random_float_range(f32, f32);
-extern void matrix_mul_vec3(V4 *, V4 *, V4 *);
-extern void FastVecAdd(V4 *, V4 *, V4 *);
-extern void FastVecSub(V4 *, V4 *, V4 *);
-extern void vec_scale_to_length(V4 *, V4 *, f32);
-extern f32 fast_vec_dist(V4 *, V4 *);
-extern s32 math_random_int_below(s32);
-extern u8 *part_spawn_trailing_spark(V4 *, V4 *, s32, s32, s32, s32, f32);
 extern u8 *part_spawn_spinning_spark_pal(V4 *, f32, f32, f32, f32, s32, V4 *, u32, s32);
 
 /* Adapted from RAC1 emit_beam_trail_particles (OpenRAC, GPL-3.0). */

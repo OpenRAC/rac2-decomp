@@ -1,5 +1,5 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/impact.h"
 #include "pvars/timed_record.h"
 #include "pvars/flying_enemy.h"
 #include "structs/weapon_row.h"
@@ -8,6 +8,14 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/ui.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DobboProjectileVars {
@@ -20,48 +28,18 @@ typedef struct DobboProjectileVars {
 } DobboProjectileVars;
 
 extern void *moby_get_hit(void *a0, s32 a1, s32 a2);
-extern s32 math_random_int_below(s32 a0);
-extern s32 snd_play_from_class_bank(s32 a0, s32 a1, char *a2, s32 a3);
-extern void part_spawn_explosion_with_sparks(u8 *a0, void *a1, s32 a2, f32 f12, f32 f13);
-extern s32 PlayMobySound(s32 a0, s32 a1, char *a2);
 extern void part_spawn_masked_debris(char *a0, s32 a1, f32 *a2, u8 a3, f32 f12, f32 f13, f32 f14,
                         f32 f15);
 extern void DeleteMoby(char *a0);
 
 extern unsigned char g_bouncing_weapon_index;
-extern void FastVecScale(void *, void *, float);
-extern void part_spawn_random_bubble(void *);
-extern void part_l00_spawn_impact_burst(void *, void *, void *);
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
-extern u8 g_item_slot_to_record[];
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_bouncing_projectile_model __attribute__((sda));
 extern int g_water_surface __attribute__((sda)), g_water_l22_ripple_state __attribute__((sda));
 extern WeaponRow g_weapon_l22_table[];
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void shop_trigger_current_state_effect(void *, void *);
-extern void vec_add_object_direction_scaled(void *, void *, float);
-extern void part_emit_sparkle(void *);
-extern void vec_set_length_xy(void *, void *, float);
-extern int GetCollHitMaterial(void);
 extern void RippleDisturb(int, int, int, float, float, float, float);
-extern void vec_clear_128(void *);
 extern char *moby_spawn_scaled_effect(void *, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern void *part_spawn_water_drop(void *, void *, int, int);
-extern void reflect_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int fast_dec_word_timer(char *);
-extern void table_clear_entry_flag(int);
-extern void part_spawn_big_explosion(void *, void *, void *);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecCross(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern struct { char pad[0x18]; char *target; } g_collision_l22_result;
 extern void QueueMobyImpact(void *, void *);
@@ -162,14 +140,15 @@ void projectile_l22_update_bouncing(Moby *moby) {
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Collision *collision = ((Collision *)&g_collision_l22_result);
-            char *hit, *model;
+            Moby *model;
+            Moby *hit;
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
+                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     reread = ((Collision *)&g_collision_l22_result);
                     model = reread->hit;
-                    if (*(int *)(model + 0x64) != g_bouncing_projectile_model || *(short *)(model + 0xAA) == 0x336) {
+                    if (((int)model->update) != g_bouncing_projectile_model || model->oclass == 0x336) {
                         moby->command = 1;
                         qcopy(moby->position, &reread->point);
                         reflect_vector(&work.velocity, vars, &reread->normal);
@@ -192,7 +171,7 @@ void projectile_l22_update_bouncing(Moby *moby) {
         FastVecAdd((char *)&work.velocity, (char *)&work.velocity, vars);
     }
     if (moby->command) {
-        table_clear_entry_flag(vars->unk_1C);
+        effect_slot_free(vars->unk_1C);
         part_spawn_big_explosion(moby, &work.velocity, &work.normal);
     }
 }
@@ -205,7 +184,7 @@ void projectile_update_motion(Moby *moby) {
     } work;
     DobboProjectileVars *vars = moby->pvars;
     char *position = moby->position;
-    char *hit;
+    Moby *hit;
     Collision *collision;
 
     work.velocity.q = 0;
@@ -236,11 +215,11 @@ void projectile_update_motion(Moby *moby) {
         hit = collision->hit;
         if (hit) {
             Collision *reread;
-            char *model;
-            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
+            Moby *model;
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
                 reread = ((Collision *)&g_collision_l22_result);
                 model = reread->hit;
-                if (*(int *)(model + 0x64) != g_bouncing_projectile_model || *(short *)(model + 0xAA) == 0x336) {
+                if (((int)model->update) != g_bouncing_projectile_model || model->oclass == 0x336) {
                     moby->command = 1;
                     {
                         void *source = &reread->point;
@@ -267,7 +246,7 @@ void projectile_update_motion(Moby *moby) {
         FastVecAdd((char *)&work.velocity, (char *)&work.velocity, vars);
     }
     if (moby->command) {
-        table_clear_entry_flag(vars->unk_1C);
+        effect_slot_free(vars->unk_1C);
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(moby, &work.velocity, &work.normal);
         else
@@ -293,7 +272,7 @@ void text_show_message_clear_flag(Moby *moby) {
 void text_show_message_with_sound(s32 moby_addr, s32 unused1, s32 unused2)
 {
     Moby *moby = (char *)moby_addr;
-    char *target = moby_get_hit(moby, -1, 0);
+    Impact *target = moby_get_hit(moby, -1, 0);
     char offset[0x10];
 
     if (target == 0)
@@ -301,7 +280,7 @@ void text_show_message_with_sound(s32 moby_addr, s32 unused1, s32 unused2)
     snd_play_from_class_bank(math_random_int_below(3) + 0xC, 0, moby, 0xE0B);
     part_spawn_explosion_with_sparks((u8 *)moby, moby->position, -1, 2.0f, 13.0f);
     PlayMobySound(0, 0, moby);
-    func_2F3D60(offset, target + 0x10, 0.25f);
+    func_2F3D60(offset, target->push, 0.25f);
     part_spawn_masked_debris(moby, 3, (f32 *)offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
     DeleteMoby(moby);
 }
@@ -364,9 +343,6 @@ typedef struct {
     int f18;
     float scale;
 } TrailVars;
-extern void gravity_get_up_direction(void *, void *, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
 
 /* Creates a trail effect object at a position moving along a velocity, and fills in its size, lifetime and three trail points. */
 Moby *part_spawn_trail_effect(float *pos, float *vel, float *scale)
@@ -401,8 +377,6 @@ Moby *part_spawn_trail_effect(float *pos, float *vel, float *scale)
 
 extern u8 *g_space_ship_owner_moby[] __attribute__((sda));
 extern f32 g_space_ship_param_y __attribute__((sda));
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
 
 /* Spawns two trail effects at the object's joints, flying away from an origin point. */
 void part_spawn_joint_trails(u8 *moby, f32 *origin, f32 size_arg) {
@@ -429,7 +403,6 @@ void part_spawn_joint_trails(u8 *moby, f32 *origin, f32 size_arg) {
 typedef struct { u8 pad[0x18]; u8 *target; } ProjectileHitInfo;
 extern ProjectileHitInfo g_projectile_hit_info;
 extern int CollLine(void *, void *, int, void *, int);
-extern void vec_scale_to_length(void *, void *, f32);
 extern void make_hit_descriptor(void *, void *, int, void *, f32);
 extern void QueueMobyImpact(void *, void *);
 extern void part_start_random_scale_effect(void *, s32, s32);

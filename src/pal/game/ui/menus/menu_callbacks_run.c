@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern int g_skip_frame_updates[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
@@ -62,8 +61,8 @@ void menu_callbacks_run_pal(void)
     }
     g = g_ui[0];
     if (g != 0) {
-        char *b = g + 0x38000;
-        g = (char *)((Sub *)b)->update;
+        Sub *b = g + 0x38000;
+        g = (char *)b->update;
         ((Fn)g)();
         module_l00_call_handler_pal();
     }

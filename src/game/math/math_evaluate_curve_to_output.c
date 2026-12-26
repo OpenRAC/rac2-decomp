@@ -1,8 +1,7 @@
-#include "names.h"
+#include "common.h"
 /* Carried from rac3-decomp (src/frontbin/3AA9D8.c, func_003AACC0): the same instructions.
    Writes func_0034EE78(t, 0, p[8], p[0xC], 1) to *out. */
 
-#include "common.h"
 
 extern f32 math_eval_cubic_hermite(f32, f32, f32, f32, f32);
 

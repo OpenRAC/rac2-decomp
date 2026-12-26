@@ -3,21 +3,19 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_L02_003EE938 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-extern void DeleteMoby(char *);
 extern void path_init_bounds(char *);
-extern int FloatToInt(float);
-extern void moby_set_state(char *, int, int);
 extern int path_is_hero_near_point(char *);
 extern float path_update_progress(char *);
 extern void path_update_hero_heading(char *);
-extern float ApproachValue(float *, float, float);
 extern int g_frame_l02_counter __attribute__((sda));
-extern PadState g_pad_state;
 
 /* The actor's state machine (byte at +0x20): 0 prepares it, 1 waits for the target to come within
    range on its own frame of eight, 2 follows the pad until the state asks to restart. */

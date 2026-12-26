@@ -1,13 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "vector_math.h"
 extern int sceCdReadClock(void *);
 extern void clock_to_local_time(u8 *);
-extern void euler_rotation_basis(void *, void *);
-extern int FloatToInt(float);
-extern float fast_fmod(float, float);
-extern int snd_start_in_slot(int, int, void *);
-extern int fast_dec_word_timer(void *);
-extern int snd_is_voice_playing_for_owner(void *, int);
 extern Moby *g_object_table_base NOT_SDA;
 extern u8 *D_L13_001B291C_gp SDATA(D_L13_001B291C);
 /* Initialize the clock from the console RTC, then advance its hands and hourly sound.

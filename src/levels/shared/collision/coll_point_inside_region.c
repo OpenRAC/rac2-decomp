@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 typedef struct RecordView {
     unsigned char prefix_00[0x10];
@@ -19,10 +20,6 @@ extern char *D_L00_001B1B00_sda __attribute__((sda));
 extern char *g_object_pointer_table[];
 
 extern int func_L00_002EE340(void *a, void *b);
-extern int IsPointInCuboid(void *a, int b);
-extern int coll_is_point_inside_unit_sphere(void *a, int b);
-extern int coll_point_inside_record_volume(void *a, int b);
-extern int point_in_path_xy(void *a, void *b, int c);
 
 /* Tells whether a point is inside the region with the given index, by testing its bounds and then each of its shapes. */
 int coll_point_inside_region(void *pos, int index)

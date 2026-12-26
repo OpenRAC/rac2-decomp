@@ -1,25 +1,17 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/cloud_object.h"
 #include "structs/moby.h"
 
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
-extern int fast_dec_word_timer(void *);
 extern char g_cloud_path_points[];
 extern char g_cloud_target_pos[16] __attribute__((sda));
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern float fast_vec_dist(void *, void *);
-extern void moby_set_state(void *, int, int);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastAddRotations(float, float);
 extern int cloud_check_object_blocked(void *);
 extern char *moby_spawn_explosion_effect_pal(void *, int, int, int, int, int, int, int, float);
 extern char *moby_spawn_large_explosion_pal(void *, int, int, int, int, int, int, int, int, int, int, float);
-extern void DeleteMoby(void *);
 extern void cloud_object_bounce_velocity_pal(void *);
 extern void cloud_drop_reward(char *, int);
 extern char *cloud_spawn_object_pal(int);

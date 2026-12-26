@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
+#include "vector_math.h"
 /* func_L15_00437B68: draws the 100-quad grid in up to four height layers, the
  * u coordinates scrolling with the float at state+4.
  * Source forms the compiler's loop heuristics depend on:
@@ -8,7 +10,6 @@
  * - the last layer loads positions before the index shift and clamps through a
  *   second local: that hoists -1 out of the corner loop but leaves the mask in. */
 
-#include "common.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -26,9 +27,6 @@ extern float g_backdrop_uv_table[][2];
 extern unsigned int g_backdrop_color_table[];
 extern int g_backdrop_effect_flag __attribute__((sda));
 extern int g_backdrop_fade_amount __attribute__((sda));
-extern long long GetEffectTextureDescriptor(int);
-extern void FastVecScale(void *,const void *,float);
-extern void draw_world_quad(void *,void *,int);
 /* Draws the scrolling grid of layered quads that forms the backdrop, and scrolls its texture a little each frame. */
 void DrawScrollingGridLayers(Moby *object,int preview)
 {

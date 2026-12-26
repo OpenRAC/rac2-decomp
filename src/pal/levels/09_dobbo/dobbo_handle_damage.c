@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "pvars/beam_link_emitter.h"
 #include "structs/moby.h"
 

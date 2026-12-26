@@ -1,5 +1,5 @@
-#include "include_asm.h"
 #include "common.h"
+#include "game/gameplay.h"
 
 /* func_PAL_L05_0037FEB0, the PAL copy of func_L05_0037D6E8: the same C, where two f14 values
    are scaled to 50 Hz. */
@@ -14,7 +14,6 @@ struct S_L05_002A1800 {
 
 extern struct S_L05_002A1800 g_spawn_entry_table[];
 
-extern int table_find_last_used_entry(int);
 
 void table_reset_working_values_pal(void)
 {

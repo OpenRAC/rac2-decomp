@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+
 #include "structs/voice.h"
 typedef struct { int id, sector, a, b, sound; } Slot;
 typedef struct { char pad[0x4b40]; Slot slots[48]; } Disc;
@@ -14,7 +14,6 @@ extern char *g_sound_bank_buffer[] __attribute__((sda));
 extern int g_packet_buffer_table NOT_SDA;
 extern int g_packet_buffer_size[] __attribute__((sda));
 extern void gfx_wait_for_dma_status_bits(int), load_class_into_cache_slot_synced_pal(int,int), func_0029CFB0(void *,void *,int), snd_UnloadBank(int);
-extern void snd_ResolveBankXREFS(void);
 extern int snd_Pump(void),snd_BankLoadFromIOP(char *);
 extern void STUB_printf(char *,int),load_cached_moby_class(int,int,void *);
 

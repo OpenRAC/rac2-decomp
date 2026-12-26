@@ -1,6 +1,7 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 /* The part of the player's numbers that this file reads. */
 typedef struct {
@@ -38,8 +39,6 @@ extern void STUB_printf(char *format, ...);
 extern double __extendsfdf2(float value);
 extern int math_solve_quadratic(float *near_root, float *far_root, float a, float b, float c);
 extern int SegmentCrossPolyline(int path, void *from, void *to, void *hit);
-extern void *moby_spawn_bolt_pickup(void *moby, void *position, void *velocity, int flags, int amount,
-                                    int is_scaled);
 
 /* Throws bolts worth a random amount from low to high out of a moby, in as few pickups as possible. The amount grows
    when the player has earned too few bolts a minute in this level, and shrinks when it was too many. With a path (not

@@ -1,11 +1,9 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
-
+#include "game/gameplay.h"
+#include "game/save.h"
 
 /* func_US2_00287108: v2.00's own exit helper of the menu overlay: refresh, set *(short *)g_hero.move_lock_timer to 10, pop the state. */
-extern void pad_clear_port_state(void);
-extern int request_end_slot(int, int);
 
 void menu_exit_overlay_us2(void)
 {

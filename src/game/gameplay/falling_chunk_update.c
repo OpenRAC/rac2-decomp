@@ -3,32 +3,23 @@
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
 
 typedef struct { char pad[0x10]; VecQuad position; } EffectObject;
 
-extern MusicStreamState g_music_state;
 extern float g_falling_chunk_random_range SDATA(D_001B0228);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(float *, float *, float);
-extern float FastAddRotations(float, float);
-extern float coll_get_ground_height_at_position(void *, void *);
-extern void vec_clear_128(void *);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
 extern char *part_spawn_drifting_2(void *, void *, int);
-extern float fast_vec_dist(void *, void *);
 extern int moby_place_at_collision_point_mirror(void *, void *);
 extern void hero_check_under_falling_object(void *);
 extern void part_spawn_ground_impact_effect(void *);
 extern int SampleSurfaceHeightMap(void *, void *, float, float, float);
 extern void part_emit_spark_burst(void *);
-extern int PlayMobySound(int, int, void *);
-extern void *part_spawn_bubble(void *, void *, float, float);
-extern int fast_dec_word_timer(void *);
-extern void DeleteMoby(void *);
-extern void gfx_register_overlay_draw_callback(void *, void *);
 extern void moby_do_nothing(void);
 
 /* Updates a flying chunk (class 3032): it drops under gravity, sprays sparks, lands on the ground, bounces and fades out. */

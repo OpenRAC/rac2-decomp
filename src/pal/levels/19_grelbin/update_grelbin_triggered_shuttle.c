@@ -1,21 +1,18 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "pvars/grelbin_triggered_shuttle.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void moby_set_state(void *, int, int);
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u8 *g_moby_l19_array[] __attribute__((sda));
-extern SoundVoices g_sound_state;
 extern float g_particle_effect_template[] MACRO_ADDR;
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern int PlayMobySound(int, int, void *);
-extern float fast_vec_dist(void *, void *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void gfx_draw_beam_along_heading(void *);
 extern void make_hit_descriptor(float, void *, void *, int, void *);
@@ -25,7 +22,6 @@ extern u8 *g_moby_l19_array[] __attribute__((sda));
 extern s32 g_max_l19_group_index[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
-extern s32 flag_is_third_pending_set(u8 *);
 extern float g_group_release_speed_min_a[] SDATA(D_L19_001B1ECC);
 extern float g_group_release_speed_max_a[] SDATA(D_L19_001B1ED0);
 extern float g_group_release_speed_min_b[] SDATA(D_L19_001B1ED4);

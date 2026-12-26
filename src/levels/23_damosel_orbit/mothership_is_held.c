@@ -4,6 +4,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 /* Level 23 globals the retail code reaches through $gp. */
 extern char *g_mothership_boss_moby __attribute__((sda));
@@ -26,9 +33,6 @@ extern int g_energy_barrier_timer;
 
 extern int g_mothership_slot_count;
 
-extern int PlayMobySound(int index, int a1, char *a2);
-
-extern void gfx_set_clear_color_packet(int, int, int, int);
 
 extern int g_charged_l23_blast_timer __attribute__((sda));
 
@@ -48,11 +52,6 @@ int mothership_is_held(void) {
     return *(int *)(*(char **)(g_mothership_boss_moby + 0x68) + 0x604) != 0;
 }
 
-extern void AttachManipulator(char *, int, char *);
-
-extern void build_axis_rotation_quaternion(void *, int, float);
-
-extern float fast_subtract_rotations(float, float);
 
 extern float g_joint_turn_speed_a __attribute__((sda));
 
@@ -73,9 +72,6 @@ void mothership_turn_joints(char *moby, float deltaA, float deltaB) {
     *(float *)(vars + 0x584) = fast_subtract_rotations(*(float *)(vars + 0x584), deltaB * g_joint_turn_speed_b * 0.00029088825f);
 }
 
-extern void matrix_mul_vec3(char *, char *, char *);
-
-extern void FastVecAdd(char *, char *, char *);
 
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
@@ -163,15 +159,6 @@ extern float g_mothership_beam_param_c __attribute__((sda));
 
 extern float g_mothership_beam_effect_size __attribute__((sda));
 
-extern void gfx_free_point_light(int);
-
-extern void FastVecAdd(char *, char *, char *);
-
-extern void FastVecScale(char *, char *, float);
-
-extern float math_random_float_range(float, float);
-
-extern int part_l00_alloc_effect_slot_2(char *, float, float, float, float, float);
 
 extern void mothership_project_point_onto_surface(char *, float);
 
@@ -371,9 +358,7 @@ extern float g_ease_time_scale __attribute__((sda));
 
 /* Returns the new value in $f0. Declared void, the call leaves $f0 free and the measure
  * reloaded right after it takes $f0 where retail has $f1. */
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 
-extern float math_fabs(float);
 
 /* Springs the first measure toward its target at the three scaled global rates, and latches
  * it once it is within a tenth of the target. */
@@ -392,11 +377,6 @@ void mothership_ease_value_to_target(Moby *moby) {
     }
 }
 
-extern void DeleteMoby(void *);
-
-extern void snd_stop_voice(int);
-
-extern void gfx_free_point_light(int);
 
 extern int g_mothership_barrier_voice __attribute__((sda));
 
@@ -459,7 +439,6 @@ extern unsigned char *g_hero_moby __attribute__((nosda));
 
 extern int g_effect_pools[3][60];
 
-extern int math_random_int_below(int);
 
 extern int part_spawn_effect_in_free_slot(char *, void *, int, int);
 
@@ -531,11 +510,6 @@ extern float g_boss_hit_point[4] __attribute__((sda));
 
 extern int g_charged_l23_blast_timer_2;
 
-extern int fast_dec_word_timer(int *);
-
-extern void FastVecSub(float *, float *, float *);
-
-extern void vec_scale_to_length(float *, float *, float);
 
 extern void cam_play_effect_on_target(void *, int, int, VecQuad *, float *, int);
 

@@ -2,20 +2,12 @@
 #include "pvars/breakable_debris4483.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void moby_set_state(char *, int, int);
-extern float math_random_float_range(float,float);
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 extern int func_0035CBA0(char *,int,int);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void func_00350388(char *);
 extern void *part_spawn_object_following_effect(void *,void *,unsigned int,int,int,int,int,int,float,float);
-extern void part_explode_object_into_pieces(void *,void *,void *,void *,int,int,int,int,int,int,int);
-extern void part_spawn_scaled_bolts(char *,int,float);
-extern void moby_compute_local_point(char *,void *,float,float,float);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
-                         float, float, float, float, int, float, int, int, int, int, int);
 extern void SpawnTintedEffects(char *,void *,int,float,int,void *,float,unsigned int,float,float,int);
 extern char g_debris_param_b[] SDATA(D_L06_001B1C08);
 extern char g_debris_param_c[] SDATA(D_L06_001B1C00);
@@ -28,7 +20,7 @@ void breakable_l06_debris_update(Moby *obj)
 {
     float pos[4], vec_a[4], vec_b[4], vec_c[4];
     BreakableDebris4483Vars *vars = obj->pvars;
-    char *hit;
+    Moby *hit;
     int state = obj->state;
     int i;
 
@@ -46,8 +38,8 @@ void breakable_l06_debris_update(Moby *obj)
         if (hit && !vars->unbreakable) {
             *(VecQuad *)vec_a = 0;
             vec_a[1] = vec_a[0] = 3.0f;
-            *(float *)(hit + 0x18) = 0.75f;
-            FastVecScale(vec_b, hit + 0x10, math_random_float_range(6.0f, 8.0f));
+            hit->position[2] = 0.75f;
+            FastVecScale(vec_b, hit->position, math_random_float_range(6.0f, 8.0f));
             qcopy(vec_c, vec_b);
             FastVecSub(vec_b, vec_b, vec_a);
             FastVecAdd(vec_c, vec_c, vec_a);

@@ -1,10 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/particles.h"
 
 /* func_PAL_L12_00417F48, the PAL copy of func_L12_00413108: the same C, where 1/60 becomes 1/50
    and the fifth argument of each func_002BAE50 call is scaled to 50 Hz. */
 
-#include "common.h"
 #include "pvars/guard.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -14,18 +13,17 @@ extern s32 g_frame_l12_counter[];
 extern float math_random_float_range(char *, float, float);
 extern s32 math_random_int_range(s32, s32);
 extern void FastVecAdd(void *, void *, char *);
-extern char *part_spawn_scaling(void *, void *, s32, s32, s32, s32, s32, s32);
 
 /* Sprays the flame sprites of the object's grabbed target: while the target is the live flame moby it draws two bursts at each of its two hand points. */
 void guard_spray_flame_sprites_pal(Moby *moby)
 {
     Vec4 hand_a, hand_b, origin, velocity_tmp;
     GuardVars *vars = moby->pvars;
-    char *flame = *(void **)&vars->head_turn.manip.quat[2];
+    Moby *flame = *(void **)&vars->head_turn.manip.quat[2];
     s32 big, small, flame_state;
 
-    if (flame != 0 && *(short *)(flame + 0xAA) == 0x114B) {
-        flame_state = *(u8 *)(flame + 0x20);
+    if (flame != 0 && flame->oclass == 0x114B) {
+        flame_state = flame->state;
         if (flame_state != 0xFE) {
             if (flame_state != 0xFD) {
                 velocity_tmp.q = 0;

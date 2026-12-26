@@ -1,7 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "structs/particle.h"
 /* func_PAL_L02_003D5FF0, the PAL copy of func_L02_003D1FA0: the same C, where 1/60 becomes 0.02, the lifetime 60 becomes 50
    and the last particle argument is scaled by 1.44 (6/5 squared). */
-#include "common.h"
 extern float g_dust_pair_scale_min __attribute__((sda)), g_dust_pair_scale_max __attribute__((sda));
 extern float g_dust_pair_speed_min __attribute__((sda)), g_dust_pair_speed_max __attribute__((sda)), g_dust_pair_rise_min __attribute__((sda)), g_dust_pair_rise_max __attribute__((sda)), g_dust_pair_gravity __attribute__((sda));
 extern float g_camera_l02_position[];
@@ -19,7 +19,7 @@ void part_spawn_dust_pairs_pal(float *pos, int count) {
     float offset[4] __attribute__((aligned(16)));
     float scale;
     int i, sign;
-    char *particle;
+    Particle *particle;
     FastVecSub(dir, g_camera_l02_position, pos);
     vec_scale_to_length(offset, dir, 0.3f);
     dir[2] = 0.0f;
@@ -35,8 +35,8 @@ void part_spawn_dust_pairs_pal(float *pos, int count) {
         pos[1] += math_random_signed_float_range(0.0f, 0.15f);
         pos[2] += math_random_signed_float_range(0.0f, 0.15f);
         particle = part_spawn_ground_effect(scale * 0.1f, out, 50, scale, 0x7F007F40, 0, sign, vel, 0, g_dust_pair_gravity * 1.44f);
-        if (particle) particle[9] = FloatToInt(4.0f) + 0x70;
+        if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
         particle = part_spawn_ground_effect(scale * 0.07f, out, 50, scale * 0.7f, 0x047F047F, 1, -sign, vel, 0, g_dust_pair_gravity * 1.44f);
-        if (particle) particle[9] = FloatToInt(4.0f) + 0x70;
+        if (particle) particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }

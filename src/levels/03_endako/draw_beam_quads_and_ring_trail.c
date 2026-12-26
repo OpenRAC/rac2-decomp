@@ -1,7 +1,13 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/impact.h"
 #include "pvars/exploding_barrier.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawBeamQuadsAndRingTrailVars {
@@ -15,7 +21,6 @@ typedef struct DrawBeamQuadsAndRingTrailVars {
 } DrawBeamQuadsAndRingTrailVars;
 
 extern u8 g_effect_descriptor_default[] MACRO_ADDR;
-extern int FastTweenColor(int, int, float);
 typedef struct { float v[4]; } __attribute__((aligned(16))) VecF720;
 typedef struct { VecF720 v[4]; int color[4]; float uv[4][2]; u64 r70, tex, r80, r88; } BeamQuad;
 extern float g_laser_bot_beam_origin[4] __attribute__((sda));
@@ -30,18 +35,8 @@ extern float g_laser_beam_uvs[8] __attribute__((sda));
 extern float g_laser_beam_uv_v[] MACRO_ADDR;
 extern int g_laser_beam_colors[2] __attribute__((sda));
 extern int g_frame_l03_counter, g_laser_beam_color_end;
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern u64 GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, int, int);
-extern int PlayMobySound(int, int, void *);
-extern int snd_is_voice_playing_for_owner(void *, int);
 /* Draws the laser beam as glowing strips with a fading trail and plays its sound. */
 void DrawBeamQuadsAndRingTrail(Moby *obj)
 {
@@ -135,15 +130,8 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
     }
 }
 
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *, int, int);
-extern u8 *moby_get_hit(void *, int, int);
-extern int flag_set_first_pending(void *);
-extern int fast_dec_word_timer(void *);
-extern void vec_local_offset_to_world(void *, void *, float, float, float);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void fading_effect_update(void);
-extern void ScatterObjectPieces(void *, void *, void *, void *, int, int, int, int, int, int, void *);
 typedef struct { u8 pad[0x120]; int entries[10]; int count; int active; } EntryGroup;
 extern u8 g_barrel_entry_groups[];
 typedef struct { u8 header[0x464]; u8 entries[0]; } TriggerTable;
@@ -167,7 +155,7 @@ void endako_exploding_barrier_update(Moby *obj)
 {
     ExplodingBarrierVars *state = obj->pvars;
     u8 pos[16] __attribute__((aligned(16)));
-    u8 *hit;
+    Impact *hit;
     Moby *other;
     u16 *p;
     int i, j, index, bits;
@@ -205,7 +193,7 @@ void endako_exploding_barrier_update(Moby *obj)
     }
     case 1:
         hit = moby_get_hit(obj, 0x10000, 0);
-        if (hit && (other = *(u8 **)(hit + 0x20)) && other->oclass == 0xCFC /* moby class 3324 */ &&
+        if (hit && (other = hit->source) && other->oclass == 0xCFC /* moby class 3324 */ &&
             obj->position[2] <= other->position[2] + 0.5f) {
             for (p = g_entity_id_lists[obj->group];
                  obj->group != MOBY_NO_GROUP && obj->group <= g_object_group_count && p != 0 &&

@@ -1,11 +1,10 @@
 #include "common.h"
 #include "pvars/debris_shrinking_spinning.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
-extern float IntToFloat(int);
-extern float FastAddRotations(float, float);
 extern int FastDecTimer(short *);
-extern void DeleteMoby(void *);
 
 /* Shrinks, spins and fades the object over its life, then removes it. */
 void debris_update_shrinking_spinning(Moby *object)

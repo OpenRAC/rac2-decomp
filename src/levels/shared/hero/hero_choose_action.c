@@ -1,13 +1,9 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
-
+#include "game/hero.h"
+#include "game/math.h"
 
 extern unsigned int g_pad_pressed_flags[];
-extern void hero_resolve_stick_direction(int, float);
-extern void set_hero_animation(int, int, float);
-extern void hero_select_anim_frame(int, int);
-extern void vec_clamp_length(void *, float);
 extern int g_hero_landing_anim_id __attribute__((sda));
 
 /* Hand-adapted from func_L00_002CA898. */

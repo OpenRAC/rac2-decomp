@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 
 extern char *moby_get_motion_data();
 
@@ -28,7 +28,6 @@ extern LevelQueue5a g_buffer_slot_queue __attribute__((sda));
 
 extern char g_gfx_l03_buffer_slot_table[];
 
-extern int sceSifSetDma(int *dma, int flag);
 
 /* v2: guard reads p->count, loop counter is a second read (CSE -> copy). */
 struct Elem {
@@ -253,7 +252,6 @@ void gfx_apply_object_row_overrides(void)
 }
 
 /* func_002F0EF8 is in 002EEB00-flags.c (-mno-split-addresses). */
-
 
 
 ASM_FUNC("asm/game", func_002F1010);

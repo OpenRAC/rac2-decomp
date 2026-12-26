@@ -1,19 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/particles.h"
+#include "game/audio.h"
 
-extern int flag_is_third_pending_set(char *);
-extern int flag_set_first_pending(char *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern char *part_spawn_blast_effect_moby(char *, void *, void *, float);
-extern void moby_set_state(char *, int, int);
-extern int PlayMobySound(int, int, char *);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern char *cam_moby_create(char *, int, int, int, void *, void *, void *, int, float, float);
-extern void DeleteMoby(char *);
-extern s32 cam_moby_update(char *);
-extern int math_random_int_range(int, int);
 
 /* The spawn bounds: minimum vector at +0x00, maximum vector at +0x10. An incomplete `sda` array
    gives retail's mix: element 0 is a one-instruction load (GP in a call's delay slot, absolute

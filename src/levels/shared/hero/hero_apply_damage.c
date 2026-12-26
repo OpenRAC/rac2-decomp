@@ -1,14 +1,13 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
 typedef struct { int state,next,pad08[2],limit,value,pad18[4]; } L05Slot40;
 extern L05Slot40 g_spawn_entry_table[];
 extern int g_feltzin_challenge_state[];
 extern char *g_hero_l05_moby;
 extern int hero_is_state_flag_set(void);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern int table_find_last_used_entry(int);
 extern void ship_start_crash_recovery(void *);
-extern void hero_record_play_counters(void);
 /* Applies damage to the hero: first from the shield-like slot, then from health. */
 void hero_apply_damage(float amount)
 {

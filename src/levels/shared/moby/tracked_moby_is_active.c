@@ -1,8 +1,14 @@
-#include "include_asm.h"
 #include "common.h"
+#include "pvars/colliding_trail_projectile.h"
 #include "pvars/meteor_gun.h"
 #include "pvars/small_projectile.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "game/render.h"
 
 /* func_L00_003DC2D0 is matched in its own unit, src/levels/shared/effects/effect_clear_finished_entry.c (default flags). */
 
@@ -115,7 +121,7 @@ char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
 {
     float velocity[4];
     Moby *object = ref_L00_003DBF50_00(0xb2e /* moby class 2862 */);
-    char *state;
+    CollidingTrailProjectileVars *state;
     float length;
 
     if (object) {
@@ -123,15 +129,15 @@ char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
         state = object->pvars;
         ((Moby *)object)->update_dist = 255;
         ((Moby *)object)->draw_dist = 255;
-        *(float *)(state + 0x64) = ref_L00_003DBF50_01();
-        *(float *)(state + 0x68) = ref_L00_003DBF50_02(0.3723369836807251f, 0.6283186078071594f);
-        *(int *)(state + 0x74) = parent->oclass;
-        *(int *)(state + 0x7c) = 0;
+        state->spin = ref_L00_003DBF50_01();
+        state->spin_speed = ref_L00_003DBF50_02(0.3723369836807251f, 0.6283186078071594f);
+        state->save_record = parent->oclass;
+        state->has_hit = 0;
         qcopy(object->position, pos);
         object->scale = ref_L00_003DBF50_02(0.01f, 0.0125f);
         object->flags |= MOBY_OWN_MATRIX;
         object->glow_color = 0x7f4080ff;
-        *(int *)(state + 0x70) = arg;
+        state->save_index = arg;
         {
             MeteorGunVars *parentState = parent->pvars;
 
@@ -163,33 +169,17 @@ char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
         length = ref_L00_003DBF50_02(g_projectile_speed_min * (1.0f / 60.0f),
                                      g_projectile_speed_max * (1.0f / 60.0f));
         ref_L00_003DBF50_15(velocity, velocity, length * 0.5f);
-        *(int *)(state + 0x6c) = 96;
-        *(int *)(state + 0x60) = 680;
-        *(int *)(state + 0x78) = ref_L00_003DBF50_16(object, 1.0f, 1.0f, 1.0f, 0);
+        *(int *)((char *)state + 0x6c) = 96;
+        state->timer = 680;
+        state->effect_slot = ref_L00_003DBF50_16(object, 1.0f, 1.0f, 1.0f, 0);
     }
     return object;
 }
 
-extern float FastAddRotations(float, float);
-extern void vec_clear_128(void *);
-extern void euler_rotation_basis(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
 extern void make_hit_descriptor(void *, int, int, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int coll_test_point(void *, int, void *, float);
 extern int coll_sweep_from_object(int, float, void *, int, float, float, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int moby_transform_point_by_attachment(void *, int, void *, void *);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
-extern int moby_transform_point_and_rotation_by_parent(void *, int, void *, void *, void *, void *);
 extern int moby_get_parent_transformed_point(void *, int, void *, void *);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int,
-                          float, int, int, int, int, int);
-extern void DeleteMoby(void *);
-extern void gfx_add_draw_callback_third(void *, void *);
 extern void part_spawn_bursts_at_moby(void *);
 extern int g_hit_l00_result NOT_SDA;
 extern int g_small_projectile_particle_color __attribute__((sda));

@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "pvars/effect.h"
 #include "structs/moby.h"
 typedef struct Edge {
@@ -35,16 +38,8 @@ extern u8 g_trail_effect_byte_a __attribute__((sda));
 extern u8 g_trail_effect_byte_b __attribute__((sda));
 extern s16 g_trail_effect_short_a __attribute__((sda));
 extern s16 g_trail_effect_short_b __attribute__((sda));
-extern void gfx_free_point_light(s32);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern s32 part_l00_alloc_effect_slot_2(void *, float, float, float, float, float);
 extern s32 mothership_is_blast_cooling_down(void);
 extern void func_L03_002EFB60(void *, void *, float);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
 extern void *ribbon_trail_create(void *, u8 *, void *, u8, u8, s16, s16, float, float, float, float, s32, s32, s32,
                                s32, s32);
 

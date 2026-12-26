@@ -2,13 +2,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/world_quad.h"
+#include "vector_math.h"
 
 /* Adapted from RAC1 draw_beam_anchor_camera_facing_quads (OpenRAC, GPL-3.0). */
 typedef struct { float f[4]; } __attribute__((aligned(16))) Vec;
 extern u64 GetEffectTextureDescriptor(int);
 extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *), FastVecCross(void *, void *, void *), transform_vector(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float), FastVecScale(void *, void *, float), draw_world_quad(void *, int, int);
-extern float math_random_signed_float_range(float, float);
 extern Vec g_camera_eye_state;
 extern Vec g_anchor_glow_quad_offsets[4] __attribute__((sda));
 extern float g_anchor_glow_uv_u[8] __attribute__((sda));

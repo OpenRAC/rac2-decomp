@@ -1,6 +1,9 @@
 #include "common.h"
 #include "pvars/pulsing_light_group.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/hero.h"
 
 /* func_L12_00424078 is a unit of its own: -g (config/cflags.txt) gives the line label that
    puts retail's two-nop floor in front of each div.s (docs/build/compiler-notes.md, "Division/root
@@ -12,9 +15,6 @@ extern int g_frame_l12_counter __attribute__((sda));
 extern char g_str_pulsing_light_debug_a[], g_str_pulsing_light_debug_b[];
 extern void STUB_printf(void *, int);
 extern void func_L12_0031E1D0(void *, int, int);
-extern int moby_count_group_not_in_state(int, int);
-extern float IntToFloat(int);
-extern int PulseColor(int, int, float);
 
 /* State 0 packs two colours from the byte values in words 0-3 and 4-7 into words 10 and 11
  * and counts the target ids in words 12-15 (up to four, ended by -1) into word 9; state 1,

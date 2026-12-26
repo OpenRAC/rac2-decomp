@@ -1,8 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
-typedef unsigned char u8;
-typedef unsigned long u64;
 extern u64 GetEffectTextureDescriptor(int);
 extern void FontPrintScaled_pal(float, float, u64, u8 *, int, float, u64, u8 *);
 extern u8 g_font_glyphs_medium[];

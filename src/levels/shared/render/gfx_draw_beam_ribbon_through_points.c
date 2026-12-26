@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 typedef union { VecQuad bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
 typedef float Vector[4] __attribute__((aligned(16)));
@@ -10,15 +12,7 @@ typedef struct {
     u64 registers[4];
 } __attribute__((aligned(16))) BeamQuad;
 
-extern u64 GetEffectTextureDescriptor(int);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, int, int);
-extern float IntToFloat(int);
 extern float g_camera_l00_position[4];
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
 extern void ref_L00_00412470_00(Vec4f *, int);
 extern void ref_L00_00412470_01(char *);
 

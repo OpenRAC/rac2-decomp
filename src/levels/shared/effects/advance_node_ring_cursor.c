@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* Advances the trailing node-ring cursor to a live slot or the insertion cursor. */
 typedef struct { float pos[3]; int active; int pad; unsigned char links[8]; } CursorNode;
 extern CursorNode g_effect_path_node_table[];

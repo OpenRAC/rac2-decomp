@@ -1,14 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/spark_burst_on.h"
 #include "structs/moby.h"
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int,
-                               int, int, int);
-extern void moby_compute_local_point(char *, float *, float, float, float);
+#include "game/moby.h"
+#include "game/particles.h"
 extern void part_emit_rings(char *);
-extern void DeleteMoby(void *);
 extern float g_spark_explode_param_c __attribute__((sda));
 extern float g_spark_explode_param_b __attribute__((sda));
 extern float g_spark_explode_param_a __attribute__((sda));

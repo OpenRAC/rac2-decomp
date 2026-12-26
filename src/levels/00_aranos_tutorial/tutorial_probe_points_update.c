@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 typedef struct {
     char pad0[0x30];
@@ -19,10 +20,6 @@ extern char g_camera_l00_position[];
 extern Context g_tutorial_probe_context;
 extern char g_tutorial_probe_out_a[];
 extern char g_tutorial_probe_out_b[];
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
 
 /* While the timer is in its window, builds four points around the 0xD54 moby and selects an object. */
 void tutorial_probe_points_update(void) {

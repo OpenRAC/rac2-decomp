@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 extern int FastDecTimer(short *p);

@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
 
 typedef struct {
     float v[4];
@@ -17,9 +18,7 @@ typedef struct {
 extern int g_frame_l00_counter;
 extern char *g_moby_l00_list_head __attribute__((sda));
 extern float g_blast_message_radius __attribute__((sda));
-extern void vec_clear_128(void *);
 extern int coll_process_hit(void *, float, int, void *, void *);
-extern float fast_vec_dist(void *, void *);
 extern void ref_L00_003B3AF8_00(void *, void *);
 
 /* Broadcasts an area message from the object, then hands the object to every kind-0x13

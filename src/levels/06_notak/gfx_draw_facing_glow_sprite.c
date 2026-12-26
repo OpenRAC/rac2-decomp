@@ -2,20 +2,11 @@
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 typedef float NotakVec[4] __attribute__((aligned(16)));
 
-extern u64 GetEffectTextureDescriptor(int);
-extern int math_random_int_below(int);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void draw_world_quad(void *, int, int);
 extern NotakVec g_hero_l06_position;
 extern char g_glow_sprite_corners __attribute__((sda));
 

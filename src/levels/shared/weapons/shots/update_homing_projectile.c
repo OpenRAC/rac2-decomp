@@ -1,7 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "game/render.h"
 /* Updates a homing projectile: acquires a target, flies its launch, turn and seek phases, rebuilds
    its orientation, and detonates on a hit, on expiry or at the level bounds. */
-#include "common.h"
 #include "pvars/homing_projectile1497.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -9,48 +15,18 @@
 #include "structs/collision.h"
 
 extern CollisionHit g_collision_result __attribute__((aligned(16)));
-extern SoundVoices g_sound_state;
 
-extern void vec_transform_or_copy(void *, void *);
-extern void FastMemZero16(void *, int);
-extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(void *);
 extern char *SelectBestTargetInCone(void *, void *, int *, float, float, void *, int, int, float, float, float, int, int);
 extern char *pair_choose_owner_for_key(char *, char **, int, int *, int);
 extern void KeyOwnerTableInsert(char *, char *, int);
-extern void anim_start_blended(void *, int, int, int);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void part_steer_effect_direction(int, void *, int);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecLength(void *);
-extern float FastVecDot(void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern float math_fabs(float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern float math_spring_float_to_goal(float *, float, float *, float, float, float);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
 extern void seeker_apply_projectile_hit(char *, char *, void *);
 extern void vec_steer_toward_target(void *, char *, char *, void *, int, float, float, float);
 extern void seeker_spawn_impact_sparks(char *, void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float math_cosine_blend(float, float, float);
-extern float *moby_get_private_value_0(char *);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern void moby_scale_owner_words_by_angles(char *, char *, char *, float, float, float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern void part_queue_ground_shadow(char *, float);
-extern f32 coll_project_point_on_segment(void *, void *, void *, void *);
-extern int coll_test_point(void *, int, void *, float);
-extern void table_clear_entry_flag(int);
+extern float *moby_get_target_info(char *);
+extern void moby_wobble(char *, char *, char *, float, float, float);
 extern void DeleteMoby(void *);
 
 /* Updates a homing seeker projectile: picks a target, flies toward it and blows up on contact. */
@@ -136,7 +112,7 @@ acquired:
         if (FastDecTimer(&pvars->lifetime_ticks)) {
             *(char **)&g_collision_result.moby = 0;
             seeker_apply_projectile_hit(moby, pvars, moby->position);
-            table_clear_entry_flag(pvars->effect_slot);
+            effect_slot_free(pvars->effect_slot);
             DeleteMoby(moby);
             return;
         }
@@ -147,7 +123,7 @@ acquired:
         if (FastDecTimer(&pvars->timer_54)) {
             *(char **)&g_collision_result.moby = 0;
             seeker_apply_projectile_hit(moby, pvars, moby->position);
-            table_clear_entry_flag(pvars->effect_slot);
+            effect_slot_free(pvars->effect_slot);
             DeleteMoby(moby);
             return;
         }
@@ -208,7 +184,7 @@ acquired:
             if ((void *)pvars->target) {
                 float targetScale;
                 gravity_get_up_direction(moby->position, work.phase.flight.a, 1);
-                targetScale = moby_get_private_value_0(((char *)(void *)pvars->target))[4];
+                targetScale = moby_get_target_info(((char *)(void *)pvars->target))[4];
                 FastVecScale(work.phase.flight.b, work.phase.flight.a, targetScale);
                 FastVecAdd(work.phase.flight.c, pvars->target->position, work.phase.flight.b);
                 pvars->timer_54 = FloatToInt(fast_vec_dist(work.phase.flight.c, moby->position) + 5.0f);
@@ -228,7 +204,7 @@ acquired:
     }
     if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f || moby->position[1] < 2.0f || moby->position[1] > 1021.0f
         || moby->position[2] < 2.0f || moby->position[2] > 1021.0f) {
-        table_clear_entry_flag(pvars->effect_slot);
+        effect_slot_free(pvars->effect_slot);
         DeleteMoby(moby);
         return;
     }
@@ -242,7 +218,7 @@ acquired:
         if (length < 0.0001f) {
             *(char **)&g_collision_result.moby = 0;
             seeker_apply_projectile_hit(moby, pvars, moby->position);
-            table_clear_entry_flag(pvars->effect_slot);
+            effect_slot_free(pvars->effect_slot);
             DeleteMoby(moby);
             return;
         }
@@ -269,7 +245,7 @@ acquired:
     pvars->swirl_x = FastSin(pvars->swirl_phase) * 0.15f;
     FastVecScale(work.phase.flight.c, work.phase.flight.dir, pvars->swirl_x);
     FastVecAdd(moby->position, moby->position, work.phase.flight.c);
-    moby_scale_owner_words_by_angles(moby, &pvars->swirl_y, &pvars->swirl_z, 0.5f, 0.1f, 0.025f);
+    moby_wobble(moby, &pvars->swirl_y, &pvars->swirl_z, 0.5f, 0.1f, 0.025f);
     if (math_fabs(moby->rot[0]) > magnitude) {
         math_build_axis_angle_quat(work.phase.flight.c, moby->rot_rows, moby->rot[0]);
         vec_rotate_by_quaternion(moby->rot_rows[1], moby->rot_rows[1], work.phase.flight.c);
@@ -287,7 +263,7 @@ acquired:
     if (CollLine(work.saved, moby->position, 0x10, (char *)hero->moby, 0)) {
         work.hitPlayer = 1;
     } else if (moby->state == 3) {
-        FastVecScale(work.phase.flight.c, work.phase.flight.dir, moby_get_private_value_0(((char *)(void *)pvars->target))[4]);
+        FastVecScale(work.phase.flight.c, work.phase.flight.dir, moby_get_target_info(((char *)(void *)pvars->target))[4]);
         FastVecAdd(work.phase.flight.d, pvars->target->position, work.phase.flight.c);
         coll_project_point_on_segment(work.phase.flight.e, work.saved, moby->position, work.phase.flight.d);
         if (fast_vec_dist(work.phase.flight.e, work.phase.flight.d) <= 0.5f) {
@@ -301,13 +277,13 @@ acquired:
     }
     if (moved || work.hitPlayer) {
         seeker_apply_projectile_hit(moby, pvars, moby->position);
-        table_clear_entry_flag(pvars->effect_slot);
+        effect_slot_free(pvars->effect_slot);
         DeleteMoby(moby);
         return;
     }
     if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f || moby->position[1] < 2.0f || moby->position[1] > 1021.0f
         || moby->position[2] < 2.0f || moby->position[2] > 1021.0f) {
-        table_clear_entry_flag(pvars->effect_slot);
+        effect_slot_free(pvars->effect_slot);
         DeleteMoby(moby);
         return;
     }

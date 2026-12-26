@@ -1,5 +1,11 @@
 #include "common.h"
 #include "enums/item_id.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/save.h"
 typedef struct {
     u8 pad000[0x11C];
     float routeDistance;
@@ -113,22 +119,9 @@ extern RaceObject *g_moby_l04_pool;
 extern void racer_find_zone_slot(void *);
 extern float UpdateNearestRoutePoint(void *,void *,int *,int *,int,int);
 extern void UpdateRacerRanks(void *,int);
-extern int fast_dec_word_timer(int *);
-extern int IsPointInCuboid(void *,int);
-extern int PlayMobySound(int,int,void *);
-extern void snd_stop_voice(int);
-extern int FindNearestRoutePointIndex(void *,void *,int);
-extern float IntToFloat(int);
-extern void anim_sample_key_track(float,float,void *,void *,void *,void *);
 extern void race_sort_racers_by_finish_time(void *);
-extern void racer_release_sound_handles(void *,void *);
 extern void race_increment_course_finish_count(int), race_increment_course_win_count(int);
 extern int race_get_course_win_count(int), race_get_course_finish_count(int);
-extern void script_queue_keyed_request(int,int);
-extern void snd_PauseAllSoundsInGroup(int);
-extern int snd_Pump(void);
-extern int MemcardSave(int,int);
-extern void FastVecSub(void *,void *,void *);
 extern float func_L00_002EE290(void *);
 extern int math_random_int_below(int),math_random_int_range(int,int);
 

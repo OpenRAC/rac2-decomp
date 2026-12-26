@@ -10,8 +10,6 @@ typedef struct {
     char pad44[0x9C];
 } ClassRecord;
 extern UiState *g_ui __attribute__((sda));
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern void tab_screen_set_enabled_us2(void *, int);
 extern int item_list_screen_get_selected_us2(unsigned char *);
 extern int menu_get_word_360_us2(char *);

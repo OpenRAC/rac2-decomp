@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
 
-extern void widget_set_position(char *p, float x, float y, float zero, float zero2);
 extern float g_info_panel_counter_x0 __attribute__((sda));
 extern float g_info_panel_counter_x1 __attribute__((sda));
 extern float g_info_panel_counter_x2 __attribute__((sda));

@@ -1,7 +1,9 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "structs/moby.h"
-
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "game/math.h"
 
 
 extern char *func_L00_0042BCF8_1(void *p);
@@ -53,9 +55,6 @@ extern void snd_StartMovieSound(s32, s32, s32, s32, s32);
 
 extern s32 snd_ResetMovieSound(void);
 
-extern void FlushCache(s32);
-
-extern s32 sceSifSetDma(s32 *, s32);
 
 extern s32 sceSifDmaStat(s32);
 
@@ -68,8 +67,6 @@ typedef struct { int pos; int used; int size; } Ring;
 extern void *ui_return_self(void *);
 extern void image_table_relocate(void *);
 extern void pool_init_cells(void *, int, void *, int);
-extern int load_read_disc_with_pause(void *, void *, int);
-extern void *memset(void *, int, int);
 extern UiState *g_ui[] __attribute__((sda));
 typedef struct { char pad0[0x36C]; int offset; char pad370[0x1348]; char *data; int size; } InitData;
 extern InitData g_copy_setup_data;
@@ -127,7 +124,6 @@ extern void sound_screen_init(void *, void *);
 extern void subtitles_screen_init(void *, void *);
 extern void progressive_scan_screen_init(void *, void *);
 extern void widescreen_screen_init(void *, void *);
-extern void option_list_init(void *, void *);
 extern void small_list_menu_init(void *, void *);
 extern void list_menu_init(void *, void *);
 extern void vibration_screen_init(void *, void *);
@@ -185,8 +181,6 @@ void radial_menu_place_item(UiHudParts *menu, int index, int x, int y, int alpha
 }
 
 
-
-
 /* Updates a part of the HUD stored inside this object. */
 void hud_update_subobject_primary(int hud)
 {
@@ -199,7 +193,6 @@ void hud_update_subobject_alt(UiHudParts *hud)
   text_panel_draw_scaled(&hud->help_box);
   return;
 }
-
 
 
 /* Returns the object it was given, unchanged. */
@@ -452,7 +445,6 @@ extern volatile int g_screen_offset_x __attribute__((sda));
 extern volatile int g_screen_offset_y __attribute__((sda));
 extern char g_shadowed_sprite_packet[];
 extern char *g_render_list_tail[] __attribute__((sda));
-extern void FastMemCopy(void *, void *, int);
 extern void tex_upload_object_textures(void *, int);
 /* Draws a menu sprite twice, first shifted for a shadow, then in place. */
 void gfx_draw_shadowed_sprite(void *unused, char *sprite)
@@ -468,8 +460,6 @@ void gfx_draw_shadowed_sprite(void *unused, char *sprite)
     FastMemCopy(g_render_list_tail[0], packet, 48);
     g_render_list_tail[0] += 48;
 }
-
-
 
 
 /* func_0034F048 is in 0034CEA0-read-mpeg.c. */

@@ -3,19 +3,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern SoundVoices g_sound_state;
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
 extern u8 *g_collision_box_table __attribute__((sda));
-extern float math_fabs(float);
-extern int FloatToInt(float);
-extern void moby_set_state(void *, int, int);
-extern int PlayMobySound(int, int, void *);
-extern float FastCos(float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_move_angle_toward_target(float, float, float);
-extern void snd_stop_voice(int);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 typedef struct { u8 pad[0x60]; VecQuad pos; VecQuad rot; int index; float duration; float progress; u8 pad2[2]; u8 trigger; u8 side; int sound; } EPlatform;
 typedef struct { u8 pad[0xf0]; float rx, ry, rz; } EMob;
 /* Moves a platform back and forth between two spots when the hero stands on it,
@@ -74,7 +66,7 @@ void moving_platform_update(Moby *moby)
     }
     if(moby->state<4) {
         FastVecSub(&delta,moby->position,&old_pos);
-        mat_combine_and_store((u8 *)platform+0x20,&delta,&old_rot,moby->rot);
+        moby_ride_from_poses((u8 *)platform+0x20,&delta,&old_rot,moby->rot);
     }
 }
 

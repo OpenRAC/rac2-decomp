@@ -3,6 +3,11 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/save.h"
+#include "game/math.h"
+#include "game/render.h"
 
 typedef struct {
     int msg;          /* 0x0 */
@@ -15,21 +20,7 @@ typedef struct {
 } TriggerVars;
 
 extern void STUB_printf(const char *, ...);
-extern int req_push_queue(void *, int);
-extern int req_launch_queued(void *);  /* its result is tested elsewhere */
-extern void data_set_small_value_and_refresh(int, int);
-extern int MemcardSave(int, int);
-extern void DeleteMoby(void *);
-extern void moby_mark_table_entry_flagged(int);
-extern void moby_set_state(void *, int, int);
-extern int IsPointInCuboid(void *, int);
-extern void moby_mark_flag_and_append_to_list(int);
 extern void snd_play_indexed_us2(int);
-extern int flag_is_third_pending_set(void *);
-extern void level_capture_checkpoint_state(void *, void *);
-extern void game_set_slowdown_factor(void);
-extern int game_is_either_mode_two(void);
-extern void stub_empty_14(void *, void *, int, int);
 
 extern unsigned int g_request_flag_table[];
 extern unsigned char g_moby_group_flags[];
@@ -75,7 +66,7 @@ void item_reward_trigger_update_us2(Moby *moby)
             break;
         if (g_current_game_mode != 0)
             break;
-        if (vars->msg != -1 && IsPointInCuboid((&g_hero.motion), vars->msg) == 0)
+        if (vars->msg != -1 && IsPointInCuboid((g_hero.motion.pos), vars->msg) == 0)
             break;
         fail = 1;
         missing = 1;
@@ -169,7 +160,7 @@ void item_reward_trigger_update_us2(Moby *moby)
                 char *record = g_vec_record_table + (vars->link << 7);
                 level_capture_checkpoint_state(record + 0x30, record + 0x70);
             } else
-                level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+                level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         }
         if (vars->tail.low != -1)
             data_set_small_value_and_refresh(vars->tail.low, 1);

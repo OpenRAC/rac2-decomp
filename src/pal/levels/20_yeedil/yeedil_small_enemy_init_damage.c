@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/camera.h"
+
 #include "pvars/yeedil_small_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -13,16 +15,9 @@ extern void yeedil_small_enemy_init_damage(char *), DeleteMoby(char *);
 extern void moby_enter_state_six(char *), moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern void euler_rotation_basis(void *, void *);
-extern s32 cam_moby_update(char *);
-extern void vec_set_length_xy(void *, void *, float);
-extern f32 ApproachValue(void *, float, float);
 extern float g_level_shared_float;
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
 extern char *moby_get_hit(char *, int, int);
 extern float moby_update_aim_target_strength_pal(char *, char *);
-extern void FastVecSub(void *, void *, void *);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
 extern int weapon_select_aim_target(char *, int, void *, int, float, float);
 

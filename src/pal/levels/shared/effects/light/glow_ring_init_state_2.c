@@ -1,8 +1,8 @@
 #include "common.h"
 #include "pvars/space_pickup_home_and_reward_b.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
-extern int math_random_int_below(int);
 
 /* func_PAL_L05_004224E8, the PAL copy of func_L05_0041D728: the same C, where the alpha steps take PAL's 50 Hz scale. */
 void glow_l05_ring_init_state_2_pal(Moby *actor) {

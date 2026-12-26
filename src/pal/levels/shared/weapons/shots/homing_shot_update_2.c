@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -6,32 +7,20 @@
 #include "structs/collision.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/hero.h"
+#include "game/particles.h"
 
 /* func_L00_003ED198 with 50 Hz timers. Homing shot. The short-lived t and the int reused for the trail delta are what keep retail's copies past cprop: it is reassigned in the loop. */
-extern void FastVecScale(char *, char *, float);
-extern void gravity_get_up_direction(void *, void *, int);
 extern int weapon_can_target_object(char *);
-extern char *moby_get_private_value_0(char *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_transform_or_copy(void *, void *);
-extern float FastAddRotations(float, float);
 extern void moby_pulse_axis_scale(char *);
-extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern void part_l00_spawn_impact_spark_burst(void *, int, int);
-extern int weapon_start_health_drain(void *, int, int);
-extern int fast_dec_word_timer(void *);
 extern void part_spawn_small_spark_burst(void *);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern char *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 extern void ref_PAL_L00_003F1518_00(void *, void *);
-extern void DeleteMoby(void *);
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern CollisionHit g_collision_result;
 extern char g_default_vector[] __attribute__((sda));
 extern unsigned char *g_effect_param_pointer_b;
@@ -48,7 +37,7 @@ void homing_l00_shot_update_2_pal(Moby *obj)
     HomingShotVars *state = obj->pvars;
     Moby *target;
     char *info;
-    char *spawned;
+    Particle *spawned;
     float *tracking_delta;
     float length, speed, scale;
     int work, i;
@@ -64,7 +53,7 @@ void homing_l00_shot_update_2_pal(Moby *obj)
             { float *t = delta;
             FastVecSub(t, state->target->position, obj->position);
             tracking_delta = t; }
-            info = moby_get_private_value_0((void *)state->target);
+            info = moby_get_target_info((void *)state->target);
             if (info) {
                 FastVecScale((char *)temp, state->target->rot_rows[2], *(float *)(info + 0x10));
                 FastVecAdd(tracking_delta, tracking_delta, temp);
@@ -122,9 +111,9 @@ target_done:
         }
         work = math_random_int_below(255);
         spawned = part_spawn_gravity_fade(obj->position, g_default_vector, 2, 0x202080, work, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
-        if (spawned) spawned[2] = *g_effect_param_pointer_b;
+        if (spawned) spawned->texture = *g_effect_param_pointer_b;
         spawned = part_spawn_gravity_fade(obj->position, g_default_vector, 2, 0x202080, (work + 128) % 255, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
-        if (spawned) spawned[2] = *g_effect_param_pointer_b;
+        if (spawned) spawned->texture = *g_effect_param_pointer_b;
         work = (int)delta;
         FastVecSub((void *)work, obj->position, previous);
         FastVecScale((char *)work, (char *)work, 0.1f);
@@ -141,7 +130,7 @@ target_done:
         }
         if (g_frame_l00_counter % 10 == 0) {
             spawned = part_spawn_gravity_fade(obj->position, g_default_vector, 25, 0x202080, 0, 32, 0, 2100.0f, 420000.0f, 0.0f, 1);
-            if (spawned) spawned[2] = *g_effect_param_pointer_a;
+            if (spawned) spawned->texture = *g_effect_param_pointer_a;
         }
         ref_PAL_L00_003F1518_00(homing_shot_draw_trail, obj);
         break;

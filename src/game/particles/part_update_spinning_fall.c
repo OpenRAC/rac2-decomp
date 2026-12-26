@@ -5,14 +5,12 @@
 #include "structs/vector.h"
 #include "structs/particles/spinning_fall.h"
 #include "structs/particles/spark_emitting.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 
 /* FastVecAdd */
 extern void func_00282CC0_17(void *out, void *a, void *b);
-extern float IntToFloat(int value);
-extern float math_random_float_range(float low, float high);
-extern int math_random_int_below(int limit);
-extern int math_random_int_range(int low, int high);
 
 extern u8 *g_part_tex_spinning_fall_table[];
 extern float g_falling_spin_param __attribute__((sda));
@@ -129,7 +127,6 @@ void part_update_bouncing_split(Particle *particle)
 extern float g_spark_random_range __attribute__((sda));
 extern float g_spark_pull_base __attribute__((sda));
 extern void *part_spawn_ripple(void *position, int surface_z, int color, float size, float size_rate);
-extern void *part_spawn_water_drop(void *position, void *velocity, int kind, int life);
 
 /* Updates a falling particle that grows. After a while it gives off sparks now and then, and below its surface it
    leaves rings that drift. */

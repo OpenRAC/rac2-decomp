@@ -1,19 +1,17 @@
 #include "common.h"
 #include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 extern int weapon_select_aim_target(void *, int, void *, int, float, float);
 extern void moby_update_floor_and_ceiling_heights(void *);
-extern int moby_apply_damage_to_object(void *, void *, int);
 extern void moby_release_attack_slot(void *), moby_trigger_linked_groups(void *), moby_free_glow_light(void *);
-extern int fast_bsphere_check(void *, float);
-extern int part_l00_alloc_effect_slot_2(void *, float, float, float, float, float);
 extern u8 g_dynamic_light_table[];
 /* Integer and FP arguments retain their independent EE register order. */
 extern u8 *CreateAttachedType57Effect(float, void *, unsigned int, int);
-extern int fast_dec_word_timer(int *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
 
 /* Per-frame upkeep for the Mutant Firefly: handles hits, its glow light, glow effect and the timers that change its speed. */
 void firefly_update_collision_and_light(Moby *moby)

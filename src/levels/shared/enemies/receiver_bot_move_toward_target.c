@@ -1,24 +1,17 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 extern u8 *g_moby_l18_table MACRO_ADDR;
 extern int g_moby_l18_table_base __attribute__((sda));
 extern u16 g_enemy_timer_reset_value __attribute__((sda));
 extern u16 g_receiver_wander_timer __attribute__((sda));
-extern void vec_scale_to_length(void *, void *, float);
-extern void add_vectors(void *, void *, void *);
-extern int moby_l01_turn_toward_target(void *, void *);
-extern int moby_turn_toward_target_and_step(void *, void *, float);
-extern void enemy_update_wander_heading(void *, void *, void *);
-extern float vec_distance_xy(void *, void *);
 extern int ref_L18_00428AE8_01(void *, int);
-extern int moby_set_path(void *, int, int);
 extern int moby_toggle_anim_helper(void *);
-extern void moby_start_or_forward_anim(void *, int, int, float);
-extern void moby_set_state(void *, int, int);
 extern int enemy_try_notice_player(void *);
 extern int func_001163B0(void);
-extern void SetDeathBits(void *, int, int);
 /* Moves the enemy each frame: it heads for its target or wanders when it has none, and drops into its fall state if it sinks too low. It also holds a linked helper object still while it does this. */
 void receiver_bot_move_toward_target(Moby *moby) {
     float scaled_vec[4] __attribute__((aligned(16)));

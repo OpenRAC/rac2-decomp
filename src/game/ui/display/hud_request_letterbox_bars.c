@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs.h"
+#include "game/render.h"
 
    /* current buffer */
 extern short r1_D_0015EDC4;
@@ -14,7 +15,6 @@ void hud_request_letterbox_bars(void) {
 
 extern int g_letterbox_level __attribute__((sda));
 extern int g_letterbox_grow_flag __attribute__((sda));
-extern void gfx_set_clear_color_packet(int, int, int, int);
 
 /* Moves the screen bar level up or down by one step and draws the bar at its current height. */
 void hud_update_letterbox_bars(void)

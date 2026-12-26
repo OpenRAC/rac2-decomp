@@ -1,9 +1,11 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
 /* func_PAL_L23_003C3B70, the PAL copy of func_L23_003C02C8: the same C, where both 0x26E timer stores
  * take the 50 Hz scale, the speed step becomes 1/50 and the fourth argument of func_PAL_L23_003C3868
@@ -21,20 +23,11 @@ extern L23PathLinks g_path_end_masks[];
 extern void mothership_project_point_onto_surface(char *,float);
 extern int IsPathClear(void *,void *,void *);
 extern int enemy_probe_ahead_point_pal(void *);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
 extern int CollLine(void *,void *,int,void *,void *);
-extern s32 math_random_int_below(s32);
 extern void moby_play_anim_and_link_pal(char *,int,int,int,int,float);
-extern s32 math_random_int_range(s32,s32);
 extern int FastDecTimer(s16 *);
-extern float fast_vec_dist(void *,void *);
 extern void SelectNearestPathNode(void *,int);
-extern f32 coll_project_point_on_segment(f32 *,const f32 *,const f32 *,const f32 *);
 extern void path_choose_next_piece(char *,u64,int,int);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern int moby_check_target_point_from_offset(char *,void *);
 extern int moby_copy_vector_to_child(char *,VecQuad *);
 extern void enemy_snap_to_ground_pal(char *,int);
 /* Moves an enemy toward its target: dodges obstacles ahead, otherwise follows the path nodes toward the target and steers the moby and its child. (PAL) */
@@ -54,14 +47,14 @@ void path_following_update_pal(Moby *moby)
     }
     mothership_project_point_onto_surface((char *)reference,0.0f);
     target=(void *)vars->target;
-    arrived=target==(&g_hero.motion) ? vars->sees_hero : IsPathClear(moby,moby->position,target);
+    arrived=target==(g_hero.motion.pos) ? vars->sees_hero : IsPathClear(moby,moby->position,target);
     if (arrived==0 && vars->allow_mode==0 && vars->has_side==0) vars->allow_mode=1;
     if (vars->has_side == 0) {
         allow=1;
         allow_mode=(u16)vars->allow_mode;
         if (vars->allow_mode==2) allow=0;
         else if (vars->allow_mode==4) { if (arrived) allow=0; }
-        else if ((void *)vars->target==(&g_hero.motion) && vars->sees_hero!=0) allow=0;
+        else if ((void *)vars->target==(g_hero.motion.pos) && vars->sees_hero!=0) allow=0;
         else {
             if (allow_mode==0 && arrived!=0) allow=0;
             else allow = vars->allow_mode==3 ? 0 : allow;

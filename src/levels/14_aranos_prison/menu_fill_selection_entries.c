@@ -1,10 +1,8 @@
-#include "names.h"
+#include "common.h"
 /* func_L14_0035F510 is the level 14 copy of func_L00_00354DF8 (L00_002FC7A8-g8.c), with the
  * level's own tables. Its catalogue entry starts at 0x0035F520, after the previous body's
  * 16-byte tail (FUNCTION_ENTRY_OFFSETS); the word at 14:0028D180 points there.
  */
-#include "include_asm.h"
-#include "names.h"
 
 typedef struct { unsigned short id, kind; void *callback; unsigned short value, pad; } InitEntry12;
 extern int g_menu_entry_ids[];

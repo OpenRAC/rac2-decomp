@@ -1,32 +1,23 @@
-#include "names.h"
+#include "common.h"
+#include "structs/impact.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/animation.h"
 /* func_PAL_L03_00423F28, the PAL copy of func_L03_0041EAE0: the same C, where 0.00027777778f
    becomes 0.00040000002f; 0.016666668f becomes 0.020000001f; func_002B0ED8 becomes
    func_PAL_002B1A50; func_0032C700 becomes func_PAL_L00_003FB330; 0.06666667f becomes
    0.080000006f; func_002B0A68 becomes func_PAL_002B15D8; func_002B0A18 becomes func_PAL_002B1588;
    func_002A6C58 becomes func_PAL_002A7650. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
 
-extern void snd_stop_voice(int);
-extern void moby_set_state(void *,int,int);
-extern void anim_start_immediate(void *,int,int);
-extern int FloatToInt(float);
-extern void *moby_get_hit(void *,u32,int);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
 extern void *SpawnExplosion_pal(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
-extern void vec_scale_to_length(void *,void *,float);
 extern void part_spawn_masked_debris_pal(void *,int,void *,float,float,float,float,u8);
-extern int snd_play_from_global_bank(int,int,void *);
 extern void value_set_entry_by_index_pal(int,int);
-extern int PlayMobySound(int,int,void *);
 extern void SetDeathBits_pal(void *,int,int);
-extern void DeleteMoby(void *);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(void *);
 extern u8 *g_path_l03_entry_table[] NOT_SDA;
 extern float g_robot_speed_scale __attribute__((sda));
 extern float g_robot_turn_scale __attribute__((sda));
@@ -92,7 +83,7 @@ typedef struct {
 void laser_bot_init_check_hit_pal(Moby *moby) {
     StateEAE0 *state=moby->pvars;
     float point[4],velocity[4];
-    void *hit;
+    Impact *hit;
     int path_index;
     float speed_rate,turn_rate;
     if(moby->state==0) {
@@ -158,8 +149,8 @@ void laser_bot_init_check_hit_pal(Moby *moby) {
         state->f290=0;
     }
     hit=moby_get_hit(moby,0x10000,0);
-    if(hit && *(u8 **)((u8 *)hit+0x20)) {
-        Moby *other=*(u8 **)((u8 *)hit+0x20);
+    if(hit && hit->source) {
+        Moby *other=hit->source;
         if(other->oclass==MOBY_CLASS_MEGACORP_LASER_BOT && other->position[2]<moby->position[2]+2) moby->hit_slot=MOBY_NO_HIT;
     }
     if(moby_apply_damage_to_object_pal(moby,state->f60,0) && state->f20<=0) {

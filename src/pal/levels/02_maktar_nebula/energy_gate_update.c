@@ -1,9 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 /* func_PAL_L02_004163B8, the PAL copy of func_L02_00411750: the same C, where scale func_002A7820(30, 60). */
 /* The incomplete SDA array keeps the particle vector address together;
  * -frac2-hazard-labels retains the visibility join on its required hazard nop.
  */
-#include "common.h"
 #include "pvars/maktar_nebula_energy_gate.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -16,24 +20,8 @@ extern u8 g_moby_group_flags[];
 extern s32 g_current_map_index __attribute__((sda));
 extern VecQuad g_scratch_vec;
 extern float g_zero_l02_vector[] __attribute__((sda));
-extern void moby_set_group_enabled(s32, s32);
-extern float math_random_angle(void);
-extern float vec_distance_xy(void *, void *);
-extern void moby_set_state(u8 *, u8, s32);
-extern s32 moby_is_state_two(u8 *);
-extern float ApproachValue(float *, float, float);
-extern void DeleteMoby(void *);
-extern void moby_mark_table_entry_flagged(u32);
-extern void level_capture_checkpoint_state(void *, void *);
 extern s32 CollLine(void *, void *, s32, void *, s32);
-extern float math_random_float_range(float, float);
-extern s32 math_random_int_range(s32, s32);
-extern s32 math_random_int_below(s32);
 extern void *part_spawn_hero_relative(void *, void *, u32, s32, s32, s32, float);
-extern void scale_vector(float *, u8 *, float);
-extern s32 fast_bsphere_check(float *, float);
-extern float FastAddRotations(float, float);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void energy_gate_draw_effect(u8 *);
 
 /* Track the four linked actors and fade the controller's visible effect. */

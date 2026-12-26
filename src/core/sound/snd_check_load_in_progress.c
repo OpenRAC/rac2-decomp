@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/audio.h"
 
 extern int g_snd_cmd_result __attribute__((sda));
 extern int g_snd_load_ready __attribute__((sda));
@@ -6,7 +7,6 @@ extern unsigned int g_cd_read_count NOT_SDA;
 extern char g_cd_status_end NOT_SDA;
 extern void kernel_process_request_d(void *, void *);
 extern int sceCdSyncS(int);
-extern int snd_Pump(void);
 
 /* sceCdSync that also knows about reads the IOP stream code does for us: MODE 1 does not wait. */
 int snd_CheckLoadInProgress(int mode) {

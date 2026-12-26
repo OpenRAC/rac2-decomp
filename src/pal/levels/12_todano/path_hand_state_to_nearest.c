@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 
 /* func_PAL_L12_00418BD8, the PAL copy of func_L12_00413CE0: the same C, with the value
@@ -41,7 +42,6 @@ extern s32 g_guard_cooldown_max __attribute__((sda));
 
 extern u8 *g_path_zone_table[];
 
-extern f32 vec_distance_xy(void *a, void *b);
 
 /* Hands the object's path state to the nearest eligible entity of its group. */
 void path_hand_state_to_nearest_pal(Moby *moby)

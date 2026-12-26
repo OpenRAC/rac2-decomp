@@ -3,11 +3,9 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
-extern SoundVoices g_sound_state;
-extern int PlayMobySound(int, int, char *);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
 
 /* Makes the object wobble and sway a little each frame, and keeps its looping sound playing
    (PAL: 50 Hz wobble steps). */

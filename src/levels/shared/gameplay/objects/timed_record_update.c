@@ -1,13 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+
 #include "pvars/timed_record.h"
 #include "structs/moby.h"
 extern void part_update_scrolling_effect(char *object);
-extern void FastVecAdd(char *out, char *first, char *second);
 extern void projectile_check_hit_explode(char *a0, char *a1);
-extern int fast_dec_word_timer(char *a0);
-extern void DeleteMoby(char *a0);
 extern void gfx_add_draw_callback_third(void (*callback)(char *), char *object);
 
 /* Three-state gate on the record's byte 0x20. State 0 stamps itself state 1 and falls into the

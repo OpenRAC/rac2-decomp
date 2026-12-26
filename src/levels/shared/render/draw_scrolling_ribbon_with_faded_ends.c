@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 
 typedef struct {
@@ -19,14 +21,6 @@ extern int g_halo_effect_texture_id __attribute__((sda));
 extern u32 g_ribbon_core_color_alt __attribute__((sda));
 extern u32 g_ribbon_l00_halo_color_3 __attribute__((sda));
 
-extern u64 GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
-extern void VU1_addGSregister(int, u64);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecLength(void *);
 
 /* Draws the narrow ribbon and its camera-facing halo along the point chain.
  * The EE ABI orders the integer and FP banks independently: count is a3,

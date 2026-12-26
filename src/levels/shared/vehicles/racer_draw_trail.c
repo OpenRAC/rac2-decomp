@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RacerDraw2Vars {
@@ -14,15 +17,7 @@ typedef struct RacerDraw2Vars {
 typedef struct { Vec4 vertex[4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } Packet73E8;
 extern char g_default_quad[] __attribute__((sda));
 extern char g_camera_l04_position[];
-extern void set_identity_matrix(void *);
 extern void part_compute_ribbon_point_offset(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void add_vectors(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float IntToFloat(int);
-extern u64 GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
 
 /* Draws the trail behind the object: up to 30 points, each the previous one less the drifting
    offset at +0x00 of the state, and two strips of quads on both sides of them, widening from 0

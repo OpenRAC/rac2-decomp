@@ -6,31 +6,17 @@
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 
 extern int func_2DB350(VecQuad *dst, float f);
 
 extern void func_L00_0041AEF8_1(void *dst);
 
-extern long long GetEffectTextureDescriptor(int id);
-
-extern float fast_arc_tan(float x, float y);
-
-extern float vec_length_xy(void *vec);
-
-extern float vec_distance_xy(void *a, void *b);
-
-extern void FastVecSub(void *dst, void *a, void *b);
-
-extern void vec_scale_to_length(void *dst, void *src, float scale);
-
-extern void euler_to_matrix(void *dst, void *src);
-
-extern void FastVecScale(void *dst, void *src, float scale);
-
-extern void draw_world_quad(void *dst, void *src, int flag);
-
-extern float math_random_angle(void);
 
 /* The parts of a moby that func_L00_004208C8 reads. */
 
@@ -86,9 +72,6 @@ extern CamMove g_camera_move_state;
 
 extern int g_coll_grid_limit;
 
-extern void FastVecAdd(void *dst, void *a, void *b);
-
-extern float FastVecDot(void *a, void *b);
 
 #ifndef RAC2_T_CAMERAPOSITION
 #define RAC2_T_CAMERAPOSITION
@@ -133,12 +116,8 @@ typedef struct {
 } LOC;
 #endif
 
-extern int moby_is_in_special_class_range(char *object);
-
-extern float *moby_get_private_value_0(char *object);
 
 extern float func_002702C8_1(int *dst, float a, float b, float c, float d, float e);
-
 
 
 /* shared native body of family 5a97ab89858c */
@@ -285,28 +264,15 @@ void gfx_draw_directional_glow_sprite(void *unused, float *position, float *dire
 }
 
 
-
-
 extern unsigned char *level_get_slot_body(int id, int index);
 
-extern void table_clear_entry_flag(int index);
-
-extern void DeleteMoby(void *object);
 
 extern int *level_get_slot_header(int id, int index);
 
-extern float math_random_float_range(float a, float b);
-
-extern int FloatToInt(float value);
-
-extern void DrawTwoLayerPolylineRibbon(int a0, int a1, int a2, int a3, int a4, int a5,
-                              float f12, float f13, float f14);
 
 extern void rocket_draw_ribbon_strip(void *self, int flags, int mode);
 
-extern u8 g_item_slot_to_record[];
 
-extern WeaponRow g_weapon_l00_table[];
 
 #ifndef RAC2_T_ENTRY_262570
 #define RAC2_T_ENTRY_262570
@@ -330,7 +296,7 @@ void rocket_draw_trail(void *moby)
     vars = self->pvars;
     trail_data = level_get_slot_body(*(int *)(vars + 0x50), *(int *)(vars + 0x3C));
     if (trail_data == 0) {
-        table_clear_entry_flag(*(int *)(vars + 0x6C));
+        effect_slot_free(*(int *)(vars + 0x6C));
         DeleteMoby(self);
     } else {
         if (g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]].level != 0) {
@@ -362,23 +328,10 @@ void rocket_draw_trail(void *moby)
 /* func_L00_0041EE58 is in L00_0041ABB8-homing.c. */
 
 
-
 /* func_L00_0041FC20 is defined in L00_0041FC20.c. */
 
 extern float g_camera_l00_position[];
 
-extern float math_random_float_range(float a, float b);
-
-extern float math_random_signed_float_range(float a, float b);
-
-extern int FloatToInt(float a);
-
-extern float FastAddRotations(float a, float b);
-
-extern void vec_build_spherical_offset(float *p, float a, float b, float c);
-
-extern void *part_spawn_cloud(float *out, float *in, int a2, int a3, unsigned int a4, int a5,
-                           float f1, float f2, float f3, float f4, float f5);
 
 /* Points the level's fixed vector at the given position, then spawns twenty
    particles around it, each one a random offset along the fixed vector.
@@ -428,7 +381,7 @@ int moby_is_target_dead(char *moby)
 
     if (moby_is_in_special_class_range(moby) != 0)
         return 0;
-    health = moby_get_private_value_0(moby);
+    health = moby_get_target_info(moby);
     if (health == 0)
         return 0;
     if (0.0f < *health)
@@ -526,7 +479,6 @@ void cam_ease_vector_toward(Camera *camera, float *value, float *goal,
     value[1] = func_002702C8_1(vars + 65, value[1], goal[1], spring, damping, limit);
     value[2] = func_002702C8_1(vars + 66, value[2], goal[2], spring, damping, limit);
 }
-
 
 
 /* func_L00_00422268 is in L00_0041ABB8-g8.c. */

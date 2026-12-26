@@ -1,18 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/armed_enemy.h"
 #include "structs/moby.h"
 
 extern char g_camera_l02_position;
-extern float fast_vec_dist(void *, void *);
-extern int FloatToInt(float);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
-extern void moby_update_ground_check(char *);
-extern void *moby_get_hit(char *, int, int);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
 extern void armed_enemy_find_partner(char *);
 extern int armed_enemy_is_holding_in_attack(char *, void *);

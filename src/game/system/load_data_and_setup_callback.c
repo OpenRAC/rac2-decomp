@@ -2,13 +2,20 @@
 #include "structs/menu.h"
 #include "structs/music.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/camera.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "vector_math.h"
 
 extern char g_loader_movie[];
 extern int g_loader_state_word __attribute__((sda));
 extern short g_load_slot_flags[];
 extern int g_modal_state_word[];
-extern s32 req_push_queue(char *, int);
-extern s32 req_launch_queued(char *);
 extern void game_set_stored_value_pair(void (*)(void), int);
 extern void menu_flag_current_entry(void);
 
@@ -53,7 +60,6 @@ typedef struct { char pad[0xC]; int baseC, base10; } CutsceneResources;
 
 extern CutsceneState g_scene_playback_state;
 extern CutsceneCamVars g_view_params;
-extern MusicStreamState g_music_state;
 extern MenuSystem g_menu_system;
 extern CutsceneTalk g_dialogue_talk_state MACRO_ADDR;
 extern CutsceneResources g_loader_memory;
@@ -68,30 +74,13 @@ extern void (*g_cutscene_end_callback)(int);
 extern int g_cutscene_end_callback_arg, g_requested_game_mode;
 extern int g_movie_state_flags[];
 extern void req_mark_queued_in_flag_table(void *);
-extern int cutscene_map_id_to_index(int);
-extern void music_Pause(int);
-extern s16 snd_pump_music_and_disc_read(int);
-extern void FastMemSet(void *, int, int);
-extern void subtitle_clear_state(void);
-extern unsigned int stub_empty_8(int, int);
 extern void stub_empty_3(void);
 extern int load_chunk_part_from_disc(int);
 extern void load_relocate_world_object_parts(void);
 extern void gfx_empty_stub(void);
-extern s32 UpdateSoundVoices(void);
 extern int sceGsSyncV(int);
-extern int snd_resume_music_stream(void);
-extern void gfx_select_packet_buffer_setup(void);
-extern void FadeToBlack(int);
-extern void cam_set_transition_frames(float);
-extern void game_reset_frame_counters(void);
-extern void UpdateViewContext(void);
-extern void DeleteMoby(void *);
 extern void stub_empty_9(int);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern float math_fabs(float);
 extern void stub_empty_4(void);
-extern void stub_empty_14(void *, void *, int, int);
 extern void cutscene_run_dialogue_node(void *, void *, int);
 extern void music_set_active_track_value(int);
 extern void hero_destroy_equipment_pieces(void);

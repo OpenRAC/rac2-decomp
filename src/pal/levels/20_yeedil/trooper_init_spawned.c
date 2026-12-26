@@ -1,7 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_trooper.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "vector_math.h"
 
 /* Three words handed to the spawner through a pointer to a copy, as the other callers pass their block. */
 typedef struct {
@@ -10,13 +12,9 @@ typedef struct {
     s32 c;
 } Args;
 
-extern void moby_set_state(char *, int, int);
-extern void anim_start_immediate(char *, int, int);
-extern int math_random_int_range(int, int);
 extern void func_002A0F48(void *);
 extern int trooper_spawn_parts_pal(char *, int);
 extern void trooper_destroy_parts(char *);
-extern int moby_fuse_linked_objects(void *, void *, void *, Args *, int);
 
 /* Sets up a spawned object at pos/rot; if it finds its slot it passes the three link words on. */
 int trooper_init_spawned_pal(Moby *obj, char *pos, char *rot)

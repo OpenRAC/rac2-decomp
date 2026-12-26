@@ -1,18 +1,18 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/museum_particle_tester.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 /* func_US2_L30_00418D30, the USA v2.00 copy of func_L30_004186B0: the same C. */
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
 extern long g_pad_pressed_flags;
-extern int math_random_int_range(int, int);
-extern void moby_set_state(void *, int, int);
-extern int IsPointInCuboid(void *, int);
-extern int ForceClaimNotice(int, int, int);
-extern int flag_set_first_pending(void *);
-extern unsigned char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
 extern unsigned char *g_particle_l30_texture_table[];
 extern char g_str_effect_pos_x[];
 extern char g_str_effect_pos_y[];
@@ -51,7 +51,7 @@ typedef struct { char pad[0x4c]; short minimum, maximum; } MuseumParticleBounds;
 void UpdateMuseumParticleTester_us2(Moby *obj) {
     MuseumParticleTesterVars *st = obj->pvars;
     MuseumParticleBounds *bounds = (MuseumParticleBounds *)st;
-    unsigned char *particle;
+    Particle *particle;
 
     switch ((unsigned char)(s8)obj->state) {
     case 0:
@@ -62,7 +62,7 @@ void UpdateMuseumParticleTester_us2(Moby *obj) {
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (st->cuboid_index != -1 && IsPointInCuboid(&g_hero.motion, st->cuboid_index)) {
+        if (st->cuboid_index != -1 && IsPointInCuboid(g_hero.motion.pos, st->cuboid_index)) {
             ForceClaimNotice(1, 0x1338, 1);
             if ((g_pad_pressed_flags & 3) == 3) moby_set_state(obj, 2, -1);
         }
@@ -108,8 +108,8 @@ void UpdateMuseumParticleTester_us2(Moby *obj) {
                                  st->unk_2C * 210000.0f, st->unk_30 * 210000.0f,
                                  st->end_alpha, st->position_w);
         if (particle) {
-            particle[9] = 0xFF;
-            particle[2] = g_particle_l30_texture_table[st->unk_40][st->unk_44];
+            particle->draw_range = 0xFF;
+            particle->texture = g_particle_l30_texture_table[st->unk_40][st->unk_44];
         }
     }
 }

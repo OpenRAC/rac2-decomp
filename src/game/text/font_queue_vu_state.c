@@ -1,18 +1,18 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* -G8 sibling of src/game/text/measure_text_width.c.
  * Adapted from RAC1 draw.c, font_queue_vu_state (GPL-3.0). Build the VU1 setup packet; the DMA
  * tag's qword count is patched in at the end. The casted cursor stores are what make each one
  * reload the cursor, and the packet stores stay ordered ahead of its final read. */
-extern void set_scale_matrix(float *, float);
-extern void FastVecScale(void *, void *, float);
 extern int g_gfx_pass_mode;
 extern unsigned short g_font_vu_state_size __attribute__((section(".data")));
 extern char g_font_vu_program[], g_camera_eye_state[], g_view_params[];
 extern int *g_dma_packet_cursor;
 extern float g_font_vu_offset __attribute__((sda));
-extern void VU1_addDataRef(void *, int);
-extern void multiply_matrix(void *, void *, void *);
 extern void gfx_append_fixed_dma_block_tags(void);
 
 /* Builds the setup packet that gets the graphics chip ready to draw text. */

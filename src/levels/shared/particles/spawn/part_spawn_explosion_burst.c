@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 typedef struct {
     float f[4];
@@ -31,7 +32,6 @@ extern BurstPalette g_burst_palette_a[], g_burst_palette_b[];
 extern BurstFlashTemplate g_burst_flash_template[] __attribute__((aligned(16)));
 
 /* Exchanges the red, green and blue of a colour; 1 is one of the orders (assumed). */
-extern int gfx_swap_packed_color_channels(unsigned int color, int order);
 extern void swap_color_channel_words(int *red, int *green, int *blue, int order);
 /* KEPT: the order of these arguments is part of the bytes. */
 extern Particle *part_spawn_firework_spark(void *position, void *velocity, int color, int end_color, float size,

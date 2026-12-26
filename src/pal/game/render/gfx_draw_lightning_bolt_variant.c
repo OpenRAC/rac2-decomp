@@ -1,12 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern float IntToFloat(int);
-extern void FastVecAdd(void *, void *, void *);
 extern void vec_catmull_rom(void *, void *, void *, void *, void *, float);
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern int math_random_int_range(int, int);
 extern void gfx_draw_beam_ribbon(void *, int, void *, int);
 
 /* Draws a jittery lightning bolt along a curve between two ring points, brighter once the ring

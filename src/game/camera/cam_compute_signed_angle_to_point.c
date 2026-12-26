@@ -1,18 +1,12 @@
-#include "include_asm.h"
-#include "structs/camera.h"
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/math.h"
 
 extern int g_camera_follow_state[];
 
 extern VecQuad hero_copy_vector_to_out(int, VecQuad *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern float FastVecLength(void *);
-extern float FastArcSin(float);
 
 /* Works out how far, as a signed angle, a point in front of the camera is turned away from the object. */
 float cam_compute_signed_angle_to_point(Camera *moby, float distance) {

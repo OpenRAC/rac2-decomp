@@ -1,10 +1,4 @@
-#include "ps2_hw.h"
-#include "names.h"
-
-
-typedef int s32;
-
-typedef unsigned int u32;
+#include "common.h"
 
 /* Copied mechanically from Lombyte sdk/video/ipu/sce_ipu_sync.c; current source and actual
  * SDK-built full object/ref body pinned in donor-proof.json. Algorithm,

@@ -1,10 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
-extern float math_random_float_range(float low, float high);
-extern float math_random_signed_float_range(float low, float high);
-extern void vec_clear_128(void *p);
 extern char g_effect_records[];
 
 /* Claims the first free record of the twenty-four 0xB0-byte records at D_L05_00233560 for the

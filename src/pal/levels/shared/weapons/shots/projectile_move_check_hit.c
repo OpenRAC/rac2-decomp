@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern void FastVecAdd(void *out, void *target, void *source);
-extern void vec_add_object_direction_scaled(void *target, void *source, float value);
 extern int CollLine(void *out, void *target, int size, void *owner, int mode);
 extern float g_projectile_hit_push_scale __attribute__((sda));
 

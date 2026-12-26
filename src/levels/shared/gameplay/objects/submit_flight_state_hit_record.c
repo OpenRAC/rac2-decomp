@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "pvars/homing_projectile4467.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
 
 extern f32 g_homing_hit_value_b __attribute__((sda));
 extern f32 g_homing_hit_value_a __attribute__((sda));
@@ -21,7 +22,6 @@ typedef struct {
     s32 s20;
 } FlightHitRecord;
 
-extern void vec_scale_to_length(FlightHitRecord *a, FlightHitRecord *b, f32 c);
 extern int coll_process_hit(char *a, s32 b, s32 c, FlightHitRecord *d, f32 e);
 
 /* Build and submit the projectile hit record from its owner and flight state. */

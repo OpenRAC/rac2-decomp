@@ -1,11 +1,12 @@
-#include "names.h"
-/* func_PAL_L06_004485C0, the PAL copy of func_L06_00443A38: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_L06_00443F30 becomes func_PAL_L06_00448AB8; rename func_002A6C58 becomes func_PAL_002A7650; rename func_002AC728 becomes func_PAL_002AD288. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+/* func_PAL_L06_004485C0, the PAL copy of func_L06_00443A38: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_L06_00443F30 becomes func_PAL_L06_00448AB8; rename func_002A6C58 becomes func_PAL_002A7650; rename func_002AC728 becomes func_PAL_002AD288. */
 #include "pvars/notak_wandering_creature.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern void moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
 extern char g_effect_target_records[], g_hero_l06_position[];
@@ -18,17 +19,10 @@ extern float g_creature_wander_time_a __attribute__((sda));
 extern char g_str_notak_debug_a[];
 extern char g_str_notak_debug_b[];
 extern void STUB_printf(const char *, ...);
-extern void raise_kernel_trap(void);
-extern int FloatToInt(float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_angle(void);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
 extern void actor_alert_group_and_markers(u8 *);
 extern void moby_l06_explode_and_remove_pal(char *);
 extern void SetDeathBits_pal(void *, int, int);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
-extern void DeleteMoby(void *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 
 /* A Notak enemy's update (spawn-time setup, then the shared distance, target and ground

@@ -1,7 +1,11 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "pvars/breakable_pickup_spawner.h"
 #include "pvars/homing_collectible.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/audio.h"
 
 extern unsigned char g_moby_nibble_table[];
 extern struct { char pad[0x464]; u8 state[0]; } g_trigger_active_table;
@@ -10,17 +14,13 @@ extern int g_moby_default_word __attribute__((sda));
 extern char g_hit_matrix_buf[];
 extern void DeleteMoby(void *);
 extern int moby_is_in_selected_zone(void *);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern void mat_align_to_dir(void *, void *, void *), moby_set_state(void *, int, int), EmitGrelbinGlowSprites(void *);
 extern void *moby_get_hit(void *, int, int);
 extern float moby_update_aim_target_strength(void *, void *), IntToFloat(int);
-extern int FloatToInt(float);
 extern void gfx_start_color_fade(void *, void *), anim_start_immediate(void *, int, int), gfx_update_color_fade(void *, void *);
-extern int math_random_int_range(int,int);
-extern int PlayMobySound(int,int,void *);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
-extern void func_002A0F48(void *), hero_copy_field_to_moby(void *);
+extern void func_002A0F48(void *), moby_copy_hero_light(void *);
 /* Remove the object when its persistence state says so; otherwise apply hit damage
  * and spawn object kind 0x1266 when health runs out. */
 /* A breakable object. It flashes when hit, and when its health runs out it bursts and drops a pickup (moby class 4710). */
@@ -29,7 +29,7 @@ void UpdateBreakablePickupSpawner(Moby *moby)
  BreakablePickupSpawnerVars *vars;
  char *hit_info;
  Moby *drop_moby;
- float *health; char *color;
+ float *health; ColorFade *color;
  float scratch_a[4] __attribute__((aligned(16))), scratch_b[4] __attribute__((aligned(16)));
  float damage;
  if (moby->mission!=MISSION_NONE) {
@@ -54,7 +54,7 @@ void UpdateBreakablePickupSpawner(Moby *moby)
  damage=moby_update_aim_target_strength(moby,hit_info);
  if(damage>0) {
   *health-=damage;
-  *(u8 *)(color+7)=255; *(u8 *)(color+8)=255; *(u8 *)(color+9)=255;
+  color->color[0]=255; color->color[1]=255; color->color[2]=255;
   gfx_start_color_fade(moby,color);
   anim_start_immediate(moby,0,FloatToInt(IntToFloat(vars->info.max_health)-*health)<8 ? FloatToInt(IntToFloat(vars->info.max_health)-*health):7);
   {int sound_index=math_random_int_range(0,2); if(*health>0)PlayMobySound(sound_index,0,moby);}
@@ -70,7 +70,7 @@ void UpdateBreakablePickupSpawner(Moby *moby)
    drop_moby->alpha=0x50;drop_moby->flags|=0x800;
    drop_moby->scale=drop_moby->pclass->scale*0.65f;
    drop_moby->update_dist=255;drop_moby->draw_dist=255;drop_moby->in_view=1;drop_moby->state=0;drop_moby->command=0;
-   qcopy(drop_moby->position,moby->position);func_002A0F48(drop_moby);hero_copy_field_to_moby(drop_moby);PlayMobySound(3,0,moby);((HomingCollectibleVars *)drop_moby->pvars)->linked=moby;
+   qcopy(drop_moby->position,moby->position);func_002A0F48(drop_moby);moby_copy_hero_light(drop_moby);PlayMobySound(3,0,moby);((HomingCollectibleVars *)drop_moby->pvars)->linked=moby;
   }
   moby->state=2;moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;moby->collision=0;
  }

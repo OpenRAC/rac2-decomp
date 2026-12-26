@@ -7,6 +7,15 @@
 #include "structs/hit_info.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/render.h"
+#include "game/camera.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct LavaL24GunUpdateVars {
@@ -31,10 +40,6 @@ typedef struct LavaL24GunUpdateVars {
 typedef struct { char pad[0x30]; int active; char rest[12]; } EffectParticleSlot;
 typedef struct { char pad[0x514]; int active; char rest[24]; } EffectLargeSlot;
 typedef struct { char pad[0x38]; int handle; int rest; } EffectHandleSlot;
-extern PadState g_pad_state;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
-extern SoundVoices g_sound_state;
 extern char *g_lava_gun_particle_slots __attribute__((sda));
 extern char *g_lava_gun_ring_entries __attribute__((sda));
 extern char *g_lava_gun_beam_slots __attribute__((sda));
@@ -42,32 +47,11 @@ extern char *g_area_hit_targets[];
 extern int g_hero_locked_flag;
 extern int g_game_l00_mode;
 extern char ref_L00_00419C98_00[];
-extern void table_clear_entry_flag(int);
-extern int AcquireEntitySlot(char *, int, int *);
-extern char *level_get_slot_body(int, int);
 extern unsigned char *mem_align_up_sixteen_alt(int);
-extern void snd_stop_voice(int);
-extern void anim_start_blended_with_flags(char *, int, int, int, int);
-extern int fast_dec_word_timer(int *);
-extern int get_ammo(int);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
-extern int weapon_spend_ammo(int, int);
-extern int snd_is_voice_playing_for_owner(char *, int);
-extern int PlayMobySound(int, int, char *);
-extern void anim_start_blended(char *, int, int, int);
 extern int coll_process_hit(float, char *, int, char *, int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void make_hit_descriptor(void *, char *, int, void *, float);
-extern void QueueMobyImpact(char *, void *);
 extern int StartAttachedEffect(char *, int, char *);
-extern s32 hero_l00_set_move_state(int, int);
-extern void vec_clear_128(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_compute_object_to_target(char *, char *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void AppendVectorRingEntry(char *, char *, void *, int);
 extern void lava_gun_update_blobs(char *);
 extern void lava_gun_update_ring_entries(char *);
@@ -88,7 +72,7 @@ void lava_l24_gun_update_pal(Moby *moby)
     LavaL24GunUpdateVars *vars = moby->pvars;
     char **hit_target;
     if (g_hero.items[0].state==HERO_ITEM_RELEASED && g_lava_gun_ring_entries) {
-        for (;i<35;i++) { char *ring_entry=g_lava_gun_ring_entries+i*64; if (*(int *)(ring_entry+0x38)>=0) { table_clear_entry_flag(*(int *)(ring_entry+0x38)); *(int *)(ring_entry+0x38)=-1; } }
+        for (;i<35;i++) { char *ring_entry=g_lava_gun_ring_entries+i*64; if (*(int *)(ring_entry+0x38)>=0) { effect_slot_free(*(int *)(ring_entry+0x38)); *(int *)(ring_entry+0x38)=-1; } }
     }
     if (!((unsigned char *)moby)[0x20]) {
         vars->unk_34=AcquireEntitySlot(moby,0,&slot_out);

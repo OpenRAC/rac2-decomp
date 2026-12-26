@@ -2,9 +2,14 @@
    0x1310; 0x27A8 becomes 0x12FA; func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; func_0029B810
    becomes func_PAL_0029C1A8; func_L03_0041F090 becomes func_PAL_L03_004244D8; func_0029B7C0
    becomes func_PAL_0029C158. */
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "vector_math.h"
+
 #include "pvars/endako_camera_console.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -28,29 +33,13 @@ typedef struct {
     char b1;           /* 0x3E9 */
 } AimState6A28;
 
-extern void DeleteMoby(char *);
-extern void moby_set_state(char *, int, int);
-extern float vec_distance_xy(char *, char *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern int flag_is_third_pending_set(char *);
 extern int hero_is_allowed_for_mode(int);
-extern int TryClaimNotice(int, int, int);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_clear_128(void *);
-extern float FastAddRotations(float, float);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern void camera_select_remote_view(char *, void *, void *);
-extern void SetCamera5Pose(void *, void *, int, int, int);
 extern void console_start_remote_view(char *);
 extern void console_end_remote_view(char *);
-extern void cam_set_mode_state(int);
 extern void level_clear_table_entry_pal(int);
-extern void object_copy_vector_to_selected(void *);
-extern void cam_set_state_rotation(void *);
 extern int entity_prepare_shot_pal(void *);
-extern void moby_set_flag_bit(void *, int);
 extern int level_set_table_entry_pal(void *, void *, int);
 extern int menu_draw_two_line_panel(void);
 
@@ -120,7 +109,7 @@ void camera_console_update_pal(Moby *moby)
         g_hero.invulnerable_frames = 5;
         if (g_pad_held_flags & 0x10) {
             cam_set_mode_state(0);
-            hero_reset_position_and_direction_pal((&g_hero.motion), (g_hero.motion.rot), 0, 1);
+            hero_reset_position_and_direction_pal((g_hero.motion.pos), (g_hero.motion.rot), 0, 1);
             ((Hero6A28 *)&g_hero)->field1830 = 0;
             console_end_remote_view(g_moby_record_base + (vars->linked_moby << 8));
             g_hero_l03_state_alias.f = 64.42f;

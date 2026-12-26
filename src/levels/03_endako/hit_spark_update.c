@@ -1,18 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
-extern void moby_set_state(void *, int, int);
-extern char *moby_get_hit(void *, int, int);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 extern float FastCos(float), FastSin(float);
-extern void *moby_spawn_bolt_pickup(void *, void *, void *, int, int, int);
 extern int g_hit_spark_init_flag __attribute__((sda));
 extern char g_hit_spark_piece_params_c[8] __attribute__((sda)), g_hit_spark_piece_params_b[8] __attribute__((sda)), g_hit_spark_piece_params_a[8] __attribute__((sda));
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int, int, int, int);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern void DeleteMoby(void *);
-extern int flag_set_first_pending(void *);
-extern void timer_start_countdown(int, float);
 extern float g_hit_spark_threshold;
 extern char g_camera_pose_buffer[];
 extern int g_hero_allowed_mode, g_hit_spark_timer;

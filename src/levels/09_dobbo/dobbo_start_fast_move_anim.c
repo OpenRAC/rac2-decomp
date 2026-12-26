@@ -6,6 +6,9 @@
 #include "pvars/wandering.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
 
 extern f32 g_dobbo_fast_move_speed __attribute__((sda));
 extern f32 g_dobbo_slow_move_speed __attribute__((sda));
@@ -101,9 +104,6 @@ void record_release_rebuild_effect(Moby *moby) {
 extern s32 g_current_map_index;
 
 extern void dobbo_wandering_init_vars(void);
-extern float fast_vec_dist(char *a0, char *a1);
-extern void moby_update_ground_check(void *a0);
-extern s32 moby_apply_damage_to_object(char *a0, char *a1, s32 a2);
 extern void dobbo_alert_wandering_group(char *a0);
 extern void dobbo_destroy_with_debris(char *a0);
 extern s32 weapon_select_aim_target(char *a0, s32 a1, s32 a2, s32 a3, f32 f12, f32 f13);
@@ -199,13 +199,6 @@ extern char g_dobbo_glow_offset[1] __attribute__((sda));
 /* The colour pair func_00283D38 blends. */
 extern s32 g_dobbo_glow_colors[2];
 
-extern void FastVecScale(char *, char *, f32);
-
-extern void transform_vector(char *, char *, char *);
-
-extern s32 FastTweenColor(s32, s32, f32);
-
-extern void gfx_l00_draw_billboard_quad(char *, s32, f32, f32);
 
 typedef struct {
     s32 a, b;
@@ -222,13 +215,6 @@ extern ColorPair g_dobbo_tint_colors[2];
 
 extern s32 g_frame_l09_counter;
 
-extern f32 FastAddRotations(f32, f32);
-
-extern f32 FastSin(f32);
-
-extern void moby_transform_joint_point(u8 *, s32, u8 *);
-
-extern void gfx_add_draw_callback_first(void *, u8 *);
 
 void dobbo_draw_pulsing_glows(Moby *a0);
 
@@ -283,7 +269,7 @@ void dobbo_draw_pulsing_glows(Moby *moby) {
     u16 *id_ptr;
     u16 *group_list;
     Moby *entity;
-    u8 *entity_vars;
+    PatrolDroneVars *entity_vars;
     s32 color;
 
     if (moby->group == 0xFF)
@@ -302,11 +288,11 @@ void dobbo_draw_pulsing_glows(Moby *moby) {
             if (entity->state != MOBY_FREE) {
                 if (entity->state != MOBY_DELETED) {
                     entity_vars = entity->pvars;
-                    FastVecScale((char *)point, g_dobbo_glow_offset, *(f32 *)(entity_vars + 0x344));
-                    transform_vector((char *)point, (char *)point, (char *)(entity_vars + 0x240));
+                    FastVecScale((char *)point, g_dobbo_glow_offset, entity_vars->axis_x[1]);
+                    transform_vector((char *)point, (char *)point, (char *)(entity_vars->joint0_turn.manip.offset));
                     color = FastTweenColor(g_dobbo_glow_colors[0], g_dobbo_glow_colors[1],
-                                      *(f32 *)(entity_vars + 0x34C));
-                    gfx_l00_draw_billboard_quad((char *)point, color, *(f32 *)(entity_vars + 0x344) * 0.2f, 0.08f);
+                                      entity_vars->axis_x[3]);
+                    gfx_l00_draw_billboard_quad((char *)point, color, entity_vars->axis_x[1] * 0.2f, 0.08f);
                 }
             }
         }

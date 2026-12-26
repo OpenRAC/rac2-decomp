@@ -1,5 +1,6 @@
 #include "common.h"
 #include "enums/item_id.h"
+#include "game/hero.h"
 
 typedef struct {
     short key;
@@ -11,7 +12,6 @@ extern TableEntry g_linked_anim_pair_table_b[] SDATA(D_L00_001A7D60);
 extern TableEntry g_linked_anim_pair_table_a[] SDATA(D_L00_001A7D48);
 extern TableEntry g_linked_anim_pair_table_c[] SDATA(D_L00_001A7D78);
 
-extern int hero_slot_item_id(int);
 
 /* picks the table for the item in hero slot 3 and, for the entry whose byte a equals id, writes its key to out and returns 1; otherwise writes 0 and returns 0 */
 int FindSlotTableKey(int id, int *out)

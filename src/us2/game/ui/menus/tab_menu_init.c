@@ -1,19 +1,14 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/ui_us2.h"
-extern void *memset(s8 *, s32, s32);
-extern char *GetLocalizedString(s32);
+#include "game/particles.h"
+#include "game/text.h"
+#include "game/gameplay.h"
 extern s32 *widget_get_colors(s8 *);
 extern void widget_set_scale(s8 *, f32, f32, f32, f32);
-extern void sprite_init(s8 *, s8 *, s8 *);
-extern void sprite_set_image(s8 *, s32, s32);
-extern void sprite_set_frame(s8 *, f32);
-extern void icon_init(s8 *, s8 *, s8 *);
 extern void icon_set(s8 *, s32, s32);
 extern void label_init(s8 *, s8 *, s8 *);
 extern void label_set_text(s8 *, s32);
 extern s8 *ui_use_cell(s32, s32);
-extern void *pool_alloc_cell(s8 *);
 extern void option_list_init(s8 *, s8 *);
 extern UiState *g_ui;
 extern s8 g_menu_widget_desc_first[];

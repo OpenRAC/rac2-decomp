@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct StreakEffectVars {
@@ -10,9 +11,6 @@ typedef struct StreakEffectVars {
     /* 0x620 */ s32 unk_620;
 } StreakEffectVars;
 
-extern void FastVecAdd(char *, char *, char *);
-extern float IntToFloat(int);
-extern int FastTweenColor(int, int, float);
 extern int g_streak_fade_start __attribute__((sda));
 extern int g_streak_fade_end __attribute__((sda));
 extern int g_streak_color_a __attribute__((sda));

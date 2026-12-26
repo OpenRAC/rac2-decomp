@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
-extern void moby_set_state(void *object, int state, int arg2);
 
 /* Sets two flag bits on the object when it first appears, then moves it to state 1. */
 void moby_init_flags_advance_state(Moby *moby) {

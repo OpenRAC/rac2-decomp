@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 extern short g_lightning_arc_timers[] __attribute__((sda));
 extern short g_lightning_arc_alphas[] __attribute__((sda));
@@ -8,13 +9,6 @@ extern short g_lightning_arc_periods[] __attribute__((sda));
 extern short g_lightning_arc_midpoints[] __attribute__((sda));
 extern char g_lightning_arc_points[];
 extern char g_lightning_l00_strip_points[];
-extern void FastVecScale(void *, void *, float);
-extern float math_random_float_range(float, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float IntToFloat(int);
-extern void lerp_vector(void *, void *, void *, float);
-extern void vec_random_direction(void *, float, float);
 
 /* Resets the strip tables, then aims strips 4 and 5 from position: the g_hero.facing axis scaled
    by 32, turned by a random 10 to 24 degrees about g_hero.facing - 0x20 and by a random 22 to 30

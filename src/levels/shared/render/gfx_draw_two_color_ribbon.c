@@ -1,12 +1,9 @@
 #include "common.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern float math_random_float_range(float, float);
-extern void FastVecCross(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern float IntToFloat(int);
-extern int FastTweenColor(int, int, float);
 extern char g_camera_l00_position[];
 
 extern void ref_L00_003BC468_00(void *, int);
@@ -103,7 +100,6 @@ void gfx_draw_two_color_ribbon(int unused, int intensity, Vec4f *points, int cou
     }
 }
 
-extern void lerp_vector(void *, void *, void *, float);
 extern void ref_L00_003BCF88_00(Vec4f *, int);
 extern void ref_L00_003BCF88_01(char *);
 /* The same two ribbons as func_L00_003BC468, an eighth as wide, with the

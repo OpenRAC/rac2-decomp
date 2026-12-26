@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* Carried from rac3-decomp (src/boot_elf/text/39AC98.c, func_0039AC98) with rac2's
    offsets; the source's volatile stores are plain here. Starts loading entry A0 of the
    table in D_0014B540 when the load slot (D_001A9330) is free: records the entry, A1 and
@@ -6,7 +6,6 @@
    as the callback) when it has one and A3 is 0, else for its first part (func_00294130).
    0 when the entry is empty or the slot busy. */
 
-#include "common.h"
 
 typedef struct {
     s32 f0;

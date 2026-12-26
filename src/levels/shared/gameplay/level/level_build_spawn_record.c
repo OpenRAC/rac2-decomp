@@ -1,10 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
-
-
-
-
-
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 
 /* the object the level's spawner allocates: a sixteen-byte block, a flag byte,
@@ -52,9 +50,6 @@ typedef struct {
 } L04Level;
 
 extern void *CreateMoby(s32 size);
-extern void euler_rotation_basis(f32 *dst, f32 *src);
-extern f32 IntToFloat(s32 value);
-extern void get_moby_color(void *a, s32 *b, s32 *c, s32 *d);
 
 /* Builds the level's spawn record: the caller's blocks are copied into the
    level's object and into the one the spawner allocated, and the colour and

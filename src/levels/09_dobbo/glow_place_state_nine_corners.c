@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* The four-vector template uses GP addressing; the camera position is absolute. */
 typedef struct {
@@ -18,11 +20,6 @@ extern char g_glow_dest_buffer[];
 extern Vec4f g_camera_l09_position __attribute__((nosda));
 extern float g_glow_rotation __attribute__((sda));
 extern Vec4f g_glow_corner_vectors[4] __attribute__((sda));
-extern void euler_rotation_basis(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* While the level is in state 9, places four glow corners around the object, spun about Z and nudged by the camera. */
 void glow_place_state_nine_corners(void) {

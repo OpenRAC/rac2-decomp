@@ -1,27 +1,20 @@
-#include "names.h"
+#include "common.h"
+#include "structs/impact.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/animation.h"
 /* func_L04_0044D0C0: a -G8 unit (D_L04_001B24DC, D_L04_001B1870 and D_L04_001B1880 are
  * read through $gp). The same set-up as func_L17_003E41A8 in
  * L17_003C7C70-g8.c, whose field-order tuning block it follows. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
 
 extern u8 *g_moby_l04_pool __attribute__((sda));
 extern float g_barlow_enemy_move_time __attribute__((sda));
 extern u8 g_barlow_enemy_data_block[8] __attribute__((sda));
 extern u8 g_camera_l04_position[];
-extern float coll_probe_ground_height_below(void *, int, float);
-extern int FloatToInt(float);
 extern void MoveCtl_Init(void *);
-extern int math_random_int_range(int, int);
-extern void hero_copy_field_to_moby(void *);
-extern void moby_set_state(void *, int, int);
-extern void anim_start_blended(void *, int, int, int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern void *moby_get_hit(void *, int, int);
-extern int moby_apply_damage_to_object(void *, void *, int);
 extern void gadgetron_hound_flag_group(void *);
 extern int weapon_select_aim_target(void *, int, void *, int, float, float);
 
@@ -114,7 +107,7 @@ typedef struct {
 void barlow_enemy_update_common(Moby *obj)
 {
     D0C0Vars *vars = obj->pvars;
-    u8 *hit;
+    Impact *hit;
     int result;
 
     obj->alpha = 128;
@@ -165,7 +158,7 @@ void barlow_enemy_update_common(Moby *obj)
         vars->f120 = 0.5f;
         vars->h300 = math_random_int_range(120, 700);
         vars->i31C = 0;
-        hero_copy_field_to_moby(obj);
+        moby_copy_hero_light(obj);
         vars->f230 = obj->scale;
         vars->f220 = vars->f30;
         vars->b28 = 0;
@@ -181,7 +174,7 @@ void barlow_enemy_update_common(Moby *obj)
         obj->shadow_range = 22;
     }
     hit = (u8 *)moby_get_hit(obj, 0x230000, 0);
-    if (hit && hit[0x28] == 8) {
+    if (hit && (hit->kind) == 8) {
         obj->state = 8;
         obj->command = 4;
     }

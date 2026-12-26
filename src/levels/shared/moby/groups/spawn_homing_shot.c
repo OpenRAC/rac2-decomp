@@ -1,24 +1,17 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/homing_shot2748.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-extern float math_random_float_range(float, float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(char *, char *, float);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float, float);
-extern void vec_set_length_xy(void *, void *, float);
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 extern int CollLine(void *, void *, int, void *, void *);
 extern char g_spark_origin_quad[];
 extern char g_scratch_direction_quad[];
 extern char g_effect_default_params[] __attribute__((sda));
-extern void reflect_vector(void *, void *, void *);
-extern float FastVecLength(void *);
-extern int math_random_int_range(int, int);
-extern u8 *part_spawn_velocity_particle(void *, void *, unsigned int, int, float);
 extern void *SpawnJointFollowParticle(void *, unsigned int, int, int, float);
 extern unsigned char *part_spawn_random_effect_record(void *, void *, int, float);
 extern void moby_destroy_effects_with_burst(void *, int);
@@ -38,7 +31,7 @@ unsigned char *SpawnHomingShot(int owner, float *pos, float *velocity, int life)
     float start[4], scratch[4], random[4];
     Moby *shot;
     HomingShot2748Vars *vars;
-    unsigned char *particle;
+    Particle *particle;
     int i, trail_index;
     unsigned short kind;
     float fade, alpha, numerator, denominator;
@@ -95,13 +88,13 @@ unsigned char *SpawnHomingShot(int owner, float *pos, float *velocity, int life)
         for (trail_index = 0; trail_index < 17; trail_index++) {
             particle = part_spawn_random_effect_record(shot->position, g_effect_default_params, 1, 0);
             if (particle) {
-                *(float *)(particle + 0xC) = math_random_float_range(15000, 25000);
+                particle->size = math_random_float_range(15000, 25000);
                 numerator = IntToFloat(trail_index);
                 denominator = IntToFloat(16);
                 fade = cubic_hermite_scalar(-1.5f, 0, 1, 0, numerator / denominator);
-                *(float *)(particle + 0xC) += (8000.0f - *(float *)(particle + 0xC)) * fade;
+                particle->size += (8000.0f - particle->size) * fade;
                 alpha = fade * -64.0f + 128.0f;
-                *(unsigned int *)(particle + 4) = (FloatToInt(alpha) << 24) | 0xFFFFFF;
+                particle->color = (FloatToInt(alpha) << 24) | 0xFFFFFF;
                 *(void **)(((unsigned char *)&vars->target) + trail_index * 4) = particle;
             } else *(void **)(((unsigned char *)&vars->target) + trail_index * 4) = 0;
         }

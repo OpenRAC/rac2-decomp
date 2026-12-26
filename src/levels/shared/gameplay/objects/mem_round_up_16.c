@@ -1,6 +1,5 @@
-#include "names.h"
-extern float IntToFloat(int value);
-extern int FloatToInt(float value);
+#include "common.h"
+#include "vector_math.h"
 /* Rounds a number up to the next multiple of 16. */
 int mem_round_up_16(int value)
 {

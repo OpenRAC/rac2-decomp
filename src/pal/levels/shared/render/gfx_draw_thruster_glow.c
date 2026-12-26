@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -20,10 +21,6 @@ typedef struct GfxDraw18Vars {
 } GfxDraw18Vars;
 
 extern short g_thruster_glow_enabled;
-extern void FastVecAdd(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
-extern int fast_dec_word_timer(char *);
-extern float FastAddRotations(float, float);
 extern void gfx_l04_draw_billboard_sprite(char *, int, int, int, float, float, float, float);
 
 /* Spins the thruster glow angles and draws three billboard sprites in front of the object, colored by whether the glow is on. */
@@ -62,7 +59,6 @@ void gfx_draw_thruster_glow_pal(Moby *object)
     gfx_l04_draw_billboard_sprite((char *)&v, state->texture, color_a, 1, 0.27f, 0.35f, state->angle_64, 0.0f);
     gfx_l04_draw_billboard_sprite((char *)&v, 0x36, color_b, 1, 0.22f, 0.35f, state->angle_68, 0.0f);
 }
-
 
 
 /* func_L05_00419F10 is defined in L05_00419F10-g8.c. */

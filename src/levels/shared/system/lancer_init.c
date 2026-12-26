@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pvars/lancer.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
 
 extern float g_lancer_horizontal_arc __attribute__((section(".data")));
 extern float g_lancer_range __attribute__((section(".data")));
@@ -8,9 +9,6 @@ extern float g_lancer_vertical_arc __attribute__((section(".data")));
 extern float ref_L00_003A7AF0_00 __attribute__((sda));
 extern int g_lancer_state_int __attribute__((sda));
 extern int g_other_weapon_state_int __attribute__((sda));
-extern int AcquireEntitySlot(char *, int, void *);
-extern char *level_get_slot_body(int, int);
-extern char *mem_round_up_to_16(int);
 
 /* Sets up a new Lancer-class (or similar) object: clears its state, picks its sound table and sets the turn rates. */
 void lancer_init(Moby *object)

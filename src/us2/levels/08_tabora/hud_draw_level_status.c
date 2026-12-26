@@ -1,4 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/audio.h"
 /* func_US2_L08_0041EDCC (DrawLevelStatusHud), the USA v2.00 copy of func_L08_0041D808
    (src/levels/08_tabora/draw_level_status_hud.c): draws the status bar and its two texture labels, the
    warning and counter texts, the pickup icon and its labels. The same C, with v2.00's string ids,
@@ -9,7 +15,6 @@
 
    `hero` is one int local that holds the hero's address and later the counter colour. With two
    sets alias analysis has no base for it, so the palette stores stay behind the hero load. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -57,31 +62,14 @@ extern unsigned int g_hud_bar_color_a __attribute__((sda));
 extern unsigned int g_hud_bar_color_b __attribute__((sda));
 extern float g_hud_bar_label_y __attribute__((sda));
 extern float g_hud_l08_bar_threshold __attribute__((sda));
-extern void gfx_append_vectors_to_packet(int,int,unsigned long,int,unsigned long);
 extern int FastDecTimer(void *);
 extern int hero_begin_saved_float_hold(void);
 extern void hero_set_saved_float_and_update(void);
 extern int hero_end_saved_float_hold(void);
-extern void *image_table_find(void *,int);
 extern void gfx_draw_scaled_object_two_axes(char *,int,float,float,float,float,float);
-extern float math_fabs(float);
-extern unsigned int FastTweenColor(unsigned int,unsigned int,float);
-extern void gfx_draw_screen_rectangle(int,int,int,int,int,void *);
-extern int snd_play_from_class_bank(int,int,char *,int);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float math_ease_out_quad(float);
-extern float math_square(float);
-extern float IntegerPower(int,float);
-extern char *GetLocalizedString(int);
 extern void DrawCenteredScaledText(int,int,u64,void *,int,float);
 extern void thread_call_var_args_worker(s32,s32,...);
 extern int func_001157AC(void *);
-extern void text_draw_medium(int,int,u64,void *,int);
-extern float math_wrap_angle_to_pi(float);
-extern float FastSin(float);
-extern int GetIconFrame(int,int);
-extern void hud_draw_sprite_gradient(int,int,int,int,int,void *);
 extern void radar_draw(void *);
 typedef struct { unsigned char pad[0xA4]; float level; } HudState;
 static __inline__ unsigned long PackGaugeFlag(unsigned long flags, unsigned char value, int shift)

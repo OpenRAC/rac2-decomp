@@ -3,39 +3,25 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/collision.h"
 
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
 extern void destructible_update(void *,void *);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(void *);
 extern int g_frame_l08_counter;
 extern u8 g_hero_position_vec[];
 extern u8 *g_path_list_table[];
 extern u8 *g_collision_box_table __attribute__((sda));
 extern float g_spawner_speed_divisor __attribute__((sda));
 extern u8 g_normalize_length_vec[] MACRO_ADDR;
-extern void DeleteMoby(void *);
-extern int GetFirstMobyInGroup(void **,int,int,int);
 extern int FastDecTimer(void *);
-extern int math_random_int_below(int);
 extern int FindHeroOrMobyTarget(void *,void *,void *,int,void *,int,float);
 extern int list_count_entries(void *,void *);
-extern void anim_start_blended(void *,int,int,int);
-extern float moby_get_anim_value(void *);
-extern float FastVecLength(void *);
-extern void clamp_vector_length(void *,void *,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern int math_random_int_range(int,int);
-extern void math_random_planar_offset(void *,float);
-extern float math_random_float_range(float,float);
-extern float coll_probe_ground_height_below(void *,int,float);
-extern void vec_add_random_offset(void *,float);
 extern float weapon_compute_shot_launch_speed(void *,void *,int,float,float);
 extern u8 *pool_alloc_owned_object(void *,void *,void *);
-extern int mine_fall(void *,void *);
-extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
+extern int knockback_step(void *,void *);
 typedef struct { u8 pad[0x120]; float speed; int path,object; u16 delay, timer; u8 limit,count,nearest,pad2; int children[2]; int pad3; int targets[4]; } FVars;
 /* Updates a Spawner (moby class 3098): it fires off child objects (each aimed at a target or
    random spot) while it has some left, and removes itself when destroyed. */
@@ -149,14 +135,14 @@ void spawner_l08_update(Moby *moby)
         break;
     }
     case 3:
-        mine_fall(moby,&vars->fall);
+        knockback_step(moby,&vars->knock);
         if(moby->anim_flags&MOBY_ANIM_ENDED) {
             moby->state=1;
             if(moby->next_seq) anim_start_blended(moby,0,0,20);
         }
         break;
     case 4:
-        if(mine_fall(moby,&vars->fall)&0x40) {
+        if(knockback_step(moby,&vars->knock)&0x40) {
             vec_scale_to_length(&frame.target,g_normalize_length_vec,0.1666666716f);
             SpawnExplosionEffects(moby,&frame.target,0,0.0f,0.0f,30,8,20,8.0f,4.0f,18.0f,1.0f,1,15.0f,1,1,-1,0,0x810001);
             DeleteMoby(moby);

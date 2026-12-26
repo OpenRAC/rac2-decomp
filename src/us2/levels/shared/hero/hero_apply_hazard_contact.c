@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/impact.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/camera.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -25,19 +30,9 @@ extern PlayerContactEntry g_player_contact_table[];
 extern s32 g_hero_l01_control_mode __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
-extern float fade_get_value(void);
-extern float fade_reduce_value(float);
-extern s32 FloatToInt(float);
-extern void hero_clear_tracked_slots(void);
-extern void FastVecSub(void *, void *, void *);
 extern void hero_build_relative_point(void *, s32, float, float, float);
 extern s32 SetHeroMoveState_us2(unsigned long, unsigned long);
-extern u8 *moby_get_hit(u8 *, s32, s32);
 extern void AdjustPlayerHealth_us2(s32);
-extern int hero_play_sound(s32, s32);
-extern void hero_flatten_push_vector(void *, s32, float, float);
-extern void cam_scale_view_space_height(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Checks whether the hero touches a hazard and, when apply is set, damages or pushes the hero. */
 s32 hero_l01_apply_hazard_contact_us2(s32 apply) {
@@ -106,10 +101,10 @@ s32 hero_l01_apply_hazard_contact_us2(s32 apply) {
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
             && !(entry->f24 & 8)) {
-            u8 *r = moby_get_hit(g_hero.moby, 1, 0);
+            Impact *r = moby_get_hit(g_hero.moby, 1, 0);
 
             if (r != 0) {
-                AdjustPlayerHealth_us2(FloatToInt(*(float *)(r + 0x2C)));
+                AdjustPlayerHealth_us2(FloatToInt(r->damage));
             }
             if (g_hero.health.hp == 0) {
                 SetHeroMoveState_us2(0x16, 1);

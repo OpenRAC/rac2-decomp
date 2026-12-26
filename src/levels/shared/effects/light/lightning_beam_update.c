@@ -1,17 +1,18 @@
+#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 /* Lightning-arc effect update: 12 segments of 20 points and three travelling sparks.
  * Twin of func_L00_00406150 (same instructions, its own data).
  * Spill slots follow gcse's expression-table order, which depends on the insn count
  * at gcse; the locals' initialisers are part of that. The spawn copies use qcopy_nc:
  * the call that follows reads the copied vector itself. */
-#include "common.h"
 #include "pvars/sheepinator_gun.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-typedef struct {
-    unsigned char b0, b1, b2, b3;
-} Particle;
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; Vec4 normal; char rest[0x30]; } Collision;
 typedef struct { int c[5]; } Colors;
 
@@ -64,28 +65,6 @@ extern void DrawBeamRingAndRailEffects();
 extern void ref_L00_003C6B98_00(void *, void *);
 extern Particle *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 extern Particle *part_spawn_owned_particle(float, float, void *, int, int, int, int, void *, int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int math_random_int_below(int);
-extern float IntToFloat(int);
-extern float FastVecLength(void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern float math_wrap_angle_to_pi(float);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern void transform_vector(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern int fast_dec_word_timer(void *);
-extern void vec_transform_or_copy(void *, void *);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern char *moby_get_private_value_0(char *);
-extern float math_random_float_range(float, float);
-extern float FastSin(float);
-extern float FastCos(float);
 extern int CollLine(void *, void *, int, void *, void *);
 
 /* Per-frame update of the lightning beam weapon. It finds where the beam ends, bends a chain of 12 points toward it, builds the glowing ribbon around each point, spawns sparks, and moves three travelling light pulses along the chain. */
@@ -106,7 +85,7 @@ void lightning_l00_beam_update(Moby *moby)
     ResetBeamChainAndPulseState(moby);
     g_lightning_spin_angle = math_wrap_angle_to_pi(g_lightning_spin_angle + g_lightning_beam_angle_step);
     vec_scale_to_length(pull, moby->rot_rows[1], -g_lightning_l00_segment_length_2);
-    if ((void *)vars->owner != 0 && (target_pvars = moby_get_private_value_0((void *)vars->owner)) != 0) {
+    if ((void *)vars->owner != 0 && (target_pvars = moby_get_target_info((void *)vars->owner)) != 0) {
         FastVecScale(scratch, vars->owner->rot_rows[2], *(float *)(target_pvars + 0x10));
         FastVecAdd(end_point, vars->owner->position, scratch);
     } else {
@@ -207,18 +186,18 @@ void lightning_l00_beam_update(Moby *moby)
     if (math_random_int_below(2) == 0) {
         qcopy_nc(scratch, &g_lightning_ribbon_inner_points[11]);
         particle = part_spawn_ground_effect(scratch, 0x1E, scale * 0.1f, scale, 0x7F10107F, 0, sign, &g_default_vector, 0.003f, 1);
-        if (particle) particle->b2 = g_lightning_particle_bytes[0][7];
+        if (particle) particle->texture = g_lightning_particle_bytes[0][7];
         sign = -sign;
         particle = part_spawn_ground_effect(scratch, 0x1E, scale * 0.07f, scale * 0.7f, 0x7F7F7F7F, 1, sign, &g_default_vector, 0.003f, 1);
-        if (particle) particle->b2 = g_lightning_particle_bytes[0][7];
+        if (particle) particle->texture = g_lightning_particle_bytes[0][7];
     }
     if (math_random_int_below(2) == 0) {
         qcopy_nc(scratch, &g_lightning_ribbon_outer_points[11]);
         particle = part_spawn_ground_effect(scratch, 0x1E, scale * 0.1f, scale, 0x7F104FFF, 0, sign, &g_default_vector, 0.003f, 1);
-        if (particle) particle->b2 = g_lightning_particle_bytes[0][7];
+        if (particle) particle->texture = g_lightning_particle_bytes[0][7];
         sign = -sign;
         particle = part_spawn_ground_effect(scratch, 0x1E, scale * 0.07f, scale * 0.7f, 0x7F7F7F7F, 1, sign, &g_default_vector, 0.003f, 1);
-        if (particle) particle->b2 = g_lightning_particle_bytes[0][7];
+        if (particle) particle->texture = g_lightning_particle_bytes[0][7];
     }
     FastVecSub(delta, &g_lightning_beam_points[1], g_lightning_beam_points);
     vec_scale_to_length(delta, delta, g_lightning_l00_segment_length);
@@ -239,9 +218,9 @@ void lightning_l00_beam_update(Moby *moby)
         count = FloatToInt(dist * 1.2f / g_lightning_l00_segment_length);
         if ((void *)vars->owner != 0) count *= 3;
         particle = part_spawn_owned_particle(scale * 0.1f, scale, scratch, count, color, 0, sign, up, (int)(void *)vars->owner);
-        if (particle) particle->b2 = g_lightning_particle_bytes[0][6];
+        if (particle) particle->texture = g_lightning_particle_bytes[0][6];
         particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, scratch, count, 0x7F7F7F7F, 1, -sign, up, (int)(void *)vars->owner);
-        if (particle) particle->b2 = g_lightning_particle_bytes[0][6];
+        if (particle) particle->texture = g_lightning_particle_bytes[0][6];
         }
     }
     if (fast_dec_word_timer(&g_lightning_spark_cooldown)) {

@@ -2,6 +2,8 @@
 #include "structs/menu.h"
 #include "structs/ui_pal.h"
 #include "structs/memcard.h"
+#include "game/audio.h"
+#include "game/ui.h"
 
 /* func_PAL_002DDCE8, the PAL copy of func_002DCFE8 (src/game/system/load_slot_menu_update.c): the same C, where the
    flag D_001B1A3C goes through func_PAL_00299518 and func_PAL_00299520, the field at D_001A8CFC
@@ -11,7 +13,6 @@ typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; } SaveMen
 
 extern MenuSystem g_menu_system;
 extern PadState g_pad_state;
-extern MemoryCardState g_memcard_state;
 extern UiState *g_ui;
 extern int g_save_menu_flags;
 extern int g_save_menu_screen;
@@ -26,17 +27,12 @@ extern char g_save_packet_scratch[];
 extern char g_page_title_load[];
 extern char g_page_load[];
 extern void popup_set_row_pal(char *, int);
-extern void snd_set_default_group_volumes(void);
 extern int snd_pump_music_and_disc_read_pal(int);
-extern void snd_SetPlaybackMode(int);
 extern void load_data_and_setup_callback(void);
 extern int menu_send_request_pal(int, char *);
 extern void save_build_packet(char *);
 extern void menu_init_block_fields(void);
 extern int request_begin_slot(int, int, int, int, int);
-extern int menu_get_counter(void);
-extern int menu_get_mode(void);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern int menu_get_pending_value_pal(void);
 extern int menu_take_pending_value_pal(void);
 

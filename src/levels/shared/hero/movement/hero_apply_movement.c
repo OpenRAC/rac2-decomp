@@ -1,25 +1,13 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern void UpdateHeroAttachment(int,void *,void *);
-extern float cam_get_view_space_vector_length(char *);
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/math.h"
 extern float cam_get_view_space_height(char *);
 extern void cam_set_view_space_vector_length(char *,char *,float);
-extern void cam_set_view_space_height(VecQuad *,VecQuad *,float);
-extern float vec_length_xy(void *);
-extern void vec_set_length_xy(void *,void *,float);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_clear_128(VecQuad *);
-extern float FastVecDot(void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void hero_resolve_collision_with_rewind(void);
 extern void hero_probe_ground(void);
-extern void EaseHeroPositionToGoal(void);
-extern void cam_project_vector_onto_view_plane(char *,char *);
-extern float hero_get_speed_along_forward(void *);
 /* Applies the player's movement for this frame, limits the speed, and records how far the player moved. */
 void hero_apply_movement(void)
 {

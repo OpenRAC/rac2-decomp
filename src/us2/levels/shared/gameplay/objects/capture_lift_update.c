@@ -1,17 +1,15 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "vector_math.h"
 
 /* func_US2_L02_00417BEC, the USA v2.00 copy of func_L02_004164A8: the same C, with the released child's
    save records cleared. */
 
 typedef struct { u8 *child; float speed,turn,height; } CaptureState;
 typedef struct { u8 pad[0x464]; u8 active[0]; } SaveTable;
-extern int moby_is_state_six(void *);
-extern int flag_set_first_pending(void *);
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern float FastAddRotations(float,float);
 extern SaveTable g_level_active_flags, g_cell_flags;
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;

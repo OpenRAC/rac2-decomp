@@ -1,11 +1,16 @@
 /* func_US2_L16_002B3358, the USA v2.00 copy of func_L16_002B3250: the same C, where rename func_L16_002C0BC8 becomes func_US2_L16_002C0E50; rename func_L00_002A4EF8 becomes func_US2_L00_002A4EF8. */
 /* Apply a validated contact impulse to the player. */
 #include "common.h"
+#include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/camera.h"
 
 
 typedef struct {
@@ -30,19 +35,9 @@ extern s32 g_snivelak_state __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 
-extern float fade_get_value(void);
-extern float fade_reduce_value(float);
-extern s32 FloatToInt(float);
-extern void hero_clear_tracked_slots(void);
-extern void FastVecSub(void *, void *, void *);
 extern void hero_build_relative_point(void *, s32, float, float, float);
 extern s32 hero_l16_set_move_state_us2(unsigned long, unsigned long);
-extern u8 *moby_get_hit(u8 *, s32, s32);
 extern void AdjustPlayerHealth_us2(s32);
-extern int hero_play_sound(s32, s32);
-extern void hero_flatten_push_vector(void *, s32, float, float);
-extern void cam_scale_view_space_height(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Handles a contact between the hero and a moby (USA v2.00): finds the moby's reaction entry,
    fades it and applies its impulse and state change to the hero. Returns 0 when ignored. */
@@ -117,10 +112,10 @@ s32 hero_handle_contact_reaction_us2(s32 apply_reaction) {
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode != 0)
             && !(entry->f24 & 8)) {
-            u8 *r = moby_get_hit(g_hero.moby, 1, 0);
+            Impact *r = moby_get_hit(g_hero.moby, 1, 0);
 
             if (r != 0) {
-                AdjustPlayerHealth_us2(FloatToInt(*(float *)(r + 0x2C)));
+                AdjustPlayerHealth_us2(FloatToInt(r->damage));
             }
             if (g_hero.health.hp == 0) {
                 hero_l16_set_move_state_us2(HERO_STATE_HURT, 1);

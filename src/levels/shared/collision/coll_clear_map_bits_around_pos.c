@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/ui.h"
 typedef struct Map80D0 {
     unsigned char pad00[0xc];
     unsigned char *bitmap;
@@ -13,7 +14,6 @@ extern Map80D0 g_format_root;
 extern int level_lookup_cache_entry(int);
 extern int g_current_map_index __attribute__((sda));
 extern int level_dispatch_event_once(void);
-extern void map_convert_world_to_map_position(float, float, float *, float *, int);
 /* Clears the unexplored-map bits around a world position wherever the map colour matches the colour at that spot. */
 void coll_clear_map_bits_around_pos(float *position)
 {

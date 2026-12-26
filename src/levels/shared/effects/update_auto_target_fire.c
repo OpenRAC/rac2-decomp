@@ -1,12 +1,17 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/particles.h"
+#include "game/audio.h"
 
 /* func_L00_003EB8E8 has a unit of its own for -g (the nop pair before div.s, config/cflags.txt)
  * and its small-data tuning values (-G8). */
-extern int fast_dec_float_timer(void *);
 extern int g_frame_l00_counter __attribute__((sda));
 extern float g_homing_param __attribute__((sda));
 extern float g_homing_yaw_degrees __attribute__((sda));
@@ -16,22 +21,11 @@ extern float g_homing_target_height_offset __attribute__((sda));
 /* The unsized macro-address view keeps the absolute load tied to its address register. */
 extern int g_game_l00_mode[] MACRO_ADDR;
 extern char g_cam_follow_matrix[];
-extern WeaponRow g_weapon_l00_table[];
-extern u8 g_item_slot_to_record[];
 extern unsigned char *g_effect_param_pointer_b NOT_SDA;
 extern char g_default_vector[] __attribute__((sda));
 extern char *moby_get_or_find_target(void *, void *, int, float, float, float, float, float);
-extern void anim_start_blended(char *, int, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern char *moby_get_private_value_0(char *);
-extern int math_random_int_below(int);
-extern char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
+extern char *moby_get_target_info(char *);
 extern char *homing_l00_shot_spawn(void *, char *, char *);
-extern int PlayMobySound(int, int, char *);
-extern float math_random_float_range(float, float);
 
 typedef struct {
     char pad[0x24];
@@ -53,7 +47,8 @@ void UpdateAutoTargetFire(Moby *moby, State *state)
 {
     float muzzle_position[4], to_player[4], target[4], shot_offset[4];
     Moby *found;
-    char *spark, *target_info;
+    char *target_info;
+    Particle *spark;
     int spark_rotation;
     float dot;
     char *entry;
@@ -83,7 +78,7 @@ void UpdateAutoTargetFire(Moby *moby, State *state)
         if (g_game_l00_mode[0] != 2 && moby->seq == moby->next_seq &&
             moby->seq == 2 && dot > 1.1f) {
             qcopy_nc(target, found->position);
-            target_info = moby_get_private_value_0(found);
+            target_info = moby_get_target_info(found);
             if (target_info)
                 target[2] += *(float *)(target_info + 0x10);
             else
@@ -91,11 +86,11 @@ void UpdateAutoTargetFire(Moby *moby, State *state)
             spark_rotation = math_random_int_below(255);
             spark = part_spawn_gravity_fade(muzzle_position, g_default_vector, 3, 0x202080, spark_rotation, 127, 16, 420000.0f, 420000.0f, 0.0f, 0);
             if (spark)
-                spark[2] = *g_effect_param_pointer_b;
+                spark->texture = *g_effect_param_pointer_b;
             spark = part_spawn_gravity_fade(muzzle_position, g_default_vector, 3, 0x601080, (spark_rotation + 128) % 255, 127, 16,
                                  420000.0f, 420000.0f, 0.0f, 0);
             if (spark)
-                spark[2] = *g_effect_param_pointer_b;
+                spark->texture = *g_effect_param_pointer_b;
             FastVecSub(shot_offset, target, muzzle_position);
             vec_scale_to_length(shot_offset, shot_offset, g_homing_speed);
             FastVecAdd(muzzle_position, muzzle_position, shot_offset);

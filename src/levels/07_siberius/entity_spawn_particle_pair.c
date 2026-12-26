@@ -1,15 +1,9 @@
 #include "common.h"
 #include "pvars/siberius_group_entity.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
-extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_random_direction(void *, float, float);
-extern int math_random_int_range(int, int);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
 /* The FP and integer argument banks keep their order independently. */
 extern void *part_spawn_hero_relative(void *, void *, int, float, unsigned char, unsigned char, int);
 

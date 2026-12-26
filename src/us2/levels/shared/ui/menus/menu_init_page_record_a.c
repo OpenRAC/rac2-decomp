@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
 
 extern unsigned char g_option_flag_a __attribute__((sda));
 extern unsigned char g_option_flag_b __attribute__((sda));
 
-extern int prompt_bar_construct(char *p);
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_page_record_a_us2(char *object)
@@ -202,7 +202,6 @@ char *menu_l00_init_page_record_h_us2_2(char *object)
 }
 
 
-
 /* Updates the option page and, on a cross press with the selector at zero, plays a sound and toggles an option byte; returns bit 6 of the flags. */
 int menu_handle_page_input_e_us2 (char *object, int flags)
 {
@@ -234,7 +233,6 @@ char *menu_l00_init_page_record_i_us2_2(char *object)
     Ffb202470_FUN_0033AB50(object + 8);
     return object;
 }
-
 
 
 /* Updates the option page and, on a cross press with the selector at zero, plays a sound and toggles an option byte; returns bit 6 of the flags. */
@@ -279,8 +277,6 @@ void *menu_init_two_sub_objects_b_us2(char *object) {
     return object;
 }
 
-
-extern void prompt_bar_draw(char *p);
 
 void menu_get_sub_object_value_us2(char *p)
 {

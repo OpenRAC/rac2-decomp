@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* Kind 0 arms the record; kind 1 advances the two wrapped counters by a sixtieth of the
    frame time, re-rolling the second one whenever the first wraps. */
 
-extern void moby_set_state(unsigned char *, int, int);
-extern float math_random_float_range(float, float);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void DrawDoubleLayerQuadMesh(void);
 
 extern int g_hero_tether_enabled;
@@ -18,7 +18,7 @@ typedef struct { float f[2]; float g[2]; } Counters;
    the flicker of the double-layer quad mesh, then asks for that mesh to be drawn. */
 void quad_flicker_update(char *moby) {
     Moby *obj = moby;
-    char *vars = obj->pvars;
+    Counters *vars = obj->pvars;
     int i;
     int next;
 
@@ -27,7 +27,7 @@ void quad_flicker_update(char *moby) {
         obj->update_dist = 0xFF;
         moby_set_state((unsigned char *)obj, 1, -1);
         *(int *)vars = 0;
-        *(float *)(vars + 4) = 0.5f;
+        *(float *)((u8 *)vars + 4) = 0.5f;
         break;
     case 1:
         if (g_hero_tether_enabled != 0) {
@@ -35,16 +35,16 @@ void quad_flicker_update(char *moby) {
                 float value;
 
                 next = i + 1;
-                value = ((Counters *)vars)->f[i] + g_flicker_rate * 0.016666667f;
-                ((Counters *)vars)->f[i] = value;
+                value = vars->f[i] + g_flicker_rate * 0.016666667f;
+                vars->f[i] = value;
                 if (1.0f < value) {
                     value = value - 1.0f;
-                    ((Counters *)vars)->f[i] = value;
-                    value = ((Counters *)vars)->g[next & 1] + math_random_float_range(0.333f, 0.666f);
-                    ((Counters *)vars)->g[i] = value;
+                    vars->f[i] = value;
+                    value = vars->g[next & 1] + math_random_float_range(0.333f, 0.666f);
+                    vars->g[i] = value;
                     if (1.0f < value) {
                         value = value - 1.0f;
-                        ((Counters *)vars)->g[i] = value;
+                        vars->g[i] = value;
                     }
                 }
             }

@@ -1,9 +1,14 @@
 /* func_L04_004167B0 needs -G8 and -g (the line labels give the nop pair before its
  * div.s), so it has a unit of its own; see config/cflags.txt. */
 #include "common.h"
+#include "enums/cheat.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/animation.h"
 typedef struct { char pad0[0x24]; float scale; } Model1006;
 typedef struct {
  char pad0[0x10];
@@ -31,33 +36,18 @@ typedef struct {
 } Object1006;
 
 
-
 extern int g_race_bike_mode __attribute__((sda));
-extern float fast_arc_tan(float,float);
-extern float FastAddRotations(float,float);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern float math_fabs(float);
-extern float fast_subtract_rotations(float,float);
 extern float math_approach_with_velocity(void *,float,void *,float,float,float,int);
 extern char *g_moby_l04_pool;
 extern float g_stick_axis_scaled NOT_SDA;
 /* Read as D_001A7A40[1]: an sda array at a nonzero offset is one unsplit lui+lbu pair. */
-extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
+extern unsigned char g_cheats[] __attribute__((sda));
 extern unsigned char g_bike_variant_flag NOT_SDA;
 extern int g_race_time_ticks __attribute__((sda));
 extern Object1006 *g_race_bike_child_moby __attribute__((sda));
 extern void func_002A05A8(void *);
 extern void func_002A0F48(void *);
-extern void anim_start_blended(void *,int,int,int);
-extern int fast_dec_word_timer(void *);
-extern void FastVecSub(void *,void *,void *);
 extern float func_L00_002EE290(void *);
-extern void moby_update_eased_node(void *,void *,int,float,float);
-extern void moby_init_child_from_parent(void *,void *);
-extern void moby_copy_joint_transform_to_object(void *,void *,int,int);
-extern void moby_transform_joint_point(void *,int,void *);
-extern void mat_build_rotation_from_angles(void *,void *);
 extern void racer_spawn_exhaust_effects(void *);
 extern void EmitTrailEffects(char *,void *,void *,float);
 
@@ -124,8 +114,8 @@ void racer_update_bike_animation(Moby *moby,char *vars) {
     if(*(int *)((u8 *)vars + 0x3b4)>=601) *(int *)((u8 *)vars + 0x3b4)=0;
    }
   }
-  if(g_unlocked_item_flags[1]) *(float *)((u8 *)vars + 0x430)=2.5f; else *(float *)((u8 *)vars + 0x430)=1.0f;
-  moby_update_eased_node(obj,vars+0x3c0,0,0.08f,0.5f);
+  if(g_cheats[CHEAT_BIG_HEAD_RATCHET]) *(float *)((u8 *)vars + 0x430)=2.5f; else *(float *)((u8 *)vars + 0x430)=1.0f;
+  joint_turn_update(obj,vars+0x3c0,0,0.08f,0.5f);
   if(!g_race_bike_child_moby) {
    if(g_bike_variant_flag) g_race_bike_child_moby=CreateMoby(0x12df /* moby class 4831 */); else g_race_bike_child_moby=CreateMoby(0x50a /* moby class 1290 */);
    if(g_race_bike_child_moby) {

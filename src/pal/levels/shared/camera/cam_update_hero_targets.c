@@ -1,6 +1,10 @@
 /* func_PAL_L03_002B8C28, the PAL copy of func_L03_002B8D10: the same C, where lit 0.024f becomes 0.0288f. */
 #include "common.h"
+#include "structs/hero.h"
+#include "structs/particle.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 typedef union { int quad __attribute__((mode(TI))); struct { float x, y, z, w; } f; } HopVector;
 /* Player (Ratchet) state block in the level's data, reached through D_L03_00189E20. */
@@ -95,21 +99,7 @@ typedef struct {
     unsigned char alpha_copy;
 } ParticlePayload;
 
-typedef struct {
-    unsigned char pad_0[8];
-    unsigned char variation;
-    unsigned char pad_9;
-    union {
-        short duration;
-        unsigned char duration_lo;
-    } life;
-    unsigned char pad_C[0x14];
-    ParticlePayload payload;
-} Particle;
-
 /* Particle emitter inputs; the two register banks retain their EE argument order. */
-extern void FastVecAdd(void *, void *, void *);
-extern int math_random_int_below(int);
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned int, int);
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
@@ -123,9 +113,7 @@ extern VecQuad g_default_quad;
 
 /* func_L03_002ADC00 is in its dedicated zero-vector profile unit. */
 
-extern float ApproachValue(float *, float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
-extern float vec_distance_xy(void *, void *);
 
 /* Picks target values for the hero's camera settings from the hero's state, then eases the current values toward them. (PAL: 50 Hz easing rates) */
 void cam_update_hero_targets_pal(void) {
@@ -142,16 +130,16 @@ void cam_update_hero_targets_pal(void) {
         break;
     }
     {
-        unsigned char *hero = g_hero_l03_state_block;
-        if (*(int *)(hero + 0x229C) == 4) {
-            if (*(short *)(hero + 0x4AC) < *(int *)(hero + 0x1B8) && !hero[0x49E])
-                *(float *)(hero + 0x25C) = *(float *)(hero + 0x4B8);
-        } else if (*(int *)(hero + 0x2294) == 6) {
-            *(float *)(hero + 0x25C) = 0.5f;
-        } else if (*(int *)(hero + 0x2294) == 4) {
-            *(float *)(hero + 0x258) = 0.350000023841858f;
-        } else if (*(int *)(hero + 0x2294) == 0x7C) {
-            *(float *)(hero + 0x260) = 0.8f;
+        Hero *hero = g_hero_l03_state_block;
+        if (hero->state.control_mode == 4) {
+            if (hero->takeoff_frame < hero->state_timer && !(hero->past_jump_apex))
+                hero->capsule_bottom_target = hero->jump_capsule_bottom;
+        } else if (hero->state.current == 6) {
+            hero->capsule_bottom_target = 0.5f;
+        } else if (hero->state.current == 4) {
+            hero->capsule_top_target = 0.350000023841858f;
+        } else if (hero->state.current == 0x7C) {
+            hero->capsule_radius_target = 0.8f;
         }
     }
     if (!g_hero_l03_state_block[0x287] || *(int *)(g_hero_l03_state_block + 0x22A4) == 0x12 ||
@@ -160,10 +148,10 @@ void cam_update_hero_targets_pal(void) {
         *(int *)(g_hero_l03_state_block + 0x229C) == 0x11 || g_hero_l03_state_block[0x1494] ||
         vec_distance_xy(g_hero_l03_state_block + 0x240, g_hero_l03_state_block + 0x80) > *(float *)(g_hero_l03_state_block + 0x264) * 0.5f) {
         float *settings = (float *)(g_hero_l03_state_block + 0x250);
-        unsigned char *hero = g_hero_l03_state_block;
-        ApproachValue(settings, *(float *)(hero + 0x258), 0.024f);
-        ApproachValue(settings + 1, *(float *)(hero + 0x25C), 0.024f);
-        math_spring_float_to_goal(settings + 5, settings + 6, *(float *)(hero + 0x260), 0.028800001f, 0.43200004f, 0.080000006f);
+        Hero *hero = g_hero_l03_state_block;
+        ApproachValue(settings, hero->capsule_top_target, 0.024f);
+        ApproachValue(settings + 1, hero->capsule_bottom_target, 0.024f);
+        math_spring_float_to_goal(settings + 5, settings + 6, hero->capsule_radius_target, 0.028800001f, 0.43200004f, 0.080000006f);
     }
 }
 
@@ -182,7 +170,6 @@ void cam_update_hero_targets_pal(void) {
 
 /* func_L03_0038B238 is defined in L03_002AB5C8-g8.c (this unit has no $gp access for it). */
 
-extern void FastVecAdd(void *, void *, void *);
 extern float (*g_path_l03_entry_table[])[4];
 
 /* Effect state hung off an object: four vertex-table indices, a vertex count and an offset. */
@@ -199,7 +186,6 @@ float bot_compute_speed_from_turn(unsigned char *);
 
 /* func_L03_003C4A10 is defined in L03_002AB5C8-g8.c (it reads $gp data). */
 
-extern int math_random_int_below(int);
 
 /* The level's own copy of the object's tilt routine (func_L03_003C4A10), at another address
    in every level that has it. */
@@ -208,7 +194,6 @@ extern int math_random_int_below(int);
    resident image: the list of group hero ends after its first entry with bit 15 set). */
 /* The part of the object's private state (at +0x68) that these walks read: eight group ids at
    +0x200 and the id of an entity at +0x220. */
-extern float vec_distance_xy(void *, void *);
 
 /* Returns the entity nearest to the object, within 15.0, among its eight groups, that has bit 12
    of its flags at 0x34 set, a value of 5 at 0x46 of the record at 0x24, a height (at 0x18)

@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 typedef struct Gf2540 {
     char pad0[0xD4];
@@ -14,11 +15,6 @@ typedef struct Gparticle {
 } Gparticle;
 extern Gf2540 g_particle_texture_table;
 extern char g_default_effect_vector[] __attribute__((sda));
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_below(int);
-extern Gparticle *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 /* Spawns eight pairs of grey and blue puffs around a point halfway along the velocity. */
 /* The size is set once ahead of the loop, so gcse's constant propagation writes it directly

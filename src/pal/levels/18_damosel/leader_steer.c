@@ -1,20 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "pvars/leader.h"
 #include "structs/moby.h"
-extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
-extern void moby_scale_owner_words_by_angles(void *, void *, void *, float, float, float);
-extern f32 ApproachValue(void *, float, float);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
 extern float math_approach_target_with_direction_mode(void *, void *, float, float, float, float, int);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastAddRotations(float, float);
 extern void part_l18_spawn_exhaust_pal(void *, void *);
-extern void gfx_add_draw_callback_third(void *, void *);
 extern void gfx_draw_beams_both_tables(void *);
 extern u8 *g_moby_l18_table;
 extern float g_leader_yaw_blend __attribute__((sda));
@@ -43,19 +36,19 @@ void leader_steer_pal(Moby *moby, int turn, int tilt)
 
     if (turn) {
         if (moby->state == 2)
-            math_update_wrapped_angle_offset(moby, &state->bob_phase, &state->bob_offset, g_leader_roll_blend,
+            moby_bob(moby, &state->bob_phase, &state->bob_offset, g_leader_roll_blend,
                           g_leader_yaw_limit * 0.0003490659f, -1.0f);
         else
-            math_update_wrapped_angle_offset(moby, &state->bob_phase, &state->bob_offset, g_leader_yaw_blend,
+            moby_bob(moby, &state->bob_phase, &state->bob_offset, g_leader_yaw_blend,
                           g_leader_yaw_limit * 0.0003490659f, -1.0f);
     }
     if (tilt) {
         if (moby->state == 2)
-            moby_scale_owner_words_by_angles(moby, &state->roll_phase, &state->pitch_phase, g_leader_roll_scale,
+            moby_wobble(moby, &state->wobble_phase, &state->wobble_turn, g_leader_roll_scale,
                           g_leader_pitch_limit * 0.0003490659f,
                           g_leader_pitch_rate * 0.0003490659f);
         else
-            moby_scale_owner_words_by_angles(moby, &state->roll_phase, &state->pitch_phase, g_leader_pitch_blend,
+            moby_wobble(moby, &state->wobble_phase, &state->wobble_turn, g_leader_pitch_blend,
                           g_leader_pitch_limit * 0.0003490659f,
                           g_leader_pitch_rate * 0.0003490659f);
     } else {
@@ -89,17 +82,17 @@ void leader_steer_pal(Moby *moby, int turn, int tilt)
 
         for (i = 0; i < 6; i++, offset += 16, ids++) {
             if (*ids != -1) {
-                u8 *piece = g_moby_l18_table + (*ids << 8);
-                matrix_mul_vec3(piece + 0x10, offset, moby->rot_rows);
-                FastVecAdd(piece + 0x10, piece + 0x10, moby->position);
+                Moby *piece = g_moby_l18_table + (*ids << 8);
+                matrix_mul_vec3(piece->position, offset, moby->rot_rows);
+                FastVecAdd(piece->position, piece->position, moby->position);
                 if (i < 3) {
-                    *(float *)(piece + 0xF0) = moby->rot[1];
-                    *(float *)(piece + 0xF4) = -moby->rot[0];
-                    *(float *)(piece + 0xF8) = FastAddRotations(moby->rot[2], g_leader_piece_rotation_table[i]);
+                    piece->rot[0] = moby->rot[1];
+                    piece->rot[1] = -moby->rot[0];
+                    piece->rot[2] = FastAddRotations(moby->rot[2], g_leader_piece_rotation_table[i]);
                 } else {
-                    *(float *)(piece + 0xF0) = -moby->rot[1];
-                    *(float *)(piece + 0xF4) = moby->rot[0];
-                    *(float *)(piece + 0xF8) = FastAddRotations(moby->rot[2], g_leader_piece_rotation_table[i]);
+                    piece->rot[0] = -moby->rot[1];
+                    piece->rot[1] = moby->rot[0];
+                    piece->rot[2] = FastAddRotations(moby->rot[2], g_leader_piece_rotation_table[i]);
                 }
             }
         }

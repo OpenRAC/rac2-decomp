@@ -1,9 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef int s32;
 typedef struct Anim28DF80_Frame {
     u16 unk_0;
     u16 frame_count;
@@ -20,7 +17,6 @@ typedef struct Anim28DF80_State {
 } Anim28DF80_State;
 extern Anim28DF80_Frame *g_hud_element_table __attribute__((sda));
 extern s32 g_game_time __attribute__((sda));
-extern s32 math_random_int_below(s32);
 
 /* Picks the frame of an animation record: clamp, loop, ping-pong or one-shot. */
 s32 hud_pick_anim_frame_pal(Anim28DF80_State *anim) {

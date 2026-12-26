@@ -5,6 +5,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 
 /* One of the three 0xA0-byte effect slots of D_0022AA10, filled by func_00316400. */
@@ -34,21 +38,11 @@ extern u8 g_dynamo_weapon_index __attribute__((nosda));
 /* One 0xE0-byte entry per weapon level. */
 typedef struct { char pad0[0x70]; float range; char pad74[0x6C]; } Level;
 
-extern WeaponRow g_weapon_table[];
 
-extern unsigned int stub_empty_8(int, int);
 extern char *FindNearestEligibleTarget(void *);
-extern float fast_vec_dist(void *, void *);
-extern float math_fabs(float);
 extern void hud_add_moby_marker(float, float, float, void *, u32, void *, int, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void stub_empty_10(void);
-extern int fast_dec_word_timer(void *);
-extern void vec_set_length_xy(void *, void *, float);
-extern void QueueMobyImpact(void *, void *);
 extern void AllocEffectSlot(void *, char *, int);
 extern void UpdateEffectSlots(void *);
-extern void gfx_register_overlay_draw_callback(void *, void *);
 extern void lock_on_draw_sprites(void *);
 
 /* Update of the lock-on launcher: 0 clears the effect slots, 1 aims at the nearest target and

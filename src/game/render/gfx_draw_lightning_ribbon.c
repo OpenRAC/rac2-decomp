@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 typedef struct {
     Vec4f vertices[4];
@@ -7,16 +9,8 @@ typedef struct {
     union { float f[4][2]; unsigned int bits[4][2]; } uv;
     unsigned long long tag[4];
 } TrailPacket;
-extern unsigned long long GetEffectTextureDescriptor(int);
 extern void gfx_extrapolate_curve_end(void *, int);
 extern void gfx_init_draw_packet_defaults(void *);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecCross(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecScale(void *,void *,float);
-extern void transform_vector(void *,void *,void *);
-extern void draw_world_quad(void *,int,int);
-extern float IntToFloat(int);
 extern Vec4f g_camera_eye_state;
 /* Draws a lightning ribbon along the given points, facing the camera, as a thin bright band over a wider dim one. */
 void gfx_draw_lightning_ribbon(int unused, int color, Vec4f *points, int count)

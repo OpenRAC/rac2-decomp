@@ -2,13 +2,11 @@
 #include "pvars/particle_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
-extern void moby_set_state(unsigned char *, unsigned char, int);
-extern void *moby_get_hit(void *, unsigned int, int);
 extern void part_spawn_glow_fade_effects_pal(void *, void *, int, int, void *, unsigned int, void *, float, float, float, float);
 extern void part_spawn_scaled_bolts_pal(void *, int, float);
-extern int PlayMobySound(int, int, char *);
-extern void DeleteMoby(void *);
 
 /* Idle, active, and terminal states of an effect emitter. */
 void particle_burst_update_pal(Moby *object)

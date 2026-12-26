@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/music.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
 
 #ifndef RAC2_T_T16_FD6E0D08A
 #define RAC2_T_T16_FD6E0D08A
@@ -14,21 +17,13 @@ extern int path_set_follower_nodes(void *, void *, int, int);
 
 extern float func_00283248_9(float, float);
 
-extern int moby_step_controller(void *, void *, float);
 
 extern float func_00282E80_4(void *, void *);
 
 
 
-extern MusicStreamState g_music_state;
-
 
 extern void snd_ContinueVAGStream(s32);
-
-
-extern void snd_release_command_batches(void);
-
-extern s32 snd_Pump(void);
 
 
 extern void snd_StopAllStreams(void);
@@ -54,7 +49,6 @@ typedef unsigned short BatchA_A11_u16;
 extern BatchA_A11_u8 BatchA_A11_D_001A63A8[];
 
 
-
 typedef struct __attribute__((packed)) { u8 mode[4]; } CdMode;
 
 extern CdMode g_cd_mode;
@@ -78,7 +72,6 @@ extern s32 snd_StreamSafeCdGetError(void);
 typedef struct { int offset, size; } SoundEntry;
 
 typedef struct { char pad[0x52fc]; int base; SoundEntry entries[1]; } SoundTable;
-
 
 
 extern int g_copy_setup_data[];
@@ -114,8 +107,6 @@ int path_follow_nodes(Moby *moby, char *path)
 }
 
 
-extern char *moby_get_controller(void *);
-
 /* Gives a moby's path follower a path, a target node (the last one when count is -1) and a
    starting node. Returns 0 if the moby has no follower. */
 int path_set_follower_nodes(void *moby, void *raw_path, int target_index, int start_index)
@@ -137,7 +128,6 @@ int path_set_follower_nodes(void *moby, void *raw_path, int target_index, int st
 
 
 extern float *g_path_table[];
-extern int point_in_path_xy(float *, float *, int);
 extern int path_push_point_away(int, float *, float *, float);
 
 /* Returns 1 while a moby is inside its controller's boundary polygon and clear of the edges by
@@ -201,7 +191,6 @@ void BuildFrameDmaChain(void *chain, int unusedMode)
 }
 
 
-
 /* func_002B6658 is in 002B6120-g8.c (its list head is in small data). */
 
 extern char g_gfx_rpc_client[] __attribute__((sda));
@@ -224,7 +213,6 @@ void load_store_callback_result(int result, long resultAddr) {
     }
 }
 
-extern SoundVoices g_sound_state;
 
 /* func_002B6788 is matched in 002B6788.c. */
 

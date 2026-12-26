@@ -1,9 +1,14 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/muckdweller.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/hero.h"
+#include "game/animation.h"
 
 extern char *g_moby_l01_table __attribute__((sda));
 
@@ -39,10 +44,6 @@ void muckdweller_alert_group(Moby *moby) {
 extern u8 *g_swamp_patrol_positions __attribute__((sda));
 
 
-extern float vec_distance_xy(void *, void *);
-
-extern float coll_probe_ground_height_below(void *, int, float);
-
 /* Picks the farthest of up to three points from the hero and gives its position and ground height. */
 void muckdweller_find_farthest_anchor(Moby *moby, u8 *out) {
     s32 *index_ptr = (s32 *)(((MuckdwellerVars *)moby->pvars)->ids);
@@ -69,20 +70,8 @@ void muckdweller_find_farthest_anchor(Moby *moby, u8 *out) {
     *(f32 *)(out + 0x8) = coll_probe_ground_height_below(out, 0, 10.0f);
 }
 
-extern s32 moby_is_in_selected_zone(void *);
 extern f32 level_get_water_height(void);
-extern f32 math_random_angle(void);
-extern void moby_set_state(void *,s32,s32);
-extern f32 math_ease_out_quad(f32);
-extern void moby_scale_owner_words_by_angles(void *,void *,void *,f32,f32,f32);
-extern void FastVecSub(void *,void *,void *);
-extern void mat_combine_and_store(void *,void *,void *,void *);
-extern f32 FastAddRotations(f32,f32);
-extern f32 FastSin(f32);
-extern s32 FastTweenColor(u32,u32,f32);
-extern f32 FastVecDot(void *,void *);
 extern f32 math_approach_with_velocity(void *,f32,void *,f32,f32,f32,s32);
-extern void mat_transform_offset_two_matrices(void *,void *,void *,void *,void *);
 extern f32 g_muckdweller_ease_offset __attribute__((sda));
 extern f32 g_muckdweller_back_speed __attribute__((sda));
 extern f32 g_muckdweller_forward_speed __attribute__((sda));
@@ -182,9 +171,9 @@ void UpdateOozlaTiltingLift(Object *obj) {
   }
   p->field6C+=p->field68;
   obj->position[2]=height1+p->field6C;
-  moby_scale_owner_words_by_angles(obj,(u8 *)p+0x78,(u8 *)p+0x7C,g_muckdweller_scale_param,g_muckdweller_angle_x_degrees*0.0002908882452175021f,g_muckdweller_angle_y_degrees*0.0002908882452175021f);
+  moby_wobble(obj,(u8 *)p+0x78,(u8 *)p+0x7C,g_muckdweller_scale_param,g_muckdweller_angle_x_degrees*0.0002908882452175021f,g_muckdweller_angle_y_degrees*0.0002908882452175021f);
   FastVecSub(delta,obj->position,oldpos);
-  mat_combine_and_store((u8 *)p+0x20,delta,oldrot,obj->rotation);
+  moby_ride_from_poses((u8 *)p+0x20,delta,oldrot,obj->rotation);
   break;
  case 2:
   if(obj->field31) {
@@ -207,21 +196,15 @@ void UpdateOozlaTiltingLift(Object *obj) {
    math_approach_with_velocity((u8 *)p+0x84,0.0f,(u8 *)p+0x94,g_muckdweller_settle_accel_a,g_muckdweller_settle_accel_b,g_muckdweller_settle_accel_c,0);
   }
   obj->position[2]=height2+p->field6C;
-  moby_scale_owner_words_by_angles(obj,(u8 *)p+0x78,(u8 *)p+0x7C,g_muckdweller_scale_param,g_muckdweller_angle_x_degrees*0.0002908882452175021f,g_muckdweller_angle_y_degrees*0.0002908882452175021f);
+  moby_wobble(obj,(u8 *)p+0x78,(u8 *)p+0x7C,g_muckdweller_scale_param,g_muckdweller_angle_x_degrees*0.0002908882452175021f,g_muckdweller_angle_y_degrees*0.0002908882452175021f);
   obj->rotation[0]=FastAddRotations(p->field80,obj->rotation[0]);
   obj->rotation[1]=FastAddRotations(p->field84,obj->rotation[1]);
   FastVecSub(delta,obj->position,oldpos);
-  mat_combine_and_store((u8 *)p+0x20,delta,oldrot,obj->rotation);
+  moby_ride_from_poses((u8 *)p+0x20,delta,oldrot,obj->rotation);
   break;
  }
 }
 
-extern s32 FloatToInt(f32);
-extern f32 math_random_signed_float_range(f32, f32);
-extern float path_l01_compute_segment_lengths(void *);
-extern void moby_set_controller_speed_limits(void *, f32, f32, f32, f32);
-extern s32 math_random_int_range(s32, s32);
-extern void anim_start_blended(void *, s32, s32, s32);
 extern u8 *g_path_l01_table[] NOT_SDA;
 extern u8 g_muckdweller_init_data[] SDATA(D_L01_001B0900);
 

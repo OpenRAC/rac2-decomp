@@ -1,9 +1,5 @@
-#include "names.h"
+#include "common.h"
 /* func_PAL_L15_004366F0, the PAL copy of func_L15_00430B30: the same C, which also deletes the two tracked mobys. */
-typedef signed short s16;
-typedef unsigned char u8;
-typedef signed int s32;
-typedef float f32;
 
 extern void DeleteMoby(void *);
 extern void music_Unpause(void);

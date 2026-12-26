@@ -2,11 +2,11 @@
 #include "pvars/space_ship.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 
-extern float fast_vec_dist(char *, char *);
 extern int *g_ship_path_table[];
-extern int list_is_key_missing(int);
 
 /* Finds the lane point closest to a position and copies it to the output. */
 void lane_find_nearest_point(Moby *obj, char *out, char *pos, int flag) {

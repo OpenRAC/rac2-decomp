@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 /* Returns the index of the selector entry whose key matches, or -1. */
 typedef struct { int unk00; int key; int unk08; int unk0C; } SelectorEntry;
 

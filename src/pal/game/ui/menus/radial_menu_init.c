@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/particles.h"
+#include "vector_math.h"
 
 /* func_PAL_00341208, the PAL copy of func_0033F218: the same C on PAL's larger text widgets, with
    the last text fitted to a maximum width (func_PAL_00338770 reads both fields).
@@ -7,28 +9,19 @@
    the v1 pair, and the two stores come out in the opposite order to the source. */
 extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
-extern void sprite_init(void *, char *, void *);
 extern void label_init_pal(void *, char *, void *);
-extern void icon_init(void *, char *, void *);
 extern void widget_set_scale(void *, float, float, float, float);
 extern void widget_set_position(void *, float, float, float, float);
 extern unsigned int *widget_get_colors(void *);
 extern float *widget_get_scale(void *);
 extern void widget_share_scale(void *, void *);
-extern void sprite_set_image(void *, char *, int);
 extern void widget_set_visible(void *, int);
 extern int sprintf(char *, char *, ...);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
 extern char *GetLocalizedString(int);
 extern void label_set_text(void *, unsigned int);
-extern void bar_init(void *, int, int, char *, void *);
 extern void bar_set_height(void *, int);
 extern void menu_set_word_40_pal(void *, int);
 extern void bar_set_value(void *, int);
-extern void bar_set_fill_colors(void *, unsigned int, unsigned int);
-extern void bar_set_other_colors(void *, unsigned int, unsigned int);
 extern void bar_set_back_color(void *, unsigned int);
 extern void bar_set_unk_38(void *, int);
 extern int radial_menu_update_pal(void *, int);

@@ -1,7 +1,6 @@
 #include "common.h"
 #include "structs/voice.h"
 
-extern SoundVoices g_sound_state;
 extern int g_copy_setup_data[];
 extern void load_store_callback_result(int, long);
 extern void snd_BankLoadByLoc_CB(void *, int, void (*)(int, long), unsigned long);

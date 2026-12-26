@@ -1,4 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/camera.h"
+#include "game/animation.h"
 /* Level 23 boss state update: a 21-way state switch, shared cleanup and the
  * attached-object tables. "Boss" is inferred from its behaviour. It reads $gp
  * data (hence -G8) and has its own jump table and constants, so it lives in a
@@ -11,7 +20,6 @@
  * slots. No statement retail really has was identified to do this instead,
  * and no substitute wording was compiled.
  */
-#include "common.h"
 #include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -81,32 +89,10 @@ extern float g_mothership_max_health __attribute__((sda));
 extern int g_boss_part_hit_counter[] __attribute__((sda));
 extern int g_boss_player_seen_flag __attribute__((sda));
 
-extern int fast_dec_word_timer(char *);
-extern void FastVecScale(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
-extern void FastVecSub(char *, char *, char *);
-extern float FastVecLength(char *);
-extern float fast_vec_dist(char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern float gravity_get_center_distance(char *);
-extern void moby_transform_joint_point(char *, int, char *);
-extern void AttachManipulator(u8 *, unsigned int, u8 *);
-extern void moby_set_state(u8 *, int, int);
-extern float math_random_float_range(float, float);
-extern int flag_set_first_pending(u8 *);
-extern void mat_get_euler_angles(float *, float *);
-extern int PlayMobySound(int, int, char *);
-extern void snd_stop_voice(int);
-extern int moby_dispatch_action_by_kind(void *, DispatchContext *);
-extern void cancel_hero_item_animation(void);
-extern void release_moby_animation_slot(LvlSlotCtx *, LvlSlotNode **);
-extern void moby_store_position_private(u8 *, void *);
 extern int player_slot_has_object(unsigned int);
 extern int charged_shot_get_for_owner(int);
 extern void charged_shot_release(int, int);
-extern int actuator_play_pattern(unsigned int);
-extern int moby_check_target_point_from_offset(char *, void *);
 extern void boss_turn_gun_toward_target(char *);
 extern void mothership_project_point_onto_surface(char *, float);
 extern void mothership_update_gun_pick_target(char *);
@@ -134,16 +120,8 @@ extern void boss_drift_along_path(char *);
 extern void mothership_update_charged_blast(char *);
 extern void boss_update_effect_pools(char *);
 extern void boss_update_damage_phases(char *);
-extern void object_copy_vector_to_selected(char *);
-extern void cam_set_state_rotation(char *);
-extern void SetCamera5Pose(char *, char *, int, int, void *);
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
-extern void FadeToBlack(int);
-extern void moby_copy_joint_transform_to_object(u8 *, char *, int, int);
-extern void hero_reset_position_and_direction(char *, char *, int, int);
-extern int hero_l22_set_move_state(int, int);
 extern char *effect_create_attached(char *, char *);
-extern void build_axis_rotation_quaternion(char *, int, float);
 
 typedef struct { char *value; } StatePointer;
 /* The five attached objects listed at state + 0x358. */
@@ -180,22 +158,22 @@ void mothership_boss_part_update(Moby *object)
     boss_turn_gun_toward_target((char *)object);
     (state->was_active) = 0;
     FastVecScale((char *)g_player_target_point, g_hero.moby->rot_rows[2], g_boss_hero_offset_scale_a);
-    FastVecAdd((char *)g_player_target_point, (char *)g_player_target_point, ((char *)(&g_hero.motion)));
+    FastVecAdd((char *)g_player_target_point, (char *)g_player_target_point, ((char *)(g_hero.motion.pos)));
     FastVecScale((char *)g_boss_hit_point, g_hero.moby->rot_rows[2], g_boss_hero_offset_scale_b);
-    FastVecAdd((char *)g_boss_hit_point, (char *)g_boss_hit_point, ((char *)(&g_hero.motion)));
-    qcopy(state->aim_end,((char *)(&g_hero.motion)));
+    FastVecAdd((char *)g_boss_hit_point, (char *)g_boss_hit_point, ((char *)(g_hero.motion.pos)));
+    qcopy(state->aim_end,((char *)(g_hero.motion.pos)));
     mothership_project_point_onto_surface(state->aim_end, 0.0f);
     qcopy(state->aim_start,object->position);
     mothership_project_point_onto_surface(state->aim_start, 0.0f);
     {
-        float playerHeight = gravity_get_center_distance(((char *)(&g_hero.motion))) - g_mothership_surface_radius[0];
+        float playerHeight = gravity_get_center_distance(((char *)(g_hero.motion.pos))) - g_mothership_surface_radius[0];
         (state->target_height) = playerHeight;
         g_boss_player_above_flag[0] = (state->height_offset) < playerHeight;
     }
     FastVecSub(direction, state->aim_end, state->aim_start);
     (state->target_distance) = FastVecLength(direction);
     mothership_update_gun_pick_target((char *)object);
-    (state->arena_distance) = fast_vec_dist(object->position, ((char *)(&g_hero.motion)));
+    (state->arena_distance) = fast_vec_dist(object->position, ((char *)(g_hero.motion.pos)));
     moby_transform_joint_to_world((char *)object, 0x2a, jointOffset);
     moby_transform_joint_point((char *)object, 0x27, (char *)jointMatrix);
     FastVecScale((char *)g_boss_joint_world_pos, (char *)jointMatrix, g_boss_joint_vec_scale);
@@ -221,7 +199,7 @@ void mothership_boss_part_update(Moby *object)
     mode = object->state;
     if (mode != 4 && ((state->arena_distance) < g_boss_timer_mode_limit || mode == 16) &&
         ((state->target_distance) >= g_boss_blast_range || (state->target_height) <= (state->height_offset)))
-        (state->target_is_visible) = moby_check_target_point_from_offset((char *)object, &g_hero.motion);
+        (state->target_is_visible) = moby_check_target_point_from_offset((char *)object, g_hero.motion.pos);
     mode = object->state;
     switch (mode) {
     case 0: goto state_default;
@@ -610,7 +588,7 @@ state_default:
     if (!(state->effect))
         (state->effect) = effect_create_attached((char *)object, object->position);
     else
-        moby_store_position_private((u8 *)(state->effect), object->position);
+        moby_store_position_in_pvars((u8 *)(state->effect), object->position);
     mothership_spring_second_measure((char *)object);
     if (g_boss_drift_active_flag != 0.0f)
         mothership_ease_value_to_target((char *)object);

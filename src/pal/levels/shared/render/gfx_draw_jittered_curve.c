@@ -1,12 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern float IntToFloat(int);
-extern void FastVecAdd(void *, void *, void *);
-extern void math_l00_interpolate_cubic_vector(void *, void *, void *, void *, void *, float);
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern int math_random_int_range(int, int);
 extern void ref_L00_003F26C8_00(void *, int, void *, int);
 
 /* Builds a wobbly curve of 24 points between two end points, shakes each point by a small random amount, and draws it. */

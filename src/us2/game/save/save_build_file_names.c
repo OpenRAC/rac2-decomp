@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* func_US2_00299998, the USA v2.00 copy of func_00298BB8: the same C, with one more region test. */
 
 extern unsigned char g_save_name_source[];

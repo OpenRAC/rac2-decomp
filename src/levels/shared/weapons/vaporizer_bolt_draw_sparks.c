@@ -1,8 +1,13 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct VaporizerBolt2Vars {
@@ -12,12 +17,6 @@ typedef struct VaporizerBolt2Vars {
 
 typedef union { VecQuad q; struct { float x, y, z, w; } f; } Vector;
 typedef struct { Vector vertices[4]; unsigned int colors[4]; float uv[8]; long zero, texture, state, flags; } Packet;
-typedef struct {
-    Vector position;
-    short age, active;
-    float rate, angle, unused1C, widthEnd, widthStart, heightEnd, heightStart;
-    float phase, step, widthModulation, heightModulation;
-} Particle;
 extern int g_vaporizer_spark_alpha __attribute__((sda));
 extern float g_vaporizer_spark_blend_scale __attribute__((sda));
 extern int g_vaporizer_spark_color_end __attribute__((sda));
@@ -25,23 +24,6 @@ extern int g_vaporizer_spark_color_start __attribute__((sda));
 extern int g_hero_locked_flag;
 extern Vector g_camera_l00_position;
 extern Vector g_billboard_corner_table[4];
-extern char *level_get_slot_body(int, int);
-extern char *level_get_slot_header(int, int);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float math_wrap_angle_to_pi(float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern float math_fabs(float);
-extern int FastTweenColor(int, int, float);
-extern float FastAddRotations(float, float);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void gravity_get_up_direction(char *, char *, int);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, void *, int);
 
 /* Draws every active spark sprite of the bolt. Each one fades, changes size and colour, and is
    turned to face the camera. */
@@ -77,8 +59,8 @@ void vaporizer_bolt_draw_sparks(Moby *object)
     zero = packet.uv[0];
     for (i = 0; i < 120; i++) {
         particle = (Particle *)(i * 0x40 + (int)base);
-        if (particle->active != 0) {
-            t = (float)particle->age * particle->rate;
+        if ((*(short *)((char *)particle + 0x12)) != 0) {
+            t = (float)(*(short *)((char *)particle + 0x10)) * particle->position[1];
             alphaByte = FloatToInt(alpha * t) << 24;
             blend = math_wrap_angle_to_pi(t * 3.1415927f * g_vaporizer_spark_blend_scale);
             blend = math_fabs(FastSin(blend));
@@ -87,14 +69,14 @@ void vaporizer_bolt_draw_sparks(Moby *object)
             packet.colors[2] = color;
             packet.colors[1] = color;
             packet.colors[0] = color;
-            width = particle->widthStart + (particle->widthEnd - particle->widthStart) * t;
-            height = particle->heightStart + (particle->heightEnd - particle->heightStart) * t;
-            particle->phase = FastAddRotations(particle->phase, particle->step);
-            phaseCos = FastCos(particle->phase);
-            pulseX = particle->widthModulation * width * phaseCos;
-            phaseSin = FastSin(particle->phase);
-            pulseY = particle->heightModulation * height * phaseSin;
-            matrix[3].q = particle->position.q;
+            width = (*(float *)((char *)particle + 0x24)) + ((*(float *)((char *)particle + 0x20)) - (*(float *)((char *)particle + 0x24))) * t;
+            height = (*(float *)((char *)particle + 0x2C)) + ((*(float *)((char *)particle + 0x28)) - (*(float *)((char *)particle + 0x2C))) * t;
+            (*(float *)((char *)particle + 0x30)) = FastAddRotations((*(float *)((char *)particle + 0x30)), (*(float *)((char *)particle + 0x34)));
+            phaseCos = FastCos((*(float *)((char *)particle + 0x30)));
+            pulseX = (*(float *)((char *)particle + 0x38)) * width * phaseCos;
+            phaseSin = FastSin((*(float *)((char *)particle + 0x30)));
+            pulseY = (*(float *)((char *)particle + 0x3C)) * height * phaseSin;
+            matrix[3].q = (*(VecQuad *)((char *)particle + 0x0));
             FastVecSub(matrix, &g_camera_l00_position, &matrix[3]);
             vec_scale_to_length(matrix, matrix, 1.0f);
             if (g_hero_locked_flag != 0)
@@ -108,8 +90,8 @@ void vaporizer_bolt_draw_sparks(Moby *object)
             matrix[2].f.w = zero;
             matrix[1].f.w = zero;
             matrix[0].f.w = zero;
-            rotationCos = FastCos(particle->angle);
-            rotationSin = FastSin(particle->angle);
+            rotationCos = FastCos(particle->position[2]);
+            rotationSin = FastSin(particle->position[2]);
             for (j = 0; j < 4; j++) {
                 point.f.y = g_billboard_corner_table[j].f.y * sizeX;
                 point.f.x = g_billboard_corner_table[j].f.x;

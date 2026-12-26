@@ -1,7 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawPulsingRingEffectVars {
@@ -29,15 +31,9 @@ typedef struct RingPacket {
 } RingPacket;
 
 extern void copy_matrix_rotation(void *, void *);
-extern void euler_rotation_basis(void *, void *);
 /* (a, b, phase) with its float first: the EE passes each bank in order. */
 extern u32 PulseColor(float, u32, u32);
 extern void FillQuadPacket(RingPacket *, int, u32, float (*)[2], void *, int);
-extern void gfx_transform_and_draw_entries(RingPacket *, int, float *, int, float *);
-extern float FastSin(float);
-extern u32 FastTweenColor(u32, u32, float);
-extern void draw_world_quad(RingPacket *, float *, int);
-extern void multiply_matrix3x3(float *, float *, float *);
 
 /* Level data, at its level-02 addresses. */
 extern u32 g_pulsing_ring_colors[] __attribute__((sda)); /* 001B0808: the two pulse colors */

@@ -1,11 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern float math_random_float_range(float a, float b);
-extern float math_random_angle(void);
 extern void *part_spawn_ground_effect(void *, unsigned int, int, unsigned int, int, char *, float, float, float, int);
 extern char g_identity_l11_matrix[] __attribute__((sda));
 

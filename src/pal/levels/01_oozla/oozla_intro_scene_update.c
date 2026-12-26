@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/animation.h"
 
 /* func_PAL_L01_002F3E90, the PAL copy of func_L01_002F2570: the same C, where the frame limits take the
    50 Hz scale, the step and angle constants change, and the third actor test also requires D_001A79F0 != 0x33. */
@@ -30,13 +33,7 @@ typedef struct SceneManager {
 extern SceneManager g_ship_trail_state;
 extern TrailCamera g_trail_camera;
 
-extern void anim_start_startup_animations(void);
 extern void update_equipment_pieces_pal(char *);
-extern void math_store_angle_update_result(char *, float *, int, int, float);
-extern void FastMemSet(void *, unsigned int, int);
-extern void euler_rotation_basis(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void initialize_bolt_point_chain_pal(char *);
 extern void beam_update_chain_points_pal(char *);
 extern void beam_draw_ribbons_level_pal(void *);

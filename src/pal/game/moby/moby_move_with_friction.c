@@ -1,11 +1,9 @@
 #include "common.h"
 #include "pvars/spider_bot.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 extern float g_move_friction_step __attribute__((sda));
-extern float math_fabs(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void BuildEightDirectionOffsets(void *);
 extern void moby_probe_surface_and_move_pal(void *);
 extern void vehicle_align_to_ground_surface_pal(void *);

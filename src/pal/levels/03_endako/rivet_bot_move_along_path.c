@@ -1,20 +1,12 @@
 #include "common.h"
 #include "pvars/endako_path_actor.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 
-extern void set_vector_unit_z(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern float ApproachValue(void *, float, float);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
 extern u8 g_sound_l03_slot_table[];
 extern u32 func_31CFF8(void *a, void *b, u32 c);
@@ -72,8 +64,5 @@ void rivet_bot_move_along_path_pal(Moby *moby) {
     moby_l01_turn_toward_target_pal(moby, point);
     *(s32 *)&state->move.velocity[2] = 0;
 }
-
-
-
 
 

@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "pvars/swamp_monster_eye.h"
 #include "structs/moby.h"
 extern void swamp_monster_apply_damage_pal(u8 *);
@@ -10,21 +13,8 @@ extern u8 *D_L01_001B255C_base[] __asm__("D_L01_001B255C") __attribute__((sda));
 extern void swamp_monster_init_linked_body_part(u8 *);
 extern void swamp_monster_spawn_splash_pal(u8 *, int, int, int);
 extern u8 *g_path_l01_table[];
-extern int math_random_int_below(int);
-extern void script_queue_keyed_request(int,int);
-extern void moby_set_state(u8 *,int,int);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void clamp_vector_length(void *,void *,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern float fast_arc_tan(float,float);
-extern float FastVecLength(void *);
 extern float MobySpringTurn(void *,void *,float,float,float,float);
-extern int point_in_path_xy(void *,void *,int);
-extern s32 math_closest_point_on_polygon_edge(void *,void *,void *,int);
-extern void moby_set_byte_on_group(int,int);
 extern void SetDeathBits_pal(void *,int,int);
-extern void DeleteMoby(void *);
 
 /* Steps the owner state, moving along its path and releasing expired objects.
  * Separate unit for the jump table and small-data entity-base access. */

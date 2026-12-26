@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "structs/weapon_row.h"
+#include "game/text.h"
+#include "game/moby.h"
+#include "game/hero.h"
 
 
 extern f32 g_item_menu_first_offset_x __attribute__((sda));
@@ -55,14 +58,8 @@ int item_list_screen_update(UiItemListScreen *self, int buttons)
 }
 
 
-extern void sprite_draw(void *a0);
-extern void label_draw(void *a0);
 extern void item_list_draw(void *a0);
-extern int item_list_get_selected(void *a0);
-extern char *GetLocalizedString(int);
 extern void label_set_text(void *a0, int a1);
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 
 /* Draws the item menu: its frame, list, and the description of the selected item. */
 void item_list_screen_draw(UiItemListScreen *self)

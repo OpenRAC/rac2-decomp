@@ -1,10 +1,15 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/animation.h"
 /* func_PAL_L19_0043054C, the PAL copy of func_L19_0042A9A0: the same C, where the 10-tick blends
  * become 8, 120 becomes 100, the two random timers take the (x * 5 + 2) / 6 scale, blend is set
  * beside rate in both paths (retail loads 0.3f in each), and both final arguments are multiplied
  * by 1.44f. */
-#include "common.h"
+#include "enums/cheat.h"
 #include "pvars/grelbin_character_look_at.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -15,35 +20,14 @@ extern int g_frame_l19_counter[] __attribute__((sda));
 extern int g_glow_state_flags[4] __attribute__((sda));
 extern int g_hero_l19_mode __attribute__((sda));
 extern u8 *g_moby_l19_array __attribute__((sda));
-extern u8 g_unlocked_item_flags[] __attribute__((sda));
+extern u8 g_cheats[] __attribute__((sda));
 extern u32 g_glow_class_flags;
 extern L19UtilityQueueView g_request_l19_queue;
 extern void mystic_glow_all(void);
 extern int text_sum_subtitle_lengths(void);
-extern void DeleteMoby(void *);
-extern void moby_set_state(u8 *,u8,int);
-extern void moby_reset_vars_defaults(char *);
-extern int hero_is_reachable_for_count(u8 *,int,float);
 extern void level_apply_index_for_key(u8 *);
-extern int req_push_queue(u8 *,int);
-extern int req_launch_queued(L19UtilityQueueView *);
-extern int game_is_either_mode_two(void);
 extern int FastDecTimer(void *);
-extern int fast_dec_word_timer(void *);
-extern float math_random_float_range(float,float);
-extern int FloatToInt(float);
 extern void anim_start_blended_pal(u8 *,int,int,int);
-extern float vec_distance_xy(void *,void *);
-extern float fast_arc_tan(float,float);
-extern float FastDiffRots(float,float);
-extern float FastVecLength(void *);
-extern float FastAddRotations(float,float);
-extern void vec_build_spherical_offset(float *,float,float,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern float fast_subtract_rotations(float,float);
-extern float vec_length_xy(void *);
-extern void moby_update_eased_node(void *,void *,int,float,float);
 
 /* Runs a talking character. It shows a short scripted message, then turns its head and body to look at the player or at random spots. (PAL: 50 Hz timings) */
 void UpdateGrelbinCharacterLookAt_pal(Moby *moby)
@@ -147,7 +131,7 @@ void UpdateGrelbinCharacterLookAt_pal(Moby *moby)
         vars->head_yaw=yaw*0.6f;
         vars->head_turn.goal[2]=yaw*0.4f;
     }
-    if (g_unlocked_item_flags[0]) vars->talk_distance=1.9f;
-    moby_update_eased_node(moby,vars,0,rate*1.44f,blend*1.44f);
-    moby_update_eased_node(moby,&vars->head_turn,1,rate*1.44f,blend*1.44f);
+    if (g_cheats[CHEAT_BIG_HEAD_NPCS]) vars->talk_distance=1.9f;
+    joint_turn_update(moby,vars,0,rate*1.44f,blend*1.44f);
+    joint_turn_update(moby,&vars->head_turn,1,rate*1.44f,blend*1.44f);
 }

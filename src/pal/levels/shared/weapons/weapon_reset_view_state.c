@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
 /* func_PAL_L00_004276D8, the PAL copy of func_L00_00422268: the same C, where D_L00_001B1514
    is read as a word and takes the 50 Hz scale, and the aim values are read and stored in the
    order +0x44, +0x3C, +0x40. */
@@ -93,8 +94,6 @@ extern float g_camera_default_aim_c __attribute__((sda)), g_camera_default_aim_a
 extern float g_camera_default_aim_b __attribute__((sda));
 extern int g_camera_default_tracker_word __attribute__((section(".sdata")));
 extern float g_camera_default_plane_param __attribute__((sda));
-extern float math_step_spring_damper_clamped(float *, float, float, float, float, float);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 
 /* Resets the state of object +0x70: eases the motion and view values toward their
    targets (or the defaults in the record at D_L00_001BB040), settles the recoil spring,

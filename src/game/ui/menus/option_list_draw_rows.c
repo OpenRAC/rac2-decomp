@@ -1,13 +1,11 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
+#include "game/text.h"
+#include "game/render.h"
 
-extern float *widget_get_position(void *);
 extern void gfx_disable_screen_flag(void),gfx_enable_screen_flag(void);
 extern int label_get_width(void *);
-extern void label_draw(void *);
-extern void gfx_draw_screen_rectangle(int,int,int,int,int,void *);
-extern int *widget_get_colors(u8 *);
-extern void widget_set_scale(void *,float,float,float,float);
 extern void label_set_text(void *,int);
 extern char *func_00288FB8_2(int);
 typedef struct {unsigned int first,second;} MenuColors;

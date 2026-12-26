@@ -1,9 +1,7 @@
 #include "common.h"
+#include "vector_math.h"
 
 extern void math_fast_float_f(f32 *, f32 *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern f32 g_shadow_direction[] __attribute__((sda));
 extern f32 g_shadow_basis_axis[] __attribute__((sda));
 extern f32 g_shadow_scaled_direction[4] __attribute__((sda));

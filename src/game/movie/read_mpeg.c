@@ -1,7 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 /* func_0034F048, RAC1's read_mpeg. In its own unit because it is in the boot and the 27 levels,
  * and func_0034F3D8 and func_0034F7A8 (defined in 0034CEA0.c) are only in the boot's catalogue. */
-#include "common.h"
 #include "structs/voice.h"
 #include "structs/pad.h"
 
@@ -9,9 +10,6 @@ extern char *g_movie_player_state[] __attribute__((sda));
 extern int g_loader_state_word[] __attribute__((sda));
 extern int g_player_stats[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
-extern PadState g_pad_state;
-extern SoundVoices g_sound_state;
-extern void FlushCache(s32);
 extern int sceGsSyncV(int);
 extern void pad_poll_ports(void);
 extern void mpeg_dec_set_state_running(char *);
@@ -32,7 +30,6 @@ extern int mpeg_is_decoder_drained(char *);
 extern void mpeg_clear_flag(void);
 extern void mpeg_stop_audio_playback(u8 *);
 extern void snd_SetMasterVolume(int, int);
-extern int snd_Pump(void);
 extern int mpeg_is_audio_buffer_full(void);
 extern int mpeg_vobuf_is_empty(char *);
 

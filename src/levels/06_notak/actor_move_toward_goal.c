@@ -1,15 +1,11 @@
 #include "common.h"
 #include "pvars/notak_path_gunner.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
 
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(float *, float *, float *);
-extern float FastVecLength(float *);
-extern void vec_scale_to_length(float *, float *, float);
-extern void FastVecScale(void *, void *, float);
-extern int PlayMobySound(int, int, void *);
-extern float math_ease_out_quad(float);
-extern int moby_move_and_collide(void *, void *, int, float, float, float);
 extern float MobySpringTurn(void *, float, float, float, float, void *);
 extern char g_effect_target_records[];
 

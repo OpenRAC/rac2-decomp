@@ -2,11 +2,10 @@
 #include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 extern char *g_path_list[];
-extern int point_in_path_xy(float *, float *, int);
-extern void math_random_planar_offset(void *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Finds a spot near the actor that lies inside its current path area; returns 1 if it found one. */
 int actor_find_path_area_point(Moby *moby, char *stateArg)

@@ -1,20 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/camera.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern float FastCos(float);
-extern float FastSin(float);
-extern float vec_length_xy(void *);
-extern float cam_get_view_space_vector_length(void *);
-extern float FastVecDot(void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void vec_set_length_xy(void *,void *,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void cam_set_view_space_height(void *,void *,float);
 extern void cam_set_view_space_vector_length(void *,void *,float);
-extern float hero_get_speed_along_forward(void *);
 
 /* Approaches the requested velocity, increasing acceleration when reversing direction (PAL). */
 void hero_approach_velocity_pal(float rate) {

@@ -1,17 +1,13 @@
 #include "common.h"
 #include "pvars/aranos_prison_pulsing_tint.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
-extern int FastTweenColor(int a, int b, float c);
 extern int g_moby_l14_pool __attribute__((sda));
-extern int hero_is_current_selected_id(char *self);
-extern void moby_set_flag_bit(int table, int mode);
-extern void moby_set_state(char *self, int state, int mode);
-extern int flag_set_first_pending(char *self);
-extern int PlayMobySound(int a, int b, char *self);
-extern float FastAddRotations(float a, float b);
-extern float FastSin(float a);
-extern int FastTweenColor(int a, int b, float c);
 
 /* Steps the owner's state block, then blends the two colours its state asks for. */
 void pulsing_tint_update_pal(Moby *moby)

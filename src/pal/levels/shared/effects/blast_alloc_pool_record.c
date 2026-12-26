@@ -8,6 +8,7 @@
  */
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_PAL_L00_003F4518: the 320-record pool of 128-byte records, owned through their last word. */
 typedef struct {
@@ -19,14 +20,7 @@ typedef struct {
     char *owner;
 } PoolRecord;
 extern PoolRecord *g_blast_l00_pool_2 __attribute__((sda));
-extern int math_random_int_range(int, int);
 extern int func_001163B0(void);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern float math_random_signed_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 PoolRecord *blast_alloc_pool_record_pal(char *owner, int kind, Vec4 *position, float angle) {
     Vec4 direction, offset;

@@ -1,7 +1,9 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern int g_beam_slot_angle_x[] MACRO_ADDR;
@@ -11,20 +13,13 @@ extern int g_beam_slot_light_handle[] MACRO_ADDR;
 extern int g_beam_slot_light_handle_alt[] MACRO_ADDR;
 extern int g_beam_slot_third_value[] MACRO_ADDR;
 extern int g_beam_slot_flag[] MACRO_ADDR;
-extern void VU1_addGSregister(int, unsigned long long);
-extern void gfx_append_vectors_to_packet(int, int, unsigned long, int, unsigned long);
 extern void scale_vector_xyz_in_place(void *, void *, float);
-extern float fast_vec_dist(void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern int level_is_resident_flag_clear(void);
 extern float g_beam_slot_uv_scroll[16] MACRO_ADDR;
 extern char g_beam_strip_buffers[][0x60];
 extern int g_beam_slot_state_2[16] MACRO_ADDR;
 extern unsigned char *g_sound_slot_ptrs[16][2];
 extern void DrawDobboPairedGlowQuads(void *, int, int);
 extern void DrawBeamLinkStrip_pal(int, int, void *, int, int, int, int, int);
-extern void FastVecAdd(char *, char *, char *);
-extern int math_random_int_range(int, int);
 extern void DrawBeamLinks(char *);
 extern VecQuad g_sound_slot_matrices[][4];
 extern VecQuad g_sound_slot_positions[];

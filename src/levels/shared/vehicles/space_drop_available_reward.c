@@ -1,10 +1,9 @@
 #include "common.h"
+#include "game/gameplay.h"
 
 typedef struct { char pad[16]; int limit,value; char tail[16]; } RewardSlot;
 extern RewardSlot g_spawn_entry_table[];
 extern int g_feltzin_challenge_state[];
-extern int table_find_last_used_entry(int);
-extern char *pickup_spawn_homing(char *);
 extern char *pickup_spawn_homing_variant(char *);
 
 /* Drops a reward, choosing a different kind if the first kind is already full, and counts it. */

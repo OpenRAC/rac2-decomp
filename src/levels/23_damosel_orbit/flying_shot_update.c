@@ -4,6 +4,10 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/render.h"
 
 /* func_L23_00427CE8 is a unit of its own: it reads $gp data (-G8) and needs the opt-in
    quadword-copy profile and its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier,
@@ -11,15 +15,6 @@
    the instructions around those copies on their own side of them. The copy into vecB goes
    through a TI16 temporary, which keeps it the plain displaced `lq`/`sq` retail has there. */
 
-
-
-
-
-extern void moby_set_state(void *, s32, s32);
-
-extern s32 snd_start_in_slot(s32, s32, s32);
-
-extern void DeleteMoby(u8 *object);
 
 /* the probe record func_002A8C00 fills: only its tail bytes are set by the caller */
 typedef struct {
@@ -72,13 +67,6 @@ extern float g_flying_shot_spin_degrees __attribute__((sda));
 
 extern float g_flying_shot_hit_distance __attribute__((sda));
 
-extern void FastVecAdd(void *, void *, void *);
-
-extern void FastVecScale(void *, void *, float);
-
-extern void vec_clear_128(void *);
-
-extern float fast_vec_dist(void *, void *);
 
 extern void make_hit_descriptor(void *, u8 *, s32, void *, float);
 
@@ -92,9 +80,6 @@ extern char *part_create_flash(void *, s32, s32, s32, s32, s32, s32, s32, float,
 
 extern void cam_play_effect_on_target(u8 *, s32, s32, void *, s32, s32);
 
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-
-extern void gfx_add_draw_callback_third(void *, void *);
 
 extern void blast_projectile_draw_glow(u8 *);
 
@@ -136,7 +121,7 @@ void flying_l23_shot_update(Moby *moby) {
                     s32 radius;
 
                     FastVecScale(vecA, player->rot_rows[2], 3.5f);
-                    FastVecAdd(vecA, vecA, (&g_hero.motion));
+                    FastVecAdd(vecA, vecA, (g_hero.motion.pos));
                     SpawnExplosion(vecA, 1, 5, 5, 5, 0x19, 0x4B, 0, 1.5f, 20.0f, 0, 1, 0, 0);
                     radius = (s32)vars->radius;
                     posCopy = *(VecQuad *)moby->position;

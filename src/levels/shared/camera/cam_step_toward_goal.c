@@ -1,19 +1,14 @@
 #include "common.h"
+#include "structs/camera.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 /* func_L00_00427D50 reads its tuning floats through $gp, so it needs the small-data
    profile (-G8, from this file's name); the gate word is read with an absolute
    address, hence its incomplete-array declaration. */
 
-extern float FastAddRotations(float, float);
-extern float math_step_spring_damper_stored(char *, float, float, float, float, float);
-extern float math_step_spring_damper_clamped(char *, float, float, float, float, float);
-extern void FastVecScale(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
 extern void vec_spherical_to_vector(char *, char *, char *);
-extern void euler_to_matrix(char *, char *);
-extern void copy_matrix3x4(char *, char *);
-extern void math_build_axis_angle_quat(char *, char *, float);
-extern void vec_rotate_by_quaternion(char *, char *, char *);
 extern int g_hero_locked_flag[] MACRO_ADDR;
 extern float g_cam_step_scale_a __attribute__((sda));
 extern float g_cam_step_scale_b __attribute__((sda));
@@ -35,36 +30,36 @@ void cam_step_toward_goal(char *object)
     char scaled1[16] __attribute__((aligned(16)));
     char rotation[16] __attribute__((aligned(16)));
     char matrix[64] __attribute__((aligned(16)));
-    char *state = *(char **)(object + 0x70);
-    char *focus = state + 0xB0;
+    OrbitCameraState *state = *(char **)(object + 0x70);
+    char *focus = &state->origin;
 
     *(float *)(object + 0x50) = math_step_spring_damper_stored(state, *(float *)(object + 0x50),
-        FastAddRotations(*(float *)(focus + 0x18), *(float *)(state + 0x14)),
-        *(float *)(state + 0x28), *(float *)(state + 0x3C), *(float *)(state + 0x50));
-    *(float *)(object + 0x54) = math_step_spring_damper_stored(state + 4, *(float *)(object + 0x54),
-        *(float *)(state + 0x18), *(float *)(state + 0x2C), *(float *)(state + 0x40),
-        *(float *)(state + 0x54));
-    *(float *)(object + 0x58) = math_step_spring_damper_clamped(state + 8, *(float *)(object + 0x58),
-        *(float *)(state + 0x1C), *(float *)(state + 0x30), *(float *)(state + 0x44),
-        *(float *)(state + 0x58));
-    *(float *)(object + 0x5C) = math_step_spring_damper_stored(state + 12, *(float *)(object + 0x5C),
-        *(float *)(state + 0x20), *(float *)(state + 0x34), *(float *)(state + 0x48),
-        *(float *)(state + 0x5C));
-    *(float *)(object + 0x60) = math_step_spring_damper_stored(state + 16, *(float *)(object + 0x60),
-        *(float *)(state + 0x24), *(float *)(state + 0x38), *(float *)(state + 0x4C),
-        *(float *)(state + 0x60));
-    if (*(int *)(state + 0x9C) == 0) {
-        *(float *)(state + 0xB0) = math_step_spring_damper_clamped(state + 0x90, *(float *)(state + 0xB0),
-            *(float *)(state + 0x80), *(float *)(state + 0xA0), *(float *)(state + 0xA4),
-            *(float *)(state + 0xA8));
-        *(float *)(focus + 4) = math_step_spring_damper_clamped(state + 0x94, *(float *)(focus + 4),
-            *(float *)(state + 0x84), *(float *)(state + 0xA0), *(float *)(state + 0xA4),
-            *(float *)(state + 0xA8));
-        *(float *)(focus + 8) = math_step_spring_damper_clamped(state + 0x98, *(float *)(focus + 8),
-            *(float *)(state + 0x88), *(float *)(state + 0xA0), *(float *)(state + 0xA4),
-            *(float *)(state + 0xA8));
+        FastAddRotations(*(float *)(focus + 0x18), state->goal[0]),
+        state->stiffness[0], state->damping[0], state->max_speed[0]);
+    *(float *)(object + 0x54) = math_step_spring_damper_stored(&state->vel[1], *(float *)(object + 0x54),
+        state->goal[1], state->stiffness[1], state->damping[1],
+        state->max_speed[1]);
+    *(float *)(object + 0x58) = math_step_spring_damper_clamped(&state->vel[2], *(float *)(object + 0x58),
+        state->goal[2], state->stiffness[2], state->damping[2],
+        state->max_speed[2]);
+    *(float *)(object + 0x5C) = math_step_spring_damper_stored(&state->vel[3], *(float *)(object + 0x5C),
+        state->goal[3], state->stiffness[3], state->damping[3],
+        state->max_speed[3]);
+    *(float *)(object + 0x60) = math_step_spring_damper_stored(&state->vel[4], *(float *)(object + 0x60),
+        state->goal[4], state->stiffness[4], state->damping[4],
+        state->max_speed[4]);
+    if (state->origin_snap == 0) {
+        state->origin.pos[0] = math_step_spring_damper_clamped(state->origin_vel, state->origin.pos[0],
+            state->origin_goal[0], state->origin_stiffness, state->origin_damping,
+            state->origin_max_speed);
+        *(float *)(focus + 4) = math_step_spring_damper_clamped(&state->origin_vel[1], *(float *)(focus + 4),
+            state->origin_goal[1], state->origin_stiffness, state->origin_damping,
+            state->origin_max_speed);
+        *(float *)(focus + 8) = math_step_spring_damper_clamped(&state->origin_vel[2], *(float *)(focus + 8),
+            state->origin_goal[2], state->origin_stiffness, state->origin_damping,
+            state->origin_max_speed);
     } else {
-        qcopy_nc(focus, state + 0x80);
+        qcopy_nc(focus, state->origin_goal);
     }
     if (g_hero_locked_flag[0] && *(char **)(focus + 0x44)) {
         char *owner;
@@ -82,7 +77,7 @@ void cam_step_toward_goal(char *object)
         vec_rotate_by_quaternion(object + 0x20, object + 0x20, rotation);
     } else {
         vec_spherical_to_vector(object + 0x30, object + 0x50, focus);
-        *(float *)(object + 0x40) = *(float *)(state + 0xAC);
+        *(float *)(object + 0x40) = state->roll;
         *(float *)(object + 0x44) = FastAddRotations(*(float *)(object + 0x54),
                                                   *(float *)(object + 0x5C));
         *(float *)(object + 0x48) = FastAddRotations(3.1415927f, *(float *)(object + 0x50));

@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
 /* Looks the object up in the 0x30 five-word entries at +0x4B40 of D_0014FB540; when it is
    there and D_L00_001A9670 is -1, calls func_002FC3C0(1) and hands the object, the short at
    D_00152CE4 and the argument to func_002946C0. Returns 0 only when the entry is found but
@@ -11,7 +12,6 @@ extern int g_menu_toc_pending_entry __attribute__((sda));
 
 extern short g_load_entry_index[];
 
-extern void gfx_wait_for_dma_status_bits(int);
 
 extern void load_cached_moby_class(int, int, int);
 

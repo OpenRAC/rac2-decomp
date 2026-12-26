@@ -1,13 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/camera.h"
+
 #include "pvars/homing_bomb.h"
 #include "pvars/siberius_beam.h"
 #include "pvars/siberius_ship.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
 
 extern f32 g_boss_cam_distance __attribute__((sda));
 
@@ -24,8 +23,6 @@ extern f32 g_bomb_scale __attribute__((sda));
 
 
 /* Seeds the two shared field defaults, then fills the 0x450 record once. */
-extern void follow_camera_set_distance(s32, f32, f32);
-extern void follow_camera_set_height(f32, f32);
 extern u8 *cam_alloc_override_slot_pal(s32);
 
 typedef struct { f32 x, y; u8 pad08[0x2C]; u32 color; } Effect;

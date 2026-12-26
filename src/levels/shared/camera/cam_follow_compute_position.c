@@ -1,6 +1,8 @@
-#include "names.h"
-/* Follow-camera state (object +0x70, +0x60): the 0x74 and per-state cases, with the offset from the target. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
+/* Follow-camera state (object +0x70, +0x60): the 0x74 and per-state cases, with the offset from the target. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -28,15 +30,7 @@ typedef struct {
     s16 hEC;
     s16 hEE;
 } Ctl;
-extern int coll_test_point(void *, int, void *, float);
 extern int FastDecTimer(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float FastVecLength(void *);
 extern void hero_copy_vector_to_out(void *, void *);
 extern int cam_resolve_position(void *, int);
 extern float cam_compute_signed_angle_to_point(void *, float);

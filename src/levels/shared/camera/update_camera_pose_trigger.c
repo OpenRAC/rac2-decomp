@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/animation.h"
 
 /* func_L01_00394240 has a unit of its own because it calls func_L01_00394148
    with the moby, which that function's (void) definition in L01_002A7248.c
@@ -12,7 +18,7 @@
 typedef struct { Vec4 forward[4]; Vec4 inverse[4]; } MotionPath;
 extern MotionPath *g_swamp_patrol_positions[] __attribute__((sda));
 extern char g_camera_l01_position[];
-extern void part_flash_matching_things(void *); /* the parameter is unused */
+extern void cutscene_scale_big_heads(void *); /* the parameter is unused */
 
 typedef struct {
     VecQuad position, rotation;
@@ -37,25 +43,14 @@ extern struct {
 extern int g_camera_reset_flag NOT_SDA;
 extern char g_str_moby_debug_format[];
 extern void STUB_printf(void *, int, int);
-extern void DeleteMoby(void *);
-extern int IsPointInCuboid(void *, int);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
-extern void SetCamera5Pose(void *, void *, int, int, int);
-extern int flag_is_third_pending_set(void *);
-extern int fast_dec_word_timer(void *);
-extern void cam_set_mode_state(int);
 extern void ref_L01_00394240_01(int);
-extern void object_copy_vector_to_selected(void *);
-extern void cam_set_state_rotation(void *);
-extern void moby_mark_table_entry_flagged(int);
-extern void level_capture_checkpoint_state(void *, void *);
 /* Updates a camera trigger object: when the hero enters its zone it switches to a set camera for a while, then gives control back. */
 void UpdateCameraPoseTrigger(CamMoby *moby)
 {
     CamVars *vars = moby->vars;
     VecQuad position, rotation;
     int save_nibble;
-    part_flash_matching_things(moby);
+    cutscene_scale_big_heads(moby);
     switch (moby->state) {
     case 0:
         if (vars->requireEnabled && (g_moby_group_flags[moby->index + (ref_L01_00394240_00 << 4)] & 0x80)) {
@@ -80,11 +75,11 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
                 break;
             }
         }
-        if ((IsPointInCuboid(&g_hero.motion, vars->trigger) || moby->active == 1) &&
+        if ((IsPointInCuboid(g_hero.motion.pos, vars->trigger) || moby->active == 1) &&
             (!vars->requireHero || g_hero.grounded_frames)) {
             qcopy(&position, g_camera_l01_position);
             qcopy(&rotation, g_camera_l01_position + 16);
-            if (vars->source == -1) hero_reset_position_and_direction(&g_hero.motion, g_hero.motion.rot, 0x6F, 1);
+            if (vars->source == -1) hero_reset_position_and_direction(g_hero.motion.pos, g_hero.motion.rot, 0x6F, 1);
             else hero_reset_position_and_direction(&g_swamp_patrol_positions[0][vars->source].forward[3],
                                   &g_swamp_patrol_positions[0][vars->source].inverse[3], 0x6F, 1);
             if (vars->mode) SetCamera5Pose(&position, &rotation, 2, vars->parameter, 0);
@@ -99,11 +94,11 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
             qcopy(&vars->rotation, &base[camera].inverse[3]); }
         }
         if (g_current_map_index[0] == 19 &&
-            (IsPointInCuboid(&g_hero.motion, vars->trigger) || moby->active == 1 || flag_is_third_pending_set(moby)) &&
+            (IsPointInCuboid(g_hero.motion.pos, vars->trigger) || moby->active == 1 || flag_is_third_pending_set(moby)) &&
             (!vars->requireHero || g_hero.grounded_frames)) {
             qcopy(&position, g_camera_l01_position);
             qcopy(&rotation, g_camera_l01_position + 16);
-            if (vars->source == -1) hero_reset_position_and_direction(&g_hero.motion, g_hero.motion.rot, 0x6F, 1);
+            if (vars->source == -1) hero_reset_position_and_direction(g_hero.motion.pos, g_hero.motion.rot, 0x6F, 1);
             else hero_reset_position_and_direction(&g_swamp_patrol_positions[0][vars->source].forward[3],
                                   &g_swamp_patrol_positions[0][vars->source].inverse[3], 0x6F, 1);
             if (vars->mode) SetCamera5Pose(&position, &rotation, 2, vars->parameter, 0);

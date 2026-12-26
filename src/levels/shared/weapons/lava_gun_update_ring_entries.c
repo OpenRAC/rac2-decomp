@@ -1,7 +1,6 @@
-#include "names.h"
+#include "common.h"
 /* Per-frame step over a ring of 35 entries of 0x40 bytes: now and then hands one entry to a
    helper, and now and then fires a second helper on it. */
-#include "common.h"
 #include "pvars/damosel_lava_gun.h"
 #include "structs/moby.h"
 

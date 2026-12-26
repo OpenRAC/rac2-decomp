@@ -5,6 +5,11 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/particles.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/render.h"
+#include "game/audio.h"
 
 /* func_PAL_L00_00391958 lives in L00_00391958-g8.c. */
 
@@ -14,8 +19,6 @@ extern void vec_random_direction(float *, float, float);
 extern void FastVecAdd(void *, void *, void *), vec_clear_128(VecQuad *);
 extern float math_random_float_range(float, float);
 extern int FastTweenColor(int, int, float), FloatToInt(float);
-extern void gravity_offset_position(void *, float *, float *, float);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 /* func_PAL_L00_00392250, the PAL copy of func_L00_0038F178: the same C, where the kind, duration and size take the 50 Hz scale, 0.016666668f becomes 0.020000001f and 0.0011111111f becomes 0.0016000001f. */
 void part_emit_sparkle_pal(Moby *actor) {
     char *state = actor->pvars;
@@ -81,16 +84,12 @@ typedef struct {
     u8 pad24[8];
     f32 field2C;
 } NativeUpdate775View;
-extern void DeleteMoby(NativeUpdate775View *object);
 typedef struct { int color[4]; } ParticleUpdateColors;
 extern ParticleUpdateColors g_spark_particle_colors;
 extern float math_random_float_range(float, float);
 extern void vec_scale_to_length(void *, void *, float);
-extern int gfx_swap_packed_color_channels(int, int);
-extern char *part_spawn_scaling(void *, void *, int, int, int, int, int, int);
 extern float FastAddRotations(float, float);
 extern void FastVecAdd(void *, void *, void *);
-extern void moby_mix_on_inner_data(void *, void *, void *, float);
 extern float IntToFloat(int);
 extern int FastDecTimer(short *);
 
@@ -147,7 +146,6 @@ void spark_particle_update_pal(Moby *object)
 typedef struct { char pad00[0xA8]; unsigned short launches; char padAA[2]; unsigned int bestTime, mask; } LaunchStats;
 extern LaunchStats g_statistics_table;
 extern int g_game_l00_mode[] __attribute__((sda)), g_input_lock_state[] __attribute__((sda));
-extern PadState g_pad_state;
 extern unsigned int g_frame_counter __attribute__((section(".sdata")));
 extern unsigned int g_current_map_index[] __attribute__((sda));
 extern char *g_follow_camera_object;
@@ -156,7 +154,6 @@ extern float vec_length_xy(void *), fast_arc_tan(float, float);
 extern void vec_build_spherical_offset(float *, float, float, float), FastVecAdd(void *, void *, void *);
 extern void anim_start_blended_pal(void *, int, int, int), level_start_timed_object_once_pal(void);
 extern char *visibomb_create_missile_pal(char *, char *, float, float);
-extern int PlayMobySound(int, int, char *);
 /* Starts the tether when the shared input and movement gates permit it. */
 void visibomb_gun_update_pal(Moby *actor) {
     VisibombGunVars *state;

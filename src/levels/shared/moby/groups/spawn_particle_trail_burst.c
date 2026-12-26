@@ -1,18 +1,11 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 
 extern char g_camera_l00_position[];
-extern void FastVecSub(char *, char *, char *);
-extern float fast_arc_tan(float, float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern int math_random_int_below(int);
-extern int FloatToInt(float);
-extern float FastAddRotations(float, float);
-extern void vec_random_direction(float *, float, float);
-extern void *part_spawn_cloud(void *, void *, int, u32, int, int, float, float, float, float, float);
 extern void *part_spawn_ground_effect(float, void *, int, float, u32, int, int, void *, int, float);
 
 /* Fifteen particles thrown from the point, as in func_L00_003FC820, then five pairs of trail
@@ -32,7 +25,7 @@ void SpawnParticleTrailBurst(float *point)
     int sign;
     int i;
     int j;
-    char *effect;
+    Particle *effect;
 
     FastVecSub((char *)delta, g_camera_l00_position, (char *)point);
     base_angle = fast_arc_tan(delta[0], delta[1]);
@@ -62,10 +55,10 @@ void SpawnParticleTrailBurst(float *point)
         effect = part_spawn_ground_effect(trail_scale * 0.1f, position, 60, trail_scale,
                                0x7FFF1010, 0, sign, direction, 0, 0.003f);
         if (effect != 0)
-            effect[9] = FloatToInt(4.0f) + 112;
+            effect->draw_range = FloatToInt(4.0f) + 112;
         effect = part_spawn_ground_effect(trail_scale * 0.05f, position, 60, trail_scale * 0.5f,
                                0x7F7F7F7F, 1, -sign, direction, 0, 0.003f);
         if (effect != 0)
-            effect[9] = FloatToInt(4.0f) + 112;
+            effect->draw_range = FloatToInt(4.0f) + 112;
     }
 }

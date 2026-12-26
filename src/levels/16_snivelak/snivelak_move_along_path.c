@@ -1,17 +1,13 @@
 #include "common.h"
 #include "pvars/snivelak.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern u8 *g_path_l16_table[];
 extern float g_snivelak_path_move_speed __attribute__((sda));
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void math_approach_target_with_braking(float *, float, float, float, float);
-extern float fast_arc_tan(float, float);
 /* The callee explicitly returns the updated rate (or angular difference) in f0. */
 extern float math_approach_target_with_direction_mode(float *, float *, int, float, float, float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 /* EE EABI uses independent GPR/FP argument banks. This interleaving preserves
  * object, bone, mode, first, second, third in a0-a3/t0-t1 and x, y, z in f12-f14.
  * Native ports must reconcile this declaration with the canonical callee API. */

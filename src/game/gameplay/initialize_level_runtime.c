@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 /* func_002EAB18: sets up a level after its archive is read: resets the engine
  * and class tables, decompresses the archive, uploads textures, registers the
@@ -85,7 +87,6 @@ extern int g_scene_sound_block_e[] __attribute__((sda));
 extern int g_transition_matrix_init[] SDATA(D_001ABEC0);
 
 extern char g_copy_setup_data[];
-extern SoundVoices g_sound_state;
 extern char g_tex_block_reloc_state[];
 extern char g_guard_word_block[];
 extern char g_light_environment[], g_dynamic_lights[], g_dynamic_light_states[];
@@ -103,9 +104,6 @@ extern void FadeToBlack(), UploadTextureImages(), RelocateSkyDefinition(), load_
 extern void FastMemZero16(), FastMemCopy(), moby_init_instance(), counter_clear_group(), load_init_random_scene();
 extern int fast_decompress(), log2dim();
 extern int load_read_disc_sectors_blocking(int, int, int);
-extern int snd_CheckLoadInProgress(int);
-extern void snd_ResolveBankXREFS(void);
-extern void FlushCache(int);
 extern void load_copy_header_relocate_pointers(void *, void *);
 extern void gfx_load_texture_upload_params(void *, int);
 extern void tex_rebase_pack_fill_ranges(void *, int, void *, int);

@@ -1,11 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
 
 extern int g_moby_tex_dma_cursor[] __attribute__((sda));
 extern int g_moby_tex_reserved_tag[] __attribute__((sda));
 extern int g_moby_tex_vram_cursor[1] __attribute__((sda));
 extern void upload_used_moby_textures(int);
-extern void gfx_append_vu1_preset_a(void);
 extern char g_water_vu_program[];
 extern unsigned short g_water_vu_data_size[];
 extern char g_str_dma_boot_data[];
@@ -19,9 +18,6 @@ extern int g_moby_setup_packet_limit[] __attribute__((sda));
 extern int g_moby_setup_upload_result[] __attribute__((sda));
 extern int g_vram_cursor;
 extern int g_vram_frame_base;
-extern void VU1_addDataRef(unsigned int, unsigned int);
-extern void gfx_start_dma_channel0_and_wait(int);
-extern void VU1_addGSregister(unsigned int, unsigned long long);
 
 /* Splice texture uploads into the DMA chain using NEXT tags. The integer
  * cursor advances before publication while the original tag remains saved.

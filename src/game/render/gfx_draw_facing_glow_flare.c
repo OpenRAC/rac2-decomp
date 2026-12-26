@@ -1,4 +1,7 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
 
 typedef struct {
     char pad_000[0x140];
@@ -8,14 +11,6 @@ typedef struct {
 extern State g_active_camera;
 extern void gfx_init_large_quad_packet(char *p);
 extern long long func_0027C878_1(int id);
-extern float fast_arc_tan(float x, float y);
-extern float vec_distance_xy(void *a, void *b);
-extern float math_random_angle(void);
-extern void euler_to_matrix(void *dst, void *src);
-extern void FastVecSub(void *dst, void *a, void *b);
-extern void vec_scale_to_length(void *dst, void *src, float scale);
-extern void FastVecScale(void *dst, void *src, float scale);
-extern void draw_world_quad(void *dst, void *src, int flag);
 
 /* Draws a two-layer glowing flare at a position, turned to face the camera. The second layer is half the size of the first. */
 void gfx_draw_facing_glow_flare(char *unused, char *pos, int color, int first, int second, float scale)

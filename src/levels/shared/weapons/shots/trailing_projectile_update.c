@@ -1,31 +1,28 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/trailing_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 extern VecQuad g_projectile_pos_scratch;
 /* Retail holds this table base and reads its texture pointer at+0x184. */
 extern unsigned char g_part_tex_l05_by_type[];
-extern void FastVecAdd(char *, char *, char *);
-extern int fast_dec_word_timer(int *);
-extern int GetCollHitMaterial(void);
 /* Bank contract matches the qualified declaration in 00274128.c:142 and Barlow 00422240.
  * Original C parameter order is unknown; a0/a1/a2/f12 inputs are unchanged. */
 extern int coll_test_point(char *, int, float, char *);
 extern int CollLine(void *, void *, int, void *, void *);
 extern void moby_explode_damage_nearby(char *);
-extern void DeleteMoby(void *);
-extern void FastVecSub(char *, char *, char *);
-extern void FastVecScale(char *, char *, float);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern char *part_spawn_trailing_spark(char *, char *, unsigned int, unsigned int, int, int, float);
 
 /* Move a directed effect, resolve contact and leave paired trail particles. */
 void trailing_projectile_update(Moby *object) {
     struct { VecQuad previous, point, step, velocity; } local;
     TrailingProjectileVars *state = object->pvars;
-    char *particle;
+    Particle *particle;
     unsigned char *textures;
     float size, limit, first, second;
     int i, contact;
@@ -65,9 +62,9 @@ trail:
         second = math_random_angle();
         vec_build_spherical_offset((float *)&local.velocity, 0.012500001f, first, second);
         particle = part_spawn_trailing_spark((char *)&local.point, (char *)&local.velocity, 0x4FFF0000, 0x1FFF0000, 10, 1, 80000.0f);
-        if (particle) particle[2] = (*(unsigned char **)(textures + 0x184))[7];
+        if (particle) particle->texture = (*(unsigned char **)(textures + 0x184))[7];
         particle = part_spawn_trailing_spark((char *)&local.point, (char *)&local.velocity, 0x4FFF1010, 0x1FFF1010, 10, 1, 60000.0f);
-        if (particle) particle[2] = (*(unsigned char **)(textures + 0x184))[7];
+        if (particle) particle->texture = (*(unsigned char **)(textures + 0x184))[7];
         i--;
     } while (i >= 0);
 }

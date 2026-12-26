@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "pvars/muckdweller.h"
 #include "structs/moby.h"
 extern void muckdweller_mark_nearby_objects(u8 *, void *, void *);

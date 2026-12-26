@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef struct { char *objects[2]; char pad08[8]; VecQuad positions[2]; VecQuad velocity[2]; char pad50[0x18]; int seed; } PairState;
@@ -9,9 +10,6 @@ extern VecQuad g_pair_game_effect_positions[2] SDATA(D_L00_001AFA50);
 extern float g_pair_game_effect_rates[2] __attribute__((sda));
 extern float g_pair_game_effect_scales[2] SDATA(D_L00_001AFA90);
 extern int g_pair_game_effect_materials[2] SDATA(D_L00_001AFA98);
-extern int math_random_int_below(int);
-extern void moby_init_child_from_parent(char *,int);
-extern void moby_set_light_color(char *,int);
 
 /* Creates the two paired objects and gives them their starting positions and speeds. Returns 1 if
  * both were created. (PAL: 50 Hz timings) */

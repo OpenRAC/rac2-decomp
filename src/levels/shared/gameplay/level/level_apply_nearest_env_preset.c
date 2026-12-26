@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 extern int g_env_preset_count __attribute__((section(".sdata")));
 typedef struct {
@@ -14,15 +16,12 @@ typedef struct {
     unsigned short reserved;
 } EnvironmentPreset;
 extern EnvironmentPreset *g_env_preset_table __attribute__((section(".sdata")));
-extern SoundVoices g_sound_state;
 extern unsigned char g_fog_color_r[] __attribute__((section(".sdata"))), g_fog_color_g[] __attribute__((section(".sdata"))), g_fog_color_b[] __attribute__((section(".sdata")));
 extern float g_fog_near __attribute__((section(".sdata"))), g_fog_far __attribute__((section(".sdata"))), g_fog_near_intensity __attribute__((section(".sdata")));
 extern float g_fog_far_intensity __attribute__((section(".sdata")));
-extern void FastVecSub(void *, void *, void *);
 extern float func_L00_002EE290(void *);
 extern void func_L00_00312098(void *, int, int, int, int);
 extern void snd_start_music_stream_no_loop(int, int, int);
-extern void gfx_apply_display_config(void);
 
 /* Applies the nearest preset within range, including its music and fog settings. */
 void level_apply_nearest_env_preset(Moby *object)
@@ -79,7 +78,7 @@ void level_apply_nearest_env_preset(Moby *object)
             }
             g_fog_near_intensity = row->nearIntensity;
             g_fog_far_intensity = row->farIntensity;
-            gfx_apply_display_config();
+            gfx_update_fog();
         }
     }
 }

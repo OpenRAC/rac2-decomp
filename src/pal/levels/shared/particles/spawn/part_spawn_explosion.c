@@ -2,6 +2,10 @@
 #include "structs/vector.h"
 #include "structs/camera.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 /* func_PAL_L13_004175B8, the PAL copy of func_L13_00412C18: the same C, where the
  * frame counts are scaled to 50 Hz and the per-frame rates grow by 6/5 (36/25 for
@@ -17,24 +21,6 @@ typedef struct Cam_00435CE8 Cam_00435CE8;
 extern CameraSystem g_camera_l13_state;
 extern u8 *g_part_tex_l13_by_type[] NOT_SDA;
 /* Integer and FP arguments retain their respective EE ABI bank order. */
-extern u8 *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern float fast_arc_tan(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern u8 *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
-extern void FastVecScale(void *, void *, float);
-extern void math_build_axis_angle_quat(void *, int, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern u8 *part_spawn_trail_2(void *, void *, int, float);
-extern char *part_spawn_shockwave_ring(void *, void *, void *, int, int, int, int, int, float);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
-                         float, float, float, float, int, float, int, int, int, int, int);
-extern void vec_build_spherical_offset(float *, float, float, float);
 typedef struct BurstPayload {
     u8 pad00[4];
     int kind;
@@ -51,7 +37,6 @@ typedef struct BurstParticle {
     BurstPayload payload;
 } BurstParticle;
 extern u8 *SpawnSpinningSparkParticle(void *, float, float, int, void *, int, float, float, int);
-extern float IntToFloat(int);
 typedef struct BurstSettings {
     u8 pad00[0x14];
     float scale;

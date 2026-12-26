@@ -2,13 +2,10 @@
 #include "pvars/siberius_group_entity.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
-extern int FloatToInt(float);
-extern void moby_set_state(char *, int, int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(char *);
-extern int PlayMobySound(int, int, char *);
-extern int moby_apply_damage_to_object(char *, void *, int);
 extern void entity_set_group_alert_a(char *);
 extern void entity_handle_death_or_respawn(char *);
 extern void entity_follow_platform(char *);
@@ -20,7 +17,6 @@ extern float g_group_entity_accel_step __attribute__((sda));
 extern float g_group_entity_speed_limit __attribute__((sda));
 extern char g_hero_position_block[];
 /* The sound slots, 0x70 bytes each. */
-extern SoundVoices g_sound_state;
 
 /* In state 0, set up the object's state block (offsets in ascending order, with +0x98 first and
    +0x30 last, as retail's store schedule requires). Then: within 24 units of D_L07_001B9200 while

@@ -1,14 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/math.h"
+
 #include "pvars/notak_path_gunner.h"
 #include "structs/moby.h"
 
-extern int fast_dec_word_timer(char *);
-extern int math_random_int_below(int);
-extern int FloatToInt(float);
 extern void gfx_update_color_fade_pal(char *, char *);
-extern int math_random_int_range(int, int);
 extern char *part_spawn_spinning_spark_pal(char *, float, float, float, int, char *, float, unsigned int, int);
 
 /* func_L06_0041FC58 is matched in its own unit, src/levels/06_notak/actor_find_path_area_point.c (-frac2-qcopy -frac2-qcopy-barrier). */
@@ -19,7 +17,8 @@ void actor_tick_timers_spawn_dust_pal(Moby *obj)
     NotakPathGunnerVars *data = obj->pvars;
     float velocity[4], position[4];
     int count;
-    unsigned char *first, *particle;
+    unsigned char *first;
+    Particle *particle;
     gfx_update_color_fade_pal(obj, (char *)data + 0x50);
     if (obj->command) {
         obj->command = 0;
@@ -64,10 +63,10 @@ void actor_tick_timers_spawn_dust_pal(Moby *obj)
     particle = part_spawn_spinning_spark_pal((char *)position, .05f, 1, .97f, 16, (char *)velocity, 157500, 0x8FFFFFFF, 0);
     if (particle) {
         unsigned char *state;
-        state = particle + 0x20;
-        particle[9] = FloatToInt(4) + 0x70;
-        *(short *)(particle + 0xA) = 19;
-        particle[8] = math_random_int_below(255);
+        state = particle->data;
+        particle->draw_range = FloatToInt(4) + 0x70;
+        particle->timer = 19;
+        particle->spin = math_random_int_below(255);
         *(int *)(state + 4) = 2;
         state[0xA] = 0x8F;
         state[0xB] = first[0xA];

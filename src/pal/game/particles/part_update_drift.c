@@ -1,7 +1,7 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 struct DriftParameters {
     float velocity[3];
     unsigned int color;
@@ -18,13 +18,6 @@ struct DriftParticle {
     float position[4];
     struct DriftParameters parameters;
 };
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int FastTweenColor(int, int, float);
-extern void vec_transform_or_copy(char *, char *);
-extern float math_square(float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int FastDecTimer(char *);
 extern void part_kill(char *);
 

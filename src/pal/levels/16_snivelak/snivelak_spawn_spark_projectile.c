@@ -1,11 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/homing_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void euler_rotation_basis(void *, void *);
-extern float math_random_float_range(float, float);
 extern u8 *part_spawn_ground_effect(void *, s32, s32, s32, s32, void *, float, float, float, s32);
 extern float g_snivelak_spark_value __attribute__((sda));
 extern s32 g_snivelak_spark_part_id_a __attribute__((sda));

@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/ui.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "structs/pad.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -38,7 +42,6 @@ typedef struct {
     int x14;
 } Global;
 extern Scene g_scene_playback_state;
-extern PadState g_pad_state;
 #define INPUT ((Input *)D_00138180)
 extern char g_scene_music_state[];
 extern Moby *g_transition_effect_list;
@@ -48,20 +51,13 @@ extern int g_current_map_index MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_requested_game_mode MACRO_ADDR;
 extern float g_screen_fade MACRO_ADDR;
-extern void game_reset_frame_counters(void);
 extern void scene_update_backdrop_quads(void);
-extern int snd_resume_music_stream(void);
 extern s16 snd_pump_music_and_disc_read_pal(int);
 extern void moby_spawn_model_parts(void);
 extern int scene_load_chunk_data_pal(int);
 extern int cutscene_apply_camera_key_pal(void);
-extern void update_moby_animation_state(void *);
-extern float IntToFloat(int);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void update_equipment_pieces_pal(void *);
 extern void render_environment_mapped_object_pal(void);
-extern void gfx_register_overlay_draw_callback(void *, void *);
 extern void func_002A0F48(void *);
 extern void stub_empty_16(void *, int);
 extern s32 UpdateSoundVoices_pal(void);

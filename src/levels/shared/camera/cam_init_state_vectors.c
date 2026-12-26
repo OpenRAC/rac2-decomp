@@ -2,14 +2,10 @@
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 extern char g_camera_move_state[];
 extern int cam_resolve_position(void *, int);
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_clear_128(void *);
 /* Projects the direction onto the fixed axes and initializes the linked vectors. */
 void cam_init_state_vectors(Camera *self)
 {

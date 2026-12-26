@@ -1,61 +1,50 @@
-#include "include_asm.h"
-
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/render.h"
+#include "game/moby.h"
 extern int g_ground_check_inhibit __attribute__((sda)), g_hero_effect_inhibit;
 extern unsigned int g_pad_pressed_flags __attribute__((section(".data")));
 extern float g_camera_eye_state[];
 #define CAMERA_BASIS (&D_001B5340[0x230 / 4])
-extern void FastVecScale(void *,void *,float);
-extern void gravity_get_up_direction(char *,char *,int);
-extern unsigned int stub_empty_8(int,int);
-extern void vec_scale_to_length(void *,void *,float);
-extern float FastVecDot(void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecCross(void *,void *,void *);
 extern float FastSin(float), FastCos(float);
-extern void quaternion_to_rotation_basis(void *,void *);
-extern void multiply_matrix3x3(void *,void *,void *);
-extern float FastVecLength(void *);
-extern float math_ease_out_quad(float);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern char *moby_get_private_value_0(u8 *);
 
-/* Works out the launch velocity that carries a thrown object from origin to the aimed target (v2.00 copy). */
-void CalculateAimedLaunchVelocity_us2(Vec4 *output, Vec4 *origin, char *target_object,
+/* Works out the launch velocity to throw something from a start point to a target (or where the player aims). */
+void CalculateAimedLaunchVelocity_us2(Vec4 *output, Vec4 *origin, Moby *targetObject,
                    float minimum, float maximum,
-                   float speed, float acceleration, char *source_object)
+                   float speed, float acceleration, Moby *sourceObject)
 {
     Vec4 projected, temporary, normal, target;
-    Vec4 displacement, correction, origin_projection, target_projection;
-    Vec4 gravity, working, source_position;
-    float source_basis[12];
+    Vec4 displacement, correction, originProjection, targetProjection;
+    Vec4 gravity, working, sourcePosition;
+    float sourceBasis[12];
     Vec4 quaternion, axis, forward;
-    float oriented_basis[12], rotation[12];
-    Vec4 test_vector;
-    float duration, reciprocal, angle, projection, plane_offset, factor, reach;
-    float *target_data;
-    if(source_object) {
-        qcopy(&source_position,source_object+0x10);
-        qcopy(source_basis+0,source_object+0xc0);
-        qcopy(source_basis+4,source_object+0xd0);
-        qcopy(source_basis+8,source_object+0xe0);
+    float orientedBasis[12], rotation[12];
+    Vec4 testVector;
+    float duration, reciprocal, angle, projection, planeOffset, factor, reach;
+    float *targetData;
+    if(sourceObject) {
+        qcopy(&sourcePosition,sourceObject->position);
+        qcopy(sourceBasis+0,sourceObject->rot_rows);
+        qcopy(sourceBasis+4,sourceObject->rot_rows[1]);
+        qcopy(sourceBasis+8,sourceObject->rot_rows[2]);
     } else {
-        char *hero_object=g_hero.moby;
-        qcopy(&source_position,hero_object+0x10);
-        qcopy(source_basis+0,g_hero.basis);
-        qcopy(source_basis+4,g_hero.basis[1]);
-        qcopy(source_basis+8,g_hero.basis[2]);
+        char *heroObject=g_hero.moby;
+        qcopy(&sourcePosition,heroObject+0x10);
+        qcopy(sourceBasis+0,g_hero.basis);
+        qcopy(sourceBasis+4,g_hero.basis[1]);
+        qcopy(sourceBasis+8,g_hero.basis[2]);
     }
     output->f[0]=1.0f; output->f[1]=0.0f; output->f[2]=0.0f; output->f[3]=0.0f;
     if(g_hero.magnet_mode!=0 && g_hero_effect_inhibit==0)
         FastVecScale(&normal,g_hero.moby->rot_rows[2],-1.0f);
-    else gravity_get_up_direction((char *)&source_position,(char *)&normal,0);
+    else gravity_get_up_direction((char *)&sourcePosition,(char *)&normal,0);
     reach=maximum;
-    if(!target_object) {
+    if(!targetObject) {
         if(g_hero.state.current==HERO_STATE_LOOK) stub_empty_8(29,1);
         if((g_pad_pressed_flags&4)!=0 && g_hero.item_use_locked==0) {
             vec_scale_to_length(&forward,CAMERA_BASIS,1.0f);
@@ -68,40 +57,40 @@ void CalculateAimedLaunchVelocity_us2(Vec4 *output, Vec4 *origin, char *target_o
             FastVecScale(&quaternion,&axis,FastSin(angle));
             quaternion.f[3]=FastCos(angle);
             quaternion_to_rotation_basis(&quaternion,rotation);
-            multiply_matrix3x3(oriented_basis,rotation,CAMERA_BASIS);
-            plane_offset=-FastVecDot(&source_position,&normal);
-            vec_scale_to_length(&test_vector,CAMERA_BASIS,1.0f);
-            projection=FastVecDot(&normal,&test_vector);
+            multiply_matrix3x3(orientedBasis,rotation,CAMERA_BASIS);
+            planeOffset=-FastVecDot(&sourcePosition,&normal);
+            vec_scale_to_length(&testVector,CAMERA_BASIS,1.0f);
+            projection=FastVecDot(&normal,&testVector);
             if(projection>0.0f) {
-                factor=(FastVecDot(&normal,g_camera_eye_state)+plane_offset)/projection;
-                FastVecScale(&test_vector,&test_vector,factor);
-                FastVecSub(&test_vector,g_camera_eye_state,&test_vector);
-                FastVecSub(&test_vector,&test_vector,g_camera_eye_state);
-                FastVecScale(&temporary,&normal,FastVecDot(&test_vector,&normal));
-                FastVecSub(&projected,&test_vector,&temporary);
+                factor=(FastVecDot(&normal,g_camera_eye_state)+planeOffset)/projection;
+                FastVecScale(&testVector,&testVector,factor);
+                FastVecSub(&testVector,g_camera_eye_state,&testVector);
+                FastVecSub(&testVector,&testVector,g_camera_eye_state);
+                FastVecScale(&temporary,&normal,FastVecDot(&testVector,&normal));
+                FastVecSub(&projected,&testVector,&temporary);
                 reach=FastVecLength(&projected);
                 if(maximum<reach) reach=maximum;
                 else if(reach<minimum) reach=minimum;
             }
             reach=maximum*math_ease_out_quad(reach/maximum);
-            matrix_mul_vec3(output,output,oriented_basis);
+            matrix_mul_vec3(output,output,orientedBasis);
         } else {
-            matrix_mul_vec3(output,output,source_basis);
+            matrix_mul_vec3(output,output,sourceBasis);
         }
         vec_scale_to_length(output,output,reach);
-        FastVecAdd(&target,output,&source_position);
+        FastVecAdd(&target,output,&sourcePosition);
     } else {
-        if((unsigned)(*(unsigned short *)(target_object+0xaa)-0xa8d)<=1 &&
-            (target_data=(float *)moby_get_private_value_0((u8 *)target_object))!=0 && target_data[0]>0.0f) {
+        if((unsigned)(*(unsigned short *)(((char *)targetObject)+0xaa)-0xa8d /* Swamp Monster I Arm or Eye */)<=1 &&
+            (targetData=(float *)moby_get_target_info((u8 *)targetObject))!=0 && targetData[0]>0.0f) {
             if(g_ground_check_inhibit!=0 || g_hero.magnet_mode!=0) {
-                FastVecScale(&quaternion,target_object+0xe0,target_data[4]);
-                FastVecAdd(&target,target_object+0x10,&quaternion);
+                FastVecScale(&quaternion,targetObject->rot_rows[2],targetData[4]);
+                FastVecAdd(&target,targetObject->position,&quaternion);
             } else {
-                qcopy(&target,target_object+0x10);
-                target.f[2]+=target_data[4];
+                qcopy(&target,targetObject->position);
+                target.f[2]+=targetData[4];
             }
         } else {
-            qcopy(&target,target_object+0x10);
+            qcopy(&target,targetObject->position);
         }
     }
     FastVecSub(&displacement,&target,origin);
@@ -112,11 +101,11 @@ void CalculateAimedLaunchVelocity_us2(Vec4 *output, Vec4 *origin, char *target_o
     duration=duration/speed;
     reciprocal=1.0f/duration;
     projection=FastVecDot(origin,&normal);
-    FastVecScale(&origin_projection,&normal,projection);
+    FastVecScale(&originProjection,&normal,projection);
     projection=FastVecDot(&target,&normal);
-    FastVecScale(&target_projection,&normal,projection);
+    FastVecScale(&targetProjection,&normal,projection);
     FastVecScale(&gravity,&normal,acceleration*(duration*duration)*0.5f);
-    FastVecSub(&working,&origin_projection,&target_projection);
+    FastVecSub(&working,&originProjection,&targetProjection);
     FastVecAdd(&working,&working,&gravity);
     FastVecScale(&working,&working,-1.0f);
     FastVecScale(&correction,&working,reciprocal);

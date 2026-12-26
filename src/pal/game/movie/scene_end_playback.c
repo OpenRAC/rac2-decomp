@@ -1,16 +1,16 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 
 extern char g_hero_moby_default[];
-extern void music_Unpause(void);
 extern void stub_empty_4(void);
 extern void stub_empty_9(int);
 extern void stub_empty_18(void);
-extern void stub_empty_14(char *, void *, int, int);
-extern void cam_set_transition_frames(float);
-extern void pad_clear_port_state(void);
-extern float FastAddRotations(float, float);
 
 /* Ends the scene and starts the closing transition. */
 void scene_end_playback_pal(void) {

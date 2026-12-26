@@ -11,7 +11,6 @@ typedef struct { char pad[0x52fc]; int base; SoundEntry entries[1]; } SoundTable
 
 
 
-extern MusicStreamState g_music_state;
 
 extern int g_copy_setup_data[];
 

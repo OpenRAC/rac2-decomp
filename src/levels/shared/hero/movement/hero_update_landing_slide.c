@@ -1,25 +1,14 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
-
-extern void hero_resolve_stick_direction(int arg0, float arg1);
-
-extern float hero_get_direction_angle_delta(char *arg0, int arg1);
-
-extern float fast_subtract_rotations(float arg0, float arg1);
-
-extern float FastDiffRots(float arg0, float arg1);
-
-
-
-
-
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 extern float math_spring_float_to_goal(f32 *a, f32 *b, f32 c, f32 d, f32 e, f32 f);
 
 extern f32 func_00282C48_1(f32 v);
 
-extern f32 ApproachValue(f32 *p, f32 v, f32 w);
 
 #ifndef RAC2_T_RES_F458C670E
 #define RAC2_T_RES_F458C670E
@@ -29,21 +18,10 @@ extern f32 ApproachValue(f32 *p, f32 v, f32 w);
 extern void func_0029F338_5(int);
 
 
-extern float FastVecLength(char *arg0);
-
-extern float vec_distance_xy(char *arg0, char *arg1);
-
-extern float fast_arc_tan(float arg0, float arg1);
-
-extern float FastCos(float arg0);
-
-extern float FastSin(float arg0);
-
 typedef struct S {
     char pad[52];
     unsigned short flags;
 } S;
-
 
 
 /* Walks the resident player block: when the player is moving, has a short range and a
@@ -144,9 +122,6 @@ int hero_classify_input_direction(void)
 /* func_L00_002C40C0 is built in its dedicated G8 unit, L00_002C2DE8-select-g8.c. */
 
 
-
-extern s32 hero_l00_set_move_state(int a0, int a1);
-
 /* Picks the variant of the shared loader the current game state selects. */
 void hero_start_loader_state(int useAlternate)
 {
@@ -162,7 +137,6 @@ void hero_start_loader_state(int useAlternate)
     }
 }
 
-extern void cancel_hero_item_animation(void);
 
 /* Gates the level transition on the shared block: the state word must be 0, 2 or 3, the byte at
  * +0x22B8 non-zero, the counter at +0x1D8 below 6 and the timer at +0x24B8 below 0.7. */
@@ -242,7 +216,6 @@ void hero_update_height_offset(void)
         + g_hero.surface_bob;
 }
 
-extern int PadPressedWithin(int, int, int *);
 
 extern int hero_get_step_offset_from_direction(void);
 

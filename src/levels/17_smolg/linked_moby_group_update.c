@@ -1,6 +1,9 @@
 #include "common.h"
 #include "pvars/smolg_linked_moby.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 /* func_L17_00420A50 has a unit of its own: it needs -ffast-math (config/cflags.txt),
  * and its state switch brings a jump table. The link scan counts with an upward
@@ -11,12 +14,8 @@ extern u8 *g_moby_l17_pool;
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u8 g_str_linked_group_debug_a[],g_str_linked_group_debug_b[],g_str_linked_group_debug_c[];
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 extern void STUB_printf(void *,...);
-extern int fast_dec_word_timer(void *);
 extern void coll_hit_mobys_inside_box_copy(void *,void *);
-extern void DeleteMoby(void *);
 typedef struct {int index;short uid;signed char state;u8 pad;} Link;
 /* Counts the linked objects that are still alive, copies position and turn from its
    target, and removes itself when it is finished (moby class 4869). */

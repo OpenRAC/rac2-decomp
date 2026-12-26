@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,7 +22,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/hero.h"
 
 extern s32 ref_L09_00406BF8_00(s8 *, s32);
@@ -36,7 +35,7 @@ s32 dobbo_check_hero_trigger(s32 trigger_id, s32 slot) {
     result_code = 0;
     triggered = 0;
     if (trigger_id != -1) {
-        if (ref_L09_00406BF8_00(&g_hero.motion, trigger_id) != 0) {
+        if (ref_L09_00406BF8_00(g_hero.motion.pos, trigger_id) != 0) {
             result_code = triggered;
             triggered = 1;
         } else {

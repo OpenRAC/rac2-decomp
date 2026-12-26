@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+
 #include "structs/ui_us2.h"
 
 /* Draws a right-aligned button hint text at a screen position that also moves in display mode 1.
@@ -9,9 +11,6 @@ extern float g_hud_scale[] __attribute__((sda));
 extern int g_hud_mode[] __attribute__((sda));
 extern void SetupGifPaging(long);
 extern void tab_screen_draw_2_call_us2(void);
-extern char *GetLocalizedString(s32);
-extern void text_draw_right_aligned_small(int, int, u64, u8 *, int);
-extern void DoGifPaging(void);
 
 static __inline__ int scaled_screen_coord(float value, float offset)
 {
@@ -36,7 +35,6 @@ int options_page_draw_us2(void)
 extern UiState *g_ui[] __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
-extern void menu_clear_counter(void);
 extern void tab_screen_set_tables_us2(char *, char *, char *, char *);
 extern void tab_screen_switch_tab_us2(char *, int);
 extern char g_help_rows[], g_options_rows[], g_special_rows[];
@@ -75,10 +73,8 @@ int save_prompts_update_us2(void) {
 }
 
 
-#include "common.h"
 extern void SetupGifPaging(long);
 extern void prompt_menu_panel_draw_us2(void);
-extern void DoGifPaging(void);
 
 /* Draws a menu page between the start and end of screen drawing. (USA v2.00) */
 int card_prompts_draw_us2(void)

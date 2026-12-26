@@ -1,28 +1,22 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/animation.h"
+#include "vector_math.h"
+
 #include "pvars/chickenbot.h"
 #include "structs/moby.h"
 
-extern void DeleteMoby(void *);
-extern float math_random_angle(void);
-extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int g_tether_lock_active __attribute__((sda));
 extern char g_camera_l02_position[];
 extern float func_002A7878_range(float, float) __asm__("func_002A7878");
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern float fast_vec_dist(void *, void *);
 extern int g_current_map_index[] __attribute__((sda));
 extern char *g_enemy_init_table __attribute__((sda));
 extern char g_arena_anchor_pos[] __attribute__((sda));
-extern float coll_get_ground_distance_below(void *, void *, void *);
-extern void moby_update_ground_check(void *);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void chickenbot_alert_group(void *);
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
-extern void gravity_get_up_direction(void *, void *, int);
 
 /* Sets up an enemy when it first appears, with its speed, size and turn limits. Then it checks
    hits and plays its starting animation. */
@@ -103,7 +97,6 @@ void enemy_init_pal(Moby *obj) {
 }
 
 extern int FastDecTimer(void *);
-extern void moby_update_eased_node(void *, void *, int, float, float);
 extern void value_set_and_smooth_pal(void *, void *, int, float, int);
 
 /* Clears the two angle words at +0x310 and +0x312 and counts up the +0x96 word, then runs the
@@ -119,6 +112,6 @@ void moby_reset_turn_place_pal(Moby *a0) {
     if (n <= 0xFFFE)
         a0->state_time = n + 1;
     q = p + 0x260;
-    moby_update_eased_node(a0, q, 0, 0.0432f, 0.43200004f);
+    joint_turn_update(a0, q, 0, 0.0432f, 0.43200004f);
     value_set_and_smooth_pal(a0, q, 0, 1.79999995231628417968750f, 1);
 }

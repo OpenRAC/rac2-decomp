@@ -1,10 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern int FloatToInt(float);
 extern void STUB_printf(const char *,...);
-extern void FastVecSub(float *,float *,float *);
-extern float vec_length_xy(float *);
 extern int IsPointInCollisionPrimitive(float *,float *,float);
 extern char g_str_debug_grid_message[];
 typedef struct CollisionPrimitive {

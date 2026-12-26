@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 
 
 /* KEPT: vector_math.h is not used, as the scale comes first here; it goes to a register of its own. */
@@ -29,8 +30,6 @@ typedef struct {
 #define ALPHA_DARK 32
 
 extern EffectDefinitions g_part_tex_l00_by_type;
-extern Particle *part_spawn_cloud(void *position, void *velocity, int life, int alpha, int rgb, int spin_speed,
-                                  float size, float size_step, float velocity_scale, float up_speed, float carry);
 
 /* Leaves a line of light and dark clouds that sink, from the last position of a shot towards the one it has now. The
    line is as long as its pvars say, with ten clouds to a unit. */

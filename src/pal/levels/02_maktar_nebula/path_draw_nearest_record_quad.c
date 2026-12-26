@@ -1,16 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef struct { u8 reserved_00[0x34]; int timer; } L02_State;
 extern L02_State g_mob_list;
-extern void FastVecAdd(void *, void *, void *);
 extern unsigned short **g_record_lists __attribute__((sda));
 extern u8 *g_record_table __attribute__((sda));
 extern float g_path_quad_vectors[] MACRO_ADDR;
-extern float vec_distance_xy(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void DrawQuadWithRotatedUVs(void *, int, int, int, int);
 
 /* Draws a quad at the path record nearest to a fixed spot, while the level timer is inside one of two windows. (PAL: 50 Hz timings) */

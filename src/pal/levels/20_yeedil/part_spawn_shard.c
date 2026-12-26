@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* func_PAL_L20_00444E38, the PAL copy of func_L20_0043F460: the same C, where rename func_002BDBC0 becomes func_PAL_002BE880; scale func_002A7820(0x14, 0x50). */
 
@@ -21,9 +22,6 @@ extern int g_shard_color_b __attribute__((nosda));
 
 extern char g_effect_color_table[];
 
-extern float math_random_float_range(float, float);
-
-extern int math_random_int_range(int, int);
 
 extern void part_spawn_growing_puff_pal(char *, char *, int, int, int, float);
 

@@ -1,9 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
-extern int fast_dec_word_timer(void *);
-extern int math_random_int_range(int, int);
 typedef struct State {
     char pad0[0x114];
     int f114;
@@ -15,9 +15,6 @@ typedef struct State {
     char pad240[0x290 - 0x240];
     int f290;
 } State;
-extern void get_moby_color(void *, int *, int *, int *);
-extern void set_moby_color(void *, int, int, int);
-extern int FastTweenColor(unsigned int, unsigned int, float);
 
 /* Counts down the moby's timers and fades its colour towards the glow colour or back to dark (PAL: 50 Hz timings). */
 void firefly_update_timers_and_color_pal(Moby *moby)

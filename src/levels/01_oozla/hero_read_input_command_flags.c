@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/hero.h"
 
 
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_hero_input_enabled __attribute__((sda));
-extern void FastMemZero16(void *, int);
-extern float math_fabs(float);
-extern int SetHeroMoveState(int, int);
 
 /* Hand-adapted from func_L11_002C51D0. */
 /* Reads the latest player input and turns it into button flags. It starts an attack or a glide-type move when the hero is in the right state. */

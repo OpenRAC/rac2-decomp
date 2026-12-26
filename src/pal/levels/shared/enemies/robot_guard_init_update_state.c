@@ -1,27 +1,19 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "pvars/robot_guard.h"
 #include "structs/hero.h"
 extern char g_hero_prev_position[];
-extern int FloatToInt(float);
-extern float fast_vec_dist(void *, void *);
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void moby_update_ground_check(void *);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern int weapon_select_aim_target(void *, int, int, int, float, float);
 extern int FastDecTimer(void *);
-extern float vec_distance_xy(void *, void *);
-extern float IntToFloat(int);
-extern int PulseColor(int, int, float);
 extern void value_set_and_smooth_pal(void *, void *, int, int, float);
 extern void STUB_printf(const char *, ...);
-extern int flag_set_first_pending(void *);
-extern int flag_set_second_pending(void *);
-extern int flag_is_third_pending_set(void *);
 extern int CollLine(void *, void *, int, int, int);
 extern char *g_path_zone_table[];
 extern char g_str_debug_robot_guard_init[];

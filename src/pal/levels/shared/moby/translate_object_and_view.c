@@ -2,9 +2,8 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
-extern void FastVecSub(void *dst, void *a, void *b);
-extern void FastVecScale(void *dst, void *src, float scale);
 typedef struct {
     char pad0[0x30];
     VecQuad axis;                    
@@ -43,8 +42,6 @@ typedef struct {
 extern int g_hero_locked_flag[] __attribute__((sda));
 extern CamMove g_camera_move_state;
 extern int g_coll_grid_limit;
-extern void FastVecAdd(void *dst, void *a, void *b);
-extern float FastVecDot(void *a, void *b);
 
 /* Moves the object, its state's vectors and the view by the input step. While the hero
    stands on the same moby (hero +0x33C), a rise of that moby's height (+0x18) since the

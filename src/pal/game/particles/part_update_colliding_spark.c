@@ -1,18 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 extern int CollLine(void *, void *, int, void *, void *);
-extern void vec_clear_128(void *);
-extern int gfx_pack_color_floats(float, float, float, float);
 void part_kill(void *);
 int FastDecTimer(short *);
-extern void FastVecAdd(char *, char *, char *);
 extern int CollLine(void *, void *, int, void *, void *);
 extern char g_coll_hit_position[];
-extern void FastVecAdd(char *, char *, char *);
-extern int gfx_pack_color_floats(float, float, float, float);
-extern void FastVecAdd(char *, char *, char *);
 
 /* func_002C38E0 is in the -G8 sibling. */
 

@@ -1,17 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "pvars/challenge_controller.h"
 #include "structs/moby.h"
 
 extern char *g_moby_l02_pool __attribute__((sda));
 extern char *g_entity_group_lists[];
-extern int moby_count_group_not_in_state(int, int);
-extern float FastAddRotations(float, float);
 extern u32 PulseColor(float, u32, u32);
-extern void gfx_pack_render_command_fields(void *, u32, int, int, int);
 extern u8 *D_L02_001B359C_tbl[] __asm__("D_L02_001B359C") __attribute__((sda));
-extern float FastAddRotations(float, float);
 
 /* Advances the group's pulse phase by pi/30, tints every moby of the object's group
    (and the child of each 0x873 moby) blue in state 7 or dim otherwise, then sets the

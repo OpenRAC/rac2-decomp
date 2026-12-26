@@ -1,11 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/endako_trail_projectile.h"
 #include "structs/moby.h"
-extern void moby_init_child_from_parent(char *, char *);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 vec_length_xy(f32 *);
 extern f32 g_trail_projectile_scale __attribute__((sda));
 
 /* Spawns a trail projectile from a parent object at the given position, with the given velocity

@@ -1,7 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-typedef unsigned char u8;
-typedef signed int s32;
+#include "common.h"
 extern s32 g_level_offer_entry_count __attribute__((sda));
 extern u8 *g_level_entry_lists[] __attribute__((nosda));
 extern void entry_spawn_list_objects_with_flag(void *, void *);

@@ -7,6 +7,16 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 typedef union { f32 f[4]; VecQuad q; } TurretVec __attribute__((aligned(16)));
 typedef struct {
  u8 pad0[0x10]; TurretVec unused; u8 pad20[0x20];
@@ -26,41 +36,9 @@ extern f32 g_l11_turret_shot_radius __attribute__((sda)), g_l11_turret_shot_heig
 extern TurretVec g_l11_turret_muzzle_offset SDATA(D_L11_001B0CA0);
 extern TurretBeam g_turret_beam_table[];
 extern struct { u8 pad[0x160]; f32 unk160; s32 pad164, unk168, unk16C; f32 unk170; s32 pad174, unk178; } g_camera_l11_state;
-extern s32 FastDecTimer(void *);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastMemZero16(void *, s32);
-extern void cam_set_mode_state(s32);
-extern s32 hero_l11_set_move_state(s32, s32);
-extern void anim_start_blended(void *, s32, s32, s32);
-extern void SetCamera5Pose(void *, void *, s32, s32, s32);
-extern f32 fast_vec_dist(void *, void *);
-extern f32 vec_distance_xy(void *, void *);
-extern f32 FastAddRotations(f32, f32);
-extern f32 fast_subtract_rotations(f32, f32);
-extern f32 fast_arc_tan(f32, f32);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern s32 part_l00_alloc_effect_slot_2(void *, f32, f32, f32, f32, f32);
-extern s32 PlayMobySound(s32, s32, void *);
-extern void gfx_free_point_light(s32);
-extern f32 vec_length_xy(void *);
-extern void divide_vector_xyz(void *, void *, f32);
-extern void snd_stop_voice(s32);
-extern void moby_update_eased_node(void *, void *, s32, f32, f32);
-extern f32 moby_get_anim_value(void *);
-extern f32 math_fabs(f32);
-extern void vec_build_spherical_offset(void *, f32, f32, f32);
 extern char *robot_spawn_debris(void *, void *, void *, s32, f32);
-extern f32 math_random_float_range(f32, f32);
-extern f32 FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern s32 math_random_int_range(s32, s32);
-extern u8 *part_spawn_velocity_particle(void *, void *, s32, s32, f32);
 extern void func_002A0F48(void *);
 extern void overlay_set_shared_flag(void);
-extern void object_copy_vector_to_selected(void *);
-extern void cam_set_state_rotation(void *);
 extern void hud_add_moby_marker(void *, s32, s32, s32, s32, s32, f32, f32, f32);
 
 
@@ -230,7 +208,7 @@ void TurretUpdate(Moby *moby) {
         vars->yaw_speed *= 0.97f;
         vars->pitch_speed *= 0.97f;
         vars->aim[1] = -vars->pitch;
-        moby_update_eased_node(moby, vars->matrix, 2, 0.03f, 0.3f);
+        joint_turn_update(moby, vars->matrix, 2, 0.03f, 0.3f);
         if (g_pad_state.held & 0x20) {
             if (g_pad_state.pressed & 0x20) {
                 anim_start_blended(moby, vars->barrel == 0 ? 3 : 2, 0, 1);

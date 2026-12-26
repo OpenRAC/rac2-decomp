@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "game/math.h"
+#include "vector_math.h"
 
-extern float ApproachValue(float *, float, float);
-extern float vec_distance_xy(char *, char *);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Selects and eases the hero collision capsule dimensions for the movement mode. */

@@ -1,13 +1,12 @@
 #include "common.h"
 #include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 extern float g_surface_grid_noise_table[];
 extern int g_game_time;
 
 extern float FloatFraction(float);
-extern float FastSin(float);
-extern float FastCos(float);
 
 /* Fills three columns of the 64-entry, 32-byte-stride table at D_002222E0 from the state's
    parameters, one column for each flag bit (0x10, 0x40, 0x20) the state's word at +0x4C has

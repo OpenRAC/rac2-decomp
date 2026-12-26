@@ -1,16 +1,11 @@
-#include "names.h"
-/* func_PAL_L00_00428C98, the PAL copy of func_L00_004237C8: the same C, where wrap D_L00_001B14B4 (({e}) * 1.2f). */
 #include "common.h"
+#include "vector_math.h"
+/* func_PAL_L00_00428C98, the PAL copy of func_L00_004237C8: the same C, where wrap D_L00_001B14B4 (({e}) * 1.2f). */
 #include "structs/hero.h"
 
 extern float g_stick_axis_x NOT_SDA;
 extern float g_cam_follow_distance_margin __attribute__((sda));
 extern float g_cam_follow_min_distance __attribute__((sda));
-extern float FastVecLength(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float math_fabs(float);
-extern void FastVecScale(void *, void *, float);
 
 /* Clamps the camera distance to the hero: pulls the camera vector in when it would get longer
    or shorter than the allowed range; returns whether the vector was kept. */

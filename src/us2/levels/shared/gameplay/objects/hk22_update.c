@@ -6,36 +6,28 @@
 #include "structs/vector.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/audio.h"
+#include "game/collision.h"
 
 /* func_US2_L00_003F51EC, the USA v2.00 copy of func_L00_003F3D70: the same C, where each of the three
  * shots passes a fifth argument to func_US2_L00_003AB8F8: 5, then 5 or 10, then 5 or 15 with a target. */
 
 typedef union { unsigned char b[0x2600]; signed char c[0x2600]; short h[0x1300]; unsigned short uh[0x1300]; int i[0x980]; unsigned int u[0x980]; float f[0x980]; char *ptr[0x980]; VecQuad q[0x260]; } HeroView;
-extern PadState g_pad_state;
 
 typedef struct { char prefix[0x50]; float speed, cooldown; char suffix[0xE0-0x58]; } ShotTuning;
-extern WeaponRow g_weapon_l00_table[];
 
-extern u8 g_item_slot_to_record[];
 
 extern float g_hk22_speed_scale __attribute__((sda));
 extern float g_weapon_effect_scale[];
-extern void ReleaseDeadOrExpiredSlots(void *);
-extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern int hero_l00_set_move_state_us2(int, int);
 extern void hud_add_moby_marker(void *, unsigned int, int, int, int, int, float, float, float);
-extern int fast_dec_word_timer(void *);
-extern int fast_dec_float_timer(void *);
-extern int weapon_spend_ammo(int, int);
-extern int get_ammo(int);
-extern int PlayMobySound(int, int, char *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void math_compute_aim_direction(char *, char *, float, float, float);
-extern void vec_compute_object_to_target(char *, char *, char *, float);
 extern char *effect_spawn_owned_moby_us2(void *, void *, void *, void *, int);
-extern void gravity_get_up_direction(char *, char *, int);
-extern void math_build_axis_angle_quat(void *, int, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
 
 /* Updates the HK22: keeps its aim and ammo marker, and fires three spread shots when the button is pressed (US2 copy of hk22_update). */
 void hk22_update_us2(Moby *hk22) {

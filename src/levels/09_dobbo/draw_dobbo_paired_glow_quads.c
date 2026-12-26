@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 /* Draws two jittered, camera-facing glow quads and their larger outer layers.
  * The four-vector corner table is a measured 64-byte GP-relative object. */
@@ -13,16 +16,7 @@ typedef struct {
 } GlowPacket;
 extern Vec4 g_sound_slot_origins[][4], g_sound_slot_target_positions[], g_glow_corner_table[4] __attribute__((sda));
 extern Vec4 g_camera_l09_position[];
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern unsigned long long GetEffectTextureDescriptor(int);
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
-extern int level_is_resident_flag_clear(void);
-extern void draw_world_quad(void *, int, int);
 
 /* Draws the flickering glow at both ends of a beam, each with a bright core and a larger soft halo. */
 void DrawDobboPairedGlowQuads(void *unused, int slot, int alpha)

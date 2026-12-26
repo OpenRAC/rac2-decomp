@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs.h"
 extern int g_screen_flag_enabled __attribute__((sda));
 

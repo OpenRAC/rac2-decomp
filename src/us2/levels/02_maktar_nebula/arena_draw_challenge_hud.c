@@ -1,11 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 /* func_US2_L02_003FFEDC: v2.00's copy of func_L02_003FE8B8 (src/levels/02_maktar_nebula/
  * L02_003FE8B8-g8.c), the level's six-box HUD, with the same flags and helpers. v2.00 lowers the
  * text ids by 0x16A, draws the rB0 title with func_00280200, picks func_00280200 or func_00280190
  * for the r70 title by func_US2_L02_003FF750, and takes the r70 and rB0 boxes' position and size
  * from two-row tables indexed by func_US2_L02_003FF750 (0 or 1). Each table starts where v1.01
  * kept that box's x and keeps its name; the data after each table moved by its 0x10 bytes. */
-#include "common.h"
 #include "structs/moby.h"
 
 typedef struct {
@@ -76,19 +79,9 @@ extern f32 g_hud_label_e_float1 __attribute__((sda));
 extern s32 g_hud_label_color_a __attribute__((sda));
 extern s32 g_hud_label_color_b __attribute__((sda));
 
-extern void UpdateViewContext(void);
-extern void text_draw_window_small(Rect *, u64, char *, s32);
-extern void text_draw_window_large(Rect *, u64, char *, s32);
-extern void text_draw_window_medium(Rect *, u64, char *, s32);
 extern int language_at_least_two_us2(void);
-extern void FontSetWindow(Rect *, s32, s32, s32, s32, s32, s32, s32, s32);
-extern f32 IntToFloat(s32);
-extern char *GetLocalizedString(s32);
-extern void VU1_addGSregister(u32, u64);
-extern void gfx_append_draw_list_packet_c(void);
 extern void gfx_draw_scaled_object_two_axes(char *, f32, s32, f32, f32, f32, f32);
 extern void hud_draw_boss_health_bar(f32);
-extern void *image_table_find(s32, s32);
 extern s32 func_001157AC(char *);
 extern s32 sprintf(char *, char *, ...);
 

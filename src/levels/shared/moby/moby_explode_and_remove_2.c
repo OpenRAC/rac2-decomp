@@ -2,16 +2,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void SetDeathBits(char *, int, int);
-extern int PlayMobySound(int, int,char*);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern unsigned char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
 extern void part_spawn_masked_debris(char *, int, float *, unsigned char, float, float, float, float);
-extern void DeleteMoby(void *);
 
 /* The func_L09_004050E0 burst with a particle spray (func_0032C700) in place of the
    area hit, offset 1.0 up. func_0032C700 returns a pointer; a void prototype puts the

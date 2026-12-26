@@ -1,12 +1,15 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/render.h"
 
 extern char g_hud_float_params[];
 extern int g_input_block_flag;
 extern char *g_bolt_counter_base;
 extern int g_radial_menu_layout_x __attribute__((sda));
 extern int g_radial_menu_layout_y __attribute__((sda));
-extern void UpdateViewContext(void);
 extern unsigned int hud_get_ring_icon_alpha(void *);
 extern void radial_menu_layout_items(void *, int, int, int);
 extern void menu_noop_hook(void *);
@@ -196,16 +199,12 @@ int mpeg_feed_decoder_callback(u8 *unused, char *packet, char *read_buffer)
     return result > 0;
 }
 
-extern void sprite_draw(void *);
 extern void icon_draw(void *);
-extern void label_draw(void *);
 extern float *widget_get_scale(void *);
 extern float *widget_get_position(void *);
 extern unsigned int *widget_get_colors(void *);
 extern void meter_draw(void *);
-extern unsigned long GetEffectTextureDescriptor(int);
 extern void FontPrintScaled(float, float, unsigned long, char *, int, float, unsigned long, unsigned char *);
-extern int text_draw_centered_large(int, int, unsigned long, char *, int);
 extern int sprintf(char *, char *, ...);
 extern int g_notice_owner[] __attribute__((sda));
 extern int g_player_bolts[] __attribute__((sda)); /* the player's bolts */

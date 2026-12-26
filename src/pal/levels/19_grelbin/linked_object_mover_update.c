@@ -1,6 +1,10 @@
-#include "names.h"
-/* func_PAL_L19_003ED868, the PAL copy of func_L19_003E9400: the same C, where rename func_00288E18 becomes func_PAL_00289730; scale D_001A7390[0]. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/save.h"
+/* func_PAL_L19_003ED868, the PAL copy of func_L19_003E9400: the same C, where rename func_00288E18 becomes func_PAL_00289730; scale D_001A7390[0]. */
 #include "pvars/grelbin_linked_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,17 +18,7 @@ extern u8 *g_linked_object_table __attribute__((sda));
 extern u8 *g_moby_l19_array __attribute__((sda));
 extern float g_mover_current_value __attribute__((sda));
 extern int g_mover_var_index;
-extern int IsPointInCuboid(void *, int);
-extern void moby_set_state(void *, int, int);
 extern int subtitle_request_voice_line_pal(int,int);
-extern int flag_set_first_pending(void *);
-extern float fast_arc_tan(float,float);
-extern float FastSin(float);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern int fast_dec_word_timer(void *);
-extern int MemcardSave(int,int);
 /* Moves a linked object along an arc between two mobys when its trigger fires, and says a line if the player dawdles (PAL: 50 Hz timings). */
 void linked_object_mover_update_pal(Moby *obj)
 {
@@ -33,7 +27,7 @@ void linked_object_mover_update_pal(Moby *obj)
     GrelbinLinkedObjectVars *vars = obj->pvars;
     Moby *other;
     u8 *other_vars;
-    if (vars->cuboid_index_38 > 0 && IsPointInCuboid(&g_hero.motion,vars->cuboid_index_38)) {
+    if (vars->cuboid_index_38 > 0 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_38)) {
         g_mover_current_value = *(float *)(((u8 *)((vars->cuboid_index_38 << 7) + (int)g_linked_object_table)) + 0x38);
     } else {
         if (*(float *)((int)(u8 *)vars + (g_mover_var_index << 2)) > 0.0f)
@@ -46,7 +40,7 @@ void linked_object_mover_update_pal(Moby *obj)
         moby_set_state(obj,1,-1);
         break;
     case 1:
-        if (!g_mover_trigger_flag[0] && IsPointInCuboid(&g_hero.motion,vars->cuboid_index_10) &&
+        if (!g_mover_trigger_flag[0] && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_10) &&
             (((int)(g_frame_counter[0]) * 5 + 2) / 6) - g_linked_mover_start_time[0] > 3000)
             subtitle_request_voice_line_pal(0xA12,0x69);
         if (g_moby_group_flags[vars->group_flag + g_current_map_index * 16] & 0x80) {

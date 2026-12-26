@@ -1,23 +1,17 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 extern float g_yeedil_lobbed_speed __attribute__((sda));
 extern float g_yeedil_lobbed_accel __attribute__((sda));
 extern float g_yeedil_lobbed_angle __attribute__((sda));
-extern void moby_init_child_from_parent(char *, char *);
-extern void euler_rotation_basis(char *, char *);
-extern void FastVecSub(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecCross(char *, char *, char *);
-extern float FastSin(float);
-extern void vec_set_direction_with_complement(float *, float *, float);
 extern float weapon_compute_shot_launch_speed(char *, char *, float *, float, float);
-extern int FloatToInt(float);
 extern void tumbling_debris_update(char *);
 
 /* Creates an object of the given class at the owner and throws it in an arc toward the target. Returns the new object. (PAL) */
-char *yeedil_boss_spawn_lobbed_object_pal(char *owner, int class_id, char *aim_target) {
+char *yeedil_boss_spawn_lobbed_object_pal(Moby *owner, int class_id, char *aim_target) {
     Moby *obj = (char *)CreateMoby(class_id);
     char *state;
     char *velocity;
@@ -28,7 +22,7 @@ char *yeedil_boss_spawn_lobbed_object_pal(char *owner, int class_id, char *aim_t
 
     if (obj != 0) {
         moby_init_child_from_parent(obj, owner);
-        qcopy(obj->rot, owner + 0xF0);
+        qcopy(obj->rot, owner->rot);
         euler_rotation_basis(obj->rot_rows, obj->rot);
         flags = obj->flags;
         flags |= 0x100;

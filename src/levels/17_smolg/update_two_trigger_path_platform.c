@@ -2,7 +2,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 
 /* The platform's per-object variables (object + 0x68). */
@@ -35,15 +38,8 @@ extern float g_platform_move_seconds_b __attribute__((sda));
 extern float g_platform_wait_seconds __attribute__((sda));
 extern float g_platform_speed_step __attribute__((sda));
 extern float g_platform_height NOT_SDA;
-extern float FastSin(float);
-extern u32 FastTweenColor(u32, u32, float);
 extern void platform_move_along_path_by_timer(void *, void *, void *, float);
-extern int IsPointInCuboid(void *, int);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern int PlayMobySound(int, int, void *);
 extern int CollLine(void *, void *, int, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Pulses the colour, then runs the two controllers: timed travel along each path, and for the
  * second one a hold, a fall and a landing. */
@@ -142,7 +138,7 @@ void UpdateTwoTriggerPathPlatform(Moby *object)
         case 2:
             state->wait += 1.0f;
             if (state->wait >= g_platform_wait_seconds * 60.0f) {
-                if (!IsPointInCuboid(&g_hero.motion, state->player)) {
+                if (!IsPointInCuboid(g_hero.motion.pos, state->player)) {
                     state->state2 = 3;
                     snd_play_from_class_bank(1, 0, object, 0x93b);
                     *(u8 *)((u8 *)trigger + 0xbc) = 0;
@@ -174,5 +170,5 @@ void UpdateTwoTriggerPathPlatform(Moby *object)
         }
     }
     FastVecSub(&delta, object->position, &old);
-    mat_combine_and_store(&state->bounds, &delta, object->rot, object->rot);
+    moby_ride_from_poses(&state->bounds, &delta, object->rot, object->rot);
 }

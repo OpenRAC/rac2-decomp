@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BeamL02HazardUpdateVars {
@@ -17,10 +18,8 @@ typedef struct BeamL02HazardUpdateVars {
 
 extern int g_beam_hazard_initial_timer __attribute__((sda)), g_beam_hazard_timer_base __attribute__((sda)), g_beam_hazard_timer_extra __attribute__((sda)), g_beam_hazard_second_timer __attribute__((sda)), g_beam_hazard_reset_timer __attribute__((sda));
 extern float g_beam_hazard_height_offset __attribute__((sda)), g_beam_hazard_sweep_radius_start __attribute__((sda)), g_beam_hazard_sweep_radius_end __attribute__((sda));
-extern SoundVoices g_sound_state;
 extern void euler_rotation_basis(void *,void *), moby_set_state(void *,int,int), gfx_add_draw_callback_third(void *,void *), moby_place_by_state(void *), part_spawn_twin_puffs_pal(void *), FastVecSub(void *,void *,void *), snd_stop_voice(int);
 extern int FastDecTimer(void *);
-extern f32 coll_project_point_on_segment(void *,void *,void *,void *);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
 extern int fast_bsphere_check(void *,float),snd_is_voice_playing_for_owner(void *,int),snd_start_in_slot(int,int,void *);
 extern float vec_distance_squared_xy(void *,void *),FastVecLength(void *);
@@ -64,7 +63,7 @@ void beam_l02_hazard_update_pal(Moby *moby) {
             if(fast_bsphere_check(&point,128.0f)>0) {
                 if(vec_distance_squared_xy(moby->position,g_hero.motion.pos)<4.0f) {
                     qcopy(&a,moby->position); qcopy(&b,moby->position); b.f[2]+=g_beam_hazard_height_offset;
-                    coll_project_point_on_segment(&c,&a,&b,&g_hero.motion);
+                    coll_project_point_on_segment(&c,&a,&b,g_hero.motion.pos);
                     FastVecSub(&d,&a,&c); FastVecSub(&e,&a,&b);
                     fraction=FastVecLength(&d); fraction/=FastVecLength(&e);
                     if(fraction<0)fraction=0; if(fraction>1)fraction=1;

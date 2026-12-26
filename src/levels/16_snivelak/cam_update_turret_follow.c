@@ -2,14 +2,12 @@
 #include "pvars/snivelak_turret.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/camera.h"
 
 typedef struct { VecQuad angles, matrix[3], position, target; } CameraFollowWorkspace;
-extern float FastAddRotations(float,float);
-extern void euler_rotation_basis(void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void object_copy_vector_to_selected(void *);
-extern void cam_set_state_rotation(void *);
 extern VecQuad g_turret_cam_position_offset __attribute__((sda));
 extern VecQuad g_turret_cam_target_offset __attribute__((sda));
 extern float g_turret_cam_yaw_step __attribute__((sda));

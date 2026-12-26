@@ -1,18 +1,11 @@
-#include "include_asm.h"
-
-
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/chain_creature.h"
 #include "structs/moby.h"
 extern int g_moby_l11_table __attribute__((sda));
 extern char g_camera_l11_position[];
-extern void FastVecSub(float *, const float *, const float *);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
-extern int FloatToInt(float);
-extern void moby_set_state(void *, int, int);
-extern char *moby_get_hit(char *, int, int);
 extern float moby_update_aim_target_strength_pal(char *, char *);
 extern void gfx_start_color_fade_pal(char *, char *);
 extern int g_enemy_damage_accum[];
@@ -21,11 +14,8 @@ extern void rotor_aim_at_entry_pal(char *, int, int);
 extern void chain_creature_clear_sound_flags(char *);
 extern void drone_kill_with_effects_pal(char *);
 extern void arena_set_boss_owner(char *, char *);
-extern void vec_random_direction(float *, float, float);
 extern void part_spawn_masked_debris_pal(char *, int, float *, float, float, float, float, unsigned char);
 extern int weapon_select_aim_target(char *, int, int, int, float, float);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(char *);
 typedef struct { char pad[0x330]; int children[10]; char gap[0x28]; unsigned char flags[10]; } ChildSlots;
 void chain_creature_update_damage(char *);
 
@@ -36,7 +26,7 @@ void chain_creature_update_damage_pal(Moby *obj)
     ChainCreatureVars *state = obj->pvars;
     float vec[4], direction[4], velocity[4], random[4], pos[4];
     int i, j, k, consumed;
-    char *hit;
+    Moby *hit;
     float damage, scale;
     if (obj->state==0) {
         state->info.look_range=FloatToInt(15.0f);
@@ -57,11 +47,11 @@ void chain_creature_update_damage_pal(Moby *obj)
                 if (damage!=0.0f) {
                     g_enemy_damage_accum[state->info.hit_kind]+=(int)(damage*32.0f);
                     gfx_start_color_fade_pal(((char *)(g_moby_l11_table + (((ChildSlots *)(obj->pvars))->children[i] << 8))),(char *)state+0x70);
-                    if (*(float *)(hit+0x2C)>3.0f) {
+                    if (hit->scale>3.0f) {
                         scale=damage*0.125f;
                         if (scale>1.0f) scale=1.0f;
                         else if (scale<0.0f) scale=0.0f;
-                        vec_scale_to_length((char *)vec,hit+0x10,scale*0.4f);
+                        vec_scale_to_length((char *)vec,hit->position,scale*0.4f);
                         FastVecAdd((char *)state+0x110+i*16,(char *)state+0x110+i*16,(char *)vec);
                         moby_set_state(obj,5,-1);
                     }
@@ -87,11 +77,11 @@ void chain_creature_update_damage_pal(Moby *obj)
         if (damage!=0.0f) {
             gfx_start_color_fade_pal(obj,(char *)state+0x70);
             g_enemy_damage_accum[state->info.hit_kind]+=(int)(damage*32.0f);
-            if (*(float *)(hit+0x2C)>3.0f) {
+            if (hit->scale>3.0f) {
                 scale=damage*0.125f;
                 if (scale>1.0f) scale=1.0f;
                 else if (scale<0.0f) scale=0.0f;
-                vec_scale_to_length((char *)direction,hit+0x10,scale*0.8f);
+                vec_scale_to_length((char *)direction,hit->position,scale*0.8f);
                 FastVecAdd(((Moby *)obj)->position,((Moby *)obj)->position,(char *)direction);
             }
             if (state->links_hit>=4) state->damage_taken+=damage;

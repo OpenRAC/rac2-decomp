@@ -2,6 +2,10 @@
 #include "pvars/yeedil_bobbing_platform.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 /* func_PAL_L20_003A1B00, the PAL copy of func_L20_0039EBB8: the same C, where state 0 also scales
    the timer reload at state + 0x78 to 50 Hz when it records the start position. */
@@ -11,15 +15,6 @@
 
 /* A vector of four floats, copied as one quadword. */
 
-extern int flag_set_first_pending(unsigned char *);
-
-extern void moby_set_state(unsigned char *, int, int);
-
-extern int fast_dec_word_timer(int *);
-
-extern void FastVecSub(void *, const void *, const void *);
-
-extern void mat_combine_and_store(void *, const void *, const void *, const void *);
 
 /* Two-state mover. State 0 records the start position (object + 0x10) in state + 0x60 when
    func_002B3868 returns nonzero, and switches to state 1. State 1 steps the timer at
@@ -57,5 +52,5 @@ void bobbing_l20_platform_update_pal(Moby *object) {
         break;
     }
     FastVecSub(&delta, object->position, &old_position);
-    mat_combine_and_store(&state->ride, &delta, &old_rotation, object->rot);
+    moby_ride_from_poses(&state->ride, &delta, &old_rotation, object->rot);
 }

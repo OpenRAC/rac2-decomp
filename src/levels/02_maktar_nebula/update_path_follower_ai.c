@@ -3,6 +3,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/hero.h"
 
 extern Vec4 g_camera_l02_position;
 extern struct { Vec4 point, normal; } g_surface_hit;
@@ -17,9 +18,7 @@ extern int flag_set_first_pending(u8 *), flag_is_third_pending_set(u8 *), math_r
 extern int path_build_route_nodes(void *, int, void *, int), path_find_route_node_containing_point(void *, void *, int, int *), enemy_follow_path_toward_point(char *, int), IsPointInCuboid(void *, int), coll_test_point(void *, int, float, void *);
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern void path_enemy_pick_patrol_point(char *, void *), path_enemy_refresh_timer(char *);
-extern void pushable_moby_update(char *, void *, float, float, float, int);
 extern void FastVecAdd(void *, void *, void *), vec_clear_128(VecQuad *), vec_set_length_xy(void *, void *, float), vec_scale_to_length(void *, void *, float), reflect_vector(void *, void *, void *), FastVecScale(void *, void *, float);
-extern int PulseColor(int, int, float);
 /* Updates a path-following enemy through idle, patrol, pursuit and falling states. */
 /* Measured field-at-use prefix; no whole resident allocation size is inferred. */
 typedef struct { int id; u8 gap[0xC]; Vec4 position; } L02_PathRef;
@@ -66,7 +65,7 @@ void UpdatePathFollowerAI(Moby *self) {
             if (((u8 *)self)[0x43] != 5) anim_start_blended(self, 5, 0, 20);
             moby_set_controller_speed_limits((u8 *)self, 0.002222222276031971f, g_controller_speed_limit_b * 0.016666668f, 0.0034906589426100254f, 0.20943954586982727f);
         }
-        enemy_follow_path_toward_point(self, (int)((Vec4 *)&g_hero.motion));
+        enemy_follow_path_toward_point(self, (int)((Vec4 *)g_hero.motion.pos));
         if (state->move.target_distance < 6) moby_set_state((u8 *)self, 1, -1);
         break;
     case 2:
@@ -141,7 +140,7 @@ void UpdatePathFollowerAI(Moby *self) {
     if ((g_frame_l02_counter[0] & 31) == (((int)self >> 8) & 31)) {
         step = state->route_step;
         pathCount = state->route_length;
-        path_find_route_node_containing_point((Vec4 *)&g_hero.motion, state->route_nodes, pathCount, &step);
+        path_find_route_node_containing_point((Vec4 *)g_hero.motion.pos, state->route_nodes, pathCount, &step);
         if (state->route_step < step) {
             path = g_route_polygons[((L02_PathState *)state)->refs[step].id];
             if (fast_vec_dist(path + 0x10, path + ((*(int *)path >> 1) * 16 + 0x10)) > 8) state->route_step = step;

@@ -2,9 +2,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "game/math.h"
 
 
-extern void vec_set_length_xy(void *, void *, float);
 extern int coll_process_hit(void *, int, int, void *, float);
 extern int g_collision_hero_owner;
 

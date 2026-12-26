@@ -1,6 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/hero.h"
 
 typedef struct {
     char pad00[0x5C];
@@ -36,16 +41,9 @@ typedef struct {
     int animation;
 } FieldMob;
 
-extern void get_moby_color(void *, int *, int *, int *);
-extern void set_moby_color(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int flag_set_first_pending(void *);
-extern int fast_dec_word_timer(int *);
-extern int FastTweenColor(int, int, float);
 extern void gfx_add_draw_callback_third(void (*)(char *), char *);
-extern int hero_is_current_selected_id(void *);
 extern void moby_copy_pos_rot(void *, void *, void *);
-extern void moby_pass_pos_rot_to_helper(void *, void *, void *);
+extern void moby_record_ride(void *, void *, void *);
 extern void moby_rebuild_matrix_scaled(void *);
 extern float moby_get_state_progress(void *);
 extern void DrawFadingField(char *self);
@@ -112,7 +110,7 @@ void UpdatePrisonEnergyField(FieldMob *self) {
         set_moby_color(self, color & 0xFF, (color >> 8) & 0xFF, (color >> 16) & 0xFF);
         moby_copy_pos_rot(self, position, rotation);
         moby_rebuild_matrix_scaled(self);
-        moby_pass_pos_rot_to_helper(self, position, rotation);
+        moby_record_ride(self, position, rotation);
         gfx_add_draw_callback_third(DrawFadingField, (char *)self);
         break;
     case 1:
@@ -145,7 +143,7 @@ void UpdatePrisonEnergyField(FieldMob *self) {
         set_moby_color(self, color & 0xFF, (color >> 8) & 0xFF, (color >> 16) & 0xFF);
         moby_copy_pos_rot(self, position, rotation);
         moby_rebuild_matrix_scaled(self);
-        moby_pass_pos_rot_to_helper(self, position, rotation);
+        moby_record_ride(self, position, rotation);
         gfx_add_draw_callback_third(DrawFadingField, (char *)self);
         break;
     case 3:

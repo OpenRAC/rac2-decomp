@@ -1,8 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern int math_random_int_below(int);
-extern int FloatToInt(float);
+#include "vector_math.h"
+
 extern unsigned char *part_spawn_spinning_spark_pal(void *,float,float,float,int,void *,float,unsigned int,int);
 struct SparkPayloadPrefix {
     unsigned char reserved00[4];

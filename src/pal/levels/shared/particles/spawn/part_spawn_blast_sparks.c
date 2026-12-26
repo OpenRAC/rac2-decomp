@@ -1,25 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 typedef float Vector[4] __attribute__((aligned(16)));
 extern int func_001163B0(void);
 extern char g_camera_l00_position[];
-extern void FastVecSub(char *, char *, char *);
-extern float math_random_float_range(float, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
 extern char g_camera_l00_position[];
-extern void FastVecSub(char *dst, char *src, char *arg);
-extern float math_random_float_range(float, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void clamp_vector_length(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_random_angle(void);
-extern int math_random_int_range(int, int);
 extern void ref_L00_003E5340_00(float *, float *, int, int, int);
-#include "common.h"
 #include "structs/vector.h"
 
 /* Emits ten particles at POSITION: one thrown towards D_L00_001B8DC0 with a random spread, then

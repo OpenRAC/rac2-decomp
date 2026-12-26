@@ -2,13 +2,14 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 
 
-
-
-
-extern int hero_get_weapon_or_form_id(void *p);
-extern void set_hero_animation(void *a, void *b, float f);
 extern unsigned char g_hero_state_target_view[];
 
 /* guards a fixed data block on an enable byte, takes one of two early exits (setting a pending word and a flag, or skipping), calls two leaves with a scaled value when a byte field matches a threshold word, then clears a byte pair of the block */
@@ -51,20 +52,8 @@ typedef struct {
     unsigned char first[0x600];
     unsigned char second[0x600];
 } HeldMatrixBuffers;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern HeldMatrixBuffers g_item_matrix_buffers[];
-extern int hero_slot_item_id(int);
-extern int get_ammo(int);
-extern float ApproachValue(float *, float, float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern void euler_rotation_basis(void *, void *);
-extern void vec_clear_128(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void release_moby_animation_slot(void *, HeldAnimationSlot **);
 extern HeldAnimationSlot *allocate_moby_animation_slot(void *, int);
-extern void AdvanceAndDecodeAnimationFrames(void *, HeldAnimationSlot *);
 extern void initialize_moby_animation_blend(void *, HeldAnimationSlot *, int, int, int, int);
 
 /* advances the held-item slots (following the item's held animation, fading the weight in, or out

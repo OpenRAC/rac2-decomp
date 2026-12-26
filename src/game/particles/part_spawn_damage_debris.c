@@ -1,6 +1,9 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/audio.h"
 
 #define PART_COUNT 15
 
@@ -14,10 +17,6 @@ typedef struct {
     s16 maximum;
 } DamageHealth;
 
-extern void moby_get_anim_entry_count(Moby *moby, int *part_flags, int *other_flags);
-extern Moby *cam_moby_create(Moby *moby, int, int oclass, int part, void *position, void *rotation, void *velocity,
-                             int, float, float);
-extern int snd_play_from_global_bank(int sound, int, int);
 extern struct {
     char pad[0x158];
     float angle;

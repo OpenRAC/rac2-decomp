@@ -1,16 +1,16 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/impact.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern char *g_mothership_boss_moby __attribute__((sda));
 extern int g_charged_l23_blast_timer __attribute__((sda));
 extern VecQuad g_boss_effect_position;
-extern void FastVecAdd(char *, char *, char *);
-extern void FastVecScale(char *, char *, float);
-extern float math_random_float_range(float, float);
-extern void DeleteMoby(void *);
 extern float g_boss_gun_vec_scale_a __attribute__((sda));
 extern float g_boss_gun_vec_scale_b __attribute__((sda));
 extern float g_mothership_hit_damage_floor MACRO_ADDR;
@@ -21,25 +21,16 @@ typedef struct {
 } CameraView;
 extern CameraView g_hero_l23_state_block;
 extern void boss_pick_strongest_generator(void);
-extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(void *);
-extern char *moby_get_hit(void *, int, int);
 extern void boss_start_fight_once_pal(void);
 extern void gfx_start_color_fade_pal(void *, void *);
-extern float math_random_signed_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
 extern char *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, float, float, unsigned char);
 extern void moby_fade_out_update_pal(unsigned char *);
 extern void part_l23_spawn_hit_sparks_pal(char *);
-extern void moby_set_state(void *, int, int);
 extern void cancel_hero_item_animation_pal(void);
-extern void release_moby_animation_slot(int, void *);
 extern s32 hero_l22_set_move_state_pal(int, int);
 extern void gfx_update_color_fade_pal(void *, void *);
 extern int part_spawn_damage_debris_pal(void *, void *, void *);
-extern void moby_transform_joint_point(void *, int, void *);
 
 /* the boss shield: while it is down, takes the hits of the shots that reach it; while it is up,
    sums the strength of the live generators into the shield measure */
@@ -48,7 +39,7 @@ void UpdateShieldHitsAndStrength_pal(Moby *moby) {
     float spawn_vel[4];
     float joint_matrix[16];
     unsigned char *boss_state = *(unsigned char **)(g_mothership_boss_moby + 0x68);
-    char *shot;
+    Impact *shot;
     float total;
     int i;
 
@@ -63,7 +54,7 @@ void UpdateShieldHitsAndStrength_pal(Moby *moby) {
         FastDecTimer(boss_state + 0x26);
         if (shot != 0) {
             if (*(short *)(boss_state + 0x26) != 0 || *(int *)(boss_state + 0x604) != 0
-                || (*(int *)(shot + 0x20) == (int)g_hero.moby && g_charged_l23_blast_timer < 0)) {
+                || (((int)shot->source) == (int)g_hero.moby && g_charged_l23_blast_timer < 0)) {
                 shot = 0;
                 if (*(int *)(boss_state + 0x604) != 0 && *(unsigned short *)(boss_state + 0x26) == 0)
                     boss_start_fight_once_pal();
@@ -91,8 +82,8 @@ void UpdateShieldHitsAndStrength_pal(Moby *moby) {
                     }
                     moby->parts_left = 0;
                 }
-                part_l23_spawn_hit_sparks_pal(*(char **)(shot + 0x20));
-                *(float *)(boss_state + 0x20) -= *(float *)(shot + 0x2C);
+                part_l23_spawn_hit_sparks_pal(shot->source);
+                *(float *)(boss_state + 0x20) -= shot->damage;
                 *(short *)(boss_state + 0x26) = 17;
                 if (*(float *)(boss_state + 0x20) <= 0.0f) {
                     moby_set_state(moby, 4, 0);

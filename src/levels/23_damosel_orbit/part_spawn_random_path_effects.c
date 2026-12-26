@@ -2,6 +2,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 
 typedef struct {
@@ -19,8 +21,6 @@ extern Rec *g_path_lists[];
 
 extern void part_reset_effect_pools(char *);
 extern void part_spawn_random_row_effect(void *, int);
-extern int math_random_int_below(int);
-extern void *memset(void *, int, unsigned int);
 
 /* Picks seven random points along the paths and spawns an effect at each of them. */
 void part_spawn_random_path_effects(Moby *obj) {

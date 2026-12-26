@@ -277,4 +277,6 @@ typedef struct MemoryCardState {
     s32 idle_frames; /* 0x184: after 11 frames without a job the cards are asked again */
 } MemoryCardState; /* 0x188 */
 
+extern MemoryCardState g_memcard_state;
+
 #endif /* MEMCARD_H */

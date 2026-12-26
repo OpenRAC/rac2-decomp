@@ -1,4 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/particles.h"
 /*
  * func_L06_004012B0: four-state update of an effect object. State 3 leaves the switch and emits its
  * two particles after it; every other path returns. Built with -frac2-keep-block-order, which keeps
@@ -6,24 +11,11 @@
  * until jump2, so the end of case 3 stays a block boundary through local-alloc and both sched passes.
  * It has a unit of its own for that flag and for its prototypes, which differ from L06_0033BDC0.c's.
  */
-#include "common.h"
 #include "structs/vector.h"
-extern char *moby_get_hit(char *, int, int);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
 extern int fast_dec_word_timer(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastAddRotations(float, float);
-extern int PlayMobySound(int, int, char *);
-extern char *part_spawn_blast_effect_moby(char *, void *, void *, float);
 extern int coll_sweep_from_object(char *, float, void *, int, float, float, int, int, int);
 extern void part_spawn_masked_debris(char *, int, float, void *, float, float, float, unsigned char);
-extern void DeleteMoby(char *);
 extern float math_step_value_toward_target(void *, float, void *, float, float, float);
-extern char *part_spawn_cloud(void *, void *, int, int, int, int, float, float, float, float, float);
 typedef struct { char pad[0x140]; Vec4 position; char gap[0x10]; float scale; int unused; int duration, timer; char gap2[0x10]; float speed; int unused2, limit; } Effect;
 extern Effect g_camera_state;
 
@@ -33,7 +25,8 @@ typedef struct { int timer; float speed, height; int handle; Vec4 velocity; } Up
 void hit_reaction_burst_update(char *moby) {
     struct { Vec4 pos, direction, random; } frame;
     UpdateState *vars = *(UpdateState **)(moby+0x68);
-    char *hit, *particle;
+    char *hit;
+    Particle *particle;
     float speed;
     char *position;
     Vec4 *velocity;
@@ -109,12 +102,12 @@ void hit_reaction_burst_update(char *moby) {
     FastVecAdd(&frame.pos,&frame.pos,position);
     particle=part_spawn_cloud(&frame.pos,&frame.direction,20,60,0x606060,3,80000.0f,40000.0f,1.0f,-0.0002f,0.0f);
     if (particle) {
-        particle[2]=*g_particle_l06_byte_ptr;
-        particle[3]=0x44;
+        particle->texture=*g_particle_l06_byte_ptr;
+        particle->blend=0x44;
         if (math_random_int_range(0,1)) {
-            particle[3]=0x48;
-            *(int *)(particle+4)=0x70707F;
-            {char *payload=particle+0x20;
+            particle->blend=0x48;
+            particle->color=0x70707F;
+            {char *payload=particle->data;
             payload[0x11]=0x70;
             payload[0x12]=0x70;
             payload[0x13]=0x70;

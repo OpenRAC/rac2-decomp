@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/ui_pal.h"
 extern s32 g_scroll_list_repeat_timer __attribute__((sda));
 extern s32 g_paged_screen_title_y __attribute__((sda));

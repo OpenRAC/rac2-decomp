@@ -1,21 +1,14 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/audio.h"
 
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern int math_random_int_range(int, int);
-extern int gfx_swap_packed_color_channels(unsigned int, int);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
 extern char *part_spawn_shockwave_ring(void *, void *, void *, float, int, int, int, int, int);
-extern int PlayMobySound(int, int, void *);
 extern char *moby_spawn_template_effect(void *, void *, int, int);
 
 typedef struct { int colors[6]; } __attribute__((packed)) BurstColors;
@@ -37,12 +30,7 @@ extern void part_init_effect_record(void *, void *, int, float);
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern void *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
 extern void *part_spawn_spinning_debris(void *, void *, int, int, int);
-extern void FastVecAdd(void *, void *, void *);
-extern void clamp_vector_length(void *, void *, float);
 extern void part_spawn_color_blend(void *, void *, int, int, int, float);
-extern int fast_bsphere_check(void *, float);
-extern float IntToFloat(int);
-extern void vec_build_spherical_offset(void *, float, float, float);
 
 /* Creates an explosion at a position with sparks, flashes, smoke, debris, damage, camera shake and sound. */
 void SpawnExplosionEffects(Moby *owner, void *direction, float *position,

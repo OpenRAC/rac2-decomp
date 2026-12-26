@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/hero.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/camera.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -23,18 +27,9 @@ extern u8 g_hero_input_enabled __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
 extern u8 g_contact_hit_flag __attribute__((sda));
 extern int hero_l11_set_move_state_pal(int, int);
-extern float fade_get_value(void);
 extern float fade_reduce_value_pal(float);
-extern void hero_clear_tracked_slots(void);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void hero_build_relative_point(float *, int, float, float, float);
-extern void *moby_get_hit(void *, unsigned int, int);
-extern int FloatToInt(float);
 extern void AdjustPlayerHealth_pal(long);
-extern int hero_play_sound(int, int);
-extern void hero_flatten_push_vector(int, int, float, float);
-extern void cam_scale_view_space_height(char *, char *, float);
 
 /* Checks whether the hero is hit by the contact it touches (PAL). With apply set it starts the hurt
    or push-back state and adds the push to the hero's velocity. Returns 1 when a hit was taken. */
@@ -79,8 +74,8 @@ int hero_handle_contact_hit_pal(long apply)
             hero_l11_set_move_state_pal(HERO_STATE_ELECTRIC_DEATH, 1); return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode) && !(entry->flags & 8)) {
-            u8 *hit = moby_get_hit(g_hero.moby, 1, 0);
-            if (hit) AdjustPlayerHealth_pal(FloatToInt(*(float *)(hit+0x2c)));
+            Moby *hit = moby_get_hit(g_hero.moby, 1, 0);
+            if (hit) AdjustPlayerHealth_pal(FloatToInt(hit->scale));
             if (!g_hero.health.hp) hero_l11_set_move_state_pal(HERO_STATE_HURT, 1);
             g_hero.invulnerable_frames = 0x40;
             if (!g_hero.glow_quads_timer) g_hero.glow_quads_timer = 0xF;

@@ -2,6 +2,10 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/render.h"
 
 #define PER_SECOND (1.0f / 60.0f)
 
@@ -35,23 +39,12 @@ typedef struct {
 extern int g_hero_l03_mode;
 extern char g_effect_descriptor_default[] __attribute__((sda));
 extern char g_collision_start_point[]; /* where the last ray hit (assumed) */
-extern SoundVoices g_sound_state;
 extern float g_vars_drift_rate_a __attribute__((sda)); /* these two: turns of the scroll per second */
 extern float g_vars_drift_rate_b __attribute__((sda));
-extern void DeleteMoby(void *moby);
-extern int moby_transform_point_and_rotation_by_parent(void *moby, void *parent, void *position, void *rotation,
-                                                       void *out_position, void *out_rotation);
 extern void vec_transform_by_object_or_given(void *moby, void *out, void *vector, int);
-extern void lerp_vector(void *out, void *from, void *to, float amount);
-extern float ApproachValue(void *value, float goal, float step);
-extern void moby_set_state(void *moby, int state, int);
 extern void make_hit_descriptor(void *hit, void *source, int flags, void *vector, float damage);
 extern int CollLine(void *start, void *end, int, void *moby, void *hit);
 extern void part_spawn_emitter_pair(void *moby, void *position, void *velocity);
-extern int PlayMobySound(int sound, int, void *moby);
-extern int fast_dec_word_timer(void *timer); /* FastDecTimer for a 32-bit timer */
-extern void snd_stop_voice(int slot);
-extern void gfx_add_draw_callback_first(void *draw, void *moby);
 extern void gfx_l03_draw_glowing_beam(void *moby);
 
 /* Updates a beam that points down and moves from one offset to another, along with its parent. While it is on it hits

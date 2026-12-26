@@ -1,5 +1,6 @@
 #include "structs/particle.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
 /* Particle.data of PARTICLE_GLOW_PULSE. */
 typedef struct {
@@ -11,7 +12,6 @@ typedef struct {
 } GlowPulse;
 
 extern int func_001163B0(void); /* rand */
-extern void copy_matrix_rotation(void *out, void *matrix);
 extern u8 *g_spark_effect_byte; /* the picture */
 
 /* Spawns a small glow of a random warm colour near a position. With a matrix it flies along the first axis of it at

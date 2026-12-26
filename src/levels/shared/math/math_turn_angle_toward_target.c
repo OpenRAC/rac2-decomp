@@ -1,10 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
-
+#include "common.h"
+#include "vector_math.h"
 
 extern float fast_subtract_rotations(float, float);
-extern float FastAddRotations(float, float);
-extern float math_fabs(float);
 
 /* Turns an angle toward a target with a smooth, speed-limited step and returns the new angle. */
 float math_turn_angle_toward_target(float *speed, float angle, float target,

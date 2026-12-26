@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -13,11 +13,8 @@ typedef struct DrawRadialQuadEffectVars {
 
 extern float IntToFloat(int), FastCos(float), FastSin(float), FastAddRotations(float, float);
 extern float math_random_float_range(float, float), math_random_angle(void);
-extern int math_random_int_range(int, int);
 extern void *arena_get_camera_point(char *);
 extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void draw_world_quad(void *, int, int);
 extern void gfx_draw_aimed_effect_packet(void *, int, float, float, int, int, int);

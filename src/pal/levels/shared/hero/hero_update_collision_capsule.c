@@ -1,9 +1,9 @@
 /* func_PAL_L00_002B3210, the PAL copy of func_L00_002B32F8: the same C, where lit 0.024f becomes 0.0288f. */
 #include "common.h"
 #include "structs/hero.h"
+#include "game/math.h"
+#include "vector_math.h"
 
-extern float ApproachValue(float *, float, float);
-extern float vec_distance_xy(char *, char *);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Selects and eases the hero collision capsule dimensions for the movement mode. */

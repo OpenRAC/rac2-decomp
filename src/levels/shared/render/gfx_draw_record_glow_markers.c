@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw15Vars {
@@ -15,14 +18,6 @@ extern char *g_record_table;
 extern char g_record_glow_marker_vec[8] __attribute__((sda));
 extern char g_camera_l02_position[];
 
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern int math_lerp_int_fraction(int, int, float);
-extern void gfx_l00_draw_billboard_quad(void *, int, float, float);
 
 /* Draws a glowing marker at each record in the list the moby selects (index at pvars +0x104)
    that faces the camera closely enough. The more directly a record faces the camera, the

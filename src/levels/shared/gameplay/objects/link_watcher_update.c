@@ -1,18 +1,16 @@
 #include "common.h"
 #include "pvars/link_watcher.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
-extern int fast_dec_word_timer(int *);
-extern void DeleteMoby(void *);
-extern void vec_scale_to_length(void *,void *,float);
 extern char *g_moby_l06_table[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern int D_001A79F0_gp SDATA(D_001A79F0);
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
 extern char g_str_l06_link_debug_a[],g_str_l06_link_debug_b[],g_str_l06_link_debug_c[];
 extern void STUB_printf(char *,...);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 extern void moby_hit_inside_rectangle(void *,void *);
 /* Updates moby class 794. It watches up to five linked mobies, and when all are in the right state it changes its target, counts down, then removes itself and the target. */
 void link_watcher_update(Moby *moby) {

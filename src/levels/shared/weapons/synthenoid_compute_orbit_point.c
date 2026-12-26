@@ -2,13 +2,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-
-extern float IntToFloat(int value);
-extern float FastCos(float angle);
-extern float FastSin(float angle);
-extern void vec_scale_to_length(void *out, void *vector, float scale);
-extern void FastVecAdd(void *out, void *left, void *right);
 
 /* Works out where a Synthenoid should hover as it circles around the player. */
 void synthenoid_compute_orbit_point(void *unused, char *vars)

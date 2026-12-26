@@ -1,21 +1,14 @@
 #include "common.h"
 #include "pvars/snivelak_activation.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
 
 /* func_PAL_L16_00411E88, the PAL copy of func_L16_0040CF98: the same C, where the lead doubling
    becomes 2 * 5/6 and the turn rates take a 6/5 squared correction at 50 Hz. */
 
-extern int fast_dec_word_timer(void *);
 extern s32 FastDecTimer(void *);
-extern float fast_vec_dist(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float FastAddRotations(float, float);
-extern void moby_update_eased_node(void *, void *, s32, float, float);
 extern u8 g_turret_aim_vector[] __attribute__((nosda));
 extern float g_turret_ease_rate_a __attribute__((sda));
 extern float g_turret_ease_rate_b __attribute__((sda));
@@ -55,6 +48,6 @@ void turret_l16_aim_at_hero_pal(Moby *moby)
         scale = 0.085f;
     }
     rate = scale * 1.44f;
-    moby_update_eased_node(moby, &state->joint0_turn, 0, g_turret_ease_rate_a * rate, g_turret_ease_rate_b * rate);
-    moby_update_eased_node(moby, &state->joint1_turn, 1, g_turret_ease_rate_a * rate, g_turret_ease_rate_b * rate);
+    joint_turn_update(moby, &state->joint0_turn, 0, g_turret_ease_rate_a * rate, g_turret_ease_rate_b * rate);
+    joint_turn_update(moby, &state->joint1_turn, 1, g_turret_ease_rate_a * rate, g_turret_ease_rate_b * rate);
 }

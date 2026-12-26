@@ -6,6 +6,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/robot_guard.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 typedef struct { float x, y, z, w; } L12Vector __attribute__((aligned(16)));
 
@@ -41,39 +47,20 @@ extern void moby_init_state_byte_pal(void *);
 extern void enemy_choose_nearest_visible_path_point(void *);
 extern void enemy_move_along_path_keep_height_pal(void *);
 extern int AdvanceAlongPath_pal(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern int PlayMobySound(int, int, void *);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern int moby_dispatch_action_by_kind(void *, void *);
 extern void STUB_printf(char *, ...);
 extern void SetDeathBits_pal(void *, int, int);
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *, int, int);
 /* Keeps state 21's transition from cross-jumping into state 23's call tail, as
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
    have the same EE interface. */
 extern void changeModeL12Patrol(void *, int, int) __asm__("func_002A7750");
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int flag_set_second_pending(void *);
-extern int flag_set_first_pending(void *);
 extern int FastDecTimer(void *);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern void moby_transform_joint_point(void *, int, void *);
-extern void transform_vector(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern float fast_arc_tan(float, float);
 extern void StepAngleTowardTarget(void *, int, float, float);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern float fast_subtract_rotations(float, float);
-extern float math_fabs(float);
-extern void vec_scale_to_length(void *, void *, float);
 extern int math_is_value_within_step_pal(void *, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
 extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, int, float);
-extern void FastVecSub(void *, void *, void *);
 extern u8 *blast_projectile_spawn_pal(void *, void *, void *, int, float);
 
 /* Updates the robot guard enemy that walks a path (levels 12 and 17): it checks whether it is already destroyed, aims, shoots at the hero, takes hits and dies. */

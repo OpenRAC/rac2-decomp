@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 
 /* This unit is built with -ffast-math because the retail clamps the morph progress with the
@@ -12,8 +13,6 @@
    unit are folded, so the flag is specific to the 128-bit and float-clamp shapes. */
 
 extern float math_eval_cubic_hermite(float, float, float, float, float);
-
-extern s32 FastTweenColor(s32, s32, f32);
 
 
 typedef struct {

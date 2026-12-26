@@ -1,22 +1,15 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/moby.h"
 /* func_PAL_L00_00418F28, the PAL copy of func_L00_00414020: the same C, where 60 becomes 50,
    0.1f becomes 0.125f, 10 becomes 8 and 20 becomes 17. */
-#include "include_asm.h"
 
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void gravity_get_up_direction(char *, char *, int);
-extern void FastVecCross(void *, void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern float fast_vec_dist(void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastArcSin(float);
 extern void part_spawn_explosion_burst_with_drift_pal(char *, char *, char *);
-extern int moby_transform_point_by_attachment(char *, char *, char *, char *);
 extern char g_camera_l00_state[];
 typedef struct ParentedSpawnState {
     short life;

@@ -1,18 +1,11 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 /* func_PAL_L06_00407B38, the PAL copy of func_L06_00403DA8: the same C, where the two velocity
    ranges are scaled by 6/5 and the func_00283CF0 argument by 5/6 as x * 5 + 2 over 6. */
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern void *part_spawn_water_drop(void *, void *, int, int);
-extern void vec_random_direction(float *, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void *part_spawn_random_tinted_effect(char *, char *, int, float, float);
-extern int FloatToInt(float);
 extern float g_splash_burst_data MACRO_ADDR;
 extern char g_effect_vector[] MACRO_ADDR;
 
@@ -22,7 +15,7 @@ void part_spawn_splash_burst_pal(void *unused, void *position)
     float vector[4];
     float angle, radius;
     int life, kind;
-    char *effect;
+    Particle *effect;
     int i;
     float *data = &g_splash_burst_data;
     for (i = 15; i >= 0; --i) {
@@ -41,6 +34,6 @@ void part_spawn_splash_burst_pal(void *unused, void *position)
         vector[2] = g_splash_burst_data + 0.05f;
         effect = part_spawn_random_tinted_effect((char *)vector, g_effect_vector, (int)data, math_random_float_range(0.7f, 1.0f), i == 0 ? 2.0f : -2.0f);
         if (effect != 0)
-            *(short *)(effect + 0xA) = FloatToInt((math_random_float_range(30.0f, 60.0f) * 5.0f + 2.0f) * 0.16666667f);
+            effect->timer = FloatToInt((math_random_float_range(30.0f, 60.0f) * 5.0f + 2.0f) * 0.16666667f);
     }
 }

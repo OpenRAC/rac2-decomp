@@ -1,6 +1,5 @@
-#include "names.h"
-/* func_PAL_L01_003BEB40, the PAL copy of func_L01_003BAFB0: the same C. */
 #include "common.h"
+/* func_PAL_L01_003BEB40, the PAL copy of func_L01_003BAFB0: the same C. */
 #include "structs/hero.h"
 
 extern float g_water_l01_height __attribute__((sda));

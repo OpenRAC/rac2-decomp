@@ -2,6 +2,10 @@
 #include "structs/ui.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/text.h"
 
 extern float *widget_get_position(char *);
 extern void meter_update_experience(char *);
@@ -57,8 +61,6 @@ extern unsigned long long option_list_construct(unsigned long long);
 extern char *label_construct(unsigned long long);
 
 
-
-
 extern void option_list_set_rows(unsigned char *owner, float *records);
 
 extern int option_list_get_selected(unsigned char *);
@@ -69,7 +71,6 @@ extern char *Faac80289_FUN_00336968(char *p);
 
 extern char *D_L00_001A904C_3 __attribute__((sda));
 
-extern void sprite_set_image(char *dst, char *src, int value);
 
 extern char *func_00288FB8_2(int a);
 
@@ -119,8 +120,6 @@ extern void F01bd4546_FUN_00349678(char *p, float v);
 
 extern void F076896f4_FUN_00349AB8(void *, int);
 
-extern int math_ping_pong_blend_values(int, int, int, int, int);
-extern void sprite_draw(char *);
 extern void bar_draw(char *);
 extern void meter_place_tile(char *, int, int, float *, float *, float *, int *);
 extern void widget_set_position(char *, float, float, float, float);
@@ -171,7 +170,6 @@ char *gadget_screen_construct(UiGadgetScreen *menu)
 }
 
 /* func_00345490 is built from 00345358-init.c. */
-
 
 
 /* func_00345F70 is built from 00345358-layout-g8.c. */
@@ -279,7 +277,6 @@ unsigned long long option_list_construct(unsigned long long handle)
     return handle;
 }
 
-extern void *pool_alloc_cell(void *);
 extern void *ui_use_cell(int, int);
 extern void label_init(void *, void *, void *);
 extern char g_list_menu_attach_widget_defaults[];
@@ -485,7 +482,6 @@ void keyframes_init(UiKeyframes *fade)
 void keyframes_set_target(UiKeyframes *fade, s32 value) { *(s32 *)&fade->target = value; }
 
 
-
 /* Resets the fade amount to zero and returns the old amount. */
 float keyframes_restart(UiKeyframes *fade) {
     float previous = fade->time;
@@ -613,7 +609,6 @@ void morph_start_backward(UiMorph *fade,s32 startEmpty) {
 /* Sets the current amount of a fade. */
 void morph_set_speed(UiMorph *fade, f32 amount) { fade->speed = amount; }
 
-extern void *sprite_construct(char *);
 extern void *bar_construct(char *);
 extern char *object_init_type_pointer(char *);
 extern char g_meter_vtable_b[] __attribute__((sda));
@@ -661,7 +656,6 @@ typedef struct { float values[3]; } StageFloatTable;
 typedef struct { int values[3]; } StageIntTable;
 extern const StageFloatTable g_item_grid_spacing_table, g_item_grid_result_table;
 extern const StageIntTable g_item_grid_x_offsets, g_item_grid_y_offsets;
-extern void sprite_set_frame(char *widget, float position);
 
 /* Works out the layout of the item grid for the given item number and sets up its two arrow sprites. */
 float meter_get_layout(UiMeter *screen, int type, int *columns, int *rows,
@@ -869,7 +863,6 @@ void meter_show(UiMeter *menu, int value)
 }
 
 
-
 /* func_0034B2C8 is defined in 0034B2C8-hud.c. */
 
 /* Reads the top byte of the color of the label at the end of the screen. */
@@ -948,7 +941,6 @@ void hud_show_ring(UiHud *screen, int value)
 }
 
 extern int g_menu_input_flags;
-extern int math_ping_pong_blend_values(int, int, int, int, int);
 
 extern float *sprite_get_frame(void *);
 extern void widget_set_visible(void *, int);

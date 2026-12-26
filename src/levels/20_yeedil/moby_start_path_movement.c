@@ -1,6 +1,6 @@
-#include "names.h"
-/* Initializes the movement state, full position and sixteen-byte zeroed vector. */
 #include "common.h"
+#include "game/moby.h"
+/* Initializes the movement state, full position and sixteen-byte zeroed vector. */
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -15,7 +15,6 @@ typedef struct YeedilMobyStartVars {
 
 extern float g_path_movement_seconds __attribute__((sda));
 
-extern void moby_set_state(char *, int, int);
 
 /* Starts the object moving along a path from a given start position. */
 void moby_start_path_movement(Moby *moby, char *path, char *start_pos)

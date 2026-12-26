@@ -1,5 +1,5 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
 /* The resident block the level state lives in. */
 
 /* Writes the level state's clock pair and its packed byte pair: the two floats at

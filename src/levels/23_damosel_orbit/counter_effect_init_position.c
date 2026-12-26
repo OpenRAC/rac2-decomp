@@ -2,8 +2,8 @@
 #include "pvars/counter_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
-extern void moby_set_state(u8 *, u8, int);
 
 /* Sets up the object the first time it runs: places it at a fixed spot and starts its first state. */
 void counter_effect_init_position(Moby *object) {

@@ -2,6 +2,8 @@
  * per-frame step 1/60 becomes 1/50 and the callee at +0x98 is func_PAL_L00_003EC0E0. */
 #include "common.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 
 typedef struct {
     char *object;
@@ -20,8 +22,6 @@ extern char *g_fade_color_table[] __attribute__((sda));
 extern void ref_L00_003E7C88_00(float *, float, float);
 extern void part_spawn_model_trails_pal(char *, void *, float);
 extern void moby_set_fading_alpha_color(int, char *);
-extern void set_moby_color(char *, int, int, int);
-extern void DeleteMoby(char *);
 
 /* Fades out each moby on the fading list, then runs its callback or removes it and drops it from the list (PAL: 1/50 step). */
 void UpdateFadingMobyList_pal(void) {

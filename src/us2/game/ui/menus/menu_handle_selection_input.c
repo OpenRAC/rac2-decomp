@@ -9,7 +9,6 @@ typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
 typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;
 
 extern MenuSystem g_menu_system;
-extern PadState g_pad_state;
 extern UiState *g_ui;
 extern short g_sequence_active_flag[];
 extern char g_page_start[];

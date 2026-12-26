@@ -1,7 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
-typedef unsigned char u8;
 extern void func_0031E6A0(void *, int, int);
 extern int func_0031E770(int);
 extern void func_0031E3C0(void *, int, int, int);

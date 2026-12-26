@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SnivelakPartDrawVars {
@@ -10,12 +13,6 @@ typedef struct SnivelakPartDrawVars {
 } SnivelakPartDrawVars;
 
 extern int g_ground_strip_texture_id __attribute__((sda));
-extern float math_random_signed_float_range(float,float);
-extern int FloatToInt(float);
-extern long long GetEffectTextureDescriptor(int);
-extern void euler_to_matrix(void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void draw_world_quad(void *,void *,int);
 extern void gfx_init_quad_packet_table(void *);
 /* The record func_L16_00418218 resets: four vertices, four words, eight floats,
    then three 64-bit fields. */

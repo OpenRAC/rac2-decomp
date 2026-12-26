@@ -1,6 +1,10 @@
-#include "names.h"
-/* func_PAL_L15_00436870, the PAL copy of func_L15_00430C80: the same C, which also deletes the two tracked mobys. */
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/text.h"
+#include "game/hero.h"
+/* func_PAL_L15_00436870, the PAL copy of func_L15_00430C80: the same C, which also deletes the two tracked mobys. */
 
 typedef struct {
     u8 pad00[0xAA];
@@ -14,17 +18,8 @@ extern s32 g_gorn_challenge_vars[];
 extern u8 *g_scene_object_base[] __attribute__((sda));
 extern s32 g_gorn_challenge_count[] __attribute__((sda));
 
-extern void DeleteMoby(void *);
-extern void music_Unpause(void);
-extern s32 level_get_saved_value(void);
-extern MobyView **level_get_object_list(void);
-extern void *level_find_object_by_class_id(int arg);
-extern void hero_set_state_value_a(int);
-extern void entry_init_all_registered(void);
 extern void entry_spawn_list_objects_with_flag_pal(void *object, int handler);
 extern void *SpawnFreeLevelObjectById_pal(int, int);
-extern void moby_scatter_group_on_radius(void *, void *, f32);
-extern void moby_set_group_random_push(void *, void *, f32);
 extern int CountActiveLinkedListObjects(int);
 extern void gorn_finish_challenge_stage_pal(void *, int);
 extern void gorn_ships_reset_pal(void *);

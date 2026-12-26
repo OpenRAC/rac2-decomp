@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawPulsingGlowSphereVars {
@@ -24,18 +27,6 @@ typedef struct {
 } B1202Packet;
 
 extern int g_game_tick_counter[] __attribute__((sda));
-extern float IntToFloat(int);
-extern float fast_fmod(float, float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern float FastNormalizeAngle(float);
-extern float FastAddRotations(float, float);
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
-extern void euler_to_matrix(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern unsigned long long GetEffectTextureDescriptor(int);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern void draw_world_quad(void *, void *, int);
 extern void gfx_l04_draw_billboard_sprite(void *, int, unsigned int, int, float, float, float, float);
 /* Integer and float arguments keep their order within each EE register bank. */
 extern void gfx_draw_flash_quad(void *, int, int, float, float, float, float, float);

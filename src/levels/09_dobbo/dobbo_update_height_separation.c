@@ -2,6 +2,9 @@
 #include "pvars/dobbo_path_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 extern s32 g_max_l09_group_id __attribute__((sda));
 extern u8 *g_moby_record_table MACRO_ADDR;
@@ -14,13 +17,6 @@ extern f32 g_dobbo_height_blend_up __attribute__((sda));
 extern f32 g_dobbo_height_blend_down __attribute__((sda));
 extern f32 g_dobbo_separation_range __attribute__((sda));
 
-extern void FastVecSub(void *, void *, void *);
-extern f32 FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern f32 math_square(f32);
-extern void math_update_wrapped_angle_offset(u8 *, void *, void *, f32, f32, f32);
-extern void moby_scale_owner_words_by_angles(u8 *, void *, void *, f32, f32, f32);
 
 /* Keeps the object at a smooth height above the ground and pushes it away from others in its group. */
 void dobbo_update_height_separation(Moby *obj)
@@ -81,8 +77,8 @@ void dobbo_update_height_separation(Moby *obj)
             FastVecAdd(push_sum, push_sum, offset);
         }
         FastVecAdd(obj->position, obj->position, push_sum);
-        math_update_wrapped_angle_offset(obj, &state->bob_phase, &state->bob_offset, 0.1f, 0.087266475f, obj->position[2]);
-        moby_scale_owner_words_by_angles(obj, &state->roll_phase, &state->pitch_phase, 0.13962635f, 0.026179943f, 0.026179943f);
+        moby_bob(obj, &state->bob_phase, &state->bob_offset, 0.1f, 0.087266475f, obj->position[2]);
+        moby_wobble(obj, &state->wobble_phase, &state->wobble_turn, 0.13962635f, 0.026179943f, 0.026179943f);
     } else {
         state->height = obj->position[2];
     }

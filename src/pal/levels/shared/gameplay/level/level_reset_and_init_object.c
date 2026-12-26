@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 extern int hud_init_counter_values(void *);
 
 /* Resets an object's counters and sets its size and limit values, then hands it to the shared setup call. */

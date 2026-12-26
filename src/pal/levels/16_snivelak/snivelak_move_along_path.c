@@ -1,18 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/snivelak.h"
 #include "structs/moby.h"
 
 extern u8 *g_path_l16_table[];
 extern float g_snivelak_path_move_speed __attribute__((sda));
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void math_approach_target_with_braking(float *, float, float, float, float);
-extern float fast_arc_tan(float, float);
 extern float math_approach_target_with_direction_mode(float *, float *, int, float, float, float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int coll_test_hit_at_bone(void *, float, int, int, float, float, int, int, int);
 extern void snivelak_pick_next_path_segment(u8 *);
 

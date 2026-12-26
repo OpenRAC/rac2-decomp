@@ -2,12 +2,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/collision.h"
 
 
 extern int g_hero_locked_flag __attribute__((sda));
-extern void vec_scale_to_length(char *, void *, float);
-extern void FastVecAdd(char *, char *, char *);
-extern void coll_push_vector_from_negative_axes(char *, char *);
 
 /* Builds two points offset from the hero's position, first_height and second_height units up.
    With mode set they are measured along the hero's up axis (the surface's when the hero is

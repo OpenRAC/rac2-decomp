@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
+#include "vector_math.h"
 /* Measured owner prefix; its complete allocation remains unspecified. */
 typedef struct SetupOwnerView {
     unsigned char prefix[0x194];
@@ -21,12 +22,6 @@ typedef struct SetupBlendView {
     unsigned int wordC;
 } SetupBlendView;
 
-extern void vec_clear_128(void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern float fast_arc_tan(float,float);
 
 /* Sets up the swingshot camera when it starts. It copies the starting view, sets the follow and turn settings, and picks what to track based on what the hero is doing. */
 void cam_swingshot_init(Camera *object)

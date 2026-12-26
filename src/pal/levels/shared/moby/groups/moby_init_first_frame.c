@@ -1,7 +1,5 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+
 #include "pvars/charging_weapon.h"
 #include "structs/moby.h"
 extern void func_002E6EF8(void (*f)(char *), char *arg);
@@ -24,6 +22,6 @@ void moby_init_first_frame_pal(char *object)
     o->state = 1;
     vars->rumble = -1;
 
-    o->scale = *(float *)((int)((u8 *)o->pclass) + 36) * 0.8f;
+    o->scale = o->pclass->scale * 0.8f;
 }
 

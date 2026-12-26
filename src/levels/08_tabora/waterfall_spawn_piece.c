@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
-extern float IntToFloat(int value);
 extern void func_002A0F48(void *moby);
 
 /* Creates one waterfall piece of the given class at the parent waterfall's position and copies the parent's settings into it. */

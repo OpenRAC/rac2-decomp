@@ -1,6 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/animation.h"
 
 #ifndef RAC2_T_TI_F41EB487E
 #define RAC2_T_TI_F41EB487E
@@ -11,7 +18,6 @@ extern void func_002830C0_2(void *a, void *b, void *c);
 
 extern void func_00282D30_4(void *a, void *b, float value);
 
-extern void hero_apply_reference_tilt_rotation(void *a, void *b, int c, float p, float q, float r);
 
 extern void func_00282CF0_3(void *a, void *b, void *c);
 
@@ -44,7 +50,6 @@ typedef struct {
     u8 b22C3;
 } ResidentState;
 #endif
-
 
 
 extern float func_L00_002D3A58_1(void *p);
@@ -111,16 +116,7 @@ typedef struct {
     u8 pad2298[0x220];
     float f24b8;
 } State9598;
-extern void hero_resolve_stick_direction(int, float);
-extern void hero_steer_heading(int, float, float, float);
-extern void hero_build_move_impulse(float, float);
 extern void ref_L00_002B9598_0(int);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastVecDot(void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float math_fabs(float);
 extern int g_hero_state_flags;
 
 /* Tilts the hero toward a reference up vector (the one at 0x2A0, or world up adjusted in mode
@@ -160,8 +156,8 @@ void hero_update_lean_reference(void)
 
     if (g_hero.gravity_mode == HERO_GRAVITY_OPPOSITE_GROUND_NORMAL && g_hero.air_frames != 0) {
         func_002830C0_2(&new_center_offset, &new_center_offset, tilted_matrix);
-        func_00282CF0_3(&g_hero.motion, &g_hero.motion, &new_center_offset);
-        func_00282CC0_3(&g_hero.motion, &g_hero.motion, &old_center_offset);
+        func_00282CF0_3(g_hero.motion.pos, g_hero.motion.pos, &new_center_offset);
+        func_00282CC0_3(g_hero.motion.pos, g_hero.motion.pos, &old_center_offset);
     }
 }
 
@@ -267,10 +263,6 @@ void hero_steer_reference_point(void)
 /* The resident block the slot table lives in, and the two vector helpers. */
 
 
-extern void transform_vector(void *a0, void *a1, void *a2);
-
-extern float fast_arc_tan(float a, float b);
-
 extern float math_shortest_angle_delta(float from, int selector, float to);
 
 /* Transform the direction into resident space and return its selected angle delta. */
@@ -284,7 +276,6 @@ float hero_get_direction_angle_delta(void *direction, int selector)
 
 /* The resident id this forwards, and the helper it calls. */
 
-extern int PlayMobySound(int index, int flags, char *object);
 
 /* Forward the sound index, flags and resident object pointer; return the result. */
 int hero_play_sound(int index, int flags)
@@ -328,7 +319,6 @@ extern struct {
 } D_00189E20_9CA8;
 
 extern int FastDecTimer(void *);
-extern void hero_play_footstep_sound_dust(int, int, int, int);
 
 /* Ticks the timer of each of the eight entries; one whose timer reports 2 is cleared and
    fires: id 0x16 calls func_L00_002A61C8 with the resident byte at +0x149D, any other id
@@ -357,15 +347,6 @@ extern void func_00283410_1(void *a, void *b);
 
 extern void func_002833F0_1(void *a, void *b);
 
-extern void hero_reset_speeds_and_vectors(void);
-
-extern void level_release_slot_list(void *p);
-
-extern void cancel_hero_item_animation(void);
-
-extern void attachment_reset_all(void);
-
-extern s32 hero_l00_set_move_state(int a0, int a1);
 
 extern void anim_start_object_at_frame(int a0, int a1);
 
@@ -373,11 +354,6 @@ extern void hero_l00_update_ground_contact(void);
 
 extern float func_00282E48_1(void *a, void *b);
 
-extern void tracked_moby_set_state(int a0, int a1);
-
-extern void global_object_start(void *a, int b);
-
-extern void cam_reset_default(void);
 
 extern void level_apply_nearest_env_preset(void *p);
 
@@ -410,8 +386,8 @@ void hero_reset_position_and_direction(void *position, void *direction, int soun
     func_00283410_1(res, hero->rot);
     func_002833F0_1(res->object + 0xC0, hero->rot);
     hero_reset_speeds_and_vectors();
-    level_release_slot_list((char *)hero + 0x1860);
-    level_release_slot_list((char *)hero + 0x19B0);
+    moby_trail_end((char *)hero + 0x1860);
+    moby_trail_end((char *)hero + 0x19B0);
 
     res->flags3A4 &= ~1;
     res->flags3A4 &= ~2;
@@ -434,7 +410,7 @@ void hero_reset_position_and_direction(void *position, void *direction, int soun
 
     hero_l00_update_ground_contact();
 
-    if (func_00282E48_1(&g_hero.motion, g_hero.ground_point) < 1.0f)
+    if (func_00282E48_1(g_hero.motion.pos, g_hero.ground_point) < 1.0f)
         qcopy(g_hero.motion.pos, g_hero.ground_point);
 
     tracked_moby_set_state(0, 0);
@@ -480,18 +456,11 @@ extern struct {
     float x, y, z;
 } D_L00_001B8C80_A508;
 
-extern float FastAddRotations(float a, float b);
-extern int moby_is_class_71(void *obj);
-extern void vec_clear_128(void *m);
 extern void cam_offset_point_by_side_direction(void *dst, void *src, float f);
-extern void vec_build_spherical_offset(void *m, float a, float b, float c);
 extern void euler_rotation_basis(void *dst, void *v);
 extern void multiply_matrix3x3(void *dst, void *a, void *b);
-extern void copy_matrix_rotation(void *dst, void *src);
 extern void mat_get_euler_angles(void *src, void *dst);
-extern void level_init_pending_slot(void *obj, void *area);
-extern void level_append_record_to_table(void *area, int a, int b, float f);
-extern void anim_start_blended(void *obj, int a, int b, int c);
+extern void moby_trail_add_copy(void *area, int a, int b, float f);
 
 /* Once per hero state, set up the object at resident +0x1220 (the special case uses a stored angle
    and the level vector at +0x150 of the block func_L00_002BA410 queries, otherwise the unit scale
@@ -559,9 +528,9 @@ void hero_setup_attached_object_transform(void)
     *(int *)(record + 0x64) = 0;
     *(float *)(record + 0x60) = 0.38333335518836975f;
     if (g_hero.motion.platform_speed < 0.3333333432674408f) {
-        level_init_pending_slot(object, ((u8 *)(&g_hero.wrench_trail)));
-        level_append_record_to_table(((u8 *)(&g_hero.wrench_trail)), 48, 3, 0.0f);
-        level_append_record_to_table(((u8 *)(&g_hero.wrench_trail)), 23, 5, 0.0f);
+        moby_trail_start(object, ((u8 *)(&g_hero.wrench_trail)));
+        moby_trail_add_copy(((u8 *)(&g_hero.wrench_trail)), 48, 3, 0.0f);
+        moby_trail_add_copy(((u8 *)(&g_hero.wrench_trail)), 23, 5, 0.0f);
     }
     anim_start_blended(object, 6, 0, 5);
 }

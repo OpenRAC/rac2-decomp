@@ -2,9 +2,13 @@
 #include "pvars/feltzin_challenge.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/save.h"
+#include "game/hero.h"
 
 extern u8 *g_feltzin_target_mobys;
-extern SoundVoices g_sound_state;
 extern int g_game_mode_a;
 extern int g_feltzin_mission_data __attribute__((sda));
 extern int g_feltzin_menu_started __attribute__((sda));
@@ -20,14 +24,9 @@ extern u8 g_extras_unlocked_flag;
 extern int g_player_bolts;
 extern int D_001A79F8_gp SDATA(D_001A79F8);
 extern unsigned int g_pad_held_flags;
-extern void snd_stop_voice(int);
-extern int fast_dec_word_timer(void *);
-extern void FadeToBlack(int);
 extern void level_store_value_pair(int, int);
 extern int hud_draw_feltzin_mission_reward(void);
 extern void feltzin_mission_clamp_save_counts(void);
-extern int MemcardSave(int, int);
-extern void hero_set_state_value_c(int);
 /* Independent sibling retail callers pass the same actor to this reset. */
 extern void feltzin_challenge_reset(void *);
 extern int request_begin_slot(int, int, int, int, u8 *);

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "pvars/combat_actor.h"
 #include "structs/moby.h"
+#include "game/math.h"
 
-extern void mat_build_rotation_from_angles(void *, float *);
 
 /* Advance the four-slot history and capture the attached object position. */
 void actor_record_position_history(Moby *actor) {

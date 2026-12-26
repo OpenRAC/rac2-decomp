@@ -1,12 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 extern void *moby_get_vars_word_18(char *a0);
-extern float fast_arc_tan(float a, float b);
-extern float FastAddRotations(float a, float b);
 extern int FastDecTimer(short *p);
-extern int math_random_int_range(int a0, int a1);
 extern int moby_move_to_target_temp_limits(char *a0, char *a1, float f12, char *a2, float turn_arg_a, float turn_arg_b);
 
 /* Aim the record at the shape the caller found. */

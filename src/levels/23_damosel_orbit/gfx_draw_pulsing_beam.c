@@ -1,7 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
 /* Update the oscillating effect parameter and submit a complete 144-byte quad packet.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -31,15 +32,6 @@ extern int g_beam_l23_color __attribute__((sda));
 
 extern char g_camera_l23_position[];
 
-extern float math_random_float_range(float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern u64 GetEffectTextureDescriptor(int);
-extern void VU1_addGSregister(u32, u64);
-extern void draw_world_quad(void *, int, int);
 
 /* Makes the beam strength swing up and down, then draws a glowing beam strip between the enemy and its helper object. */
 void gfx_draw_pulsing_beam(Moby *moby) {

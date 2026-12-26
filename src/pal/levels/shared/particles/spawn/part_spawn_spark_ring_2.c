@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
-typedef unsigned int u32;
 struct ParticleSettings {
     int *colors;
     short *sizes;
@@ -16,15 +15,8 @@ extern float g_spark_ring_rise_min __attribute__((sda));
 extern float g_spark_ring_rise_max __attribute__((sda));
 extern u32 g_spark_l11_puff_color __attribute__((sda));
 extern struct ParticleSettings g_spark_ring_particle_settings __attribute__((sda));
-extern float IntToFloat(int);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern void *enemy_spawn_record(void *, void *, void *, void *, int);
 extern void *part_spawn_gravity_fade(void *, void *, int, u32, int, int, int, float, float, float, int);
-extern float FastAddRotations(float, float);
 
 /* Spawns a ring of sparks and puffs around a position, spread evenly in angle with random speeds (PAL: 50 Hz speeds). */
 void part_l11_spawn_spark_ring_pal(void *position, int count) {

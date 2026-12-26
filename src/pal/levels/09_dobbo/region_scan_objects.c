@@ -2,6 +2,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 /* func_PAL_L09_003E76B0, the PAL copy of func_L09_003E3288: the same C, where the clock is scaled
    for 50 Hz and its limit goes from 432000 to 360000 frames. In a unit of its own for the same
@@ -33,10 +35,8 @@ typedef struct {
 } RegionState;
 typedef struct { char pad[0x3d6]; short busy; } ScanVars;
 extern Moby *g_moby_record_table MACRO_ADDR, *g_moby_record_table_end MACRO_ADDR;
-extern int IsPointInCuboid(void *, int);
 extern int subtitle_request_voice_line_pal(int, int);
 extern void value_set_entry_by_index_pal(int, int);
-extern int snd_play_from_global_bank(int, int, void *);
 
 /* Scans the nearby objects of this region and reacts to the ones it finds (PAL: 50 Hz clock). */
 void region_scan_objects_pal(Moby *moby)
@@ -99,14 +99,14 @@ void region_scan_objects_pal(Moby *moby)
     }
 
     if (!g_subtitle_history.flag && g_subtitle_pending_word < 0 && !g_status_flag_b[5]) {
-        if (IsPointInCuboid((&g_hero.motion), vars->region[0]))
+        if (IsPointInCuboid((g_hero.motion.pos), vars->region[0]))
             subtitle_request_voice_line_pal(0xa02, 0x59);
     }
-    if (IsPointInCuboid((&g_hero.motion), vars->region[1]))
+    if (IsPointInCuboid((g_hero.motion.pos), vars->region[1]))
         vars->entered = 1;
     if (g_hero.state.current == HERO_STATE_DYING && !g_hero.state_timer && vars->entered)
         g_game_flag_table[0x7a]++;
-    if (g_player_state_shorts[4] <= 0 && IsPointInCuboid((&g_hero.motion), vars->region[1])) {
+    if (g_player_state_shorts[4] <= 0 && IsPointInCuboid((g_hero.motion.pos), vars->region[1])) {
         if (g_game_flag_table[0x7a] % 5 == 4 && !vars->hint1c && g_hero.state.current != HERO_STATE_DYING) {
             if (g_subtitle_history.second >= 0)
                 subtitle_request_voice_line_pal(0x9fb, 0x52);
@@ -114,11 +114,11 @@ void region_scan_objects_pal(Moby *moby)
             g_game_flag_table[0x7a]++;
         }
     }
-    if (IsPointInCuboid((&g_hero.motion), vars->region[2])) {
+    if (IsPointInCuboid((g_hero.motion.pos), vars->region[2])) {
         if (g_hero.state.current == HERO_STATE_DYING && !g_hero.state_timer)
             g_game_flag_table[0x79]++;
     }
-    if (!g_status_flag_b[7] && IsPointInCuboid((&g_hero.motion), vars->region[2])) {
+    if (!g_status_flag_b[7] && IsPointInCuboid((g_hero.motion.pos), vars->region[2])) {
         if (g_game_flag_table[0x79] % 5 == 4 && !vars->hint18 && g_hero.state.current != HERO_STATE_DYING) {
             if (g_subtitle_history.third >= 0)
                 subtitle_request_voice_line_pal(0x9fe, 0x55);
@@ -126,7 +126,7 @@ void region_scan_objects_pal(Moby *moby)
             g_game_flag_table[0x79]++;
         }
     }
-    if (IsPointInCuboid((&g_hero.motion), vars->region[3])) {
+    if (IsPointInCuboid((g_hero.motion.pos), vars->region[3])) {
         if ((!g_progress_statistics.flag || (((int)(g_frame_counter) * 5 + 2) / 6) - g_progress_statistics.time > 360000) &&
             g_game_flag_table[0x7d] < 3 && !vars->hint14) {
             if (g_subtitle_history.first >= 0)

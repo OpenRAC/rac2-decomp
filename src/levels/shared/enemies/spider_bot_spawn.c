@@ -2,10 +2,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/math.h"
 
 extern char *g_spider_bot_moby __attribute__((sda));
 extern int g_spider_bot_effect_slot;
-extern void euler_rotation_basis(void *out, void *vector);
 extern void func_002A0F48(void *object);
 extern int part_alloc_effect_slot(void *object, int mode, float x, float y, float z);
 

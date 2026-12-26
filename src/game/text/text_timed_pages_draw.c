@@ -1,16 +1,14 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 /* Draws a menu text box: the box from the menu's own geometry (func_002DE810), then per
    state (+0x50) either the -1 terminated list of text ids at +0x34, centred by the line
    count at +0x3C, flagging +0x54 when it ends 0x18 above the bottom, or the single text
    id at +0x34 (states 4, 11, 15, 19). */
-extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void SetupGifPaging(long);
 extern void pack_image_descriptor(void *, char *);
-extern char *GetLocalizedString(int);
-extern void text_draw_window_small(void *, unsigned long, char *, int);
-extern void DoGifPaging(void);
 
 /* Draws a menu text box. Depending on the state at +0x50 it draws either the -1 terminated list
    of text ids at +0x34, setting +0x54 once the list ends above the bottom, or the single text id

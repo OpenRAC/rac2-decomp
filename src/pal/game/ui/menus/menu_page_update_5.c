@@ -2,6 +2,7 @@
 #include "structs/menu.h"
 #include "structs/ui_pal.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
 
 extern MenuSystem g_menu_system;
 extern int g_menu_input_flags;
@@ -22,7 +23,6 @@ int widescreen_page_update_pal(void) {
 }
 
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
 void SetupGifPaging(long);
 void DoGifPaging(void);
 extern void SetupGifPaging(long arg0);
@@ -65,7 +65,6 @@ int old_options_page_enter_pal(void)
     return 0;
 }
 
-extern PadState g_pad_state;
 extern int resident_item_list_screen_update(int);
 
 /* Handles input for a menu page: confirms or closes, otherwise passes the buttons and message on (PAL). */

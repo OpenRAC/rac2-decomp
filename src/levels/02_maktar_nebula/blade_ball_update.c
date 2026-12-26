@@ -3,6 +3,12 @@
 #include "structs/hero.h"
 #include "pvars/blade_ball.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/animation.h"
 
 extern u8 *g_route_polygons[];
 extern float g_blade_ball_turn_rate_x __attribute__((sda));
@@ -16,36 +22,14 @@ extern float g_blade_ball_up_speed_min __attribute__((sda));
 extern float g_blade_ball_up_speed_max __attribute__((sda));
 extern float g_blade_ball_ground_effect_param __attribute__((sda));
 extern void blade_ball_update_common(u8 *);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern s32 CollLine(void *, void *, s32, void *, s32);
-extern s32 coll_test_point(void *, s32, void *, float);
-extern s32 math_random_int_below(s32);
 extern s32 coll_sweep_from_object(void *, void *, u32, float, float, float, s32, s32, s32);
-extern void moby_set_state(u8 *, u8, s32);
-extern void anim_start_blended(void *, s32, s32, s32);
-extern void moby_set_anim_type_three(void *, s32, s32);
 extern void blade_ball_explode(u8 *);
 extern char *arena_get_camera_point(char *);
-extern s32 flag_set_first_pending(u8 *);
-extern s32 flag_set_second_pending(u8 *);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern s32 arena_get_state_word(char *);
-extern s32 coll_point_inside_record_volume(void *, s32);
-extern int moby_l01_turn_toward_target(char *, char *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void func_002A677C(void *);
-extern s32 moby_turn_toward_target_and_step(char *, float *, float);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
-extern float math_random_float_range(float, float);
-extern float math_fabs(float);
 /* The second GPR is a bone index, consumed by func_0029FCC0. */
 extern s32 coll_test_hit_at_bone(float, float, float, void *, s32, s32, s32, s32, s32);
-extern float math_move_angle_toward_target(float, float, float);
-extern float FastAddRotations(float, float);
-extern void vec_random_direction(float *, float, float);
 extern void *part_spawn_ground_effect(float, float, float, void *, s32, u32, s32, s32, float *, s32);
 extern void blade_ball_update_hit_reaction(u8 *);
 

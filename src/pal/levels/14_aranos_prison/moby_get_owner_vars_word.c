@@ -1,23 +1,19 @@
-#include "names.h"
-/* func_PAL_L14_00418800, the PAL copy of func_L14_004137F8: the same C. */
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+/* func_PAL_L14_00418800, the PAL copy of func_L14_004137F8: the same C. */
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_range(int, int);
-extern int flag_set_first_pending(void *);
-extern void snd_stop_voice(int);
-extern SoundVoices g_sound_state;
 extern void gfx_draw_scrolling_surface_quad(void *);
 extern char g_tether_l14_origin_vec[];
-extern float FastSin(float);
 /* The same entity-base pointer is read both absolutely and through $gp. */
 extern char *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda));
-extern int IsPointInCuboid(void *, int);
-extern void DeleteMoby(void *);
 
 typedef struct { VecQuad v[4]; } PrisonMatrix;
 extern PrisonMatrix g_billboard_matrix;
@@ -25,7 +21,6 @@ extern PrisonMatrix g_billboard_matrix;
 extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, float);
 extern float math_wrap_angle_full_turn(float);
 extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
-extern int fast_dec_word_timer(void *);
 /* Help-message (subtitle) history: how often each message was shown, when, and in which levels. */
 typedef struct {
     unsigned short count, pad;
@@ -35,7 +30,7 @@ typedef struct {
 
 extern SubtitleHistory g_subtitle_history[];
 extern u8 g_moby_group_flags[];
-extern WeaponRow g_item_l14_materials[];
+extern WeaponRow g_weapon_l14_table[];
 extern int g_current_map_index __attribute__((sda));
 /* True once the gadget in slot 10 has been upgraded. */
 
@@ -83,13 +78,7 @@ extern char g_tether_l14_origin_vec[];
    fields this function uses. */
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
-extern int IsPointInCuboid(void *, int);
-extern int flag_set_first_pending(void *);
  /* the parameter is unused */
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *, int, int);
-extern int fast_dec_word_timer(void *);
-extern float FastSin(float);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void snd_queue_level_jingle(char *);
 
@@ -135,10 +124,6 @@ void gfx_draw_rotated_billboard(void *position, int texture, int color, int mode
 /* func_L14_00430E08 is defined in L14_00430B70-visual.c. */
 
 /* Distinct no-op entries: the first is called directly, the second by the moby table. */
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_range(int, int);
-extern int flag_set_first_pending(void *);
-extern void snd_stop_voice(int);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void gfx_draw_scrolling_surface_quad(void *);
 

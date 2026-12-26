@@ -1,14 +1,13 @@
 #include "common.h"
 #include "structs/pad.h"
+#include "game/audio.h"
 
 /* The map screen's pan/zoom update. Its unit is -G8 -g: the two screen-size words
    are $gp reads and the divisions carry the statement-boundary padding. */
 
 extern int map_refresh_ready_flag(void);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern int g_map_overlay_state[];
 extern void map_empty_stub(void);
-extern PadState g_pad_state;
 extern int g_map_pan_origin_x __attribute__((sda));
 extern int g_map_pan_origin_y __attribute__((sda));
 

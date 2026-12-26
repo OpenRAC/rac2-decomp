@@ -1,13 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef signed short s16;
-typedef signed int s32;
-typedef float f32;
-
-extern f32 math_fabs(f32 t);
 extern f32 square_root(f32 t);
 
 /* Clamps the measured value at P into the band the two arguments describe: the value is

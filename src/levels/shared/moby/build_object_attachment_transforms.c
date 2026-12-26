@@ -2,15 +2,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void matrix_from_basis_rows(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 extern void moby_transform_joint_point(void *, int, void *);
-extern void euler_rotation_basis(void *, void *);
-extern void copy_matrix3x4(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 extern int coll_find_closest_joint_record(void *, void *, int, void *, void *, void *, void *);
-extern int math_random_int_range(int, int);
 extern int g_moby_l00_group_count;
 extern short *g_turn_state_table[];
 extern char *g_moby_array_base;

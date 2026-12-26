@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/audio.h"
 
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct {
@@ -20,20 +24,14 @@ extern float g_shard_spin_target __attribute__((sda)), g_shard_spin_rate __attri
 extern float g_shard_z_speed __attribute__((sda)), g_shard_z_rate __attribute__((sda));
 extern float g_shard_delta_length __attribute__((sda)), g_shard_length_rate __attribute__((sda));
 extern char g_camera_l20_position[];
-extern void DeleteMoby(void *);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
-extern float ApproachValue(float *, float, float);
 extern float FastCos(float), FastSin(float), math_fabs(float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 extern float FastAddRotations(float, float), fast_arc_tan(float, float), FastDiffRots(float, float);
 extern float math_random_float_range(float, float), vec_length_xy(void *), FastVecLength(void *);
 extern int fast_dec_word_timer(void *), subtract_integer_with_clamp(int);
-extern void moby_set_state(void *, int, int);
 extern int CollLine(void *, void *, int, void *, int);
 extern int coll_sweep_from_object(void *, void *, float, float, int, float, int, int, int);
-extern char *part_spawn_blast_effect_moby(void *, void *, void *, float);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern int PlayMobySound(int, int, void *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void part_spawn_shard(char *), part_add_moby_glow_trail(void *);
 

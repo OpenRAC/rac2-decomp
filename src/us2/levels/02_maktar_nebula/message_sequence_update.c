@@ -2,18 +2,14 @@
 #include "pvars/message_sequence.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/audio.h"
 
-extern void moby_set_state();
 extern u8 g_unlock_flag_c __attribute__((sda));
 extern u8 g_message_sequence_flags[];
 extern u8 g_message_queue[];
-extern int IsPointInCuboid(void *, int);
-extern s32 req_push_queue(u8 *, s32);
-extern s32 req_launch_queued(u8 *);
-extern int game_is_either_mode_two(void);
-extern void moby_mark_flag_and_append_to_list(int);
-extern void snd_play_indexed(int);
-extern void DeleteMoby(u8 *);
 
 /* Steps the actor by its kind byte (+0x20). Kind 0 hands it to func_0029F338 when it holds no
    record at +0x68 and calls func_002A7750 with 1 otherwise. Kind 1 waits for D_001A7BCB and the
@@ -33,7 +29,7 @@ void message_sequence_update_us2(Moby *moby) {
         break;
     case 1:
         if (g_unlock_flag_c == 0 && g_message_sequence_flags[4] == 0 &&
-            IsPointInCuboid(&g_hero.motion, state->cuboid_index) != 0 &&
+            IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0 &&
             req_push_queue(g_message_queue, 0x2D) != 0) {
             req_push_queue(g_message_queue, 3);
             req_push_queue(g_message_queue, 0x2E);

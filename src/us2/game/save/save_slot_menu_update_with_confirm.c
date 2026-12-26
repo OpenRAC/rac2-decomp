@@ -2,6 +2,9 @@
 #include "structs/menu.h"
 #include "structs/ui_us2.h"
 #include "structs/memcard.h"
+#include "game/ui.h"
+#include "game/save.h"
+#include "game/audio.h"
 
 /* func_US2_002DE168, the USA v2.00 copy of func_002DD400 (src/game/save/save_slot_menu_update_with_confirm.c): the word
    D_001B1A3C becomes the accessors func_US2_00299960/68, the field offset 0x3CAA8 becomes 0x3CEA0 and
@@ -16,7 +19,6 @@ typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; int f44; 
 typedef struct { char p00[0x12C]; int f12c; } SaveScreen;
 
 extern PadState g_pad_state;
-extern MemoryCardState g_memcard_state;
 extern SaveScreen g_page_title_save_question;
 extern SaveScreen g_page_save_at_end_question;
 extern int g_save_menu_cursor[];
@@ -38,12 +40,7 @@ extern void popup_set_row_us2(char *, int);
 extern void level_restart_keep_progress(int);
 extern void save_clear_slot_and_start(int, int);
 extern void load_data_and_setup_callback(void);
-extern void save_load_game_data_reset_menu(void);
-extern int menu_send_request(int, char *);
 extern int request_begin_slot(int, int, int, int, int);
-extern int menu_get_counter(void);
-extern int menu_get_mode(void);
-extern void snd_play_menu_sound_if_enabled(int, int);
 extern int pending_request_get_us2(void);
 extern int pending_request_take_us2(void);
 

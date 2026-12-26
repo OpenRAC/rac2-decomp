@@ -1,24 +1,18 @@
-#include "include_asm.h"
-
-
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/flying_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern s32 math_random_int_below(s32 a0);
-extern s32 snd_play_from_class_bank(s32 a0, s32 a1, char *a2, s32 a3);
-extern s32 PlayMobySound(s32 a0, s32 a1, char *a2);
-extern int math_random_int_below(int);
 extern s32 g_trigger_event_list_head __attribute__((sda));
 extern u8 g_unused_level_byte __attribute__((sda));
 extern s32 g_trigger_event_flag __attribute__((sda));
 extern s32 g_unused_l22_level_word __attribute__((sda));
-extern s32 fast_dec_word_timer(s32);
 extern int FastDecTimer();
-extern void build_axis_rotation_quaternion(s32, s32, f32);
-extern f32 fast_subtract_rotations(f32, f32);
-extern void AttachManipulator(s32, s32, s32);
 extern u8 *g_space_ship_owner_moby[] __attribute__((sda));
 extern f32 g_space_ship_param_y __attribute__((sda));
 
@@ -42,13 +36,8 @@ void l22_manipulator_spin_update_pal(s32 moby_arg) {
 }
 
 
-extern void vec_scale_to_length(void *, void *, float);
 extern s32 func_2F36F0(s32);
 extern f32 func_2F4AD0(f32, f32);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void vec_scale_to_length(void *, void *, f32);
 
 /* Fires two trail effects from the ship's joints 2 and 3 toward a target point. */
 void ship_fire_trail_effects_pal(u8 *ship, f32 *target_pos, f32 scale_arg) {
@@ -74,9 +63,6 @@ void ship_fire_trail_effects_pal(u8 *ship, f32 *target_pos, f32 scale_arg) {
 
 
 extern int moby_copy_vector_to_child();
-extern void FastVecAdd(void *, void *, void *);
-extern int moby_check_target_point_from_offset(s32, s32);
-extern void arena_push_point_out(void *, f32);
 
 /* Steers a moby toward a target point, optionally keeping the step inside the arena. */
 void moby_steer_toward_point_pal(s32 moby, s32 target, s32 push_out, f32 speed_arg) {

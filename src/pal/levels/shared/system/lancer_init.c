@@ -1,6 +1,6 @@
-#include "names.h"
-/* func_PAL_L00_003AB208, the PAL copy of func_L00_003A7AF0: the same C, where 0.1f becomes 0.4166667f and both arms scale for 50 Hz. */
 #include "common.h"
+#include "game/gameplay.h"
+/* func_PAL_L00_003AB208, the PAL copy of func_L00_003A7AF0: the same C, where 0.1f becomes 0.4166667f and both arms scale for 50 Hz. */
 #include "pvars/lancer.h"
 #include "structs/moby.h"
 
@@ -10,9 +10,6 @@ extern float g_lancer_vertical_arc __attribute__((section(".data")));
 extern float ref_L00_003A7AF0_00 __attribute__((sda));
 extern int g_lancer_state_int __attribute__((sda));
 extern int g_other_weapon_state_int __attribute__((sda));
-extern int AcquireEntitySlot(char *, int, void *);
-extern char *level_get_slot_body(int, int);
-extern char *mem_round_up_to_16(int);
 
 /* Sets up a lancer shot: timers, colour, an entity slot with 16 sample buffers and the aim arcs (PAL: 50 Hz timings). */
 void lancer_init_pal(Moby *object)

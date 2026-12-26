@@ -1,18 +1,16 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 extern void moby_set_state(void *, int, int);
-extern int math_random_int_below(int);
 extern float g_creature_float_param __attribute__((sda));
 extern int g_tourist_wait_counter __attribute__((sda));
 extern u8 *g_path_waypoint_table[] __attribute__((sda));
 extern u8 g_hero_prev_position[];
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern void FastVecSub(void *, void *, void *), matrix_mul_vec3(void *, void *, void *);
-extern int path_build_route_nodes(void *, int, void *, int);
 extern void anim_start_blended_pal(void *, int, int, int), moby_update_ground_check(void *);
-extern float fast_vec_dist(void *, void *);
 extern void gfx_add_draw_callback_third(void (*)(u8 *), void *);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void gfx_add_two_glow_sprites(u8 *);

@@ -1,28 +1,19 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-extern void vec_add_random_offset(void *, float);
 extern int coll_process_hit(float, void *, int, int, int);
 extern char *part_spawn_debris_two_mode_pal(void *, int, int, int, int, int, int, float, float);
 extern unsigned char *g_part_tex_burst_ember_table;
 extern char *g_particle_pool_base[] __attribute__((sda));
 extern int g_game_time[] __attribute__((sda));
-extern int FastTweenColor(int,int,float);
-extern void vec_clear_128(void *);
 extern int func_001163B0(void);
 void part_kill(void *);
 int FastDecTimer(short *);
-extern float IntToFloat(int v);
-extern void FastVecAdd(char *, char *, char *);
 extern int func_001163B0(void);
-extern void FastVecAdd(char *, char *, char *);
-extern int FastTweenColor(int, int, float);
 extern int coll_process_hit(float, void *, int, int, int);
-extern void FastVecAdd(char *, char *, char *);
-extern float IntToFloat(int v);
 
 /* func_PAL_002C63D0 uses the quadword-copy profile in 002C56B0-qcopy.c. */
 
@@ -64,20 +55,8 @@ typedef struct { Vec4 v; f32 x10; s16 h14; s16 h16; u8 b18; u8 pad[3]; s32 x1C; 
 typedef struct { u8 pad[2]; u8 b2; u8 pad3; u32 x4; u8 b8; u8 pad9; s16 hA; f32 fC; Vec4 pos; FadeSplitMotion e; } FadeSplitParticle;
 typedef struct { Vec4 v; s32 x10; s32 x14; u8 pad[4]; f32 x1C; s32 x20; } FadeSplitCollision;
 extern int CollLine(void *, void *, int, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
 extern unsigned char *g_part_tex_split_spark_low_table;
-extern void FastVecScale(char *dst, char *table, float scale);
-extern int math_random_int_below(int);
 extern int CollLine(void *, void *, int, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern int FloatToInt(float);
-extern void FastVecSub(void *, void *, void *);
 
 /* func_PAL_002C6890 uses the quadword-copy profile in 002C5B70-qcopy.c. */
 

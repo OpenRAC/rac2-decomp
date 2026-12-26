@@ -1,38 +1,26 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/collision.h"
 /* func_PAL_L00_003BD904, the PAL copy of func_L00_003B9CD8: the same C, where the timers are scaled to 50 Hz
    ((x * 5 + 2) / 6 on every random 0x270 timer, with 300 becoming 250), the speeds, rates and thresholds
    change with them, and the release's own callees take their names. */
-#include "common.h"
 #include "pvars/path_walker.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
 
 extern int flyer_init_check_death_pal(char *);
-extern void DeleteMoby(void *);
-extern int flag_set_second_pending(char *);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern int fast_dec_word_timer(void *);
-extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int math_random_int_range(int, int);
-extern float FastAddRotations(float angle, float step);
-extern int moby_dispatch_action_by_kind(char *, char *);
-extern void snd_stop_voice(int);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
-extern int PlayMobySound(int, int, void *);
 extern void SetDeathBits_pal(void *, int, int);
-extern float FastSin(float);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float vec_distance_xy(void *, void *);
 extern void func_002A677C(void *);
 extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void flyer_tick_timers_pal(char *);
-extern SoundVoices g_sound_state;
 extern char *g_launch_path_table[];
 /* Keeps state 6's transition from cross-jumping into state 10's identical call tail, as
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
@@ -43,7 +31,8 @@ void path_walker_update_pal(Moby *self)
 {
     PathWalkerVars *vars = self->pvars;
     int flags, voice, i;
-    char *sound, *path;
+    VoicePoolRow *sound;
+    char *path;
     float target[4], delta[4];
     float bob, height, saved_height;
     /* Written out here and at the end of state 3, not shared through a label: cross-jumping
@@ -98,7 +87,7 @@ void path_walker_update_pal(Moby *self)
             voice=vars->voice;
             if (voice!=-1) {
                 sound=VOICE_ROW(voice);
-                if ((char *)((VoicePoolRow *)sound)->voice.moby==self && ((VoicePoolRow *)sound)->voice.state) snd_stop_voice(voice);
+                if ((char *)sound->voice.moby==self && sound->voice.state) snd_stop_voice(voice);
             }
             vars->voice=-1;
             SpawnExplosion_pal(self->position,0,0,0,0,20,45,1,0.3f,20.0f,1,0,0,0);

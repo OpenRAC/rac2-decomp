@@ -1,8 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/math.h"
 
 typedef struct {
     f32 v0[4];
@@ -30,12 +30,6 @@ typedef struct {
 
 extern Orbit g_orbit_spark_records[16];
 
-extern int fast_dec_word_timer(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
 
 /* Spins each orbiting spark owned by this moby around it and frees the ones that finish. */
 void spark_update_orbit(Moby *self) {

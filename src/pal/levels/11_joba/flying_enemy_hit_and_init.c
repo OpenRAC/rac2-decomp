@@ -1,30 +1,19 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "pvars/joba_enemy3.h"
 #include "structs/moby.h"
 extern int g_hero_l11_input_blocked __attribute__((sda));
 extern char g_camera_l11_position[];
-extern int FloatToInt(float);
-extern float math_random_float_range(float,float);
-extern int math_random_int_below(int);
 extern void enemy_reset_to_idle_pal(char *);
-extern char *moby_get_hit(char *,int,int);
 extern char *arena_get_center_point(int);
-extern void FastVecSub(float *,const float *,const float *);
-extern void vec_scale_to_length(char *,char *,float);
-extern float FastVecDot(void *,void *);
-extern float FastVecLength(void *);
 extern int moby_apply_damage_to_object_pal(char *,char *,int);
 extern void enemy_update_target_lock(char *);
-extern void matrix_from_basis_rows(void *,void *);
-extern void gravity_get_up_direction(void *,void *,int);
 extern int arena_is_point_in_inner_zone(int,void *);
-extern void moby_set_state(void *,int,int);
 extern float func_L00_002EE290(void *);
-extern void FastVecAdd(char *,char *,char *);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(char *);
 
 /* Initializes the object, adjusts hit velocity, and keeps active movement near its target. */
 void flying_enemy_hit_and_init_pal(Moby *moby) {

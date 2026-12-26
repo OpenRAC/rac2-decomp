@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/weapon_row.h"
+#include "game/hero.h"
 
 typedef struct {
     unsigned char pad0[0xE98];
@@ -23,12 +24,9 @@ typedef struct {
     char second[0x600];
 } BufferAF3D8;
 
-extern u8 g_item_slot_to_record[];
 extern StateAF3D8 g_hero_state_target_view;
 extern int g_hero_item_anim_ids[2] __attribute__((sda));
 extern BufferAF3D8 g_item_matrix_buffers[];
-extern WeaponRow g_weapon_l00_table[];
-extern int hero_slot_item_id(int);
 extern char *ref_L00_002AF3D8_0(int, int);
 extern void ref_L00_002AF3D8_1(int, void *, int, int, int, int);
 

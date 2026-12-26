@@ -1,12 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+
 #include "pvars/five_mechanism.h"
 #include "pvars/notak_wandering_creature.h"
 #include "structs/moby.h"
 
-extern void moby_set_byte_on_group(int, int);
-extern int fast_dec_word_timer(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void *D_L06_002E1F00[];
 

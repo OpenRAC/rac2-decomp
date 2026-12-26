@@ -1,11 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
 
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern int FastTweenColor(int, int, float);
-extern void moby_transform_joint_point(char *, int, void *);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void group_draw_entity_glows(u8 *);
 extern unsigned short *g_moby_l12_group_lists[];
 extern int g_moby_l12_group_count __attribute__((sda));

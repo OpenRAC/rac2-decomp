@@ -1,15 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern char *moby_get_private_value_4(void *);
-extern void moby_init_child_from_parent(void *, void *);
-extern void moby_set_light_color(void *, unsigned int);
-extern void euler_rotation_basis(void *, void *);
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 extern void func_002A10E8(void *);
-extern float FastSin(float);
-extern void vec_random_direction(void *, float, float);
-extern float square_root(float);
-extern void update_moby_animation_state(void *);
 extern void func_002A05A8(void *);
 extern void cam_moby_init_tracking(void *, int, int, void *, void *, float, unsigned char);
 extern void moby_fade_out_update(void);
@@ -24,7 +21,7 @@ char *cam_moby_create(Moby *parent, int mode, int type, int index,
     unsigned char *color;
     unsigned int packed = 0;
     obj = CreateMoby(type);
-    color = moby_get_private_value_4(parent);
+    color = moby_get_hit_reaction(parent);
     if (color) {
         int green = (color[5] << 8) | (-2147483647 - 1);
         int blue = color[6] << 16;

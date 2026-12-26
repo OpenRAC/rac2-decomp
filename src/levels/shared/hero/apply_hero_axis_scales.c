@@ -1,13 +1,10 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 typedef struct { Vec4 row[3]; } Matrix3;
-extern void set_identity_rotation_rows(Matrix3 *);
-extern void vec_scale_to_length(Vec4 *, Vec4 *, float);
-extern void multiply_matrix3x3(Matrix3 *, Matrix3 *, Matrix3 *);
-extern void FastVecSub(Vec4 *, Vec4 *, Vec4 *);
-extern void matrix_mul_vec3(Vec4 *, Vec4 *, Matrix3 *);
-extern void FastVecAdd(Vec4 *, Vec4 *, Vec4 *);
 
 /* Apply the pending axis scales to the player and its attached objects. */
 void ApplyHeroAxisScales(void) {

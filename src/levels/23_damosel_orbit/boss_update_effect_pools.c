@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 /* func_L23_0041CD58 is a unit of its own: it reads $gp data and needs the opt-in quadword-copy
    profile and its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt).
@@ -15,14 +17,9 @@ extern s32 g_effect_pool_counts[3] __attribute__((sda));
 extern s32 g_effect_pool_total MACRO_ADDR;
 extern float g_boss_effect_pool_scale __attribute__((sda));
 extern VecQuad g_coll_line_hit_point_2;
-extern float fast_vec_dist(char *, char *);
 extern int boss_raise_stat_by_step(char *, int, int, int);
-extern void moby_set_state(unsigned char *, unsigned char, int);
 extern float moby_get_scale_by_class(char *);
-extern int math_random_int_below(int);
 extern int boss_pick_random_spawn_point(char *, int, float);
-extern void FastVecScale(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
 extern void mothership_project_point_onto_surface(char *, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern void part_spawn_random_row_effect(void *, int);

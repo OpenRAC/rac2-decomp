@@ -1,8 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/spinning_object.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
 
 typedef struct { VecQuad rotation[3], inverse[4], axes[3], point, angles; } AimWorkspace;
 extern char *g_moby_instance_table[] __attribute__((sda));
@@ -12,16 +14,6 @@ extern VecQuad g_cam_blend_end_rotation[] __attribute__((sda));
 extern VecQuad g_cam_blend_start_offset[] __attribute__((sda));
 extern VecQuad g_cam_blend_end_offset[] __attribute__((sda));
 extern VecQuad g_camera_blend_vector __attribute__((sda));
-extern void SetCamera5Pose(void *,void *,int,int,int);
-extern void euler_rotation_basis(void *,void *);
-extern void matrix_from_basis_rows(void *,void *);
-extern void mat_build_rotation_from_angles(void *,float *);
-extern void FastVecSub(void *,void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecCross(void *,void *,void *);
-extern void mat_get_euler_angles(float *,float *);
 /* Sets up the camera move toward the object's chosen target, recording where the camera starts and where it should end. */
 void cam_start_blend_to_target(Moby *object)
 {

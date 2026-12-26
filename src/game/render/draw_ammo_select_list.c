@@ -1,4 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/text.h"
 /* func_002FA270 (1,552 bytes, 28 places): draws the ammo and item list rows of the vendor
  * menu, the icon with its overlay and the count text. -G8 sibling of 002F9BC0.c.
  * Own unit: -O2 -G8 -ffunction-sections -frac2-fix-scratch-reuse (config/cflags.txt).
@@ -13,7 +17,6 @@
  *   ruling, 12 November 2026.
  * The small-data names follow retail's $gp (0x1AEFF0): D_001AD3B0..D_001AD3C8.
  */
-#include "common.h"
 #include "structs/weapon_row.h"
 typedef struct { int id, kind, spare[3], locked; } ItemRow;
 typedef struct { int frame, id, spare[2]; } AmmoRow;
@@ -27,18 +30,10 @@ typedef struct {
     union { ItemRow item[64]; AmmoRow ammo[96]; } rows;
 } ListState;
 extern ListState g_vendor_menu_state;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern float g_pal_aspect_scale[] MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR, g_screen_height MACRO_ADDR;
-extern void gfx_set_scissor_clamped(int,int,int,int);
-extern int subtract_integer_with_clamp(int);
-extern void DrawFramebufferRect(int,int,int,int,int,int,unsigned int);
-extern int GetIconFrame(int,int);
 extern unsigned int ui_get_item_color(int);
-extern void hud_draw_sprite_gradient(int,int,int,int,int,unsigned int *);
-extern char *GetLocalizedString(int);
 extern int text_measure_width_small_scaled(char *,int,float);
 /* Converts a layout y coordinate to screen pixels: scales by the aspect factor, rounds, and adds
    4 on PAL. */

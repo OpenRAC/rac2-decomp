@@ -1,15 +1,13 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "vector_math.h"
 
-extern int PadPressedWithin(int, int, int *);
-
-extern int subtract_integer_with_clamp(int);
 
 extern void func_00282CC0_2(char *dst, char *left, char *right);
 
-extern void vec_transform_or_copy(char *dst, char *src);
-
-extern int FloatToInt(float value);
 
 extern void func_002B9180_2(char *object);
 
@@ -41,8 +39,6 @@ int pad_presses_within_frames(int first_buttons, int second_buttons, int window_
 
 
 
-extern PadState g_pad_state;
-
 /* Returns the float n entries back from the head of a 30-entry history ring (n capped at the
    ring's count); RAC1's read_pad_float_history. */
 float ReadPadFloatHistory(int n)
@@ -66,20 +62,20 @@ void nop_l00_stub_3(void) {
 
 /* Moves both points of a two-point particle by its velocity and lowers its alpha by the
    velocity's w component each update, killing it once the alpha falls below zero. */
-void part_l00_update_fading_effect(char *particle)
+void part_l00_update_fading_effect(Particle *particle)
 {
-    char *position = particle + 16;
-    char *second_position = particle + 32;
-    char *velocity = particle + 48;
+    char *position = particle->position;
+    char *second_position = particle->data;
+    char *velocity = &particle->data[16];
     int color;
 
     func_00282CC0_2(position, position, velocity);
     func_00282CC0_2(second_position, second_position, velocity);
     vec_transform_or_copy(position, position);
     vec_transform_or_copy(second_position, second_position);
-    color = *(int *)(particle + 4) - (FloatToInt(*(float *)(velocity + 0xC)) << 24);
-    *(int *)(particle + 4) = color;
-    *(int *)(particle + 0xC) = color;
+    color = particle->color - (FloatToInt(*(float *)(velocity + 0xC)) << 24);
+    particle->color = color;
+    *(int *)((char *)particle + 0xC) = color;
     if (color < 0)
         func_002B9180_2(particle);
 }
@@ -124,11 +120,7 @@ void part_update_decaying_effect(char *particle)
 /* func_L00_0033C238 is matched in L00_0033C238.c. */
 
 
-
-
-
 /* func_L00_0033E3B8 is in L00_0033E3B8.c. */
-
 
 
 /* func_L00_0033EA00 is matched in L00_0033EA00-g8.c. */

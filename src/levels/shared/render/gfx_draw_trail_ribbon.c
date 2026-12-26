@@ -1,16 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/render.h"
+#include "vector_math.h"
 
 typedef struct { Vec4 vertex[4]; unsigned color[4]; union { float uv[4][2]; unsigned uvBits[4][2]; } tex; unsigned long long flags,texture,mode,prim; } Packet;
 extern char g_camera_l00_state[];
 extern int g_trail_ribbon_shade;
-extern unsigned long long GetEffectTextureDescriptor(int);
 extern void ref_L00_00418230_00(void *,int), ref_L00_00418230_01(void *);
 extern void FastVecSub(void *,void *,void *),FastVecCross(void *,void *,void *),transform_vector(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float);
-extern void draw_world_quad(void *,int,int);
-extern float IntToFloat(int);
 /* Draws a glowing trail as two ribbons through a list of points. The second one is wider and fainter. */
 void gfx_l00_draw_trail_ribbon(Moby *object,int alpha,Vec4 *points,int count)
 {

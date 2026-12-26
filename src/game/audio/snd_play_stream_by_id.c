@@ -4,6 +4,7 @@
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/music.h"
+#include "vector_math.h"
 
 typedef struct { int offset, size; } SoundEntry;
 
@@ -25,18 +26,14 @@ typedef struct {
 } SoundToc;
 
 
-
 typedef struct { u8 pad[0x1a]; unsigned short flags; u8 rest[4]; } StreamSoundDef;
 
 
-extern MusicStreamState g_music_state;
 extern SoundToc g_copy_setup_data;
 extern u8 g_stream_sound_table[];
-extern SoundVoices g_sound_state;
 extern u8 g_language[] __attribute__((sda));
 extern u8 g_stream_sound_def[32] __attribute__((sda));
 extern int snd_find_free_voice(void *);
-extern void vec_clear_128(void *);
 extern void request_store_result_and_advance(int, long);
 extern void snd_PlayVAGStreamByLocEx_CB(int, int, int, int, int, int, int, int, int, int,
                          void (*)(int, long), unsigned long);

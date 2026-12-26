@@ -3,6 +3,9 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaGfxDrawVars {
@@ -10,17 +13,6 @@ typedef struct JobaGfxDrawVars {
     /* 0x2C */ f32 unk_2C;
 } JobaGfxDrawVars;
 
-extern void FastVecAdd(f32 *a0, f32 *a1, f32 *a2);
-
-extern f32 FastAddRotations(f32 a0, f32 a1);
-
-extern f32 math_fabs(f32 a0);
-
-extern s32 fast_dec_word_timer(void *a0);
-
-extern s32 fast_dec_byte_timer(void *a0);
-
-extern void DeleteMoby(void *a0);
 
 /* The scale factor of the state's two velocity halves, reached through $gp. */
 extern f32 g_debris_velocity_scale __attribute__((sda));
@@ -58,10 +50,6 @@ void debris_update_falling_piece(u8 *moby_arg) {
     }
 }
 
-extern void vec_add_random_offset(f32 *vector, f32 scale);
-extern void vec_random_direction(f32 *out, f32 low, f32 high);
-extern s32 math_random_int_range(s32 low, s32 high);
-extern f32 math_random_float_range(f32 low, f32 high);
 extern void curve_build_jittered_points(void *points, s32 count, void *control, f32 noise);
 extern void ribbon_draw_two_layer(void *points, s32 count, s32 flags, u32 color0, u32 color1,
                               f32 width, f32 scale);
@@ -100,16 +88,12 @@ void gfx_draw_random_ribbon(Moby *self) {
     ribbon_draw_two_layer(points, g_ribbon_l11_point_count, texture, g_ribbon_l11_inner_color, g_ribbon_l11_outer_color, width, height);
 }
 
-extern f32 math_random_signed_float_range(f32 low, f32 high);
-extern f32 math_random_angle(void);
 extern s32 func_001163B0(void);
-extern s32 FloatToInt(f32 value);
 extern void func_002A0F48(void *moby);
-extern void hero_copy_field_to_moby(void *moby);
 extern s32 g_debris_lifetime_base __attribute__((sda));
 extern f32 g_debris_l11_scale_factor __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
-extern WeaponRow g_item_l11_record_table[];
+extern WeaponRow g_weapon_l11_table[];
 
 /* The spawned piece's private block, as func_L11_00397068 updates it. */
 typedef struct {
@@ -164,11 +148,11 @@ Moby *debris_l11_spawn_piece(void *unused, f32 *position, f32 *motion) {
         low = FloatToInt((f32)g_debris_lifetime_base * 0.7f);
         vars->lifetime = math_random_int_range(low, FloatToInt((f32)g_debris_lifetime_base * 1.2f));
         piece->scale *= g_debris_l11_scale_factor;
-        if (g_item_l11_record_table[g_sheepinator_weapon_index[0]].level)
+        if (g_weapon_l11_table[g_sheepinator_weapon_index[0]].level)
             piece->scale += piece->scale;
         vars->minFall = math_random_float_range(-1.2f, -0.4f) * 0.016666668f;
         func_002A0F48(piece);
-        hero_copy_field_to_moby(piece);
+        moby_copy_hero_light(piece);
     }
     return piece;
 }

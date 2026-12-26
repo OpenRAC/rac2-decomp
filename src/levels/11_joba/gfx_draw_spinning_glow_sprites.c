@@ -2,6 +2,10 @@
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 
 
 /* The UV table and corner arrays occupy 32 and 64 bytes of small data. */
@@ -13,17 +17,6 @@ extern int g_glow_quad_params_d[] __attribute__((sda));
 extern float g_glow_l11_quad_uvs[4][2] __attribute__((sda));
 extern VecQuad g_glow_render_quads_a[4] __attribute__((sda));
 extern VecQuad g_glow_render_quads_b[4] __attribute__((sda));
-extern float IntToFloat(int);
-extern void euler_to_matrix(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern void multiply_matrix(void *, void *, void *);
-extern void FillQuadPacket(void *, int, int, void *, void *, int);
-extern void vec_clear_128(void *);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void draw_world_quad(void *, void *, int);
 
 /* Rotate alternating packet edges and submit the pair sixteen times. */
 /* Draws a spinning star-shaped glow made of two layered sprites. */

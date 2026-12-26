@@ -2,17 +2,15 @@
 #include "pvars/sliding_door.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
-extern void moby_set_state(void *, int, int);
-extern int flag_set_first_pending(void *);
 extern void door_init_slide_motion(char *);
 extern void dobbo_update_spin_direction(char *);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern float g_door_slide_speed __attribute__((sda));
 extern float g_door_slide_accel __attribute__((sda));
-extern SoundVoices g_sound_state;
 typedef struct { float value[2]; float rate[2]; } DobboDoorMotion;
 /* Per-frame update of the sliding double door (moby class 3680): it opens, stays open for a while and closes again. */
 void sliding_l09_door_update(Moby *obj) {

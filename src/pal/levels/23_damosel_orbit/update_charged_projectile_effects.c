@@ -1,7 +1,10 @@
 /* func_PAL_L23_00428A98, the PAL copy of func_L23_004236B8: the same C, where rename func_L22_003398B8 becomes func_PAL_L22_0033BBB0; rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_002BCB00 becomes func_PAL_002BD790; rename func_L08_0034A078 becomes func_PAL_L08_0034C4A8; lit 1.0f becomes 1.2f. */
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/audio.h"
+#include "game/particles.h"
 typedef union { unsigned int q __attribute__((mode(TI))); struct { float x,y,z,w; } f; } V413;
 typedef struct {
     V413 velocity;
@@ -36,7 +39,6 @@ extern void vec_scale_to_length(void*,void*,float), add_vectors(void*,void*,void
 extern void part_spawn_homing_trail_pal(int,void*,void*);
 extern void part_spawn_glow_record(void*,int,int,int,int,float,float);
 extern short gfx_add_point_light(void*,int,float,float);
-extern int snd_start_in_slot(int,int,int);
 extern void snd_stop_voice(int), gfx_free_point_light(int), DeleteMoby(int);
 extern void FastVecScale(void*,void*,float),gravity_get_up_direction(void*,void*,int),vec_negate_and_forward(void*,void*,int);
 extern void FastVecCross(void*,void*,void*),quaternion_to_rotation_basis(void*,void*),multiply_matrix3x3(void*,void*,void*);
@@ -44,7 +46,6 @@ extern float FastVecLength(void*),square_root(float);
 extern int coll_process_hit(void*,int,void*,int,float);
 extern void moby_queue_knockback_for_nodes(void*,void*,void*,int,int,int,int,int,float,float,float);
 extern char *SpawnExplosion_pal(void*,int,int,int,int,int,int,int,int,int,int,int,float,float);
-extern void part_spawn_random_direction_effect(void*,float,float);
 extern void *SpawnJointFollowParticle(void*,int,int,int,float);
 extern void *part_spawn_spark_pal(void*,void*,int,int,int,int,int,int,int,float);
 extern char *part_spawn_short_lived_pal(void*,void*,int,void*);
@@ -57,7 +58,8 @@ void UpdateChargedProjectileEffects_pal(Moby *projectile)
     int *handle = &g_enemy_charged_shot_moby;
     int i, j, hit, color;
     float radius, spread, fade, factor;
-    char *particle, *particle_data;
+    char *particle_data;
+    Particle *particle;
     if ((int)projectile->parent == (int)g_hero.moby) handle=&g_hero_charged_shot_moby;
     state = projectile->pvars;
     switch (projectile->state) {
@@ -232,18 +234,18 @@ void UpdateChargedProjectileEffects_pal(Moby *projectile)
                     particle=part_spawn_short_lived_pal(&frame.random,&frame.velocity,127,projectile);
                     /* reorg merges the two decrements into the test's delay slot. */
                     if(particle) {
-                        *(float *)(particle+0xC)=math_random_float_range(6000,32000)*spread*0.4f;
+                        particle->size=math_random_float_range(6000,32000)*spread*0.4f;
                         --i;
                     } else --i;
                 } while(i>=0);
                 for(i=0;i<8;i++) {
                     particle=part_spawn_short_lived_pal(projectile->position,g_zero_l23_vec,127,projectile);
                     if(particle) {
-                        particle_data=particle+0x20;
-                        if(i==2 && !math_random_int_below(8)) *(float *)(particle+0xC)=180000;
-                        else *(float *)(particle+0xC)=math_random_float_range(80000,120000);
-                        *(short *)(particle+0xA)=2;
-                        *(float *)(particle+0xC)*=spread;
+                        particle_data=particle->data;
+                        if(i==2 && !math_random_int_below(8)) particle->size=180000;
+                        else particle->size=math_random_float_range(80000,120000);
+                        particle->timer=2;
+                        particle->size*=spread;
                         fade=IntToFloat(2);
                         color=0x7F7F7F;
                         *(short *)(particle_data+0x16)=3;

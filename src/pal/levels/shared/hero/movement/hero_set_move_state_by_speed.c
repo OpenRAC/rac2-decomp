@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 extern s32 SetHeroMoveState_pal(unsigned long, unsigned long);
 extern float g_hero_move_speed_threshold;
 

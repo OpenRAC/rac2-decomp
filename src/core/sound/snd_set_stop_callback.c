@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 extern int g_snd_cmd_result __attribute__((sda));
 extern int g_snd_stop_callback __attribute__((sda));
 extern void *sceCdCallback(void);

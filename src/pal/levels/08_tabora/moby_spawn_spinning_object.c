@@ -2,11 +2,11 @@
 #include "pvars/thrown_object.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
-extern f32 math_random_angle(void);
 extern u8 *moby_create_effect_at_position(void *a0, s32 a1);
 extern void STUB_printf(void *a0);
-extern void DeleteMoby(void *a0);
 extern u8 g_spinning_object_data[];
 
 /* Creates a new object (moby class 3704) at a position with a start velocity and a random spin; returns it, or 0 if its first setup step fails. */

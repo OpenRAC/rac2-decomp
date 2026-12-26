@@ -2,11 +2,11 @@
 #include "pvars/moving_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/particles.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern int part_alloc_effect_slot(void *a0, void *a1, float f12, float f13, float f14);
-extern int part_l00_alloc_effect_slot_2(void *a0, float f12, float f13, float f14, float f15, float f16);
-extern float math_random_angle(void);
-extern void euler_rotation_basis(void *a0, void *a1);
 extern unsigned int g_effect_moby_count __attribute__((sda));
 
 /* Creates the level's own object, fills the header the object carries, copies the two

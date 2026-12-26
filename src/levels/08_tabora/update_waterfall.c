@@ -1,5 +1,10 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "pvars/waterfall.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 #define FIELD(base, T, offset) (((struct { u8 pad[offset]; T value; } *)(base))->value)
 
@@ -50,31 +55,15 @@ extern int g_waterfall_trail_param_b __attribute__((sda));
 extern int g_waterfall_trail_param_c __attribute__((sda));
 extern int g_waterfall_trail_param_d __attribute__((sda));
 extern int g_waterfall_trail_param_e __attribute__((sda));
-extern float IntToFloat(int);
 extern float moby_get_height(int);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int FloatToInt(float);
 extern int moby_is_linked_switched_on(int);
-extern int math_random_int_below(int);
-extern int PlayMobySound(int, int, void *);
 extern void *waterfall_spawn_piece(void *, int, short, int, int, unsigned char, unsigned char);
 extern void offset_moby_class_point_pairs(void *, int, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void invert_rotation_matrix(void *, void *);
-extern void add_vectors(void *, void *, void *);
-extern void snd_stop_voice(int);
 extern void water_stop_effect(float, float, float, float);
 extern void *part_spawn_ripple(void *, int, int, float, float);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 /* Waterfall: opens and closes with its linked switch, spins its texture, and sprays mist and drops while flowing. */
-void UpdateWaterfall(char * moby) {
+void UpdateWaterfall(Moby *moby) {
     char * vars = FIELD(moby, char *, 0x68), *sound_slot_entry;
     int rotationDelta;
     int sound_slot;
@@ -133,9 +122,9 @@ void UpdateWaterfall(char * moby) {
             offset_moby_class_point_pairs(FIELD(moby, void *, 0x24), 0, rotationDelta);
         }
         if (!math_random_int_below(g_waterfall_spawn_chance_base + FloatToInt(g_waterfall_spawn_chance_scale * ((WaterfallVars *)vars)->open_amount) - 1)) {
-            vec_scale_to_length(acceleration, moby + 0xC0, math_random_float_range(-g_waterfall_accel_range_a, g_waterfall_accel_range_a));
-            FastVecAdd(velocity, moby + 0x10, acceleration);
-            vec_scale_to_length(acceleration, moby + 0xD0, math_random_float_range(-g_waterfall_accel_range_b, g_waterfall_accel_range_b));
+            vec_scale_to_length(acceleration, moby->rot_rows, math_random_float_range(-g_waterfall_accel_range_a, g_waterfall_accel_range_a));
+            FastVecAdd(velocity, moby->position, acceleration);
+            vec_scale_to_length(acceleration, moby->rot_rows[1], math_random_float_range(-g_waterfall_accel_range_b, g_waterfall_accel_range_b));
             FastVecAdd(velocity, velocity, acceleration);
             velocity[2] = ((WaterfallVars *)vars)->top_z + g_waterfall_velocity_z_offset;
             size_min = math_random_float_range(g_waterfall_size_min_low, g_waterfall_size_min_high);
@@ -155,23 +144,23 @@ void UpdateWaterfall(char * moby) {
                 velocity[3] = math_random_float_range(g_waterfall_velocity_w_low, g_waterfall_velocity_w_high);
                 acceleration[3] = math_random_float_range(g_waterfall_accel_w_low, g_waterfall_accel_w_high);
                 if (!math_random_int_below(2)) {
-                    qcopy(position, moby + 0x10);
+                    qcopy(position, moby->position);
                     position[2] += g_waterfall_position_z_range;
-                    vec_scale_to_length(offset, moby + 0xC0, math_random_float_range(g_waterfall_offset_c0_low, g_waterfall_offset_c0_high));
+                    vec_scale_to_length(offset, moby->rot_rows, math_random_float_range(g_waterfall_offset_c0_low, g_waterfall_offset_c0_high));
                     FastVecAdd(position, position, offset);
-                    vec_scale_to_length(offset, moby + 0xD0, math_random_float_range(g_waterfall_offset_d0_low, g_waterfall_offset_d0_high));
+                    vec_scale_to_length(offset, moby->rot_rows[1], math_random_float_range(g_waterfall_offset_d0_low, g_waterfall_offset_d0_high));
                     FastVecAdd(position, position, offset);
                 } else {
-                    FastVecSub(position, g_hero_position_vec, moby + 0x10);
+                    FastVecSub(position, g_hero_position_vec, moby->position);
                     vec_scale_to_length(position, position, 1);
                     position[2] = 0;
-                    invert_rotation_matrix(inverseBasis, moby + 0xC0);
+                    invert_rotation_matrix(inverseBasis, moby->rot_rows);
                     matrix_mul_vec3(position, position, inverseBasis);
                     position[0] *= math_random_float_range(g_waterfall_position_x_scale_low, g_waterfall_position_x_scale_high);
                     position[1] *= math_random_float_range(0, g_waterfall_position_y_range);
                     position[2] = math_random_float_range(0, g_waterfall_position_z_range);
-                    matrix_mul_vec3(position, position, moby + 0xC0);
-                    add_vectors(delta, position, moby + 0x10);
+                    matrix_mul_vec3(position, position, moby->rot_rows);
+                    add_vectors(delta, position, moby->position);
                 }
                 velocityX = FastCos(math_random_angle());
                 velocityX *= math_random_float_range(0, g_waterfall_velocity_xy_range * 0.016666668f);

@@ -1,11 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern void *memset(void *, int, unsigned int);
-extern float vec_distance_squared_xy(void *, void *);
-extern int moby_is_state_two(unsigned char *);
 extern int moby_enter_hit_state_pal(unsigned char *, int);
 extern unsigned short *g_condition_target_lists[];
 extern char *g_moby_l18_table[] __attribute__((sda));
@@ -77,7 +76,7 @@ int SelectGroupMembersAndTarget_pal(Moby *owner, int slot) {
             entity = g_moby_l18_table[0] + (*entry & 0x7fff) * 0x100;
             if (entity == 0) break;
             if (entity->in_view != 0 &&
-                vec_distance_squared_xy((&g_hero.motion), entity->position) > 16.0f &&
+                vec_distance_squared_xy((g_hero.motion.pos), entity->position) > 16.0f &&
                 moby_is_state_two((unsigned char *)entity) == 0) {
                 selected = entity;
                 break;

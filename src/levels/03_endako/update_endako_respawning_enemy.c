@@ -4,6 +4,12 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/particles.h"
 
 extern float g_sweeper_bot_speed_fast SDATA(D_L03_001B1BA4) __attribute__((sda));
 extern float g_sweeper_bot_speed_slow SDATA(D_L03_001B1BA0) __attribute__((sda));
@@ -23,39 +29,23 @@ extern u8 *g_linked_effect_records[] __attribute__((sda));
 extern u8 *D_L03_001B2B0C_gp SDATA(D_L03_001B2B0C) __attribute__((sda));
 extern u8 *g_collision_hit_result NOT_SDA;
 extern void sweeper_bot_update_core(void *);
-extern int IsPointInCuboid(void *,int);
 extern void moby_set_state(void *,int,int);
-extern void anim_start_blended(void *,int,int,int);
-extern float vec_distance_xy(void *,void *);
 extern int flag_set_second_pending(void *);
-extern float math_random_signed_float_range(float,float);
 extern int moby_dispatch_action_by_kind(void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern int PlayMobySound(int,int,void *);
-extern void part_spawn_explosion_with_sparks(void *,void *,int,float,float);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,int);
-extern int snd_play_from_global_bank(int,int,void *);
-extern void value_set_entry_by_index(int,int);
+extern void msg_box_show_short_text_id(int,int);
 extern void SetDeathBits(void *,int,int);
 extern void DeleteMoby(void *);
-extern int math_random_int_range(int,int);
 extern float math_random_float_range(float,float),math_random_angle(void),FastCos(float),FastSin(float);
 extern void path_clamp_move_to_area(void *,void *,void *,int,float);
 extern int flag_set_first_pending(void *),moby_l01_turn_toward_target(void *,void *);
-extern float fast_arc_tan(float,float);
 extern int moby_start_effect_from_entry(void *,float);
 extern int fast_dec_word_timer(void *),flag_is_third_pending_set(void *);
 extern int enemy_aim_toward_target(void *,void *,int,float,float,float);
 extern int moby_move_to_target_temp_limits(void *,void *,int,float,float,float);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
-extern float coll_probe_ground_height_below(void *,int,float);
-extern int coll_test_point(void *,int,void *,float);
 extern void moby_set_flag_bit(void *,int),sweeper_bot_reset_delays(void *);
 extern int moby_fuse_linked_objects(void *,void *,void *,int,int);
-extern void transform_vector(void *,void *,void *);
 extern int path_check_point_reached(void *);
 extern void sweeper_bot_update_warning_light(void *);
 /* Updates the actor's combat and movement states, including hiding and respawning. */
@@ -111,7 +101,7 @@ void UpdateEndakoRespawningEnemy(Moby *moby) {
             if(g_hero.state.current==HERO_STATE_RIDE) {
                 g_bot_hit_count=g_bot_hit_count+1;
                 if(g_bot_hit_count>=10 && !g_item_enabled_flags[ITEM_PLASMA_COIL]) {
-                    g_item_enabled_flags[ITEM_PLASMA_COIL]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index(0x1233,-1); g_bot_hit_flag[0]=1;
+                    g_item_enabled_flags[ITEM_PLASMA_COIL]=1; snd_play_from_global_bank(1,0,0); msg_box_show_short_text_id(0x1233,-1); g_bot_hit_flag[0]=1;
                 }
             }
             SetDeathBits(moby,0,3);

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
+#include "game/particles.h"
 
 
 /* func_0033A688 is matched in 003399B0-g8.c (-G8 small data). */
@@ -19,7 +21,6 @@ void circle_menu_set_selection_pal(UiCircleMenu *a0, s32 a1) { if (a1 < a0->coun
 /* Measured target: byte-identical across all 27 levels. */
 void circle_menu_set_enabled_pal(UiCircleMenu *a0, s32 a1) { a0->enabled = a1; }
 
-extern int prompt_bar_construct(int);
 extern void *F7d9c8805_FUN_003361A8(int);
 extern char *F7d9c8805_FUN_00336968(int);
 
@@ -50,8 +51,6 @@ void prompt_bar_set_texts_enabled_pal(UiPromptBar *a0, s32 a1) { a0->texts_enabl
 /* Measured target: byte-identical across all 27 levels. */
 void prompt_bar_set_extras_enabled_pal(UiPromptBar *a0, s32 a1) { a0->extras_enabled = a1; }
 
-extern void widget_set_position(void *, float, float, float, float);
-extern void sprite_set_frame(void *, float);
 
 /* Moves each shown button sprite to the bar's anchor and, when texts are enabled, places the three texts at their offsets. */
 void prompt_bar_update_pal(UiPromptBar *object) {

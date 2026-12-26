@@ -1,5 +1,9 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
 
 typedef union { VecQuad q; struct { f32 x, y, z, w; } f; } V;
 typedef struct { V rows[8]; } Transform;
@@ -23,11 +27,6 @@ typedef struct {
     s32 target;        /* 0x54 */
 } Vars;
 
-typedef struct {
-    u8 pad00[0x68];
-    Vars *vars;        /* 0x68 */
-} Moby;
-
 extern Transform *g_path_waypoint_table[] __attribute__((sda));
 extern u32 g_barrier_quad_color __attribute__((sda));
 extern f32 g_barrier_l12_uv_table[4][2] MACRO_ADDR;
@@ -43,19 +42,8 @@ extern u32 g_barrier_next_quad_color __attribute__((sda));
 extern V g_line_end_point;
 extern V g_hero_prev_position;
 
-extern void euler_to_matrix(void *, void *);
-extern u64 GetEffectTextureDescriptor(s32);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern f32 FastVecLength(void *);
 extern f32 func_L00_002EE290(void *);
 extern s32 CollLine(void *, void *, s32, s32, s32);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern void draw_world_quad(void *, s32, s32);
-extern void lerp_vector(void *, void *, void *, f32);
 
 /* Copies the 128-bit vector at src to dst. */
 static __inline__ void CopyVector(V *dst, V *src)
@@ -70,7 +58,7 @@ void gfx_draw_barrier_field_strips(Moby *self)
     V offset_matrix[4], zero_angles, low, high, length_axis;
     V left_near, left_far, right_near, right_far, full_right_near, side, to_hero, across, span;
     Packet glow_quad;
-    Vars *pvars = self->vars;
+    Vars *pvars = self->pvars;
     s32 i, j, clipped;
     f32 phase, phase_step, strip_pos, axis_length, next_phase, gap_behind, gap_ahead, clipped_length;
 

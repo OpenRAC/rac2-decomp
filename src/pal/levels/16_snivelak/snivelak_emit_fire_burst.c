@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 
 extern float g_snivelak_fire_speed_min __attribute__((sda));
@@ -16,9 +18,6 @@ extern u32 g_snivelak_fire_small_end_param;
 extern s32 g_frame_l16_counter;
 
 extern void moby_transform_joint_to_world(char *, int, void *);
-extern float math_random_float_range(float, float);
-extern s32 math_random_int_range(s32, s32);
-extern char *part_spawn_scaling(void *, void *, u32, s32, s32, s32, s32, s32);
 
 /* func_PAL_L16_004180B0, the PAL copy of func_L16_00412F48: the same C, where the 60 Hz rate
    becomes 0.02 in the loop and the three random lifetimes take the 50 Hz scale. The burst of

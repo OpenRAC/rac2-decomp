@@ -10,10 +10,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "game/hero.h"
+#include "vector_math.h"
 extern int g_current_map_index __attribute__((sda));
 extern int g_menu_choice_table __attribute__((sda));
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 typedef struct {
     unsigned char pad0[0x50]; int selector;
     unsigned char pad1[4]; float weight;
@@ -22,9 +22,7 @@ typedef struct {
 } ChoiceRecord;
 extern ChoiceRecord g_hero_idle_choice_table[4];
 extern int g_hero_idle_block_flag;
-extern int hero_slot_item_id(int);
 extern int CollLine(void *, void *, int, void *, int);
-extern float math_random_float_range(float, float);
 
 int hero_choose_idle_anim_pal(int *selected)
 {

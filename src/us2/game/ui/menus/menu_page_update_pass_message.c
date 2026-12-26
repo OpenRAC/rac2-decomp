@@ -2,7 +2,6 @@
 #include "structs/menu.h"
 #include "structs/pad.h"
 
-extern PadState g_pad_state;
 extern int resident_item_list_screen_update(int);
 
 /* Handles button input for a menu page: reports cancel or accept, and otherwise passes the current message to the page handler. (USA v2.00) */

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 /* The private data of the object (Moby.pvars), as far as the code uses it. */
 typedef struct HomingBombVars {
@@ -13,8 +15,6 @@ typedef struct HomingBombVars {
 
 extern float g_bomb_spin_min SDATA(D_L07_001B0FD8);
 extern float g_bomb_spin_max[] NOT_SDA;
-extern float math_random_signed_float_range(float, float);
-extern void moby_set_state(void *, int, int);
 
 /* Sets up a newly spawned homing bomb: places it, remembers who made it, picks a random turn, and switches it to state 2. */
 void homing_bomb_init(Moby *object, int owner, void *position, float rest_yaw)

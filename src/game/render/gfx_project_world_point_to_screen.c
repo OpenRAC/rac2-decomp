@@ -1,5 +1,7 @@
-#include "names.h"
-extern void FastVecScale(void *, void *, float);
+#include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* Projects a world point to screen coordinates (rac1's project_to_screen): builds the
    camera matrix from the identity with the negated, scaled camera position, transforms
@@ -33,9 +35,6 @@ typedef struct {
 } Locals;
 extern CameraView g_active_camera;
 extern float g_projection_scale[];
-extern void set_identity_matrix(void *);
-extern void multiply_matrix(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
 
 /* Converts a point in the world into a screen position and depth. */
 void gfx_project_world_point_to_screen(ScreenPoint *screen_out, void *world_pos)

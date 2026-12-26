@@ -1,5 +1,10 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/collision.h"
 
 /* Adapted from public OpenRAC/rac1-decomp hero_collision.c (GPL-3.0),
  * with the measured Going Commando fields and additional gravity probes. */
@@ -60,28 +65,13 @@ extern char g_hero_l00_position[];
 extern int g_current_map_index;
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern int g_enemy_ai_frozen;
-extern int hero_is_in_special_kind_or_mode(void);
-extern void vec_clear_128(void *);
-extern void BuildOffsetVectorPair(void *, void *, int, float, float);
 extern int CollLine(void *, void *, int, int, int);
 extern int func_L00_002E2048(void), GetCollHitMaterial(void);
-extern float coll_get_ground_height_at_position(void *, void *);
-extern int moby_is_in_special_class_range(int);
-extern u8 *moby_get_private_value_0(int);
-extern u8 *moby_get_private_value_2(int);
-extern float gravity_get_center_distance(void *);
-extern void vec_compute_flat_direction_from_point(void *, void *, int);
-extern f32 ApproachValue(float *, float, float);
-extern float fast_vec_dist(void *, void *);
 extern void func_001290E0(void *, void *);
 extern float cam_get_view_space_angle(void *), fast_arc_tan(float, float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
 extern void FastVecScale(void *, void *, float), vec_scale_to_length(void *, void *, float);
-extern void hero_compute_angles_to_local_dir(void *, void *);
 /* The EE integer and FP argument banks retain their original order. */
 extern void hero_build_relative_offset(void *, float, float, float, int);
-extern float math_fabs(float);
 
 /* Finds the ground under the hero, and records its slope, height and what it is made of. It also checks the ground at the sides. */
 void hero_l00_update_ground_contact(void) {
@@ -162,11 +152,11 @@ void hero_l00_update_ground_contact(void) {
         if (moby_is_in_special_class_range(g_collision_result.i18)) {
             g_hero.on_no_walk_moby = 1;
         }
-        data = moby_get_private_value_0(g_collision_result.i18);
+        data = moby_get_target_info(g_collision_result.i18);
         if (data != 0 && (*(u16 *)(data + 0x1E) & 8)) {
             g_hero.on_no_walk_moby = 1;
         }
-        data = moby_get_private_value_2(g_collision_result.i18);
+        data = moby_get_ride(g_collision_result.i18);
         if (data != 0 && (*(int *)(data + 0x3c) & 8)) g_hero.on_no_walk_moby = 1;
     }
     if (g_collision_result.i1C > 0) {

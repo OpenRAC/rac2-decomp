@@ -1,4 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
 /* func_PAL_L00_003874B8, the PAL copy of func_L00_00384678 (src/levels/shared/gameplay/objects/sheep_board_update.c):
  * the same C, with the frame steps at 50 Hz and the lift delay rescaled. Built with -G8
  * (gp-relative vectors) and the qcopy and gcse-unsplit-edges profile in config/cflags.txt.
@@ -12,10 +15,8 @@
  * behind the clamp's `b` is the assembler's: gas keeps it after an unconditional branch
  * (tools/compiler/transformers/restrict_mtc1_exemption.py).
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
 
 typedef struct {
     char pad00[0x24];
@@ -47,19 +48,10 @@ extern float g_sheep_board_scale __attribute__((sda));
 extern float g_sheep_board_velocity_length __attribute__((sda));
 extern char g_camera_l00_position[];
 
-extern float ApproachValue(float *, float, float);
-extern int PlayMobySound(int, int, char *);
-extern int fast_dec_word_timer(void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void *moby_get_hit(void *, s32, s32);
-extern int math_random_int_below(int);
-extern void vec_scale_to_length(void *, void *, float);
 extern void part_spawn_goal_score_pal(void *, void *);
 extern void func_PAL_002A0F68(void *);
 extern void func_002A0F48(char *);
-extern s32 math_lerp_int(s32, s32, f32);
 extern char *hoverbomb_create_projectile(char *, void *, void *);
 
 /* Updates the sheep board: moves the grid of tiles, respawns it when all are cleared, and lets a random live tile launch a hoverbomb (PAL: 50 Hz timings). */

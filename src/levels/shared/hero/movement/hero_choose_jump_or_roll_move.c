@@ -6,18 +6,17 @@
  * D_001A7AF8[2] (the declaration of func_L00_002CB3A8's unit): a symbol-plus-offset .sdata
  * address is neither split nor a one-insn operand, so it stays the tied lui/lbu macro outside
  * the preceding branch's delay slot, as in all 192 retail reads of that byte. */
-#include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
 
 extern unsigned int g_pad_pressed_flags[];
 extern int ref_L00_002CAB08_00(int, int);
 
 extern int hero_get_step_offset_from_direction(void);
 extern int pad_presses_within_frames(int, int, int, int);
-extern int PadPressedWithin(int, int, int *);
-extern int hero_slot_item_id(int);
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 
 /* Picks which jump or roll move the hero starts from the buttons and speed, or fails if none fits. */

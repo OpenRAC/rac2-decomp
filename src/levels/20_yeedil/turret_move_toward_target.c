@@ -1,11 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/hero.h"
 /* Updates motion and clamps the independent yaw and pitch components.
  * Full position transfers use the approved helper; the measured speed local is scalar. */
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_turret.h"
 #include "structs/vector.h"
-
 
 extern float g_turret_move_accel __attribute__((sda));
 
@@ -13,15 +14,9 @@ extern float g_turret_move_max_speed __attribute__((sda));
 
 extern float g_turret_turn_gain __attribute__((sda));
 
-extern float FastVecLength(void *);
-
-extern void math_approach_target_with_braking(void *, float, float, float, float);
 
 extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
 
-extern int hero_set_control_motion_and_step(char *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* Moves the turret toward its target spot, works out how far it must turn, and returns the distance still to go. */
 float turret_move_toward_target(Moby *moby) {

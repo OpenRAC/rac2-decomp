@@ -5,6 +5,7 @@
 #include "structs/vector.h"
 #include "structs/particles/owner_following_spark.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 
 /* What the sparks of each mark share: each is a SparkDef. KEPT: s32, as the object holds a size of 4 for them. */
@@ -12,8 +13,6 @@ extern s32 g_tail_marks_particle_first __attribute__((sda));
 extern s32 g_tail_marks_particle_second __attribute__((sda));
 extern s32 g_tail_marks_particle_third __attribute__((sda));
 
-extern Particle *part_spawn_object_relative_particle(Moby *owner, void *position, void *velocity, SparkDef *def,
-                                                     s32 adds);
 
 /* Spawns three sparks at the tail of a moby that fly off backwards. In state 1 the tail is nearer. */
 void part_l10_spawn_tail_trail_marks(Moby *moby)

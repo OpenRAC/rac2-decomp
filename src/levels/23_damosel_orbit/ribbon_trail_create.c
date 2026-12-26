@@ -2,17 +2,13 @@
 #include "pvars/ribbon_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_L23_004256F0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-
-
-
-
-extern float math_random_angle(void);
 
 /* allocates the record, fills its sub-record from the arguments, then draws three samples into it */
 /* Creates a ribbon trail object that follows a start point and aims at a target point. */

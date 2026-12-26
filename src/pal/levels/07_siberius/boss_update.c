@@ -1,6 +1,11 @@
-#include "names.h"
-/* func_PAL_L07_003FB840, the PAL copy of func_L07_003F7048: the same C, where rename func_L07_003F7BF0 becomes func_PAL_L07_003FC408; rename func_L07_003F8780 becomes func_PAL_L07_003FCFE0; rename func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; rename func_L07_003F80B8 becomes func_PAL_L07_003FC8D0; rename func_L07_003F9028 becomes func_PAL_L07_003FD928; rename func_L07_003F8908 becomes func_PAL_L07_003FD168; rename func_L07_003F9088 becomes func_PAL_L07_003FD988; rename func_002AEB60 becomes func_PAL_002AF6C0; rename func_L07_003F8CD0 becomes func_PAL_L07_003FD5D0; rename func_002A7470 becomes func_PAL_002A7E68; rename func_002A6C58 becomes func_PAL_002A7650; rename func_L07_003F8D90 becomes func_PAL_L07_003FD690; .... */
 #include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/audio.h"
+/* func_PAL_L07_003FB840, the PAL copy of func_L07_003F7048: the same C, where rename func_L07_003F7BF0 becomes func_PAL_L07_003FC408; rename func_L07_003F8780 becomes func_PAL_L07_003FCFE0; rename func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; rename func_L07_003F80B8 becomes func_PAL_L07_003FC8D0; rename func_L07_003F9028 becomes func_PAL_L07_003FD928; rename func_L07_003F8908 becomes func_PAL_L07_003FD168; rename func_L07_003F9088 becomes func_PAL_L07_003FD988; rename func_002AEB60 becomes func_PAL_002AF6C0; rename func_L07_003F8CD0 becomes func_PAL_L07_003FD5D0; rename func_002A7470 becomes func_PAL_002A7E68; rename func_002A6C58 becomes func_PAL_002A7650; rename func_L07_003F8D90 becomes func_PAL_L07_003FD690; .... */
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -16,41 +21,24 @@ extern s32 g_boss_frame_offset;
 extern s32 g_game_l07_mode_state;
 extern void UpdatePhasedDamageState_pal(u8 *);
 extern void boss_setup_screen_effect_pal(u8 *);
-extern void cam_end_override(u8 *);
-extern s32 IsPointInCuboid(void *,s32);
-extern s32 req_push_queue(void *,s32);
-extern s32 req_launch_queued(void *);
-extern void moby_set_state(u8 *,s32,s32);
 extern void boss_start_move_tier(u8 *,s32,s32);
-extern void script_queue_keyed_request(s32,s32);
-extern s32 game_is_either_mode_two(void);
-extern void vec_scale_to_length(void *,void *,f32);
-extern void FastVecAdd(void *,void *,void *);
-extern f32 fast_arc_tan(f32,f32);
 extern void hero_reset_position_and_direction_pal(void *,void *,s32,s32);
 extern void boss_move_toward_target_pal(u8 *,f32);
-extern s32 flag_set_first_pending(u8 *);
 extern void boss_select_idle_anim_pal(u8 *);
 extern s32 enemy_choose_action_pal(u8 *);
 extern void moby_start_timer_state(u8 *,s32,s32);
 extern void moby_store_attached_pos(u8 *,void *);
-extern s32 FloatToInt(f32);
-extern int PlayMobySound(s32,s32,u8 *);
 extern void boss_select_attack_anim_pal(u8 *);
 extern s32 math_is_value_within_step_pal(u8 *,f32);
 extern void boss_fire_beam_attack(u8 *);
 extern void joint_query_pose_effect(u8 *);
 extern void group_spawn_member_effect(u8 *);
 extern void group_launch_members_pal(u8 *);
-extern s32 fast_dec_word_timer(void *);
 extern void anim_start_blended_pal(u8 *,s32,s32,s32);
-extern f32 ApproachValue(f32 *,f32,f32);
 extern void boss_reset_with_children(u8 *);
 extern void SetDeathBits_pal(u8 *,s32,s32);
 extern s32 coll_sweep_from_object(u8 *,void *,s32,f32,f32,f32,s32,s32,s32);
 extern void path_reset_follower_to_point(u8 *);
-extern void moby_mark_flag_and_append_to_list(s32);
-extern void data_set_small_value_and_refresh(s32,s32);
 extern void siberius_gun_update_aim_pal(u8 *);
 
 /* Updates the boss. It runs the boss's states: waiting, intro, walking, several attacks, taking hits and the final death, and keeps its parts up to date every frame. */
@@ -75,7 +63,7 @@ void boss_update_pal(Moby *moby)
     }
     switch (moby->state) {
     case 1:
-        if (IsPointInCuboid(&g_hero.motion,vars->cuboid_index)) {
+        if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
             g_boss_active_flag=1;
             if (!g_boss_started_flag) {
                 if (req_push_queue(g_boss_request_queue,0x4f)) {

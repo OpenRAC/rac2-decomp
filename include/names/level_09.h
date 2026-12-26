@@ -286,7 +286,7 @@
 #define g_hero_state_float_sequences         D_L09_002607A0
 #define g_hero_state_data_block              D_L09_00260930
 #define g_hero_l09_blend_table               D_L09_00260990
-#define g_item_l09_record_table              D_L09_002651F0
+#define g_weapon_l09_table                   D_L09_002651F0
 #define g_glow_dest_buffer                   D_L09_00281210
 #define g_menu_l09_entry_callback            D_L09_00289CD0
 #define g_menu_l09_source_entries            D_L09_0028E220

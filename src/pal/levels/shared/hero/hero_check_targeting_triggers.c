@@ -1,13 +1,7 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "game/hero.h"
 
-
-
-
-
-
-extern void hero_play_footstep_sound_dust(int arg0, int arg1, int arg2, int arg3);
 extern int func_L00_002B3998_1(float value);
 typedef struct {
     u8 pad000[0x1b8];

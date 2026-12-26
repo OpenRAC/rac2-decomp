@@ -1,21 +1,11 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
-
-extern int level_is_resident_flag_clear(void);
-extern void FastVecSub(float *, const float *, const float *);
-extern float FastVecLength(void *);
-extern float IntToFloat(int);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern float math_wrap_angle_to_pi(float);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_below(int);
-extern void vec_add_random_offset(void *, float);
-extern char *part_spawn_short_lived(void *, void *, int, void *);
 
 extern int g_beam_slot_state_2[16] MACRO_ADDR;
 extern float g_beam_slot_angle_x[16] MACRO_ADDR;
@@ -37,7 +27,8 @@ void UpdateBeamLinkStrips(void *object, int slot)
     Vec4 delta, origin, direction, pos;
     float length, step;
     int i, alpha, first, second;
-    char *effect, *payload;
+    char *payload;
+    Particle *effect;
     if (!level_is_resident_flag_clear()) return;
     alpha = g_sound_slot_ptrs[slot][0][0x23];
     FastVecSub(delta.f, g_sound_slot_positions[slot].f, g_sound_slot_origins[slot][0].f);
@@ -95,9 +86,9 @@ void UpdateBeamLinkStrips(void *object, int slot)
         vec_add_random_offset(&pos, 0.1f);
         effect = part_spawn_short_lived(&pos, g_default_particle_vec, alpha * 127 / 100, g_sound_slot_ptrs[slot][first]);
         if (effect) {
-            payload = effect + 0x20;
-            *(float *)(effect + 0xC) = 120000;
-            *(short *)(effect + 0xA) = 4;
+            payload = effect->data;
+            effect->size = 120000;
+            effect->timer = 4;
             *(float *)(payload + 0x10) = 1.0f / IntToFloat(4);
             *(int *)(payload + 0x18) = 0x7F7F7F;
             if (g_beam_slot_flag[slot] == 1) *(short *)(payload + 0x16) = 1;

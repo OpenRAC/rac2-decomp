@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 typedef struct { float start, end, reserved0, reserved1; } AnimationRange;
@@ -23,14 +22,14 @@ void hero_update_anim_scale_pal(void)
         return;
     }
     if (g_hero.locked_on != 0 && g_hero.lock_no_strafe != 0) {
-        if (((unsigned char *)g_hero.moby)[0x43] != 20)
+        if (g_hero.moby->next_seq != 20)
             set_hero_animation_pal(20, 0, 9.0f);
         g_hero.anim_speed = g_hero.ground_speed * 20.833334f;
         if (g_hero.anim_speed < 0.7f) g_hero.anim_speed = 0.7f;
         if (2.2f < g_hero.anim_speed) g_hero.anim_speed = 2.2f;
         return;
     }
-    if (((unsigned char *)g_hero.moby)[0x43] == 20) {
+    if (g_hero.moby->next_seq == 20) {
         set_hero_animation_pal(g_hero.state.step + 3, 0, 6.0f);
     } else if (g_hero.step_frames > 3 && g_hero.run_start_blending == 0) {
         float time = g_hero.ground_speed;

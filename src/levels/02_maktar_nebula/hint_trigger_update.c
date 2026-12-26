@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "game/text.h"
 /* Per-frame update of a Maktar Nebula object. State 0 sets up its timers; state 1 runs a
    series of tests on its state record and two global records, calling func_0028A180,
    func_00288E18 and func_L01_002EABA8 with the ids listed below.
@@ -6,7 +8,6 @@
    `base` is one local for the flags record and the first two blocks on D_0018C958. Holding
    several values gives it the references and live length that win $s0 over `s`; separate
    locals, or one local holding one address throughout, leave `s` in $s0. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
@@ -77,10 +78,8 @@ extern char *g_moby_l02_pool MACRO_ADDR;
 extern char *objects_sda SDATA(D_L02_001B359C);
 extern char *g_matrix_l02_record_table MACRO_ADDR;
 extern int g_frame_l02_counter MACRO_ADDR;
-extern void moby_set_state(void *,int,int);
 extern int level_get_table_entry_short(int),IsPointInCuboid(void *,int);
 extern void hud_queue_hint_message(int,int), TriggerSubtitleInCuboid(int,int,int,int,int);
-extern int subtitle_request_voice_line(int,int);
 extern int arena_is_challenge_running(void *),fast_dec_word_timer(void *),chainblade_is_state_active(void *),flag_is_third_pending_set(void *);
 extern void state_set_flag_one(void),hero_reset_position_and_direction(void *,void *,int,int);
 /* Watches how the player is doing and shows a help hint or message when the player seems stuck and has not seen it recently. Update handler of moby class 3108. */
@@ -96,14 +95,14 @@ void hint_trigger_update(Moby *moby) {
         int mode=level_get_table_entry_short(2);
         if(mode==2 && level_get_table_entry_short(0)!=mode) {
             base=(HintHistory *)&g_game_flag_table;
-            if(!(((HintFlags *)base)->intro&4) && IsPointInCuboid(&g_hero.motion,hints->value9C) && (g_frame_counter[0]-g_progress_statistics.time1CC>432000 || !g_progress_statistics.count1C8)) {
+            if(!(((HintFlags *)base)->intro&4) && IsPointInCuboid(g_hero.motion.pos,hints->value9C) && (g_frame_counter[0]-g_progress_statistics.time1CC>432000 || !g_progress_statistics.count1C8)) {
                 ((HintFlags *)base)->intro|=4;hud_queue_hint_message(0xa3c,0x93);
             }
         }
         base=&g_subtitle_history;
         if(base->countF0<65535) {
             if(g_item_owned_flags[ITEM_TRACTOR_BEAM]) base->countF0=65535;
-            else if(IsPointInCuboid(&g_hero.motion,*(int *)((u8 *)hints + 0))) {
+            else if(IsPointInCuboid(g_hero.motion.pos,*(int *)((u8 *)hints + 0))) {
                 if(base->countF0) {
                     if(timer_sda-base->timeF4>1080 || !base->timeF4)subtitle_request_voice_line(0x9bd,0x14);
                     else if(base->timeF4<timer_sda)base->timeF4=timer_sda;
@@ -124,8 +123,8 @@ void hint_trigger_update(Moby *moby) {
         }
         TriggerSubtitleInCuboid(0x9bf,0x16,2,hints->value10,hints->value14);
         if(g_subtitle_history.count120<65535) {
-            if(g_progress_statistics.count54>=3 || IsPointInCuboid(&g_hero.motion,hints->value24))g_subtitle_history.count120=65535;
-            else if(IsPointInCuboid(&g_hero.motion,hints->value20)) {
+            if(g_progress_statistics.count54>=3 || IsPointInCuboid(g_hero.motion.pos,hints->value24))g_subtitle_history.count120=65535;
+            else if(IsPointInCuboid(g_hero.motion.pos,hints->value20)) {
                 if(timer_sda-g_subtitle_history.time124>1080 || !g_subtitle_history.time124)subtitle_request_voice_line(0x9c1,0x18);
                 else if(g_subtitle_history.time124<timer_sda)g_subtitle_history.time124=timer_sda;
             }
@@ -134,7 +133,7 @@ void hint_trigger_update(Moby *moby) {
         if(!g_subtitle_history.count138) {
             if(!hints->value3C && unlock_sda)hints->value3C=1;
             if(g_item_owned_flags[ITEM_ELECTROLYZER])g_subtitle_history.count138=65535;
-            if(hints->value3C && IsPointInCuboid(&g_hero.motion,hints->value38))subtitle_request_voice_line(0x9c3,0x1a);
+            if(hints->value3C && IsPointInCuboid(g_hero.motion.pos,hints->value38))subtitle_request_voice_line(0x9c3,0x1a);
         }
         TriggerSubtitleInCuboid(0x9c4,0x1b,0,hints->value44,-1);
         if(arena_is_challenge_running(g_moby_l02_pool+(hints->value68<<8))) {
@@ -145,18 +144,18 @@ void hint_trigger_update(Moby *moby) {
             if(chainblade_is_state_active(g_moby_l02_pool+(hints->value6C<<8)) && (!g_progress_statistics.count1BC || g_frame_counter[0]-g_progress_statistics.time1C0>72000) && fast_dec_word_timer(&hints->value98) && g_subtitle_history.value2C0>=0)subtitle_request_voice_line(0x9e3,0x3a);
         }
         if(g_tether_lock_active) {
-            if(IsPointInCuboid(&g_hero.motion,hints->value4C) && !g_subtitle_history.count15C) {hud_queue_hint_message(0x9c6,0x1d);hints->value90=216000;}
+            if(IsPointInCuboid(g_hero.motion.pos,hints->value4C) && !g_subtitle_history.count15C) {hud_queue_hint_message(0x9c6,0x1d);hints->value90=216000;}
             if(fast_dec_word_timer(&hints->value90)){hud_queue_hint_message(0x9c6,0x1d);hints->value90=216000;}
             if(g_frame_counter[0]-g_progress_statistics.time1A8<60)hints->value90=216000;
         }
-        if(IsPointInCuboid(&g_hero.motion,hints->value78) && (!g_progress_statistics.count1BC || g_frame_counter[0]-g_progress_statistics.time1C0>72000) && !g_game_flag_table.hint && g_subtitle_history.value2C0>=0)subtitle_request_voice_line(0x9e3,0x3a);
-        if(IsPointInCuboid(&g_hero.motion,hints->value38))g_game_flag_table.hint=1;
+        if(IsPointInCuboid(g_hero.motion.pos,hints->value78) && (!g_progress_statistics.count1BC || g_frame_counter[0]-g_progress_statistics.time1C0>72000) && !g_game_flag_table.hint && g_subtitle_history.value2C0>=0)subtitle_request_voice_line(0x9e3,0x3a);
+        if(IsPointInCuboid(g_hero.motion.pos,hints->value38))g_game_flag_table.hint=1;
         if(g_item_owned_flags[ITEM_TRACTOR_BEAM])TriggerSubtitleInCuboid(0x9f1,0x48,2,hints->value7C,-1);
-        if(g_frame_l02_counter<3 && g_item_owned_flags[ITEM_ELECTROLYZER] && !flag_is_third_pending_set(objects_sda+(hints->value88<<8)) && IsPointInCuboid(&g_hero.motion,hints->value80)) {
+        if(g_frame_l02_counter<3 && g_item_owned_flags[ITEM_ELECTROLYZER] && !flag_is_third_pending_set(objects_sda+(hints->value88<<8)) && IsPointInCuboid(g_hero.motion.pos,hints->value80)) {
             char *q;
             state_set_flag_one();q=g_matrix_l02_record_table+(hints->value84<<7);hero_reset_position_and_direction(q+0x30,q+0x70,0,1);
         }
-        if(IsPointInCuboid(&g_hero.motion,hints->value28)) {
+        if(IsPointInCuboid(g_hero.motion.pos,hints->value28)) {
             if(g_frame_counter[0]-g_subtitle_history.time61C>120 || !g_subtitle_history.time61C)subtitle_request_voice_line(0xa2b,0x82);
             else if(g_subtitle_history.time61C<g_frame_counter[0])g_subtitle_history.time61C=g_frame_counter[0];
         }

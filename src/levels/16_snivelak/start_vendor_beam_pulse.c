@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) Vector;
 typedef Vector Row[4];
 typedef struct {
@@ -21,20 +24,6 @@ extern int g_beam_trail_param_a __attribute__((sda)), g_beam_trail_param_b __att
 extern int g_beam_color_a __attribute__((sda)), g_beam_l16_color_b __attribute__((sda));
 extern char *g_beam_definition_table __attribute__((sda));
 extern float g_camera_l16_position[4];
-extern int math_random_int_range(int,int);
-extern float math_random_float_range(float,float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void vec_random_direction(void *,float,float);
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern float vec_distance_xy(void *,void *);
-extern float math_random_angle(void);
-extern void euler_to_matrix(void *,void *);
-extern void transform_vector(void *,void *,void *);
-extern int math_random_int_below(int);
-extern void *part_spawn_trail(void *,void *,void *,int,int,int,int,int,int);
 
 /* The second particle loop draws this coin and never reads it. The test still has to be there at
    gcse: it splits the block, so the call's &jitter takes the reaching register as in the first loop. */

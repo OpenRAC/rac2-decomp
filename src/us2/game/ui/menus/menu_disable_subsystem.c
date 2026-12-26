@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/gameplay.h"
 
 extern UiState *g_ui[] __attribute__((sda));
 extern void popup_set_box_value(void *, int);
@@ -9,7 +10,6 @@ extern char *func_00288FB8_1 ();
 extern void text_draw_medium (int v, int p7, long k, int r, int m1);
 extern void text_draw_right_aligned_medium (int v, int p7, long k, int r, int m1);
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
 
 /* Tells the sound or menu system to turn off, then returns 0. */
 int menu_disable_subsystem_us2(void) {

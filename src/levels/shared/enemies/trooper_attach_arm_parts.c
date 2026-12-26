@@ -1,13 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 /* Update two linked parts from a valid torso and propagate object state and color. */
-extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
-
-extern void moby_copy_color(void *, void *);
-
-
 
 
 typedef struct {
@@ -26,15 +23,9 @@ typedef struct {
     NativeAngleState *field68;
 } NativeAngleOwner __attribute__((aligned(16)));
 
-extern void FastVecSub(f32 *output, const f32 *left, const f32 *right);
 
 extern void vec_transform_by_object_or_given(NativeAngleOwner *owner, f32 *output, const f32 *input, s32 mode);
 
-extern f32 fast_arc_tan(f32 x, f32 y);
-
-extern f32 vec_length_xy(const f32 *vector);
-
-extern void FastVecSub(float *, const float *, const float *);
 
 /* validate varstorso classD0E/status then attach two optionalparts, propagate flag/disabled state and original packed-color helper */
 /* Attaches the two arm parts to the torso and copies the on or off state to them. */

@@ -3,11 +3,11 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/pad.h"
+#include "vector_math.h"
 /* func_PAL_L00_002CB3E0, the PAL copy of func_L00_002CB038. */
 
 extern unsigned char g_movie_seen_flags[] __attribute__((sda));
 extern unsigned int g_pad_pressed_flags;
-extern PadState g_pad_state;
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_camera_l00_state[];
@@ -20,7 +20,6 @@ typedef struct {
 } Statistics;
 extern Statistics g_progress_statistics[];
 
-extern float fast_vec_dist(void *, void *);
 /* Typed call shape: the EE assigns the GPR and FP banks independently of this order. */
 extern char *SelectBestEligibleTarget(void *, float, float, float, float, int, int);
 
@@ -31,7 +30,7 @@ void UpdateHeroHeldTarget_pal(void)
     int screen = hero->items[0].item_id;
     char *object;
 
-    if (screen < 0 || !(g_movie_seen_flags[screen] & 0x20) || hero->state.current == 0x31) {
+    if (screen < 0 || !(g_movie_seen_flags[screen] & 0x20) || hero->state.current == HERO_STATE_RIDE) {
         *(int *)&hero->lock_target = 0;
         return;
     }

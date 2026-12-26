@@ -1,7 +1,6 @@
-#include "names.h"
+#include "common.h"
 /* func_PAL_L20_00449750, the PAL copy of func_L20_00443CF0: the same C with the callees are PAL's
    func_PAL_L20_004495C0 and func_PAL_L20_00445B90. */
-#include "common.h"
 #include "pvars/yeedil_boss.h"
 #include "structs/moby.h"
 #include "structs/vector.h"

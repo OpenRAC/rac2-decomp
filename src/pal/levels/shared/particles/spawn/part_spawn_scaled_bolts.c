@@ -1,21 +1,21 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern u32 g_current_map_index MACRO_ADDR;
 extern s32 g_bolt_amount_by_level[];
-extern f32 fast_vec_dist(u8 *, u8 *);
 extern void part_spawn_bolt_pickups_pal(u8 *, s32, s32, s32, s32, s32, f32);
 
 /* Spawns bolt pickups scaled by the level's bolt amount; the hero standing close gives mode 3. */
-void part_spawn_scaled_bolts_pal(u8 *object, s32 multiplier, f32 height) {
+void part_spawn_scaled_bolts_pal(Moby *object, s32 multiplier, f32 height) {
     s32 mode = 1;
     u32 i;
     s32 v;
 
-    if (fast_vec_dist(object + 0x10, g_hero.motion.pos) < 7.0f)
+    if (fast_vec_dist(object->position, g_hero.motion.pos) < 7.0f)
         mode = 3;
     i = g_current_map_index;
     if (i > 25)
@@ -33,14 +33,8 @@ void part_reset_effects_pal(void)
     resident_msg_box_init_localized();
 }
 
-extern void vec_random_direction(void *, float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_angle(void);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
 extern char *cam_moby_create_pal(char *, int, int, int, void *, void *, void *, unsigned char, float, float);
 extern void glow_fade_update_pal(char *);
-extern void set_moby_color(char *, unsigned long, unsigned long, unsigned long);
 
 /* Spawn count effects around origin, tinted by color (0xAABBGGRR). */
 void part_spawn_glow_fade_effects_pal(char *owner, void *origin, int count, int mode,

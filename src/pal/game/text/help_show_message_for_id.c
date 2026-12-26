@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "enums/item_id.h"
+#include "game/text.h"
+#include "game/moby.h"
 
 typedef struct {
     unsigned int marker;
@@ -8,16 +10,12 @@ typedef struct {
     unsigned short class_code;
     unsigned char reserved3E[0xa2];
 } MappedClassEntry;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 typedef struct {
     void *slot[6];
     int flag;
 } SlotTable;
 extern SlotTable g_help_message_id_tables;
 extern unsigned short g_help_message_flag;
-extern int subtitle_request_voice_line(int, int);
-extern void value_set_entry_by_index(int, int);
 
 /* Shows the help message for a message id: plays its voice line, then looks up the id in the table of the held weapon's class (PAL: same as USA v1.01). */
 void help_show_message_for_id_pal(int message_id)
@@ -57,8 +55,8 @@ void help_show_message_for_id_pal(int message_id)
         if (weapon_level >= 5) code = 0x1297;
     }
     if (code >= 0)
-        value_set_entry_by_index(code, -1);
+        msg_box_show_short_text_id(code, -1);
     else
-        value_set_entry_by_index(0, -1);
+        msg_box_show_short_text_id(0, -1);
 }
 

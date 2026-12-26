@@ -1,10 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* Own unit for -frac2-gcse-unsplit-edges: PRE puts j + 1 at the end of the first test's block
    and the test's body keeps its own copy. The if/else arms end cse's block, so 0.5f is loaded
    again and j + 1 is not reused. PRE makes its registers in hash order, so j is declared first
    for j + 1 to take the lower stack slot. */
 extern char *g_route_polygons[];
-extern float vec_distance_xy(const void *, const void *);
 
 /* Checks whether two polygons touch by comparing their corners. Returns 1 and the touching corner numbers if they do, otherwise 0. */
 int path_find_touching_polygon_corners(int first, int second, int *firstIndex, int *secondIndex) {

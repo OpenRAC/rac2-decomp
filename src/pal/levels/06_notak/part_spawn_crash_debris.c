@@ -1,13 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
-extern int PlayMobySound(int, int, char *);
-extern void *moby_spawn_scaled_effect(float *, float);
-extern void math_random_planar_offset(float *, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern char *part_spawn_water_drop_pal(float *, float *, int, int);
 extern float g_debris_spawn_height __attribute__((sda));
 

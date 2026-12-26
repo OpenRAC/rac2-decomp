@@ -10,7 +10,6 @@ typedef struct {
     char reserved1c[0x118];
     int fallback;
 } CallbackState;
-extern PadState g_pad_state;
 extern unsigned char g_language;
 extern int g_menu_selection_input_state __attribute__((nosda));
 extern int g_screen_mode_values[2] __attribute__((sda));

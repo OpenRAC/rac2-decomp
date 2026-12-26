@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/save.h"
+
 #include "pvars/carried_marker.h"
 #include "pvars/warp_trigger.h"
 #include "structs/moby.h"
@@ -15,12 +20,7 @@ extern float g_carried_marker_override_w __attribute__((sda));
 extern float g_carried_marker_override_z __attribute__((sda));
 extern int g_carried_marker_state;
 extern char g_hero_origin_vec[];
-extern int IsPointInCuboid(char *, int);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern void FastVecAdd(float *, float *, char *);
 extern char *cam_alloc_override_slot_pal(int);
-extern void cam_end_override(char *);
-extern void FastVecSub(char *, float *, char *);
 
 /* Per-frame update of the carried-object marker: arms it, tracks a linked flag, and while the hero is in state 0x31 places and sizes the marker from the grabbed object's bounds. */
 void carried_marker_update_pal(Moby *moby) {
@@ -83,21 +83,9 @@ extern char *g_linked_object_table[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern char g_request_l19_queue[];
-extern void moby_reset_matching_effects(char *a0);
-extern void DeleteMoby(char *a0);
-extern void moby_set_state(char *a0, s32 a1, s32 a2);
-extern void moby_reset_vars_defaults(char *a0);
-extern s32 IsPointInCuboid(char *a0, s32 a1);
-extern s32 req_push_queue(char *a0, s32 a1);
 extern void level_apply_index_for_key(char *a0);
-extern s32 req_launch_queued(char *a0);
-extern s32 game_is_either_mode_two(void);
-extern void moby_mark_flag_and_append_to_list(s32 a0);
 extern void snd_play_indexed_pal(s32 a0);
 extern void hero_reset_position_and_direction_pal(char *a0, char *a1, s32 a2, s32 a3);
-extern void moby_mark_table_entry_flagged(s32 a0);
-extern void level_capture_checkpoint_state(char *a0, char *a1);
-extern int MemcardSave(s32 a0, s32 a1);
 
 /* Per-frame update for a warp trigger (class 4711). When triggered it fades the screen and moves the hero to a linked spot. (PAL version) */
 void warp_trigger_update_pal(Moby *moby)
@@ -118,7 +106,7 @@ void warp_trigger_update_pal(Moby *moby)
         }
         break;
     case 1:
-        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index) != 0) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) != 0) {
             if (req_push_queue(g_request_l19_queue, 0x96) != 0) {
                 req_push_queue(g_request_l19_queue, 0x14);
                 req_push_queue(g_request_l19_queue, 0x97);
@@ -146,7 +134,7 @@ void warp_trigger_update_pal(Moby *moby)
                 id = moby->mission;
                 if ((g_moby_group_flags[id + (g_current_map_index[0] << 4)] & 0x80) == 0)
                     moby_mark_table_entry_flagged(id);
-                level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+                level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
                 MemcardSave(0, -1);
             } else {
                 MemcardSave(0, -1);

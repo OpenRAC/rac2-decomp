@@ -12,6 +12,10 @@ address when a marker or empty file has no reliable name.
 * src/pal, src/us2, src/jp and src/kr use the same rules for their own units.
 * src/data holds data declarations. Shared C layouts go in include/structs.
   Private types stay beside the functions that use them.
+* include/game has one header for each system with the functions that many
+  files call, and include/vector_math.h has the most common helpers. Include
+  these instead of a new extern line. A file whose code only matches with
+  another prototype keeps its own.
 
 # Game and level systems
 

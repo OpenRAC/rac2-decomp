@@ -3,6 +3,8 @@
 #include "pvars/receiver_bot.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 /* func_L18_004273F0 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. It reads $gp data, hence -G8. */
@@ -18,9 +20,7 @@ extern char *g_path_pointer_table[];
 
 extern void STUB_printf(char *fmt, int a1, int a2);
 extern float path_find_best_point_by_id(void *a0, void *a1, void *a2, int a3, float f12);
-extern void moby_set_state(u8 *a0, int a1, int a2);
 extern void moby_wake_linked_enemy(u8 *a0);
-extern float vec_distance_xy(void *a0, void *a1);
 
 /* Picks the closest idle enemy to this spawner's target point and wakes it up with the spawner's settings. */
 void spawner_activate_nearest_enemy(Moby *obj)
@@ -39,7 +39,7 @@ void spawner_activate_nearest_enemy(Moby *obj)
         if (vars->jump_points == -1) {
             STUB_printf(g_str_spawner_debug, obj->uid, g_frame_l18_counter);
         } else {
-            path_find_best_point_by_id(targetPoint, obj->position, &g_hero.motion, vars->jump_points, 0.0f);
+            path_find_best_point_by_id(targetPoint, obj->position, g_hero.motion.pos, vars->jump_points, 0.0f);
             foundPoint = 1;
         }
     } else {
@@ -62,28 +62,28 @@ void spawner_activate_nearest_enemy(Moby *obj)
     }
 
     if (bestObject != 0) {
-        u8 *bestState;
+        ReceiverBotVars *bestState;
         u16 timerValue;
         bestObject->in_view = 1;
         bestObject->flags &= ~MOBY_HIDDEN;
         bestState = bestObject->pvars;
         timerValue = g_enemy_timer_max;
-        *(int *)(bestState + 0x36C) = vars->start_path;
-        *(int *)(bestState + 0x370) = vars->entry_path;
-        *(int *)(bestState + 0x374) = vars->fight_path;
-        *(int *)(bestState + 0x378) = *(s32 *)vars->path_index;
-        *(int *)(bestState + 0x360) = vars->sight_area;
-        *(int *)(bestState + 0x364) = vars->alert_sight_area;
-        *(u16 *)(bestState + 0x390) = timerValue;
-        *(int *)(bestState + 0x38C) = *(s32 *)vars->path_index;
-        bestState[0x39A] = 1;
-        bestState[0x399] = 2;
-        *(u16 *)(bestState + 0x392) = vars->notice_delay;
+        bestState->start_path = vars->start_path;
+        bestState->entry_path = vars->entry_path;
+        bestState->fight_path = vars->fight_path;
+        *(int *)((char *)bestState + 0x378) = *(s32 *)vars->path_index;
+        bestState->sight_area = vars->sight_area;
+        bestState->alert_sight_area = vars->alert_sight_area;
+        bestState->alert_timer = timerValue;
+        bestState->path = *(s32 *)vars->path_index;
+        bestState->was_hit = 1;
+        bestState->wake_flags = 2;
+        bestState->state_timer = vars->notice_delay;
         if (foundPoint) {
             moby_set_state(bestObject, 0, 4);
-        } else if (bestState[0x3EA] != 0 && *(int *)(bestState + 0x3B4) != -1 &&
-                   ((u8 *)((*(int *)(bestState + 0x3B4) << 8) + (int)D_L18_001B281C_sda))[0x20] != 0xFE &&
-                   ((u8 *)((*(int *)(bestState + 0x3B4) << 8) + (int)D_L18_001B281C_sda))[0x20] != 0xFD) {
+        } else if ((*(u8 *)((char *)bestState + 0x3EA)) != 0 && bestState->carrier_slot != -1 &&
+                   ((u8 *)((bestState->carrier_slot << 8) + (int)D_L18_001B281C_sda))[0x20] != 0xFE &&
+                   ((u8 *)((bestState->carrier_slot << 8) + (int)D_L18_001B281C_sda))[0x20] != 0xFD) {
             moby_wake_linked_enemy(bestObject);
         } else {
             moby_set_state(bestObject, 0, 3);

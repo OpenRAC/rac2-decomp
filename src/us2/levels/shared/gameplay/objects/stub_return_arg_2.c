@@ -1,6 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
+#include "common.h"
 
 void* menu_init_two_sub_objects_us2(void* param_1);
 

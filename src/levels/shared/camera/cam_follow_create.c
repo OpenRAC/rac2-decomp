@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/math.h"
 
-extern void *moby_find_record_by_handle_id(int target);
-extern void cam_switch_active(void *target);
 extern int cam_follow_update_target(void *target, void *a1);
-extern void vec_copy5_blend_first(void *target, void *a1, f32 f12);
 extern void moby_zero_five_words(void *target);
-extern void cam_l00_init_blend_values_2(void *target);
+extern void cam_orbit_init(void *target);
 
 /* Each helper accesses this five-float prefix only; the complete global
  * object extent remains unknown. GP access is proved independently by the
@@ -26,7 +26,7 @@ void *cam_follow_create(u8 *target) {
     u8 *state;
     f32 zero;
 
-    camera = moby_find_record_by_handle_id(6);
+    camera = cam_find_record(6);
     g_cam_follow_state_flag = 0;
     cam_switch_active(camera);
     cam_follow_update_target(camera, target_obj);
@@ -35,7 +35,7 @@ void *cam_follow_create(u8 *target) {
     zero = 0.0f;
     vec_copy5_blend_first(state + 0x14, &g_cam_follow_default_blend_a, zero);
     vec_copy5_blend_first(&camera->type_data[16], state + 0x14, zero);
-    cam_l00_init_blend_values_2(camera);
+    cam_orbit_init(camera);
     *(int *)(state + 0x9C) = 1;
     vec_copy5_blend_first(state + 0x28, &g_cam_follow_default_blend_b, zero);
     vec_copy5_blend_first(state + 0x3C, &g_cam_follow_default_blend_c, zero);

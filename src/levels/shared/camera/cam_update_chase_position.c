@@ -1,8 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_L05_004432E0 needs -g -frac2-qcopy -frac2-qcopy-barrier besides -G8, so it has a unit
    of its own (config/cflags.txt). */
@@ -25,14 +26,6 @@ extern float g_cam_roll_amount_scale __attribute__((sda)), g_cam_climb_rate_end_
 extern float g_cam_climb_rate_end_b __attribute__((sda)), g_cam_climb_rate_start __attribute__((sda));
 extern float g_ship_forward_offset __attribute__((sda));
 extern int hero_get_state_value_b(void);
-extern float math_step_spring_damper_clamped(float *velocity, float current, float goal, float a, float b, float c);
-extern float IntToFloat(int);
-extern float FastSin(float);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 #define FRAME_TIME 0.0166666675f /* 1/60 s */
 #define DEG_TO_RAD 0.017453294f

@@ -1,4 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/camera.h"
 /* func_US2_L23_0041E898, the USA v2.00 copy of func_L23_0041D398: the same C, where rename func_002A6C58 becomes func_US2_002A7AA8; rename func_L23_0041D9B0 becomes func_US2_L23_0041EEB0. */
 /* Level 23 encounter damage phases. The function reads $gp data (hence -G8)
  * and lives in a unit of its own, like its neighbours.
@@ -11,7 +16,6 @@
  * two-word macro load, so reorg leaves the reread at its join instead of
  * copying it into the two branch slots as a $gp load.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 /* Two five-part windows share this ten-pointer table. */
@@ -24,20 +28,10 @@ extern float g_boss_debris_speed __attribute__((sda));
 extern int g_boss_debris_countdown;
 /* PlayerStats. */
 extern u8 g_player_stats[] __attribute__((sda));
-extern int game_is_either_mode_two(void);
 extern void SetDeathBits_us2(char *, int, int);
 extern void mothership_destroy_parts_us2(void);
-extern void moby_set_flag_bit(unsigned char *, int);
-extern void DeleteMoby(void *);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
-extern int PlayMobySound(int, int, char *);
-extern void moby_transform_joint_point(char *, int, char *);
-extern void FastVecScale(char *, char *, float);
-extern float math_random_float_range(float, float);
-extern void FastVecAdd(char *, char *, char *);
-extern char *cam_moby_create(char *, int, int, int, char *, char *, float *, int, float, float);
 extern void moby_fade_out_update(u8 *);
-extern int math_random_int_below(int);
 
 /* Move through the encounter's damage phases, detaching pieces and spawning debris. */
 /* Move through the encounter's damage phases, detaching pieces and spawning debris (USA v2.00). */
@@ -90,8 +84,8 @@ void boss_update_damage_phases_us2(Moby *moby) {
                 FastVecScale((char *)&local.random, moby->rot_rows[2], scale);
                 FastVecAdd((char *)&local.velocity, (char *)&local.velocity, (char *)&local.random);
                 {
-                    char *old_part = *cursor.parts;
-                    particle = cam_moby_create(old_part, 1, *(short *)(old_part + 0xAA), debris_index, old_part + 16, old_part + 0xF0, (float *)&local.velocity, 255, 140.0f, 25.0f);
+                    Moby *old_part = *cursor.parts;
+                    particle = cam_moby_create(old_part, 1, old_part->oclass, debris_index, old_part->position, old_part->rot, (float *)&local.velocity, 255, 140.0f, 25.0f);
                     if (particle) *(void (**)(u8 *))(particle + 0x64) = moby_fade_out_update;
                 }
             }

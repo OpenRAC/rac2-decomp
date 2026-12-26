@@ -4,6 +4,7 @@
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 
 /* Moby.pvars of a tether ring. */
@@ -21,7 +22,6 @@ extern u16 ref_L22_003FBBF0_00 __attribute__((sda)); /* the linker's name for a 
 extern float g_effect_anchor_init_length __attribute__((sda));
 extern Moby *g_effect_owner_moby; /* the one that turns the anchors */
 extern f32 g_effect_anchor_table[][4], g_effect_anchor_axes[][4];
-extern void euler_rotation_basis(void *out, void *rotation);
 
 /* Sets up the pvars of a ring. The first one also makes the eight anchors that all rings share, and the axis that each
    anchor turns around. */

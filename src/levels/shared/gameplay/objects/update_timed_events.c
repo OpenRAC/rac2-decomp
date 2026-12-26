@@ -1,4 +1,6 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 typedef struct { int time; short counter,delay,active,pad; } Event;
 extern Event g_ring_table[];
@@ -12,9 +14,6 @@ extern int g_ring_blocked;
 extern int g_ring_growth_frames;
 extern float g_ring_growth_rate;
 
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern int fast_dec_word_timer(int *);
 extern int FastDecTimer(void *);
 
 /* Runs the ten timed ring events. A pending burst request clears all slots and works out the

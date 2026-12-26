@@ -1,14 +1,13 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "pvars/spinning_trigger.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
-extern void moby_set_state(char *, int, int);
-extern void *moby_get_hit(void *, int, int);
 extern void mat_apply_offset_to_object(void *, float, float, float);
 extern void part_spawn_masked_debris_pal(char *, int, char *, float, float, float, float, int);
-extern int PlayMobySound(int, int, char *);
-extern void DeleteMoby(char *);
 
 /* A rotating trigger that waits to be hit, remembers if a certain object hit it, then bursts and removes itself. */
 void spinning_trigger_burst_update_pal(Moby *moby)
@@ -16,8 +15,8 @@ void spinning_trigger_burst_update_pal(Moby *moby)
     int state = moby->state;
     SpinningTriggerVars *vars = moby->pvars;
     float vec[4];
-    char *effect_slot;
-    char *hit_moby;
+    Impact *effect_slot;
+    Moby *hit_moby;
 
     switch (state) {
     case 0:
@@ -28,8 +27,8 @@ void spinning_trigger_burst_update_pal(Moby *moby)
         mat_apply_offset_to_object(moby, 0.0f, 0.0f, -(vars->spin_speed * 0.0003490659f));
         effect_slot = moby_get_hit(moby, 0x4010000, 0);
         if (effect_slot != 0) {
-            hit_moby = *(char **)(effect_slot + 0x20);
-            if (hit_moby != 0 && *(short *)(hit_moby + 0xAA) == 0x12C4) {
+            hit_moby = effect_slot->source;
+            if (hit_moby != 0 && hit_moby->oclass == 0x12C4) {
                 vars->state_id = state;
             }
             moby_set_state(moby, 2, -1);

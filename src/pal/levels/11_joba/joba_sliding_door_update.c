@@ -1,20 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/joba_sliding_door.h"
 #include "structs/moby.h"
 extern u8 *g_moby_l11_table[] __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[][16];
 extern u8 g_sound_l11_slot_table[];
-extern s32 PlayMobySound(s32,s32,u8 *);
-extern void snd_stop_voice(s32);
-extern void vec_scale_to_length(void *,void *,f32);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecSub(f32 *,const f32 *,const f32 *);
-extern s32 IsPointInCuboid(void *, s32);
-extern f32 IntToFloat(s32);
-extern s32 fast_dec_word_timer(void *);
 
 /* Slides the object one way while its trigger object is active, then back the other way when it stops, playing a sound while it moves (PAL: 37 frame slide). */
 void joba_sliding_door_update_pal(u8 *moby) {

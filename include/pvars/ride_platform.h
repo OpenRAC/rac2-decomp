@@ -19,8 +19,8 @@ typedef struct RidePlatformVars {
     /* 0x0A4 */ u8 pad_0A4[0x74];
     /* 0x118 */ f32 bob_offset;
     /* 0x11C */ f32 bob_phase;
-    /* 0x120 */ f32 roll_phase;
-    /* 0x124 */ f32 pitch_phase;
+    /* 0x120 */ f32 wobble_phase;
+    /* 0x124 */ f32 wobble_turn;
     /* 0x128 */ s32 path_ref;
     /* 0x12C */ f32 base_height;
     /* 0x130 */ u8 pad_130[0xB0];

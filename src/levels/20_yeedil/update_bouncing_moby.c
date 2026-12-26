@@ -2,6 +2,11 @@
 #include "pvars/yeedil_boss.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 typedef struct {
     unsigned char pad0[0x30];
@@ -16,19 +21,9 @@ extern float g_yeedil_jump_velocity_scale __attribute__((sda));
 
 extern Rec_42550 *g_linked_moby_table;
 
-extern float ApproachValue(float *, float, float);
 
 extern void StepAngleTowardTarget(char *, int, float, float);
 
-extern float vec_distance_xy(char *, char *);
-
-extern float coll_probe_ground_height_below(void *, int, float);
-
-extern float fast_arc_tan(float, float);
-
-extern int moby_start_effect_from_entry(char *, float);
-
-extern int PlayMobySound(int, int, char *);
 
 /* Makes the enemy fall and bounce on the ground while it turns toward the hero or its target. Returns 1 when the bouncing has stopped. */
 int UpdateBouncingMoby(Moby *moby) {

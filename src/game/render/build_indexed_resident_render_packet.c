@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/gameplay.h"
 
 /* RAC1 loaders.c build_indexed_resident_render_packet supplies the fields and
    the packet layout; this game adds the direct-storage arm. */
@@ -6,7 +7,6 @@ typedef struct {
     int pixels;
     short width, height, storage, base, first, second;
 } Texture;
-extern int log2dim(int value);
 extern int g_vram_clut_third MACRO_ADDR;
 extern int g_vram_pixel_base MACRO_ADDR;
 extern long g_fallback_render_packet[];

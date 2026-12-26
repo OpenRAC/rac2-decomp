@@ -1,16 +1,18 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/render.h"
 /* func_L04_0040AD28 (3,388 bytes; Barlow and Joba): the race results panel. This unit builds with
  * four opt-in switches (config/cflags.txt): -frac2-ga-no-lo-sum-pref (name row),
  * -frac2-ga-divisor-first (time / 60), -frac2-sched2-call-copy-fp-wait (0x96 row) and
  * -frac2-sched2-const-low-reg-first (0x2F79/0x2F99 order); docs/build/compiler-notes.md.
  * Owner standard of 12 November 2026. hud_coord and label_y are the owner-allowed dead-test helpers. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/pad.h"
 extern int g_screen_width, g_is_pal_video;
 extern int g_current_map_index;
 extern int g_current_map_index_word __attribute__((sda));
-extern PadState g_pad_state;
 extern unsigned char g_extras_unlocked_flag;
 extern int g_selected_race_index __attribute__((sda));
 extern unsigned char *g_race_controller __attribute__((sda));
@@ -24,18 +26,9 @@ typedef struct { int name, flags, rewards[3]; unsigned char reserved[44]; } Race
 extern RaceChallenge g_race_challenge_table[];
 extern char g_str_race_time_format_a[], g_str_race_time_format_b[], g_str_race_time_format_padded[], g_str_race_time_format_plain[];
 extern float FastSin(float), FastCos(float);
-extern void UpdateViewContext(void);
-extern void *image_table_find(void *, int);
 extern void gfx_draw_scaled_object_two_axes(void *, float, unsigned int, float, float, float, float);
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
 extern int func_001157AC(const char *);
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
-extern int text_draw_centered_large(int, int, unsigned long, char *, int);
-extern void text_draw_medium(int, int, unsigned long, char *, int);
-extern int race_get_course_win_count(int);
-extern void VU1_addGSregister(int, unsigned long);
 extern int g_race_hud_mode;
 /* Returns y * scale + rounding truncated to an integer, used as a screen row on the results
    panel. The tests on the HUD mode and on the content pointer that follow do not change the

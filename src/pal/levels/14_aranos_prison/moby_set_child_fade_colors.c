@@ -1,8 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/keyed_group.h"
 #include "pvars/scrolling_texture.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 
 /* func_PAL_L14_003E96D8, the PAL copy of func_L14_003E5218: the same C, where both ring heights
  * take the 50 Hz scale. */
@@ -41,10 +42,8 @@ void moby_set_child_fade_colors_pal(Moby *moby) {
 }
 
 extern void gfx_set_clamped_view_distance(float);
-extern int flag_is_third_pending_set(char *);
 extern void gfx_add_draw_callback_third(void (*f)(char *), char *arg);
-extern float math_random_float_range(float, float);
-extern void moby_bind_small_data_words(char *);
+extern void moby_draw_fading_quads(char *);
 
 /* func_PAL_L14_003F53E4, the PAL copy of func_L14_003F0D50: the same C, where both scroll
  * speeds are scaled by 1.2f for 50 Hz. */
@@ -69,7 +68,7 @@ void scrolling_l14_texture_update_pal(Moby *moby) {
         vars->has_started = 0;
     }
     if (vars->has_started != 0) {
-        gfx_add_draw_callback_third(moby_bind_small_data_words, moby_copy);
+        gfx_add_draw_callback_third(moby_draw_fading_quads, moby_copy);
     }
     vars->step_u = math_random_float_range(0.003f, 0.005f);
     vars->step_v = math_random_float_range(0.001f, 0.0025f);

@@ -1,9 +1,10 @@
 #include "common.h"
+#include "structs/moby_blocks.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
-extern void *moby_get_vars_word_18(unsigned int);
-extern float vec_length_xy(void *);
 extern void coll_apply_velocity_and_resolve(void *, void *, void *, void *);
 
 /* Set the control motion, preserve the starting position for the step helper,
@@ -13,14 +14,14 @@ int hero_set_control_motion_and_step(Moby *object, void *motion)
 {
     float position[4];
     float output[4];
-    char *control = (char *)moby_get_vars_word_18((unsigned int)object);
+    MoveController *control = (char *)moby_get_vars_word_18((unsigned int)object);
     int result;
     if (control) {
-        *(VecQuad *)(control + 0xa0) = *(VecQuad *)motion;
+        *(VecQuad *)control->velocity = *(VecQuad *)motion;
         *(VecQuad *)position = *(VecQuad *)object->position;
-        *(float *)(control + 0xb0) = vec_length_xy(control + 0xa0);
+        control->speed = vec_length_xy(control->velocity);
         coll_apply_velocity_and_resolve(object, control, position, output);
-        result = *(int *)(control + 0x94);
+        result = control->result;
     } else {
         result = 8;
     }

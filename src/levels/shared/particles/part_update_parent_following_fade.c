@@ -2,8 +2,8 @@
 #include "structs/moby.h"
 #include "structs/particles/owner_following_spark.h"
 #include "vector_math.h"
+#include "game/math.h"
 
-extern int math_lerp_int_fraction(int from, int to, float amount);
 extern int g_hero_mode_state[] __attribute__((sda)); /* 0: normal play (assumed) */
 
 /* Updates a spark that slows down, grows and changes colour. In normal play it moves with its owner and goes when

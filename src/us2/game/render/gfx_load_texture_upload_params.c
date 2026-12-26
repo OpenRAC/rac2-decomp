@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 /* func_US2_00292650, the USA v2.00 copy of func_00291DE0: the same C, where each entry's last two
    shorts become byte log2 dimensions and a pixel format (the layout func_US2_002ECC48 reads). A
    negative width marks a 4-bit texture (GS PSMT4, 0x14, against PSMT8, 0x13), and both dimensions
@@ -18,8 +19,6 @@ typedef struct {
 
 extern int g_gfx_entry_count __attribute__((sda));
 extern Entry g_texture_upload_params[];
-extern int log2dim(int);
-extern int subtract_integer_with_clamp(int);
 
 void gfx_load_texture_upload_params_us2(int *p, int count) {
     for (g_gfx_entry_count = 0; g_gfx_entry_count < count; g_gfx_entry_count++) {

@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/hero.h"
 extern f32 g_weapon_arc_throw_speed __attribute__((sda));
 extern f32 g_weapon_arc_throw_max_distance __attribute__((sda));

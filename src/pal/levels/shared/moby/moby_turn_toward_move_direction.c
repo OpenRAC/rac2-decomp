@@ -1,13 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "structs/moby.h"
 #include "pvars/bot.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/render.h"
 
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float FastVecLength(float *);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
 extern void ref_L03_003C4240_00(unsigned char *, float);
 extern void ref_L03_003C4240_01(unsigned char *, void *, int, float, float, float);
 extern int ref_L03_003C4240_02(void *, void *, void *);
@@ -44,14 +42,7 @@ void moby_turn_toward_move_direction_pal(Moby *object) {
     }
 }
 
-#include "common.h"
 
-extern char *moby_get_private_value_2(u8 *);
-extern float math_fabs(float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_clamp_length(float *, float);
 extern float g_moby_l03_push_scale __attribute__((sda));
 extern float g_moby_push_clamp __attribute__((sda));
 
@@ -65,7 +56,7 @@ void moby_push_toward_target_pal(Moby *object, void *target)
         return;
     state = object->pvars;
     if ((void *)state->move.ground_moby != 0) {
-        attachment = (u8 *)moby_get_private_value_2((void *)state->move.ground_moby);
+        attachment = (u8 *)moby_get_ride((void *)state->move.ground_moby);
         if (attachment != 0 && 0.002f < math_fabs(*(float *)(attachment + 0x18)))
             return;
     }
@@ -76,9 +67,6 @@ void moby_push_toward_target_pal(Moby *object, void *target)
     vec_clamp_length(state->move.velocity, g_moby_push_clamp * 0.020000001f);
 }
 
-extern float FastSin(float);
-extern int FastTweenColor(int, int, float);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void part_spawn_at_attachment_points(unsigned char *);
 extern void *g_pulse_tint_kind_jump_table[];
 extern int g_pulse_tint_kind_1_7_color_a __attribute__((sda));

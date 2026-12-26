@@ -1,11 +1,11 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+
 #include "pvars/debris_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void moby_set_state(u8 *,s32,s32);
 extern u8 *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float,
                            int, int, int, void *);
 typedef struct Pair {
@@ -16,10 +16,6 @@ extern const Pair g_debris_burst_params_a;
 extern const Pair g_debris_burst_params_b;
 extern const VecQuad g_debris_burst_colors[2];
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, s32, s32, s32, s32, s32, unsigned char, s32);
-extern void vec_local_offset_to_world(char *, char *, float, float, float);
-extern int fast_dec_word_timer(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern int math_random_int_range(int, int);
 extern void part_l00_spawn_spark_burst_pal(void *,void *,float,void *,float,int,unsigned char,float,float,float);
 
 /* Updates the debris burst: breaks into pieces, then sets off a chain of explosions and smoke. (PAL: 50 Hz timings) */

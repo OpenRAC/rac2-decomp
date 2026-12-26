@@ -2,6 +2,9 @@
 #include "pvars/sheep_shot.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 typedef struct Fx {
     char pad[0x18];
@@ -25,15 +28,11 @@ typedef struct Globals {
 extern Globals g_collision_result;
 extern char *g_collision_hero_owner;
 extern u8 g_selected_weapon_index;
-extern WeaponRow g_weapon_l00_table[];
 
 extern int CollLine(void *, void *, int, void *, int);
-extern void vec_scale_to_length(void *, void *, float);
 extern void make_hit_descriptor(void *, void *, float, int, void *);
-extern void QueueMobyImpact(void *, void *);
 extern int StartAttachedEffect(void *, int, int);
 extern void sheep_shot_spawn_hit_sparks(void *, int, int);
-extern int snd_play_from_class_bank(int, int, void *, int);
 
 /* Checks if a sheep shot hit something on its way. If it did, it hurts the target, makes sparks and starts to blow up. */
 void sheep_shot_resolve_hit(Moby *arg, void *p) {

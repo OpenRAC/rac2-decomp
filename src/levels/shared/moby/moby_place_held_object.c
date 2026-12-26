@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyIsVars {
@@ -67,11 +73,6 @@ typedef struct InfiltratorLockVars {
 } InfiltratorLockVars;
 
 
-
-
-
-
-
 typedef struct {
     u8 pad[0x20];
     u8 values[1];
@@ -92,8 +93,6 @@ extern void ComputePathPuzzleTurn(u8 *);
    The correspondence name UpdateMoby_2426 does not establish an original
    class, enumeration, allocation or field-name declaration. */
 extern void moby_set_state(u8 *, u8, s32);
-
-extern u32 flag_is_third_pending_set(u8 *);
 
 
 typedef struct {
@@ -121,8 +120,6 @@ extern u8 *g_moby_record_base __attribute__((sda));
 /* Copies one 16-byte quadword from src to dst. */
 extern void route_choose_target_point(u8 *, void *, f32 *);
 extern void route_set_node_enabled_flag(u32, u8 *, s32);
-extern s32 coll_test_point(void *, s32, void *, f32);
-extern void anim_start_blended(void *, int, int, int);
 extern void moby_set_flag_bit(u8 *entity, s32 enabled);
 
 typedef struct {
@@ -150,7 +147,7 @@ void moby_place_held_object(Moby *moby) {
     L03_5EE8Vars *vars = moby->pvars;
 
     route_set_node_enabled_flag(vars->f220, vars->f358 + 0x10, 0);
-    route_choose_target_point(vars->f358, &g_hero.motion, pos);
+    route_choose_target_point(vars->f358, g_hero.motion.pos, pos);
     qcopy(test, pos);
     test[2] += vars->f110 + vars->f114;
     if (coll_test_point(test, 0, moby, vars->f110) == 0) {
@@ -186,7 +183,6 @@ void moby_set_height_offset(Moby *moby, f32 height) {
 int moby_is_in_state_one(Moby *moby) { return moby->state == 1; }
 
 
-
 /* Updates a toggling object (moby class 2426). It switches between two states as its animation finishes, and sets a flag value while in the second one. */
 void toggling_moby_update(Moby *moby) {
     switch (moby->state) {
@@ -212,7 +208,6 @@ void toggling_moby_update(Moby *moby) {
     }
 }
 
-extern int IsPointInCuboid(u8 *, u32);
 
 /* Checks another object against a test value stored in this object. Returns 1 if it passes. */
 u32 moby_check_against_stored_value(Moby *moby, u8 *other) {
@@ -226,8 +221,6 @@ u32 moby_check_against_stored_value(Moby *moby, u8 *other) {
 s32 route_check_points(u32 poolIndex, u8 *first, u8 *second);
 extern void moby_compute_opposite_points(u8 *, f32 *, f32 *);
 extern s32 FindRouteNodeIndex(u32, f32 *);
-extern f32 vec_distance_xy(void *, f32 *);
-extern f32 coll_probe_ground_height_below(f32 *, s32, f32);
 
 /* Copies one of the two points func_L03_003CAAF0 computes into out: the first
    that func_L03_00419BD8 accepts, else the first that func_L03_00419C58 finds,
@@ -237,7 +230,6 @@ extern f32 coll_probe_ground_height_below(f32 *, s32, f32);
    func_002A89A8's result. */
 /* func_L03_003CAB80 lives in L03_003CAB80.c. */
 
-extern f32 FastAddRotations(f32, f32);
 
 /* Updates the Blue Swingshot Target. Once active, it turns two of its rotation values toward their goals. */
 void blue_swingshot_target_update(Moby *moby) {
@@ -259,13 +251,6 @@ void blue_swingshot_target_update(Moby *moby) {
 
 /* func_L03_003D0AE0 lives in L03_003D0AE0-g8.c. */
 
-extern f32 math_random_float_range(f32, f32);
-
-extern s32 math_random_int_below(s32);
-
-extern void vec_random_direction(f32 *, f32, f32);
-
-extern void FastVecAdd(void *, void *, void *);
 
 extern void *part_spawn_ground_effect(void *, u32, u32, u32, s32, s32, s32, f32, f32, f32);
 
@@ -299,7 +284,7 @@ void part_spawn_emitter_pair(u8 *moby, s32 matrix, s32 color) {
 
 /* Picks a random value from a row of the table that is not already in use. Returns -1 if all are used. */
 s32 SelectUnusedTableEntry(Moby *moby, u32 row, s32 usedCount, u32 *extraUsed, s32 extraCount) {
-    u8 *vars = moby->pvars;
+    L03ChoiceRecord *vars = moby->pvars;
     s32 start;
     s32 six;
     s32 i;
@@ -320,7 +305,7 @@ s32 SelectUnusedTableEntry(Moby *moby, u32 row, s32 usedCount, u32 *extraUsed, s
         j = 0;
         found = 0;
         for (; j < usedCount + 2; j++) {
-            if (((L03ChoiceRecord *)vars)->values[j] == value)
+            if (vars->values[j] == value)
                 found = 1;
         }
         {
@@ -423,7 +408,6 @@ void choice_list_build(u8 *a0) {
 /* func_L03_003E3678 lives in L03_003E3678-g8.c. */
 
 
-
 /* func_L03_003E3A00 lives in L03_003E3A00-g8.c. */
 
 /* func_L03_003E4680 is defined in L03_003E4680-g8.c. */
@@ -431,10 +415,8 @@ void choice_list_build(u8 *a0) {
 /* func_L03_003E4148 is defined in L03_003E4148-g8.c. */
 
 
-
 extern void moby_init_child_from_parent(u8 *, u8 *);
 
-extern void euler_rotation_basis(u8 *, u8 *);
 
 /* Creates an Infiltrator Ball, links it to this object and remembers it in this object's data. */
 void infiltrator_ball_spawn_for_moby(Moby *moby) {
@@ -453,9 +435,6 @@ void infiltrator_ball_spawn_for_moby(Moby *moby) {
 /* func_L03_003E50E0 lives in the -g8 sibling: its first call reads a float
    constant through $gp at 0x1CB0. */
 
-extern void cam_set_mode_state(int);
-
-extern void cam_set_value_target(int, int, f32, f32, f32, f32);
 
 extern void DeleteMoby(u8 *);
 
@@ -496,8 +475,6 @@ void moby_set_flag_on(Moby *moby) {
 
 /* func_L03_00409AB0 lives in L03_00409AB0-g8.c. */
 
-
-extern f32 math_fabs(f32);
 
 /* Tells whether the object's height is almost exactly a stored height. */
 int moby_is_at_stored_height(Moby *moby) {
@@ -570,7 +547,6 @@ void route_set_node_enabled_flag(u32 pool_index, u8 *point, s32 enabled) {
         *(unsigned short *)(vars + (node_index << 5) + 0x8C) |= 1;
 }
 
-extern s32 ComputeRegionRouteHeading(u8 *, u8 *, void *, u8 *, s32, s32 *, s32 *, float, float);
 
 /* Asks the route graph of the indexed record about two points and a heading. Passes along the margin and tolerance. */
 s32 route_query_graph_heading(u32 poolIndex, u8 *first, u8 *second, u8 *heading, s32 *firstIndex, s32 *secondIndex,
@@ -648,7 +624,6 @@ void moby_l03_noop(void)
 
 /* func_L03_00424C40 is in L03_00424C40-g8.c (-G8, -fno-gcse). */
 
-extern s32 math_random_int_below(s32);
 
 /* Sets up the object's data with random color values and fixed numbers. */
 void moby_init_random_colors(Moby *moby) {
@@ -773,14 +748,13 @@ void global_record_reset(void) {
 
 extern f32 g_effect_aim_offset_scale;
 
-extern void follow_camera_set_look_height(s32, f32, f32);
 
 extern void register_camera_update_callback(void *);
 
 extern void timer_tick_countdown(void);
 
 /* If a strength value is set, starts a timed effect scaled by it and registers a callback. */
-void effect_start_scaled_if_set(void) {
+void cam_apply_target_offset(void) {
     if (g_effect_aim_offset_scale != 0.0f) {
         follow_camera_set_look_height(1, g_effect_aim_offset_scale * 0.35f, 0.005f);
         register_camera_update_callback(timer_tick_countdown);

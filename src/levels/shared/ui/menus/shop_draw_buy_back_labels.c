@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 extern char g_purchase_menu_model[];
 extern int g_player_bolts;
 extern float g_menu_slide_scale[] __attribute__((sda));

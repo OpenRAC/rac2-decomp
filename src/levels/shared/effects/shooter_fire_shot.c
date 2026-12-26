@@ -2,6 +2,7 @@
 #include "pvars/receiver_bot.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
+#include "game/gameplay.h"
 
 /* Built with -frac2-keep-block-order (config/cflags.txt): the shared `return 0`
    block stays behind the projectile arm, as in retail. */
@@ -18,7 +19,6 @@ extern unsigned char g_shooter_explosion_table[] MACRO_ADDR;
 extern void func_002C27F0(void *, int);
 extern void func_0032C5E0(void *, int, void *);
 extern int func_00336F00(void *, void *, int, int, int, int, float, float, float);
-extern int enemy_get_kind_index(void *);
 /* Argument layout of RAC1's spawn_explosion, with one more integer. */
 extern void func_0033A400(void *, void *, void *, float, float, int, int, int, float, float, float, float,
                           int, float, int, int, int, int, int);

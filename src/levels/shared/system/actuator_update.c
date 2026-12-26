@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* The first pad's state (ref_L00_002D6FD8_03 is g_pad_state in every program) as far as the
  * vibration goes: the two motor bytes the pad's actuator command is built from. */

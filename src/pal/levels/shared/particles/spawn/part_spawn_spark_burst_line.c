@@ -1,8 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 /* func_PAL_L02_002F1100, the PAL copy of func_L02_002EFB60: the same C, where the gravity factor 0.00027777778f
    becomes 0.00040000002f and the three colour arguments are scaled for 50 Hz. Needs -frac2-sticky-volatile-refs
    (reorg stops at the copy's volatile asm); see docs/build/compiler-notes.md. */
-#include "common.h"
 #include "structs/vector.h"
 extern int g_spark_rgb __attribute__((sda));
 extern float g_spark_position_range[] SDATA(D_L02_001A8D78) __attribute__((nosda));
@@ -12,13 +14,6 @@ extern float g_spark_size_max __attribute__((nosda));
 extern int g_spark_first_color_b __attribute__((nosda));
 extern int g_spark_second_color_a __attribute__((nosda));
 extern int g_spark_second_color_b __attribute__((nosda));
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern void lerp_vector(void *, void *, void *, float);
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int FastTweenColor(int, int, float);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 /* Throws a burst of colored sparks along a line between two points. Each spark gets a random brightness, position on the line and speed (PAL: 50 Hz scaling). */
 void part_spawn_spark_burst_line_pal(void *owner, void *from, void *to, int count, int *colour, float speed) {

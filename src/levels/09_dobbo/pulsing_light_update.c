@@ -2,19 +2,13 @@
 #include "pvars/pulsing_light.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
-extern int FastDecTimer(unsigned short *);
-extern int fast_dec_word_timer(char *);
-extern float IntToFloat(int);
-extern int fast_bsphere_check(void *, float);
-extern float math_random_float_range(float, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(char *, char *, char *);
 extern unsigned char *g_moby_record_table MACRO_ADDR;
-extern void gfx_free_point_light(int);
-extern void DeleteMoby(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern int part_l00_alloc_effect_slot_2(void *, float, float, float, float, float);
 extern unsigned char g_sound_effect_table[];
 
 
@@ -24,7 +18,8 @@ extern unsigned char g_sound_effect_table[];
 void pulsing_l09_light_update(Moby *moby)
 {
     PulsingLightVars *pvars;
-    unsigned char *keyframe, *light;
+    unsigned char *keyframe;
+    PulsingLightVars *light;
     Moby *attached_moby;
     Vec4 light_sphere, origin, offset;
     int keyframe_frames;
@@ -127,12 +122,12 @@ void pulsing_l09_light_update(Moby *moby)
                 pvars->light_slot = part_l00_alloc_effect_slot_2(moby->position, mixed_radius, IntToFloat(pvars->strength) * 0.01f, mixed_red, mixed_green, mixed_blue);
             } else {
                 light = g_sound_effect_table + (pvars->light_slot << 5);
-                qcopy(light + 0x10, moby->position);
-                *(float *)(light + 0x1C) = mixed_radius;
-                *(float *)(light + 0) = mixed_red;
-                *(float *)(light + 4) = mixed_green;
-                *(float *)(light + 8) = mixed_blue;
-                *(float *)(light + 0xC) = IntToFloat(pvars->strength) * 0.01f;
+                qcopy(light->origin, moby->position);
+                light->origin[3] = mixed_radius;
+                *(float *)((char *)light + 0) = mixed_red;
+                light->spread_y = mixed_green;
+                light->spread_z = mixed_blue;
+                *(float *)((char *)light + 0xC) = IntToFloat(pvars->strength) * 0.01f;
             }
         } else {
         stop:

@@ -2,13 +2,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/protopet.h"
-extern void *moby_get_hit(void *, u32, s32);
-extern void moby_set_state(u8 *, s32, s32);
-extern s32 moby_apply_damage_to_object(void *, void *, s32);
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/math.h"
 extern void group_update_members(u8 *);
-extern void protopet_end_action(u8 *, s32);
-extern void SetDeathBits(u8 *, s32, s32);
-extern s32 point_in_path_xy_by_id(s32, s32, s32);
 extern s32 weapon_select_aim_target(u8 *, s32, void *, s32, float, float);
 extern void protopet_set_ready_flag(u8 *);
 /* Checks if the Protopet was hit or lost its target, and switches its state when needed. */

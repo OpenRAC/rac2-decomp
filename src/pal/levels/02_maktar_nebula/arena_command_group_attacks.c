@@ -3,6 +3,8 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 /* func_PAL_L02_00401980, the PAL copy of func_L02_003FD228: the same C. */
 
@@ -26,9 +28,7 @@ extern s32 g_group_max_index[] __attribute__((sda));
 extern u32 g_entity_group_lists[];
 extern f32 g_cutscene_camera_time __attribute__((sda));
 extern f32 g_cutscene_camera_angle __attribute__((sda));
-extern s32 moby_is_state_six(char *);
 extern s32 moby_is_state_one_cleared_vars(char *);
-extern s32 math_random_int_below(s32);
 extern void teleporter_bind_captured_object(char *, char *, f32, f32);
 
 #define GROUP(off) (*(s32 *)((u8 *)state + (off)))
@@ -137,7 +137,7 @@ extern s32 arena_start_announcer_message(char *, s32);
    unless the half-word at 0x1F6 (0x202) is set.  A positive pick is handed to func_L02_00400650. */
 extern u8 g_game_flag_table[];
 
-extern WeaponRow g_material_l02_table[];
+extern WeaponRow g_weapon_l02_table[];
 
 extern s32 arena_get_challenge_save_index(s32);
 /* Calls func_L00_002C42E0(0x6F, 1) unless g_hero_current_state already is 0x6F.  When the input test

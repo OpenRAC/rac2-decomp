@@ -1,16 +1,14 @@
 #include "common.h"
 #include "pvars/spark_burst2.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
-extern void moby_set_state(void *, int, int);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void spark_burst_draw_glows(void *);
-extern float ApproachValue(void *, float, float);
 extern void *SpawnExplosion(void *, int, float, int, int, int, int, int, int, int, int, int, int, float);
-extern void set_moby_color(void *, int, int, int);
-extern void DeleteMoby(void *);
 extern void moby_apply_fade_color_to_linked(void *);
-extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
 extern float g_spark_burst_fade_rate SDATA(D_L04_001B1394);
 extern float g_spark_burst_explosion_a SDATA(D_L04_001B1398);
 extern int g_spark_burst_explosion_b SDATA(D_L04_001B139C);

@@ -1,12 +1,16 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/portal.h"
 #include "pvars/ranged_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-extern void gfx_l00_draw_billboard_quad(void *, void *, float, float);
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/audio.h"
 
 extern void *g_billboard_quad_texture __attribute__((sda));
 
@@ -18,13 +22,9 @@ extern float g_billboard_quad_size_b __attribute__((sda));
 
 extern char *g_arena_challenge_table_2[1] __attribute__((sda));
 
-extern float IntToFloat(int);
-
-extern int FloatToInt(float);
 
 extern int arena_get_challenge_save_index(int);
 
-extern int flag_is_byte_set(void);
 
 extern unsigned char g_game_flag_table[0x100];
 
@@ -53,15 +53,6 @@ extern float g_spark_fade_param_b __attribute__((sda));
 
 extern char g_camera_l02_position[];
 
-extern void FastVecScale(void *, void *, float);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern void vec_scale_to_length(void *, void *, float);
-
-extern float FastVecDot(void *, void *);
 
 /* The second declaration of the kind's helper in this unit: it takes the packed
    word where the call above takes a pointer. */
@@ -147,11 +138,6 @@ int moby_compute_scaled_entry_value_shifted(int entry) {
     return FloatToInt(value) << 5;
 }
 
-extern void set_vector_unit_z(void *);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_set_length_xy(void *, void *, float);
-extern void path_clamp_move_to_area(void *, char *, char *, int, float);
 
 /* The level's 0x80-byte placement records, whose direction sits at +0x30. */
 extern char *g_matrix_l02_record_table;
@@ -204,21 +190,10 @@ extern unsigned char g_game_flag_table[];
 extern unsigned char g_map_visited_flags[] __attribute__((sda));
 extern unsigned int g_pad_held_flags __attribute__((nosda));
 extern unsigned char g_message_queue[];
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern void moby_set_flag_bit(void *, int);
-extern void state_set_flag_one(void);
 extern void part_start_record_effect_by_index(int, int);
-extern void level_capture_checkpoint_state(void *, void *);
-extern void snd_play_indexed(int);
 extern void vec_transform_by_object_or_given(void *, void *, void *, int);
-extern int TryClaimNotice(int, int, int);
-extern void data_set_small_value_and_refresh(int, int);
-extern int req_push_queue(void *, int);
-extern int req_launch_queued(void *);
 extern void moby_call_helper_two_one(void);
 extern void game_set_stored_value_pair(void (*)(void), void *);
-extern void moby_mark_flag_and_append_to_list(int);
 
 /* Update for a portal moby. On the first frame it sets up its look and level link; later it sends the hero to the linked level when they step into it. */
 void portal_update(Moby *obj) {
@@ -244,7 +219,7 @@ void portal_update(Moby *obj) {
             state_set_flag_one();
             g_game_flag_table[0x71] = 1;
             part_start_record_effect_by_index(vars->first_record, vars->second_record);
-            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+            level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             if (g_map_visited_flags[4] && !g_game_flag_table[0xa5]) {
                 g_game_flag_table[0xa5] = 1;
                 snd_play_indexed(4);
@@ -253,7 +228,7 @@ void portal_update(Moby *obj) {
     }
     case 1:
         if (g_hero.ground_moby == obj && g_hero.grounded_frames) {
-            FastVecSub(delta, (&g_hero.motion), obj->position);
+            FastVecSub(delta, (g_hero.motion.pos), obj->position);
             vec_transform_by_object_or_given(obj, delta, delta, 0);
             if (delta[2] < -0.6f) {
                 int currentLevel;
@@ -267,7 +242,7 @@ void portal_update(Moby *obj) {
                     dest_level = 26;
                 }
                 if (g_pad_held_flags & 0x10) {
-                    level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+                    level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
                     data_set_small_value_and_refresh(dest_level, 1);
                     if (dest_level == 26) g_game_flag_table[1] = 1;
                 }

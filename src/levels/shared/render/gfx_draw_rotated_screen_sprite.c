@@ -1,7 +1,7 @@
 #include "common.h"
+#include "vector_math.h"
 extern float FastSin(float), FastCos(float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
-extern int FloatToInt(float);
 typedef union { int address; unsigned long *words; } SpriteCursor;
 /* The incomplete array keeps absolute cursor accesses in the macro address model. */
 extern SpriteCursor g_dma_packet_cursor_2[] __attribute__((sda));

@@ -25,7 +25,6 @@ void level_clear_flag_a(void)
     ref_L00_002F34A0_00 = 0;
 }
 
-extern u8 g_item_slot_to_record[];
 
 extern WeaponRow g_item_l00_record_table[];
 

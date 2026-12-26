@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 typedef struct {
     VecQuad position[4];
@@ -17,14 +19,7 @@ typedef struct {
     VecQuad width_offset;
 } Frame;
 
-extern unsigned long GetEffectTextureDescriptor(int);
 extern void ref_0031A158_00(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, void *, int);
 extern char g_beam_between_points_view_position[];
 
 /* Fills an effect packet (texture 14, corners from the state block's two reference points) and draws it. */

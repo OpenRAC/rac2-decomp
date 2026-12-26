@@ -2,9 +2,9 @@
 #include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
 
 extern float g_surface_grid_points[][4];
-extern int IsPointInCuboid(void *, int);
 extern int coll_find_outside_edge_index(void *, void *, int);
 /* Finds which grid square of the surface a point is over and gives its column and row. */
 int FindSurfaceGridCell(Moby *obj, Vec4 *point, int *column, int *row)

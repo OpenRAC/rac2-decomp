@@ -1,6 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/render.h"
+#include "game/collision.h"
+#include "game/save.h"
+#include "vector_math.h"
+
 #include "pvars/colliding_trail_projectile.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -26,51 +32,24 @@ typedef struct {
     char pad24[12];
 } HitInfo;
 extern unsigned char g_hit_scale_weapon_index __attribute__((nosda));
-extern WeaponRow g_weapon_l00_table[];
 extern CollisionResult g_collision_result;
 extern struct { Vec4 position; Vec4 unk; Vec4 normal; } g_hero_l00_position;
 extern Vec4 g_hero_l00_velocity;
 extern float g_direction_step_scale __attribute__((sda));
 extern float g_default_vector;
-extern void vec_transform_or_copy(void *, void *);
-extern void part_steer_effect_direction(int, void *, int);
-extern void table_clear_entry_flag(int);
-extern void vec_add_object_direction_scaled(void *a, void *b, float c);
-extern void FastVecAdd(void *, void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern float FastAddRotations(float, float);
-extern void vec_clear_128(void *);
-extern void euler_rotation_basis(void *, void *);
-extern float FastSin(float);
-extern float FastCos(float);
-extern int math_random_int_range(int, int);
-extern void FastVecScale(void *, void *, float);
 extern int func_001163B0(void);
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
 extern void part_spawn_white_flash_pal(void *, void *, int, float);
-extern int fast_dec_word_timer(void *);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int coll_test_point(void *, int, void *, float);
-extern void FastVecSub(void *, void *, void *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void QueueMobyImpact(char *, void *);
 extern int StartAttachedEffect_pal(void *, int, int);
 extern void EmitRingAndDirectionalParticles_pal(char *, int, void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float math_random_angle(void);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern unsigned char *part_spawn_accelerated_puff_pal(void *, void *, void *, float, int, int);
 extern void gfx_draw_directional_sprite(char *, int, float, int, int, int, char *, float);
-extern int math_random_int_below(int);
 extern u8 *part_spawn_spinning_spark_pal(void *p, float f0, float f1, float f2, int z, void *local,
                          float f3, int v, int t);
-extern int FloatToInt(float);
 extern void effect_clear_finished_entry(char *);
-extern int save_is_record_value(int, int);
 extern void ref_L00_003DB118_00(void *, void *);
 extern void part_l00_update_burst_effect();
-extern void DeleteMoby(void *);
 
 /* Flies a glowing projectile with a trail, hurts what it touches, then bursts into sparks (PAL: 50 Hz timings). */
 void UpdateCollidingTrailProjectile_pal(Moby *self)
@@ -290,7 +269,7 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
     effect_clear_finished_entry(self);
     if (save_is_record_value(vars->save_record, vars->save_index) == 0) {
 kill:
-        table_clear_entry_flag(vars->effect_slot);
+        effect_slot_free(vars->effect_slot);
         DeleteMoby(self);
     } else {
         ref_L00_003DB118_00(part_l00_update_burst_effect, self);

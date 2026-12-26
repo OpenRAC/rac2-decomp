@@ -3,6 +3,9 @@
 #include "pvars/notak_linked_rotation.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
 
 extern float g_spark_burst_threshold __attribute__((sda));
 
@@ -16,11 +19,6 @@ extern int func_003A0948(int, int, char *);
 
 extern void func_00350388(char *);
 
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_below(int);
-extern void FastVecAdd(void *, void *, void *);
 extern void part_spawn_spinning_effect_record(void *, void *, int, float, float);
 extern float g_facing_speed_a_min __attribute__((sda));
 extern float g_facing_speed_a_max __attribute__((sda));
@@ -35,16 +33,8 @@ extern int g_facing_effect_kind_b __attribute__((sda));
 extern int g_facing_effect_odds __attribute__((sda));
 
 extern u8 *g_moby_l06_table MACRO_ADDR;
-extern SoundVoices g_sound_state;
 extern void func_003514C8(void *, int, void *);
-extern void FastVecSub(float *, const float *, const float *);
-extern float FastVecLength(void *);
-extern float math_fabs(float);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
 extern char *chained_segment_spawn(char *);
-extern int snd_is_voice_playing_for_owner(char *, int);
-extern void snd_stop_voice(int);
 
 extern u8 *g_region_table MACRO_ADDR;
 extern char g_str_spawn_link_debug_a[];

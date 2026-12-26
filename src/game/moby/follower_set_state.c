@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/collision.h"
 
 /* func_002EE6A8: owner ABI/declaration review retained. */
 extern char *moby_get_motion_data(unsigned char *owner);
@@ -35,7 +37,6 @@ unsigned int follower_get_state(unsigned char *owner)
 }
 
 
-extern int coll_is_point_inside_unit_sphere(unsigned char *a, int b);
 extern void moby_release_motion_slot(unsigned char *owner);
 extern void follower_start_push_from_target(Moby *owner);
 extern int g_moby_motion_state_words[];
@@ -65,10 +66,6 @@ void follower_check_hazard_contact(Moby *owner)
     }
 }
 
-extern float math_random_angle(void);
-extern float FastCos(float owner);
-extern float FastSin(float owner);
-extern float math_random_float_range(float owner, float a1);
 extern char *g_follower_tuning_table __attribute__((sda));
 
 /* Gives the follower a random starting push, clamps it, and sets its life timer to 300. */

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/memcard.h"
+#include "game/save.h"
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct SDataMoreCleanup184Layout {
@@ -138,7 +139,6 @@ void save_menu_choose_screen_after_check(void)
     g_save_menu_screen_after_check = 1;
 }
 
-extern MemoryCardState g_memcard_state;
 extern int g_current_game_mode[] __attribute__((sda));
 extern int g_current_game_mode_card_idle __attribute__((sda));
 extern int request_begin_slot(int, int, unsigned int, unsigned int, unsigned char *);
@@ -238,7 +238,6 @@ extern void save_reset_slot_ids(void);
 extern void STUB_printf(void *);
 extern int g_save_record_layout_main[];
 extern char g_save_record_layout_slot[];
-extern int memcard_GetDataSize(int *);
 
 /* Checks that a loaded save packet has the expected sizes, then restores the global block and the 28 slot blocks from it. Shows an error if the sizes do not match. */
 void save_load_packet(int *packet)
@@ -265,7 +264,6 @@ void save_load_packet(int *packet)
 
 extern int g_save_record_layout_main[];
 extern char g_save_record_layout_slot[];
-extern int memcard_GetDataSize(int *);
 extern int save_pack_records(char *, int, int *);
 
 /* Writes the save packet: the two block sizes, the global block and the 28 slot blocks. */

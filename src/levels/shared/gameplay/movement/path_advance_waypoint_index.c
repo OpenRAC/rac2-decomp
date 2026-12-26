@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/math.h"
 extern char *g_path_l18_table[];
-extern f32 vec_distance_squared_xy(char *, char *);
 
 /* Advances or reverses a waypoint index when the object reaches the current point. */
 s32 path_advance_waypoint_index(Moby *self, char *point, s32 route, s16 *index, s32 reverse, f32 radius) {

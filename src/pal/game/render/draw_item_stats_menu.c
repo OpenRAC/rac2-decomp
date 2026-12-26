@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/text.h"
+#include "game/math.h"
+#include "game/render.h"
 
 /* func_PAL_002CECF8, the PAL copy of func_002CDD88: the same C, where the string ids are renumbered and the two
    func_0027F5B8 prompts become func_0027FA10, one at the coordinates in D_PAL_001ABA68/6C, one at x = 470. */
@@ -24,19 +27,11 @@ extern int g_pad_menu_flags NOT_SDA;
 extern float g_menu_alpha_scale;
 extern int g_hud_mode;
 extern char g_str_menu_line_fmt[], g_str_menu_plain_text[], g_str_count_fmt[];
-extern int math_ping_pong_blend_values(int, int, int, int, int);
 extern void SetupGifPaging(long), DoGifPaging(void);
-extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern char *GetLocalizedString(int);
-extern void text_draw_medium(int, int, u64, char *, int);
-extern int text_draw_centered_small(int, int, u64, char *, int);
-extern int text_draw_centered_medium(int, int, u64, char *, int);
 extern int sprintf(char *, char *, ...);
 extern int func_001157AC(char *);
-extern void AppendScreenRectPacket(int, int, int, int, u64, int);
 extern void gfx_disable_screen_flag(void), gfx_enable_screen_flag(void);
-extern void text_draw_right_aligned_medium(int, int, u64, char *, int);
 extern int g_text_right_x_c __attribute__((sda));
 extern int g_text_right_y_c[] __attribute__((sda));
 

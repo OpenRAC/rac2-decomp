@@ -1,8 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/audio.h"
 /* func_PAL_L04_003F2028, the PAL copy of func_L04_003EE090: the same C, where the literals 5,
  * 0.01, -0.00272222 and 60 become 4, 0.012, -0.00392 and 50, and p->delay is scaled to 50 Hz. The
  * timer's store moves ahead of p->fired++ so that the division guard precedes that store. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -16,31 +20,12 @@ extern unsigned char *g_linked_record_table __attribute__((sda));
 extern unsigned char *g_route_path_table[];
 extern void moby_start_timed_effect(unsigned char *, unsigned char *);
 extern int moby_count_slot_objects_find_free(unsigned char *, unsigned char *);
-extern void DeleteMoby(void *);
-extern int GetFirstMobyInGroup(unsigned char **, int, int, int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int FastDecTimer(short *);
-extern int math_random_int_below(int);
 extern int FindHeroOrMobyTarget(void *, void *, void *, int, void *, int, float);
-extern int math_random_int_range(int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void clamp_vector_length(void *, void *, float);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void math_random_planar_offset(void *, float);
-extern float math_random_float_range(float, float);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void vec_add_random_offset(void *, float);
 extern float weapon_compute_shot_launch_speed(void *, void *, int, float, float);
 extern unsigned char *SpawnChildMoby(void *, void *);
-extern void vec_random_direction(void *, float, float);
 extern void *level_build_spawn_record(void *, void *, void *, void *, void *, void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int PlayMobySound(int, int, void *);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern void SetDeathBits_pal(void *, int, int);
 
@@ -153,7 +138,7 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
                 int id = ((int *)(vars->targets))[i];
                 if (id != -1) {
                     unsigned char *q = g_linked_record_table + id * 128;
-                    distance = fast_vec_dist((*(L04_EE090Vec *)&g_hero.motion), q + 0x30);
+                    distance = fast_vec_dist((*(L04_EE090Vec *)g_hero.motion.pos), q + 0x30);
                     if (distance < best) {
                         chosen = q;
                         best = distance;

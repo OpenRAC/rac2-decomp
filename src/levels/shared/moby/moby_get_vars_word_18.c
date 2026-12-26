@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/audio.h"
 
 /* Read the word at offset 0x 18 through the pointer stored at owner offset 0x 68. */
 /* Reads a value from the object's private data. */
@@ -12,8 +13,6 @@ void *moby_get_vars_word_18(Moby *object)
     result = *(unsigned int *)(vars + 0x18);
     return result;
 }
-
-
 
 
 /* func_L00_0032CF60 is in L00_0032CF60-g8.c (-G8 -g). */
@@ -30,9 +29,6 @@ extern ResidentState g_sound_state;
 typedef struct { char pad[0x529c]; int base; char gap[0x40]; int entries[3][2]; } AddressBank;
 extern AddressBank g_copy_setup_data;
 extern void snd_UnloadBank(int handle);
-extern void snd_release_command_batches(void);
-extern int snd_Pump(void);
-extern void snd_ResolveBankXREFS(void);
 extern int snd_BankLoadByLoc(int address, int mode);
 /* Unloads the three loaded sound banks, then loads the bank at the given index from disc if it
    has a location. Waits for the sound system to finish in between. */

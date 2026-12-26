@@ -1,6 +1,11 @@
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 /* The fields this update uses in the object's own state and in the block func_002ED688 returns. */
 typedef struct {
@@ -24,26 +29,14 @@ typedef struct {
 } ObjCommon;
 
 
-extern ObjCommon *moby_get_motion_data(char *);
-extern void *state_get_stored_pointer_value(void);
 extern void moby_init_reach_and_position(char *);
-extern void vec_clear_128(void *);
 extern void level_append_object(char *, void *, int, int);
 extern void moby_activate_link_list(void);
-extern void moby_update_movement_state(char *);
-extern int moby_process_collision_hit(char *, int, int, int);
-extern int snd_play_from_class_bank(int, int, char *, int);
-extern void moby_check_player_in_view_and_range(char *, int, float);
 extern int g_feltzin_target_mobys __attribute__((sda));
-extern float fast_vec_dist(void *, void *);
-extern int math_random_int_below(int);
 extern void moby_spawn_effect_once(char *);
 extern int moby_can_take_next_step(char *);
 extern void moby_start_movement_state(char *);
-extern int fast_dec_word_timer(void *);
-extern int fast_bsphere_check(void *, float);
 extern void space_draw_tail_trails(char *);
-extern SoundVoices g_sound_state;
 
 /* Update of a space enemy. State 0 initializes it; states 1 and 2 move it, handle hits, fire at
    the target and keep its looping sound playing. State 1 also takes its target from the moby

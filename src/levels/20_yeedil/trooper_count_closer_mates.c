@@ -2,11 +2,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/yeedil_trooper.h"
+#include "vector_math.h"
 
 /* func_L20_0039D680 lives in a -G8 unit of its own: it reads D_L20_001B2FB8 through $gp,
    while func_L20_0039E890 in L20_0039C448-g8.c reads the same word absolutely. */
 
-extern float vec_distance_xy(void *, void *);
 extern char *g_group_l20_id_lists[];
 extern char *g_group_l20_member_table;
 /* 0x1AEFF0 + 0x3FC8: read through $gp. */

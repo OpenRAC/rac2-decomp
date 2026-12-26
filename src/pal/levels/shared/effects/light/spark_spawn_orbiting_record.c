@@ -1,11 +1,11 @@
-#include "names.h"
-/* func_PAL_L00_003BF548, the PAL copy of func_L00_003BB8B8: the same C. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+/* func_PAL_L00_003BF548, the PAL copy of func_L00_003BB8B8: the same C. */
 #include "pvars/moving_effect.h"
 #include "structs/moby.h"
 
-extern void euler_rotation_basis(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 typedef struct { float x, y, z; int unused; float position[4]; } EffectLightRecord;
 extern EffectLightRecord g_light_table[];
 extern void part_l00_spawn_spark_burst_2(float *, float *, int, int);
@@ -36,22 +36,16 @@ extern L00AimVector g_camera_l00_state;
 /* Opens the block, lays seven oriented sprites over it from two helper draws and the shared
    colour word, then runs the two slot-table passes and closes the block. */
 extern int g_spark_slot_records[];
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern void vec_clear_128(void *);
-extern char *moby_get_private_value_0(char *);
-extern void moby_forward_position_call(char *, void *, int);
-extern void FastVecScale(void *, void *, float);
 
 /* Claims the first free one of the thirty 0xA0-byte records at D_L00_0023DDA0 for self:
    counts it in self's data, copies self's position, draws three triples from the ranges
    below, stores count, target and the timer, and starts it at target (offset through
    func_L00_003252A8 when func_002AB1F0 finds target's info). */
-void spark_spawn_orbiting_record_pal(Moby *self, char *target, int count)
+void spark_spawn_orbiting_record_pal(Moby *self, Moby *target, int count)
 {
     char *pool = (char *)g_spark_slot_records;
     char *position = self->position;
-    char *target_position = target + 0x10;
+    char *target_position = target->position;
     MovingEffectVars *data = self->pvars;
     char *record;
     char *info;
@@ -97,11 +91,11 @@ void spark_spawn_orbiting_record_pal(Moby *self, char *target, int count)
             *(char **)(record + 0x90) = target;
             *(int *)(record + 0x9C) = 0;
             *(int *)(record + 0x88) = 17;
-            info = moby_get_private_value_0(target);
+            info = moby_get_target_info(target);
             if (info) {
                 moby_forward_position_call(target, v, 1);
                 FastVecScale(v, v, *(float *)(info + 0x10));
-                FastVecAdd(record + 0x30, v, target + 0x10);
+                FastVecAdd(record + 0x30, v, target->position);
             } else {
                 qcopy(record + 0x30, target_position);
             }
@@ -165,7 +159,6 @@ void part_l00_spawn_spark_burst_2(float *position, float *direction, int count, 
 /* Read the word at offset 0x 18 through the pointer stored at owner offset 0x 68. */
 /* The four floats are declared before the two other arguments, which sets the order this caller
    evaluates them in (the registers are the same either way). */
-extern void euler_rotation_basis(void *out, void *in);
 
 /* Copies the caller's 16-byte block into a stack scratch area, runs the three-argument starter on
    it, then fills the scratch area's upper half from the state block's 0xB4 float and the pair

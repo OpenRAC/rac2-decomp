@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 
 /* Rebuilds the list of the slots after the current one that are unlocked (the bit in
    the save byte, or the fallback check), each with its id and table value. */
@@ -25,7 +25,6 @@ extern int g_shop_bolts_level_override __attribute__((sda));
 extern Table g_shop_slot_value_table;
 extern unsigned char g_game_flag_table[];
 extern List g_vendor_menu_state;
-extern int flag_is_byte_set(void);
 
 /* Rebuilds the vendor's list of unlocked slots after the current one (up to slot 4). A slot
    counts when its bit in the save byte is set or the fallback flag check passes; each entry gets

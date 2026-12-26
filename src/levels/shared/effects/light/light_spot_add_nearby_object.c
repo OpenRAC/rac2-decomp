@@ -1,10 +1,8 @@
 #include "common.h"
 #include "pvars/feltzin_projectile.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
-extern void FastVecAdd(void *a, void *b, void *c);
-
-extern float fast_vec_dist(char *a, char *b);
 
 extern char g_light_spot_position[];
 

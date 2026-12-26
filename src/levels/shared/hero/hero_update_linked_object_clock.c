@@ -3,6 +3,9 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/math.h"
 
 
 extern int hero_pick_linked_anim_pair(int, int *, int *);
@@ -17,11 +20,6 @@ typedef struct { short key; short val; } Entry;
 
 
 /* Measured partial layouts; original type and game roles are unknown. */
-
-
-
-
-
 
 
 typedef struct { u8 prefix[0x34]; unsigned short flags; } FlagPairObjectView;
@@ -82,7 +80,6 @@ int hero_lookup_anim_by_key(int key, int *out)
 
 /* The resident block this reads its state from. */
 
-extern void anim_start_blended(void *, int, int, int);
 
 /* Routes the object the state word names to the mode the helper reports: the helper's value
    and the caller's index are handed over with the caller's float as an int, otherwise the
@@ -251,13 +248,6 @@ void hero_clear_pair_flag_bit(void) {
 
 
 /* The matrix the level state keeps 0x90 bytes in; the state itself is 0x90 below it. */
-
-extern float FastCos(float);
-extern float FastSin(float);
-extern float fast_arc_tan(float, float);
-extern void vec_clear_128(void *);
-extern void transform_vector(void *, void *, void *);
-extern void euler_to_matrix(void *, void *);
 
 
 /* Rotates the level state's aim vector: the two angles of the state's yaw and pitch

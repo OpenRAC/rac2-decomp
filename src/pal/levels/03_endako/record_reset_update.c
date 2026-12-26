@@ -1,8 +1,11 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/voice.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 extern f32  g_fan_rotation_rate __attribute__((sda));
-extern void moby_set_state(char *a0, s32 a1, s32 a2);
 extern s32  func_31BA30(s32 a0, s32 a1);
 extern s32  func_31B9F0(s32 a0);
 extern f32  func_2F0000(f32 a0, f32 a1);
@@ -30,11 +33,7 @@ typedef struct {
 } ObjectView;
 extern ObjectView *g_camera_override_slot __attribute__((sda));
 extern u32 g_shared_record_pending;
-extern void *cam_alloc_override_slot(s32 size);
-extern s32  flag_is_third_pending_set(char *a0);
-extern s32  PlayMobySound(s32 a0, s32 a1, char *a2);
 extern u8  *g_moby_record_base;
-extern SoundVoices g_sound_state;
 extern s32  g_ant_bridge_divisor __attribute__((sda));
 extern f32  g_ant_bridge_angle_limit __attribute__((sda));
 
@@ -42,13 +41,13 @@ extern f32  g_ant_bridge_angle_limit __attribute__((sda));
    object while the state word still reads zero, and clears the word otherwise */
 void shared_record_reset_update_pal(char *moby)
 {
-    char *obj = moby;
+    Moby *obj = moby;
 
-    switch (*(u8 *)(obj + 0x20)) {
+    switch (obj->state) {
     case 0:
         g_camera_override_slot = cam_alloc_override_slot(4);
         moby_set_state(obj, 1, -1);
-        *(u8 *)(obj + 0x30) = 0xFF;
+        obj->update_dist = 0xFF;
         break;
     case 1: {
         u32 pending = g_shared_record_pending;

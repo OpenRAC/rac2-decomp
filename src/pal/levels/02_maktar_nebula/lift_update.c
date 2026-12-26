@@ -4,6 +4,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/hero.h"
 
 typedef struct {
     u8 pad0[0x60];
@@ -22,7 +30,6 @@ typedef struct {
     float speed;
 } LiftState;
 extern u8 g_moby_group_flags[];
-extern SoundVoices g_sound_state;
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern s32 g_current_map_index[] MACRO_ADDR;
 typedef struct {
@@ -40,41 +47,15 @@ extern Vec4 g_lift_probe_offset __attribute__((sda));
 extern float g_lift_sweep_radius[] MACRO_ADDR;
 extern char g_str_lift_distance[];
 extern u8 g_camera_l02_position[];
-extern void raise_kernel_trap(void);
-extern void moby_set_state(u8 *, s32, s32);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
-extern void scale_vector(void *, void *, float);
-extern s32 fast_bsphere_check(void *, float);
-extern void DeleteMoby(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float vec_length_xy(void *);
 extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
 extern double __extendsfdf2(float);
 extern void STUB_printf(const char *, ...);
 extern int hero_l00_set_move_state_pal(s32, s32);
-extern float vec_distance_xy(void *, void *);
-extern void cam_set_mode_state(s32);
-extern s32 flag_set_first_pending(u8 *);
-extern void SetCamera5Pose(void *, void *, s32, s32, s32);
-extern void hero_start_target_state(void *, s32, float);
-extern s32 PlayMobySound(s32, s32, char *);
-extern float ApproachValue(float *, float, float);
-extern void vec_scale_to_length(void *, void *, float);
 extern s32 coll_sweep_from_object(void *, void *, u32, float, float, float, s32, s32, s32);
-extern float fast_arc_tan(float, float);
 extern float StepAngleTowardTarget(float *, s32, float, float);
-extern void object_copy_vector_to_selected(void *);
-extern void cam_set_state_rotation(void *);
-extern void snd_stop_voice(s32);
-extern void anim_start_immediate(s8 *, s32, s32);
-extern void euler_rotation_basis(void *, void *);
-extern void FastVecScale(void *, void *, float);
 extern void hero_reset_position_and_direction_pal(void *, void *, s32, s32);
-extern void cam_reset_entry(s32);
 extern void lift_apply_wobble_pal(u8 *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /*
  * Move between the two lift poses, coordinating the camera and boarding state.
@@ -150,13 +131,13 @@ void lift_l02_update_pal(Moby *object)
             return;
         }
         if (g_hero.ground_moby == object && g_hero.grounded_frames) {
-            FastVecSub(&delta, (&g_hero.motion), object->position);
+            FastVecSub(&delta, (g_hero.motion.pos), object->position);
             point.q = 0;
             point.f[0] = -1.2f;
             point.f[2] = -0.69f;
             matrix_mul_vec3(&point, &point, object->rot_rows);
             FastVecAdd(&point, &point, object->position);
-            FastVecSub(&aim, &point, (&g_hero.motion));
+            FastVecSub(&aim, &point, (g_hero.motion.pos));
             distance = vec_length_xy(&aim);
             vec_transform_by_object_or_given((char *)object, (char *)&delta, (char *)&delta, 0);
             if (delta.f[2] < -0.6f) {
@@ -168,9 +149,9 @@ void lift_l02_update_pal(Moby *object)
             float current;
             side = (state->side + 1) & 1;
             record = &g_matrix_l02_record_table[state->stops[side]];
-            distance = vec_distance_xy((&g_hero.motion), &record->position);
+            distance = vec_distance_xy((g_hero.motion.pos), &record->position);
             record = &g_matrix_l02_record_table[state->stops[state->side]];
-            current = vec_distance_xy((&g_hero.motion), &record->position);
+            current = vec_distance_xy((g_hero.motion.pos), &record->position);
             if (distance < current) {
                 s32 index;
                 state->side = side;
@@ -222,7 +203,7 @@ void lift_l02_update_pal(Moby *object)
         qcopy_nc(&point, g_camera_l02_position);
         point.f[2] += 0.020000001f;
         qcopy_nc(&aim, (g_camera_l02_position + 0x10));
-        distance = vec_distance_xy(&point, (&g_hero.motion));
+        distance = vec_distance_xy(&point, (g_hero.motion.pos));
         target = fast_arc_tan(distance, g_hero.motion.pos[2] - point.f[2]);
         StepAngleTowardTarget(aim.f + 1, 0, -target, 0.015707966f);
         target = fast_arc_tan(g_hero.motion.pos[0] - point.f[0], g_hero.motion.pos[1] - point.f[1]);
@@ -291,5 +272,5 @@ void lift_l02_update_pal(Moby *object)
     if (object->in_view)
         lift_apply_wobble_pal(object);
     FastVecSub(&delta, object->position, &old_position);
-    mat_combine_and_store((u8 *)state + 0x20, &delta, &old_rotation, object->rot);
+    moby_ride_from_poses((u8 *)state + 0x20, &delta, &old_rotation, object->rot);
 }

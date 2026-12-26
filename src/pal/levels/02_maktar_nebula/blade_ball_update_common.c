@@ -1,31 +1,18 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
 #include "pvars/blade_ball.h"
-extern s32 FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-extern void get_moby_color(u8 *, s32 *, s32 *, s32 *);
 extern void blade_ball_explode_pal(u8 *);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(u8 *);
-extern s32 snd_is_voice_playing_for_owner(s32, s32);
-extern s32 PlayMobySound(s32, s32, char *);
-extern void snd_stop_voice(s32);
-extern void *moby_get_hit(void *, u32, s32);
 extern float moby_update_aim_target_strength_pal(u8 *, u8 *);
-extern void vec_scale_to_length(float *, float *, float);
-extern void vec_random_direction(float *, float, float);
-extern void FastVecAdd(float *, float *, float *);
-extern float FastAddRotations(float, float);
 extern void gfx_start_color_fade_pal(s32, char *);
-extern void moby_set_state(u8 *, s32, s32);
 extern void blade_ball_update_targeting(u8 *);
 extern u8 g_camera_l02_position[];
-extern SoundVoices g_sound_state;
 extern float g_blade_ball_push_speed __attribute__((sda));
 extern float g_blade_ball_random_spread_min __attribute__((sda));
 extern float g_blade_ball_random_spread_max __attribute__((sda));

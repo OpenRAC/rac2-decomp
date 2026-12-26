@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_moby_nibble_table[];
@@ -10,14 +13,10 @@ extern int g_break_controller_duration __attribute__((sda));
 
 extern int linked_moby_is_finished(void *);
 extern void linked_moby_trigger_burst(void *);
-extern void moby_set_state(void *, int, int);
-extern int fast_dec_word_timer(void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, u8);
 /* GPR and FP arguments retain their respective EE ABI order. */
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int,
                          int, int, int, int, float, float);
-extern void DeleteMoby(void *);
 
 /* Waits for three linked mobys to be ready, lifts them all, then blows them up together and counts the break as saved progress. */
 void three_child_break_controller_update(Moby *self)

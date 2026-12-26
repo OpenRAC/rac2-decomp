@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 extern char g_default_vector[] MACRO_ADDR;
 typedef struct {
@@ -17,21 +19,6 @@ extern char g_part_tex_l00_by_type[];
 extern float g_particle_effect_size_scale __attribute__((sda));
 extern float g_particle_effect_speed_scale __attribute__((sda));
 extern int g_particle_effect_texture __attribute__((sda));
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern char *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
-extern char *part_spawn_fading_drift(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
-extern char *part_spawn_shockwave_ring(void *, void *, void *, int, int, int, int, int, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, float, int, void *, unsigned int, int);
 
 typedef struct {

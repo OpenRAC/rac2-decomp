@@ -1,6 +1,7 @@
-#include "names.h"
-/* func_PAL_L16_004164B8, the PAL copy of func_L16_00411368: the same C, where rename func_L16_00412F48 becomes func_PAL_L16_004180B0. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+/* func_PAL_L16_004164B8, the PAL copy of func_L16_00411368: the same C, where rename func_L16_00412F48 becomes func_PAL_L16_004180B0. */
 #include "pvars/snivelak.h"
 #include "structs/music.h"
 #include "structs/moby.h"
@@ -23,10 +24,7 @@ extern void RequestVoiceLine(u8 *, s32);
 
 /* func_L16_0040C840 is in L16_0040C840-g8.c. */
 
-extern s32 FloatToInt(float);
 extern s32 g_frame_l16_counter MACRO_ADDR;
-extern float FastSin(float);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern void snivelak_emit_fire_burst_pal(u8 *);
 extern void group_wake_members(u8 *);
 /* Object update: on the first frame (+0x20 still zero) sets the state's defaults and
@@ -96,7 +94,6 @@ void moby_bob_along_sine_wave_pal(Moby *moby)
 
 /* func_L16_00412AF0 is defined in L16_00403900-g8.c (this unit has no $gp access for it). */
 
-extern MusicStreamState g_music_state;
 /* Asks the engine to load voice line idx, from the first table below 20 and the second from 20 up,
    unless a load is active or pending or that line is already the current one. The arms are written
    out: cross-jump merges their stores after allocation, which leaves them before the shared tail. */

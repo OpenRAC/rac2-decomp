@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
 unsigned long long gadgets_page_draw(void);
 extern void resident_gadget_screen_draw(void);
 void SetupGifPaging(long);

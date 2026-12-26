@@ -1,18 +1,12 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 typedef struct { int count; int reserved[3]; Vec4 points[0]; } Path;
-extern void FastVecSub(void *, const void *, const void *);
-extern void vec_scale_to_length(void *, const void *, float);
 /* The EE keeps integer and FP argument order in independent register banks. */
 extern void scale_vector_radius(float, void *, const void *) __asm__("func_00282F20");
-extern void FastVecAdd(void *, const void *, const void *);
 extern const Path *g_launch_path_table[];
-extern float FastVecDot(const void *, const void *);
-extern void FastVecCross(void *, const void *, const void *);
-extern float math_fabs(float);
-extern float FastVecLength(const void *);
 
 /* Push the point away from the active edges while retaining its plane height. */
 /* Pushes a point away from the edges of a path so it stays a set distance from them. Returns 1 if the point was moved. */

@@ -1,18 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "pvars/burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
-extern void FastVecAdd(void *, void *, void *);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int,
-                              int, int, int);
-extern void part_spawn_scaled_bolts(void *, int, float);
-extern char *moby_l00_spawn_child(void *, int, int);
-extern void DeleteMoby(void *);
 extern float g_burst_piece_param_a __attribute__((sda));
 extern float g_burst_piece_param_b __attribute__((sda));
 extern float g_burst_piece_param_c __attribute__((sda));

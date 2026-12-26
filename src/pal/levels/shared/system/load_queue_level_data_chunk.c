@@ -1,7 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
-
+#include "common.h"
 
 extern int load_start_disc_read(int value, char *target);
 extern short snd_pump_music_and_disc_read(int value);
@@ -29,7 +26,6 @@ int load_queue_level_data_chunk_pal(int index)
     return 1;
 }
 
-typedef int s32;
 struct Table2 { char pad[52]; s32 slots[4]; };
 extern struct Table2 Fee2b87d1_D_00152CD0;
 

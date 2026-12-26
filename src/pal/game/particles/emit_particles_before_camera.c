@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "structs/camera.h"
 #define MACRO_ADDR __attribute__((section(".sdata")))
 extern int *r1_D_00161000 MACRO_ADDR;
@@ -8,9 +10,6 @@ typedef struct {
     int w[4];
 } Qword;
 extern Qword *r1_D_00161000_q __asm__("r1_D_00161000") MACRO_ADDR;
-extern void FastVecScale(float *, float *, float);
-extern void FastVecScale(float *, float *, float);
-extern void FastVecAdd(float *, float *, float *);
 typedef struct {
     short s00;
     short frames;
@@ -44,11 +43,6 @@ typedef struct {
 extern float g_preview_size_scale SDATA(D_001AD81C) __attribute__((sda));
 extern float g_default_effect_vector[] MACRO_ADDR;
 extern unsigned char *g_part_tex_ground_effect;
-extern float IntToFloat(int);
-extern void lerp_vector(float *, float *, float *, float);
-extern int FloatToInt(float);
-extern Particle_C65A0 *part_spawn_gravity_fade(const float *, const float *, int, unsigned int, int, int, int,
-                                   float, float, float, int);
 
 /* Emits three particles between 0.1 and 9 units in front of the camera,
    at the point the preview timer has reached; their phase advances once

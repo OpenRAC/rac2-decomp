@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+
 #include "structs/menu.h"
 #include "structs/weapon_row.h"
 typedef struct { char p00[0x14]; char *owner; int value; char p1c[0x24]; int slots[4]; char p50[0xE4]; int fallback; char p138[0xC]; int wrap; int edge; char p14c[0xC]; int busy; } MenuRoot;
@@ -11,9 +11,6 @@ typedef struct { char p00[0xC]; int slot; char p10[0xD0]; } WeaponInfo;
 extern MenuSystem g_menu_system;
 extern PadState g_pad_state;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
-extern void snd_play_menu_sound_if_enabled(int, int);
 
 /* Handles input for a weapon grid menu: moves the cursor between grids and equips or unequips the selected weapon on X (PAL). */
 int weapon_grid_menu_update_pal(GridMenu *menu)

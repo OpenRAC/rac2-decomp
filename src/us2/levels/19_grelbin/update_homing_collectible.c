@@ -1,6 +1,10 @@
-#include "names.h"
-/* func_US2_L19_00424878, the USA v2.00 copy of func_L19_00423548: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/moby.h"
+/* func_US2_L19_00424878, the USA v2.00 copy of func_L19_00423548: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
 #include "pvars/homing_collectible.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -17,17 +21,7 @@ typedef struct { u8 pad0[0x1C]; int pending_bolts; } PlayerStats;
 extern PlayerStats g_player_stats MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_warp_triggered_flags[] MACRO_ADDR;
-extern void anim_start_blended(void *, int, int, int);
 extern void EmitGrelbinGlowSprites(void *);
-extern float vec_distance_xy(void *, void *);
-extern float math_fabs(float);
-extern float vec_length_xy(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void clamp_vector_length(void *, void *, float);
-extern void DeleteMoby(void *);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern int snd_play_from_global_bank(int, int, void *);
 extern int text_sum_subtitle_lengths(void);
 extern void value_set_entry_by_index_us2(int, int);
 

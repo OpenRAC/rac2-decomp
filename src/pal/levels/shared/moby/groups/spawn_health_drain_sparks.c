@@ -1,22 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/collision.h"
+
 #include "structs/vector.h"
 typedef struct { int timer, first, second; float phase, damage; char *object; int owner, hold; } Slot;
 typedef struct { u32 color[2]; } EffectPalette;
 extern Slot g_health_l00_drain_slots[30];
 extern EffectPalette g_effect_palette_table[];
-extern void gravity_get_up_direction(char *, char *, int);
-extern void FastVecScale(void *, void *, float);
-extern void vec_clear_128(VecQuad *);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern int math_random_int_range(int, int);
 extern char *part_spawn_spinning_spark_pal(float, float, float, float, char *, int, char *, unsigned int, int);
 extern int func_001163B0(void);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
 
 /* Scheduled by func_L00_003F87B0. Emits two randomized spark particles around the object of each
    occupied slot, tinted with one of the palette's two colours. */
@@ -26,7 +19,7 @@ void SpawnHealthDrainSparks_pal(char *object)
     float position[4];
     float direction[4];
     EffectPalette palette;
-    char *particle;
+    Particle *particle;
     char *owner;
     float magnitude;
     float angle;
@@ -64,16 +57,16 @@ void SpawnHealthDrainSparks_pal(char *object)
                                          (char *)position, kind, (char *)direction, 0x5A182, 1);
                 palette = g_effect_palette_table[0];
                 if (particle != 0) {
-                    char *properties = particle + 0x20;
+                    char *properties = particle->data;
 
                     index = func_001163B0() % 2;
-                    particle[3] = palette.color[index];
-                    *(u16 *)(particle + 0xA) = 29;
-                    particle[9] = FloatToInt(4.0f) + 64;
+                    particle->blend = palette.color[index];
+                    particle->timer = 29;
+                    particle->draw_range = FloatToInt(4.0f) + 64;
                     *(float *)(properties + 0x1C) = IntToFloat(4);
                     *(int *)(properties + 4) = 3;
                     properties[0xA] = math_random_int_range(64, 128);
-                    properties[0xB] = particle[10];
+                    properties[0xB] = (*(char *)((char *)particle + 10));
                 }
             }
         }

@@ -1,17 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
-extern void FastVecScale(void *, void *, float);
-extern float moby_get_anim_value(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int fast_dec_word_timer(void *);
-extern float IntToFloat(int);
-extern float math_fabs(float);
-extern int FastTweenColor(int, int, float);
-extern int FloatToInt(float);
 extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, int, int, float);
 extern char g_camera_l01_position[];
 extern int g_bolt_glow_ring_color_a __attribute__((sda));

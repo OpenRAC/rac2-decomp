@@ -2,6 +2,8 @@
 #include "structs/moby.h"
 #include "pvars/siberius_ship.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 typedef struct {
     u8 prefix[0x30];
@@ -13,8 +15,6 @@ typedef struct {
 extern SibRecord128 *g_shooter_mount_table __attribute__((sda));
 extern u8 *g_joint_record_table __attribute__((sda));
 extern u8 g_ship_joint_tag;
-extern void euler_rotation_basis(void *, void *);
-extern void BuildObjectAttachmentTransforms(void *, void *, int, int, int, int, int, int);
 
 /* Briefly moves the object to its saved start position to build its attached joint pointers, then puts its real position back. */
 void ship_build_joint_pointers(Moby *moby)

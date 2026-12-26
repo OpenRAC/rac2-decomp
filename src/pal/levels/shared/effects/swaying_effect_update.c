@@ -1,26 +1,15 @@
-#include "names.h"
-/* func_PAL_L06_00468CA0, the PAL copy of func_L06_004638F0: the same C, where scale func_002A7820(20,40). */
 #include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/collision.h"
+/* func_PAL_L06_00468CA0, the PAL copy of func_L06_004638F0: the same C, where scale func_002A7820(20,40). */
 #include "pvars/swaying_effect.h"
 #include "structs/moby.h"
 
-extern void gfx_add_draw_callback_first(void *,void *);
-extern void moby_set_state(void *,int,int);
-extern int fast_dec_word_timer(int *);
-extern void DeleteMoby(void *);
-extern float math_fabs(float);
-extern float fast_arc_tan(float,float);
-extern int flag_set_first_pending(void *);
-extern int math_random_int_range(int,int);
-extern void add_vectors(void *,void *,void *);
 extern void scale_vector_xyz_in_place(void *,void *,float);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern float coll_probe_ground_height_below(void *,int,float);
-extern float math_wrap_angle_to_pi(float);
-extern float FastSin(float);
-extern float square_root(float);
-extern float math_random_float_range(float,float);
 extern void gfx_draw_double_layer_quad(char *);
 extern float g_sway_direction_vec[4] __attribute__((sda));
 /* Updates a swaying effect moby (class 4535): it sways along an arc, then shrinks away and is removed (PAL: 50 Hz timings). */

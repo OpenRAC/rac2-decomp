@@ -2,16 +2,13 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
-extern f32 FastAddRotations(f32, f32);
 extern f32 g_hero_l13_height_limit __attribute__((sda));
 extern u8 g_str_rising_platform_sound[];
 extern u8 g_moby_group_flags[];
 extern u8 *g_moby_slot_table __attribute__((sda));
 extern u8 *D_L13_001B291C_2;
-extern f32 vec_distance_xy(void *, void *);
-extern f32 fast_vec_dist(void *, void *);
-extern SoundVoices g_sound_state;
 extern u8 g_str_linked_door_msg_a[];
 extern u8 g_str_linked_door_msg_b[];
 extern u8 g_game_flag_table[];

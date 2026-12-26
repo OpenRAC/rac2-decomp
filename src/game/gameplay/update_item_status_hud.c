@@ -6,6 +6,9 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/ui.h"
+#include "game/text.h"
+#include "game/save.h"
+#include "game/particles.h"
 
 typedef unsigned int UIWord;
 typedef union { UIWord word; unsigned char bytes[4]; } UIColor;
@@ -15,23 +18,17 @@ typedef struct { int present; unsigned char enabled; char pad5[0x37]; unsigned s
 
 
 extern MenuSlots *g_radial_menu_pages[] __attribute__((sda));
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern int g_help_entry_state[], g_item_ammo_counts[];
 extern int g_player_stats[] __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
 extern float g_hud_ammo_scale_factor __attribute__((sda));
 extern char g_str_hud_ammo_format[], g_str_count_format[];
-extern int save_count_items_above_baseline(void);
 extern void widget_set_visible(void *, int);
 extern UIColor *widget_get_colors(void *);
 extern void icon_set(void *, int, int);
 extern void *menu_return_object_unchanged(void *);
 extern void shop_choose_item_colors(int, int *, int *, int *);
-extern void bar_set_fill_colors(void *, int, int);
-extern void bar_set_max(void *, int);
-extern void bar_set_value(void *, int);
 extern int weapon_get_usable_selected(void);
 extern void hud_show_ammo(void *, int, int);
 extern void morph_update(void *);

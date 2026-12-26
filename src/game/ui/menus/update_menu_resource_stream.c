@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 /* A list entry: its label and the action it runs. */
 typedef struct {
@@ -105,13 +107,10 @@ typedef struct {
     u8 pad25[3];
 } Settings;
 
-extern int request_is_current_slot(int);
-extern short snd_pump_music_and_disc_read(int);
 extern int menu_stream_chunk_get_size(int);
 extern int menu_stream_chunk_set_latch(int);
 extern int menu_stream_chunk_clear_latch(int);
 extern int fast_decompress(int, int);
-extern int load_start_disc_read(int, int, int);
 extern int g_selected_map_index;
 /* The menu system's current page, D_001F2840.current. */
 extern MenuPage *g_active_menu_object;

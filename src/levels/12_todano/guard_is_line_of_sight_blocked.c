@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/collision.h"
 
 
 extern s32 *g_path_zone_table[];
@@ -33,7 +34,6 @@ typedef struct {
 extern char g_str_guard_line_of_sight[];
 extern char g_hit_l12_result[];
 extern s32 CollLine(void *, void *, int, void *, int);
-extern s32 coll_test_point(void *, int, void *, float);
 extern void STUB_printf(void *);
 
 /* Checks whether the guard's line of sight to its target is blocked. Returns 1 when something

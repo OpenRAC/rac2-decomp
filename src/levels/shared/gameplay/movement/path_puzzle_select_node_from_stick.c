@@ -1,14 +1,12 @@
 #include "common.h"
 #include "pvars/timed_path_puzzle.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern struct { u8 pad[0x148]; f32 x, y; } g_pad_state;
 extern f32 g_puzzle_node_directions[][4];
 extern f32 g_path_puzzle_stick_axes[][4];
-extern void matrix_mul_vec3(void *, void *, void *);
-extern f32 FastVecDot(void *, void *);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 FastDiffRots(f32, f32);
 /* Reads the stick direction and picks the open node that lies closest to it; returns 1 when one was chosen. */
 int path_puzzle_select_node_from_stick(Moby *moby) {
     f32 node_dir[4] __attribute__((aligned(16)));

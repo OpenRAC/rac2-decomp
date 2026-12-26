@@ -7,9 +7,10 @@
  * RAC2 has different animation/default-field offsets, a packed slot id, and
  * a fallback dispatch table when a class id is not the resident slot owner.
  */
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "game/ui.h"
 
 typedef struct {
     u8 prefix00[0x10];
@@ -65,8 +66,6 @@ extern MobyUpdate g_moby_class_updates[];
 extern MobyUpdate g_moby_class_updates_second[];
 extern MobyClass *g_class_cache_objects[];
 extern u8 *g_moby_pool_start __attribute__((sda));
-extern void FastMemSet(void *, int, int);
-extern void update_moby_animation_state(u8 *);
 
 void moby_init_instance_pal(void *object, int classId)
 {

@@ -1,13 +1,11 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "game/hero.h"
 
-extern int hero_is_in_special_kind_or_mode(void);
 extern void SpawnHeroItemMobies(void);
 extern void update_hero_item_mobys(char *);
 extern void level_fade_glow_colors(void);
 extern void hero_update_item_glow(void);
-extern void UpdateHeroSlotCallbacks(void);
 
 /* Sets the hero lock flags for the current state, then updates the hero item slots and related effects. */
 void hero_update_items_and_flags(void)

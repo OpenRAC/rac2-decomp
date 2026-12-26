@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* Turns a challenge number into the index of its saved "done" flag, or -1 when it has none. */
 int arena_get_challenge_flag_index(unsigned int index)
 {

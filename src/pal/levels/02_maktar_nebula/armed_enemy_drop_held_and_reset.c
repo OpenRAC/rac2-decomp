@@ -1,16 +1,14 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/armed_enemy.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
-
-extern void FastMemSet(char *, int, int);
-extern void AttachManipulator(char *, int, char *);
-extern void vec_random_direction(char *, float, float);
 extern void part_spawn_masked_debris_pal(char *, int, char *, float, float, float, float, int);
 extern void moby_set_anim_type_three_pal(char *, int, int);
-extern void part_queue_moby_for_glow(char *, int, void *);
 extern void armed_enemy_release_held_object_pal(char *, VecQuad *);
 extern void enemy_release_effect_record(char *);
 

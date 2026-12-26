@@ -2,30 +2,19 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/particles.h"
 
 typedef union { VecQuad whole; float f[4] __attribute__((aligned(16))); } Vector;
 /* Collision-query prefix, including the three complete result vectors. */
 typedef struct { unsigned char prefix[0x18]; char *object; int polygon; Vector point, offset, normal; } CollisionView;
 extern unsigned char g_collision_l06_result[];
 #define COLLISION (*(CollisionView *)D_L06_001BFC80)
-extern int fast_dec_byte_timer(unsigned char *);
-extern int FastDecTimer(unsigned char *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void reflect_vector(void *, void *, void *);
-extern float vec_length_xy(void *);
-extern float FastVecLength(void *);
-extern float fast_arc_tan(float, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int coll_test_point(void *, int, void *, float);
-extern int GetCollHitMaterial(void);
-extern float math_random_float_range(float, float);
-extern int PlayMobySound(int, int, char *);
-extern float math_wrap_angle_to_pi(float);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void part_queue_ground_shadow(char *, float);
 extern char *SpawnSpawnerChild(char *, Vector *);
 extern void flock_release_member(char *, char *);
 

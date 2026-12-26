@@ -2,8 +2,8 @@
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "game/math.h"
 
-extern void vec_copy5_blend_first(float *dst, void *src, float x);
 extern void moby_zero_five_words(char *p);
 extern void func_L00_002EE0C0(char *p);
 extern void cam_update_angles_to_target(char *p);
@@ -14,12 +14,12 @@ extern void cam_update_angles_to_target(char *p);
 void cam_set_target_and_weight(Camera *camera, void *blend_source, VecQuad *target_vec, f32 weight_in)
 {
     char *state = camera->state_buf;
-    char *target = state + 0xB0;
+    Moby *target = state + 0xB0;
     f32 weight = weight_in;
 
     qcopy(target, target_vec);
     qcopy(state + 0x80, target_vec);
-    *(f32 *)(target + 0x18) = weight;
+    target->position[2] = weight;
     vec_copy5_blend_first((float *)(state + 0x14), blend_source, weight);
     vec_copy5_blend_first(&camera->type_data[16], blend_source, 0.0f);
     moby_zero_five_words(state);

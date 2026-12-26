@@ -4,6 +4,8 @@
  * (-22 or -19, 2.25 or 3). */
 #include "common.h"
 #include "structs/moby.h"
+#include "game/text.h"
+#include "game/audio.h"
 
 typedef struct { int id, kind, resource, value, extra, owned; } PreviewItem;
 typedef struct { int id, resource, value; } PreviewArmor;
@@ -75,7 +77,6 @@ extern u8 g_item_slot_to_record[];
 typedef struct { char pad[0x46]; short text; char pad48[0x98]; } PreviewInfo;
 extern PreviewInfo g_weapon_table[];
 extern void shop_clear_preview(void), shop_set_message_text(char *);
-extern char *GetLocalizedString(int);
 extern void tex_load_level_pack_us2(void *), LoadDiscTableTexture(int);
 extern float fast_arc_tan(float, float), FastAddRotations(float, float), fast_subtract_rotations(float, float);
 extern void moby_init_instance(void *, int), gfx_pack_render_command_fields(void *, int, int, int, int);
@@ -83,7 +84,6 @@ extern void func_002A0F48(void *), update_moby_animation_state(void *);
 extern void FastMemSet(void *, int, int), AttachManipulator(void *, unsigned int, void *);
 extern void func_002A1130(void *, unsigned int, long long, unsigned int);
 extern int help_copy_record_at_depth(void *, int, int);
-extern short snd_pump_music_and_disc_read(int);
 extern void load_start_disc_entry_by_id(int, int);
 
 typedef char PreviewMobySize[(sizeof(PreviewMoby) == 0x100) ? 1 : -1];

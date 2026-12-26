@@ -15,9 +15,7 @@ typedef struct {
     unsigned char pad94[0x4C];
 } ClassRecord;
 
-extern WeaponRow g_weapon_table[];
 
-extern u8 g_item_slot_to_record[];
 
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 

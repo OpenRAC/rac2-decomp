@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 
 /* libgcc single-precision software floating point, EE build - vendored copy.
  *
@@ -78,43 +78,10 @@ Boston, MA 02111-1307, USA.  */
  
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
  
 
 
-
-
-
-
  
-
-
-
-
 
 
  
@@ -123,88 +90,15 @@ Boston, MA 02111-1307, USA.  */
  
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
  
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
  
-
-
-
-
-
-
-
-
-
-
 
 
 typedef float SFtype __attribute__ ((mode (SF)));
 
  
-
-
 
 
 typedef unsigned int UHItype __attribute__ ((mode (HI)));
@@ -222,14 +116,6 @@ typedef unsigned int USItype __attribute__ ((mode (SI)));
 
  
  
-
-
-
-
-
-
-
-
 
 
  
@@ -264,8 +150,6 @@ typedef union
   fractype value_raw;
 
 
-
-
   struct
     {
       fractype fraction: 23  __attribute__ ((packed));
@@ -273,7 +157,6 @@ typedef union
       unsigned int sign:1 __attribute__ ((packed));
     }
   bits;
-
 
 
 }
@@ -367,7 +250,6 @@ func_00123400  (FLO_union_type * src, fp_number_type * dst)
     {
        
        
-
 
 
       if (fraction == 0
@@ -821,7 +703,6 @@ func_00123D30 (void *cursor, struct frame_state_internal *state,
 
 extern fde *find_fde(void *);
 extern void *eh_extract_cie_info(fde *, struct cie_info *);
-extern void *memset(void *, int, unsigned int);
 
 /* Reconstruct the DWARF frame state for the instruction at pc. */
 /* Works out how the stack frame is laid out at a given code address, for exception handling. */

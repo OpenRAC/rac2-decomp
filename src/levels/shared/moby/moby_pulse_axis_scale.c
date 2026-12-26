@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/color.h"
 #include "pvars/emit_explosion_particles.h"
@@ -6,6 +5,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/save.h"
 
 /* func_L00_003F8280: a 16-byte vector with a quadword view, the 4-row basis the vertex
    transform reads (three axes and a position) and the 144-byte packet with a quad's vertices,
@@ -19,16 +24,7 @@ typedef struct {
 } RenderPacket;
 
 extern Vec4 g_billboard_corner_table[4];
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void gfx_world_to_screen_unit(int, float *, float *);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
 
 /* The 0x50-stride record table both walkers below scan; the retail reaches it through $gp in
    ordinary flow, which the assembler only selects from a bare symbol operand. */
@@ -42,9 +38,6 @@ extern void func_00282D30_3(char *a, char *b, float value);
 
 extern float func_00283B98_3(float value, float scale);
 
-extern int moby_is_in_special_class_range(char *object);
-
-extern float *moby_get_private_value_0(char *object);
 
 /* Measured partial layouts; original type and game roles are unknown. */
 typedef struct AnalysisOwner {
@@ -74,9 +67,6 @@ extern void func_00282CC0_15(char *target, char *first, char *local);
 
 extern void func_00282F20_1(char *, char *, float);
 
-extern void FastVecCross(char *, char *, char *);
-
-extern int save_is_record_value(int, int);
 
 extern void func_0029F338_1(char *);
 
@@ -86,13 +76,9 @@ extern void vaporizer_bolt_draw_beam_rings(char *);
 
 extern void vaporizer_bolt_draw_sparks(char *);
 
-extern char *level_get_slot_body(int a0, int a1);
-
-extern char *level_get_slot_header(int a0, int a1);
 
 extern int FastDecTimer(char *a0);
 
-extern float FastAddRotations(float a0, float a1);
 
 #ifndef RAC2_T_NODE16_FE48725C6
 #define RAC2_T_NODE16_FE48725C6
@@ -178,7 +164,7 @@ int weapon_can_target_object(char *object)
 
     if (moby_is_in_special_class_range(object) != 0)
         return 0;
-    info = moby_get_private_value_0(object);
+    info = moby_get_target_info(object);
     if (info == 0)
         return 0;
     if (0.0f < *info)
@@ -221,7 +207,6 @@ void effect_clear_records_and_flag(void)
     g_blast_moby = 0;
 }
 
-extern int fast_bsphere_check(char *local, float value);
 
 /* func_L00_003EFA00 is in L00_003EFA00-qcopy.c (its own file: the quadword-copy profile). */
 
@@ -233,7 +218,6 @@ extern EffectRecord_FF58 *D_L00_001B2BB4_2[] __attribute__((sda));
 extern void func_00282F20_2(char *, char *, float);
 extern void func_00282CC0_2(char *, char *, char *);
 extern void func_00282DD8_2(char *, char *, char *);
-extern float math_random_angle(void);
 extern void *func_L00_003F0198_2(char *, int, float, float, int);
 extern float func_00283B98_4(float, float);
 
@@ -285,7 +269,6 @@ void part_spawn_trail_record(Moby *owner, int value, char *direction, char *posi
     }
 }
 
-extern int fast_dec_word_timer(char *p);
 
 extern void blast_update_pool_records(char *rec);
 
@@ -396,19 +379,6 @@ extern void ref_L00_003F0B10_00(char *pkt);
 
 extern void ref_L00_003F0B10_01(char *, float);
 
-extern long long GetEffectTextureDescriptor(char *p);
-
-extern float fast_arc_tan(float x, float y);
-
-extern float vec_distance_xy(char *p, float *v);
-
-extern void euler_to_matrix(float *matrix, float *quat);
-
-extern void FastVecSub(char *off, char *v, char *pos);
-
-extern void vec_scale_to_length(char *dst, char *src, float angle);
-
-extern void draw_world_quad(char *pkt, float *matrix, int mode);
 
 /* The vector the aim helpers read, at 0x001B8C80; per level at its own copy. */
 #ifndef RAC2_T_AIMVEC_F0B10
@@ -579,10 +549,6 @@ void vec_compute_next_chain_point(Vec4f *object, int index)
     func_00282CC0_15((char *)&object[index - 1], (char *)&object[index - 2], local);
 }
 
-extern void DeleteMoby(char *);
-extern int IsPointInCuboid(void *, int);
-extern float FastSin(float);
-extern int FastTweenColor(int, int, float);
 extern void func_L00_0036EF68(char *, int, int, int);
 
 /* The binder both state paths hand the handler to: func_L00_002E6EF8 in eleven of the twelve
@@ -714,8 +680,6 @@ void shape_a_update(Moby *moby)
     ref_L00_003F37A0_00((void *)shape_a_draw_fifty_quads, (char *)moby);
 }
 
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastVecDot(void *, void *);
 extern Vec4 g_shape_a_face_vectors[];
 extern Vec4 g_shape_a_face_normals[];
 extern Vec4 g_shape_a_vertices[];
@@ -959,9 +923,6 @@ int vaporizer_update_timed_records(int *moby)
     return count;
 }
 
-extern int moby_transform_point_and_rotation_by_parent(char *a0, char *a1, char *a2, char *a3, char *a4, char *a5);
-
-extern void DeleteMoby(char *a0);
 
 extern int FastDecTimer(char *a0);
 

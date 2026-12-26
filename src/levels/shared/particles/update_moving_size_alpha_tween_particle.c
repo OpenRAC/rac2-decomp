@@ -1,7 +1,8 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "structs/particles/delayed_size_alpha.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 /* A particle is removed when it leaves the map. */
 #define WORLD_MIN 2.0f
@@ -9,8 +10,6 @@
 /* Particle.position[3]: not 0, it moves along with what the hero stands on (assumed), from its second frame on. */
 #define CARRIED_FROM_NOW 2.0f
 
-extern int fast_dec_word_timer(void *timer); /* FastDecTimer for a 32-bit timer */
-extern void vec_transform_or_copy(void *out, void *position);
 
 /* Copies x, y and z and clears w (RAC1's vcopy_273090). */
 static __inline__ void copy_xyz(float *out, float *in)

@@ -1,8 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
-typedef unsigned char u8;
-typedef unsigned long u64;
 extern int g_screen_flag_enabled __attribute__((nosda));
 extern int g_text_color_table[8] __attribute__((sda));
 extern int measure_text_width(u8 *, int, u8 *);

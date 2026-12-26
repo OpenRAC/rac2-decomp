@@ -3,7 +3,8 @@
  */
 #include "common.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/render.h"
 
 
 typedef struct {
@@ -17,14 +18,6 @@ typedef struct {
 } RibbonPacket;
 
 extern char g_camera_l00_position[];
-extern u64 GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
-extern void VU1_addGSregister(int, u64);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecLength(void *);
 extern float g_ribbon_core_scroll_u __attribute__((sda));
 extern float g_ribbon_width_scale __attribute__((sda));
 extern int g_ribbon_l00_core_texture_2 __attribute__((sda));

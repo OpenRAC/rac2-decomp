@@ -1,9 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "enums/hero_state.h"
 #include "enums/item_id.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 /* func_PAL_L14_0042BC18, the PAL copy of func_L14_004265B8: the same C, where the fade length 0x7D
    becomes 0x68 and both timers take the 50 Hz scale, the fade timer first. */
@@ -61,27 +64,17 @@ extern short g_current_music_id[];
 extern int g_pad_held_flags;
 extern u8 g_lift_scene_flag;
 
-extern int IsPointInCuboid(void *, int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern void moby_activate_group_entities(void *);
-extern void moby_set_flag_bit(void *, int);
 extern int level_l00_call_module_handler_with_arg_10(int, int);
-extern int flag_set_first_pending(void *);
 extern void SetHeroMode_pal(int, int, void *);
-extern void script_queue_keyed_request(int, int);
 extern void part_update_slot_triggered_record_pal(void *);
 extern int guard_is_defeated(void *);
-extern void moby_mark_table_entry_flagged(int);
-extern void level_capture_checkpoint_state(void *, void *);
 extern void hero_reset_carried_objects(int); /* the parameter is unused */
 extern int lift_is_moving(void *);
 extern void lift_request_start(void *);
-extern void DeleteMoby(void *);
 extern void lift_set_moving_state(void *);
-extern void moby_set_state(void *, int, int);
 extern s32 hero_l00_set_move_state_pal(int, int);
-extern int fast_dec_word_timer(void *);
-extern float FastSin(float);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void snd_queue_level_jingle(char *);
 
@@ -89,8 +82,8 @@ extern void snd_queue_level_jingle(char *);
 void lift_scene_update_pal(Moby *moby) {
     PrisonLiftState *state = moby->pvars;
     unsigned char *lift = g_moby_l14_pool + state->lift * 256;
-    unsigned char *panel = g_moby_l14_pool + state->panel * 256;
-    unsigned char *guard = g_moby_l14_pool + state->guard * 256;
+    Moby *panel = g_moby_l14_pool + state->panel * 256;
+    Moby *guard = g_moby_l14_pool + state->guard * 256;
     VecQuad pos;
 
     switch (moby->state) {
@@ -170,7 +163,7 @@ void lift_scene_update_pal(Moby *moby) {
         }
         if (lift_is_moving(g_moby_l14_pool + state->panel * 256)) {
             moby_mark_table_entry_flagged(state->text64);
-            level_capture_checkpoint_state(guard + 0x10, guard + 0xF0);
+            level_capture_checkpoint_state(guard->position, guard->rot);
             state->nextState = 4;
             moby_set_state(moby, 6, -1);
         }
@@ -179,12 +172,12 @@ void lift_scene_update_pal(Moby *moby) {
         if (flag_set_first_pending(moby)) {
             PrisonLiftEntity *beam;
             lift_request_start(panel);
-            if (guard != 0 && guard[0x20] != 0xFE && guard[0x20] != 0xFD)
+            if (guard != 0 && (guard->state) != 0xFE && (guard->state) != 0xFD)
                 DeleteMoby(guard);
             beam = (PrisonLiftEntity *)(g_moby_l14_pool + state->beam * 256);
             beam->target = 0;
             beam->flags = (beam->flags | 0x41) & ~0x1000;
-            hero_reset_position_and_direction_pal(guard + 0x10, guard + 0xF0, 0x6F, 1);
+            hero_reset_position_and_direction_pal(guard->position, guard->rot, 0x6F, 1);
             SetHeroMode_pal(1, 0x3F, lift);
             if (g_current_music_id[0] != state->music7C)
                 script_queue_keyed_request(state->music7C, state->music88);
@@ -192,7 +185,7 @@ void lift_scene_update_pal(Moby *moby) {
         part_update_slot_triggered_record_pal(moby);
         if (IsPointInCuboid(g_hero_position, state->exitTrigger)) {
             moby_mark_table_entry_flagged(state->text58);
-            level_capture_checkpoint_state(&pos, panel + 0xF0);
+            level_capture_checkpoint_state(&pos, panel->rot);
             state->nextState = 5;
             moby_set_state(moby, 6, -1);
         }

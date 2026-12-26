@@ -2,24 +2,22 @@
 #include "pvars/ribbon_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/collision.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 /* func_L23_00425848 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-extern void gravity_get_up_direction(void *, void *, s32);
-
-extern s32 math_random_int_below(s32);
 
 extern void trail_build_curve_points(u8 *);
 
-extern void gfx_add_draw_callback_third(void *, void *);
 
 extern void trail_draw_ribbon(u8 *);
 
-extern void DeleteMoby(u8 *);
-
-extern s32 fast_dec_word_timer(void *);
 
 /* keeps the object's position vector in step with its owner's, runs the state it is in (0: arm
    the object, 1: refresh and re-register), and destroys it when it leaves the 2.0..1021.0 box or

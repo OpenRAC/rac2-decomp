@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vector_math.h"
 
 
 #include "common.h"
@@ -7,13 +8,8 @@
 /* Samples the cubic segment, adds jitter only to interior points, then
  * extrapolates its final point. The retail contract requires count >= 3,
  * count aligned 16-byte output vectors and four aligned control vectors. */
-extern void FastVecAdd(void *, void *, void *);
-extern float IntToFloat(int);
 /* The five-pointer/one-FP interpolation leaf differs between programs. */
 extern void ref_L18_0043F130_00(void *, void *, void *, void *, void *, float);
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
 
 /* Same body as func_L11_00397C08, with this function's own callees. */
 /* Builds a lightning-like curve of points along a smooth path, with small random wobble on the middle points. */

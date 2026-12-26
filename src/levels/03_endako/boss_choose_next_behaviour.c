@@ -3,6 +3,10 @@
 #include "pvars/scripted_light.h"
 #include "structs/moby.h"
 #include "pvars/endako_boss.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EndakoEntityPrepareVars {
@@ -30,18 +34,12 @@ extern u8 *g_moby_record_base __attribute__((sda));
 extern s32 g_endako_boss_forced_behaviour __attribute__((sda));
 extern u32 g_endako_boss_initial_timer __attribute__((sda));
 
-extern void moby_set_state(void *entity, int a, int b);
-extern int math_random_int_below(int id);
 
 /* The engine's particle and light helpers, called with the level's own copies. */
-extern int fast_dec_word_timer(void *target);
-extern int FastDecTimer(void *target);
-extern void moby_update_eased_node(void *entity, void *target, int a, float f0, float f1);
 extern void vec_transform_by_object_or_given(void *entity, void *out, void *target, int a);
 extern u8 *SpawnSpinningSparkParticle(void *p, float f0, float f1, float f2, int z, void *local,
                          float f3, int v, int t);
-extern int FloatToInt(float f);
-extern void value_set_and_smooth(void *entity, float *target, float f, int a, int b);
+extern void joint_turn_set_cheat_scale(void *entity, float *target, float f, int a, int b);
 
 /* The level's own float, reached through $gp. */
 extern float g_particle_fire_blend_scale __attribute__((sda));
@@ -50,9 +48,7 @@ extern float g_particle_fire_blend_scale __attribute__((sda));
 extern f32 g_robot_speed_scale __attribute__((sda));
 extern f32 g_robot_turn_scale __attribute__((sda));
 
-extern void hero_copy_field_to_moby(u8 *a0);
 extern s32 flag_is_third_pending_set();
-extern void moby_set_flag_bit(unsigned char *entity, int enabled);
 
 /* What the engine builds a particle from: two words, then two floats. */
 typedef struct {
@@ -193,8 +189,8 @@ void part_fire_blend_particles(Moby *moby) {
     fast_dec_word_timer(&vars->attack_delay);
     FastDecTimer(&vars->look_delay);
     FastDecTimer(&vars->timer);
-    moby_update_eased_node(moby, &vars->joint0_turn, 0, 0.03f, 0.3f);
-    moby_update_eased_node(moby, &vars->joint1_turn, 1, 0.03f, 0.3f);
+    joint_turn_update(moby, &vars->joint0_turn, 0, 0.03f, 0.3f);
+    joint_turn_update(moby, &vars->joint1_turn, 1, 0.03f, 0.3f);
     timer = moby->state_time;
     if (timer <= 0xFFFE)
         moby->state_time = timer + 1;
@@ -234,7 +230,7 @@ void part_fire_blend_particles(Moby *moby) {
         particle2_data[0xB] = particle[0xA];
     }
     if (moby->in_view != 0)
-        value_set_and_smooth(moby, (float *)(&vars->joint5_turn), 2.5f, 5, 1);
+        joint_turn_set_cheat_scale(moby, (float *)(&vars->joint5_turn), 2.5f, 5, 1);
 }
 
 /* If the moby is in state 9, vars+0x284 is not -1 and flag_is_third_pending_set() is false,
@@ -261,7 +257,7 @@ s32 entity_prepare_shot(Moby *moby) {
         vars->unk_20 = (f32)v0;
         moby->hit_slot = MOBY_NO_HIT;
         moby->collision = moby->pclass->collision;
-        hero_copy_field_to_moby(moby);
+        moby_copy_hero_light(moby);
         moby_set_flag_bit(moby, 1);
         return 1;
     }

@@ -2,27 +2,19 @@
 #include "structs/moby.h"
 #include "pvars/brawler_legs.h"
 #include "structs/camera_view.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/collision.h"
 
 extern int g_moby_l02_pool;
 extern int g_brawler_target_position __attribute__((sda));
 extern CameraShake g_camera_l02_state;
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float moby_get_anim_value(char *);
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern int moby_step_at_own_position_factor_pal(char *, float);
-extern float vec_step_toward_target_limited(void *, void *, float);
 extern int arena_get_state_word(void *);
 extern float *arena_get_camera_point(void *);
-extern int coll_point_inside_record_volume(void *, void *);
 extern int moby_l01_turn_toward_target_pal(char *, void *);
-extern void euler_rotation_basis(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int moby_start_effect_from_entry(char *, float);
-extern float FastNormalizeAngle(float);
 extern void turret_spawn_beam_hits(char *);
-extern float ApproachValue(float *, float, float);
 
 /* Makes the walker move and shake the camera with its footsteps and impacts, based on its current walking mode. */
 void walker_boss_update_movement_shake_pal(Moby *self) {

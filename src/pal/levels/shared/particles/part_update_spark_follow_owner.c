@@ -1,7 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern void FastVecAdd(void *, void *, void *);
+#include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+
 extern void part_kill(void *);
 extern int g_current_game_mode;
 typedef struct {
@@ -10,10 +11,6 @@ typedef struct {
     float ox, oy, oz;    
     int *rec;            
 } SparkMotion_C4D18;
-extern float IntToFloat(int);
-extern void FastVecScale(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern int math_lerp_int_fraction(int, int, float);
 extern int FastDecTimer(short *);
 
 /* The velocity decays by 0.98 per frame. While D_001A8BB0 is clear the spark
@@ -24,7 +21,7 @@ void part_update_spark_follow_owner_pal(char *self)
     float velocity[4], offset[4], rotated[4];
     SparkMotion_C4D18 *motion = (SparkMotion_C4D18 *)(self + 0x20);
     int *rec = motion->rec;
-    char *owner;
+    Moby *owner;
 
     *(float *)(self + 0xC) =
         IntToFloat(*(short *)((char *)rec + 8) * (rec[3] - *(short *)(self + 0xA)) / rec[3]
@@ -38,7 +35,7 @@ void part_update_spark_follow_owner_pal(char *self)
     motion->vz = velocity[2];
     if (g_current_game_mode == 0) {
         owner = motion->owner;
-        if (owner != 0 && *(unsigned char *)(owner + 0x20) != 0xFE && *(unsigned char *)(owner + 0x20) != 0xFD) {
+        if (owner != 0 && owner->state != 0xFE && owner->state != 0xFD) {
             offset[0] = motion->ox;
             offset[1] = motion->oy;
             offset[2] = motion->oz;

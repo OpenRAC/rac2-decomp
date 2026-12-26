@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/maktar_nebula_arena.h"
+#include "game/audio.h"
 
 /* func_PAL_L02_003FF858, the PAL copy of func_L02_003FB120: the same C, where the timer reload is
    read as a word and scaled for 50 Hz at the store, and the callee is func_PAL_L02_00405040. */
@@ -22,7 +23,6 @@ extern s32 g_arena_tally_reload_time __attribute__((sda));
 
 extern void actor_pick_idle_message_pal(char *, s32, f32, f32);
 
-extern int snd_start_in_slot(s32, s32, s32);
 
 extern s32 FastDecTimer(char *);
 

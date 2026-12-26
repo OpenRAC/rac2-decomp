@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 typedef struct Sub {
     s8 *p00;
@@ -30,15 +30,7 @@ typedef struct Fr {
     VecQuad m2;
     VecQuad pad;
 } Fr;
-extern f32 FastSin(f32);
-extern f32 FastCos(f32);
-extern void transform_vector(f32 *, f32 *, s8 *);
-extern void FastVecSub(f32 *, f32 *, f32 *);
 extern void moby_transform_joint_to_world(s8 *, s32, f32 *);
-extern void vec_scale_to_length(f32 *, f32 *, f32);
-extern void FastVecAdd(f32 *, f32 *, f32 *);
-extern f32 FastAddRotations(f32, f32);
-extern s32 FloatToInt(f32);
 extern f32 mat_get_product_element(f32 *, s8 *, f32 *, s32);
 extern s32 FastDecTimer(s8 *);
 extern void part_kill(Obj *);

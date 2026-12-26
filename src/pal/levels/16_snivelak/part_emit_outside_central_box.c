@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 /* func_PAL_L16_003F9F10, the PAL copy of func_L16_003F5708: the same C, where index_scale and lifetime take
    the 50 Hz scale and 60 becomes 50. */
@@ -28,17 +30,6 @@ extern int g_burst_index_max __attribute__((sda));
 extern int g_burst_lifetime_min[] __attribute__((sda));   /* lifetime bounds */
 extern int g_burst_lifetime_max[] __attribute__((sda));
 
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern float math_fabs(float);
-extern void FastVecScale(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int FastTweenColor(int, int, float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern void vec_clear_128(void *);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 /* Emits randomly positioned particles outside the central rectangle, each with colours blended
    at random between two pairs, a random size from the table and random lifetimes. */

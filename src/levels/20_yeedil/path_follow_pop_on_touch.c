@@ -1,7 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 /* Updates the path-constrained position only inside the measured distance gate.
  * The two-dimensional limiter consumes the threshold in the floating argument bank. */
-#include "common.h"
 #include "pvars/pop_target.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -13,11 +15,6 @@ extern char *g_special_moby_table[] __attribute__((nosda));
 extern int coll_process_hit(float f, char *a, int b, char *c, int d);
 extern void moby_vanish_with_effect(char *);
 extern void moby_local_to_world_point(char *, char *);
-extern void FastVecSub(void *, void *, void *);
-extern float vec_length_xy(void *vec);
-extern void vec_set_length_xy(void *out, void *in, float magnitude);
-extern void FastVecAdd(void *, void *, void *);
-extern int path_push_point_away(int index, void *point, void *out, float radius);
 
 /* Pulls the object along its path, and pops it if an object of moby class 4576 is touching it. */
 void path_follow_pop_on_touch(Moby *moby) {

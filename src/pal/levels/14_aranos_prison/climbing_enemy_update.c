@@ -1,30 +1,20 @@
-#include "include_asm.h"
+#include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 /* func_PAL_L14_0042E5F8, the PAL copy of func_L14_00428E68: the same C, with the timers at 50 Hz. */
-#include "common.h"
 #include "pvars/climbing_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
 extern int enemy_update_common_pal(void *);
-extern int flag_set_second_pending(void *);
-extern int moby_dispatch_action_by_kind(void *, void *);
-extern int flag_set_first_pending(void *);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
-extern int coll_point_inside_region(void *, int);
-extern int moby_start_effect_from_entry(void *, float);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
 /* Integer and FP arguments retain their respective EE register-bank order. */
 extern int coll_sweep_from_object(void *, void *, float, float, int, float, int, int, int);
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float moby_get_anim_value(void *);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern void climbing_enemy_die_pal(void *);
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_step_at_own_position_pal(void *);
 extern void moby_l14_set_state_value(void *, int);
@@ -107,12 +97,12 @@ void climbing_enemy_update_pal(Moby *moby)
             if (vars->linked_moby == -1)
                 break;
             if (vars->hero_is_above && g_hero.motion.pos[2] + 2.0f < moby->position[2] &&
-                vec_distance_xy(moby->position, ((&g_hero.motion))) < 16.0f) {
+                vec_distance_xy(moby->position, ((g_hero.motion.pos))) < 16.0f) {
                 moby_set_state(moby, 2, -1);
                 break;
             }
             if (!vars->hero_is_above && moby->position[2] < g_hero.motion.pos[2] - 2.0f &&
-                vec_distance_xy(moby->position, ((&g_hero.motion))) < 8.0f)
+                vec_distance_xy(moby->position, ((g_hero.motion.pos))) < 8.0f)
                 moby_set_state(moby, 3, -1);
         } else {
             angle = fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
@@ -175,7 +165,7 @@ void climbing_enemy_update_pal(Moby *moby)
         }
         break;
     case 7:
-        if (coll_point_inside_region(((&g_hero.motion)), vars->wake_region))
+        if (coll_point_inside_region(((g_hero.motion.pos)), vars->wake_region))
             moby_set_state(moby, 8, -1);
         break;
     case 8:

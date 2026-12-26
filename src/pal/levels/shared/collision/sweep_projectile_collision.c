@@ -1,5 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/render.h"
 
 /* func_PAL_L04_003FD4F8 is in L04_003FD4F8-shot.c. */
 
@@ -7,58 +13,8 @@
 
 /* func_PAL_L04_003FDE38 is in L04_003FDE38-zero.c. */
 
-#include "common.h"
 #include "structs/voice.h"
 #include "structs/vector.h"
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-typedef struct {
-    u8 pad00[0x0F];
-    u8 f0F;                      
-    int f10;                     
-    u8 pad14[0x24 - 0x14];
-    float scale;                 
-    u8 pad28[0x40 - 0x28];
-    int f40;                     
-    u16 modeBits;                
-} MobyClass;
-typedef struct Moby {
-    u8 pad00[0x10];
-    Vec4 position;                
-    u8 state;                    
-    u8 pad21[0x24 - 0x21];
-    MobyClass *mclass;           
-    u8 pad28[0x2C - 0x28];
-    float scale;                 
-    u8 f30;                      
-    u8 f31;                      
-    s16 f32;                     
-    u16 modeBits;                
-    s16 f36;                     
-    u8 pad38[0x40 - 0x38];
-    u8 f40[4];                   
-    u8 pad44[0x61 - 0x44];
-    u8 f61;                      
-    u8 f62;                      
-    u8 pad63[0x68 - 0x63];
-    void *vars;                  
-    u8 pad6C[0x7F - 0x6C];
-    u8 f7F;                      
-    u8 pad80[0x98 - 0x80];
-    int f98;                     
-    u8 pad9C[0xA8 - 0x9C];
-    u8 impactSlot;               
-    u8 padA9;
-    s16 oClass;                  
-    u8 padAC[0xB2 - 0xAC];
-    s16 uid;                     
-    u8 padB4[0xB8 - 0xB4];
-    struct Moby *parent;         
-    u8 fBC;                      
-    u8 padBD[0xF0 - 0xBD];
-    Vec4 rotation;                
-} Moby;
 typedef struct {
     float v[4];                  
     void *owner;                 
@@ -86,22 +42,12 @@ typedef struct {
     u8 pad00[0x20];
     Moby *ignored;               
 } ProjectileVars;
-extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *, void *, float);
 extern int coll_process_hit(float, void *, int, void *, void *);
-extern void reflect_vector(void *, void *, void *);
 extern void func_001290E0(void *, void *);
-extern void add_vectors(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float, float);
 extern void part_l04_spawn_burst_pal(void *, void *, int, int);
 extern Collision g_probe_hit;
 extern CollisionHit g_spark_origin_quad;
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
 
 /* Sweeps a projectile from *position by direction (a line probe over the whole move and,
    when that is clear, a 0.5 sphere probe every 0.49 units) and works out its response.
@@ -140,7 +86,7 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
     probe.enabled = 1;
     probe.v[3] = 5627.925f;
     probe.mode = 3;
-    probe.oClass = projectile->oClass;
+    probe.oClass = projectile->oclass;
     probe.v[2] = 1;
 
     FastVecAdd(step, pos, direction);
@@ -173,12 +119,12 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
         collision = &g_probe_hit;
         if (collision->moby) {
             if (collision->moby != vars->ignored) {
-                projectile->fBC = 2;
+                projectile->command = 2;
                 hit_moby = collision->moby;
-                if (hit_moby->oClass == 0xA1F)
-                    qcopy(pos, &projectile->position);
+                if (hit_moby->oclass == 0xA1F)
+                    qcopy(pos, projectile->position);
                 else
-                    qcopy(pos, &hit_moby->position);
+                    qcopy(pos, hit_moby->position);
                 FastVecSub(hit_delta, &g_spark_origin_quad.f30, &g_spark_origin_quad.f40);
                 vec_scale_to_length((char *)hit_delta, (char *)hit_delta, 1);
                 result = projectile;
@@ -195,12 +141,12 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
                 FastVecScale(&collision->hit.normal, &collision->hit.normal, dot);
                 FastVecAdd(direction, direction, &collision->hit.normal);
                 add_vectors(target, pos, direction);
-                projectile->rotation.f[2] = fast_arc_tan(direction[0], direction[1]);
-                projectile->rotation.f[1] = -fast_arc_tan(vec_length_xy(direction), direction[2]);
+                projectile->rot[2] = fast_arc_tan(direction[0], direction[1]);
+                projectile->rot[1] = -fast_arc_tan(vec_length_xy(direction), direction[2]);
                 *(VecQuad *)hit_point = (VecQuad)collision->hit.point.q;
                 part_l04_spawn_burst_pal(hit_point, direction, 4, 0);
             } else {
-                projectile->fBC = 1;
+                projectile->command = 1;
                 qcopy(pos, &g_spark_origin_quad.point);
                 FastVecSub(hit_delta, &g_spark_origin_quad.f30, &g_spark_origin_quad.f40);
                 vec_scale_to_length((char *)hit_delta, (char *)hit_delta, 1);
@@ -215,8 +161,6 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
 }
 
 
-
-extern void *CreateMoby(void *a0);
 extern void func_002A0F48(void *a0);
 extern void ref_L04_003FA5A8_00(void *, float, float, float);
 extern unsigned char *ref_L04_003FA5A8_01(void *, void *, void *, float *, float *, float *, float, float);
@@ -224,23 +168,23 @@ extern void ref_L04_003FA5A8_02(void *, void *, void *);
 extern void ref_L04_003FA5A8_03(void *, void *, void *, void *, void *, void *, void *);
 
 /* Spawns a homing rocket for an owner: picks a target if none is given, sets its speed, turning and lifetime values and starts it moving. */
-unsigned char *homing_rocket_spawn_pal(unsigned char *owner, float *pos,
-    unsigned char *target, float x, float y, float z, float angle, float tilt)
+unsigned char *homing_rocket_spawn_pal(Moby *owner, float *pos,
+    Moby *target, float x, float y, float z, float angle, float tilt)
 {
     float origin[4], matrix[16], position[4];
-    unsigned char *moby = CreateMoby((void *)0xABD);
+    Moby *moby = CreateMoby((void *)0xABD);
     unsigned char *state;
 
     if (moby != 0) {
-        moby[0x30] = 255;
-        *(short *)(moby + 0x32) = 255;
-        moby[0x31] = 1;
-        moby[0x20] = 0;
-        *(float *)(moby + 0xF8) = angle;
-        *(float *)(moby + 0xF4) = tilt;
-        *(float *)(moby + 0x2C) =
-            *(float *)(*(unsigned char **)(moby + 0x24) + 0x24) * 3.0f;
-        state = *(unsigned char **)(moby + 0x68);
+        moby->update_dist = 255;
+        moby->draw_dist = 255;
+        moby->in_view = 1;
+        moby->state = 0;
+        moby->rot[2] = angle;
+        moby->rot[1] = tilt;
+        moby->scale =
+            *(float *)(*(unsigned char **)((char *)moby + 0x24) + 0x24) * 3.0f;
+        state = moby->pvars;
         if (target == 0) {
             ref_L04_003FA5A8_00(matrix, 0.40000004f, angle, tilt);
             *(VecQuad *)position = *(VecQuad *)pos;
@@ -248,7 +192,7 @@ unsigned char *homing_rocket_spawn_pal(unsigned char *owner, float *pos,
                 0.349065899848938f, 30.0f);
         }
         *(void **)(state + 0x20) = owner;
-        qcopy(moby + 0x10, pos);
+        qcopy(moby->position, pos);
         *(int *)(state + 0x48) = 1;
         *(float *)(state + 0x44) = 1.0000001f;
         *(int *)(state + 0x34) = 0;
@@ -261,60 +205,51 @@ unsigned char *homing_rocket_spawn_pal(unsigned char *owner, float *pos,
         *(float *)(state + 0x40) = y;
         *(int *)(state + 0x24) = 250;
         if (target != 0) {
-            qcopy(state, target + 0x10);
+            qcopy(state, target->position);
             *(float *)(state + 8) += z;
             *(float *)(state + 0x2C) = z;
         }
-        if (owner != 0 && *(short *)(owner + 0xAA) == 0xBBC) {
+        if (owner != 0 && owner->oclass == 0xBBC) {
             *(short *)(state + 0x4E) = 50;
             *(short *)(state + 0x4C) = 50;
         } else {
             *(short *)(state + 0x4E) = 1;
             *(short *)(state + 0x4C) = 1;
         }
-        *(VecQuad *)origin = *(VecQuad *)(owner + 0x10);
+        *(VecQuad *)origin = *(VecQuad *)owner->position;
         origin[2] = pos[2];
         ref_L04_003FA5A8_02(matrix, pos, origin);
-        if (target != 0 && *(short *)(target + 0xAA) != 0xBBC) {
+        if (target != 0 && target->oclass != 0xBBC) {
             ref_L04_003FA5A8_03(moby, state, origin, matrix,
                 matrix + 12, matrix + 4, matrix + 8);
         }
         func_002A0F48(moby);
-        *(float *)(moby + 0x2C) += *(float *)(moby + 0x2C);
+        moby->scale += moby->scale;
     }
     return moby;
 }
 
 
-
-
-extern int FloatToInt(float);
 typedef struct {
     unsigned char pad0[0x74];
     unsigned char *owner;
     int timer;
     float age;
 } L04_C678Vars;
-extern int fast_dec_word_timer(void *);
-extern int FloatToInt(float);
-extern void DeleteMoby(void *);
 extern float StepAngleTowardTarget(void *, int, float, float);
-extern void snd_stop_voice(int);
-extern void gfx_add_draw_callback_second(void *, void *);
 extern void moby_damage_in_firing_cone_pal(unsigned char *, L04_C678Vars *);
 extern void DrawDomeEffect_pal(void);
-extern SoundVoices g_sound_state;
 extern int g_shield_dome_sound_handle __attribute__((sda));
 
 /* Updates the shield dome: follows its owner, ages, fades out and frees itself when its timer ends, and otherwise damages what is inside. */
-void blast_effect_update_pal(unsigned char *moby)
+void blast_effect_update_pal(Moby *moby)
 {
-    L04_C678Vars *vars = *(L04_C678Vars **)(moby + 0x68);
+    L04_C678Vars *vars = moby->pvars;
     int sound_handle;
     VoicePoolRow *slot;
 
-    *(VecQuad *)(moby + 0x10) = *(VecQuad *)(vars->owner + 0x10);
-    StepAngleTowardTarget(moby + 0xF8, 0, *(float *)(vars->owner + 0xF8), 0.031415932f);
+    *(VecQuad *)moby->position = *(VecQuad *)(vars->owner + 0x10);
+    StepAngleTowardTarget(&moby->rot[2], 0, *(float *)(vars->owner + 0xF8), 0.031415932f);
     vars->age = vars->age + 1.0f;
     if (vars->timer != 0 && fast_dec_word_timer(&vars->timer) != 0) {
         sound_handle = g_shield_dome_sound_handle;

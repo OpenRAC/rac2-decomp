@@ -1,5 +1,7 @@
 #include "common.h"
+#include "enums/cheat.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
 /* Prefix views; the owning storage keeps its unknown extent. */
 typedef struct LeanMoby {
@@ -18,7 +20,7 @@ typedef struct Record {
     float f_D08;
 } Record;
 
-extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
+extern unsigned char g_cheats[] __attribute__((sda));
 
 /* The level frame-time value is reached through $gp. */
 extern float g_glow_scale __attribute__((sda));
@@ -26,7 +28,6 @@ extern float g_glow_scale __attribute__((sda));
 extern char g_hero_item_attach_records[];
 extern float g_hero_l00_float_param[];
 
-extern float math_fabs(float f);
 
 /* Updates mode-2 lean and sway using the hero turn and item moby scale. */
 void UpdateHeroLeanAndSwayParameters(void)
@@ -41,7 +42,7 @@ void UpdateHeroLeanAndSwayParameters(void)
 
     if (st->items[3].moby2 == 0)
         return;
-    if (g_unlocked_item_flags[3] != 0)
+    if (g_cheats[CHEAT_BIG_HEAD_CLANK] != 0)
         g_hero_l00_float_param[0] = g_glow_scale;
     live = st->items[3].moby2;
     scale = 1024.0f / live->scale;

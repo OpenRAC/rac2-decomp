@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
 #include "structs/vector.h"
@@ -8,12 +9,6 @@ typedef union {
     VecQuad v;
     struct { f32 x, y, z, w; } f;
 } L20_V4;
-extern float math_random_float_range(float, float);
-extern void euler_rotation_basis(VecQuad *, VecQuad *);
-extern void multiply_matrix3x3(VecQuad *, VecQuad *, char *);
-extern void FastVecAdd(char *, char *, char *);
-extern void matrix_mul_vec3(char *, char *, char *);
-extern void FastVecScale(char *, char *, float);
 
 /* Works out where the enemy fires from and how fast and in which direction the shot flies, with a bit of randomness. (PAL) */
 void yeedil_boss_compute_shot_launch_pal(Moby *moby, char *out_position, char *out_velocity, float *aim_angle) {
@@ -51,9 +46,5 @@ void yeedil_boss_compute_shot_launch_pal(Moby *moby, char *out_position, char *o
     FastVecScale(out_velocity, (char *)&scratch, 0.019867549f);
     *aim_angle = *aim_angle * throw_base.f.y;
 }
-
-
-
-
 
 

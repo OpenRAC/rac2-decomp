@@ -2,39 +2,20 @@
 #include "common.h"
 #include "pvars/joba_spark_orb.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 typedef union { struct { float x,y,z,w; } v; unsigned int quad __attribute__((mode(TI))); } SparkVector;
 typedef struct { unsigned char b[8]; } OrbTable;
 extern const OrbTable g_spark_orb_table_a, g_spark_orb_table_b;
 extern const SparkVector g_spark_orb_bounds[2];
 extern void gfx_draw_orbiting_sparks(char *);
-extern void FastVecScale(void *, void *, float);
 extern void *part_spawn_object_following_effect(void *, void *, int, float, int, int, float, int, int, int);
-extern float math_random_float_range(float,float);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(void *,float,float,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void moby_set_state(void *,int,int);
 extern void gfx_add_draw_callback_third(void (*)(char *),void *);
-extern void vec_local_offset_to_world(void *,void *,float,float,float);
-extern void FastVecSub(void *,void *,void *);
-extern float fast_arc_tan(float,float);
-extern float vec_distance_xy(void *,void *);
-extern float fast_subtract_rotations(float,float);
-extern float math_random_signed_float_range(float,float);
-extern float fast_vec_dist(void *,void *);
-extern void *moby_get_hit(void *,int,int);
-extern void part_explode_object_into_pieces(void *,void *,void *,void *,int,int,int,int,int,int,int);
 extern void part_l00_spawn_spark_burst(void *,void *,float,void *,float,int,int,float,float,float);
-extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void part_kill(int);
-extern char *moby_l00_spawn_child(void *,int,int);
-extern int fast_dec_word_timer(void *);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern int math_random_int_range(int,int);
-extern void vec_scale_to_length(void *,void *,float);
-extern void math_apply_axis_rotation_to_quat(void *,void *,void *,float);
-extern void vec_random_direction(void *,float,float);
 /* Updates an orb with sparks circling it (moby classes 4330 and 4492): when it is hit it bursts,
    spawns a child moby (class 4331 or 4493) and the sparks drift away and fade. */
 void spark_orb_update(Moby *moby) {

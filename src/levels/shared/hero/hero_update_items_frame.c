@@ -1,19 +1,22 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/animation.h"
 
 extern void cancel_hero_item_animation(void);
 extern void UpdateHeroSlotCallbacks(void);
 extern void func_L00_002F6BE0(int, int, char *, char *, char *, int, int);
-extern void level_release_slot_list(char *);
 extern void hero_set_objects_flag_bit(void);
 extern void hero_clear_tracked_slots(void);
-extern void attachment_reset_all(void);
 extern void hero_update_collision_capsule(void);
 extern void hero_clear_queued_anim(void);
 extern void func_002A677C(char *);
 extern int hero_l00_set_move_state(int, int);
-extern int level_run_slot_callback(int);
 extern int g_pad_pressed_flags[];
 extern char g_str_timed_state_text_a[];
 extern char g_str_timed_state_text_b[];
@@ -48,17 +51,12 @@ extern void hero_clear_speeds(void);
 
 extern void func_00282C88_4(void *p);
 
-extern void pad_clear_port_state(void);
 
 extern void func_L00_002D3CF8_1(int, int);
 
 extern void func_L00_002D3C68_1(int, int, float);
 
 extern void func_L00_002D3BD8_1(int, int);
-
-extern void cam_set_view_space_height(int, int, float);
-
-
 
 
 extern u8 g_hero_state_byte_view[];
@@ -84,7 +82,6 @@ extern void func_00283788_3(M4 *, M4 *, Vec4f *);
 
 extern void func_002AB6D8_3(M4 *, Vec4f *);
 
-extern void transform_vector(float *, char *, char *);
 
 extern float func_00283248_1(float, float);
 
@@ -102,7 +99,6 @@ extern Vec4f g_hero_state_vectors[];
 
 extern void func_00282D30_6(Vec4f *, Vec4f *, f32);
 
-extern void anim_start_blended(void *, int, int, int);
 typedef struct {
     char pad0[6];
     unsigned char flag;
@@ -163,7 +159,6 @@ typedef struct {
 } HeroItemDefinition;
 extern HeroItemDefinition g_weapon_l00_table[];
 extern void SwitchCachedDiscAsset(int);
-extern void FastMemSet(void *, int, int);
 extern char *tether_create_holder(int);
 
 /* calls three measured no-argument functions in sequence */
@@ -477,7 +472,6 @@ typedef struct {
 
 extern HeroStateView g_hero;
 
-extern f32 ApproachValue(float *, float, float);
 
 /* The level's own dispatch table: 31 absolute code addresses, five of them (the cases
  * 14, 26, 27, 43 and 44) pointing at the arm that writes the two shorts and the rest at
@@ -580,8 +574,8 @@ void SetHeroMode(int mode, int value, char *object)
     hero[0x22B6] = 1;
     UpdateHeroSlotCallbacks();
     *(int *)(hero + 0x2290) = *(int *)(hero + 0xC18);
-    level_release_slot_list(hero + 0x18E0);
-    level_release_slot_list(hero + 0x1A30);
+    moby_trail_end(hero + 0x18E0);
+    moby_trail_end(hero + 0x1A30);
     currentMoby = *(char **)(hero + 0x2290);
     *(int *)(currentMoby + 0x9C) = -1;
     if (mode != 4 || (unsigned char)hero[0x22B4] != mode)
@@ -677,7 +671,6 @@ extern int g_map_play_counts[];
 extern unsigned char g_moby_group_flags[][16];
 extern int g_play_counters[][16];
 extern void level_clear_entry_top_bits(void);
-extern void FadeToBlack(int);
 
 /* Bumps the current level's counter and a global total, runs a helper, then for a valid slot at 0x22C6 bumps a
  * per-level per-slot counter (only once the counter at D_L00_001B19C8 reaches 900, or 1800 in modes 0x74 and 0x79,
@@ -726,9 +719,6 @@ extern float g_camera_target_rotation;
 
 extern float hero_get_direction_angle_delta(char *, int);
 
-extern float math_fabs(float);
-
-extern float FastDiffRots(float, float);
 
 /* Checks whether the hero is turned far enough away (at least the given angle) while a button is held. */
 int hero_is_turned_past_angle(float minAngle) {
@@ -754,7 +744,6 @@ int hero_is_turned_past_angle(float minAngle) {
 
 extern char g_player_state[];
 
-extern float FastVecLength(char *);
 
 /* Works out how hard the player is pushing the stick, from 0 to 1. */
 float hero_get_stick_magnitude(void) {
@@ -847,7 +836,6 @@ void hero_approach_speed(float riseRate, float fallRate) {
 
 extern char g_drive_velocity_view[];
 
-extern void vec_scale_to_length(char *, void *, float);
 
 /* Copies a direction into the hero push vector and gives it the stored push length. */
 void hero_set_push_direction(void *direction) {
@@ -862,11 +850,6 @@ void hero_set_push_direction(void *direction) {
 
 /* func_L00_002B5250 is in L00_002AFBC0-snap.c. */
 
-extern void vec_build_spherical_offset(char *, float, float, float);
-
-extern void FastVecScale(char *, char *, float);
-
-extern void vec_clear_128(char *);
 
 /* Builds the hero movement push from the stick values and shrinks it, or clears it when it is very small. */
 void hero_build_move_impulse(float scale, float deadZone) {
@@ -881,8 +864,6 @@ void hero_build_move_impulse(float scale, float deadZone) {
     else
         vec_scale_to_length(impulse, impulse, length - deadZone);
 }
-
-
 
 
 /* func_L00_002B5B60 is in L00_002B5B60-motion.c. */

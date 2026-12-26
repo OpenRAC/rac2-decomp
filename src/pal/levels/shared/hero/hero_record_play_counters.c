@@ -2,9 +2,10 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
 /* func_PAL_L00_002B3000, the PAL copy of func_L00_002B30E8: the same C. */
 
-extern void UpdateHeroSlotCallbacks(void);
 extern int g_pad_pressed_flags[];
 #ifndef RAC2_T_ROW_F3392E4BC
 #define RAC2_T_ROW_F3392E4BC
@@ -15,9 +16,6 @@ extern int g_pad_pressed_flags[];
 #endif
 
 extern void hero_clear_speeds(void);
-
-
-
 
 
 #ifndef RAC2_T_V4_F6B9E759F
@@ -34,12 +32,7 @@ extern void hero_clear_speeds(void);
 #endif
 
 
-
-
-
-extern u8 g_item_slot_to_record[];
 extern int g_ring_animation_counter[] __attribute__((sda)), g_frame_l00_counter[] __attribute__((sda));
-extern WeaponRow g_weapon_l00_table[];
 extern Moby *CreateMoby(int);
 /* calls three measured no-argument functions in sequence */
 #define ITEM_DEF(id) (&D_L00_00262570[D_00139568[id]])
@@ -49,7 +42,6 @@ extern Moby *CreateMoby(int);
 
 /* Nested 3x3 sweep over two rows-of-four arrays: sums the results of calling the same routine with the difference of each of the nine element pairs, returns the sum. */
 /* func_L00_002B0528 is in L00_002B0528-g8.c. */
-
 
 
 /* The level's own dispatch table: 31 absolute code addresses, five of them (the cases
@@ -85,7 +77,6 @@ extern int g_map_play_counts[];
 extern unsigned char g_moby_group_flags[][16];
 extern int g_play_counters[][16];
 extern void level_clear_entry_top_bits(void);
-extern void FadeToBlack(int);
 
 /* Bumps the current level's counter and a global total, runs a helper, then for a valid slot at 0x22C6 bumps a
  * per-level per-slot counter (only once the counter at D_L00_001B19C8 reaches 900, or 1800 in modes 0x74 and 0x79,

@@ -3,16 +3,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 typedef struct { VecQuad normal, quaternion, matrix[3]; } GroundRotation;
 extern void vec_transform_by_object_or_given(char *,char *,char *,char *);
-extern float fast_arc_tan(float,float);
-extern float math_fabs(float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void quaternion_to_rotation_basis(void *,void *);
-extern void multiply_matrix3x3(void *,void *,void *);
 /* Tilts the object to follow the slope of the ground under it, within a small angle limit. */
 void moby_tilt_to_ground_slope(Moby *object)
 {

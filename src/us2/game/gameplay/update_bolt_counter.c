@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/save.h"
 
 typedef struct {
     int value;
@@ -22,7 +22,6 @@ extern int g_player_bolts[] __attribute__((sda));
 extern int level_has_value_pair_us2(void);
 extern void resident_hud_set_bolt_counter(int);
 extern void hud_reset_bolt_counter_display(void);
-extern void level_forward_value(int);
 
 /* Moves the shown bolt count (D_001A79F8 is the real one) to the real count: a change opens a
  * transition row, 60 frames without a further change commit it, and the pending amount is then

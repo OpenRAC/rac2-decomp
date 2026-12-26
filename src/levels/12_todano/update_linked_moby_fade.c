@@ -2,19 +2,17 @@
 #include "pvars/linked3840.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 extern s32 flag_is_third_pending_set(void);
-extern void snd_stop_voice(s32);
-extern s32 PlayMobySound(s32, s32, void *);
-extern void DeleteMoby(void *);
 extern void set_moby_color(void *, s32, s32, s32);
 extern void coll_push_out_of_rectangle(void *, void *);
-extern s32 FloatToInt(f32);
-extern void gfx_free_point_light(s32);
 extern void offset_moby_class_point_pairs(void *, s32, s32);
 
 extern char g_moby_nibble_table[];
-extern SoundVoices g_sound_state;
 extern u8 g_level_event_flag_b[];
 
 typedef struct {

@@ -1,18 +1,17 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/animation.h"
+#include "vector_math.h"
+#include "game/moby.h"
+
 #include "structs/moby.h"
 #include "pvars/robot.h"
 extern void gfx_update_color_fade_pal(void *, void *);
 extern int FastDecTimer(void *);
-extern void moby_update_eased_node(void *, void *, int, float, float);
 extern void value_set_and_smooth_pal(void *, void *, int, int, float);
-extern float FastAddRotations(float, float);
 extern void enemy_attach_turn_child_parts_pal(void *, float, void *, int, void *);
 extern char g_default_effect_vector[] __attribute__((sda));
 extern void gfx_draw_beam_quad_between_points_2(void);
 extern void gfx_register_overlay_draw_callback(void (*)(void), void *);
-extern void group_sync_counter(void *, void *);
 
 /* Steer the object toward its turn target and update its joint chains. */
 void group_enemy_update_turn_joints_pal(Moby *object)
@@ -29,8 +28,8 @@ void group_enemy_update_turn_joints_pal(Moby *object)
     FastDecTimer(&data->alert_timer);
     FastDecTimer(&data->action_delay);
     FastDecTimer(&data->info.hit_timer);
-    moby_update_eased_node(object, &data->left_turn, 7, 0.0432f, 0.43200004f);
-    moby_update_eased_node(object, &data->right_turn, 8, 0.0432f, 0.43200004f);
+    joint_turn_update(object, &data->left_turn, 7, 0.0432f, 0.43200004f);
+    joint_turn_update(object, &data->right_turn, 8, 0.0432f, 0.43200004f);
     if (object->state_time < 65535)
         object->state_time++;
     if (object->state == 4 || object->state == 5 || object->behavior == 2 || object->state == 10)

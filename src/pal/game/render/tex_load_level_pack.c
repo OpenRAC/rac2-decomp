@@ -1,7 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
-typedef unsigned char u8;
 extern void tex_load_pack_to_vram_pal(int);
 extern void tex_build_draw_packets(void *);
 extern u8 *g_object_l03_pointer_table[];

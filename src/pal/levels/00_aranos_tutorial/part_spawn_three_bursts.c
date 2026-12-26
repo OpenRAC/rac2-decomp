@@ -1,8 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
+#include "vector_math.h"
+
 extern unsigned char *part_spawn_spinning_spark_pal(void *, float, float, float, int, void *, float, int, int);
 
 /* Spawns three particle bursts at the object. The second burst updates the first

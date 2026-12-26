@@ -10,7 +10,7 @@ extern u8 *g_part_tex_owned_spark_table; /* a tail piece, the others */
 
 /* Spawns a light that goes around an owner, or a piece of the tail it leaves (ORBIT_SPARK_*). A tail piece fades out
    over its life. offset can be 0. It returns the particle, or 0 when none is free. */
-Particle *part_spawn_owned_spark(Moby *owner, VecQuad *position, int life, int kind, int color, float *offset,
+Particle *part_spawn_orbit_spark(Moby *owner, VecQuad *position, int life, int kind, int color, float *offset,
                                  float yaw, float angle)
 {
     Particle *particle = part_alloc(PARTICLE_ATTACHED_SPARK_EMITTER);

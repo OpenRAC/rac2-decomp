@@ -9,6 +9,11 @@
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/save.h"
+#include "game/render.h"
 
 typedef struct { char *data; int words[3]; } LoaderResource;
 typedef struct { int code, count, data, size; } LoaderBank;
@@ -23,13 +28,8 @@ typedef struct { char pad[0x18]; int format; char pad1c[0x14]; int audio; } Load
 
 extern LoaderMemory g_loader_memory;
 extern LoaderDisc g_copy_setup_data;
-extern MemoryCardState g_memcard_state;
-extern PadState g_pad_state;
 extern LoaderTables g_subtitle_state;
-extern MusicStreamState g_music_state;
 extern LoaderMovie g_loader_movie;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern LoaderSettings g_hero_moby_default;
 extern char g_loader_buffer[], g_splash_screen_buffer_a[], g_splash_screen_buffer_b[];
 extern int g_pad_pressed_flags[];
@@ -50,22 +50,14 @@ extern unsigned short g_hero_texture_bits[] __attribute__((sda));
 extern int g_loader_state_word MACRO_ADDR;
 extern float g_frame_time_scale MACRO_ADDR;
 
-extern void FlushCache(int);
 extern int sceGsSyncV(int);
-extern int snd_Pump(void);
-extern void snd_hold_command_batches(void);
 extern void ShowSplashImage(int);
 extern void gfx_draw_splash_screen_frame(int);
 extern void menu_fill_shuffled_tile_table(unsigned short *);
 extern void ResetGsRegistersPr(void), gfx_render_frame_extra_layers_us2(void), gfx_call_frame_helper_zero_us2(void);
-extern void FadeToBlack(int);
 extern void gfx_process_screen_copy_regions(void);
-extern void raise_kernel_trap(void);
-extern float IntToFloat(int);
 extern void gfx_query_display_buffer(void);
 extern void gfx_append_draw_list_header(void), PutDrawBufferSmall(void), gfx_queue_second_strip_packet(void), UpdateModalState_us2(void);
-extern int req_push_queue(unsigned char *, int);
-extern int req_launch_queued(void *);
 extern void InitializeHudSlotsAndBuffers(void);
 extern void level_init_systems(void), InitOnce(void);
 extern void gfx_load_texture_upload_params_us2(int *, int);
@@ -76,11 +68,8 @@ extern void map_update_state_machine(void), mc_update_state_us2(void);
 extern void level_init_callbacks_us2(void);
 extern int fast_decompress_us2(int, int);
 extern int request_begin_slot(int, int, int, int, unsigned char *);
-extern int request_end_slot(int, int);
 extern void mode_apply_pending_change_us2(void);
 extern void snd_start_bank_load(int, int);
-extern int load_start_disc_read(int, int, int);
-extern short snd_pump_music_and_disc_read(int);
 extern void pad_poll_ports(void);
 extern void menu_reset_slots(void);
 extern void menu_update_pause_us2(void);
@@ -90,7 +79,6 @@ extern void RunLevelTransition_us2(void);
 extern void gfx_reset_buffer_slot_table(void);
 extern void mpeg_play_movie_us2(void);
 extern void gfx_swap_packet_buffer(void), SubmitBufferedDmaChain(void);
-extern void gfx_wait_for_dma_status_bits(unsigned long long);
 extern long long tex_upload_blocks_return_setup(int, int, int, int);
 
 static inline MemoryCardState *Memcard(void) { MemoryCardState *mc = &g_memcard_state; return mc; }

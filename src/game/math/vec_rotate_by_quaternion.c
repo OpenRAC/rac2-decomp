@@ -1,13 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 /* func_002ACDE8: the three quaternions are one frame array; the copy is qcopy(), whose
  * destination pointer is also the call argument, while the w clear goes through the
  * array as a frame slot, as retail does. */
-#include "common.h"
 
 typedef __attribute__((mode(TI))) int QI_002ACDE8;
 
-extern void FastVecScale(void *, void *, float);
-extern void multiply_quaternions(void *, void *, void *);
 
 /* Rotates a vector by a quaternion and stores the result. */
 void vec_rotate_by_quaternion(void *result, void *vector, void *quat)

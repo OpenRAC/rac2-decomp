@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "vector_math.h"
+
 #include "pvars/wandering.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -10,33 +14,11 @@ extern float g_dobbo_wander_range __attribute__((sda));
 extern float D_L09_001B13F8_1[] __attribute__((sda));
 extern char g_dobbo_target_point[];
 extern void dobbo_update_release_record(char *);
-extern int flag_set_second_pending(char *);
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
-extern int fast_dec_word_timer(void *);
-extern int math_random_int_below(int);
-extern void moby_set_state(char *, int, int);
-extern int math_random_int_range(int, int);
-extern int moby_dispatch_action_by_kind(char *, void *);
 extern void dobbo_destroy_with_debris(char *);
-extern int flag_set_first_pending(char *);
-extern void anim_start_blended(char *, int, int, int);
 extern void dobbo_start_fast_move_anim(char *, int);
 extern void dobbo_start_slow_move_anim(char *, int);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
-extern void path_clamp_move_to_area(void *, void *, void *, int, float);
 extern int dobbo_move_toward_point(char *, void *, int);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern int moby_check_target_point_from_offset(char *, void *);
-extern float fast_arc_tan(float, float);
-extern int moby_step_at_own_position_factor(char *, float);
-extern int moby_count_group_side_from_object(char *, void *, int);
 extern void moby_turn_toward_target_limited(char *);
-extern int moby_start_effect_from_entry(char *, float);
 extern int math_is_value_within_step_us2(char *, float);
 extern int coll_test_hit_at_bone(char *, int, int, int, int, int, float, float, float);
 extern void dobbo_tick_timers_effects(char *);

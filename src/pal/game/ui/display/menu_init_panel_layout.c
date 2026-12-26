@@ -1,9 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef int s32;
 extern void weapon_menu_init_slots(void);
 
 /* Sets up a pop-up menu panel with its size and starting values (PAL: slide-in value 25). */

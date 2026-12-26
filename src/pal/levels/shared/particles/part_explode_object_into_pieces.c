@@ -1,17 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 extern int g_last_explode_frame __attribute__((sda));
 extern int g_frame_l00_counter;
 extern int g_explode_piece_counter;
 extern int ref_L00_0032A258_00 __attribute__((sda));
 extern void part_spawn_scaled_bolts_pal(void *,int,float);
-extern void moby_get_anim_entry_count(void *,int *,int *);
-extern int PlayMobySound(int,int,void *);
-extern float math_random_float_range(float,float);
-extern float math_random_signed_float_range(float,float);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void *cam_moby_create_pal(void *,int,int,int,void *,void *,void *,int,float,float);
 extern void STUB_printf(void *);
 extern char g_str_explode_debug[];

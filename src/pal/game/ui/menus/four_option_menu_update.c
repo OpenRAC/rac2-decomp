@@ -1,11 +1,12 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 extern int UpdateFourOptionMenuInput(u8 *, s32);
 extern void prompt_bar_update_pal(void *);
-extern void prompt_bar_set_position(void *, float, float);
-extern int snd_play_from_global_bank(int, int, void *);
-extern void UpdateViewContext(void);
 
 /* Updates the four-option controls menu: moves the selection, and toggles or cycles the chosen option on X (PAL). */
 int camera_screen_update_pal(u8 *menu, int pad_flags)
@@ -67,9 +68,7 @@ extern int g_camera_screen_label_y_fourth[] __attribute__((sda));
 extern int g_invert_aim_option, g_ship_steer_option, g_control_mode_option;
 extern unsigned char g_display_mode_flag;
 extern void prompt_bar_draw_pal(void *);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
-extern int text_draw_centered_medium(int, int, unsigned long, char *, int);
 
 /* Draws the four-option controls menu: each option label with its current value, the selected one highlighted (PAL). */
 void camera_screen_draw_pal(UiToggleScreen *object)

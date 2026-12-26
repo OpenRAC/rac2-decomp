@@ -1,19 +1,16 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_L00_002AD868 in its own unit (-O2 -G0 -ffunction-sections): the counterpart of
  * RAC1's nearest_rail_point (src/overlays/shared/hero_animation_slots.c, GPL-3.0),
  * with RAC2's obstruction probe and ninth argument. The rail table and its count are
  * incomplete sda arrays: absolute `lui; lw` macro loads, and the one load reorg puts in
  * a delay slot becomes the $gp form, as in retail. */
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
 typedef struct { Vec4 sphere; int *path; int mode; int pad[2]; } RailEntry;
 extern RailEntry *g_rail_table[] __attribute__((sda));
 extern int g_rail_count[] __attribute__((sda));
-extern float fast_vec_dist(const void *, const void *);
-extern float vec_distance_xy(const void *, const void *);
-extern float math_fabs(float);
 extern int CollLine(Vec4 *, Vec4 *, unsigned int, void *, void *);
 extern int find_nearest_path_point(void *, Vec4 *, Vec4 *, int *, float *, int, float, float, float);
 

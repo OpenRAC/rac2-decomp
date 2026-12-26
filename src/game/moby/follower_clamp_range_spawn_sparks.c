@@ -1,25 +1,19 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 /* func_002ED6B0 in its own unit, so that its call to func_002ED870 (C in 002ED578.c)
    is a plain external call. */
 
-extern char *moby_get_motion_data(unsigned char *);
 typedef struct { float lim; char pad[0x2c]; float v[4]; char pad2[0x40]; } Rec128;
 /* Retail loads this pointer with the assembler's lui/lw macro (lui into the destination). */
 extern Rec128 *g_follower_tuning_table[] __attribute__((sda));
 extern int g_moby_motion_state_words[];
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecLength(void *);
-extern void reflect_vector(void *, void *, void *);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(void *, float, float, float);
 /* The three floats come before the last int ($f14 is set before $t2 at every call). */
 extern void *part_spawn_ground_effect(void *, unsigned int, unsigned int, unsigned int, s32, float *, float, float, float, s32);
 extern unsigned int scene_get_state_word(void);
-extern int follower_get_state();
 
 /* Keeps a follower object inside its allowed range of its target. When its counter
    reaches 7 it resets the counter and throws out a burst of 20 sparks. */

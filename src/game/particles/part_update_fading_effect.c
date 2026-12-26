@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/weapon_row.h"
+#include "game/math.h"
+#include "game/save.h"
+#include "game/ui.h"
+#include "game/text.h"
 
 /* A particle with three phases, one step of a talk with a moby, and the reading of a controller. */
 /* KEPT: built with -G8, so that the game time and the idle flag are reached with one lui/lw or lui/sw macro. */
@@ -14,8 +18,6 @@ extern int g_game_time;
 /* EE timer 0. KEPT: an array, so that its address comes from a lui/sw pair. */
 extern int g_ee_timer_registers[];
 
-extern void vec_unpack_from_word(void *out, void *packed);
-extern void lerp_vector(void *out, void *from, void *to, float amount);
 
 /* Updates one animated effect each frame: moves it, and blends its color and size through its fade-in, hold and
    fade-out phases. */
@@ -140,16 +142,11 @@ extern char g_str_dialogue_marker[];
 extern int g_player_bolts;
 extern s16 g_orb_counter;
 extern u8 g_language;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern u8 g_item_owned_flags[] MACRO_ADDR;
 extern u8 g_help_unlocked_flags[] MACRO_ADDR;
 
 extern int request_begin_slot(int index, int mode, int arg_a, int arg_b, int flag);
-extern int save_count_items_above_baseline(void);
 extern void hud_play_sound_effect(char *text);
-extern int hud_close_element_by_key(int key);
-extern char *GetLocalizedString(int text);
 extern char *strcpy(char *to, const char *from);
 extern char *strstr(const char *text, const char *part);
 extern int sprintf(char *out, const char *format, ...);

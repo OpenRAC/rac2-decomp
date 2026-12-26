@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,14 +23,12 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
 extern s8 g_surface_grid_points[];
 extern s8 g_surface_grid_noise_table[];
-extern s32 IsPointInCuboid(s32 noise_ptr, s32 index);
 
 /* Sets the height of each surface grid point from its base height plus the wave noise. */
 void surface_grid_update_heights(Moby *object) {
@@ -44,7 +43,7 @@ void surface_grid_update_heights(Moby *object) {
 
     state = (object->pvars);
     index = (state->cuboid);
-    if (index != -1 && IsPointInCuboid((s32)&g_hero.motion, index) != 0 && !(((u32)state->surface_flags) & 4)) {
+    if (index != -1 && IsPointInCuboid((s32)g_hero.motion.pos, index) != 0 && !(((u32)state->surface_flags) & 4)) {
         table_offset = (state->surface) << 10;
         table_ptr = (s8 *)g_surface_grid_points;
         table_ptr += 8;

@@ -1,9 +1,9 @@
 #include "common.h"
+#include "game/text.h"
 
 /* Advances the 0-6 cursor and counts down the pending count once the check call accepts the current pair. */
 
 
-extern int subtitle_request_voice_line(int, int);
 extern s16 g_voice_line_ids[] MACRO_ADDR;
 extern s16 g_voice_line_subtitle_ids[];
 extern u8 g_voice_line_delay_timer __attribute__((section(".sdata")));

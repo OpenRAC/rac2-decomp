@@ -1,7 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 
 typedef struct {
@@ -14,10 +16,6 @@ extern float g_fighter_retreat_distance SDATA(D_L11_001B1DA0);
 extern float g_fighter_close_distance SDATA(D_L11_001B1DA4);
 extern int g_fighter_retreat_chance SDATA(D_L11_001B1DA8);
 
-extern void moby_set_state(void *, int, int);
-extern float vec_distance_xy(void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern int math_random_int_below(int);
 
 /* Chooses the next action from the distance to the target: action 4 without one, action 7
    when close or the way ahead is blocked, action 9 when far or the random roll fails. */

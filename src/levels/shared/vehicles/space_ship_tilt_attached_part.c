@@ -1,30 +1,23 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
 /* func_L22_003A4CA8 (576 bytes, levels 22 and 23): the dobbo-orbit twin of
  * func_L23_003C16D8, without the leading child-transform call and keyed on the
  * controller's mode byte (1..3). Same unit flags and the same qzero_nc spelling as
  * the twin: retail rebuilds the stack addresses after each quadword clear.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/space_ship.h"
 #include "structs/vector.h"
 
-
 extern int g_space_ship_tilt_value __attribute__((sda));
 
-extern void moby_transform_joint_point(void *, int, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float vec_get_heading_angle(void *, void *, int);
 extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 extern void func_002A05A8(void *);
 extern void func_002A0F48(void *);
-extern void FastVecScale(void *, void *, float);
-extern void mat_align_to_dir(void *, void *, void *);
 extern int FastDecTimer(short *);
-extern void FastVecSub(void *, void *, void *);
 
 /* Tilts and turns the ship's attached part to follow the ship, easing its roll toward the wanted angle. */
 void space_ship_tilt_attached_part(Moby *moby) {

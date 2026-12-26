@@ -1,19 +1,14 @@
-#include "names.h"
-/* Draws the menu panel: header box, value line, count line and labels. */
 #include "common.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+/* Draws the menu panel: header box, value line, count line and labels. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
 extern void arena_draw_menu_help_prompts(char *,int);
 extern int arena_get_challenge_name_text(int), arena_get_challenge_save_index(int), moby_compute_scaled_entry_value(int);
-extern char *GetLocalizedString(int);
 extern int func_001157AC(char *);
 extern int sprintf(char *,char *,...);
-extern void FontSetWindow(void *,int,int,int,int,int,int,int,int);
-extern void text_draw_window_large(void *,u64,char *,int);
-extern void text_draw_small(int,int,u64,char *,int);
-extern void text_draw_medium(int,int,u64,char *,int);
-extern int flag_is_byte_set(void);
 extern float g_hud_label_scale;
 extern int g_arena_panel_box_y;
 extern int g_arena_panel_window_left;
@@ -21,7 +16,7 @@ extern int g_arena_panel_window_top;
 extern char g_str_arena_panel_format[], g_str_arena_value_format[];
 extern unsigned char g_game_flag_table[], g_item_slot_to_record[];
 extern int *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
-extern WeaponRow g_material_l02_table[];
+extern WeaponRow g_weapon_l02_table[];
 extern int g_arena_panel_title_color __attribute__((sda));
 extern int g_arena_panel_window_height __attribute__((sda));
 extern int g_arena_panel_box_height __attribute__((sda));
@@ -116,8 +111,8 @@ void arena_draw_menu_panel(Moby *moby) {
     for(i=SEL+1;i<14;i++) {
         if(!g_game_flag_table[arena_get_challenge_save_index(g_arena_challenge_table_2[i][2])]) continue;
         if(i>=12 && !flag_is_byte_set()) continue;
-        if(i==7 && !(&g_material_l02_table[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
-        if(i==8 && !(&g_material_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]])->level) continue;
+        if(i==7 && !(&g_weapon_l02_table[g_item_slot_to_record[ITEM_LANCER]])->level) continue;
+        if(i==8 && !(&g_weapon_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]])->level) continue;
         text=((char *)GetLocalizedString(0x2f41)); h=0.5f; note_y=scaled_coord(g_arena_panel_note_y, g_hud_label_scale, h, 1); note_color=g_arena_panel_note_color; text_draw_small(g_arena_panel_note_x,note_y,note_color,text,func_001157AC(text)); break;
     }
     half=0.5f;

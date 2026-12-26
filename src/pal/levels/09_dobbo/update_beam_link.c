@@ -1,19 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
-extern float FastAddRotations(float, float);
-extern float math_random_float_range(float, float);
-extern float IntToFloat(int);
-extern void moby_set_state(unsigned char *, int, int);
 extern void anim_start_blended_pal(unsigned char *, int, int, int);
-extern int fast_dec_word_timer(char *);
-extern void vec_add_random_offset(void *, float);
-extern int math_random_int_below(int);
-extern void FastVecSub(float *, const float *, const float *);
-extern void vec_scale_to_length(void *, void *, float);
 extern float g_beam_angle_min __attribute__((sda)), g_beam_angle_max __attribute__((sda));
 extern float g_beam_blend_rate __attribute__((sda)), g_beam_l09_scale_factor __attribute__((sda));
 extern float g_beam_scale_multiplier __attribute__((sda));
@@ -21,14 +14,10 @@ extern int g_beam_alpha_min __attribute__((sda)), g_beam_alpha_max __attribute__
 extern unsigned char g_beam_alpha_step __attribute__((sda));
 extern char g_beam_basis_vector[] MACRO_ADDR;
 extern void *g_collision_hit_object NOT_SDA;
-extern float math_square(float);
-extern void DeleteMoby(void *);
 extern int ReleaseRecordSlot(void *);
 extern int UpdateBeamLinkRecord(void *, void *);
 extern void moby_blend_pos_toward_target(unsigned char *, float);
 extern void moby_rescale_vector(unsigned char *);
-extern float vec_distance_xy(void *, void *);
-extern void FastVecCross(void *, void *, void *);
 extern int coll_cast_object_line(void *, void *, void *, int, int, int, int, float, float);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 typedef struct {

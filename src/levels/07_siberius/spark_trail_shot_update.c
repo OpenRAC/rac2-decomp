@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "vector_math.h"
 
 /* func_L07_003F3E80 needs -frac2-hazard-labels with -G8: retail keeps the case-1 join label on the
    mtc1 -> mul.s hazard nop. The two phase-step arms write one local; jump2 then cross-jumps their
@@ -11,13 +15,9 @@ extern void FastVecSub(void *, void *, void *), vec_set_direction_with_complemen
 extern void quaternion_to_rotation_basis(void *, void *), multiply_matrix3x3(void *, void *, void *);
 extern f32 FastVecLength(void *), math_random_signed_float_range(f32, f32), math_random_float_range(f32, f32);
 extern s32 math_random_int_range(s32, s32), FloatToInt(f32), CollLine(void *, void *, s32, void *, void *);
-extern f32 ApproachValue(f32 *, f32, f32);
 extern void vec_scale_to_length(void *, void *, f32), lerp_vector(void *, void *, void *, f32);
-extern void *part_spawn_cloud(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void moby_set_state(void *, s32, s32), DeleteMoby(int);
 extern s32 flag_set_first_pending(void *), moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
-extern int snd_play_from_class_bank(s32, s32, void *, s32);
-extern s32 math_random_int_below(s32);
 extern void UpdateCollisionRing(u8 *);
 extern void gfx_add_draw_callback_first(void (*)(u8 *), u8 *);
 extern u8 g_hit_position[];

@@ -3,12 +3,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_L02_003E8CE8 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it;
    -g gives the two nops retail has before its `div.s` (a -g unit's line labels). */
-
 
 
 extern char *g_moby_l02_pool[3] __attribute__((sda));
@@ -17,11 +18,6 @@ extern float g_tether_pull_step_limit __attribute__((sda));
 extern float g_tether_spring_stiffness __attribute__((sda));
 extern float g_tether_pull_damping __attribute__((sda));
 
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float ApproachValue(float *, float, float);
 
 /* Steers the entity named by the state's first word toward the actor's position (lifted by
    D_L02_001B0C00): when it is the entity the player holds, the offset is first eased through

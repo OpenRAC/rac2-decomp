@@ -1,11 +1,8 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
 
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
-extern void get_moby_color(void *owner, int *a1, int *a2, int *a3);
-extern void set_moby_color(void *owner, int a1, int a2, int a3);
 extern void hero_copy_color_to_slot_objects(void);
 extern void hero_empty_hook(int first, void *second);
 

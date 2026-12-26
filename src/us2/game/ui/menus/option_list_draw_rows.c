@@ -1,15 +1,12 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
+#include "game/render.h"
+#include "game/text.h"
 
-extern float *widget_get_position(void *);
-extern void gfx_enable_screen_flag(void);
 extern int label_get_width(void *);
 extern void label_draw_us2(void *);
-extern void gfx_draw_screen_rectangle(int,int,int,int,int,void *);
-extern int *widget_get_colors(u8 *);
-extern void widget_set_scale(void *,float,float,float,float);
 extern void label_set_text(void *,int);
-extern char *GetLocalizedString(int);
 typedef struct {unsigned int first,second;} MenuColors;
 /* func_US2_00348E70, the USA v2.00 copy of func_00348138: the same C, where the fields move 0x10 on,
    text id 0x31E4 becomes 0x307A and the call to func_0027F120 at the top is gone. */

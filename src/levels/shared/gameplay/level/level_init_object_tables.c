@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 extern unsigned int D_L00_001B26B4_1;
 extern int g_fade_level[] __attribute__((sda));
 

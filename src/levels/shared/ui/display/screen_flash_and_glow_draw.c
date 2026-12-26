@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/collision.h"
 
 typedef struct { Vec4f vertices[4]; unsigned int colors[4]; float uv[8]; long zero, texture, state, flags; } Packet;
 typedef struct {
@@ -11,18 +14,7 @@ typedef struct {
 typedef struct { unsigned char prefix[0x150]; short width, height; } Screen;
 extern Screen g_screen_adjust_offsets;
 extern Vec4f g_camera_l00_position;
-extern void VU1_addGSregister(unsigned int, unsigned long long);
-extern void gfx_draw_colored_rectangle(int, int, int, int, unsigned long);
 extern void ref_L00_00415AA0_00(void *, float, float, float, float, float, int, int);
-extern void gravity_get_up_direction(char *, char *, int);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void draw_world_quad(void *, void *, int);
 
 static inline float lerp(float a, float b, float t)
 {

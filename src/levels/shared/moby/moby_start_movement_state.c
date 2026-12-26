@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/homing_projectile4467.h"
 #include "pvars/part_l16_spawn_explosion_burst.h"
 #include "pvars/space_enemy.h"
@@ -7,6 +8,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/collision.h"
 
 extern float func_332BB0(float, float);
 extern int func_307778(float);
@@ -26,15 +32,8 @@ extern ParticleColors99268 g_record_particle_colors;
 extern void func_33B330(void *, float, float, float);
 
 extern int g_player_view_mode;
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern char *g_hit_l05_result;
-extern void copy_matrix_rotation(void *, void *);
-extern void mat_get_euler_angles(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern int fast_bsphere_check(void *, float);
 
 extern char *moby_get_motion_data(char *);
 
@@ -82,24 +81,10 @@ typedef struct {
 } Record;
 extern Record g_effect_records[24];
 extern void gfx_draw_jittered_curve(char *, char *);
-extern float math_random_float_range(float, float);
-extern void gfx_draw_billboard_quad(void *, int, int, int, float, float, float);
 
-extern void FastVecAdd(void *, void *, void *);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecSub(void *, void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern int fast_dec_word_timer(void *);
 
 extern char g_camera_l05_position[];
-extern void vec_scale_to_length(void *, void *, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern char *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, int, float);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_below(int);
-extern int FloatToInt(float);
 
 /* Marks the moby's motion data as started and counts it in the challenge state, switches its
    follower state to 4 (or 7 if its state value is 5) and arms a random timer of 120 to 500. When
@@ -298,7 +283,6 @@ typedef struct SpawnEntry {
 
 extern SpawnEntry g_spawn_entry_table[];
 
-extern int table_find_last_used_entry(int);
 
 /* Copies the default values into the working values of 15 table entries and picks one entry from a lookup. */
 void table_reset_working_values(void)
@@ -320,7 +304,7 @@ void EmitParticlePairBurst(float *position, int count, int color, int duration)
     float velocity[4], point[4], direction[4], axis[4], half[4];
     float size, angle;
     int sign, i;
-    char *particle;
+    Particle *particle;
     *(VecQuad *)axis = 0;
     axis[2] = 1.0f;
     axis[3] = 1.0f;
@@ -341,13 +325,13 @@ void EmitParticlePairBurst(float *position, int count, int color, int duration)
         position[2] += math_random_signed_float_range(0, 0.15f);
         particle = part_spawn_ground_effect(position, duration, size * 0.1f, size, color, 0, sign, velocity, 0, 0.002f);
         if (particle) {
-            particle[2] = g_part_tex_l05_by_type[0x61][6];
-            particle[9] = FloatToInt(4.0f) + 0x70;
+            particle->texture = g_part_tex_l05_by_type[0x61][6];
+            particle->draw_range = FloatToInt(4.0f) + 0x70;
         }
         particle = part_spawn_ground_effect(position, duration, size * 0.07f, size * 0.7f, 0x7f7f7f7f, 1, -sign, velocity, 0, 0.002f);
         if (particle) {
-            particle[2] = g_part_tex_l05_by_type[0x61][6];
-            particle[9] = FloatToInt(4.0f) + 0x70;
+            particle->texture = g_part_tex_l05_by_type[0x61][6];
+            particle->draw_range = FloatToInt(4.0f) + 0x70;
         }
     }
 }
@@ -443,7 +427,8 @@ void EmitScaledParticleBurst(Moby *moby)
     PartL16SpawnExplosionBurstVars *pvars = moby->pvars;
     int i, j, k, sign;
     float hero_yaw;
-    char *particle, *particle_data;
+    char *particle_data;
+    Particle *particle;
 
     for (i = 0; i < pvars->ring_count; i++) {
         int type, lifetime;
@@ -489,24 +474,24 @@ void EmitScaledParticleBurst(Moby *moby)
         particle = func_347040(pos, sign, vel, pvars->is_bright ? 0xD10572 : 0x5A182, 0.0f, 1.0f, 1.01f, pvars->spread * 31500.001953125f, 0);
         colors = g_record_particle_colors;
         if (particle) {
-            particle_data = particle + 0x20;
+            particle_data = particle->data;
             {
                 int index = func_001163B0() % 2;
-                particle[3] = colors.v[index];
+                particle->blend = colors.v[index];
             }
             if (pvars->is_bright)
-                *(short *)(particle + 0xA) = func_332AF8(120, 150);
+                particle->timer = func_332AF8(120, 150);
             else
-                *(short *)(particle + 0xA) = func_332AF8(90, 120);
-            particle[9] = func_307778(4.0f) + 64;
+                particle->timer = func_332AF8(90, 120);
+            particle->draw_range = func_307778(4.0f) + 64;
             *(int *)(particle_data + 4) = 3;
             *(float *)(particle_data + 0x1C) = func_307768(func_332AF8(1, 10));
             particle_data[0xA] = func_332AF8(64, 128);
-            particle_data[0xB] = particle[0xA];
+            particle_data[0xB] = (*(char *)((char *)particle + 0xA));
             if (func_332AB8(4) != 0)
-                particle[2] = g_part_tex_l05_by_type[34][0];
+                particle->texture = g_part_tex_l05_by_type[34][0];
             else
-                particle[2] = g_part_tex_l05_by_type[105][0];
+                particle->texture = g_part_tex_l05_by_type[105][0];
         }
     }
 }
@@ -515,7 +500,7 @@ void EmitScaledParticleBurst(Moby *moby)
 
 /* Sets up the pvars of the four pulsing glow sprites (drawn by func_L05_003CD598): a random
    phase, a phase rate, a staggered alpha timer and a size for each. */
-void moby_init_private_vars(Moby *moby)
+void space_pickup_init_glow(Moby *moby)
 {
     SpacePickupHomeAndHealVars *pvars = moby->pvars;
     float *phase = (float *)pvars;
@@ -619,13 +604,9 @@ void math_random_point_in_box_transformed(float *out, char *matrix)
 
 /* func_L05_003D0B20 is in L05_003D0B20-g8.c. */
 
-extern void gravity_get_up_direction(char *a0, char *a1, int a2);
 
-extern float *moby_get_private_value_0(char *a0);
+extern float *moby_get_target_info(char *a0);
 
-extern void FastVecScale(void *a0, void *a1, float a2);
-
-extern void FastVecAdd(void *a0, void *a1, void *a2);
 
 extern void moby_rotate_toward_vector(void *a0, void *a1, void *a2, void *a3,
                               float f0, float f1, float f2, void *a4);
@@ -647,37 +628,12 @@ void moby_build_timer_vectors_from_matrix(char *position, char *direction, Moby 
     if (target->state == 0xFD)
         return;
     gravity_get_up_direction(position, (char *)lead_direction, 1);
-    target_values = moby_get_private_value_0(target);
+    target_values = moby_get_target_info(target);
     FastVecScale(lead_offset, lead_direction, *(float *)((char *)target_values + 0x10));
     FastVecAdd(aim_point, (float *)(target->position), lead_offset);
     moby_rotate_toward_vector(position, direction, aim_point, spring_state, f0, f1, f2, lead_direction);
 }
 
-extern void FastVecSub(void *out, void *a, void *b);
-
-extern float FastVecLength(void *v);
-
-extern void FastVecCross(void *out, void *a, void *b);
-
-extern float FastVecDot(void *a, void *b);
-
-extern void vec_scale_to_length(void *out, void *in, float scale);
-
-extern void FastVecScale(void *out, void *in, float scale);
-
-extern float math_fabs(float x);
-
-extern float FastArcSin(float x);
-
-extern float FastSin(float x);
-
-extern float FastCos(float x);
-
-extern void mat_build_rotation_toward_vector(void *out, void *in, void *tmp, int mode, float value);
-
-extern void vec_rotate_by_quaternion(void *out, void *in, void *v);
-
-extern float math_step_spring_damper_stored(void *obj, float p1, float p2, float p3, float p4, float p5);
 
 /* Rotates an object onto a vector: builds the axis vectors, then hands the object a
    quaternion-like value scaled by the angle it makes with the target. */

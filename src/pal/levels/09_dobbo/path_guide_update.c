@@ -1,13 +1,14 @@
-#include "names.h"
-/* func_PAL_L09_0040E300, the PAL copy of func_L09_00409308: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_L09_004091C8 becomes func_PAL_L09_0040E1C0; wrap func_002A7878(1200.0f,2400.0f) (({e}) * 5.0f + 2.0f) * ; wrap func_002A7878(1200.0f,2400.0f) (({e}) * 5.0f + 2.0f) * ; wrap func_002A7878(180.0f,300.0f) (({e}) * 5.0f + 2.0f) * 0.. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/render.h"
+/* func_PAL_L09_0040E300, the PAL copy of func_L09_00409308: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_L09_004091C8 becomes func_PAL_L09_0040E1C0; wrap func_002A7878(1200.0f,2400.0f) (({e}) * 5.0f + 2.0f) * ; wrap func_002A7878(1200.0f,2400.0f) (({e}) * 5.0f + 2.0f) * ; wrap func_002A7878(180.0f,300.0f) (({e}) * 5.0f + 2.0f) * 0.. */
 #include "pvars/dobbo_path_guide.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern float math_random_float_range(float, float);
-extern void moby_set_state(char *, int, int);
-extern int fast_dec_word_timer(void *);
 extern void part_spawn_death_sparks_pal(char *);
 
 typedef struct DobboPath {
@@ -22,22 +23,8 @@ typedef struct DobboPathEffect {
     float position[4];
 } DobboPathEffect;
 extern DobboPathEffect g_sound_effect_table[];
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float FastAddRotations(float, float);
-extern float FastDiffRots(float, float);
-extern float FastVecLength(void *);
-extern int FloatToInt(float);
 extern int func_001163B0(void);
-extern int part_l00_alloc_effect_slot_2(void *, float, float, float, float, float);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void path_sample_position(void *, int, void *, void *, int, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void gfx_free_point_light(int);
-extern void DeleteMoby(void *);
 /* Per-frame update of a guide creature (moby class 3610): it rides along a path once the hero gets on a glider, looks at the hero and watches where he aims (PAL: 50 Hz timings). */
 void path_guide_update_pal(Moby *obj)
 {
@@ -89,7 +76,7 @@ void path_guide_update_pal(Moby *obj)
         }
         path=vars->path;
         path_sample_position(path,1,obj->position,obj->rot,0,vars->distance);
-        distance=fast_vec_dist(obj->position,(&g_hero.motion));
+        distance=fast_vec_dist(obj->position,(g_hero.motion.pos));
         if(distance<10.0f) vars->smooth_speed*=1.01f;
         else if(distance>30.0f) vars->smooth_speed*=0.99f;
         else {
@@ -111,7 +98,7 @@ void path_guide_update_pal(Moby *obj)
     }
     }
     if(obj->next_seq==0) {
-        if(vec_distance_xy(obj->position,(&g_hero.motion))<8.0f &&
+        if(vec_distance_xy(obj->position,(g_hero.motion.pos))<8.0f &&
            FastDiffRots(obj->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-obj->position[0],g_hero.motion.body_center[1]-obj->position[1]))<1.5707965f) {
             if(FastVecLength((g_hero.motion.displacement))>0.01f) vars->timer_290=100;
             else fast_dec_word_timer(&vars->timer_290);

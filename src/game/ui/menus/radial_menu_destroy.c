@@ -1,6 +1,11 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "structs/weapon_row.h"
+#include "game/ui.h"
+#include "game/particles.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 extern void func_0033AF48_2();
 
@@ -8,7 +13,6 @@ extern int func_002DAF68_1();
 
 extern void func_00336A78_5();
 
-extern void icon_draw();
 
 extern void func_00336320_4();
 
@@ -34,8 +38,6 @@ typedef struct {
 
 
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern RecentSlot **g_radial_menu_pages[] __attribute__((sda));
 
 /* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */
@@ -54,8 +56,6 @@ void planet_screen_draw(UiPlanetScreen *p)
     planet_screen_draw_counters(p);
 }
 
-extern void *sprite_construct(void *);
-extern char *label_construct(char *);
 extern void *bar_construct(void *);
 extern void *icon_construct(void *);
 /* Sets up all the parts (sprites, text and bars) of the radial menu and returns the menu. */
@@ -107,7 +107,6 @@ char *quick_select_screen_construct(UiQuickSelectScreen *object)
 /* func_0033F218 is in 0033F030-radial-g8.c. */
 
 
-
 /* Fills func_00337210's 23-word descriptor in the order of func_00344F98, with the child at
    o + 0x17C set up by func_00336390 just before f[10] takes it. */
 typedef struct { unsigned int lo; unsigned int hi; } Word2;
@@ -117,8 +116,6 @@ extern const Word2 g_radial_info_left_word_pair_c;
 extern const Word2 g_radial_info_shared_word_pair;
 extern char g_menu_item_table_first[];
 extern UiState *g_ui __attribute__((sda));
-extern void sprite_set_image(void *, void *, int);
-extern void DrawItemGrid(int *);
 
 /* Sets words 20 and 21 of an item grid descriptor to their defaults, 0 and 1. */
 static __inline__ void initDescriptor_340498(int *f) { f[20] = 0; f[21] = 1; }
@@ -224,10 +221,7 @@ typedef struct {
 /* the table, in the memory a program replaces from 0x1A7C80 on: every program has
    its own copy of it at that address */
 extern MenuEntry D_001FCE0[];
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern void quick_select_screen_add_item(UiQuickSelectScreen *, MenuEntry *, int);
-extern void *memset(void *, int, unsigned int);
-extern void widget_set_position(void *, float, float, float, float);
 
 /* Puts the selected entry's item in the next slot of a ring of eight, first clearing a slot
    that already holds it, and calls func_002E5E58 with 4. An item that is 0, has no flag in
@@ -302,8 +296,6 @@ void quick_select_screen_move_gadget(UiQuickSelectScreen *state, unsigned int bu
     state->in_ring = D_001FCE0[state->column + 3 * state->row].value;
 }
 
-extern void *sprite_construct(void *);
-extern char *label_construct(char *);
 extern void *bar_construct(void *);
 extern void *icon_construct(void *);
 /* Sets up the six parts of a small menu and returns it. */
@@ -388,9 +380,7 @@ void tab_screen_set_tables(UiTabScreen *self, s32 first, s32 second, s32 third) 
 void tab_screen_set_enabled(UiTabScreen *self, s32 value) { self->enabled = value; }
 
 
-
 /* func_00341610 is in 0033F030-g8.c (it reaches small data through $gp). */
-
 
 
 /* Does nothing. */

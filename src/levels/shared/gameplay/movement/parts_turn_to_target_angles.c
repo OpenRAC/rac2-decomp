@@ -2,6 +2,8 @@
 #include "pvars/returning_waypoint_mover.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
 /* Dobbo data reached through $gp in ordinary flow: this unit is assembled with -G8. */
 extern f32 g_part_pitch_speed __attribute__((sda));
@@ -20,18 +22,12 @@ void parts_turn_to_target_angles(Moby *moby)
 {
     ReturningWaypointMoverVars *vars = moby->pvars;
 
-    func_31F728(moby, (f32 *)(&vars->roll_phase), (f32 *)(&vars->pitch_phase), g_part_pitch_speed,
+    func_31F728(moby, (f32 *)(&vars->wobble_phase), (f32 *)(&vars->wobble_turn), g_part_pitch_speed,
                 g_part_pitch_limit * 0.000290888245f, -1.0f);
     func_31F7E0(moby, (f32 *)(&vars->bob_phase), (f32 *)(&vars->bob_offset), g_part_yaw_speed,
                 g_part_yaw_limit_min * 0.000290888245f, g_part_yaw_limit_max * 0.000290888245f);
 }
 
-extern int PlayMobySound(int, int, void *);
-extern float vec_distance_xy(void *, void *);
-extern float math_random_angle(void);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern int FloatToInt(float);
 
 extern int g_current_map_index __attribute__((sda));
 /* Flag bytes indexed by level * 16 + owner; 3-bit counters indexed by level * 1024, two per byte. */

@@ -1,18 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
 /* func_PAL_L00_00430308, the PAL copy of func_L00_0042AD98: the same C with the seconds-to-frames
    factor 60 becomes 50. */
 /* Clamp the listener position to the emitter box and update its sound slot. */
-#include "common.h"
 #include "structs/voice.h"
 extern char D_L00_001B8C80_1[];
-extern void FastVecSub(char *, char *, char *);
 extern void func_00282CC0_4(char *, char *, char *);
-extern float math_fabs(float);
-extern void matrix_mul_vec3(char *, char *, char *);
-extern int fast_dec_word_timer(char *);
-extern int snd_start_from_table_entry(int, int, char *, int);
-extern int math_random_int_below(int);
-extern SoundVoices g_sound_state;
 extern char (*g_slot_table)[32] __attribute__((section(".sdata")));
 void snd_update_emitter_box_pal(char *emitter)
 {

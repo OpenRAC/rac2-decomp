@@ -1,15 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/megacorp_vendor.h"
 #include "structs/moby.h"
 
 extern float g_vendor_logo_spin_speed __attribute__((sda));
-extern float FastAddRotations(float, float);
-extern void build_axis_rotation_quaternion(char *, int, float);
-extern void AttachManipulator(char *, int, char *);
-extern float math_random_angle(void);
-extern float FastAddRotations(float, float);
 
 /* grows a moby out of the ground the first time, then spins it down */
 void megacorp_vendor_logo_update_pal(Moby *moby)

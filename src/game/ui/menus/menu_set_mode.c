@@ -1,12 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* -G8 sibling for src/game/ui/menus/menu_get_saved_state.c: func_002858C0 stores through $gp into the
    small-data word D_001A8A5C, which only comes out gp-relative in a file built
    with -G8. */
 
-typedef int s32;
-typedef short s16;
 
 typedef struct {
     char reserved00[0x40];

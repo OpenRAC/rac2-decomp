@@ -1,5 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/render.h"
 
 typedef struct {
     u8 pad00[0x34];
@@ -26,13 +29,6 @@ extern L02_MobList g_mob_list;
    it there. */
 extern int g_current_map_index __attribute__((sda));
 
-extern void anim_start_startup_animations(void);
-
-extern void UpdateEquipmentPieces(void *);
-
-extern void math_store_angle_update_result(void *, void *, int, int, float);
-
-extern void gfx_add_draw_callback_first(void *, void *);
 
 extern void cutscene_draw_intro_overlays_pal(void *);
 

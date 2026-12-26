@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern unsigned short *g_spawn_list_table[];
 extern unsigned char *g_feltzin_target_mobys __attribute__((sda));
-extern char *moby_get_motion_data(unsigned char *);
 
 /* Count initialized entries in the tagged list; the last entry has bit15 set. */
 int list_count_ready_objects(Moby *object) {

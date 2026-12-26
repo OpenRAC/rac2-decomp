@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern void boss_part_init_health_pal(int);
 extern void boss_part_count_frame(int);

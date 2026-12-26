@@ -1,5 +1,12 @@
 /* func_US2_L10_00422CA8, the USA v2.00 copy of func_L10_00421790: the same C, where rename func_L00_0030DD70 becomes func_US2_L00_0030EFB8; rename func_L05_003263F8 becomes func_US2_L05_00327640; rename func_L00_0030CF60 becomes func_US2_0029CC48. */
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 /* func_US2_L10_00422CA8 (DrawHrugisMissionHud): the Hrugis Cloud mission HUD. The mission text for the
    current stage, the ship's health and ammo bars, the weapon icons and the three corner sprites.
@@ -65,29 +72,13 @@ extern Block g_hud_color_block_first, g_hud_color_block_second, g_hud_color_bloc
 extern HudWeapon g_reward_slot_table[];
 
 extern void DrawFadingHudIconPairs(s32, s32, s32, s32);
-extern void *level_find_object_by_class_id(s32);
-extern s32 group_count_alive(void *);
-extern s32 list_count_ready_objects(void *);
-extern char *GetLocalizedString(s32);
 extern s32 sprintf(char *, char *, ...);
-extern void text_draw_medium(s32, s32, u64, char *, s32);
 extern s32 hrugis_take_boss_flag_a(void), hrugis_take_boss_flag_b(void);
 extern int level_l00_call_module_handler_with_arg_9_us2(char *, s32);
-extern s32 fast_dec_word_timer(s32 *);
 extern void math_split_time_into_parts(s32, s32 *, s32 *, s32 *);
-extern void *image_table_find(void *, s32);
-extern f32 IntToFloat(s32);
 /* (sprite, x, y, color, scale, angle): the EE passes the integer and float arguments in their own
    register banks. */
-extern void gfx_draw_scaled_object(void *, f32, f32, s32, f32, f32);
-extern s32 table_find_last_used_entry(s32);
-extern s32 FastTweenColor(u32, u32, f32);
-extern void gfx_draw_screen_rectangle(s32, s32, s32, s32, s32, u32 *);
-extern int GetIconFrame(s32, s32);
-extern void hud_draw_sprite_gradient(void *, s32, s32, s32, s32, Block *);
-extern void text_draw_small(s32, s32, u64, char *, s32);
 extern void level_store_value_plus_one_us2(s32);
-extern s32 level_lookup_step_table(void);
 extern void hud_draw_scaled_us2(void), hud_draw_object_markers(void);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */

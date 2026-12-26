@@ -1,5 +1,5 @@
 #include "common.h"
-extern int FloatToInt(float);
+#include "vector_math.h"
 extern int g_screen_offset_x[] __attribute__((sda)), g_screen_offset_y[] __attribute__((sda));
 typedef union { int *p; int address; } PacketCursor;
 extern PacketCursor g_dma_packet_cursor_2[] __attribute__((sda));

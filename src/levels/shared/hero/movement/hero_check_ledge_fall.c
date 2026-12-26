@@ -1,15 +1,14 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
+#include "game/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 extern int g_current_map_index;
 extern int ref_L18_002E42F8_00;
 extern char g_ground_query_height[];
-extern float math_fabs(float);
-extern void BuildOffsetVectorPair(void *, void *, int, float, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern short GetCollHitMaterial(void);
-extern int hero_l18_set_move_state(int, int);
-extern int hero_play_sound(int, int);
 
 /* Same body as func_L00_002C8E10 plus a mode-4 early exit before the resident checks. */
 /* Checks whether the hero has walked off a ledge and, if so, starts the falling state. */

@@ -1,11 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 /* func_PAL_L02_004030B4: the PAL copy of v2.00's func_US2_L02_003FFEDC
  * (src/us2/levels/02_maktar_nebula/arena_draw_challenge_hud.c), itself the v2.00 copy of func_L02_003FE8B8, the
  * level's six-box HUD. The same C, flags and helpers, with PAL's text ids, and its countdowns read
  * the 50 Hz frame counter: seconds are frames / 50 (v2.00: / 60). As in v2.00, the r70 title's
  * routine is picked by func_PAL_L02_00402928, and the r70 and rB0 boxes come from two-row tables
  * indexed by it. */
-#include "common.h"
 #include "structs/moby.h"
 
 typedef struct {
@@ -76,19 +79,9 @@ extern f32 g_hud_label_e_float1 __attribute__((sda));
 extern s32 g_hud_label_color_a __attribute__((sda));
 extern s32 g_hud_label_color_b __attribute__((sda));
 
-extern void UpdateViewContext(void);
-extern void text_draw_window_small(Rect *, u64, char *, s32);
-extern void text_draw_window_large(Rect *, u64, char *, s32);
-extern void text_draw_window_medium(Rect *, u64, char *, s32);
 extern int pal_language_at_least_two(void);
-extern void FontSetWindow(Rect *, s32, s32, s32, s32, s32, s32, s32, s32);
-extern f32 IntToFloat(s32);
-extern char *GetLocalizedString(s32);
-extern void VU1_addGSregister(u32, u64);
-extern void gfx_append_draw_list_packet_c(void);
 extern void gfx_draw_scaled_object_two_axes(char *, f32, s32, f32, f32, f32, f32);
 extern void hud_draw_boss_health_bar(f32);
-extern void *image_table_find(s32, s32);
 extern s32 func_001157AC(char *);
 extern s32 sprintf(char *, char *, ...);
 

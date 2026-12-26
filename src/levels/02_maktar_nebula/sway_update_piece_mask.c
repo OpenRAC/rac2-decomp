@@ -4,6 +4,14 @@
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/render.h"
+#include "game/collision.h"
+#include "game/camera.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarNebulaArenaTakeVars {
@@ -22,17 +30,9 @@ extern int D_L02_002A5520[];
 
 extern int D_L02_002A5560[];
 
-extern int fast_dec_word_timer(void *);
-
-extern void gfx_add_draw_callback_third(char *, char *);
-
-extern void module_l00_call_handler_2(void);
 
 extern char g_stage_draw_callback[];
 
-extern void moby_set_state(char *, s32, s32);
-
-extern int moby_has_free_child_slot_state2(char *);
 
 extern void moby_attach_child_first_free_slot(char *, char *);
 
@@ -64,13 +64,11 @@ extern char g_camera_l02_state[];
 
 extern char *g_matrix_l02_record_table __attribute__((sda));
 
-extern float vec_distance_xy(char *, char *);
 
 extern char g_hero_position[];
 
 extern int D_L02_002A5600[];
 
-extern MusicStreamState g_music_state;
 
 extern int D_0017A80;
 
@@ -92,10 +90,6 @@ void sway_update_piece_mask(Moby *actor) {
 extern int g_frame_l02_counter __attribute__((sda));
 extern float g_sway_angle_range[2] __attribute__((sda));
 extern char *g_sway_piece_table __attribute__((sda));
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float ApproachValue(float *, float, float);
-extern void euler_rotation_basis(float *, float *);
 extern void mat_multiply_rotation(char *, char *, float *);
 
 /* Runs func_L02_003F5430 first when bit 0 of D_L02_001B30C8 is set. The angle at +0x88 is stepped
@@ -728,7 +722,6 @@ void arena_match_active_count_a(Moby *actor, s32 wantedCount) {
     }
 }
 
-extern s32 moby_get_busy_flag(char *);
 extern void moby_set_busy_flag(char *);
 extern void moby_clear_busy_flag(char *);
 
@@ -775,9 +768,6 @@ void arena_match_active_count_b(Moby *actor, s32 wantedCount) {
 }
 
 extern void armed_enemy_drop_held_and_reset(char *, int, int);
-extern void moby_set_anim_type_three(char *, int, int);
-extern int coll_point_inside_record_volume(void *, int);
-extern void hero_record_play_counters(void);
 
 /* Walks the entities of the group the object names (the group word is re-read for every
    test: the handlers may change it).  Each live, unflagged one that passes the screen
@@ -830,14 +820,7 @@ void arena_update_group_enemies(Moby *actor) {
 
 /* func_L02_003FC9C0 is matched in L02_003F5430-g8.c. */
 
-extern int math_random_int_below(int);
-extern void cam_end_override(char *);
-extern void load_scene_chunk(int, int);
-extern void vec_clear_128(void *);
 extern int arena_get_challenge_save_index(int);
-extern void hero_reset_position_and_direction(char *, float *, int, int);
-extern void level_capture_checkpoint_state(void *, void *);
-extern void script_queue_keyed_request(int, int);
 extern int g_arena_l02_active_flag;
 extern u8 g_game_flag_table[];
 extern char *g_hero_position_records __attribute__((sda));
@@ -892,7 +875,6 @@ s32 arena_is_entity_far_from_hero(char *entity) {
     return result;
 }
 
-extern void moby_finish_release_child(char *);
 
 /* Runs func_L02_003A6F78 on every entity of the object's two groups (state words 0xC8 and
    0xC4); an empty group, or a group word of 0xFF, ends the function. */
@@ -1039,8 +1021,7 @@ extern void moby_copy_vars_byte_40_to_25(char *);
 extern void moby_raise_state_to_eight(char *);
 extern void moby_raise_state_to_eight_copy(char *);
 extern void moby_release_slots_retire(char *);
-extern void moby_call_helper_10000(char *);
-extern void DeleteMoby(char *);
+extern void fade_reduce_by_10000(char *);
 
 /* Walks the list of objects at D_L02_001B35A8 (linked through +0x28) and hands each one to the
    handler of its kind, the half-word at +0xAA. */
@@ -1073,7 +1054,7 @@ void arena_notify_mobys_challenge_start(void) {
             break;
         case MOBY_CLASS_SHIELD_CHARGER:
         case MOBY_CLASS_TESLA_BARRIER:
-            moby_call_helper_10000(moby);
+            fade_reduce_by_10000(moby);
             break;
         case 0xAE0:
         case 0xAE1:

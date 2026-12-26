@@ -18,8 +18,8 @@ typedef struct TaxiVars {
     /* 0x074 */ u8 pad_074[0x74];
     /* 0x0E8 */ f32 bob_speed;
     /* 0x0EC */ f32 bob_phase;
-    /* 0x0F0 */ f32 roll_phase;
-    /* 0x0F4 */ f32 pitch_phase;
+    /* 0x0F0 */ f32 wobble_phase;
+    /* 0x0F4 */ f32 wobble_turn;
     /* 0x0F8 */ s32 table_entry;
     /* 0x0FC */ u8 pad_0FC[0x4];
     /* 0x100 */ s32 line_index;

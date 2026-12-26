@@ -1,10 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
 /* Scratch-array layout and pointer updates follow RAC1 actuator_CalcPower,
  * src/game/actuator.c (OpenRAC/Lombyte, GPL-3.0). */
 extern float IntToFloat(int), FastCos(float);
-extern int FloatToInt(float);
 typedef struct {
     unsigned char kind, permanent, output, multiply;
     short delay, duration, frame, rise, fall;

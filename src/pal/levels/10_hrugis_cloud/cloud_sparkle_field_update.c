@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/cloud_sparkle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -13,18 +15,7 @@ extern char *g_cloud_sparkle_transforms MACRO_ADDR;
 extern char g_view_origin_vec[];
 extern CloudVec g_cloud_sparkle_points[];
 extern short g_sparkle_class_table[];
-extern void DeleteMoby(void *);
-extern void euler_rotation_basis(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void vec_subtract_vec4(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern float math_wrap_angle_to_pi(float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern float FastArcSin(float);
 extern float math_smooth_step(float);
 extern void *part_spawn_effect_record(void *, int, float);
 

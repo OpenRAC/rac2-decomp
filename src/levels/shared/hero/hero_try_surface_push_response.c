@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "game/camera.h"
 
 /* The resident block, as far as func_L00_002B9F00 reads it. */
 typedef struct {
@@ -31,8 +32,6 @@ extern void func_00282CC0_3(void *, void *, void *);
 extern int func_002761F8_1(void *, void *, int, int, int);
 extern void func_00282D30_9f(void *, void *, float);
 extern void cam_offset_point_by_side_direction(void *, void *, float);
-extern void cam_offset_point_in_view_space(void *, void *, float);
-extern float cam_get_view_space_angle(void *);
 extern void hero_scale_saved_vectors(float);
 
 /* Scale the hero's velocity into a push (at least minimum long), probe for a surface along it, and trigger the response unless the surface is too steep. */

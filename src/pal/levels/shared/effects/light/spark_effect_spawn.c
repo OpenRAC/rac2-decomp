@@ -1,12 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void gravity_get_up_direction(char *, char *, int);
-extern void FastVecCross(void *, void *, void *);
 extern char g_camera_l00_state[];
 typedef struct AttachedSpawnState {
     int life;
@@ -49,13 +46,6 @@ char *spark_effect_spawn_pal(VecQuad *position, int kind, char *parent)
 }
 
 
-
-extern float fast_arc_tan(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
 extern unsigned char *part_l00_spawn_spinning_pal(void *, void *, int);
 extern char g_default_vector[] __attribute__((sda));
 typedef struct { char pad[0x140]; float x, y; } CameraHead;
@@ -86,8 +76,5 @@ void part_spawn_drifting_particles_pal(Moby *object)
         part_l00_spawn_spinning_pal(spawn, g_default_vector, 250);
     }
 }
-
-
-
 
 

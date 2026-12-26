@@ -1,6 +1,8 @@
-#include "names.h"
-/* func_PAL_00322DA0, the PAL copy of func_003216E8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_002AC728 becomes func_PAL_002AD288; rename func_002A6C58 becomes func_PAL_002A7650; expr 0.004166667f becomes 0.006f; expr 0.06666667f becomes 0.080000006f; expr 0.008333334f becomes 0.012f; expr 0.13333334f becomes 0.16000001f. */
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+/* func_PAL_00322DA0, the PAL copy of func_003216E8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_002AC728 becomes func_PAL_002AD288; rename func_002A6C58 becomes func_PAL_002A7650; expr 0.004166667f becomes 0.006f; expr 0.06666667f becomes 0.080000006f; expr 0.008333334f becomes 0.012f; expr 0.13333334f becomes 0.16000001f. */
 #include "structs/moby.h"
 #include "pvars/robot.h"
 
@@ -11,27 +13,15 @@
 
 /* func_003202E8 is in 0031F210-g8.c. */
 
-extern void moby_set_state(unsigned char *, unsigned char, int);
 extern void func_002A0F48(void *);
 extern void group_alert_peers_type_a(char *);
 extern void robot_destroy_child_cleanup(char *);
-extern void vec_clear_128(void *);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern int CollLine(void *, void *, int, char *, int);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern int moby_count_group_not_in_state(int, int);
 extern int weapon_select_aim_target(char *, int, float, float, int, int);
 extern void part_spawn_explosion_with_sparks_pal(char *, void *, int, float, float);
 extern void SetDeathBits_pal(char *, int, int);
-extern void moby_update_ground_check(char *);
-extern void moby_transform_joint_point(char *, int, float *);
-extern void transform_vector(void *, void *, void *);
-extern void FastVecAdd(float *, float *, float *);
 extern int moby_apply_damage_to_object_pal(char *, void *, int);
-extern float fast_vec_dist(void *, void *);
 extern float g_coll_hit_position[];
 extern char *g_vec_record_table MACRO_ADDR;
 extern char g_camera_eye_state[];
@@ -172,13 +162,10 @@ void robot_destroy_child_cleanup(char *object);
 
 /* func_00322138 is in 0031F210-q.c. */
 
-extern void moby_transform_joint_point(char *, int, float *);
-extern void FastVecAdd(float *, float *, float *);
 /* Integer and FP arguments keep their order in the separate EE banks. */
 /* Effect at an object's joint: func_002A8C28 at the joint and at two points along its axis,
    three grey func_002C65A0 particles at the joint and one func_002C16C0 particle at the near
    point, which at random takes flags 0x48 and the 0x707070 tint. */
-extern void moby_set_state(unsigned char *, unsigned char, int);
 /* func_003248A8 is in 0031F210-init.c. */
 
 /* func_00325158 is in 0031F210-turn-g8.c. */

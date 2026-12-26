@@ -1,15 +1,19 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/particles.h"
 /* func_L20_004441D8. Built with -frac2-sticky-volatile-refs: qzero_nc's volatile asm keeps the
  * delay-slot search of the func_002A7878 call in the i loop from taking the loop increment.
  * func_002A8F70 is declared with the definition's own types (src/game/particles/moby_queue_hit.c) and its
  * float argument fourth: the bank-preserving typed interleaving AGENTS.md permits (integer bank
  * a0-t0 and $f12 unchanged). With the float last both calls schedule the $f12 move into the jal slot;
  * computing the arguments into locals first changes nothing (v3767). */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
 
 extern unsigned short **g_yeedil_death_lists __attribute__((section(".sdata")));
 extern unsigned short *g_group_l20_id_lists[] __attribute__((nosda));
@@ -33,21 +37,7 @@ extern float g_yeedil_death_accel_range_b[] MACRO_ADDR;
 extern float D_L20_001B2250_gp SDATA(D_L20_001B2250);
 extern float g_level_shared_float __attribute__((sda));
 
-extern int PlayMobySound(int, int, void *);
-extern void DeleteMoby(void *);
-extern void vec_store_helper(void *);
-extern void vec_clear_128(void *);
-extern void transform_vector(void *, void *, void *);
-extern float math_fabs(float);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern int FastTweenColor(int, int, float);
-extern char *moby_get_private_value_0(void *);
 extern void moby_queue_hit(char *object, int kind, int bits, float strength, void *position, void *vector);
-extern char *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 extern char *debris_l20_spawn_piece(char *, char *, char *, char *);
 
 
@@ -148,7 +138,7 @@ objectsDone:
             }
             if ((*(unsigned short *)(member + 0x34) ^ 1) & 1) {
                 if (damage == 0.0f) {
-                    char *info = moby_get_private_value_0(member);
+                    char *info = moby_get_target_info(member);
 
                     if (info == 0) {
                         continue;
@@ -174,7 +164,7 @@ objectsDone:
             }
             if ((*(unsigned short *)(member + 0x34) ^ 1) & 1) {
                 if (damage == 0.0f) {
-                    char *info = moby_get_private_value_0(member);
+                    char *info = moby_get_target_info(member);
 
                     if (info == 0) {
                         continue;

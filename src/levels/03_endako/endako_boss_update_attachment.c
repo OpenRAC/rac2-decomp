@@ -3,14 +3,13 @@
 #include "structs/hero.h"
 #include "pvars/endako_boss.h"
 #include "structs/vector.h"
+#include "game/animation.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 
-extern void moby_init_child_from_parent(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void moby_update_eased_node(void *, void *, int, float, float);
-extern void value_set_and_smooth(void *, void *, int, int, float);
-extern void anim_start_blended(void *, int, int, int);
+extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
 
 /* Keeps a helper object attached to the boss and points it at the hero. */
 void endako_boss_update_attachment(Moby *entity) {
@@ -39,12 +38,12 @@ void endako_boss_update_attachment(Moby *entity) {
             fast_arc_tan(g_hero.motion.pos[0] - *(float *)(cur + 0x10),
                           g_hero.motion.pos[1] - *(float *)(cur + 0x14)),
             entity->rot[2]);
-        moby_update_eased_node(state->eased_child, &state->child_turn, 0, 0.03f, 0.3f);
-        value_set_and_smooth(state->eased_child, &state->child_turn, 0, 1, 2.5f);
+        joint_turn_update(state->eased_child, &state->child_turn, 0, 0.03f, 0.3f);
+        joint_turn_set_cheat_scale(state->eased_child, &state->child_turn, 0, 1, 2.5f);
     }
     {
-        u8 *last = state->eased_child;
-        if ((last[0x60] & 2) && last[0x43] == 1) {
+        Moby *last = state->eased_child;
+        if (((last->anim_flags) & 2) && (last->next_seq) == 1) {
             anim_start_blended(last, 0, 0, 10);
         }
     }

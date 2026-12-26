@@ -11,7 +11,6 @@ extern int g_notice_owner MACRO_ADDR;
 extern UiState *g_ui MACRO_ADDR;
 extern char *D_001A8CFC_gp SDATA(D_001A8CFC);
 typedef struct { char pad[0x1C0]; int flags; int pad2[2]; int state; } MenuInput;
-extern PadState g_pad_state;
 extern void menu_update_mission_select_enable(void), RefreshMissionMenuItems(void);
 extern void circle_menu_position_label(void *), circle_menu_set_enabled(void *, int), circle_menu_set_selection(void *, int);
 extern int direction_list_update(void *, void *), table_find_last_used_entry(int);

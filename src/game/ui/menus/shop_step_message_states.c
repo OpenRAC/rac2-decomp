@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/ui.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -23,14 +24,12 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/memcard.h"
 
 /* The resident table already holds the retail label addresses. The unused
  * label list keeps each C branch available; it is not read by the program. */
 extern void *g_shop_message_state_labels[];
 
-extern void shop_set_message_text(s8 *a);
 extern s8 g_str_shop_message_a[];
 extern s8 g_str_shop_message_b[];
 extern s8 g_str_shop_message_c[];
@@ -40,7 +39,6 @@ extern void shop_mark_bought_special_items_owned(void);
 typedef struct A { s8 pad[0x38]; s32 st; } A;
 
 extern A g_vendor_menu_state;
-extern MemoryCardState g_memcard_state;
 extern s32 g_special_items_bought_flags;
 
 /* Steps through the shop's buy and message states: shows the right line of text for the item

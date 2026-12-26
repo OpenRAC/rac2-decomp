@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* func_PAL_L00_00448220, the PAL copy of func_L00_004427C8: the same C. */
 
 void* menu_init_two_sub_objects(void* param_1);

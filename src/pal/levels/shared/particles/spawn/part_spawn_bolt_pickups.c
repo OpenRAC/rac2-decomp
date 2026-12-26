@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_overlay_bolt_limit_flags[] __attribute__((section(".sdata")));
@@ -18,14 +19,9 @@ extern Global g_player_stats __attribute__((section(".sdata")));
 extern int g_level_idle_frame_counts[], g_level_bolt_scores[];
 extern char *g_overlay_path_table[];
 extern char g_overlay_str_bolt_rate_very_low[], g_overlay_str_bolt_rate_low[], g_overlay_str_bolt_rate_high[], g_overlay_str_bolt_count_negative[];
-extern void vec_clear_128(void *);
-extern int math_random_int_below(int);
 extern void STUB_printf(char *, ...);
-extern float IntToFloat(int);
 extern double __extendsfdf2(float);
-extern void FastVecScale(void *, void *, float);
 extern float math_random_angle(void), FastCos(float), FastSin(float), math_random_float_range(float,float);
-extern void vec_scale_to_length(float *, float *, float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 extern int math_solve_quadratic(float *, float *, float, float, float);
 extern int SegmentCrossPolyline(int, void *, void *, void *);

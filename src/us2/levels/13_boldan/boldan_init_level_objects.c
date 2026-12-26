@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* func_US2_L13_00307BE0, the v2.00 copy of func_L13_00306F38: the same C, with a game-state
    test added before the third call. Setting `wanted` ahead of the field read gives the 0xFA0
@@ -16,9 +19,6 @@ typedef struct {
 
 extern MobList ref_L13_00306F38_00;
 extern int g_current_map_index __attribute__((sda));
-extern void anim_start_startup_animations(void);
-extern void UpdateEquipmentPieces(void *);
-extern void math_store_angle_update_result(void *, void *, int, int, float);
 typedef struct { unsigned char pad[0x7C]; short f7C; } ObjectView;
 
 /* Sets up the level's objects each load: shows some, runs setup on others, and prepares two special ones. (USA v2.00) */

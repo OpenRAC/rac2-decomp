@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/save.h"
+#include "game/collision.h"
+
 #include "pvars/dobbo_switch_controller.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -22,15 +25,8 @@ extern void dobbo_activate_linked_if_valid(s32, s32, s32, s32);
 extern void dobbo_release_linked(char *);
 extern s32 dobbo_release_linked_if_ready(char *);
 extern void dobbo_update_item_indicator(char *);
-extern void DeleteMoby(char *);
-extern void state_set_flag_one(void);
 extern void hero_reset_position_and_direction_pal(char *, char *, s32, s32);
 extern void moby_set_flags_by_index(s32, s32, s32, s32);
-extern int MemcardSave(s32, s32);
-extern void moby_set_state(char *, s32, s32);
-extern s32 flag_set_first_pending(char *);
-extern void script_queue_keyed_request(s32, s32);
-extern s32 coll_point_inside_region(char *, s32);
 
 /* Per-frame update of the Dobbo switch controller (moby class 3485): it turns linked lights, doors and lifts on and off as the hero uses it. */
 void switch_controller_update_pal(Moby *obj)
@@ -132,7 +128,7 @@ after_active:
                 moby_set_flags_by_index(data->linked_index_64,1,-1,-1);
             }
             moby_set_state(obj,2,-1);
-        } else if (coll_point_inside_region(&g_hero.motion,data->trigger_id_10)) {
+        } else if (coll_point_inside_region(g_hero.motion.pos,data->trigger_id_10)) {
             dobbo_set_linked_state(data->slot,2);
             moby_set_flags_by_index(data->linked_index_50,1,1,1);
             moby_set_flags_by_index(data->second_group,1,1,-1);

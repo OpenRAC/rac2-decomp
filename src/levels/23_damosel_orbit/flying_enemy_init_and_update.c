@@ -1,5 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 /* func_L23_003BF9B0 is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line labels make the assembler pad its two divisions with two nops each, as retail
@@ -7,7 +12,6 @@
    The structs are partial layouts measured from this function. The accesses must be struct
    members: this cc1 lets a scalar global's load pass a store to a struct member at a
    varying address, and with pointer casts instead the global loads stay behind the stores. */
-
 
 
 typedef struct State {
@@ -117,27 +121,12 @@ extern u8 g_camera_l23_position[];
 
 extern Moby *CreateMoby(s32);
 
-extern void set_identity_rotation_rows(void *);
 
 extern void moby_reset_idle_clear_links(Moby *);
 
-extern s32 FloatToInt(f32);
 
 extern void enemy_relocate_near_hero(Moby *);
 
-extern void moby_set_controller_speed_limits(Moby *, f32, f32, f32, f32);
-
-extern f32 fast_vec_dist(void *, void *);
-
-extern void moby_update_ground_check(Moby *);
-
-extern Found *moby_get_hit(Moby *, s32, s32);
-
-extern int moby_apply_damage_to_object(Moby *, void *, s32);
-
-extern void gravity_get_up_direction(void *, void *, s32);
-
-extern void vec_negate_and_forward(void *, void *, s32);
 
 /* Sets up this flying enemy on its first frame (stats, speeds, a helper object), then each frame scales it, keeps its helper object in step and checks if it should die near the boss spot. */
 void flying_enemy_init_and_update(Moby *moby)

@@ -1,4 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/save.h"
+#include "game/math.h"
 /* func_PAL_L01_0039A7B0, the PAL copy of func_L01_003973A0: the same C, where
    0.0002908882452175021f becomes 0.0003490659f; func_L01_00397950 becomes func_PAL_L01_0039AD60;
    func_L01_00397A28 becomes func_PAL_L01_0039AE48; func_L01_00397EB0 becomes
@@ -6,7 +10,6 @@
    func_L01_00397110 becomes func_PAL_L01_0039A520; func_L01_00397870 becomes
    func_PAL_L01_0039AC80; func_002A7470 becomes func_PAL_002A7E68; func_L00_002D2168 becomes
    func_PAL_L00_002D2668; 30.0f becomes 25.0f; func_L00_002B9D60 becomes func_PAL_L00_002B9CD8. */
-#include "common.h"
 #include "pvars/platinum_bolt.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -25,18 +28,9 @@ extern int g_sparkle_chance __attribute__((sda));
 extern int g_platinum_bolt_counter __attribute__((sda));
 extern int g_platinum_bolt_timer __attribute__((sda));
 extern int g_camera_lock_flag __attribute__((sda));
-extern float math_random_angle(void);
-extern float FastSin(float);
-extern float FastAddRotations(float,float);
-extern float vec_distance_xy(void*,void*);
-extern float math_fabs(float);
-extern int math_random_int_below(int);
 extern void moby_init_randomized_vars_pal(void*),gold_bolt_glow_rings_update_pal(void*),part_spawn_sparkle_trail_above_ground_pal(void*),hero_enter_from_pad_pal(void*),cam_blend_moby_update(void*),gold_bolt_update_pal(void*);
 extern void value_set_entry_by_index_pal(int,int), DeleteMoby(void*), moby_set_state(void*,int,int), anim_start_blended_pal(void*,int,int,int);
-extern int PlayMobySound(int,int,void*);
-extern int MemcardSave(int,int);
 extern void set_hero_animation_pal(int,int,float),hero_reset_position_and_direction_pal(void*,void*,int,int),cam_set_mode_state(int);
-extern int fast_dec_word_timer(void*);
 
 void platinum_bolt_update_pal(Moby *moby)
 {

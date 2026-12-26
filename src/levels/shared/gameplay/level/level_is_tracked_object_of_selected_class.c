@@ -1,10 +1,6 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
 #include "moby_classes.h"
-#include "names.h"
-
-
-
 
 typedef struct { u8 prefix[0xaa]; short class_id; } ClassFilterObject;
 

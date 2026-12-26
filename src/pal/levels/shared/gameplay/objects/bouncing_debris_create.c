@@ -1,13 +1,10 @@
-#include "names.h"
-/* func_PAL_L16_003C7820, the PAL copy of func_L16_003C3A10: the same C, where scale func_002A7820(D_L16_001B0410,D_L16_001B0414). */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+/* func_PAL_L16_003C7820, the PAL copy of func_L16_003C3A10: the same C, where scale func_002A7820(D_L16_001B0410,D_L16_001B0414). */
 #include "pvars/bouncing_debris2.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void moby_init_child_from_parent(void *,void *);
-extern float math_random_float_range(float,float);
-extern void vec_random_direction(float *,float,float);
-extern int math_random_int_range(int,int);
 extern float g_debris_l16_scale_min __attribute__((sda));
 extern float g_debris_l16_scale_max __attribute__((nosda));
 extern float g_debris_l16_angle_min __attribute__((sda));

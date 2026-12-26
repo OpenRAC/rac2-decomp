@@ -1,11 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* func_PAL_L00_003BAFE0, the PAL copy of func_L00_003B74A8: the same C, where expr 0.016666668f becomes 0.020000001f; scale func_002A7820(D_L00_001AFB5C[1], D_L00_001AFB5C[2]); wrap func_002A7820(D_L00_001AFB58, D_L00_001AFB5C[0]) (((int. */
 
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern void vec_random_direction(float *, float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 extern float g_two_color_sparkle_speed_min __attribute__((sda));
 extern float g_two_color_sparkle_speed_max;

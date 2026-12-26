@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
 
 /* One-shot trigger: on the first update it marks the object initialised; once the level's
    counter reaches 14 while the current level (0x1A79F0) is 16, it sets the resident flag at
@@ -13,8 +14,6 @@ extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_one_shot_trigger_done __attribute__((nosda));
 extern int g_one_shot_flag __attribute__((sda));
 
-extern int snd_play_from_global_bank(int, int, void *);
-extern void value_set_entry_by_index(int, int);
 
 struct TriggerState {
     unsigned char pad00[0x20];
@@ -37,6 +36,6 @@ void one_shot_trigger_update(struct TriggerState *self) {
         return;
     g_one_shot_trigger_done = 1;
     snd_play_from_global_bank(1, 0, 0);
-    value_set_entry_by_index(0x1233, -1);
+    msg_box_show_short_text_id(0x1233, -1);
     g_one_shot_flag = 1;
 }

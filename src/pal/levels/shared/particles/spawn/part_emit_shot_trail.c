@@ -1,6 +1,6 @@
-#include "names.h"
-/* func_PAL_L00_003B0230, the PAL copy of func_L00_003ACA60: emits randomized particles along the motion from the previous position. */
 #include "common.h"
+#include "structs/particle.h"
+/* func_PAL_L00_003B0230, the PAL copy of func_L00_003ACA60: emits randomized particles along the motion from the previous position. */
 #include "pvars/homing_shot2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -29,7 +29,7 @@ void part_emit_shot_trail_pal(Moby *moby,void *previous)
  float *vel;
  float *cursor;
  int n,type,time,flags,color;
- char *particle;
+ Particle *particle;
  *(VecQuad *)start=*(VecQuad *)previous;
  scale=((HomingShot2Vars *)moby->pvars)->trail_length;
  n=FloatToInt(scale*10.0f);
@@ -50,7 +50,7 @@ void part_emit_shot_trail_pal(Moby *moby,void *previous)
  cursor=position;
  particle=part_spawn_cloud_pal(cursor,vel,(time*5+2)/6,flags,color,type,21000.0f,speed,1.0f,0,0);
  FastVecAdd(cursor,cursor,step);
- if(particle) {particle[2]=g_part_tex_l00_by_type.data[0];particle[3]=flags==64?0x48:0x44;}
+ if(particle) {particle->texture=g_part_tex_l00_by_type.data[0];particle->blend=flags==64?0x48:0x44;}
  n--;
  } while(n);
 }

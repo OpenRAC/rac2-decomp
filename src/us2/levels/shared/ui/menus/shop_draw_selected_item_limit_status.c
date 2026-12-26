@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/save.h"
 
 typedef struct {
     char pad00[0x80];
@@ -11,9 +12,6 @@ typedef struct {
 extern LimitModel g_purchase_menu_model;
 extern int g_menu_title_x __attribute__((sda));
 extern int g_menu_title_y;
-extern int save_count_items_above_baseline(void);
-extern char *GetLocalizedString(int);
-extern int text_draw_centered_medium(int, int, long, unsigned char *, int);
 
 /* Shows one of two messages depending on whether the player has reached the limit for the selected item. */
 void shop_draw_selected_item_limit_status_us2(void)

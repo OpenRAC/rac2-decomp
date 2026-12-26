@@ -1,9 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern char *moby_get_motion_data(char *);
-extern void follower_set_state(char *, int);
-extern int math_random_int_range(int, int);
+#include "game/moby.h"
+#include "vector_math.h"
+
 extern int func_001163B0(void);
 extern int g_feltzin_challenge_state[];
 extern int g_feltzin_challenge_state[];

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/menu.h"
+#include "game/moby.h"
+#include "game/render.h"
 
 /* func_002D4948 (1,220 bytes, 28 places): builds the options menu from the settings word
  * D_001A7AF0, then finds the matching preset. Own unit: -O2 -G8 -ffunction-sections
@@ -61,8 +63,6 @@ extern const OptionPreset g_preview_choices[21];
 extern Layout g_preview_display;
 extern int g_preview_selection __attribute__((sda));
 extern char *menu_stream_chunk_claim_free(int);
-extern void moby_init_instance(MenuLine *, int);
-extern void gfx_pack_render_command_fields(MenuLine *, int, int, int, int);
 extern void func_002A0F48(MenuLine *);
 
 /* Sets up the model preview of the pause menu: one moby per part, its class picked by the bit

@@ -1,7 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef short s16;
+#include "common.h"
 
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_current_lap[] __attribute__((sda));

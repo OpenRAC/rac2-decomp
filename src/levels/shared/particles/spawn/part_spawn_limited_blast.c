@@ -4,6 +4,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 #define BLAST_LIMIT 5
 
@@ -13,9 +14,7 @@ extern s32 g_blast_slot_used[BLAST_LIMIT] MACRO_ADDR;
 extern u8 g_camera_l05_state[]; /* a CameraState */
 
 /* Whether a sphere is in view, not further than a distance. */
-extern s32 fast_bsphere_check(void *sphere, float distance);
 /* An angle from a sine (assumed). */
-extern float FastArcSin(float value);
 extern void part_spawn_blue_explosion(Moby *moby);
 
 /* Makes a blue explosion with the given counts, turned like parent, and shakes the camera when it is close. Returns its

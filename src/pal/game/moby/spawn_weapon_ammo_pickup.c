@@ -3,6 +3,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
 typedef struct {
     char pad00[0x8C];
@@ -21,21 +24,11 @@ typedef struct {
 } AmmoSpawnData;
 extern unsigned int stub_empty_19(int);
 extern int g_ground_check_inhibit;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern unsigned char g_extras_unlocked_flag;
-extern float math_random_angle(void);
-extern float fast_arc_tan(float, float);
-extern void gravity_get_up_direction(float *, float *, int);
-extern float vec_length_xy(float *);
-extern void vec_random_direction(float *, float, float);
-extern float math_random_float_range(float, float);
 extern void vec_transform_and_set_height(char *, float *, float *, int, float);
 extern char *cam_moby_create_pal(char *, int, int, int, void *, void *, void *, unsigned char, float, float);
 extern void UpdateWeaponAmmoPickup_pal(void *);
-extern float gravity_get_center_distance(float *);
 extern void func_002A0F48(void *);
-extern void hero_copy_field_to_moby(char *);
 
 /* Spawns an ammo pickup (class 0xCDB, updated by func_PAL_00321298) for a weapon at a position;
    an amount of -1 takes the weapon's default, doubled while D_001A7A0A is set. */
@@ -90,7 +83,7 @@ char *SpawnWeaponAmmoPickup_pal(float *position, int weapon, int amount, int ext
         else
             data->ground_z = spawn->position[2];
         func_002A0F48(spawn);
-        hero_copy_field_to_moby(spawn);
+        moby_copy_hero_light(spawn);
     }
     return spawn;
 }

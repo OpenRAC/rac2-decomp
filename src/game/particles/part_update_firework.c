@@ -1,12 +1,12 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "structs/particles/firework.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 #define BLEND_SPARKLE 0x48 /* goes to clear at once and then is gone; the others fade */
 
-extern float square_root(float value);
-extern int fast_dec_byte_timer(void *vector);
 extern char *part_spawn_firework_spark(void *position, void *velocity, int color, int end_color, int life, int style,
                                        int generation, float size, int flags, float burst_speed);
 extern char g_camera_eye_state[];

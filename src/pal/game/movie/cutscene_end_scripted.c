@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/moby.h"
+
 #include "structs/menu.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -21,12 +23,8 @@ extern SceneTalkEnd g_dialogue_talk_state MACRO_ADDR;
 extern int g_cutscene_active_flag __attribute__((section(".sdata")));
 extern int g_cutscene_letterbox_progress __attribute__((section(".sdata")));
 extern float g_screen_fade __attribute__((sda));
-extern void FadeToBlack(int);
 extern s32 UpdateSoundVoices_pal(void);
 extern int sceGsSyncV(int);
-extern int snd_Pump(void);
-extern void UpdateViewContext(void);
-extern void DeleteMoby(Moby *);
 
 /* Scene teardown: puts the transition word back to 5 unless it is 6 or 7,
    calls func_0027D330(12) and waits until the transition is idle with

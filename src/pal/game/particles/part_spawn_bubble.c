@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 typedef struct {
     unsigned char unk00;
@@ -23,10 +24,6 @@ typedef struct {
     } motion;
 } Particle;
 extern Particle *part_alloc(int);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern float math_random_angle(void);
 extern unsigned char *g_part_tex_bubble;
 
 /* Spawns a bubble particle at position with velocity; a floor of -1 follows

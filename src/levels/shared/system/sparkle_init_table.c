@@ -1,21 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 /* func_L00_00382CE8: seed the sparkle table (owner, per-slot colour, life, phase and scale).
  * The grey base colour is a local set after the index, so each case adds it in its own register. */
-#include "common.h"
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern float FastVecDot(void *,void *);
-extern float FastVecLength(void *);
-extern float math_fabs(float);
-extern float FastDiffRots(float,float);
-extern float FastNormalizeAngle(float);
-extern float FastCos(float);
-extern float math_random_float_range(float,float);
-extern float math_random_signed_float_range(float,float);
-extern float math_random_angle(void);
-extern int math_random_int_below(int);
-extern void vec_build_spherical_offset(float *,float,float,float);
 extern char *part_spawn_ground_effect(void *,int,unsigned int,int,int,void *,int,float,float,float);
 typedef struct {
     void *owner;

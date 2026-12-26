@@ -1,22 +1,20 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/camera.h"
 
 /* func_L20_003C0048: a scripted moby's three states. Its unit is -G8, so the global
    loads are single macro instructions (absolute for D_L20_001B2F9C, $gp for the
    D_001A79F0 read the assembler finds in a delay slot), and -g (retail has the two
    nops -g leaves before the div.s). */
 
-extern void DeleteMoby(void *);
-extern int flag_is_third_pending_set(void *);
-extern void moby_mark_table_entry_flagged(u8);
-extern float IntToFloat(int);
-extern int fast_dec_word_timer(void *);
 extern void group_raise_from_saved_heights(void *);
-extern void hero_exit_vehicle_mode(void *);
-extern void level_capture_checkpoint_state(void *, void *);
 extern void group_lower_save_heights(void *);
-extern void cam_lock_entry(s32);
 
 extern char *g_group_l20_member_table;
 extern u8 g_moby_nibble_table[] NOT_SDA;

@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* Advances a trail object's phase and draws its four-vertex strips. The template, state and packet
  * layouts are measured from this function; the four selected rows stay in separate locals because
  * retail spills each one on its own, and the hero's moby is read through the cast on every use. */
 extern int g_frame_l00_counter;
-extern int FloatToInt(float);
-extern void FastVecScale(void *, void *, float);
 typedef struct {
     short selected[4];
     int colors[4][4];
@@ -39,8 +39,6 @@ extern TrailHero g_hero;
 extern TrailTemplate g_trail_template_table[];
 extern int g_last_frame_stamp;
 extern float g_shape_uv_scale __attribute__((sda));
-extern u64 GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
 
 /* Advance and draw the four-vertex strips for the current weapon trail. */
 void UpdateTrailStrips(Moby *object)

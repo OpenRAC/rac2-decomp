@@ -2,6 +2,7 @@
 #include "pvars/spinning_parts_group.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
 
 /* func_L02_0042EDD0 is a unit of its own: it reads D_L02_001B2434 through $gp (hence -G8) and
    needs two opt-in profiles (docs/build/compiler-notes.md). -frac2-no-annulled-wide-stores keeps
@@ -13,7 +14,6 @@
    pointers (in this unit the bare `lw $r,sym` macro, a scalar MEM that loop.c and gcse hoist
    out of the first loop); only the $gp float carries `sda`. At level 26 the D_L02_ symbols are
    where its bytes read. */
-
 
 
 typedef struct {
@@ -31,8 +31,6 @@ extern u8 *g_actor_shared_state;
 
 extern float g_spinning_parts_timer_rate __attribute__((sda));
 
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 
 /* Sets up a linked group of parts once, then turns them a little every frame and advances a shared 0 to 1 timer. */
 void spinning_parts_group_update(Moby *object) {

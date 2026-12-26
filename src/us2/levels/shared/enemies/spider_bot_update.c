@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/ui_us2.h"
 #include "pvars/spider_bot.h"
 #include "structs/moby.h"
@@ -22,12 +25,7 @@ extern char g_coll_hit_normal[], g_collision_hit[];
 extern float g_random_angle_pairs[][2];
 extern void moby_forward_position_call(char *, char *, int);
 extern void moby_get_facing_direction(char *, char *);
-extern void FastVecScale(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
 extern int CollLine(char *, char *, int, char *, int);
-extern int GetCollHitMaterial(void);
-extern int ForceClaimNotice(int, int, int);
 extern float math_random_angle(void), math_random_signed_float_range(float, float);
 extern void level_store_value_pair_us2(int, void (*)(void));
 extern void moby_call_setup_b(void), helper_set_active_flag(void);
@@ -35,19 +33,14 @@ extern int hud_draw_timer(void);
 extern void part_steer_effect_direction(char *, char *, int);
 extern void vec_transform_or_copy(char *, char *), shop_trigger_current_state_effect(char *, char *);
 extern void vec_add_object_direction_scaled(char *, char *, float);
-extern void vec_clear_128(char *);
 extern s32 hero_l00_set_move_state_us2(int, int);
 extern void cam_switch_to_camera_27(char *, char *, char *);
-extern void anim_start_blended(char *, int, int, int);
-extern int PlayMobySound(int, int, char *);
 extern void pad_clamp_stick_to_vars_us2(char *), moby_steer_heading_to_target(char *), moby_move_with_friction(char *), moby_find_nearby_same_kind(char *);
 extern void snd_play_on_threshold_cross(void);
 extern int fast_dec_word_timer(char *), CollideSweptSphere(char *), weapon_get_group(int);
-extern float FastVecLength(char *);
 extern char *part_spawn_blast_effect_moby(char *, char *, char *, float);
-extern void DamageNearbyMobys(char *), table_clear_entry_flag(int), DeleteMoby(char *);
+extern void DamageNearbyMobys(char *), effect_slot_free(int), DeleteMoby(char *);
 extern void gfx_register_final_draw_callback(void (*)(char *), char *), ring_update_if_below_threshold(char *);
-extern void copy_matrix_rotation(char *, char *);
 extern void mat_get_euler_angles(char *, char *);
 extern int moby_transform_point_and_rotation_by_parent(char *, char *, char *, char *, char *, char *);
 extern void euler_rotation_basis(char *, char *), part_queue_ground_shadow(char *, float);
@@ -128,8 +121,8 @@ void spider_bot_update_us2(Moby *spider_bot)
         vec_add_object_direction_scaled(spider_bot->position, vars, 0.003055555745959282f);
         if (CollLine(old_position, spider_bot->position, 2, spider_bot, 0)) {
             char *hit_info = g_collision_hit;
-            char *hit = *(char **)(hit_info + 0x18);
-            if (hit && (hit == player->moby || *(short *)(hit + 0xAA) == 0x907)) break;
+            Moby *hit = *(char **)(hit_info + 0x18);
+            if (hit && (hit == player->moby || hit->oclass == 0x907)) break;
             qcopy(spider_bot->position, hit_info + 0x20);
             vec_clear_128(vars);
             ForceClaimNotice(6, 0, 1);
@@ -252,7 +245,7 @@ void spider_bot_update_us2(Moby *spider_bot)
         if (*(short *)(g_camera_state_ptr[0] + 0x86) == 27) ref_US2_L00_003DEAF8_00();
         g_hud_timer_a_state = 0;
         level_store_value_pair_us2(0, 0);
-        table_clear_entry_flag((int)D_001B27CC_gp);
+        effect_slot_free((int)D_001B27CC_gp);
         DeleteMoby(spider_bot);
         return;
     }

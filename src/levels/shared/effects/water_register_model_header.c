@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
 typedef struct { unsigned int unknown; int data_offset, length, extra; } PackedHeaderCountView;
 extern int gfx_get_packed_header_block_count(const PackedHeaderCountView *);
 extern void water_select_table_slot(void *, int, int);
 extern void STUB_printf(void *, ...);
-extern void raise_kernel_trap(void);
 extern char g_str_water_header_msg[], g_str_water_header_fmt[], g_str_water_header_register[];
 extern char g_str_water_header_count_fmt[], g_str_water_header_register_b[], g_str_water_header_size_fmt[];
 extern void water_set_tag_bits(void *, int);

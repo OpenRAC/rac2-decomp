@@ -3,16 +3,16 @@
 #include "structs/hero.h"
 #include "pvars/sheepinator.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
 extern int g_hero_locked_flag;
 extern float g_sheepinator_target_cone_angle __attribute__((sda)),g_sheepinator_beam_range __attribute__((sda));
 extern char *g_target_l00_list[],*g_hit_l00_result[];
 extern Vec4 g_hero_l00_position;
 extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
 extern int CollLine(void *,void *,int,void *,void *);
-extern char *moby_get_private_value_0(char *);
 extern float fast_arc_tan(float,float),FastDiffRots(float,float),math_fabs(float),FastArcSin(float),IntToFloat(int);
 extern float vec_distance_xy(void *,void *),fast_vec_dist(void *,void *),FastVecDot(void *,void *),FastVecLength(void *);
-extern void vec_build_spherical_offset(void *,float,float,float);
 
 /* Target selection: the nearest visible candidate in front of the player within the aim cone. */
 /* Picks the best enemy for the Sheepinator beam to lock onto and sets the aiming angles toward it. */
@@ -38,7 +38,7 @@ char *sheepinator_find_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
         if(candidate->state==MOBY_FREE) continue;
         if (candidate->state==MOBY_DELETED || candidate->oclass==MOBY_CLASS_SHEEP || candidate->oclass==MOBY_CLASS_DARK_SHEEP) continue;
         { Vec4 *t=&frame.target; pos=(Vec4 *)candidate->position; qcopy(t,pos); }
-        definition=moby_get_private_value_0(candidate);
+        definition=moby_get_target_info(candidate);
         if(!definition || *(unsigned char *)(definition+0xE)==3) continue;
         FastVecScale(&frame.aim,candidate->rot_rows[2],*(float *)(definition+0x10));
         FastVecAdd(&frame.target,&frame.target,&frame.aim);
@@ -73,7 +73,7 @@ char *sheepinator_find_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
         FastVecAdd(&frame.aim,&frame.aim,start);
         angle=fast_vec_dist(&frame.aim,&frame.target);
         angle=FastArcSin(angle/(distance+distance)); angle+=angle;
-        if(g_sheepinator_target_cone_angle*0.017453294f<angle && (definition=moby_get_private_value_0(candidate))!=0) {
+        if(g_sheepinator_target_cone_angle*0.017453294f<angle && (definition=moby_get_target_info(candidate))!=0) {
             radius=IntToFloat((unsigned char)definition[10])*0.125f;
             length=FastArcSin(radius/distance);
             if(radius<distance) { angle-=length; if(angle<0.0f) angle=0.0f; }

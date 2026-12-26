@@ -1,10 +1,8 @@
-#include "names.h"
-/* func_PAL_L09_00427530, the PAL copy of func_L09_00421D60: the same C, where rename func_002A7750 becomes func_002A7820; rename-macro func_L00_002EC248 becomes func_PAL_L00_002ED7E8; scale func_316A68(0, 0xF0); scale func_316A68(0x78, 0xF0); rename func_316A68 becomes func_002A7820; rename func_316958 becomes func_002A7750; rename func_2EA0E0 becomes func_00282948; rename func_2E8450 becomes func_PAL_L00_002ED7E8. */
 #include "common.h"
+/* func_PAL_L09_00427530, the PAL copy of func_L09_00421D60: the same C, where rename func_002A7750 becomes func_002A7820; rename-macro func_L00_002EC248 becomes func_PAL_L00_002ED7E8; scale func_316A68(0, 0xF0); scale func_316A68(0x78, 0xF0); rename func_316A68 becomes func_002A7820; rename func_316958 becomes func_002A7750; rename func_2EA0E0 becomes func_00282948; rename func_2E8450 becomes func_PAL_L00_002ED7E8. */
 #include "pvars/part_periodic_emitter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
 
 extern void dobbo_apply_setting_by_index(char *a0, s32 a1, char *a2, s32 a3);
 

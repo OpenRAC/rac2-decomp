@@ -3,6 +3,7 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
 
 /* The start of the object preview's transition (func_002FF0D8), in a unit of
    its own: it is built with -g, whose line label before the division keeps
@@ -27,10 +28,6 @@ typedef struct {
 extern Transition g_object_preview_state __attribute__((sda));
 extern int g_preview_music_flag SDATA(D_001AD7E4) __attribute__((sda));
 extern int g_preview_timer SDATA(D_001AD7E8) __attribute__((sda));
-extern MusicStreamState g_music_state;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
-extern float IntToFloat(int);
 extern char *part_init_shared_effect_object(int, int);
 
 /* Fills the transition from the preview vectors, asks the voice player for

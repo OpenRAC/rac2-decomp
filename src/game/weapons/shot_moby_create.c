@@ -2,10 +2,10 @@
 #include "pvars/target_seeking_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 
 extern int g_shot_moby_count __attribute__((sda));
-extern void vec_scale_to_length(void *dst, void *src, float scale);
 extern int part_alloc_effect_slot(void *object, void *position, float x, float y, float z);
 extern void func_002A0F48(void *object);
 

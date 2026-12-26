@@ -2,15 +2,14 @@
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "pvars/endako_boss.h"
+#include "game/moby.h"
 
 
 extern u32 func_31CFF8(void *a, void *b, u32 c);
 extern u8 *g_moby_record_base __attribute__((sda));
 extern u8 *g_entity_id_lists[];
-extern s32 moby_handle_request_slot_state(s32);
 extern u8 g_status_flag_b[0x40] __attribute__((sda));
 extern s32 g_object_group_count[] __attribute__((sda));
-extern MusicStreamState g_music_state;
 
 /* Picks the free voice slot the entity asks for, unless the engine is busy
    or already holds that slot. */

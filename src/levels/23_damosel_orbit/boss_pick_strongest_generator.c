@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 /* func_L23_0041B968 is a unit of its own: it reads $gp (hence -g8), and it is built with
    -mno-split-addresses, which keeps the threshold load as one `lwc1 $f2,D_L23_001B13CC` for
    the assembler to expand through $at, as retail has it. Measured on this body:
@@ -24,10 +25,10 @@ void boss_pick_strongest_generator(void) {
     index = -1;
     best = 0.0f;
     for (i = 0; i < 5; i++) {
-        char *m = ((char **)(state + 0x358))[i];
+        Moby *m = ((char **)(state + 0x358))[i];
 
         if (m != 0) {
-            float v = *(float *)(*(char **)(m + 0x68) + 0x20);
+            float v = *(float *)(m->pvars + 0x20);
 
             if (g_mothership_hit_damage_floor < v && best < v) {
                 best = v;

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_L23_0041D0A0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
@@ -12,10 +13,6 @@ extern char *g_mothership_boss_moby __attribute__((sda));
 
 extern int *g_path_lists[];
 
-
-extern float fast_vec_dist(char *, char *);
-
-extern int math_random_int_below(int);
 
 extern int mothership_is_value_not_in_slots(int);
 

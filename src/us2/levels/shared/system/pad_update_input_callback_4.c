@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 
 extern int g_menu_input_flags;
 typedef struct {
@@ -37,7 +37,6 @@ return_value:
 }
 
 extern void SetupGifPaging(int a);
-extern void DoGifPaging(void);
 extern void level_l00_call_module_handler_5(void);
 
 /* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_002C94C8: whether segment a-b crosses polyline D_001F1700[idx]; the
  * nearest crossing is interpolated into c. RAC1's SegmentCrossPolyline
@@ -13,12 +15,6 @@ typedef struct {
 } SegmentPath;
 
 extern SegmentPath *g_path_table[];
-extern void FastVecSub(float *, float *, float *);
-extern float FastVecLength(float *);
-extern void vec_scale_to_length(float *, float *, float);
-extern void vec_clear_128(float *);
-extern void matrix_mul_vec3(float *, float *, float *);
-extern void lerp_vector(float *, float *, float *, float);
 
 /* Finds the first crossing, seen from above, of the segment from start to end with path
    path_index. Writes the crossing to hit_point (probably end when there is none) and returns 1

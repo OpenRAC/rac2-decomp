@@ -4,11 +4,10 @@
 #include "structs/effect_slot.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
+#include "game/collision.h"
 
 
 /* Which way is up at a position (assumed: it also gives the direction of gravity). */
-extern void gravity_get_up_direction(void *position, void *out, int mode);
 
 /* Takes the first free effect slot for an owner and keeps the up direction at a position in it, or at the owner's own
    when position is 0. Returns the slot's index, or -1 when all are used. */

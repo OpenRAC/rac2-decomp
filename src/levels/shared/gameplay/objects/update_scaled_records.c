@@ -1,7 +1,6 @@
 #include "common.h"
+#include "vector_math.h"
 
-extern f32 IntToFloat(int);
-extern s32 FloatToInt(f32);
 extern void gfx_l00_draw_ribbon_with_halo(void *, int, int, int, f32, f32, f32);
 extern void gfx_l00_draw_billboard_flare(void *);
 

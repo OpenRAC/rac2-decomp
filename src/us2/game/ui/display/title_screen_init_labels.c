@@ -1,16 +1,14 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
+#include "game/particles.h"
+#include "game/text.h"
 
 /* func_PAL_0033C448, the PAL copy of func_0033A520: the same C, where the
  * fields at 0x1F8-0x204 move to 0x208-0x214 and func_003369A8 becomes
  * func_PAL_00338688. */
 typedef struct { float x, y, width, height; } TitlePosition;
-extern void icon_init(void *, void *, void *);
-extern void widget_set_scale(void *, float, float, float, float);
-extern int *widget_get_colors(void *);
 extern void label_init_us2(void *, void *, void *);
-extern int *ui_use_cell(int, int);
-extern void *pool_alloc_cell(void *);
 extern char g_circle_menu_icon_data[];
 extern float g_hud_scale __attribute__((sda));
 /* Sets up the title screen's icon sprite and its label text, placing the icon at a screen position scaled by the HUD scale. */

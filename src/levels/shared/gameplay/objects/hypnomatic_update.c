@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/hoverbomb_gun.h"
 #include "pvars/moving_effect.h"
 #include "pvars/tracked.h"
@@ -6,6 +7,15 @@
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/ui.h"
+#include "game/collision.h"
+#include "game/audio.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SparkDrawVars {
@@ -13,24 +23,11 @@ typedef struct SparkDrawVars {
     /* 0x4C */ f32 unk_4C;
 } SparkDrawVars;
 
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void euler_rotation_basis(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void shop_trigger_current_state_effect(void *, void *);
-extern float FastVecLength(void *);
-extern void mat_build_rotation_toward_vector(void *, void *, void *, int, float);
-extern int coll_test_point(void *, int, void *, float);
 extern char *g_hit_l00_result;
 extern char g_collision_position[];
 typedef struct { float x, y, z; int unused; float position[4]; } EffectLightRecord;
 extern EffectLightRecord g_light_table[];
-extern float FastVecDot(void *, void *);
-extern void reflect_vector(void *, void *, void *);
 extern void part_l00_spawn_spark_burst_2(float *, float *, int, int);
-extern int PlayMobySound(int, int, void *);
 extern void spark_spawn_orbit(Moby *, char *);
 
 extern float func_802EE7A8_1(float x, float y);
@@ -109,7 +106,6 @@ extern float func_002A7878_2(float a, float b);
 
 extern unsigned int func_002A7820_1(int a, int b);
 
-extern void vec_random_direction(char *p, float a, float b);
 
 extern char *SpawnSpinningSparkParticle(float fa, float fb, float fc, float fd, char *p, int z,
                      char *local, unsigned int v, int one);
@@ -121,7 +117,6 @@ void hypnomatic_update(AnalysisOwner *owner)
     target_lock_on_update(owner, owner->context_68);
 }
 
-extern void flyer_alert_group(char *);
 
 /* Calls the measured callee with the object it was given. OpenRAC: the decompilation's
    (void) left a0 unset; the console's a0 still held the moby, the host's held anything. */
@@ -200,12 +195,6 @@ char *spark_move_projectile(Moby *moby)
     return hit;
 }
 
-extern void VU1_addGSregister(unsigned int reg, unsigned long value);
-
-extern float math_random_angle(void);
-
-extern void gfx_draw_billboard_quad(char *a, int b, unsigned int c, int d, float e, float f,
-                          float g);
 
 extern void effect_draw_slot_sprites(char *a0);
 
@@ -244,22 +233,16 @@ void spark_draw_projectile(Moby *moby)
 }
 
 extern int g_spark_slot_records[];
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern void vec_clear_128(void *);
-extern char *moby_get_private_value_0(char *);
-extern void moby_forward_position_call(char *, void *, int);
-extern void FastVecScale(void *, void *, float);
 
 /* Claims the first free one of the thirty 0xA0-byte records at D_L00_0023DDA0 for self:
    counts it in self's data, copies self's position, draws three triples from the ranges
    below, stores count, target and the timer, and starts it at target (offset through
    func_L00_003252A8 when func_002AB1F0 finds target's info). */
-void spark_spawn_orbiting_record(Moby *self, char *target, int count)
+void spark_spawn_orbiting_record(Moby *self, Moby *target, int count)
 {
     char *pool = (char *)g_spark_slot_records;
     char *position = self->position;
-    char *target_position = target + 0x10;
+    char *target_position = target->position;
     MovingEffectVars *data = self->pvars;
     char *p;
     char *info;
@@ -305,11 +288,11 @@ void spark_spawn_orbiting_record(Moby *self, char *target, int count)
             *(char **)(p + 0x90) = target;
             *(int *)(p + 0x9C) = 0;
             *(int *)(p + 0x88) = 20;
-            info = moby_get_private_value_0(target);
+            info = moby_get_target_info(target);
             if (info) {
                 moby_forward_position_call(target, v, 1);
                 FastVecScale(v, v, *(float *)(info + 0x10));
-                FastVecAdd(p + 0x30, v, target + 0x10);
+                FastVecAdd(p + 0x30, v, target->position);
             } else {
                 qcopy(p + 0x30, target_position);
             }
@@ -456,11 +439,7 @@ extern char g_unused_data_buffer[];
    loop test is `sltu` here against retail's `slt`, and the base is derived from the end
    pointer instead of being materialised on its own. */
 
-extern int math_random_int_below(int);
 extern int func_001163B0(void);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int FloatToInt(float);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 
 /* Emits count pairs of sparks at position, moving along direction turned by a random rotation;
@@ -475,7 +454,7 @@ void part_l00_spawn_spark_burst_2(float *position, float *direction, int count, 
     float *saved;
     float scale;
     int spin;
-    char *particle;
+    Particle *particle;
     int i;
 
     for (i = 0; i < count; i++) {
@@ -502,20 +481,20 @@ void part_l00_spawn_spark_burst_2(float *position, float *direction, int count, 
             particle = part_spawn_ground_effect(position, 60, scale * 0.1f, scale, color | 0x4F000000, 0,
                                      spin, velocity, 1, 0.002f);
             if (particle)
-                particle[9] = FloatToInt(4.0f) + 112;
+                particle->draw_range = FloatToInt(4.0f) + 112;
             particle = part_spawn_ground_effect(position, 60, scale * 0.07f, scale * 0.7f, 0x7FFFFFFF, 1,
                                      -spin, velocity, 1, 0.002f);
             if (particle)
-                particle[9] = FloatToInt(4.0f) + 112;
+                particle->draw_range = FloatToInt(4.0f) + 112;
         } else {
             particle = part_spawn_ground_effect(position, 60, scale * 0.1f, scale, color | 0x4F000000, 0,
                                      spin, velocity, 1, 0.002f);
             if (particle)
-                particle[9] = FloatToInt(4.0f) + 112;
+                particle->draw_range = FloatToInt(4.0f) + 112;
             particle = part_spawn_ground_effect(position, 60, scale * 0.07f, scale * 0.7f, 0x7FFFFFFF, 1,
                                      -spin, velocity, 1, 0.002f);
             if (particle)
-                particle[9] = FloatToInt(4.0f) + 112;
+                particle->draw_range = FloatToInt(4.0f) + 112;
         }
     }
 }
@@ -553,17 +532,11 @@ unsigned int moby_get_vars_state_word(Moby *moby)
     return value;
 }
 
-extern float vec_get_heading_angle(char *a0, float *src, char *third);
 
 /* The four floats are declared before the two other arguments, which sets the order this caller
    evaluates them in (the registers are the same either way). */
 extern float math_approach_target_with_direction_mode(void *out, float f12, float f13, float f14, float f15, char *in, int a2);
 
-extern void euler_rotation_basis(void *out, void *in);
-
-extern void multiply_matrix3x3(char *a0, char *a1, void *a2);
-
-extern float math_fabs(float f);
 
 /* Copies the caller's 16-byte block into a stack scratch area, runs the three-argument starter on
    it, then fills the scratch area's upper half from the state block's 0xB4 float and the pair

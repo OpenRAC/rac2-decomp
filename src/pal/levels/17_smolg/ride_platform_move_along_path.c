@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/ride_platform.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -14,20 +17,8 @@ extern float g_platform_yaw_rate __attribute__((sda));
 extern float g_platform_turn_rate __attribute__((sda));
 extern float g_platform_turn_scale __attribute__((sda));
 extern unsigned char g_platform_l17_sound_flag_2[];
-extern SoundVoices g_sound_state;
-extern void FastVecSub(void *,void *,void *);
-extern float FastVecLength(void *);
-extern float fast_vec_dist(void *,void *);
-extern float vec_length_xy(void *);
-extern float ApproachValue(void *,float,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern float fast_arc_tan(float,float);
 extern float math_approach_target_with_direction_mode(void *,float,void *,int,float,float,float);
 extern float func_002AAA00_yaw(void *,float,void *,float,float,float,int) __asm__("func_002AAA00");
-extern int snd_is_voice_playing_for_owner(void *,int);
-extern int snd_play_from_class_bank(int,int,void *,int);
-extern void snd_stop_voice(int);
 
 /* Moves along the selected path, turns smoothly, and manages its movement sound. */
 int ride_platform_move_along_path_pal(Moby *object,int path_index,int *sound)
@@ -116,8 +107,6 @@ extern float g_platform_bob_period __attribute__((sda));
 extern float g_platform_sway_amplitude __attribute__((sda));
 extern float g_platform_sway_period __attribute__((sda));
 extern float g_platform_tilt_period __attribute__((sda));
-extern void math_update_wrapped_angle_offset(char *, char *, char *, float, float, float);
-extern void moby_scale_owner_words_by_angles(char *, char *, char *, float, float, float);
 
 /* Re-aims one record's two angle pairs from the level's shared angle words: the 0x118/0x11C
    pair takes 0.000290888245f (arcseconds to radians) times the shared 0x1B0330 word, with the
@@ -128,14 +117,14 @@ void platform_update_bob_sway_pal(Moby *self)
     RidePlatformVars *state = self->pvars;
 
     if (self->state == 3) {
-        math_update_wrapped_angle_offset(self, &state->bob_phase, &state->bob_offset, g_platform_bob_amplitude,
+        moby_bob(self, &state->bob_phase, &state->bob_offset, g_platform_bob_amplitude,
                       g_platform_bob_period * 0.0003490659f,
                       state->base_height);
     } else {
-        math_update_wrapped_angle_offset(self, &state->bob_phase, &state->bob_offset, g_platform_bob_amplitude,
+        moby_bob(self, &state->bob_phase, &state->bob_offset, g_platform_bob_amplitude,
                       g_platform_bob_period * 0.0003490659f, -1.0f);
     }
-    moby_scale_owner_words_by_angles(self, &state->roll_phase, &state->pitch_phase, g_platform_sway_amplitude,
+    moby_wobble(self, &state->wobble_phase, &state->wobble_turn, g_platform_sway_amplitude,
                   g_platform_sway_period * 0.0003490659f,
                   g_platform_tilt_period * 0.0003490659f);
 }

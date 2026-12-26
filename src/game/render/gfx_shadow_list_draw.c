@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/render.h"
 
 typedef struct {
     int count, flags;
@@ -18,7 +19,6 @@ extern RenderDFBB0 *gfx_shadow_process_record(RenderDFBB0 *);
 extern void shadow_set_volume_bounds(float *, float *);
 extern void shadow_draw_outline_batch(int, void *, int);
 extern void gfx_shadow_submit_packet(int, int, int);
-extern void VU1_addGSregister(int, long);
 extern void gfx_shadow_buffer_color_fill_draw(long);
 
 /* Draws all shadows in the list: for each group it sets up the direction, builds each shadow and draws it, then resets the drawing state. */

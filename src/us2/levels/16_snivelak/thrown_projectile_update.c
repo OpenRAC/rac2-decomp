@@ -1,7 +1,13 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -28,43 +34,20 @@ typedef struct BouncingL08ProjectileUpdateVars {
 } BouncingL08ProjectileUpdateVars;
 
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
-extern u8 g_item_slot_to_record[];
 extern int g_thrown_l08_ignored_update_func __attribute__((sda));
 extern int g_thrown_l08_ripple_patches __attribute__((sda)), g_thrown_l08_ripple_patch_count __attribute__((sda));
 extern Collision g_thrown_l08_coll_result;
 extern WeaponRow g_thrown_l08_weapon_table[];
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void shop_trigger_current_state_effect(void *, void *);
-extern void vec_add_object_direction_scaled(void *, void *, float);
 extern void ref_L08_0039DBE8_06(void *);
-extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int GetCollHitMaterial(void);
 extern void RippleDisturb(int, int, int, float, float, float, float);
-extern void vec_clear_128(void *);
-extern char *moby_spawn_scaled_effect(void *, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern void *part_spawn_water_drop(void *, void *, int, int);
-extern void reflect_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int fast_dec_word_timer(char *);
-extern void table_clear_entry_flag(int);
 extern void ref_L08_0039DBE8_05(void *, void *, void *);
-extern void FastVecAdd(char *, char *, char *);
 extern u8 g_font_print_data[];
 extern u8 g_screen_update_index;
 extern u8 *g_moby_array __attribute__((sda));
 extern u8 *g_moby_array_end __attribute__((sda));
 extern u8 *g_moby_array __attribute__((sda));
 extern u32 g_moby_l08_group_lists[];
-extern float FastCos(float);
-extern float FastSin(float);
 extern WeaponRow g_bouncing_l08_weapon_table[];
 extern Collision g_bouncing_l08_coll_result;
 
@@ -138,14 +121,15 @@ void thrown_l08_projectile_update_us2(Moby *moby) {
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Collision *collision = &g_thrown_l08_coll_result;
-            char *hit, *model;
+            Moby *model;
+            Moby *hit;
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != 0xC0) || vars->timer <= 0x121) {
+                if ((hit != g_hero.moby && hit->oclass != 0xC0) || vars->timer <= 0x121) {
                     reread = &g_thrown_l08_coll_result;
                     model = reread->hit;
-                    if (*(int *)(model + 0x64) != g_thrown_l08_ignored_update_func || *(short *)(model + 0xAA) == 0x336) {
+                    if (((int)model->update) != g_thrown_l08_ignored_update_func || model->oclass == 0x336) {
                         moby->command = 1;
                         qcopy(moby->position, &reread->point);
                         reflect_vector(&frame.velocity, vars, &reread->normal);
@@ -168,7 +152,7 @@ void thrown_l08_projectile_update_us2(Moby *moby) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
     if (moby->command) {
-        table_clear_entry_flag(vars->unk_1C);
+        effect_slot_free(vars->unk_1C);
         ref_L08_0039DBE8_05(moby, &frame.velocity, &frame.normal);
     }
 }
@@ -179,8 +163,6 @@ extern int g_bouncing_l08_ignored_update_func __attribute__((sda));
 extern void ref_L08_0039E000_03(void *);
 extern void ref_L08_0039E000_04(void *, void *, void *);
 extern void ref_L08_0039E000_05(void *, void *, void *);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecScale(void *, void *, float);
 
 /* Bouncing projectile (USA v2.00): bounces off surfaces, losing speed each time, and explodes
    when it hits the hero or runs out of lifetime. */
@@ -191,7 +173,7 @@ void bouncing_l08_projectile_update_us2(Moby *moby) {
     } frame;
     BouncingL08ProjectileUpdateVars *vars = moby->pvars;
     char *position = moby->position;
-    char *hit;
+    Moby *hit;
     Collision *collision;
 
     frame.velocity.q = 0;
@@ -222,11 +204,11 @@ void bouncing_l08_projectile_update_us2(Moby *moby) {
         hit = collision->hit;
         if (hit) {
             Collision *reread;
-            char *model;
-            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != 0xC0) || vars->timer < 0x122) {
+            Moby *model;
+            if ((hit != g_hero.moby && hit->oclass != 0xC0) || vars->timer < 0x122) {
                 reread = &g_bouncing_l08_coll_result;
                 model = reread->hit;
-                if (*(int *)(model + 0x64) != g_bouncing_l08_ignored_update_func || *(short *)(model + 0xAA) == 0x336) {
+                if (((int)model->update) != g_bouncing_l08_ignored_update_func || model->oclass == 0x336) {
                     moby->command = 1;
                     {
                         void *source = &reread->point;
@@ -253,7 +235,7 @@ void bouncing_l08_projectile_update_us2(Moby *moby) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
     if (moby->command) {
-        table_clear_entry_flag(vars->unk_1C);
+        effect_slot_free(vars->unk_1C);
         if (vars->unk_14 < 20)
             ref_L08_0039E000_04(moby, &frame.velocity, &frame.normal);
         else

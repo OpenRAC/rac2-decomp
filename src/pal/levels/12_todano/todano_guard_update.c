@@ -2,6 +2,12 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/collision.h"
 
 /* func_PAL_L12_0041A100, the PAL copy of func_L12_00415128: the same C, with its eleven
    timers and thresholds scaled to 50 Hz (f300 < 5 becomes < 4), the sweep step at 6/5 and
@@ -105,36 +111,11 @@ extern char g_str_guard_alarm_debug[];
 extern char g_str_guard_debug_b[];
 
 extern void STUB_printf(const char *, ...);
-extern int moby_fuse_linked_objects(void *, void *, void *, void *, int);
-extern float vec_distance_xy(void *, void *);
-extern float FastSin(float);
-extern float fast_arc_tan(float, float);
-extern float IntToFloat(int);
-extern void set_moby_color(void *, int, int, int);
-extern void get_moby_color(void *, s32 *, s32 *, s32 *);
-extern void SetDeathBits(void *, int, int);
-extern int math_random_int_below(int);
-extern float math_wrap_angle_to_pi(float);
-extern void SpawnExplosionEffects(void *o, void *a, void *b, f32 f0, f32 f1, s32 i0, s32 i1, s32 i2,
-                          f32 f2, f32 f3, f32 f4, f32 f5, s32 i3, f32 f6, s32 i4, s32 i5, s32 i6,
-                          s32 i7, s32 i8);
-extern s32 moby_dispatch_action_by_kind(void *, void *);
-extern s32 part_spawn_damage_debris(void *, void *, void *);
-extern int flag_set_second_pending(void *);
-extern int coll_point_inside_region(void *, int);
-extern int moby_step_at_own_position_factor(void *, float);
 extern int func_001163B0(void);
 extern s32 FastDecTimer(s16 *);
-extern float FastAddRotations(float, float);
-extern float FastDiffRots(float, float);
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_range(int, int);
 extern void shared_counter_release(void *);
 extern void shared_counter_acquire(void *);
-extern void moby_destroy_linked(void *);
 extern int enemy_walk_to_next_path_point(void *, int);
-extern s32 enemy_select_path(void *, int, int);
 extern void guard_clear_hit_value(void *);
 extern void guard_restore_hit_value(void *);
 extern void guard_switch_animation(void *, int, int, int);
@@ -190,7 +171,7 @@ void todano_guard_update_pal(Moby *moby)
         moby->update_dist = vars->f31E;
 
     if (vars->f314 != -1 && moby->behavior == 0) {
-        if (coll_point_inside_region(&g_hero.motion, vars->f314) == 0) {
+        if (coll_point_inside_region(g_hero.motion.pos, vars->f314) == 0) {
             if (vars->f31D == 0)
                 vars->f31C = -1;
             else

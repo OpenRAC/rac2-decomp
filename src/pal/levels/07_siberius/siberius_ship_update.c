@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "vector_math.h"
+
 #include "structs/music.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -47,27 +52,9 @@ extern void ship_run_sequence_events_pal(void *);
 extern void ship_update_attached_parts_pal(void *);
 extern void boss_enter_second_phase_pal(void *);
 extern void moby_build_matrix(void *);
-extern void object_copy_vector_to_selected(void *);
-extern void cam_set_state_rotation(void *);
-extern void moby_set_state(void *, int, int);
-extern int PlayMobySound(int, int, void *);
-extern int flag_set_first_pending(void *);
 extern float math_approach_target_with_direction_mode(void *, void *, float, float, float, float, int);
-extern void timer_start_countdown(int, float);
 extern void load_scene_chunk_pal(int, int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
-extern s32 snd_resume_music_stream(void);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern float math_lerp_float(float, float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_fabs(float);
-extern void euler_rotation_basis(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float ApproachValue(void *, float, float);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(void *, void *);
-extern float FastAddRotations(float, float);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 extern int g_ship_update_pending_flag __attribute__((sda));
 extern int g_cutscene_l07_active_flag NOT_SDA;
 extern int g_ship_update_done_flag;
@@ -75,7 +62,6 @@ extern u8 g_moby_update_inhibit_flag;
 extern int g_current_map_index;
 extern u8 g_moby_group_flags[][16];
 extern float g_ship_fade_amount;
-extern MusicStreamState g_music_state;
 extern int g_ship_hit_flag NOT_SDA;
 extern CameraObject g_hero_l07_state_block;
 extern float g_hero_position_block[4];
@@ -238,7 +224,7 @@ void siberius_ship_update_pal(Moby *moby)
             *(float *)((u8 *)vars + 0x15B4 + i * 0x20) = FastAddRotations(*(float *)((u8 *)vars + 0x15B4 + i * 0x20), wheel_spin);
 
         FastVecSub(&delta, moby->position, &position);
-        mat_combine_and_store((u8 *)vars + 0x20, &delta, &rotation, moby->rot);
+        moby_ride_from_poses((u8 *)vars + 0x20, &delta, &rotation, moby->rot);
         break;
     }
 }

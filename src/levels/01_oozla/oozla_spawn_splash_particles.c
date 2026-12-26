@@ -1,16 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/moby.h"
+#include "game/particles.h"
 extern float g_ground_probe_height __attribute__((sda));
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void *moby_spawn_scaled_effect(void *, float);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern void *part_spawn_ripple(void *, void *, int, float, float);
-extern void *part_spawn_water_drop(void *, void *, int, int);
 /* Makes a water splash at the object: a few big ripples and many small droplets that fly up. */
 void OozlaSpawnSplashParticles(Moby *object)
 {

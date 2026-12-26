@@ -4,6 +4,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
 /* Spawns moby 0x5DA as a projectile fired by owner, aimed at target when there is one. */
 
@@ -29,26 +33,13 @@ typedef struct {
 } TargetState;
 
 
-
-
 extern Moby *CreateMoby(int);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void math_compute_aim_direction(void *, void *, float, float, float);
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float), math_random_angle(void);
-extern void gravity_get_up_direction(void *, void *, int);
-extern TargetState *moby_get_private_value_0(void *);
-extern int FloatToInt(float);
 extern int CollLine(void *, void *, int, void *, int);
 extern void moby_transform_offset_to_world(void *, void *);
 extern void func_002A0F48(void *), AddMobyToIndexList(void *, void *, int);
 extern int part_alloc_effect_slot(void *, int, float, float, float);
 
-extern WeaponRow g_weapon_l00_table[];
 extern int g_projectile_slot_index __attribute__((sda));
 extern unsigned char g_targeted_weapon_index NOT_SDA;
 extern int g_hero_locked_flag[] __attribute__((sda));
@@ -141,7 +132,7 @@ Moby *projectile_spawn_targeted_pal(Moby *owner, char *pos, Moby *target, char *
         }
 
         if (target) {
-            TargetState *state = moby_get_private_value_0(target);
+            TargetState *state = moby_get_target_info(target);
             if (state) {
                 state->flags |= 0x80;
                 if (state->kind)

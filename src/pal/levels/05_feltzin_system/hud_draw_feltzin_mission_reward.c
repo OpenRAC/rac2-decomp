@@ -1,4 +1,7 @@
 #include "common.h"
+#include "game/text.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* func_PAL_L05_004259FC: the PAL copy of v2.00's func_US2_L05_00421F7C
  * (src/us2/levels/05_feltzin_system/hud_draw_feltzin_mission_reward.c), the Feltzin System copy of the HUD panel
@@ -16,16 +19,8 @@ extern s32 g_feltzin_selected_entry __attribute__((sda));
 extern s32 g_feltzin_challenge_data[] SDATA(D_L05_001B1350);
 extern s32 g_feltzin_reward_table[][3] SDATA(D_L05_001B13F8);
 
-extern f32 IntToFloat(s32);
-extern s32 FloatToInt(f32);
-extern void *image_table_find(void *, s32);
-extern void gfx_draw_scaled_object(void *, f32, f32, s32, f32, f32);
-extern char *GetLocalizedString(s32);
 extern s32 sprintf(char *, char *, ...);
 extern s32 func_001157AC(char *);
-extern s32 text_draw_centered_medium(s32, s32, u64, char *, s32);
-extern s32 text_print_wrapped_default(s32, s32, s32, s32, u64, u8 *, s32);
-extern void text_draw_medium(s32, s32, u64, char *, s32);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)

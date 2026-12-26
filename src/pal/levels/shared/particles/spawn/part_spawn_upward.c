@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 typedef struct ParticleSettings {
     void *color_range;
@@ -12,13 +13,6 @@ typedef struct ParticleSettings {
 } ParticleSettings;
 extern f32 g_upward_particle_offset[4] __attribute__((sda));
 extern ParticleSettings g_upward_particle_settings __attribute__((sda));
-extern s32 math_random_int_below(s32);
-extern s32 math_random_int_range(s32, s32);
-extern f32 math_random_float_range(f32, f32);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void vec_add_random_offset(f32 *, f32);
 extern void *enemy_spawn_record(void *, void *, void *, void *, int);
 
 /* Spawns a few upward-moving particles from the object's transformed effect point. */

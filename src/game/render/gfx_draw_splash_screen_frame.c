@@ -2,6 +2,10 @@
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/text.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TargetSeekerVars {
@@ -28,20 +32,14 @@ typedef struct {
 extern MarkerStateView g_marker_state;
 extern Vec4f g_camera_eye_state;
 extern int g_reticle_screen_params[] __attribute__((sda));
-extern float fast_vec_dist(Vec4f *, Vec4f *);
-extern float IntToFloat(int);
 extern void gfx_project_world_point_to_screen(Vec4f *, Vec4f *);
 extern long GetEffectTextureDescriptor(int);
-extern float math_fabs(float);
-extern int FloatToInt(float);
 extern void DrawTexturedQuad(int x, int y, int width, int height,
                         int u, int v, int uw, int vh, long colour, long texture);
 
 
-extern void cam_switch_active(char *);
 extern int Camera_ActivationCheckPriority(char *, char *);
 extern int func_002A6640(void *, float *, int *);
-extern int FloatToInt(float);
 
 /* Family 34e74db3063e7a24 — 108 bytes, 2 placements (18_damosel, 6_notak).
    Same shape as be569dc253cd5555: walk the resident function-pointer table at
@@ -52,14 +50,10 @@ extern int g_delayed_call_count __attribute__((sda));
 
 extern void (*g_delayed_call_list[])(void);
 
-extern float math_fabs(float t);
 
 extern float func_00283BE0_3(float, float);
 
 extern float func_00282C48_5(float);
-
-extern float FastAddRotations(float, float);
-
 
 
 typedef struct {u8 prefix[0x190];u8 *object;} NativeObjectRefView;
@@ -103,7 +97,6 @@ extern char Fdb046c5d_D_001BAFC0[];
 extern char g_loader_memory[];
 extern int g_vram_display_address[] __attribute__((sda));
 extern int fast_decompress(int, void *);
-extern void FlushCache(int);
 extern void gfx_reset_packet_buffer(void);
 extern long long tex_upload_blocks_return_setup(void *, int, int, int);
 extern void gfx_write_clear_color_packets(void);
@@ -117,7 +110,6 @@ extern int sceGsSyncV(int);
 /* func_0026EA00 is in 0026EA00-splash.c. */
 
 extern void gfx_install_dma_handlers(void);
-extern void SetBackgroundColor(int, int, int);
 extern void gfx_append_draw_list_header(void);
 extern void gfx_append_draw_list_buffer_tag(int);
 extern void gfx_remove_dma_handlers(void);
@@ -147,8 +139,6 @@ void gfx_draw_splash_screen_frame(int arg)
     gfx_remove_dma_handlers();
 }
 
-
-extern int math_random_int_below(int);
 
 /* Picks a random order of the numbers 0, 1 and 2 and stores it in the three outputs. */
 void math_shuffle_three_indices(int *first, int *second, int *third) {
@@ -404,7 +394,6 @@ void stub_empty_31(void)
 /* func_0026F810 is in 0026EA00-actuator.c (jump table and float pool). */
 
 
-extern void FlushCache(int);
 extern int gfx_wait_paths_idle(int, int);
 
 /* Uploads a PIF image (header arg0, CLUT at +0x20 of 0x200 bytes when +0x14 is set, else
@@ -439,7 +428,6 @@ typedef struct {
 } PifHeader;
 
 extern void FastMemSet(void *, int, int);
-extern int log2dim(int);
 extern int func_00126288(GsLoadImage *, short, short, short, short, short, short, short);
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
 
@@ -493,7 +481,6 @@ extern Table g_copy_setup_data;
 extern char g_setup_entry_buffer[];
 extern int g_pif_vram_address __attribute__((sda));
 extern unsigned long long g_disc_table_pif_word __attribute__((sda));
-extern int load_read_disc_with_pause(char *, int, int);
 extern void LoadPifAsPSMT8H(char *, unsigned long long *, int, int);
 
 /* Loads the PIF image from the disc table and saves its texture setting for later use. */
@@ -529,12 +516,8 @@ typedef struct {
 extern Aim g_active_camera;
 extern float g_fov_tangent[];
 extern float math_step_spring_damper_stored(char *, float, float, float, float, float);
-extern float FastSin(float);
-extern float FastCos(float);
 extern float math_cosine_blend(float, float, float);
-extern float IntToFloat(int);
 extern int FastDecTimer(void *);
-extern void UpdateViewContext(void);
 
 /* Updates the camera field of view change each frame and recomputes the zoom value. */
 void cam_update_fov_transition(void) {
@@ -603,7 +586,7 @@ extern char g_camera_records[];
    0xA0-byte records that starts at 0x1B5750, and returns it; returns 0 once
    the table is exhausted.  The end of the table is held in an int so that the
    comparison is the signed one the retail does (slt, not sltu). */
-char *moby_find_record_by_handle_id(int recordId)
+char *cam_find_record(int recordId)
 {
     char *record = g_camera_records;
     int limit = (int)record + 0x1E00;
@@ -731,12 +714,7 @@ void moby_call_handler_fourth(char *object) {
 }
 
 
-extern void FastVecSub(float *dst, float *a, float *b);
-extern float FastVecDot(float *a, float *b);
-extern float FastVecLength(float *a);
-extern void vec_scale_to_length(float *dst, float *a, float len);
 extern float FastArcSin(float x);
-extern void math_apply_axis_rotation_to_quat(float *dst, float *vec, float *axis, float angle);
 
 /* The angles of a target seen from a camera: the difference of the two points is
    split along the axis and across it, the yaw of the first direction around the
@@ -948,12 +926,6 @@ void DrawLensFlare(void)
 }
 
 
-
-
-
-
-
-
 /* Blends the fog preset between the two colours and depth ranges of the camera environment
    region the position falls in (rac1's camera_switch_and_update twin). */
 typedef struct {
@@ -981,7 +953,6 @@ extern CameraEnvironmentRegion g_camera_env_regions[];
 #endif
 extern FogPresetView g_fog_color MACRO_ADDR;
 extern int func_002A6640(void *, float *, int *);
-extern int FloatToInt(float);
 
 /* Arithmetic follows RAC1's update_camera_environment_from_regions,
    src/game/effects.c (Lombyte/OpenRAC, GPL-3.0). */

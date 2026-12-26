@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/moby.h"
 extern s32 ref_L16_0041EBE8_00(s8 *);
 extern void ref_L16_0041EBE8_01(s8 *, s32, s32);

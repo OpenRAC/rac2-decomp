@@ -1,16 +1,9 @@
-#include "ps2_hw.h"
-#include "names.h"
-#include "include_asm.h"
-
-typedef int s32;
-
-typedef unsigned char u8;
+#include "common.h"
 
 extern s32 sceCdRead(s32, s32, u8 *, u8 *);
 
 extern s32 sceCdSyncS(s32);
 
-typedef unsigned int u32;
 
 extern s32 DIntr(void);
 

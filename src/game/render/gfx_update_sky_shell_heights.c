@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/render.h"
 
 
 /* the two ten-entry tables: the source heights and the scaled copy the pointer is aimed at */
@@ -21,13 +24,6 @@ extern char *g_sky_shell_definition MACRO_ADDR;
 
 extern float g_view_matrix[] MACRO_ADDR;
 
-extern float FastVecDot(void *, void *);
-
-extern void set_identity_matrix(void *);
-
-extern void cam_update_view_rotation(s32);
-
-extern void gfx_process_view_entry(s32);
 
 /* scales the ten heights by the negated projection of the reference axis, then runs the
    per-entry pass (entries past the tenth only get the overflow block) */

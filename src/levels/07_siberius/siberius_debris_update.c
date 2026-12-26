@@ -2,20 +2,14 @@
 #include "pvars/siberius_debris.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/audio.h"
 
-extern void euler_rotation_basis(u8 *, u8 *);
-extern void FastVecAdd(u8 *, u8 *, u8 *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecLength(void *);
-extern float math_random_float_range(float, float);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
-extern void moby_compute_local_point(void *, void *, float, float, float);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
-extern int PlayMobySound(int, int, void *);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
-extern void DeleteMoby(void *);
 
 /* Updates a falling Siberius debris piece (moby class 4776): it drifts down, hurts what it touches, then bursts into an effect and disappears. */
 void siberius_debris_update(Moby *moby)

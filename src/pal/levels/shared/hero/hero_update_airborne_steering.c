@@ -1,31 +1,17 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
 
 /* func_PAL_L00_002B6B38, the PAL copy of func_L00_002B6BC8: the same C, where speeds become x6/5,
    accelerations x36/25 and frame counts x5/6 for 50 Hz. */
 
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void vec_scale_to_length(float *, float *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float fast_subtract_rotations(float, float);
-extern float FastDiffRots(float, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int GetCollHitMaterial(void);
-extern float ApproachValue(float *, float, float);
-extern void hero_start_pose_offset(float, float, float);
-extern void hero_resolve_stick_direction(int, float);
-extern void hero_steer_heading(int, float, float, float);
-extern void hero_approach_speed(float, float);
-extern void BuildOffsetVectorPair(void *, void *, int, float, float);
-extern void hero_build_move_impulse(float, float);
-extern void ApproachHeroVelocity(float);
 extern void cam_offset_point_by_side_direction(void *, void *, float);
-extern float cam_get_view_space_vector_length(void *);
-extern void cam_set_view_space_height(void *, void *, float);
 extern void cam_set_view_space_vector_length(void *, void *, float);
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;

@@ -1,14 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/breakable_debris4483.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_below(int);
-extern void FastVecAdd(void *, void *, void *);
 extern void part_spawn_spinning_effect_record_pal(void *, void *, int, float, float);
 extern float g_facing_speed_a_min __attribute__((sda));
 extern float g_facing_speed_a_max __attribute__((sda));
@@ -62,18 +58,9 @@ void part_emit_facing_pal(Moby *moby) {
     }
 }
 
-extern void moby_set_state(char *, int, int);
-extern float math_random_float_range(float,float);
-extern char *moby_get_hit(char *,int,int);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void DeleteMoby(char *);
 extern void *part_spawn_object_following_effect(void *,void *,unsigned int,int,int,int,int,int,float,float);
 extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,int,int,int,int,int,int,int);
 extern void part_spawn_scaled_bolts_pal(char *,int,float);
-extern void moby_compute_local_point(char *,void *,float,float,float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
 extern void part_spawn_glow_fade_effects_pal(char *,void *,int,float,int,void *,float,unsigned int,float,float,int);
@@ -88,7 +75,7 @@ void breakable_l06_debris_update_pal(Moby *obj)
 {
     float pos[4], a[4], b[4], c[4];
     BreakableDebris4483Vars *vars = obj->pvars;
-    char *hit;
+    Moby *hit;
     int state = obj->state;
     int i;
 
@@ -106,8 +93,8 @@ void breakable_l06_debris_update_pal(Moby *obj)
         if (hit && !vars->unbreakable) {
             *(VecQuad *)a = 0;
             a[1] = a[0] = 3.0f;
-            *(float *)(hit + 0x18) = 0.75f;
-            FastVecScale(b, hit + 0x10, math_random_float_range(6.0f, 8.0f));
+            hit->position[2] = 0.75f;
+            FastVecScale(b, hit->position, math_random_float_range(6.0f, 8.0f));
             qcopy(c, b);
             FastVecSub(b, b, a);
             FastVecAdd(c, c, a);

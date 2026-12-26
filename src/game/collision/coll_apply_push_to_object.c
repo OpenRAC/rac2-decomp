@@ -1,8 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 #ifndef RAC2_T_V4_002AD6F0
 #define RAC2_T_V4_002AD6F0
@@ -15,12 +17,7 @@ extern void matrix_from_basis_rows(char *dst, char *src);
 extern void multiply_matrix(char *a, char *b, char *c);
 extern void mat_get_euler_angles(char *a, char *b);
 
-extern void matrix_mul_vec3(char *a, char *b, char *c);
-extern void FastVecAdd(char *dst, char *a, char *b);
-extern void copy_matrix_rotation(char *dst, char *src);
 extern void vec_clamp_length(char *vec, float x);
-extern char *moby_get_private_value_2(char *a);
-extern int moby_get_attachment_rotation_angles(char *unused, char *obj, char *arg2, char *arg3, char *arg4, char *arg5);
 
 /* Places a moby that rides a carrier moby: turns its position and rotation relative to the
    carrier into world space. With carrier flag bit 2 it also adds the carrier's vector at +0x10
@@ -33,7 +30,7 @@ int coll_apply_push_to_object(Moby *rider, Moby *carrier, char *local_position, 
     char carry[16];
     char *info;
 
-    info = moby_get_private_value_2(carrier);
+    info = moby_get_ride(carrier);
     if (info == 0)
         return 0;
     if (*(int *)(info + 0x3C) & 0x40)
@@ -63,7 +60,7 @@ int coll_apply_push_to_object(Moby *rider, Moby *carrier, char *local_position, 
 /* Records how a carrier moved in its attachment info: the change from old_rotation to rotation
    as Euler angles at +0, the movement at +0x10 and, when flag bit 1 at +0x3C is set,
    old_rotation at +0x20. */
-void mat_combine_and_store(void *info, void *movement, void *old_rotation, void *rotation)
+void moby_ride_from_poses(void *info, void *movement, void *old_rotation, void *rotation)
 {
     Matrix64 old_matrix, old_inverse, new_matrix, delta_matrix;
     VecQuad *field;
@@ -81,15 +78,7 @@ void mat_combine_and_store(void *info, void *movement, void *old_rotation, void 
     *field = *(VecQuad *)movement;
 }
 
-extern void FastVecCross(float *dst, float *a, float *b);
-extern void vec_scale_to_length(float *dst, float *src, float scale);
-extern float FastVecDot(float *a, float *b);
-extern float FastVecLength(float *a);
 extern float FastArcSin(float x);
-extern float FastSin(float x);
-extern float FastCos(float x);
-extern void FastVecScale(float *dst, float *src, float scale);
-extern void vec_rotate_by_quaternion(float *dst, float *a, float *b);
 
 /* Builds a rotation that turns one direction toward another by a given fraction. */
 void mat_build_rotation_toward_vector(float *dst, float *a, float *b, int normalized, float scale)

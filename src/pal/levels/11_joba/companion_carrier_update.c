@@ -1,29 +1,21 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
 /* func_PAL_L11_00467118, the PAL copy of func_L11_00461308: the same C, where func_002A7470
    becomes func_PAL_002A7E68; func_L11_003DD068 becomes func_PAL_L11_003E0F10; 0.00027777778f
    becomes 0.00040000002f; 0.034906592f becomes 0.04188791f; func_002A05A8 becomes
    func_PAL_002A0F68; 1.0f / 60.0f becomes 0.020000001f. */
-#include "common.h"
 #include "pvars/companion_carrier.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern void moby_init_child_from_parent(char *, char *);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern void moby_set_state(char *, int, int);
-extern int IsPointInCuboid(void *, int);
-extern void transform_vector(void *, void *, void *);
 extern u8 *hoverbike_bomb_spawn_pal(u8 *, u8 *, u8 *, float);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void func_PAL_002A0F68(char *);
 extern void func_002A0F48(char *);
-extern void *part_spawn_object_relative_particle(char *, void *, void *, void *, int);
 extern int g_l11_companion_record_index[] NOT_SDA __attribute__((sda));
 typedef struct { int unused; int flags; char pad[56]; } Entry61308;
 extern Entry61308 g_carrier_entry_table[];
@@ -65,7 +57,7 @@ void companion_carrier_update_pal(Moby *moby)
         moby->collision=moby->pclass->collision;
         ready=1;
         if(vars->linked_moby!=-1) { char *target=g_moby_l11_table[0]+(vars->linked_moby<<8); ready=0; if((unsigned char)target[0x20]!=3) ready=active; }
-        if (ready && IsPointInCuboid(&g_hero.motion,vars->cuboid_index))
+        if (ready && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index))
             moby_set_state(moby,2,-1);
         break;
     case 2:
@@ -90,7 +82,7 @@ void companion_carrier_update_pal(Moby *moby)
         break;
     case 3:
         active=1;
-        if(!IsPointInCuboid(&g_hero.motion,vars->cuboid_index)) moby_set_state(moby,1,-1);
+        if(!IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) moby_set_state(moby,1,-1);
         break;
     }
     if(active) {

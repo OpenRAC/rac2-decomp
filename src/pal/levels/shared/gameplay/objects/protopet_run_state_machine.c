@@ -1,17 +1,21 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/collision.h"
+#include "game/math.h"
 /*
  * func_PAL_L18_003F96E8 (levels 18, 19, 20), the PAL copy of func_L18_003F5650, built on its
  * own at -G16: the same C, with its frame counts and per-frame rates rescaled for 50 Hz. Cases
  * 12 and 13 share the function-scope `group`, as retail does: one pseudo, so both loops keep it
  * in $a1.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/protopet.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-
 
 extern s32 g_player_stats[] __attribute__((section(".sdata")));
 extern u8 *g_tether_l18_hit_result[];
@@ -24,34 +28,13 @@ extern s32 g_max_l18_group_index[] __attribute__((section(".sdata")));
 extern u8 *g_moby_l18_table[] __attribute__((section(".sdata")));
 extern s32 *g_path_l18_table[];
 
-extern int coll_test_point(void *, int, void *, float);
 extern int coll_process_hit(void *, int, void *, int, float);
-extern float moby_get_anim_value(void *);
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float IntToFloat(int);
 extern void func_PAL_002A0F68(void *);
 extern void SetDeathBits_pal(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern void moby_queue_hit(void *, void *, int, void *, void *, float);
-extern void vec_add_random_offset(void *, float);
-extern int IsPointInCuboid(void *, int);
 extern int moby_start_hit_reaction_pal(void *, void *, void *, int);
-extern int moby_dispatch_action_by_kind(void *, void *);
-extern int flag_set_first_pending(void *);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern int path_measure_moby_against_entry(void *, int, float);
 extern int path_advance(void *, void *, int, s16 *, int, float);
 extern int moby_set_table_entry_byte(void *, int, int);
 extern void protopet_start_turn_toward_target(void *, void *);
@@ -59,9 +42,6 @@ extern int protopet_is_action_finished_pal(void *);
 extern int protopet_is_near_pickup_ready(void *, void *);
 extern int protopet_is_target_close_front(void *, void *);
 extern int protopet_find_for_group_pal(void *);
-extern void protopet_end_action(void *, int);
-extern u8 *protopet_count_group(void *, s32 *);
-extern void protopet_launch_shot(void *, void *, void *);
 extern int protopet_is_in_state_substate(void *);
 
 /* Runs one frame of the Protopet state machine: idling, turning, shooting, hit reactions and following paths (PAL: 50 Hz timings). */
@@ -120,7 +100,7 @@ void protopet_run_state_machine_pal(Moby *object)
             break;
         }
         if (object->command == 0) {
-            if (IsPointInCuboid(&g_hero.motion, state->cuboid_index) != 0) {
+            if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0) {
                 object->state_time = 0;
                 object->command = 1;
             }
@@ -475,7 +455,7 @@ void protopet_run_state_machine_pal(Moby *object)
             break;
         }
         if (object->command == 0) {
-            if (state->cuboid_index != -1 && IsPointInCuboid(&g_hero.motion, state->cuboid_index) != 0) {
+            if (state->cuboid_index != -1 && IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0) {
                 object->command = 1;
                 object->flags = (object->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
                 object->collision = object->pclass->collision;
@@ -495,7 +475,7 @@ void protopet_run_state_machine_pal(Moby *object)
                     anim_start_blended_pal(object, 1, 0, 0x8);
                 }
                 if (d < 2.0f) {
-                    u8 *hit;
+                    Moby *hit;
                     float reach;
                     qcopy(p, pos);
                     p[2] = p[2] + (state->move.clearance + state->move.radius);
@@ -503,7 +483,7 @@ void protopet_run_state_machine_pal(Moby *object)
                     coll_sweep_from_object(object, p, 1, 0, 1, 0, reach, IntToFloat(g_player_stats[0]) * 0.25f, 1.0f);
                     if (coll_test_point(p, 1, object, state->move.radius + 0.2f) != 0) {
                         hit = g_tether_l18_hit_result[0];
-                        if (hit != 0 && *(s16 *)(hit + 0xAA) != MOBY_CLASS_PROTOPET) {
+                        if (hit != 0 && hit->oclass != MOBY_CLASS_PROTOPET) {
                             *(s32 *)&state->info.health = 0;
                             vec_scale_to_length(q, object->rot_rows, -1.0f);
                             vec_add_random_offset(q, 0.3f);

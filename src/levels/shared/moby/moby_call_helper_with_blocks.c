@@ -1,6 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
 
 typedef struct {
     float b0[4];
@@ -25,15 +30,6 @@ typedef struct {
 
 extern void func_00282D30_2(char *dst, char *src, float scale);
 
-extern int coll_update_controller(char *a, char *b, char *c);
-
-extern float square_root(float a);
-
-extern int FloatToInt(float a);
-
-extern int math_random_int_range(int lo, int hi);
-
-extern float math_random_angle(void);
 
 extern void part_draw_glow_sprite_flares(void *a0, unsigned int color, float f, int rand, float a, int a3,
                               int a4, float one, void *a5);
@@ -42,21 +38,9 @@ extern void ref_L11_00458DF0_00(char *p);
 
 extern void ref_L11_00458DF0_01(char *p, float scale);
 
-extern long long GetEffectTextureDescriptor(int id);
-
-extern float fast_arc_tan(float x, float y);
-
-extern float vec_distance_xy(char *a0, float *a1);
-
-extern void euler_to_matrix(void *dst, void *src);
-
-extern void draw_world_quad(void *dst, void *src, int flag);
 
 extern float g_camera_l11_state[];
 
-extern int IsPointInCuboid(void *a, int b);
-
-extern int fast_dec_float_timer(void *a);
 
 extern unsigned char g_hero_l11_state_data[];
 
@@ -65,7 +49,7 @@ extern unsigned char g_hero_l11_state_data[];
 /* func_L11_002CDE10 lives in L11_002CDE10-motion.c. */
 
 /* Passes the object and two data blocks inside it (at +0x10 and +0xC0) to a shared helper. */
-int moby_call_helper_with_blocks(Moby *moby)
+int moby_update_collision_controller(Moby *moby)
 {
     return coll_update_controller(moby, moby->position, moby->rot_rows);
 }
@@ -256,9 +240,7 @@ void part_draw_billboard_sprite(char *position, void *color, void *alpha, int te
 
 /* Emits two effects at the object's position with independently sampled
  * intensities and the two colour/scale presets. */
-extern int math_random_int_range(int, int);
 
-extern float math_random_angle(void);
 
 extern void gfx_draw_aimed_packet(void *, int, int, int, int, float, float, float);
 

@@ -6,12 +6,10 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
 
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
-extern void vec_scale_to_length(void *, void *, float);
 extern int StartAttachedEffect_pal(int, int, int);
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern unsigned int g_area_hit_targets[];
 
 /* Damages everything near a projectile hit and starts the weapon's attached effect on each target. */

@@ -3,52 +3,31 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/hero.h"
+#include "game/ui.h"
+#include "game/audio.h"
+#include "game/save.h"
 
 extern u8 g_request_l04_queue[];
 extern int g_game_l04_mode;
 /* Shared conversation flags, as in func_L04_00439950. */
 extern int g_cutscene_flags[] __attribute__((sda));
-extern u8 g_unlocked_item_flags;
-extern void moby_reset_vars_defaults(void *);
-extern int hero_is_reachable_for_count(void *, int, f32);
+extern u8 g_cheats;
 /* Interface assumption: retain the incoming owner/key in a0. The current
  * linked wrapper is declared void(void), but its query forwards a live a0
  * key; removing this input is not independently justified. */
 extern void level_apply_index_for_key(int);
-extern int req_push_queue(void *, int);
-extern int req_launch_queued(void *);
-extern int game_is_either_mode_two(void);
-extern void moby_set_state(void *, int, int);
-extern int fast_dec_word_timer(int *);
-extern f32 math_random_float_range(f32, f32);
-extern int FloatToInt(f32);
-extern void anim_start_blended(void *, int, int, int);
-extern f32 vec_distance_xy(void *, void *);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 FastDiffRots(f32, f32);
-extern f32 FastVecLength(void *);
-extern f32 FastAddRotations(f32, f32);
-extern void vec_build_spherical_offset(void *, f32, f32, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern f32 fast_subtract_rotations(f32, f32);
-extern f32 vec_length_xy(void *);
-extern void moby_update_eased_node(void *, void *, int, f32, f32);
 extern u32 g_object_state_flags_a __attribute__((nosda));
 extern u8 g_level_event_flag_3;
 extern u8 g_bike_variant_flag __attribute__((nosda));
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
-extern void moby_reset_matching_effects(void *);
 extern void level_set_flag(void);
-extern void game_set_slowdown_factor(void);
-extern void moby_mark_flag_and_append_to_list(int);
-extern void help_unlock_entry(int);
-extern void snd_play_indexed(int);
-extern void moby_mark_table_entry_flagged(int);
-extern void level_capture_checkpoint_state(void *, void *);
-extern int MemcardSave(int, int);
-extern void DeleteMoby(void *);
 
 /* Advances the conversation states and turns the two manipulators toward the
  * hero or a periodically chosen idle target. */
@@ -123,7 +102,7 @@ void UpdateBarlowConversationNpc(Moby *object) {
             int channel = object->mission;
             if (!(g_moby_group_flags[channel + g_current_map_index * 16] & 0x80))
                 moby_mark_table_entry_flagged(channel);
-            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+            level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         } else {
             MemcardSave(0, -1);
         }
@@ -184,8 +163,8 @@ void UpdateBarlowConversationNpc(Moby *object) {
         data->head_yaw = yaw * 0.6f;
         data->head_turn.goal[2] = yaw * 0.4f;
     }
-    if (g_unlocked_item_flags)
+    if (g_cheats)
         data->unk_070 = 2.75f;
-    moby_update_eased_node(object, data, 0, rate, blend);
-    moby_update_eased_node(object, &data->head_turn, 1, rate, blend);
+    joint_turn_update(object, data, 0, rate, blend);
+    joint_turn_update(object, &data->head_turn, 1, rate, blend);
 }

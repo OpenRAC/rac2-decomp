@@ -5,6 +5,10 @@
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 /* KEPT: the values that are set once, and the many copies of the moby, its data, the normal, the velocity, the scale,
    the height and the colours. The compiler drops them, but without them it puts other values on the stack. */
@@ -24,26 +28,18 @@ typedef struct {
 } WeaponRecord;
 
 extern EffectTemplate g_particle_packet_template;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern char g_camera_l00_position[];
 extern CameraShake g_camera_l00_state;
 extern u8 *g_part_tex_l00_by_type[PARTICLE_FIREWORK + 1]; /* the pictures of each PARTICLE_* type */
 
 extern Moby *part_spawn_spinning_debris(void *position, void *velocity, int life, int mode, int flag);
-extern float coll_get_ground_height_at_position(void *position, void *unk_vector);
 extern Particle *part_spawn_bubble(void *position, void *velocity, float size, float surface_z);
-extern int snd_play_from_class_bank(int index, int value, void *moby, int kind);
-extern float coll_probe_ground_height_below(void *position, int unk_mode, float unk_range);
-extern float coll_get_ground_height_under_object(void *position);
 /* Its other parameters are (assumed); its update was not read. */
 extern Particle *SpawnDistanceFadedParticle(void *position, void *velocity, unsigned int timer, float size,
                                             float floor_z, int color, float gravity, int color_2, int adds);
-extern int math_lerp_int_fraction(int from, int to, float amount);
 extern Particle *part_spawn_spark(void *position, void *velocity, int color, int end_color, float size, int life,
                                   int has_trail, int texture, int blend, int position_w);
 extern Moby *moby_spawn_template_effect(void *effect_template, void *position, int value, void *origin);
-extern void DeleteMoby(void *moby);
 
 /* Ends a shot with a big impact: debris, bubbles, a splash, a sound, a flash of light and a camera shake that is
    stronger nearby. It also makes the caller's velocity twice as long for an upgraded weapon. */

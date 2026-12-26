@@ -1,37 +1,20 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 /* func_PAL_L03_003E61B0, the PAL copy of func_L03_003E1C88: the same C, where rename func_L01_002E1680 becomes func_PAL_L01_002E2968; rename func_L00_0032A258 becomes func_PAL_L00_0032C328; rename func_002ABBB8 becomes func_PAL_002AC718; expr 0.16666667f becomes 0.20000002f; expr 0.06666667f becomes 0.080000006f; scale func_002A7820(20, 30); lit 0xf4 becomes 0xcb. */
 
-#include "common.h"
 #include "pvars/swaying_floater.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-
-extern float math_random_angle(void);
-extern float math_random_signed_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(void *, void *);
-extern float vec_distance_squared_xy(void *, void *);
-extern void moby_set_state(char *, int, int);
-extern void euler_rotation_basis(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern char *moby_get_hit(char *, int, int);
 extern f32 math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
-extern void update_moby_animation_state(char *);
-extern int flag_set_first_pending(char *);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern void vec_scale_to_length(void *, void *, float);
 extern void part_l01_spawn_spark_burst_pal(void *, void *, int, int, int, float, float, float);
-extern int PlayMobySound(int, int, char *);
-extern char *moby_l00_spawn_child(char *, int, int);
 extern void part_explode_object_into_pieces_pal(char *, void *, void *, void *, int, int, int, int, int, int, int);
-extern void DeleteMoby(char *);
-extern void vec_local_offset_to_world(char *, void *, float, float, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float,
                           float, float, int, float, int, int, int, int, int);
 

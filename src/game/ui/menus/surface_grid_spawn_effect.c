@@ -2,10 +2,10 @@
 #include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
 
 /* The 128-bit integer mode is what reaches retail's lq/sq copies. */
 
-extern int fast_dec_word_timer(void *);
 extern void surface_grid_random_point(void *, void *);
 extern float coll_get_distance_if_in_field(void *, float);
 extern char *part_spawn_size_changing(void *, void *, int, int, float, int, int, float, float, int, int);

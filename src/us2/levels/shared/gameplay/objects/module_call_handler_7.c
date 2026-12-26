@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern int D_L00_001A904C_2 __attribute__((sda));
 extern void mission_screen_draw_parts(int);

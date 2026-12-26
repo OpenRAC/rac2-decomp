@@ -2,15 +2,15 @@
 #include "pvars/platinum_bolt.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/audio.h"
 extern float FastCos(float), FastSin(float);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
 extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
 extern void FadeToBlack(int), hero_reset_for_area_start(int), hero_reset_position_and_direction(void *, void *, int, int);
-extern int PlayMobySound(int, int, void *);
 extern void SetCamera5Pose(void *, void *, int, int, int), object_copy_vector_to_selected(void *), cam_set_state_rotation(void *);
 extern void anim_start_blended(void *, int, int, int), set_hero_animation(int, int, float);
 
-extern unsigned char g_state_flag_c;
+extern unsigned char g_cheat_mirrored_hero;
 extern int g_camera_lock_flag;
 /* Starts the hero arriving from a teleporter: places the hero in front of the moby, sets the camera and a sound, and moves the moby to its next state. */
 void teleporter_start_arrival(Moby *moby) {
@@ -42,7 +42,7 @@ void teleporter_start_arrival(Moby *moby) {
     qcopy_nc(moby->rot, g_hero.motion.rot);
     if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 0);
     set_hero_animation(0x7B, 0, 0.0f);
-    if (g_state_flag_c) moby->flags |= MOBY_MIRRORED;
+    if (g_cheat_mirrored_hero) moby->flags |= MOBY_MIRRORED;
     g_hero.hide_item = 1;
     g_camera_lock_flag = 1;
     moby->state = 2;

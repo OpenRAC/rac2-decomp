@@ -1,6 +1,9 @@
 /* A unit of its own for -G64 -Wa,-G64 (config/cflags.txt): retail reads the twelve-float
    default table through $gp, which its 48-byte extent puts above the -G8 threshold. */
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/animation.h"
 
 /* The class record an object points at (field 0x24). */
 struct RotorClass {
@@ -52,12 +55,8 @@ struct RotorObject {
 
 extern char *g_moby_l11_table;
 extern float g_rotor_reset_weights[12] __attribute__((sda));
-extern void moby_set_state(void *, int, int);
-extern void anim_start_blended(void *, int, int, int);
 extern void chain_creature_set_segments_anim(void *, int, int, int);
 extern void chain_creature_set_linked_anim(void *, int, int, int);
-extern void get_moby_color(void *, int *, int *, int *);
-extern void set_moby_color(void *, int, int, int);
 extern void rotor_reaim_random_spin(void *);
 
 /* The record of the level's 256-byte table that the state lists at `i`, and the one it links to. */

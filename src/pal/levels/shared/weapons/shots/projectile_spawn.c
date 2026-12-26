@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
 /* func_PAL_L09_003B20E8 needs -g (its divisions keep their two-nop hazard pairs). */
 
@@ -21,13 +23,7 @@ typedef struct {
 } ProjectileState;
 
 extern float g_projectile_spawn_factor __attribute__((sda));
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecLength(void *);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
 extern void projectile_init_direction(char *);
-extern int PlayMobySound(int, int, char *);
 extern void func_002A0F48(char *);
 
 /* Integer arguments stay pos, owner, dir, a, b ($a0-$t0) and float arguments f, range, c, d

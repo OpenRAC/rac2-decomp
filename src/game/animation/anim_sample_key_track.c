@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* Samples a keyframe track at time t with keys every step: the key index (clamped to
    the track, with the fraction zeroed at either end) goes to *idx and the fraction past
@@ -10,11 +11,6 @@ typedef struct {
     int pad4[3];
     float keys[1][4];
 } KeyTrack;
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Samples a track of points keyed every step units of time: writes the key index and the time
    past that key, and puts in result the key moved that far (as a distance) toward the next one.

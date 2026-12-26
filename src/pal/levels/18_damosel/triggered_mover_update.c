@@ -1,6 +1,8 @@
-#include "names.h"
-/* func_PAL_L18_0043ECA0, the PAL copy of func_L18_00439960: the same C, where rename func_002ABBB8 becomes func_PAL_002AC718; rename func_002B0A68 becomes func_PAL_002B15D8; rename func_L18_002CFF48 becomes func_PAL_L18_002CFE30; expr 0.083333336f becomes 0.10000001f; wrap F(state,0x84) (({e}) * 5.0f + 2.0f) * 0.16666667f; wrap ((F(state,0x84)) * 5.0f + 2.0f) * 0.16666667f (({e}) * . */
 #include "common.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/audio.h"
+/* func_PAL_L18_0043ECA0, the PAL copy of func_L18_00439960: the same C, where rename func_002ABBB8 becomes func_PAL_002AC718; rename func_002B0A68 becomes func_PAL_002B15D8; rename func_L18_002CFF48 becomes func_PAL_L18_002CFE30; expr 0.083333336f becomes 0.10000001f; wrap F(state,0x84) (({e}) * 5.0f + 2.0f) * 0.16666667f; wrap ((F(state,0x84)) * 5.0f + 2.0f) * 0.16666667f (({e}) * . */
 #include "pvars/damosel_triggered_mover.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -17,19 +19,13 @@ typedef struct { u8 prefix[0x30]; float position[4]; u8 middle[0x30]; float rota
 extern Transform *g_waypoint_table MACRO_ADDR;
 extern u8 *g_moby_l18_table;
 extern int g_hero_l18_attached_flag NOT_SDA;
-extern void moby_set_state(void *,int,int);
-extern int coll_point_inside_region(void *,int);
-extern void DeleteMoby(void *);
 extern int flag_is_third_pending_set(void *),flag_set_first_pending(void *);
-extern void moby_mark_table_entry_flagged(int);
-extern void *moby_get_hit(void *,int,int);
 extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,float,float,float,int,int,int,int,int,int,int,int,int,float,float);
 extern void part_spawn_masked_debris_pal(void *,int,float,float,float,float,void *,int);
-extern int PlayMobySound(int,int,void *);
 extern float FastCos(float),math_move_angle_toward_target(float,float,float);
-extern void hero_detach_from_object_pal(int),mat_combine_and_store(void *,void *,void *,void *);
+extern void hero_detach_from_object_pal(int),moby_ride_from_poses(void *,void *,void *,void *);
 /* Mover that glides to a waypoint when triggered, carrying the hero with it (PAL: 50 Hz timings). */
 void triggered_l18_mover_update_pal(Moby *obj)
 {
@@ -54,7 +50,7 @@ void triggered_l18_mover_update_pal(Moby *obj)
         *(VecQuad *)state->start_rotation = *(VecQuad *)obj->rot;
         if (g_trigger_l18_flags.flags[state->linked_moby] ||
             (B((u8 *)obj,0xB0)!=255 && B((u8 *)state,0x92) && (g_moby_group_flags[B((u8 *)obj,0xB0)+g_current_map_index*16]&128)) ||
-            (state->region!=-1 && coll_point_inside_region(&g_hero.motion,state->region))) {
+            (state->region!=-1 && coll_point_inside_region(g_hero.motion.pos,state->region))) {
             qcopy_nc(obj->position,g_waypoint_table[state->target_cuboid].position);
             qcopy_nc(obj->rot,g_waypoint_table[state->target_cuboid].rotation);
             obj->flags|=2;
@@ -67,7 +63,7 @@ void triggered_l18_mover_update_pal(Moby *obj)
             B(g_moby_l18_table+state->linked_moby*256,0x20)!=254 &&
             B(g_moby_l18_table+state->linked_moby*256,0x20)!=253 &&
             !(B((u8 *)obj,0xB0)!=255 && B((u8 *)state,0x92) && (g_moby_group_flags[B((u8 *)obj,0xB0)+g_current_map_index*16]&128)) &&
-            (state->region==-1 || !coll_point_inside_region(&g_hero.motion,state->region))) goto effects;
+            (state->region==-1 || !coll_point_inside_region(g_hero.motion.pos,state->region))) goto effects;
         if (state->linked_moby_2!=-1) B(g_moby_l18_table+state->linked_moby_2*256,0xBC)=1;
         if (B((u8 *)state,0x93)) moby_mark_table_entry_flagged(B((u8 *)obj,0xB0));
         moby_set_state(obj,2,-1);
@@ -110,6 +106,6 @@ void triggered_l18_mover_update_pal(Moby *obj)
     }
     if (B((u8 *)obj,0x20)<3) {
         FastVecSub(delta,obj->position,old_position);
-        mat_combine_and_store(&state->ride,delta,old_rotation,obj->rot);
+        moby_ride_from_poses(&state->ride,delta,old_rotation,obj->rot);
     }
 }

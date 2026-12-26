@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxUpdateScreenFadeVars {
@@ -7,12 +10,6 @@ typedef struct GfxUpdateScreenFadeVars {
     /* 0x04 */ s32 unk_04;
 } GfxUpdateScreenFadeVars;
 
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void gfx_draw_colored_rectangle(int, int, int, int, int);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float math_square(float);
-extern float math_ease_out_quad(float);
 extern void DrawQuadFaces_pal(void *);
 extern void part_draw_lightning_bolts_pal(void *);
 extern void part_draw_trail_nodes(void *);

@@ -3,18 +3,12 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
-extern SoundVoices g_sound_state;
-extern void moby_set_state(u8 *, u8, s32);
-extern s32 PlayMobySound(s32, s32, char *);
-extern float FastAddRotations(float, float);
-extern void *moby_get_hit(void *, u32, s32);
-extern void snd_stop_voice(s32);
-extern s32 moby_count_group_not_in_state(s32, s32);
-extern void part_spawn_scaled_bolts(void *, s32, float);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void part_spawn_masked_debris(char *, s32, void *, u8, float, float, float, float);
-extern void DeleteMoby(void *);
 
 /* Keep the trigger slot alive until touched, then release it and emit the final burst. */
 void trigger_slot_burst_update(Moby *object)

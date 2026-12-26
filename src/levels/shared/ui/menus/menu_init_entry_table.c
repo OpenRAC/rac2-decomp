@@ -1,8 +1,6 @@
-#include "names.h"
+#include "common.h"
 /* Initialization-table relative of func_L00_00354DF8. The measured current
  * correction leaves the preceding function's tail in assembly. */
-#include "include_asm.h"
-#include "names.h"
 
 typedef struct { unsigned short id, kind; void *callback; unsigned short value, pad; } InitEntry12;
 extern int g_menu_entry_ids[];

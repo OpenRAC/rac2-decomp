@@ -1,22 +1,16 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/particles.h"
+
 #include "pvars/slot.h"
 #include "structs/moby.h"
-extern void moby_set_state(char *, int, int);
-extern void moby_set_state();
-extern void FastVecAdd(void *, void *, void *);
-extern void math_random_planar_offset(float *, float);
-extern void moby_compute_local_point(char *, float *, float, float, float);
-extern int PlayMobySound(int, int, void *);
-extern void part_spawn_bolt_pickups(char *, int, int, int, int, int, float);
 extern int PickAmmoDropItem(char *, int *);
 extern char *SpawnWeaponAmmoPickup(float *, int, int, int);
-extern void FastVecScale(char *, char *, float);
 extern u8 *moby_create_effect_at_position(float *, int);
 extern void STUB_printf(const char *, ...);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
-extern void value_set_entry_by_index(int, int);
 extern char g_str_slot_award[];
 extern int g_hovering_object_count __attribute__((sda));
 extern int g_one_shot_flag __attribute__((sda));
@@ -80,7 +74,7 @@ c5:
     if (g_player_stats.once == 0) {
         g_player_stats.once = 1;
         snd_play_from_global_bank(1, 0, 0);
-        value_set_entry_by_index(0x1233, -1);
+        msg_box_show_short_text_id(0x1233, -1);
         g_one_shot_flag = 1;
     }
     g_player_bolts += 300;

@@ -1,25 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern void UpdateHeroAttachment_pal(u32, void *, void *);
-extern float cam_get_view_space_vector_length(char *);
 extern void cam_set_view_space_vector_length(char *, int, float);
 extern float cam_get_view_space_height(char *);
-extern void cam_set_view_space_height(VecQuad *, VecQuad *, float);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_clear_128(VecQuad *);
-extern void hero_resolve_collision_with_rewind(void);
 extern void hero_probe_ground(void);
-extern void FastVecSub(void *, void *, void *);
 extern void EaseHeroPositionToGoal_pal(void);
-extern float FastVecDot(void *, void *);
-extern void cam_project_vector_onto_view_plane(char *, char *);
-extern float hero_get_speed_along_forward(void *);
-extern void FastVecScale(void *, void *, float);
 
 /* Integrate hero motion, resolve contacts, and measure the resulting displacement. */
 void HeroApplyMotionCollision_pal(void)

@@ -4,12 +4,12 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 typedef struct {
     VecQuad corners[3];
 } Triangle;
 
-extern Particle *part_spawn_trail_2(void *position, void *velocity, int life, float gravity);
 /* How fast it rises, in units per second squared. */
 extern float g_sparkle_l16_speed_min __attribute__((sda));
 extern float g_sparkle_l16_speed_max[] __attribute__((sda));

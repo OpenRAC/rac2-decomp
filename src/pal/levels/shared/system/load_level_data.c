@@ -17,6 +17,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "game/collision.h"
+#include "game/camera.h"
 
 
 #define ALIGN64_00618(p) ((char *)(((int)(p) + 0x3F) & 0xFFFFFFC0u))
@@ -247,7 +254,6 @@ extern unsigned char g_shrub_slot_by_class[];
 typedef struct { float f0, f4, f8; int iC; float f10, f14, f18; int i1C; } Cam00618;
 extern Cam00618 *g_camera_def_table MACRO_ADDR;
 extern int g_camera_def_count MACRO_ADDR;
-extern SoundVoices g_sound_state;
 extern int g_collectible_value_table[][3];
 extern int g_collectible_bonus_table[][3];
 extern Moby00618 *g_moby_array_base[] MACRO_ADDR; /* moby array start (array: in-struct for alias analysis) */
@@ -290,41 +296,24 @@ extern char *g_setup_heap_pointer MACRO_ADDR;
 extern char *g_level_blob_ptr MACRO_ADDR;
 
 extern int load_read_disc_with_pause_pal(void *, int, int);
-extern void FlushCache(int);
 extern int fast_decompress_pal(void *, void *);
-extern void FastMemSet(void *, int, int);
 extern void moby_clear_object_slots(void);
 extern void func_001163A0(int);
 extern void SetFrameTimingMode(int);
-extern void FastMemZero16(void *, int);
-extern void gfx_apply_display_config(void);
-extern void SetBackgroundColor(int, int, int);
-extern void gfx_start_dma_channel0_and_wait(void *);
 extern void STUB_printf(const char *, ...);
-extern void mem_copy_aligned(void *, void *, int);
 extern void func_002F0468(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastVecLength(void *);
 extern float math_max_float(float, float);
-extern void scale_vector(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastMemCopy(void *, void *, int);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
 extern void shrub_process_render_data(void *);
 extern void resolve_lookup_record(void *);
 extern int level_get_difficulty_scaled(int);
 extern void moby_init_instance_pal(void *, int);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern void func_002A0F48(void *);
-extern void gfx_pack_render_command_fields(void *, u64, u64, u64, u64);
 extern void level_store_value_in_table_slot(void *, int);
 extern void counter_clear_group(void);
 extern void InitializeHero_pal(void);
-extern void hero_reset_start_aim_speed(void);
+extern void hero_reset_to_idle(void);
 extern void SetupLevelCameras(void);
 extern void cam_update_state_pal(void);
-extern void pad_clear_port_state(void);
 extern void level_init_object_tables(void);
 extern void menu_reset_state_pal(void);
 extern void level_clear_slot_table(void);
@@ -333,7 +322,6 @@ extern void level_l00_clear_counter_list_2(void);
 extern void moby_clear_fading_list(void);
 extern void gfx_enable_draw_flag(void);
 extern void sheep_clear_active_list(void);
-extern void cam_set_transition_frames(float);
 extern void pickup_update_interactive(unsigned char *);
 
 /* Loads a level: reads and unpacks the level file, then relocates its sections (ties, shrubs, mobys,
@@ -428,7 +416,7 @@ char *LoadLevelData_pal(int reload)
         p += 0x20;
     }
     g_level_reloc_word = *(int *)p;
-    gfx_apply_display_config();
+    gfx_update_fog();
     g_light_far_param = 983040.0f;
     g_light_falloff_param = 500.0f;
     g_light_scale_second = 0x3C0;
@@ -1725,7 +1713,7 @@ char *LoadLevelData_pal(int reload)
     }
     counter_clear_group();
     InitializeHero_pal();
-    hero_reset_start_aim_speed();
+    hero_reset_to_idle();
     SetupLevelCameras();
     cam_update_state_pal();
     pad_clear_port_state();

@@ -1,16 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/hero.h"
+#include "game/animation.h"
+#include "vector_math.h"
+
 #include "pvars/ranged_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern int FastTweenColor(int, int, float);
-extern int PulseColor(int, int, float);
 extern int FastDecTimer(void *);
-extern void moby_update_eased_node(void *, void *, int, float, float);
 extern void value_set_and_smooth_pal(void *, float *, float, int, int);
 extern float g_glow_pulse_rate_b __attribute__((sda));
 extern float g_glow_pulse_rate_a __attribute__((sda));
@@ -44,7 +41,7 @@ void moby_update_glow_pulse_timers_pal(Moby *object)
         ++object->state_time;
     if (g_arena_state_words[0] != 2 || g_hero.state.current == HERO_STATE_STAND_STILL)
         state->timer_386 = 0;
-    moby_update_eased_node(object, &state->joint1_turn, 1, 0.0432f, 0.43200004f);
-    moby_update_eased_node(object, &state->joint2_turn, 2, 0.0432f, 0.43200004f);
+    joint_turn_update(object, &state->joint1_turn, 1, 0.0432f, 0.43200004f);
+    joint_turn_update(object, &state->joint2_turn, 2, 0.0432f, 0.43200004f);
     value_set_and_smooth_pal(object, (float *)(&state->joint2_turn), 2.5f, 2, 1);
 }

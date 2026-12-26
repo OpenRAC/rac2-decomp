@@ -7,6 +7,12 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 /* func_PAL_L00_0041F868 reads its entry table through $gp, hence -G8. */
 
@@ -24,30 +30,16 @@ typedef struct { char pad[0x70]; float direct, splash; char rest[0x68]; } ClassE
 extern Entry *g_lava_gun_ring_entries __attribute__((sda));
 extern Collision g_collision_result;
 extern char g_area_hit_targets[];
-extern u8 g_item_slot_to_record[];
 extern WeaponRow g_weapon_l00_table[] NOT_SDA;
 
-extern void vec_transform_or_copy(void *, void *);
-extern void part_steer_effect_direction(int, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_clear_128(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void table_clear_entry_flag(int);
-extern void euler_to_matrix(void *, void *);
-extern void transform_vector(void *, void *, void *);
 extern void part_spawn_white_flash_pal(void *, void *, int, float);
-extern void FastVecSub(void *, void *, void *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void QueueMobyImpact(void *, void *);
 extern int StartAttachedEffect_pal(void *, int, void *);
-extern int PlayMobySound(int, int, void *);
-extern void vec_add_object_direction_scaled(void *, void *, float);
 extern void SpawnRandomTaperedQuadPair(void *, void *, void *, void *);
 extern void part_spawn_debris_piece(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern int coll_process_hit(void *, int, void *, int, float);
 extern int func_001163B0(void);
-extern float math_random_float_range(float, float);
 
 /* Moves the Lava Gun blobs one step. A blob that lands sticks to the surface and splashes, and it hurts any enemy nearby. */
 void lava_gun_update_blobs_pal(Moby *object)
@@ -84,7 +76,7 @@ void lava_gun_update_blobs_pal(Moby *object)
                 vec_scale_to_length(&temp, &g_collision_result.normal, 0.1f);
                 FastVecAdd(entry, entry, &temp);
                 entry->active = 1;
-                table_clear_entry_flag(entry->handle);
+                effect_slot_free(entry->handle);
                 entry->handle = -1;
                 qcopy_nc(&entry->accel, &temp);
                 vec_scale_to_length(&small, &temp, 0.01f);

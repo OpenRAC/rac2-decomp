@@ -4,6 +4,11 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
 
 /* func_L20_00449CE0: integrates a projectile, handles collision response, gravity and spin.
  * Its own unit: -frac2-zero-ti-por (the rotation clear is a por-materialised zero stored
@@ -27,21 +32,12 @@ extern float g_yeedil_projectile_bounce_min __attribute__((sda));
 extern float D_L20_001B2400_4[] MACRO_ADDR;
 extern float g_yeedil_projectile_shadow_size __attribute__((sda));
 
-extern void DeleteMoby(void *);
-extern void FastVecAdd(void *, void *, void *);
 extern float FastVecLength(void *), vec_length_xy(void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern void vec_scale_to_length(void *, void *, float);
 extern void vec_set_length_xy(float, void *, void *);
-extern int coll_test_point(void *, int, void *, float);
 extern void projectile_explode(char *, char *);
-extern float math_random_float_range(float, float);
 extern float ApproachValue(float *, float, float);
 extern void euler_rotation_basis(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void part_queue_ground_shadow(char *, float);
-extern void set_vector_unit_z(void *);
-extern void FastVecCross(void *, void *, void *);
 extern void vec_set_direction_with_complement(float *, float *, float);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);

@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+
 #include "structs/moby.h"
 typedef struct { u8 header[0x40]; unsigned int colour[4]; float uv[8]; unsigned long tag, tex0, tex1, alpha; } DoorPacket;
 extern DoorPacket g_effect_quad_packets_a, g_effect_quad_packets_b, g_effect_quad_packets_c;
@@ -34,18 +37,7 @@ extern float g_flare_z_offset __attribute__((sda));
 extern u8 *g_flare_last_moby __attribute__((sda));
 extern u8 g_moby_group_flags[], g_hero[];
 extern int g_current_map_index;
-extern void FastMemSet(void *destination, int value, int size);
 extern unsigned long GetEffectTextureDescriptor(int texture);
-extern int flag_is_third_pending_set(u8 *object);
-extern int snd_start_in_slot(int index, int value, int object);
-extern float fast_subtract_rotations(float angle, float bound);
-extern float FastCos(float angle);
-extern float FastAddRotations(float angle, float velocity);
-extern float IntToFloat(int value);
-extern float math_wrap_angle_to_pi(float angle);
-extern float FastSin(float angle);
-extern float fast_fmod(float value, float divisor);
-extern int fast_bsphere_check(void *position, float radius);
 extern void DrawLayeredDoorQuads(void *object);
 extern void gfx_add_draw_callback_first(void (*callback)(void *), void *object);
 typedef struct { float upper, lower, phase, rate; } DoorState;

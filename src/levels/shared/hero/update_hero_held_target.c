@@ -3,15 +3,14 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/pad.h"
+#include "game/animation.h"
+#include "vector_math.h"
 
 extern int func_L00_002D1DA0_1(int, void *, void *);
-
-extern void anim_start_blended(void *, int, int, int);
 
 
 extern unsigned char g_movie_seen_flags[] __attribute__((sda));
 extern unsigned int g_pad_pressed_flags;
-extern PadState g_pad_state;
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_camera_l00_state[];
@@ -24,11 +23,8 @@ typedef struct {
 } Statistics;
 extern Statistics g_progress_statistics[];
 
-extern float fast_vec_dist(void *, void *);
 /* Typed call shape: the EE assigns the GPR and FP banks independently of this order. */
 extern char *SelectBestEligibleTarget(void *, float, float, float, float, int, int);
-
-
 
 
 /* keeps the hero's held target (0x1450) while both low pad bits are set: clears it on an ineligible screen, beyond 30 units or on release, records a statistic when the target stops being eligible; with no target and both bits set plus either in the next pad word, picks one from the camera's view and then from the hero's */
@@ -39,7 +35,7 @@ void UpdateHeroHeldTarget(void)
     int screen = hero->items[0].item_id;
     Moby *object;
 
-    if (screen < 0 || !(g_movie_seen_flags[screen] & 0x20) || hero->state.current == 0x31) {
+    if (screen < 0 || !(g_movie_seen_flags[screen] & 0x20) || hero->state.current == HERO_STATE_RIDE) {
         *(int *)&hero->lock_target = 0;
         return;
     }
@@ -75,7 +71,6 @@ void UpdateHeroHeldTarget(void)
 }
 
 
-
 /* func_L00_002CB3A8 is in the sibling file L00_002CB3A8-decider.c (its own profile). */
 
 /* loads two object pointers from fixed data, bails out when either is null or when the first object's byte 67 differs from 1, fills two stack ints through a helper, then applies a four-argument operation to each object with those ints */
@@ -106,6 +101,5 @@ void hero_set_linked_objects_anim(void)
 }
 
 /* func_L00_002D1B70 is in the sibling file L00_002CAD90-g8.c (-G8). */
-
 
 

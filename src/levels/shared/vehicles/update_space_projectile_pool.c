@@ -1,6 +1,13 @@
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/render.h"
 typedef struct {
     float position[4], previous[4], origin[4], target[4], velocity[4];
     u8 *object;
@@ -16,27 +23,14 @@ extern void (*g_level_object_callbacks[])(void *);
 extern int g_game_mode_a;
 extern int g_marker_sound_handle __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern SoundVoices g_sound_state;
 typedef struct { u8 pad[0x160]; float slow; int pad164,frames,flags; } L05ImpactState;
 extern L05ImpactState g_camera_l05_state;
 typedef struct { int on; int pad; float pos[4]; } L05Hit;
 extern L05Hit g_hit_l05_result;
 extern u8 g_effect_direction_vec[] MACRO_ADDR;
-extern int level_get_saved_value(void);
-extern char *moby_get_motion_data(u8 *);
-extern float math_random_float_range(float,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern float fast_vec_dist(void *,void *);
-extern int math_random_int_below(int);
-extern int snd_play_from_class_bank(int,int,char *,int);
-extern void hero_apply_damage(float);
-extern int fast_bsphere_check(void *,float);
 extern int CollLine(void *,void *,int,void *,void *);
 extern void EmitParticlePairBurst(void *,int,int,int);
 extern void moby_queue_hit(void *,void *,int,void *,void *,float);
-extern float math_random_angle(void);
-extern void gfx_draw_billboard_quad(void *,int,int,int,float,float,float);
 extern void gfx_draw_glowing_strip(void *,void *,u32,int,float);
 /* Update active object callbacks, then advance and resolve the projectile pool. */
 void UpdateSpaceProjectilePool(void *unused)

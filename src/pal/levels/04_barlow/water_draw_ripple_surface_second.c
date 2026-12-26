@@ -1,7 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/particles.h"
 /* func_PAL_L04_0040C050, the PAL copy of func_L04_00407B80: the same C, where the 1/60 time step becomes
    0.020000001f, the wave rate is scaled to 50 Hz as (x * 5 + 2) / 6, and the phase factor grows by 6/5. */
-#include "common.h"
 #include "structs/moby.h"
 typedef struct { float x, y; } WaveUV;
 typedef struct { WaveUV p[2]; } WaveRates;
@@ -20,17 +25,6 @@ extern float g_water_second_wave_height __attribute__((sda));
 extern float g_water_second_time_scale __attribute__((sda));
 extern WaveRates g_water_second_wave_rates __attribute__((nosda));
 extern int g_game_tick_counter MACRO_ADDR;
-extern float IntToFloat(int);
-extern u64 GetEffectTextureDescriptor(int);
-extern void VU1_addGSregister(int, u64);
-extern float FastAddRotations(float, float);
-extern void get_moby_color(void *, int *, int *, int *);
-extern float square_root(float);
-extern float fast_fmod(float, float);
-extern float FastNormalizeAngle(float);
-extern float FastSin(float);
-extern void font_queue_vu_state(void);
-extern void part_draw_glint_effect(int, void *, void *, void *, int);
 /* Draws the second water surface variant: a ring of ripple vertices that wave up and down, with scrolling textures (PAL: 50 Hz timing). */
 void water_draw_ripple_surface_second_pal(Moby *moby)
 {

@@ -5,6 +5,13 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/camera.h"
 
 /* Fields used here are a prefix of the resident hero state, not its total size. */
 typedef struct {
@@ -89,35 +96,19 @@ typedef union {
     struct { u32 held, pressed; } word;
     u64 both;
 } ButtonPair;
-extern PadState g_pad_state;
-extern u8 g_item_slot_to_record[];
 extern u8 g_status_flag_b[0x40] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 extern int g_button_hold_timer __attribute__((sda));
 typedef struct { char pad[12]; int first_frame, trigger_frame; char rest[24]; } AnimationRange;
 extern AnimationRange g_hero_l00_action_table[];
 typedef struct { char pad[20]; int sound; char rest[200]; } EffectDefinition;
-extern WeaponRow g_weapon_l00_table[];
 
 /* The retail helper consumes a button mask, a history window and optional age output. */
-extern int PadPressedWithin(u32, int, int *);
-extern int moby_is_class_71(unsigned char *);
 /* Matched helper definition takes no parameters. */
-extern void hero_setup_attached_object_transform(void);
-extern int FloatToInt(float);
-extern s32 hero_l00_set_move_state(int, int);
-extern int get_ammo(int);
-extern int snd_play_from_class_bank(int, int, char *, int);
-extern char *SelectBestEligibleTarget(void *, int, int, float, float, float, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
 extern void hero_find_swingshot_node_in_front(void);
 extern int hero_find_active_swingshot_node(void);
 extern int hero_find_blue_swingshot_target(void);
-extern void start_equipped_item_animation(void);
-extern int PlayMobySound(int, int, char *);
-extern int fast_dec_word_timer(int *);
 
 
 /* Selects context-sensitive hero actions from buffered input and nearby targets.

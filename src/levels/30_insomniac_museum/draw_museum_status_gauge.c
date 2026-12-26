@@ -1,5 +1,9 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "vector_math.h"
 
 extern unsigned char g_gauge_mode_base __attribute__((sda));
 extern unsigned char g_gauge_mode_flag_a __attribute__((sda));
@@ -33,16 +37,8 @@ extern int g_low_health_blink_timer __attribute__((sda));
 
 extern int g_screen_height;
 extern unsigned g_palette_copy[];
-extern void gfx_append_vectors_to_packet(int, int, unsigned long, int, unsigned long);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern int FloatToInt(float);
 extern float FastVecLength(void *), math_fabs(float), FastAddRotations(float, float);
-extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, unsigned long, unsigned long);
 /* The EE assigns integer and float arguments to independent register banks. */
-extern void AppendRotatedSpriteQuad(float, float, float, float, float,
-                              int, int, unsigned long, int, int, int, int, float, float);
-extern char *GetLocalizedString(int);
-extern int text_draw_centered_medium(int, int, unsigned long, int, int);
 
 /* Returns flags with value ORed in at the given bit position; used to assemble graphics register
    values from separate bytes. */
@@ -55,8 +51,8 @@ static __inline__ unsigned long PackGaugeFlag(unsigned long bits,
 /* Draws the museum hover vehicle's gauge: the dial art, two needles, and a health arc whose
    palette entries are lit up to the eased health value, plus a warning message that blinks below
    10% health. */
-void DrawMuseumStatusGauge(char *vehicle) {
-    char *vars = *(char **)(vehicle + 0x68);
+void DrawMuseumStatusGauge(Moby *vehicle) {
+    char *vars = vehicle->pvars;
     unsigned long tex;
     float deg_to_rad = 0.017453294f, health_step, magnitude, angle;
     int fill, first_changed, last_changed, i, palette_slot;

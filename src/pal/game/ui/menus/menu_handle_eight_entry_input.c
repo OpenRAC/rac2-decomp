@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
-#include "include_asm.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
 typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;
 
-extern PadState g_pad_state;
 extern MenuSystem g_menu_system;
 extern int g_eight_entry_cursor __attribute__((sda));
 extern unsigned char g_special_item_collected_flags[8] __attribute__((sda));
@@ -18,8 +18,6 @@ extern int g_eight_entry_jump_table[];
 extern int g_current_level MACRO_ADDR;
 extern int g_current_level_set MACRO_ADDR;
 
-extern int snd_play_from_global_bank(int, unsigned int, void *);
-extern void data_set_small_value_and_refresh(int, int);
 
 /* func_PAL_002D1EB0, the PAL copy of func_002D0FA0: the same C, where the last case also
  * sets D_001A7904 and keeps D_PAL_001A7A78 in D_PAL_001A7988 unless it is already 21. */

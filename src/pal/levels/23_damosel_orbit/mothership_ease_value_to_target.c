@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/mothership.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 extern float g_ease_angle_start_degrees __attribute__((sda));
 extern float g_ease_angle_end_degrees __attribute__((sda));
 extern float g_ease_time_scale __attribute__((sda));
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
-extern float math_fabs(float);
 
 /* Springs the first measure toward its target at the three scaled global rates, and latches
  * it once it is within a tenth of the target. */

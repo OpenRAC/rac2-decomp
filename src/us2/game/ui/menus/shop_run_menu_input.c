@@ -1,5 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/text.h"
 extern void UpdateShopMenuInput(void);
 
 /* Runs the shop menu input handler (USA v2.00). */
@@ -8,8 +11,6 @@ void shop_run_menu_input_us2(void)
     UpdateShopMenuInput();
 }
 
-#include "common.h"
-#include "common.h"
 #include "structs/vector.h"
 typedef struct { VecQuad a, b, c; } Three;
 typedef struct { int words[5]; } Five;
@@ -30,10 +31,7 @@ extern Five g_shop_close_table;
 extern HeroMenu g_hero_moby_default;
 extern int g_equipment_bits;
 extern unsigned short g_hero_texture_bits;
-extern void gfx_select_packet_buffer_setup(void);
-extern int PlayMobySound(int, int, void *);
 extern void tex_load_level_pack_us2(int);
-extern char *GetLocalizedString(int);
 extern void msg_box_panel_init_short_us2(int, int);
 extern void load_disc_table_entry_for_draw(int);
 extern void LoadDiscTableTexture(int);
@@ -69,10 +67,10 @@ void shop_close_sub_menu_us2(void)
     }
     if (g_vendor_menu_state.mode == 2) {
         if (g_hero_moby_default.a != g_equipment_bits) {
-            char *m;
+            Moby *m;
             load_disc_table_entry_for_draw(g_equipment_bits & 3);
             m = g_hero_moby_default.moby;
-            if (m && *(int *)(m + 0x98)) *(int *)(m + 0x98) = *(int *)(*(char **)(m + 0x24) + 0x10);
+            if (m && m->collision) m->collision = *(int *)(*(char **)((char *)m + 0x24) + 0x10);
         }
         if (g_hero_moby_default.b != (g_hero_texture_bits & 31)) LoadDiscTableTexture(g_hero_texture_bits & 31);
         SpawnEquipmentPieces(0);

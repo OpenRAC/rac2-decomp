@@ -1,11 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
-extern SoundVoices g_sound_state;
 extern s32 g_underwater_flag[] NOT_SDA;
 extern u8 g_camera_l00_position[];
 extern s32 g_current_game_mode MACRO_ADDR;
@@ -15,26 +16,13 @@ extern short g_transition_mode;
 extern int g_sound_fade_mode MACRO_ADDR;
 extern s32 FastCountChars(u8 *, s32);
 extern int snd_GetDopplerPitchMod(int);
-extern void FastMemSet(void *, s32, s32);
-extern void snd_hold_command_batches(void);
-extern s32 snd_Pump(void);
 extern void snd_SetMasterVolume(s32, s32);
 extern void snd_play_sound_vol_pan_pmpb();
 extern void snd_stop_sound(s32);
 extern void snd_SoundIsStillPlaying_CB();
 extern void snd_set_sound_params_cb();
-extern void snd_release_command_batches();
 extern void snd_set_reverb_ex(s32, s32, s32, s32, s32);
 extern void snd_AutoReverb(s32, s32, s32, s32);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, f32);
-extern f32 FastVecDot(void *, void *);
-extern f32 FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern f32 IntToFloat(s32);
-extern s32 FloatToInt(f32);
 extern void snd_update_music_system_pal();
 extern void snd_probe_listener_occlusion_point(void *);
 extern u8 snd_test_occlusion(SoundVoice *, void *);

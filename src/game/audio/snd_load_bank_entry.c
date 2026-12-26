@@ -12,7 +12,6 @@ typedef struct {
 typedef struct { char pad[0x17a4]; unsigned int status[1]; } BankCallbackStatuses;
 extern int g_copy_setup_data[];
 extern void snd_BankLoadByLoc_CB(void *, int, void (*)(int, long), unsigned long);
-extern SoundVoices g_sound_state;
 extern void load_store_callback_result(int, long);
 
 /* Load a table entry and write its completion result to the next bank status slot. */

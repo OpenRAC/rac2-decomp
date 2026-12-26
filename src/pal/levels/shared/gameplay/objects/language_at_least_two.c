@@ -1,5 +1,4 @@
 #include "common.h"
-#include "include_asm.h"
 
 extern unsigned char g_pal_region_mode MACRO_ADDR;
 

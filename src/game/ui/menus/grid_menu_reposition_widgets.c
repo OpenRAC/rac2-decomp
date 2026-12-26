@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
+#include "game/render.h"
 
-extern void widget_set_position(char *p, float x, float y, float zero, float zero2);
 
 extern float g_grid_menu_first_offset_x __attribute__((sda));
 
@@ -42,7 +43,6 @@ void item_screen_place_widgets(UiItemScreen *menu)
 /* These four fill func_00337210's 23-word descriptor, defaults first. f[21] defaults to 1
    before it takes the mode test, as in func_003462A8, whose object still holds that default
    store; here the store is dead and goes, and the later f[22] = 1 reuses its register. */
-extern void DrawItemGrid(int *);
 
 extern char g_help_pending_entries[];
 extern int g_item_grid_third_mode_desc_a __attribute__((sda));

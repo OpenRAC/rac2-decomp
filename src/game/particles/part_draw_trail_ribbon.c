@@ -1,6 +1,8 @@
 /* KEPT: built with -G8 for the $gp loads, and with -g for the two nops before the divide. */
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 
 /* WorldQuad of structs/world_quad.h, with corners that can be copied whole. */
@@ -18,12 +20,7 @@ typedef struct {
     float u, v;
 } TexCoord;
 
-extern float IntToFloat(int value);
-extern unsigned int FastTweenColor(int from, int to, float amount);
-extern u64 GetEffectTextureDescriptor(int texture);
 extern void quaternion_to_matrix(void *rotation, void *out);
-extern void transform_vector(void *out, void *vector, void *matrix);
-extern void draw_world_quad(void *quad, int matrix, int unk_mode);
 extern int g_trail_texture_id __attribute__((sda));
 extern int g_trail_flags_a __attribute__((sda));
 extern int g_trail_flags_b __attribute__((sda));

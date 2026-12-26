@@ -1,6 +1,10 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/weapon_row.h"
 #include "structs/vector.h"
+#include "game/hero.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 extern void set_hero_animation_pal(void *a, void *b, float f);
 typedef struct {
@@ -17,39 +21,6 @@ typedef struct {
     unsigned char *secondMatrices;
 } HeldAnimationSlot;
 typedef struct {
-    char reserved00[0x80];
-    float position[4];
-    Vec4 rotation;
-    char reservedA0[0x64C - 0xA0];
-    float railYaw, railPitch;
-    char reserved654[0x6A0 - 0x654];
-    float railLean;
-    char reserved6A4[4];
-    float *lookTarget;               
-    char reserved6AC[0x730 - 0x6AC];
-    Vec4 basis[3];
-    Vec4 facing;
-    Vec4 pose;
-    char reserved780[0xE98 - 0x780];
-    HeldAnimationSlot *slots[2];
-    char reservedEA0[4];
-    int cancel;
-    char reservedEA8[0x11A0 - 0xEA8];
-    int idleTimer;
-    char reserved11A4[0x2290 - 0x11A4];
-    unsigned char *moby;
-    char reserved2294[8];
-    int controlMode;
-    char reserved22A0[0x18];
-    unsigned char active, reserved22B9, flags, dual;
-    char reserved22BC[7];
-    unsigned char transformed;
-    char reserved22C4[0x24B0 - 0x22C4];
-    int animation, item;
-    char reserved24B8[0x34];
-    short suppressed;
-} HeldAnimationHero;
-typedef struct {
     char reserved00[0x1C];
     int category;
     char reserved20[8];
@@ -60,15 +31,8 @@ typedef struct {
     unsigned char first[0x600];
     unsigned char second[0x600];
 } HeldMatrixBuffers;
-extern HeldAnimationHero g_hero;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern HeldMatrixBuffers g_item_matrix_buffers[];
 extern int D_L00_001A7D00[2] __asm__("D_L00_001A7D00__gp") __attribute__((section(".sdata")));
-extern int hero_slot_item_id(int);
-extern void hero_clear_slot_records(void);
-extern int math_random_int_range(int, int);
-extern void release_moby_animation_slot(void *, HeldAnimationSlot **);
 extern HeldAnimationSlot *allocate_moby_animation_slot(void *, int);
 extern void initialize_moby_animation_blend(void *, HeldAnimationSlot *, int, int, int, int);
 
@@ -85,14 +49,14 @@ void start_equipped_item_animation_pal(void)
     item = hero_slot_item_id(0);
     if (item == -1 || item == 0)
         return;
-    g_hero.item = item;
+    g_hero.item_anim_item_id = item;
     definition = (HeldAnimationItem *)&g_weapon_l00_table[g_item_slot_to_record[item]].is_weapon;
     primary = definition->primaryAnimation;
     held = definition->heldAnimation;
-    if (g_hero.controlMode == 12)
+    if (g_hero.state.control_mode == 12)
         held = definition->alternateAnimation;
-    g_hero.active = 1;
-    { int flags = definition->flags; g_hero.flags = flags; }
+    g_hero.item_anim_active = 1;
+    { int flags = definition->flags; g_hero.item_anim_held = flags; }
     duration = -1;
     if (g_weapon_l00_table[g_item_slot_to_record[item]].hold_type == 0)
         duration = 9;
@@ -106,26 +70,26 @@ void start_equipped_item_animation_pal(void)
     if (blendDuration < 0)
         blendDuration = 9;
     hero_clear_slot_records();
-    g_hero.idleTimer = math_random_int_range(75, 100);
-    if (g_hero.controlMode == 0 && g_hero.suppressed == 0) {
-        g_hero.animation = primary;
+    g_hero.idle_look_timer = math_random_int_range(75, 100);
+    if (g_hero.state.control_mode == 0 && g_hero.item_near_wall == 0) {
+        g_hero.item_hold_anim = primary;
         set_hero_animation_pal((void *)primary, 0, (float)duration);
         return;
     }
     if (held == -1)
         return;
-    for (i = 0; i < 2 && (i != 1 || g_hero.dual == 2); i++) {
-        if (g_hero.slots[i])
-            release_moby_animation_slot(g_hero.moby, &g_hero.slots[i]);
+    for (i = 0; i < 2 && (i != 1 || g_hero.item_hands == 2); i++) {
+        if (g_hero.held_item_anim_blend[i])
+            release_moby_animation_slot(g_hero.moby, &g_hero.held_item_anim_blend[i]);
         slot = allocate_moby_animation_slot(g_hero.moby, g_hero_item_anim_ids[i]);
-        g_hero.slots[i] = slot;
+        g_hero.held_item_anim_blend[i] = slot;
         if (slot) {
-            g_hero.animation = held;
-            g_hero.cancel = 0;
+            g_hero.item_hold_anim = held;
+            g_hero.item_anim_fade = 0;
             slot->weight = 1.0f;
             slot->firstMatrices = g_item_matrix_buffers[i].first;
             slot->secondMatrices = g_item_matrix_buffers[i].second;
-            initialize_moby_animation_blend(g_hero.moby, slot, g_hero.animation, 0, blendDuration, 1);
+            initialize_moby_animation_blend(g_hero.moby, slot, g_hero.item_hold_anim, 0, blendDuration, 1);
         }
     }
 }

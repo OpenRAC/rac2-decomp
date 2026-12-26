@@ -1,17 +1,16 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/smolg_follower.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/particles.h"
 
 extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
 extern f32 g_effect_spawner_seconds __attribute__((sda));
-extern void moby_set_state(void *, s32, s32);
-extern void *moby_get_hit(void *, s32, s32);
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
 extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
-extern void DeleteMoby(void *);
 extern s32 g_hit_burst_piece_param __attribute__((sda));
 extern s32 g_hit_burst_piece_table_c __attribute__((sda));
 extern s32 g_hit_burst_piece_table_b __attribute__((sda));
@@ -43,18 +42,7 @@ void hit_l17_burst_update_pal(Moby *obj)
     }
 }
 
-extern SoundVoices g_sound_state;
 extern char *g_moby_l17_pool;
-extern float FastCos(float);
-extern float FastSin(float);
-extern float math_fabs(float);
-extern char *moby_get_private_value_2(void *);
-extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
 
 /* Steers toward the linked object and maintains its movement sound. */
 void follower_l17_update_pal(Moby *obj)
@@ -74,10 +62,10 @@ void follower_l17_update_pal(Moby *obj)
     stage[0] = FastCos(obj->rot[2]) * (0.080000006f);
     stage[1] = FastSin(obj->rot[2]) * (0.080000006f);
     stage[2] = 0;
-    mat_combine_and_store(&state->ride, stage, obj->rot, obj->rot);
+    moby_ride_from_poses(&state->ride, stage, obj->rot, obj->rot);
 
     if (state->linked_moby == -1 ||
-        !moby_get_private_value_2(g_moby_l17_pool + (state->linked_moby << 8))) {
+        !moby_get_ride(g_moby_l17_pool + (state->linked_moby << 8))) {
         state->step = state->speed * (0.020000001f);
     } else {
         moby_transform_point_and_rotation_by_parent(obj, g_moby_l17_pool + (state->linked_moby << 8),
@@ -93,7 +81,7 @@ void follower_l17_update_pal(Moby *obj)
     stage[0] = FastCos(obj->rot[2]) * state->step;
     stage[1] = FastSin(obj->rot[2]) * state->step;
     stage[2] = 0;
-    mat_combine_and_store(&state->ride, stage, obj->rot, obj->rot);
+    moby_ride_from_poses(&state->ride, stage, obj->rot, obj->rot);
     obj->anim_speed = state->step * 12.499999f;
 
     if (math_fabs(obj->anim_speed) < 0.1f) {

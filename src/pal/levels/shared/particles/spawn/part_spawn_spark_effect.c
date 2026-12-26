@@ -1,14 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern char *part_alloc(int);
-extern float math_random_float_range(float, float);
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+
 extern int func_001163B0(void);
-extern void copy_matrix_rotation(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern int FloatToInt(float);
 extern char *g_spark_effect_byte;
 #define FI(p, o) (*(int *)((char *)(p) + (o)))
 #define FF(p, o) (*(float *)((char *)(p) + (o)))
@@ -20,19 +15,19 @@ void part_spawn_spark_effect_pal(char *position, char *matrix, float speed)
 {
     float local[4], offset[4], velocity[4], inverse[16];
 
-    char *p=part_alloc(28);
+    Particle *p=part_alloc(28);
     int r,g,b;
     char *q;
     if (p) {
-        q=p+32;
+        q=p->data;
         offset[0]=math_random_float_range(-0.03f,0.03f);
         offset[1]=math_random_float_range(-0.03f,0.03f);
         offset[2]=0;
         if (matrix) {
             copy_matrix_rotation(inverse,matrix);
             transform_vector(local,offset,inverse);
-            FastVecAdd(p+16,local,position);
-        } else FastVecAdd(p+16,offset,position);
+            FastVecAdd(p->position,local,position);
+        } else FastVecAdd(p->position,offset,position);
         FF(p,24)-=0.05f;
         r=func_001163B0()%96; if (!r) r=1;
         g=(func_001163B0()%r)%64; if (!g) g=1;

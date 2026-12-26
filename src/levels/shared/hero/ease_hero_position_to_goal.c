@@ -1,13 +1,10 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 
-
-
-extern float math_fabs(float);
 extern float cam_get_view_space_height(Vec4f *);
-extern float vec_distance_xy(Vec4f *, Vec4f *);
 extern float vec_spring_to_target(Vec4f *, Vec4f *, float *, float, float, float);
 /* Declared with the EE's independent bank order (a0, f12, a1, f13-f15), as in
  * src/game/enemies/robot_update.c: the value, the target, the rate, then the three gains. */

@@ -1,18 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 extern int FastDecTimer(short *p);
 extern void part_kill(void *p);
-extern float IntToFloat(int n);
-extern int color_tween(int a, int b, float f);
-extern void FastVecAdd(void *out, void *a, void *b);
-extern float math_random_float_range(float lo, float hi);
-extern int math_random_int_range(int lo, int hi);
-extern float FastVecLength(void *v);
-extern void vec_scale_to_length(void *dst, void *src, float len);
-extern void FastVecScale(void *dst, void *src, float scale);
-extern void *part_spawn_trailing_spark(void *a0, void *a1, int a2, int a3, int a4, int a5, float f);
 extern int g_game_time __attribute__((sda));
 
 /* Updates a trailing spark: it falls, changes colour, and now and then leaves a short-lived spark behind it (PAL: 50 Hz timings). */

@@ -1,12 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/hero.h"
+
 #include "pvars/todano_path_mover.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 
 extern u8 g_moby_nibble_table[];
-extern SoundVoices g_sound_state;
 extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern s32 g_current_map_index;
 extern s32 g_debris_sound_handle MACRO_ADDR;
@@ -24,9 +23,8 @@ extern void pushable_moby_update_pal(void *, void *, f32, f32, f32, s32);
 extern f32 vec_distance_xy(void *, void *), FastVecLength(void *), IntToFloat(s32);
 extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *), vec_scale_to_length(void *, void *, f32);
 extern void math_approach_target_with_braking(f32, f32, f32, f32, void *);
-extern void moby_set_state(void *, s32, s32), mat_combine_and_store(void *, void *, void *, void *);
+extern void moby_set_state(void *, s32, s32), moby_ride_from_poses(void *, void *, void *, void *);
 extern s32 flag_set_first_pending(void *), snd_play_from_class_bank(s32, s32, void *, s32);
-extern u32 PulseColor(u32, u32, f32);
 typedef struct { u8 pad[0x78]; u32 color; } ColorActor;
 
 /* Moves a platform along its path towards a node, pulses its colour, and carries the hero with it (PAL: 50 Hz timings). */
@@ -104,5 +102,5 @@ void UpdateTodanoPathMover_pal(Moby *self) {
         }
     }
     FastVecSub(temp, self->position, oldpos);
-    mat_combine_and_store(&vars->ride, temp, oldrot, self->rot);
+    moby_ride_from_poses(&vars->ride, temp, oldrot, self->rot);
 }

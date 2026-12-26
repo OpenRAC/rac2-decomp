@@ -1,11 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
-
-extern float fast_vec_dist(void *, void *);
-
-extern void matrix_from_basis_rows(void *, void *);
-
-extern void copy_matrix3x4(void *, void *);
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 
 /* Finds the joint record closest to the given point and returns its index, also giving back its inverse matrix and position. */

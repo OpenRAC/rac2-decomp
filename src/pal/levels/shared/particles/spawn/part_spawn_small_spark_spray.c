@@ -1,25 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern int FloatToInt(float value);
+#include "vector_math.h"
+
 extern char g_camera_l00_position[];
-extern void FastVecSub(char *, char *, char *);
-extern float fast_arc_tan(float, float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
 extern char g_camera_l00_position[];
-extern void FastVecSub(char *dst, char *src, char *arg);
-extern float fast_arc_tan(float, float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
 extern void *part_spawn_cloud_pal(float *, float *, int, int, unsigned int, int,
                           float, float, float, float, float);
-extern float math_random_signed_float_range(float, float);
-#include "common.h"
 
 /* Twenty rounds that spawn a particle at the point: each round draws a step and a random
    magnitude, jitters the point on each axis and hands the result to the spawn helper with

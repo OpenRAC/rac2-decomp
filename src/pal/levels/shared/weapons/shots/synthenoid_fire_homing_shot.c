@@ -1,11 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/audio.h"
+
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-extern int fast_dec_float_timer(void *);
 extern int g_frame_l00_counter __attribute__((sda));
 extern float g_homing_param __attribute__((sda));
 extern float g_homing_yaw_degrees __attribute__((sda));
@@ -14,22 +17,12 @@ extern float g_homing_speed __attribute__((sda));
 extern float g_homing_target_height_offset __attribute__((sda));
 extern int g_game_l00_mode[] MACRO_ADDR;
 extern char g_cam_follow_matrix[];
-extern WeaponRow g_weapon_l00_table[];
-extern u8 g_item_slot_to_record[];
 extern unsigned char *g_effect_param_pointer_b NOT_SDA;
 extern char g_default_vector[] __attribute__((sda));
 extern char *moby_get_or_find_target(void *, void *, int, float, float, float, float, float);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern char *moby_get_private_value_0(char *);
-extern int math_random_int_below(int);
-extern char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
+extern char *moby_get_target_info(char *);
 extern char *homing_l00_shot_spawn_pal(void *, char *, char *);
-extern int PlayMobySound(int, int, char *);
-extern float math_random_float_range(float, float);
 typedef struct {
     char pad[0x24];
     unsigned char phase;
@@ -46,7 +39,8 @@ void synthenoid_fire_homing_shot_pal(Moby *self, State *state)
 {
     float pos[4], v[4], target[4], dir[4];
     Moby *obj;
-    char *part, *bone;
+    char *bone;
+    Particle *part;
     int angle;
     float dot;
     char *entry;
@@ -76,7 +70,7 @@ void synthenoid_fire_homing_shot_pal(Moby *self, State *state)
         if (g_game_l00_mode[0] != 2 && self->seq == self->next_seq &&
             self->seq == 2 && dot > 1.1f) {
             qcopy_nc(target, obj->position);
-            bone = moby_get_private_value_0(obj);
+            bone = moby_get_target_info(obj);
             if (bone)
                 target[2] += *(float *)(bone + 0x10);
             else
@@ -84,11 +78,11 @@ void synthenoid_fire_homing_shot_pal(Moby *self, State *state)
             angle = math_random_int_below(255);
             part = part_spawn_gravity_fade(pos, g_default_vector, 2, 0x202080, angle, 127, 16, 420000.0f, 420000.0f, 0.0f, 0);
             if (part)
-                part[2] = *g_effect_param_pointer_b;
+                part->texture = *g_effect_param_pointer_b;
             part = part_spawn_gravity_fade(pos, g_default_vector, 2, 0x601080, (angle + 128) % 255, 127, 16,
                                  420000.0f, 420000.0f, 0.0f, 0);
             if (part)
-                part[2] = *g_effect_param_pointer_b;
+                part->texture = *g_effect_param_pointer_b;
             FastVecSub(dir, target, pos);
             vec_scale_to_length(dir, dir, g_homing_speed);
             FastVecAdd(pos, pos, dir);

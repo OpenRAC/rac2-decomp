@@ -2,6 +2,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 
 extern int g_hero_locked_flag __attribute__((sda));
@@ -11,19 +13,8 @@ extern char g_hero_l00_position[];
 typedef struct { char pad[0x28]; float height; } HitResult;
 extern HitResult g_collision_result;
 extern char g_quad_copy_buffer[];
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float fast_subtract_rotations(float, float);
-extern float FastAddRotations(float, float);
 extern void func_002A04E8(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float math_fabs(float);
-extern void vec_scale_to_length(void *, void *, float);
 extern float math_fmin(float, float);
 extern float math_max_float(float, float);
 /* The bounds also have raw-word clear operations in the retail code. */

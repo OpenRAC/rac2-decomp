@@ -1,12 +1,12 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 extern int g_feltzin_mission_index[] __attribute__((sda));
 extern int g_feltzin_challenge_state[];
 extern void *g_level_object_list[];
 extern int g_level_object_count __attribute__((sda));
 extern int g_level_random_object_index __attribute__((sda));
 extern void InitSlotFlagsFromEquipment(void);
-extern int math_random_int_range(int,int);
-extern int list_count_ready_objects(void *);
 extern void UpdateSpaceProjectilePool(void *);
 extern void gfx_add_draw_callback_third(void (*)(void *),void *);
 /* Picks a random live object that can be chosen and sets up its follow-up update. */

@@ -1,8 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/goal_controller.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawThreeObjectCountersVars {
@@ -37,12 +38,6 @@ void gfx_reset_screen_overlay(void)
 
 extern int func_001163B0(void);
 extern void func_001163A0(int);
-extern float math_random_signed_float_range(float,float);
-extern float math_random_float_range(float,float);
-extern int FastTweenColor(int,int,float);
-extern int math_random_int_below(int);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
 extern void *part_spawn_hero_relative(void *,void *,int,int,float,int,int);
 extern int g_burst_l00_particle_count __attribute__((sda));
 extern int g_burst_color_pair[2];
@@ -120,15 +115,6 @@ void DrawThreeObjectCounters(Moby *object)
 /* 128-bit stack vectors reach lq/sq only through TImode. */
 typedef struct { char pad[0x20]; unsigned char flags; } FlareTarget;
 
-extern float fast_vec_dist(void *, void *);
-extern float IntToFloat(int);
-extern void gfx_project_world_point_to_screen(void *, void *);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern float math_fabs(float);
-extern int FloatToInt(float);
-extern void VU1_addGSregister(unsigned int, unsigned long long);
-extern void DrawTexturedQuad(int, int, int, int, int, int, int, int,
-                         unsigned long, unsigned long);
 
 typedef struct {
     FlareTarget *target;

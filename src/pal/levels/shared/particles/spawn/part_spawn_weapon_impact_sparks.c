@@ -1,20 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 #define FIELD(type,p,off) (*(type *)((char *)(p)+(off)))
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern float math_random_float_range(float,float);
-extern float math_random_signed_float_range(float,float);
-extern void vec_build_spherical_offset(float *,float,float,float);
-extern int math_random_int_range(int,int);
-extern float fast_arc_tan(float,float);
-extern float vec_length_xy(void *);
-extern float FastAddRotations(float,float);
 extern char *part_spawn_streak_effect(void *,void *);
-extern char *part_spawn_trailing_spark(void *,void *,unsigned int,unsigned int,int,int,float);
 extern void part_l00_spawn_spark_pairs_pal(Vec4 *,int);
 typedef struct { char pad[0x20]; Vec4 position; } CollisionResult;
 extern CollisionResult g_collision_result;

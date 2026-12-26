@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/menu.h"
+#include "game/gameplay.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -14,7 +15,6 @@
  */
 extern void SetupGifPaging(long);
 
-extern void DoGifPaging(void);
 
 void SetupGifPaging(long);
 
@@ -157,7 +157,6 @@ int progressive_scan_page_update(void) {
     }
     return result;
 }
-
 
 
 extern void resident_progressive_scan_screen_draw(void);

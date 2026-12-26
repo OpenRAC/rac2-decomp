@@ -2,14 +2,12 @@
 #include "pvars/lamp.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void FastVecScale(void *,void *,float);
-extern void DeleteMoby(void *);
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
 extern unsigned char g_camera_target_view[];
 extern char *part_spawn_object_following_effect(void *,void *,unsigned int,int,int,int,int,int,float,float);
-extern void moby_set_state(unsigned char *,int,int);
-extern void *moby_get_hit(void *,unsigned int,int);
-extern void part_explode_object_into_pieces(void *,void *,void *,void *,int,int,int,int,int,unsigned char,int);
-extern void vec_local_offset_to_world(char *,char *,float,float,float);
 extern void part_l00_spawn_spark_burst(void *,void *,void *,int,int,float,float,float,float,float);
 /* Two complete vectors supply the lower and upper component ranges. */
 extern Vec4 g_lamp_piece_vectors[2] __attribute__((sda));

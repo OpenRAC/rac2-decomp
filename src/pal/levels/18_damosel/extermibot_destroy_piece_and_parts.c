@@ -1,20 +1,19 @@
 #include "common.h"
 #include "pvars/extermibot.h"
 #include "structs/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 extern u8 g_beam_target_vec[];
 extern u8 *g_moby_l18_table[] __attribute__((sda));
 extern s32 g_max_l18_group_index[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
-extern s32 IsPointInCuboid(u8 *, s32);
 extern s32 CollLine(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
 extern u8 *g_moby_l18_table[] __attribute__((sda));
 extern s32 g_max_l18_group_index[] __attribute__((sda));
 extern u8 g_data_block_base[];
-extern void snd_stop_voice(s32 arg0);
-extern int PlayMobySound(s32 arg0, s32 arg1, u8 *arg2);
-extern void DeleteMoby(void *arg0);
 extern char *SpawnExplosion(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                            s32 arg6, s32 arg7, float arg8, float arg9, s32 arg10, s32 arg11,
                            s32 arg12, s32 arg13);

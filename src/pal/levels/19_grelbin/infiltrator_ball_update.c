@@ -1,7 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/save.h"
+#include "game/render.h"
 /* func_PAL_L19_003D6F70, the PAL copy of func_L19_003D2E38: the same C at 50 Hz, with the callees'
    PAL names, the frame counts and tuning values scaled by 5/6 and the per-frame steps by 6/5. */
-#include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 
@@ -14,7 +20,6 @@ typedef struct {
     unsigned int time;
 } GrelbinTimestamp;
 extern GrelbinTimestamp g_subtitle_history;
-extern SoundVoices g_sound_state;
 extern int g_pad_held_flags NOT_SDA;
 extern unsigned short g_infiltrator_ball_id NOT_SDA;
 extern char g_infiltrator_ball_value[] __attribute__((sda));
@@ -26,18 +31,7 @@ extern int g_ball_counter_reset __attribute__((sda));
 extern int g_ball_counter_step __attribute__((sda));
 extern float g_ball_decay_rate __attribute__((sda));
 
-extern void moby_set_state(char *, int, int);
-extern f32 ApproachValue(void *, float, float);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
-extern s32 snd_set_voice_pitch_bend(int, int);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 extern int FastDecTimer(void *);
-extern void DeleteMoby(void *);
-extern int flag_set_first_pending(void *);
-extern int request_end_slot(int, int);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void DrawPathPuzzleHud_pal(void);
 extern void moby_set_flag_on(void *);
 extern void path_puzzle_init_pal(void *);

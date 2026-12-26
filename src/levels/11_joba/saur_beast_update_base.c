@@ -1,22 +1,16 @@
 #include "common.h"
 #include "pvars/saur_beast.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/render.h"
+#include "game/animation.h"
 
 extern int g_active_rider_count;
 extern int g_enemy_spawn_enabled;
 extern char g_camera_l11_position[];
-extern float coll_probe_ground_height_below(void *, int, float);
-extern int FloatToInt(float);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern int math_random_int_range(int, int);
-extern void moby_set_state(void *, int, int);
 extern void anim_play_on_self_and_owner(void *, int, int, int, int);
-extern float math_random_float_range(float, float);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern int moby_apply_damage_to_object(void *, void *, int);
-extern void gfx_free_point_light(int);
-extern void anim_start_blended(void *, int, int, int);
 extern void saur_beast_flag_id_list(void *);
 extern int hero_check_distance_zones(void *, void *, int, int, float, float, int);
 /* Runs the Saur-Beast's basic setup and per-frame checks: sets its stats on the first frame, keeps it on the ground, and reacts when it is hit. */

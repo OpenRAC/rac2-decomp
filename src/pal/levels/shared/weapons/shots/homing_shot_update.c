@@ -1,4 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/particles.h"
 /* func_PAL_L00_003AF690, the PAL copy of func_L00_003ABEC0: the same C, where rename func_L00_003ACA60 becomes func_PAL_L00_003B0230; rename func_0032D758 becomes func_PAL_0032F0B8; rename func_0032DA58 becomes func_PAL_0032F3B8; rename func_L00_003AC8E8 becomes func_PAL_L00_003B00B8. */
 /* func_PAL_L00_003AF690 (retail begins at 0x003ABEC8 in level 00; the catalogue keeps the old name).
    Own unit, `-O2 -G0 -ffunction-sections -g`: -g gives the nop pair before each div.s, and
@@ -7,7 +14,6 @@
    later points those branches at the copy after the bounce block, so at sched2 the bounce
    join and the explosion are one block (retail's mov.s-first join and beqz slot). */
 
-#include "common.h"
 #include "pvars/homing_shot2.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -33,38 +39,12 @@ typedef struct { char pad[4]; unsigned char piercing; char pad5[0x6B]; float dam
 
 extern CollisionHit g_collision_result;
 extern Vector g_projectile_offset_points[][4];
-extern WeaponRow g_weapon_l00_table[];
 extern unsigned short g_homing_moby_index_list[] MACRO_ADDR;
 extern char g_camera_l00_position[];
-extern u8 g_item_slot_to_record[];
 extern int CollLine(void *, void *, int, void *, void *);
 /* func_L00_002E6EF8 in most levels; the callee differs in levels 08, 09, 19 and 30. */
 extern void ref_L00_003ABEC0_00(void *, void *);
 extern int FastDecTimer(void *);
-extern float math_fabs(float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastSin(float);
-extern float FastArcSin(float);
-extern void DeleteMoby(void *);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void QueueMobyImpact(void *, void *);
-extern char *moby_get_private_value_0(char *);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void RemoveMobyFromIndexList(void *, unsigned short *);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern void gravity_get_up_direction(void *, void *, int);
-extern int PlayMobySound(int, int, void *);
-extern void table_clear_entry_flag(int);
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
 extern void homing_shot_spawn_explosion_pal(char *, void *, char *);
 extern void part_emit_shot_trail_pal(char *, void *);
 extern void moby_transform_offset_to_world(char *, void *);
@@ -106,7 +86,7 @@ void homing_l00_shot_update_pal(Moby *object)
     qcopy(start, object->position);
     gravity_get_up_direction(object->position, forward, 1);
     if (target != 0) {
-        info = moby_get_private_value_0(target);
+        info = moby_get_target_info(target);
         kind = target->state;
         if (kind == 0xFE || (kind == 0xFD || (info != 0 && *(float *)info <= 0.0f))) {
             state->target = 0;
@@ -199,7 +179,7 @@ void homing_l00_shot_update_pal(Moby *object)
         || object->position[1] < 2.0f || object->position[1] > 1021.0f
         || object->position[2] < 2.0f || object->position[2] > 1021.0f) {
         RemoveMobyFromIndexList(object, g_homing_moby_index_list);
-        table_clear_entry_flag(state->effect_slot);
+        effect_slot_free(state->effect_slot);
         DeleteMoby(object);
         return;
     }
@@ -290,13 +270,13 @@ checked:
         homing_shot_spawn_explosion_pal(object, up, owner);
     }
     RemoveMobyFromIndexList(object, g_homing_moby_index_list);
-    table_clear_entry_flag(state->effect_slot);
+    effect_slot_free(state->effect_slot);
     DeleteMoby(object);
     return;
 far:
     if (FastDecTimer(&state->timer) != 0 || vec_distance_xy(object->position, g_hero.motion.pos) > 75.0f) {
         RemoveMobyFromIndexList(object, g_homing_moby_index_list);
-        table_clear_entry_flag(state->effect_slot);
+        effect_slot_free(state->effect_slot);
         DeleteMoby(object);
     }
 }

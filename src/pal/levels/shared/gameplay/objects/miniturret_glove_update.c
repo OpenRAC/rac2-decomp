@@ -3,17 +3,16 @@
 #include "structs/hero.h"
 #include "pvars/miniturret_glove.h"
 #include "structs/pad.h"
+#include "game/audio.h"
 
 /* func_PAL_L00_003EED30, the PAL copy of func_L00_003EAA58: the same C, where 0.25f becomes 0.3f,
    0.00305556f becomes 0.0044f, and the 50 Hz counts 40, 20 and 10 become 33, 17 and 8. */
 extern void miniturret_glove_draw_pal();
 
-extern PadState g_pad_state;
 extern void CalculateAimedLaunchVelocity(void *, void *, float, float, float, float, int, int);
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, char *, int, int, float);
 extern int fast_dec_word_timer(void *), weapon_spend_ammo(int, int);
 extern void start_equipped_item_animation_pal(void), cancel_hero_item_animation_pal(void), ref_L00_003EAA58_00(void *, char *);
-extern int PlayMobySound(int, int, char *);
 extern char *miniturret_spawn_shot_pal(void *, void *);
 /* Updates the Miniturret Glove: it aims, then shoots a miniturret after a short wind-up (PAL: 50 Hz counts). */
 void miniturret_l00_glove_update_pal(Moby *self)
@@ -23,7 +22,7 @@ void miniturret_l00_glove_update_pal(Moby *self)
     MiniturretGloveVars *vars = self->pvars;
     int ready;
     float scale;
-    char *shot;
+    Moby *shot;
     moby_transform_joint_to_world(self, 0, muzzle);
     aim = aim_buf;
     scale = g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f;
@@ -52,7 +51,7 @@ void miniturret_l00_glove_update_pal(Moby *self)
         if (fast_dec_word_timer(&vars->timer)) {
             PlayMobySound(0, 0, self);
             shot = miniturret_spawn_shot_pal(muzzle, aim);
-            *(char **)(shot + 0xB8) = self;
+            shot->parent = self;
             cancel_hero_item_animation_pal();
             self->state = 3;
             vars->timer = 8;

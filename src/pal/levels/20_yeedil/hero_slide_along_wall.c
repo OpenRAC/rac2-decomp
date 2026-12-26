@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef struct {
@@ -15,17 +17,8 @@ typedef struct {
 } ContactView;
 extern unsigned char g_collision_contact[];
 #define CONTACT ((ContactView *)D_L20_001C0400)
-extern float cam_get_view_space_vector_length(char *);
 extern void hero_build_relative_point(float *, float, float, int, float);
-extern float vec_length_xy(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void cam_set_view_space_height(VecQuad *, VecQuad *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int GetCollHitMaterial(void);
-extern float cam_get_view_space_angle(char *);
-extern float FastVecDot(void *, void *);
 
 /* Checks for a wall in front of the hero and slides the hero along it instead of into it. (PAL version) */
 void hero_slide_along_wall_pal(int force)

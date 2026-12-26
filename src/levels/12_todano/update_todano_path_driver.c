@@ -1,6 +1,14 @@
 /* Path driver with child coordination, sound phases and pose oscillation. */
 #include "common.h"
+#include "structs/impact.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 typedef struct {
     u8 pad[0x50];
@@ -35,31 +43,12 @@ extern float g_driver_tilt_x_amplitude __attribute__((sda));
 extern float g_driver_tilt_x_speed __attribute__((sda));
 extern float g_driver_turn_speed __attribute__((sda));
 extern float g_driver_move_speed __attribute__((sda));
-extern void moby_set_state(void *,int,int);
-extern void anim_start_blended(void *,int,void *,int);
-extern float math_random_angle(void);
-extern int flag_set_first_pending(void *);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int,int,void *);
-extern float fast_vec_dist(void *,void *);
-extern int fast_dec_word_timer(int *);
-extern float math_step_value_toward_target(float *,float *,float,float,float,float);
-extern void path_sample_position(void *,int,void *,void *,int,float);
 extern void part_spawn_driver_spark_bursts(void *);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
 extern float coll_probe_ground_height_below(float,void *,int);
 extern int space_tourist_launch(int,void *,void *);
 extern int space_tourist_all_idle(int);
 extern void moby_reset_to_saved_position(void *);
-extern int moby_is_first_state(void *);
 extern int path_is_at_last_point(void *);
-extern u8 *moby_get_hit(void *,int,int);
-extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
-extern void SetDeathBits(void *,int,int);
-extern void DeleteMoby(void *);
-extern float FastAddRotations(float,float);
-extern float FastSin(float);
 
 #define SOUND_ENTRY(index) ((DriverSound *)((s32)D_00188660 + (index) * 0x70))
 #define SOUND_LIVE(index) (SOUND_ENTRY(index)->owner == self && SOUND_ENTRY(index)->active)
@@ -87,7 +76,7 @@ void UpdateTodanoPathDriver(Moby *self)
     u8 *path;
     float launch_start[4] __attribute__((aligned(16)));
     float launch_end[4] __attribute__((aligned(16)));
-    u8 *damage_effect;
+    Impact *damage_effect;
     int ignored_hit;
     switch (self->state) {
     case 0: {
@@ -216,7 +205,7 @@ void UpdateTodanoPathDriver(Moby *self)
         if (flag_set_first_pending(self)) CLEAR_SOUND();
         damage_effect = moby_get_hit(self,0x10000,0);
         if (damage_effect) {
-            u8 *attacker = *(u8 **)(damage_effect+0x20);
+            u8 *attacker = damage_effect->source;
             ignored_hit = 0;
             if (attacker && (*(s16 *)(attacker+0xAA) == MOBY_CLASS_PROTOPET || *(s16 *)(attacker+0xAA) == 0xF9E /* moby class 3998 */))
                 ignored_hit = 1;

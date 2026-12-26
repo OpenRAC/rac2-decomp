@@ -1,21 +1,15 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
 /* func_PAL_L07_003EF670, the PAL copy of func_L07_003EB2C0: the same C, where 0x7C becomes 0.008f
    and the two timers at 0x132 and 0x134 are word values scaled to 50 Hz. */
-#include "common.h"
 #include "pvars/siberius_shooter_entity.h"
 #include "structs/moby.h"
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern float coll_get_ground_distance_below(void *,void *,void *);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(void *);
-extern char *moby_get_hit(void *,int,int);
 extern int CollLine(void *,void *,int,void *,void *);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
 extern int weapon_select_aim_target(void *,int,float,float,int,int);
-extern void DeleteMoby(void *);
 extern void entity_set_group_alert_c(void *);
 extern void entity_spawn_death_effects_b_pal(void *);
 extern float g_shooter_alt_turn_rate __attribute__((sda));

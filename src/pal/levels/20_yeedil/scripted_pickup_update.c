@@ -1,18 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/camera.h"
+
 #include "structs/hero.h"
 #include "structs/moby.h"
-extern void DeleteMoby(void *);
-extern int flag_is_third_pending_set(void *);
-extern void moby_mark_table_entry_flagged(u8);
-extern float IntToFloat(int);
-extern int fast_dec_word_timer(void *);
 extern void group_raise_from_saved_heights(void *);
 extern void hero_exit_vehicle_mode_pal(void *);
-extern void level_capture_checkpoint_state(void *, void *);
 extern void group_lower_save_heights(void *);
-extern void cam_lock_entry(s32);
 extern char *g_group_l20_member_table;
 extern u8 g_moby_nibble_table[] NOT_SDA;
 extern struct { u8 header[0x464]; u8 collected[0]; } g_collected_l20_flags_2;

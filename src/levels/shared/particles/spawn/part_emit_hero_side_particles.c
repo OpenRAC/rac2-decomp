@@ -2,20 +2,20 @@
 #include "structs/particle.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 /* The parts of the hero that this file reads. */
 
 #define EIGHTH_TURN 0.785398f /* 45 degrees */
 
 extern Hero g_hero_state_spawn_base; /* g_hero */
-extern float fast_subtract_rotations(float a, float b);
 /* KEPT: the floats come first; they go to registers of their own. */
 extern Particle *part_spawn_random_tinted_effect(float size, float turn_speed, float *position, float *velocity,
                                                  float *surface_z);
 
 /* Now and then makes a splash on each side of the hero in the water. It is done after more than wait frames;
    the next wait is up to max_head_start frames shorter. */
-void part_emit_hero_side_particles(int max_head_start, int wait)
+void part_emit_hero_bow_wave(int max_head_start, int wait)
 {
     float velocity[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));

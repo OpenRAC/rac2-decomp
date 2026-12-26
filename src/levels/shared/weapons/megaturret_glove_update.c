@@ -2,7 +2,9 @@
 #include "pvars/megaturret_glove.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 
 typedef struct {
@@ -13,12 +15,7 @@ extern int g_pad_held_flags;
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
 extern int coll_trace_projectile_to_impact(void *, void *, void *, void *, void *, int, int, float);
-extern int fast_dec_word_timer(void *);
-extern int weapon_spend_ammo(int, int);
-extern void start_equipped_item_animation(void);
-extern int PlayMobySound(int, int, void *);
 extern char *megaturret_spawn_shot(void *, void *, void *);
-extern void cancel_hero_item_animation(void);
 extern void ref_L00_003C8828_00(void (*)(void *), void *);
 extern void owner_effect_draw_active(void *);
 

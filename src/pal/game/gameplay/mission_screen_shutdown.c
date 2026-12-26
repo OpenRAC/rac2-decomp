@@ -1,8 +1,10 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/particles.h"
+#include "game/text.h"
+#include "game/moby.h"
 
 extern void *prompt_bar_construct_pal(void *);
-extern void *sprite_construct(void *);
 
 /* Shuts the mission screen down: destroys its prompt bar and clears the derived object (PAL version). */
 void *popup_construct_pal(UiPopup *object) {
@@ -11,7 +13,6 @@ void *popup_construct_pal(UiPopup *object) {
     return object;
 }
 
-extern char *GetLocalizedString(int);
 extern void prompt_bar_set_texts_pal(void *, void *, void *, void *);
 extern void prompt_bar_set_spacing_pal(void *, float);
 
@@ -37,7 +38,6 @@ extern int g_menu_prompt_flag_a __attribute__((sda));
 extern int g_menu_prompt_flag_b __attribute__((sda));
 extern void prompt_bar_set_extras_enabled_pal(int *p, int flag);
 extern void prompt_bar_draw_pal(int *p);
-extern void sprite_draw(int *p);
 
 /* Lazily initialises a sub-object of the argument behind two global flags and a field, runs one guarded setup step on it, then hands it to two callees. */
 void popup_draw_pal(UiPopup *obj)

@@ -1,7 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/collision.h"
 /* func_PAL_L01_003DF4D8, the PAL copy of func_L01_003DAE58: the same C at 50 Hz, with its frame counts,
    rates and accelerations rescaled and the random wait in state 3 scaled by 5/6. */
-#include "common.h"
 #include "pvars/muckdweller.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -16,31 +20,10 @@ extern void moby_move_keeping_transform_alt_pal(void *, void *);
 extern s32 moby_move_keeping_transform_pal(void *, void *);
 extern void muckdweller_fire_spit_shot_pal(void *, s32);
 extern void part_spawn_puffs_around_point(void *, s32);
-extern void part_queue_moby_for_glow(void *, s32, s32);
 extern s32 FastDecTimer(void *);
 extern s32 func_001163B0(void);
-extern s32 math_random_int_range(s32, s32);
-extern s32 math_random_int_below(s32);
-extern s32 moby_dispatch_action_by_kind(void *, void *);
-extern s32 level_has_pending_inner_flag(void *);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
-extern void moby_set_state(void *, s32, s32);
 extern void SetDeathBits_pal(void *, s32, s32);
-extern f32 math_fabs(f32);
-extern f32 FastVecLength(void *);
-extern f32 vec_distance_xy(void *, void *);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
-extern f32 moby_get_anim_value(void *);
-extern f32 math_random_signed_float_range(f32, f32);
-extern f32 coll_probe_ground_height_below(void *, s32, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void euler_to_matrix(void *, void *);
-extern void matrix_from_basis_rows(void *, void *);
 extern f32 weapon_compute_shot_launch_speed(void *, void *, void *, f32, f32);
 extern void MobySpringTurn(void *, f32, f32, f32, f32, void *);
 extern f32 math_approach_target_with_direction_mode(void *, f32, f32, f32, f32, void *, s32);

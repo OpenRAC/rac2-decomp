@@ -1,5 +1,9 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 /* Own unit: -G8 -Wa,-G32 for the colour tables' $gp reads, -frac2-zero-ti-por for the
    velocity clear. */
@@ -24,14 +28,9 @@ typedef struct {
 } BurstSphere;
 extern BurstSphere g_blast_burst_template;
 
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, int, int, float);
 extern char *part_spawn_shockwave_ring(char *, char *, char *, int, float, u8, u8, u8, u8);
-extern int fast_bsphere_check(void *, float);
 extern char *moby_spawn_template_effect(void *, void *, int, int);
-extern int snd_play_from_class_bank(int, int, char *, int);
 
 /* Called with a constant radius: each ring loads it afresh instead of sharing one register. */
 static __inline__ void spawn_ring(char *obj, char *pos, char *velocity, float radius, int type,
@@ -48,7 +47,7 @@ void part_spawn_blast_burst(char *owner, char *pos)
     float blast_radius, spark_scale, damage_ring_radius;
     float speed;
     int i, index, first_color, last_color, life;
-    char *spark;
+    Particle *spark;
 
     *(VecQuad *)velocity = 0;
     velocity[2] = 0.13333334f;
@@ -64,7 +63,7 @@ void part_spawn_blast_burst(char *owner, char *pos)
         spark = part_spawn_firework_spark(pos, velocity, first_color, last_color, spark_scale * 400000.0f, life,
                               math_random_int_range(30, 45), 0, 0, speed * spark_scale);
         if (spark)
-            spark[3] = 0x44;
+            spark->blend = 0x44;
     }
     spawn_ring(owner, pos, (char *)velocity, 8.0f, 16, g_blast_burst_ring_param_a,
                D_L11_001B12F0_4[1], D_L11_001B12F0_4[2], D_L11_001B12F0_4[3]);

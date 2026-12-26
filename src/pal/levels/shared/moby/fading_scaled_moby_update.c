@@ -2,19 +2,12 @@
 #include "pvars/fading_scaled.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
-extern f32 math_random_float_range(f32 low, f32 high);
-extern f32 FastVecDot(void *, void *);
-extern f32 FastAddRotations(f32, f32);
-extern f32 FastSin(f32);
 extern u8 g_music_stream_state[];
-extern f32 fast_vec_dist(void *a0, void *a1);
-extern int FloatToInt(f32);
-extern int fast_dec_word_timer(void *);
-extern void DeleteMoby(void *);
 extern int coll_sweep_from_object(void *, void *, int, f32, f32, f32, int, int, int);
-extern void DeleteMoby(void *object);
-extern f32 math_random_float_range(f32 low, f32 high);
 
 /* Halves whatever the two floats say, doubles it back, rescales it by the
  * controller's rate, then hands the result to the placement call as the alpha;

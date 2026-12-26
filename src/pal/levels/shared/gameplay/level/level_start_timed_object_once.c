@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 struct Obj27 {
     s32 f0;
     s8 pad4[0x34];

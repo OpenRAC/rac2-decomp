@@ -1,4 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 /* func_US2_L11_00445CB4: v2.00's copy of func_L11_00444400 (src/levels/11_joba/joba_hud_draw_challenge.c),
  * the Joba six-box HUD, with the same changes as its Maktar Nebula twin func_US2_L02_003FFEDC
  * (src/us2/levels/02_maktar_nebula/arena_draw_challenge_hud.c): text ids lowered by 0x16A, the box_d title
@@ -6,7 +10,6 @@
  * box_d boxes read from two-row tables indexed by it. Names as in v1.01; each table keeps the name of
  * the x it replaced. Built with -frac2-frame-pointer-liveness, as the twin: the flag lets flow2 drop
  * a dead set-once store left in $fp. */
-#include "common.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -96,19 +99,9 @@ extern f32 g_challenge_label_d_y __attribute__((sda));
 extern s32 g_challenge_label_color_a __attribute__((sda));
 extern s32 g_challenge_label_color_b __attribute__((sda));
 
-extern void UpdateViewContext(void);
-extern void text_draw_window_small(Rect *, u64, char *, s32);
-extern void text_draw_window_medium(Rect *, u64, char *, s32);
-extern void text_draw_window_large(Rect *, u64, char *, s32);
 extern int language_at_least_two_us2(void);
-extern void FontSetWindow(Rect *, s32, s32, s32, s32, s32, s32, s32, s32);
-extern f32 IntToFloat(s32);
-extern char *GetLocalizedString(s32);
-extern void VU1_addGSregister(u32, u64);
-extern void gfx_append_draw_list_packet_c(void);
 extern void gfx_draw_scaled_object_two_axes(char *, f32, s32, f32, f32, f32, f32);
 extern void hud_draw_boss_health_bar(f32);
-extern void *image_table_find(s32, s32);
 extern s32 func_001157AC(char *);
 extern s32 sprintf(char *, char *, ...);
 

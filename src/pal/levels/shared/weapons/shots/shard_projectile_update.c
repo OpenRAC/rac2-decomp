@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -14,17 +18,10 @@ typedef struct {
     s32 stuck;
 } Shard;
 extern char g_hero_l00_position[];
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int coll_test_point(void *, int, void *, float);
-extern void reflect_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void shot_damage_around(void *, void *, void *);
 extern int FastDecTimer(void *);
-extern void DeleteMoby(void *);
-extern void part_queue_ground_shadow(void *, float);
 
 /* Moves a shard projectile; it explodes on hitting something, leaving the arena or when its timer runs out. */
 void shard_projectile_update_pal(Moby *obj)

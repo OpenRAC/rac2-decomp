@@ -1,13 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
-extern void *moby_get_hit(unsigned char *obj, int a1, int a2);
-extern int PlayMobySound(int a0, int a1, unsigned char *obj);
-extern void vec_random_direction(float *vec, float f12, float f13);
-extern float math_fabs(float value);
 extern void SpawnTintedEffects(unsigned char *obj, float *pos, int a2, int a3, float *vel, float f12, float f13, float f14, float f15, int color, int t2);
-extern void DeleteMoby(unsigned char *obj);
 
 /* Throws two puffs of the effect at the object's position, lifted by 0.75, then flags the object and updates it twice. */
 void barlow_puff_update(Moby *obj)

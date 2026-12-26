@@ -1,33 +1,26 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/camera.h"
 #include "pvars/visibomb_missile172.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/math.h"
 
 extern float g_cam_target_offset[];
 typedef struct { u8 pad[0x140]; Vec4 pos; u8 pad150[8]; float yaw; } CamView;
 extern CamView g_camera_l00_state;
 
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_copy5_blend_first(void *, void *, float);
 extern void cam_set_target_and_weight(char *, void *, float, void *);
-extern float FastAddRotations(float, float);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float vec_distance_xy(void *, void *);
-extern void vec_transform_or_copy(void *, void *);
 
 /* func_US2_L00_00429510, the USA v2.00 copy of func_L00_00428000: the same C, where the smaller of
    the hero's and the partner's distances to the camera becomes the hero's distance alone. */
 /* Camera follow step for a target object: aims at a point offset from the target and
    adjusts the orbit by the hero's distance; returns 0 on the easing path, else 1. */
-int cam_follow_update_target_us2(char *camera_moby, Moby *target)
+int cam_follow_update_target_us2(Camera *camera_moby, Moby *target)
 {
     Vec4 offset, pos;
-    char *camera = *(char **)(camera_moby + 0x70);
+    char *camera = camera_moby->state_buf;
     float *orbit = (float *)(camera + 0x64);
     VisibombMissile172Vars *follow_info;
     float angle;
@@ -42,7 +35,7 @@ int cam_follow_update_target_us2(char *camera_moby, Moby *target)
         matrix_mul_vec3(&offset, &offset, target->rot_rows);
         FastVecAdd(&pos, target->position, &offset);
         if (follow_info->life == -1) {
-            vec_copy5_blend_first(orbit, camera_moby + 0x50, 0.0f);
+            vec_copy5_blend_first(orbit, &camera_moby->type_data[16], 0.0f);
             orbit[2] = 6.0f;
             orbit[1] = orbit[3];
             orbit[3] = 0.0f;

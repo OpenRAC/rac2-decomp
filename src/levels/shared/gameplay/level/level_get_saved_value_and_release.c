@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby.h"
 
 extern int g_level_l05_saved_value;
 extern void menu_clear_level_choice(void);
@@ -57,9 +57,9 @@ void *level_find_object_by_class_id(int classId) {
     int i;
 
     for (i = 0; i < g_level_object_count; i++) {
-        char *item = (char *)g_level_object_list[i];
+        Moby *item = (char *)g_level_object_list[i];
 
-        if (*(short *)(item + 0xAA) == classId)
+        if (item->oclass == classId)
             return (int)item;
     }
     return 0;

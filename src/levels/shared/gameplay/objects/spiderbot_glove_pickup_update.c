@@ -2,18 +2,15 @@
 #include "pvars/spiderbot_glove.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
-extern int fast_dec_word_timer(char *);
 extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
 extern int coll_trace_projectile_to_impact(void *, void *, void *, void *, void *, char **, int *, float);
-extern int weapon_get_group(int);
-extern void moby_get_facing_direction(void *, void *);
-extern float FastVecDot(void *, void *);
-extern int weapon_spend_ammo(int, int);
-extern int ForceClaimNotice(int, int, int);
-extern void start_equipped_item_animation(void);
-extern void cancel_hero_item_animation(void);
-extern int PlayMobySound(int, int, void *);
 extern char *spider_bot_spawn(void *, void *);
 extern void ref_L00_003B7D48_00(void (*)(void *), void *);
 extern void helper_update_hit_test(void *);

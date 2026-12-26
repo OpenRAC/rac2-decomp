@@ -1,21 +1,18 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/text.h"
+#include "game/particles.h"
 
 extern int planet_screen_update_pal(char *, int);
 extern char g_circle_menu_icon_data[];
-extern char *GetLocalizedString(int);
 extern void label_set_text(void *, void *);
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
 extern void prompt_bar_init_pal(void *, void *, void *);
 extern void label_init_pal(void *, void *, void *);
-extern void sprite_init(void *, void *, void *);
 extern void widget_set_scale(void *, float, float, float, float);
 extern void label_set_alignment(void *, int);
 extern unsigned int *widget_get_colors(void *);
-extern void icon_init(void *, void *, void *);
 extern void icon_set(void *, int, int);
-extern void sprite_set_image(void *, void *, int);
 extern int g_info_panel_prompt_ids[2] __attribute__((sda));
 extern UiState *g_ui;
 extern char g_info_panel_count_desc_header[], g_info_panel_count_desc_first[], g_info_panel_count_desc_second[], g_info_panel_count_desc_third[];
@@ -105,7 +102,6 @@ void planet_screen_init_pal(UiPlanetScreen *object, UiPool *owner)
 extern void prompt_bar_update_pal(void *);
 extern void prompt_bar_set_position(void *, float, float);
 extern void widget_set_position(void *, float, float, float, float);
-extern char *text_format_location_name(char *, int);
 extern void planet_screen_place_counters_pal(void *);
 extern int map_page_update_pal(int);
 extern char g_map_overlay_state[], g_circle_menu_icon_data[];

@@ -1,4 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/save.h"
 /* func_PAL_L09_0040F3A0, the PAL copy of func_L09_0040A2E8: the same eight-state object update, where
  * the random timers take the 50 Hz scale, the blend time 10 becomes 8, the 120 hold becomes 100, and
  * updateJoint() scales both speed and rate by 1.44f. rate is a local here, set beside each speed.
@@ -10,7 +13,6 @@
  * - yawToHero() forms the hero's base only after the distance test, as a related value of its +0x80.
  * - status is a u64 local: a cast in the shift itself is narrowed back to a 32-bit srl.
  */
-#include "common.h"
 #include "pvars/talking_npc.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -29,7 +31,7 @@ typedef struct {
     u8 completed;
 } DobboProgress;
 
-extern u8 g_npc_talk_flag MACRO_ADDR, g_unlocked_item_flags MACRO_ADDR;
+extern u8 g_npc_talk_flag MACRO_ADDR, g_cheats MACRO_ADDR;
 extern DobboInput g_request_flag_table NOT_SDA;
 extern DobboProgress g_game_flag_table NOT_SDA;
 extern char g_moby_group_flags[] NOT_SDA;
@@ -40,15 +42,10 @@ extern int g_talking_npc_greeted __attribute__((sda)), g_current_map_index __att
 
 extern void moby_reset_matching_effects(char *);
 extern void moby_set_state(char *, int, int);
-extern int IsPointInCuboid(void *, int);
 extern void moby_reset_vars_defaults(char *);
-extern int req_push_queue(void *, int);
 extern void level_apply_index_for_key(char *);
-extern s32 req_launch_queued(void *);
-extern int game_is_either_mode_two(void);
 extern void data_set_small_value_and_refresh(int, int), game_set_slowdown_factor(void), level_capture_checkpoint_state(void *, void *);
 extern void moby_mark_flag_and_append_to_list(int), snd_play_indexed(int), moby_mark_table_entry_flagged(int);
-extern int MemcardSave(int, int);
 extern void DeleteMoby(char *);
 extern int FastDecTimer(void *), FloatToInt(float);
 extern float math_random_float_range(float, float), vec_distance_xy(void *, void *), fast_arc_tan(float, float);
@@ -56,7 +53,7 @@ extern float FastDiffRots(float, float), FastVecLength(void *), FastAddRotations
 extern float fast_subtract_rotations(float, float), vec_length_xy(void *);
 extern void anim_start_blended(char *, int, int, int), vec_build_spherical_offset(void *, float, float, float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
-extern void moby_update_eased_node(char *, void *, int, float, float);
+extern void joint_turn_update(char *, void *, int, float, float);
 
 
 static inline float yawToHero(Moby *obj) {
@@ -65,7 +62,7 @@ static inline float yawToHero(Moby *obj) {
 }
 
 static inline void updateJoint(char *obj, char *joint, int index, float speed, float rate) {
-    moby_update_eased_node(obj, joint, index, speed * 1.44f, rate * 1.44f);
+    joint_turn_update(obj, joint, index, speed * 1.44f, rate * 1.44f);
 }
 
 /* Per-frame update of the talking character (moby class 3678): it offers dialogue and rewards, then watches the hero with its head and eyes (PAL: 50 Hz timings). */
@@ -93,14 +90,14 @@ void talking_npc_update_pal(Moby *obj) {
             moby_set_state(obj, 1, -1);
         }
         if (obj->state == 3) {
-            if (!IsPointInCuboid(&g_hero.motion, data->cuboid_index) || !g_game_flag_table.unlocked) {
+            if (!IsPointInCuboid(g_hero.motion.pos, data->cuboid_index) || !g_game_flag_table.unlocked) {
                 g_talking_npc_greeted = 1;
             }
         }
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid(&g_hero.motion, data->cuboid_index)) {
+        if (IsPointInCuboid(g_hero.motion.pos, data->cuboid_index)) {
             if (req_push_queue(g_request_l09_queue, 99)) {
                 level_apply_index_for_key(obj);
                 req_launch_queued(g_request_l09_queue);
@@ -125,7 +122,7 @@ void talking_npc_update_pal(Moby *obj) {
         }
         break;
     case 3:
-        if (IsPointInCuboid(&g_hero.motion, data->cuboid_index)) {
+        if (IsPointInCuboid(g_hero.motion.pos, data->cuboid_index)) {
             if (g_game_flag_table.completed) {
                 if (req_push_queue(g_request_l09_queue, 103)) {
                     req_push_queue(g_request_l09_queue, 11);
@@ -152,7 +149,7 @@ void talking_npc_update_pal(Moby *obj) {
             obj->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
-            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+            level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             g_dobbo_setting_flags[2] = 0;
             obj->in_view = 1;
             obj->flags &= 0xFFFE;
@@ -173,7 +170,7 @@ void talking_npc_update_pal(Moby *obj) {
             if (obj->mission != 255 && !(*(u8 *)(g_moby_group_flags + (obj->mission + (g_current_map_index << 4))) & 0x80)) {
                 moby_mark_table_entry_flagged(obj->mission);
             }
-            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+            level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             MemcardSave(0, -1);
             obj->in_view = 1;
             obj->flags &= 0xFFFE;
@@ -182,7 +179,7 @@ void talking_npc_update_pal(Moby *obj) {
         }
         break;
     case 6:
-        if (IsPointInCuboid(&g_hero.motion, data->cuboid_index) && g_frame_l09_counter < 10 && g_game_flag_table.unlocked
+        if (IsPointInCuboid(g_hero.motion.pos, data->cuboid_index) && g_frame_l09_counter < 10 && g_game_flag_table.unlocked
             && !g_talking_npc_greeted) {
             if (req_push_queue(g_request_l09_queue, 102)) {
                 req_launch_queued(g_request_l09_queue);
@@ -203,7 +200,7 @@ void talking_npc_update_pal(Moby *obj) {
             obj->flags &= 0xFFFE;
             g_dobbo_setting_flags[2] = 0;
             moby_set_state(obj, 8, -1);
-            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+            level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             MemcardSave(0, -1);
             DeleteMoby(obj);
             return;
@@ -274,7 +271,7 @@ void talking_npc_update_pal(Moby *obj) {
         data->head_yaw = yaw * 0.6f;
         data->head_turn.goal[2] = yaw * 0.4f;
     }
-    if (g_unlocked_item_flags) {
+    if (g_cheats) {
         data->unk_070 = 2.75f;
     }
     updateJoint(obj, data, 0, speed, rate);

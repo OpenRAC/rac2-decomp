@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+
 extern int Fc10c1216_FUN_00282978(char *);
 extern void Fc10c1216_FUN_002B9180(char *);
 extern int Fc10c1216_FUN_00283CF0(float);
@@ -39,11 +40,6 @@ void part_update_glow_pulse_pal(char *p)
 }
 
 
-
-
-
-extern int FloatToInt(float);
-extern int gfx_pack_color_floats(float, float, float, float);
 extern void part_kill(char *);
 
 /* func_002BEBC0 is in 002BEBC0-hazard-labels.c (retail keeps a branch label on its
@@ -55,18 +51,18 @@ extern void part_kill(char *);
 void part_update_following_glow_pal(char *o)
 {
     float *s;
-    char *parent;
+    Moby *parent;
     float t;
 
     if (o == 0)
         return;
     s = (float *)(o + 0x20);
     parent = *(char **)s;
-    if (parent == 0 || (*(unsigned char *)(parent + 0x20) & 0xF0) == 0xF0) {
+    if (parent == 0 || (parent->state & 0xF0) == 0xF0) {
         part_kill(o);
         return;
     }
-    qcopy(o + 0x10, parent + 0x10);
+    qcopy(o + 0x10, parent->position);
     t = s[1] + s[2];
     s[1] = t;
     if (t < 0.0f) {
@@ -93,8 +89,5 @@ void part_update_following_glow_pal(char *o)
     *(char *)(o + 8) = FloatToInt(s[3] * 255.0f);
     *(float *)(o + 0xC) = (*(float **)(o + 0x20))[0xB] * 3e+06f + 50000.0f;
 }
-
-
-
 
 

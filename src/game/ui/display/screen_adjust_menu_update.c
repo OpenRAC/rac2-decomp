@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/text.h"
+#include "game/ui.h"
 
 extern void Fe524d931_FUN_0033AE28(char *p);
 
@@ -73,15 +75,11 @@ char *widescreen_screen_construct(UiToggleScreen *object)
 }
 
 
-
 typedef struct { int ids[2]; } SolTextPair;
 extern SolTextPair g_toggle_menu_text_pair;
 extern char g_str_toggle_menu_format[];
 /* Resident byte at 0x001A7BB1 is shared by all programs. */
-extern void prompt_bar_draw(void *);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
 
 /* Draws the on/off option menu: its prompt bar and one line of text showing the current setting. */
 void widescreen_screen_draw(UiToggleScreen *object)

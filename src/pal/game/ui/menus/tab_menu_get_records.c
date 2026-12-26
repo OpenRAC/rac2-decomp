@@ -1,5 +1,3 @@
-#include "include_asm.h"
-
 #include "common.h"
 
 /* Returns the record of the selected entry of the current tab: the tab record table plus the index times 20 (PAL). */

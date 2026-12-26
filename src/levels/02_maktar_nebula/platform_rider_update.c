@@ -2,25 +2,14 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 /* func_L02_003EB648 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-
-extern void moby_set_state(void *, int, int);
-
-extern float math_fabs(float);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern void matrix_mul_vec3(void *, void *, void *);
-
-extern void transform_vector(void *, void *, void *);
-
-extern float FastAddRotations(float, float);
-
-extern float FastSin(float);
 
 typedef struct {
     char pad0[0x20];
@@ -37,13 +26,8 @@ typedef struct {
 } State;
 
 
-extern int PlayMobySound(int, int, void *);
-
-extern void mat_combine_and_store(void *, void *, void *, void *);
-
 extern void elevator_l02_update();
 
-extern SoundVoices g_sound_state;
 
 extern char *g_matrix_l02_record_table;
 
@@ -100,5 +84,5 @@ void platform_rider_update(Moby *actor) {
         break;
     }
     FastVecSub(offset, actor->position, prevPos);
-    mat_combine_and_store(state->x20, offset, prevVel, actor->rot);
+    moby_ride_from_poses(state->x20, offset, prevVel, actor->rot);
 }

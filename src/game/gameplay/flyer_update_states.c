@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/path_walker.h"
 #include "pvars/hover_enemy.h"
@@ -11,6 +10,12 @@
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ThreePartVars {
@@ -29,44 +34,23 @@ typedef struct PartSpawn4Vars {
 extern int g_spark_slot_pool MACRO_ADDR;
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern void vec_clear_128(void *), gravity_get_dir_at_object(void *, void *, int);
-extern char *moby_get_private_value_0(void *);
-extern void FastVecAdd(void *, void *, void *);
+extern char *moby_get_target_info(void *);
 extern int FloatToInt(float), math_random_int_range(int, int);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern void moby_set_state(void *, int, int), anim_start_blended(void *, int, int, int);
 extern float g_coll_ground_height;
 
-extern SoundVoices g_sound_state;
 
 extern char g_default_effect_vector[16] MACRO_ADDR;
 extern char g_str_hover_enemy_debug[];
 extern void STUB_printf(const char *, ...);
 extern void gfx_register_overlay_draw_callback(void (*)(char *), char *);
-extern int fast_dec_word_timer(void *);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void euler_rotation_basis(void *, void *);
 extern void DeleteMoby(void *);
 extern float moby_get_anim_value(void *);
 extern void SetDeathBits(void *, int, int);
-extern int math_random_int_below(int);
 extern float moby_turn_toward_position(void *, void *, void *, float, float, float);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
-extern int IsPointInCuboid(void *, int);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern int math_is_value_within_step(void *, float);
-extern int flag_set_first_pending(void *);
-extern int flag_is_third_pending_set(void *);
-extern void *part_spawn_gravity_fade(void *, void *, int, u32, int, int, int, int, float, float, float);
-extern void path_sample_position(void *, int, void *, void *, int, float);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
 extern void hover_enemy_update_body_group(char *);
 extern void hover_enemy_draw_effects(Moby *);
 extern void hover_enemy_tick_timers(Moby *);
@@ -75,11 +59,7 @@ extern int group_pass_lead_token(char *);
 extern int group_is_moby_member(unsigned char *);
 extern int moby_is_target_outside_turn_limit(char *, float);
 extern void moby_turn_toward_target(char *);
-extern void *part_spawn_spinning_effect_moby(char *, void *, void *, int, int, float);
-extern float vec_distance_xy(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void moby_scale_owner_words_by_angles(float, float, char *, char *, float, char *);
+extern void moby_wobble(float, float, char *, char *, float, char *);
 
 /* One of the twelve 0xA0-byte records at *D_001B2758 that func_0031DEE8 steps for their
    owner: the boot counterpart of the level records func_L00_003BBB68 updates. */
@@ -109,17 +89,8 @@ typedef struct {
     char pad_78[0xE0 - 0x78];
 } Class;
 
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
-extern float FastAddRotations(float angle, float step);
-extern float FastCos(float angle);
-extern float FastSin(float angle);
-extern float IntToFloat(int ticks);
-extern int fast_dec_word_timer(void *timer);
-extern void lerp_vector(void *out, void *from, void *to, float t);
 extern void make_hit_descriptor(void *packet, char *owner, int flags, void *direction, float amount);
 extern void QueueMobyImpact(char *target, void *packet);
-extern void part_spawn_hit_sparks(void *pos, int count, int mode);
 extern int StartAttachedEffect(char *target, int kind, int value);
 
 extern char F669d6320_D_001BAFC0[];
@@ -225,20 +196,12 @@ typedef struct {
 
 extern State g_active_camera;
 
-extern void mat_build_rotation_from_angles(void *, float *);
 
 extern int flyer_init_check_death(char *);
-extern int flag_set_second_pending(char *);
 extern int moby_dispatch_action_by_kind(char *, char *);
-extern void snd_stop_voice(int);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
-extern int PlayMobySound(int, int, void *);
 extern void SetDeathBits(void *, int, int);
 extern void DeleteMoby(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float vec_distance_xy(void *, void *);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern void func_002A677C(void *);
 extern int moby_turn_toward_target_and_step(void *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
@@ -251,9 +214,10 @@ extern void changeMode3173Six(void *, int, int) __asm__("func_002A7750");
 /* Updates the flying enemy each frame: handles its moods, rises, follows its path and attacks. */
 void flyer_update_states(Moby *self)
 {
-    char *vars = self->pvars;
+    PathWalkerVars *vars = self->pvars;
     int flags, n, i;
-    char *sound, *path;
+    VoicePoolRow *sound;
+    char *path;
     float target[4], delta[4];
     float f, height, savedHeight;
     /* Written out here and at the end of state 3, not shared through a label: cross-jumping
@@ -267,27 +231,27 @@ void flyer_update_states(Moby *self)
     case 0:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
-        if (*(int *)(vars + 0x258)==1 && fast_dec_word_timer(vars+0x2A4) && *(int *)(vars + 0x2AC)) {
-            if (*(int *)(vars + 0x294)==-1) {
+        if (vars->sees_target==1 && fast_dec_word_timer(&vars->timer_2A4) && vars->can_attack) {
+            if (vars->launch_path==-1) {
                 moby_set_state(self,6,2);
-                self->position[2]=*(float *)(vars + 0x28C);
+                self->position[2]=*(float *)((char *)vars + 0x28C);
                 if (self->next_seq!=2) anim_start_blended(self,2,0,5);
             } else moby_set_state(self,4,2);
-        } else if (*(short *)(vars + 0x276)) {
+        } else if (vars->was_hit) {
             moby_set_state(self,3,1);
-            *(short *)(vars + 0x276)=0;
-            if (*(short *)(vars + 0x270)<300) *(short *)(vars + 0x270)=math_random_int_range(480,600);
+            vars->was_hit=0;
+            if (vars->call_delay<300) vars->call_delay=math_random_int_range(480,600);
         }
         self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
         break;
     case 1:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
-        if ((*(int *)(vars + 0x258)==1 || *(int *)(vars + 0x25C)==1) && *(int *)(vars + 0x2AC)) {
-            if (*(int *)(vars + 0x294)!=-1) moby_set_state(self,4,2);
+        if ((vars->sees_target==1 || vars->sees_target_2==1) && vars->can_attack) {
+            if (vars->launch_path!=-1) moby_set_state(self,4,2);
             else {
                 moby_set_state(self,6,2);
-                self->position[2]=*(float *)(vars + 0x28C);
+                self->position[2]=*(float *)((char *)vars + 0x28C);
                 if (self->next_seq!=2) anim_start_blended(self,2,0,5);
             }
         }
@@ -296,21 +260,21 @@ void flyer_update_states(Moby *self)
     case 2:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
-        if (*(int *)(vars + 0x258)!=1 && *(int *)(vars + 0x25C)!=1 && self->state!=4) {
+        if (vars->sees_target!=1 && vars->sees_target_2!=1 && self->state!=4) {
             moby_set_state(self,1,1);
             if (self->next_seq) anim_start_blended(self,0,0,20);
-            *(short *)(vars + 0x270)=math_random_int_range(580,600);
+            vars->call_delay=math_random_int_range(580,600);
         }
         break;
     case 3:
-        flags=moby_dispatch_action_by_kind(self,vars+0x60);
+        flags=moby_dispatch_action_by_kind(self,&vars->reaction);
         if (flags&1) {
-            n=*(int *)(vars + 0x2A8);
+            n=vars->voice;
             if (n!=-1) {
                 sound=VOICE_ROW(n);
-                if ((char *)((VoicePoolRow *)sound)->voice.moby==self && ((VoicePoolRow *)sound)->voice.state) snd_stop_voice(n);
+                if ((char *)sound->voice.moby==self && sound->voice.state) snd_stop_voice(n);
             }
-            *(int *)(vars + 0x2A8)=-1;
+            vars->voice=-1;
             SpawnExplosion(self->position,0,0,0,0,20,45,1,0.3f,20.0f,1,0,0,0);
             PlayMobySound(0,0,self);
             SetDeathBits(self,0,3);
@@ -318,13 +282,13 @@ void flyer_update_states(Moby *self)
             return;
         }
         if (flags&2) {
-            if (*(int *)(vars + 0x258)==1 || *(int *)(vars + 0x25C)==1) {
+            if (vars->sees_target==1 || vars->sees_target_2==1) {
                 moby_set_state(self,5,2);
                 if (self->next_seq) anim_start_blended(self,0,0,5);
-                if (*(int *)(vars + 0x294)!=-1) moby_set_state(self,4,2);
+                if (vars->launch_path!=-1) moby_set_state(self,4,2);
             } else {
                 moby_set_state(self,3,1);
-                *(short *)(vars + 0x270)=math_random_int_range(580,600);
+                vars->call_delay=math_random_int_range(580,600);
             }
         }
         break;
@@ -334,39 +298,39 @@ void flyer_update_states(Moby *self)
         if (self->state_time>=26) {
             if (self->next_seq) anim_start_blended(self,0,0,5);
             moby_set_state(self,2,-1);
-            self->position[2]=*(float *)(vars + 0x28C);
+            self->position[2]=*(float *)((char *)vars + 0x28C);
         } else {
             f=FastSin((float)self->state_time*0.12566361f)*0.02f;
-            if (self->position[2]>*(float *)(vars + 0x28C)) self->position[2]-=f;
+            if (self->position[2]>*(float *)((char *)vars + 0x28C)) self->position[2]-=f;
             else self->position[2]+=f;
         }
         break;
     case 4:
-        path=g_path_table[*(int *)(vars + 0x294)];
-        if (*(int *)(vars + 0x298)>=*(int *)(path + 0)) {
-            *(int *)(vars + 0x294)=-1;
-            *(float *)(vars + 0x28C)=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
+        path=g_path_table[vars->launch_path];
+        if (vars->path_point>=*(int *)(path + 0)) {
+            vars->launch_path=-1;
+            *(float *)((char *)vars + 0x28C)=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             moby_set_state(self,5,-1);
         } else {
-            qcopy(target,path+0x10+*(int *)(vars + 0x298)*16);
+            qcopy(target,path+0x10+vars->path_point*16);
             FastVecSub(delta,target,self->position);
-            vec_scale_to_length(delta,delta,*(float *)(vars + 0x1C0));
+            vec_scale_to_length(delta,delta,vars->move.speed);
             FastVecAdd(self->position,self->position,delta);
-            if (vec_distance_xy(self->position,target)<0.5f) (*(int *)(vars + 0x298))++;
-            if (*(int *)(vars + 0x298)>=*(int *)(path + 0)-6 && *(float *)(vars + 0x1C0)>=0.10000001f)
-                *(float *)(vars + 0x1C0)-=0.0022222223f;
+            if (vec_distance_xy(self->position,target)<0.5f) (vars->path_point)++;
+            if (vars->path_point>=*(int *)(path + 0)-6 && vars->move.speed>=0.10000001f)
+                vars->move.speed-=0.0022222223f;
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;
-            *(float *)(vars + 0x28C)=self->position[2];
+            *(float *)((char *)vars + 0x28C)=self->position[2];
             func_002A677C(self);
         }
         self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
         break;
     case 5:
         savedHeight=self->position[2];
-        moby_turn_toward_target_and_step(self,vars+0x230,*(float *)(vars + 0x290));
+        moby_turn_toward_target_and_step(self,&vars->aim,vars->turn_speed);
         self->position[2]=savedHeight;
-        if (vec_distance_xy(self->position,*(char **)(vars + 0x240)+0x10)<1.3f) moby_set_state(self,7,-1);
+        if (vec_distance_xy(self->position,*(char **)((char *)vars + 0x240)+0x10)<1.3f) moby_set_state(self,7,-1);
         self->rot[2]=FastAddRotations(self->rot[2],0.03490659f);
         break;
     case 6:
@@ -378,9 +342,9 @@ void flyer_update_states(Moby *self)
     case 8:
         height=1.75f;
         self->anim_speed=height;
-        for (i=0;i<4;i++) coll_test_hit_at_bone(self,i,0.17f,*(float *)(vars + 0x2B0),1,1.0f,0,1,0);
+        for (i=0;i<4;i++) coll_test_hit_at_bone(self,i,0.17f,vars->hit_damage,1,1.0f,0,1,0);
         if (g_hero.damage_source_moby==self) moby_set_state(self,9,-1);
-        if (vec_distance_xy(self->position,*(char **)(vars + 0x240)+0x10)>1.3f && (float)self->state_time>120.0f) {
+        if (vec_distance_xy(self->position,*(char **)((char *)vars + 0x240)+0x10)>1.3f && (float)self->state_time>120.0f) {
             if (self->next_seq) anim_start_blended(self,0,0,15);
             moby_set_state(self,5,-1);
             self->anim_speed=1.0f;
@@ -407,11 +371,10 @@ void flyer_update_states(Moby *self)
         }
         break;
     }
-    if (self->state!=4 && self->behavior==2 && self->position[2]<*(float *)(vars + 0x28C)) self->position[2]=*(float *)(vars + 0x28C);
+    if (self->state!=4 && self->behavior==2 && self->position[2]<*(float *)((char *)vars + 0x28C)) self->position[2]=*(float *)((char *)vars + 0x28C);
     flyer_tick_timers(self);
 }
 
-extern void flyer_alert_group(void *);
 
 /* Called when the enemy dies: wakes up its group mates. */
 void flyer_alert_group_on_death(void *object) {
@@ -419,9 +382,8 @@ void flyer_alert_group_on_death(void *object) {
 }
 
 extern void gfx_update_color_fade(char *, char *);
-extern int FastDecTimer(void *);
-extern void math_update_wrapped_angle_offset(char *, float, float, char *, float, char *);
-extern void moby_scale_owner_words_by_angles(float, float, char *, char *, float, char *);
+extern void moby_bob(char *, float, float, char *, float, char *);
+extern void moby_wobble(float, float, char *, char *, float, char *);
 
 /* Runs the enemy's small timers and counts the frames it has been in this state. */
 void flyer_tick_timers(Moby *object)
@@ -430,8 +392,8 @@ void flyer_tick_timers(Moby *object)
     gfx_update_color_fade(object, (char *)data + 0x50);
     FastDecTimer(&data->call_delay);
     if (FastDecTimer(&data->idle_frames)) {
-        math_update_wrapped_angle_offset(object, 0.1f, 0.08726647496223449707f, &data->bob_phase, -1.0f, &data->bob_offset);
-        moby_scale_owner_words_by_angles(0.13962635397911071777f, 0.026179943233728408813f, object, &data->roll_phase, 0.026179943233728408813f, &data->pitch_phase);
+        moby_bob(object, 0.1f, 0.08726647496223449707f, &data->bob_phase, -1.0f, &data->bob_offset);
+        moby_wobble(0.13962635397911071777f, 0.026179943233728408813f, object, &data->wobble_phase, 0.026179943233728408813f, &data->wobble_turn);
     }
     if (object->state_time <= 65534)
         (object->state_time)++;
@@ -514,8 +476,7 @@ void hover_enemy_init(Moby *self)
 }
 
 extern void gfx_update_color_fade(char *, char *);
-extern int FastDecTimer(void *);
-extern void value_set_and_smooth(char *, char *, int, int, float);
+extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
 
 /* Runs the hovering enemy's timers and counts its frames. */
 void hover_enemy_tick_timers(Moby *object)
@@ -526,7 +487,7 @@ void hover_enemy_tick_timers(Moby *object)
     FastDecTimer(data->attack_delay);
     if (object->state_time < 65535)
         (object->state_time)++;
-    value_set_and_smooth(object, data->unk_380, 5, 1, 2.0f);
+    joint_turn_set_cheat_scale(object, data->unk_380, 5, 1, 2.0f);
 }
 
 extern void gfx_draw_beam_between_points(char *);
@@ -546,13 +507,6 @@ void hover_enemy_draw_effects(Moby *object)
 
 extern void gfx_fill_quad_from_template(void *record);
 extern long long func_0027C878_1(int id);
-extern float fast_arc_tan(float x, float y);
-extern float vec_distance_xy(void *a, void *b);
-extern float math_random_angle(void);
-extern void euler_to_matrix(void *dst, void *src);
-extern void FastVecSub(void *dst, void *a, void *b);
-extern void vec_scale_to_length(void *dst, void *src, float scale);
-extern void FastVecScale(void *dst, void *src, float scale);
 extern void draw_world_quad(void *dst, void *src, int flag);
 
 /* Builds the 240-byte record around a position: the looked-up handle, the colour
@@ -607,7 +561,6 @@ int group_is_moby_member(unsigned char *object) {
 
 extern short *g_moby_group_lists[];
 extern u8 *g_moby_pool_start MACRO_ADDR;
-extern float fast_vec_dist(void *, void *);
 
 /* Picks the nearest live moby on the object's list (skipping 0x9B4 ones) that is closer than
    the hero, and records it as the object's target. */
@@ -653,7 +606,6 @@ void moby_compute_push_direction(char *self, char *out_dir, int flip)
         F669d6320_FUN_00282D30(out_dir, out_dir, -1.0f);
 }
 
-extern void FastVecSub(void *, void *, void *);
 extern unsigned int moby_get_motion_params(unsigned int);
 extern float moby_turn_toward_direction(void *, unsigned int, void *, int);
 
@@ -796,7 +748,7 @@ void spark_spawn_targeted(Moby *self, char *target, int count)
             *(char **)(p + 0x90) = target;
             *(int *)(p + 0x9C) = 0;
             *(int *)(p + 0x88) = 20;
-            info = moby_get_private_value_0(target);
+            info = moby_get_target_info(target);
             if (info) {
                 gravity_get_dir_at_object(target, v, 1);
                 FastVecScale(v, v, *(float *)(info + 0x10));
@@ -865,7 +817,7 @@ void spark_update_targeted(Moby *owner)
         slot->out1[1] = FastSin(slot->ang1[1]) * slot->amp1[1];
         slot->out1[2] = -FastSin(slot->ang1[2]) * slot->amp1[2];
         if (slot->target) {
-            other = moby_get_private_value_0(slot->target);
+            other = moby_get_target_info(slot->target);
             if (other) {
                 gravity_get_dir_at_object(slot->target, v, 1);
                 FastVecScale(v, v, *(float *)(other + 0x10));
@@ -1005,9 +957,6 @@ void part_spawn_spark_burst(Moby *moby)
 
 extern float D_FLT_001B5200[];
 extern long long GetEffectTextureDescriptor(int);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(void *, void *);
-extern void euler_to_matrix(void *, void *);
 extern void draw_world_quad(void *, void *, int);
 
 /* Draws one glowing sprite at a position, turned to face the hero. */

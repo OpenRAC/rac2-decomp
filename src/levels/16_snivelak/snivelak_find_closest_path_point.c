@@ -2,6 +2,8 @@
 #include "pvars/snivelak.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 /* Partial table view: retail visits up to eight four-short rows. GP access
  * is independently evidenced; this is not a complete global extent claim. */
@@ -10,9 +12,6 @@ extern RowTablePrefix g_snivelak_path_neighbor_table __attribute__((sda));
 
 extern u32 g_path_l16_table[];
 
-extern float math_closest_point_on_segment(void *, void *, void *, void *);
-
-extern float vec_distance_xy(void *, void *);
 
 /* Walks the level's table of short rows, keeping the closest match of the handle's
    measured pair in the handle and the winning row in the handle's second half. */

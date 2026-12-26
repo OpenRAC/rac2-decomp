@@ -1,11 +1,9 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 extern float g_hero_ground_height;
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
 extern int CollLine(void *, void *, int, void *, int);
 /* Checks whether there is a ledge or step just in front of the hero that it can step onto. */
 int hero_check_step_ahead(void)

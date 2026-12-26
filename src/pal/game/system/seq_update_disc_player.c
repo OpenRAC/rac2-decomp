@@ -1,5 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
+#include "game/math.h"
+#include "game/save.h"
+#include "game/gameplay.h"
 
 /* func_PAL_00278E60, the PAL copy of func_00278FC0 (src/game/system/seq_update_disc_player.c): the same C, where case 0
    registers its rows with a running slot n, part of them chosen by the language byte, and the
@@ -49,14 +51,10 @@ extern int g_screen_width __attribute__((sda));
 extern float g_screen_fade __attribute__((sda));
 /* The level's state word, a per-level external (see func_002799A8 in 00274128.c). */
 extern int g_level_sequence_state __attribute__((sda));
-extern int request_end_slot(int, int);
 extern void table_set_slot_values_pal(int, int, int, int, int, int, int, int, int, int, unsigned);
-extern int load_start_disc_read(int, int, int);
-extern int fast_dec_word_timer(void *);
 extern void load_relocate_data_table_offsets(void);
 extern int data_advance_to_next_item_group(void);
 extern int data_query_shared_block(void);
-extern f32 ApproachValue(float *p, float a, float b);
 extern s32 UpdateSoundVoices_pal(void);
 
 void seq_update_disc_player_pal(void)

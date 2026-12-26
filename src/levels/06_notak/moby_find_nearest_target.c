@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 typedef float Vector[4] __attribute__((aligned(16)));
 extern char *g_moby_l06_table;
 extern short g_target_index_list[] __attribute__((sda));
-extern float vec_distance_xy(char *, char *);
 
 /* Find the nearest active target and fill the target's position frames. */
 int moby_find_nearest_target(Moby *moby, char *target, float distance)

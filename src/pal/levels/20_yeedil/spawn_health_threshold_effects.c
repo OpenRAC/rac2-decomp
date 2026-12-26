@@ -1,18 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/yeedil_trooper.h"
 #include "structs/moby.h"
 
-extern int FloatToInt(float);
-extern float math_random_signed_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
 extern void *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, float, float, int);
-extern int snd_play_from_global_bank(int, int, int);
-extern void DeleteMoby(void *);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void moby_fade_out_update_pal(unsigned char *);
 extern char g_hero_l20_extra_state[];

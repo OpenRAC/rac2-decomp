@@ -1,8 +1,17 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/patrol_drone.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/particles.h"
 
 /* The gate suppresses updates between its two height bands. */
 typedef struct {
@@ -15,7 +24,6 @@ typedef struct {
     float high;
 } DobboUpdateGate;
 extern DobboUpdateGate g_dobbo_limits;
-extern SoundVoices g_sound_state;
 extern char g_default_particle_vec[] __attribute__((sda));
 extern char *g_patrol_drone_sound_primary __attribute__((sda));
 extern char *g_patrol_drone_sound_secondary __attribute__((sda));
@@ -37,41 +45,11 @@ extern void path_move_moby_smooth(char *);
 extern void sub_object_update_turn_ramps(char *);
 extern void moby_rebuild_frame_if_visible(char *);
 extern void gfx_queue_draw_callback(void (*)(char *), char *);
-extern void moby_update_eased_node(void *, void *, int, float, float);
-extern float FastAddRotations(float, float);
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(void *, int, void *);
-extern void lerp_vector(void *, void *, void *, float);
 extern int coll_process_hit(void *, int, int, int, float);
 extern int CollLine(void *, void *, int, int, int);
-extern float IntToFloat(int);
-extern float math_wrap_angle_to_pi(float);
-extern float FastSin(float);
-extern float FastCos(float);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
-extern int path_push_point_away(int, void *, void *, float);
 extern int find_nearest_path_point(void *, void *, void *, void *, void *, int, float, float, float);
-extern int fast_bsphere_check(void *, float);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
-                         float, float, float, float, int, float, int, int, int, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float math_random_signed_float_range(float, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void part_spawn_masked_debris(void *, float, int, float, float, void *, float, int);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_fabs(float);
-extern int FastDecTimer(void *);
-extern int coll_test_point(void *, int, void *, float);
-extern void SetDeathBits(void *, int, int);
-extern void DeleteMoby(void *);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern void *part_spawn_trailing_spark(void *, void *, int, int, int, int, float);
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
 /* State 1 patrols and picks a target (hero or classes 0xCB, 0x76C, 0xEB0), state 2 falls or lands,
@@ -350,7 +328,7 @@ void patrol_drone_update(Moby *obj)
                 int spin = math_random_int_below(6);
                 float energy;
                 int colour, tint;
-                char *particle;
+                Particle *particle;
                 if (math_random_int_below(2)) spin = -spin;
                 energy = math_random_float_range(40000.0f, 100000.0f);
                 colour = math_random_int_range(0x30, 0xFF);
@@ -359,9 +337,9 @@ void patrol_drone_update(Moby *obj)
                 particle = SpawnSpinningSparkParticle(obj->position, 0.025f, 1.0f, 1.0f, spin, g_default_particle_vec,
                                        energy, colour, 0);
                 if (particle) {
-                    char *extra = particle + 0x20;
-                    *(u8 *)((u8 *)particle + 3) = 0x44;
-                    *(short *)((u8 *)particle + 0xA) = 60;
+                    char *extra = particle->data;
+                    particle->blend = 0x44;
+                    particle->timer = 60;
                     *(int *)((u8 *)extra + 4) = 2;
                     *(u8 *)((u8 *)extra + 0xA) = 0x60;
                     *(u8 *)((u8 *)extra + 0xB) = *(u8 *)((u8 *)particle + 0xA);
@@ -373,9 +351,9 @@ void patrol_drone_update(Moby *obj)
         }
     }
     counter_tick_restart_tracks(obj);
-    moby_update_eased_node(obj, &data->joint0_turn, 0, 0.15f, 0.3f);
+    joint_turn_update(obj, &data->joint0_turn, 0, 0.15f, 0.3f);
     dobbo_fire_shots_at_hero(obj);
     data->joint11_turn.goal[2] = FastAddRotations(data->joint11_turn.rot[2], 0.05235988646745682f);
-    moby_update_eased_node(obj, &data->joint11_turn, 11, 0.15f, 0.3f);
+    joint_turn_update(obj, &data->joint11_turn, 11, 0.15f, 0.3f);
     part_spawn_joint_sparkles(obj);
 }

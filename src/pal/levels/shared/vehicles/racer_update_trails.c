@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_PAL_L04_0041A790, the PAL copy of func_L04_00416018: the same C. */
 
@@ -25,11 +27,6 @@ typedef struct Trail {
 extern Trail g_racer_trail_pool[] __attribute__((sda));
 extern int g_race_bike_mode __attribute__((sda));
 extern void *g_race_controller __attribute__((sda));
-extern void FastVecAdd(float *, float *, float *);
-extern void FastVecScale(float *, float *, float);
-extern void matrix_mul_vec3(float *, float *, char *);
-extern int fast_dec_word_timer(int *);
-extern int FastTweenColor(int, int, float);
 extern void trail_update_active_entries(void *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 /* Moves the trails left behind by the racers: drops them to the ground, ages them, adds new points and fades finished ones away (PAL). */

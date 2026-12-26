@@ -1,34 +1,29 @@
 #include "common.h"
 #include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
+#include "vector_math.h"
+#include "game/text.h"
 
 /* func_PAL_0028D0C0, the PAL copy of func_0028C6D0: the same C, where the text draws take a scale.
  * The ammo line is drawn at 0.9f and the weapon's name at 0.8f; a name split in two lines is fitted
  * to 80 wide by func_PAL_00280358, line by line, never below 0.8f.
  * One scratch int holds the colour and then the name's length: the reassignment is why cprop leaves
  * retail's copy into the colour register. */
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float FastAddRotations(float,float);
 extern void hud_select_ring_slot_pal(void *,int,float);
 extern int hud_is_open_done(void);
 extern int hud_screen_position(void *,int *,int *);
 extern int sprintf(char *,char *,...);
-extern unsigned int FastTweenColor(unsigned int,unsigned int,float);
 extern void text_draw_centered_small_scaled(int,int,unsigned int,char *,int,float);
 extern float text_calc_fit_scale(char *,int,int,float);
-extern char *GetLocalizedString(int);
 extern unsigned int func_001157AC(const char *);
 extern int g_radial_slot_count;
 extern char **g_radial_menu_pages;
 extern int g_radial_menu_page_index __attribute__((sda));
 extern int g_notice_owner __attribute__((sda));
 extern UiState *g_ui __attribute__((sda));
-extern u8 g_item_slot_to_record[];
 extern int g_weapon_menu_slots[] MACRO_ADDR;
 extern int g_item_ammo_counts[];
 typedef struct { int active; char reserved04[0x44]; short localizedName; char reserved4A[0x3E]; unsigned short sellsAmmo; char reserved8A[4]; unsigned short ammoCapacity; char reserved90[0x50]; } WheelWeaponRecord;
-extern WeaponRow g_weapon_l00_table[];
 extern char g_str_ammo_format[];
 /* Draws the round weapon-select menu: the selected weapon's ammo count and its name, fitted to 80 wide (PAL: scaled text). */
 int weapon_wheel_draw_pal(char *menu)

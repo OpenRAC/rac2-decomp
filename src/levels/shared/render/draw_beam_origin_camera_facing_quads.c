@@ -1,8 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
 /* The complete 64-byte corner table needs -G64 -Wa,-G64 for GP addressing.
  * Same packet and traversal as func_L00_00407C18, with this effect's data.
  */
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
@@ -13,21 +14,12 @@ extern float g_quad_offset_length __attribute__((sda));
 extern int g_quad_l00_color __attribute__((sda));
 extern char g_lightning_beam_points[];
 extern char g_camera_l00_position[];
-extern u64 GetEffectTextureDescriptor(int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, int, int);
 typedef struct {
     Vec4 points[4];
     unsigned int colours[4];
     float params[8];
     u64 regs[4];
 } DrawPacket83E0;
-extern int FloatToInt(float);
 extern unsigned int g_lightning_spark_color __attribute__((sda));
 extern int g_lightning_spark_active[] __attribute__((sda));
 extern float g_lightning_spark_alphas[] __attribute__((sda));

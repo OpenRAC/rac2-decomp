@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/flying_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -12,13 +13,6 @@ extern float g_flying_shot_vel_init_b __attribute__((sda));
 extern float g_flying_shot_vel_init_c __attribute__((sda));
 extern float g_flying_shot_vel_init_d __attribute__((sda));
 extern u8 g_zero_l23_vec[] MACRO_ADDR;
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float vec_length_xy(void *);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void euler_rotation_basis(void *, void *);
 extern void *part_spawn_ground_effect(void *, s32, s32, s32, s32, void *, float, float, float, s32);
 
 /* Creates a child shot of the parent moving along its direction, with a ground effect trail. (PAL) */

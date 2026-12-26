@@ -10,8 +10,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/particles.h"
 
 
 /* Measured partial view of the boss's private record, through offset 0x36f. */
@@ -75,7 +80,6 @@ typedef struct {
 
 /* These resident scalars/pointer are outside the GP-relative range. */
 extern u8 g_game_flag_table[];
-extern SoundVoices g_sound_state;
 extern BarlowUtilityQueueView g_request_l16_queue;
 extern int g_snivelak_state;
 extern u8 *g_snivelak_target __attribute__((sda));
@@ -91,57 +95,30 @@ extern float g_camera_l16_position[4];
 
 /* Current C interfaces and retail-observed register banks for assembly callees. */
 extern void UpdateSnivelakBossDamage(u8 *);
-extern int IsPointInCuboid(void *, int);
-extern int req_push_queue(u8 *, int);
-extern int req_launch_queued(BarlowUtilityQueueView *);
 extern void game_set_stored_value_pair(int, int);
-extern int game_is_either_mode_two(void);
 extern void snivelak_finish_boss_intro_state(u8 *);
 extern void snivelak_clean_up_boss_and_free(u8 *);
-extern void moby_set_state(u8 *, s32, s32);
-extern int flag_set_first_pending(u8 *);
 extern void anim_play_on_self_or_child(u8 *, int, int, float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float vec_distance_squared_xy(void *, void *);
 extern void snd_play_unplayed_voice_line(u8 *, int, int);
 extern void snivelak_find_closest_path_point(u8 *, void *);
 extern void snivelak_move_along_path(u8 *, float);
-extern float vec_distance_xy(void *, void *);
-extern float moby_get_anim_value(char *);
-extern float math_fabs(float);
-extern int PlayMobySound(int, int, char *);
-extern int snd_play_from_class_bank(int, int, char *, int);
-extern void snd_stop_voice(int);
 extern void RequestVoiceLine(u8 *, int);
 extern void snivelak_fire_body_shots(u8 *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float fast_subtract_rotations(float, float);
 extern float math_approach_target_with_direction_mode(float *, float, float, float, float, float *, int);
-extern int fast_dec_word_timer(int *);
 extern void snivelak_drop_falling_shot(u8 *);
-extern int snd_start_in_slot(int, int, int);
 extern void snivelak_fire_arm_shot(u8 *);
 extern void path_pick_new_slot(u8 *, float, float);
 extern void snivelak_switch_fly_hover_state(u8 *);
-extern void anim_start_blended(u8 *, int, int, int);
-extern float ApproachValue(float *, float, float);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void snivelak_draw_laser_beam(void *);
 extern int coll_sweep_from_object(u8 *, void *, int, int, int, int, float, float, float);
 extern u8 *snivelak_spawn_rock_projectile(u8 *, int);
 extern void snivelak_fire_lobbed_shot(u8 *);
-extern void moby_transform_joint_point(char *, int, char *);
 extern int coll_is_behind_surface(u8 *);
 extern void snivelak_attach_child_to_parent_pose(u8 *, u8 *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern float weapon_compute_shot_launch_speed(void *, void *, float *, float, float);
 extern void snivelak_launch_projectile(u8 *, void *, float);
 extern float math_random_signed_float_range(float, float), math_random_float_range(float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern char *part_spawn_blast_effect_moby(u8 *, void *, void *, float);
 extern void transition_arm_shared(int, float, float);
 extern void SetMobyAndGroupsEnabled(u8 *, int);
 extern void snivelak_part_update(u8 *);
@@ -151,7 +128,12 @@ extern void snivelak_copy_bones_to_children(u8 *);
 /* This is the per-frame update of the Snivelak boss (moby class 3961). */
 void snivelak_update(Moby *moby)
 {
-    u8 *slot1, *slot2, *slot3, *slot4, *slot5, *slot6;
+    VoicePoolRow *slot1;
+    VoicePoolRow *slot2;
+    VoicePoolRow *slot3;
+    VoicePoolRow *slot4;
+    VoicePoolRow *slot5;
+    VoicePoolRow *slot6;
     SnivelakBossState *state = moby->pvars;
     BossWork work;
     float velocity[4] __attribute__((aligned(16)));
@@ -164,8 +146,8 @@ void snivelak_update(Moby *moby)
 
     switch (moby->behavior) {
     case 0:
-        if (IsPointInCuboid(&g_hero.motion, state->entryArea) ||
-            (IsPointInCuboid(&g_hero.motion, state->exitArea) && g_game_flag_table[0x83] == 1)) {
+        if (IsPointInCuboid(g_hero.motion.pos, state->entryArea) ||
+            (IsPointInCuboid(g_hero.motion.pos, state->exitArea) && g_game_flag_table[0x83] == 1)) {
             flags = g_game_flag_table;
             if (!flags[0x83]) {
                 if (req_push_queue((u8 *)&g_request_l16_queue, 132)) {
@@ -221,7 +203,7 @@ void snivelak_update(Moby *moby)
                 else snd_play_unplayed_voice_line(moby, 7, 11);
             }
         }
-        snivelak_find_closest_path_point(moby, &g_hero.motion);
+        snivelak_find_closest_path_point(moby, g_hero.motion.pos);
         snivelak_move_along_path(moby, g_snivelak_path_speed_a * 0.016666668f);
         if (vec_distance_xy(moby->position, state->destination) < 32.0f) {
             frame = moby_get_anim_value((char *)moby);
@@ -255,7 +237,7 @@ void snivelak_update(Moby *moby)
             RequestVoiceLine(moby, 16);
         }
         if ((g_frame_l16_counter & 15) == (((int)moby >> 8) & 15)) snivelak_fire_body_shots(moby);
-        snivelak_find_closest_path_point(moby, &g_hero.motion);
+        snivelak_find_closest_path_point(moby, g_hero.motion.pos);
         if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP) moby_set_state(moby, 6, -1);
         else if (vec_distance_xy(moby->position, state->destination) > 48.0f) moby_set_state(moby, 2, -1);
         else if (vec_distance_xy(moby->position, g_hero.motion.pos) < 12.0f &&
@@ -379,7 +361,7 @@ void snivelak_update(Moby *moby)
             ApproachValue(&state->aimTime, 0.0f, g_snivelak_aim_decay_rate * 0.016666668f);
             ApproachValue(&state->aimBlend, 1.0f, 0.06666667f);
             slot1 = VOICE_ROW(state->attackSound);
-            if ((u8 *)((VoicePoolRow *)slot1)->voice.moby != state->body || !((VoicePoolRow *)slot1)->voice.state)
+            if ((u8 *)slot1->voice.moby != state->body || !slot1->voice.state)
                 state->attackSound = PlayMobySound(2, 4, (char *)state->body);
             gfx_add_draw_callback_first(snivelak_draw_laser_beam, moby);
         }
@@ -388,7 +370,7 @@ void snivelak_update(Moby *moby)
             sound1 = state->attackSound;
             if (sound1 != -1) {
                 slot2 = VOICE_ROW(sound1);
-                if ((u8 *)((VoicePoolRow *)slot2)->voice.moby == state->body && ((VoicePoolRow *)slot2)->voice.state) snd_stop_voice(sound1);
+                if ((u8 *)slot2->voice.moby == state->body && slot2->voice.state) snd_stop_voice(sound1);
             }
             state->attackSound = -1;
         }
@@ -475,13 +457,13 @@ void snivelak_update(Moby *moby)
             sound2 = state->attackSound;
             if (sound2 != -1) {
                 slot3 = VOICE_ROW(sound2);
-                if ((u8 *)((VoicePoolRow *)slot3)->voice.moby == state->body && ((VoicePoolRow *)slot3)->voice.state) snd_stop_voice(sound2);
+                if ((u8 *)slot3->voice.moby == state->body && slot3->voice.state) snd_stop_voice(sound2);
             }
             state->attackSound = -1;
             sound3 = state->bodySound;
             if (sound3 != -1) {
                 slot4 = VOICE_ROW(sound3);
-                if ((u8 *)((VoicePoolRow *)slot4)->voice.moby == moby && ((VoicePoolRow *)slot4)->voice.state) snd_stop_voice(sound3);
+                if ((u8 *)slot4->voice.moby == moby && slot4->voice.state) snd_stop_voice(sound3);
             }
             state->bodySound = -1;
         }
@@ -546,13 +528,13 @@ void snivelak_update(Moby *moby)
     snivelak_copy_bones_to_children(moby);
     if (state->bodyMode) {
         slot5 = VOICE_ROW(state->bodySound);
-        if ((u8 *)((VoicePoolRow *)slot5)->voice.moby != moby || !((VoicePoolRow *)slot5)->voice.state)
+        if ((u8 *)slot5->voice.moby != moby || !slot5->voice.state)
             state->bodySound = PlayMobySound(10, 4, (char *)moby);
     } else {
         sound4 = state->bodySound;
         if (sound4 != -1) {
             slot6 = VOICE_ROW(sound4);
-            if ((u8 *)((VoicePoolRow *)slot6)->voice.moby == moby && ((VoicePoolRow *)slot6)->voice.state)
+            if ((u8 *)slot6->voice.moby == moby && slot6->voice.state)
                 snd_stop_voice(sound4);
         }
         state->bodySound = -1;

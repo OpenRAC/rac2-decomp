@@ -1,14 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_PAL_L05_0042CAA0 and func_PAL_L05_0042D3B8, the PAL copies of func_L05_00427090 and func_L05_00427988:
  * the same C at 50 Hz, where 1/60 becomes 0.02 and the frame count at 0x28 is scaled by 5/6. */
-#include "common.h"
 #include "pvars/projectile4482.h"
 #include "pvars/trailing_projectile.h"
 #include "structs/moby.h"
 
-extern int FloatToInt(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
 extern float g_projectile_l05_frame_time_normal __attribute__((sda));
 extern float g_projectile_l05_frame_time_alt __attribute__((sda));
 extern int g_projectile_l05_spawn_var __attribute__((sda));

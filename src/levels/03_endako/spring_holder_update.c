@@ -1,18 +1,13 @@
 #include "common.h"
 #include "pvars/spring_holder.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
 
-extern void moby_set_state(char *, s32, s32);
-extern void DeleteMoby(char *);
-extern s32 PlayMobySound(s32, s32, char *);
-extern void FastVecSub(char *, char *, char *);
-extern f32 FastVecLength(char *);
-extern void math_approach_target_with_braking(f32 *, f32, f32, f32, f32);
-extern void FastVecAdd(char *, char *, char *);
-extern s32 path_push_point_away(s32, char *, char *, f32);
-extern void vec_clear_128(char *);
-extern s32 FastDecTimer(void *);
-extern s32 coll_test_point(char *, s32, char *, f32);
 
 extern f32 g_spring_holder_params[];
 extern f32 g_collision_hit_height[];
@@ -23,15 +18,9 @@ extern f32 g_spring_holder_length_limits[3] __attribute__((sda));
 extern f32 g_spring_holder_min_height;
 extern char *g_collision_hit_result[];
 extern s32 CollLine(char *, char *, s32, char *, s32);
-extern void AttachManipulator(char *, s32, char *);
 extern void moby_start_fall_state(char *, char *);
 extern void laser_bot_set_state_copy_vector(char *, char *);
-extern float math_step_value_toward_target(f32 *, f32 *, f32, f32, f32, f32);
 extern void held_platform_move_by_input(char *);
-extern void moby_set_flag_bit(char *, s32);
-extern f32 vec_distance_xy(char *, char *);
-extern void vec_clamp_length(char *, f32);
-extern f32 fast_vec_dist(char *, char *);
 extern void object_store_mode_release(char *, s32);
 extern void robot_set_speed_state(char *, char *);
 extern void func_002A0F48(char *);

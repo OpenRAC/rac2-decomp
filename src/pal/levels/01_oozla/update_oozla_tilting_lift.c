@@ -1,23 +1,13 @@
-#include "names.h"
-/* func_PAL_L01_004221D8, the PAL copy of func_L01_0041C970: the same C, with 50 Hz timestep and angle constants. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+/* func_PAL_L01_004221D8, the PAL copy of func_L01_0041C970: the same C, with 50 Hz timestep and angle constants. */
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern s32 moby_is_in_selected_zone(void *);
 extern f32 level_get_water_height_pal(void);
-extern f32 math_random_angle(void);
-extern void moby_set_state(void *,s32,s32);
-extern f32 math_ease_out_quad(f32);
-extern void moby_scale_owner_words_by_angles(void *,void *,void *,f32,f32,f32);
-extern void FastVecSub(void *,void *,void *);
-extern void mat_combine_and_store(void *,void *,void *,void *);
-extern f32 FastAddRotations(f32,f32);
-extern f32 FastSin(f32);
-extern s32 FastTweenColor(u32,u32,f32);
-extern f32 FastVecDot(void *,void *);
 extern f32 math_approach_with_velocity(void *,f32,void *,f32,f32,f32,s32);
-extern void mat_transform_offset_two_matrices(void *,void *,void *,void *,void *);
 extern f32 g_muckdweller_ease_offset __attribute__((sda));
 extern f32 g_muckdweller_back_speed __attribute__((sda));
 extern f32 g_muckdweller_forward_speed __attribute__((sda));
@@ -117,9 +107,9 @@ void UpdateOozlaTiltingLift_pal(Object *moby) {
   }
   vars->field6C+=vars->field68;
   moby->position[2]=height1+vars->field6C;
-  moby_scale_owner_words_by_angles(moby,(u8 *)vars+0x78,(u8 *)vars+0x7C,g_muckdweller_scale_param,g_muckdweller_angle_x_degrees*0.0003490659f,g_muckdweller_angle_y_degrees*0.0003490659f);
+  moby_wobble(moby,(u8 *)vars+0x78,(u8 *)vars+0x7C,g_muckdweller_scale_param,g_muckdweller_angle_x_degrees*0.0003490659f,g_muckdweller_angle_y_degrees*0.0003490659f);
   FastVecSub(delta,moby->position,old_position);
-  mat_combine_and_store((u8 *)vars+0x20,delta,old_rotation,moby->rotation);
+  moby_ride_from_poses((u8 *)vars+0x20,delta,old_rotation,moby->rotation);
   break;
  case 2:
   if(moby->field31) {
@@ -128,7 +118,7 @@ void UpdateOozlaTiltingLift_pal(Object *moby) {
   }
   height2=level_get_water_height_pal();
   if(!g_hero.air_frames && g_hero.ground_moby==moby) {
-   FastVecSub(local,(&g_hero.motion),moby->position);
+   FastVecSub(local,(g_hero.motion.pos),moby->position);
    x=FastVecDot(local,moby->matrix);
    y=-g_muckdweller_tilt_gain * FastVecDot(local,moby->matrix+4);
    scaled_x=g_muckdweller_side_gain*x;
@@ -136,17 +126,17 @@ void UpdateOozlaTiltingLift_pal(Object *moby) {
    *(VecQuad *)current_position=*(VecQuad *)(moby->position);
    math_approach_with_velocity((u8 *)vars+0x80,y,(u8 *)vars+0x90,g_muckdweller_approach_accel_a*1.44f,g_muckdweller_approach_accel_b*1.44f,g_muckdweller_approach_accel_c*1.2f,0);
    math_approach_with_velocity((u8 *)vars+0x84,scaled_x,(u8 *)vars+0x94,g_muckdweller_approach_accel_a*1.44f,g_muckdweller_approach_accel_b*1.44f,g_muckdweller_approach_accel_c*1.2f,0);
-   mat_transform_offset_two_matrices((&g_hero.motion),out,moby->position,old_tilt,(u8 *)vars+0x80);
+   mat_transform_offset_two_matrices((g_hero.motion.pos),out,moby->position,old_tilt,(u8 *)vars+0x80);
   } else {
    math_approach_with_velocity((u8 *)vars+0x80,0.0f,(u8 *)vars+0x90,g_muckdweller_settle_accel_a*1.44f,g_muckdweller_settle_accel_b*1.44f,g_muckdweller_settle_accel_c*1.2f,0);
    math_approach_with_velocity((u8 *)vars+0x84,0.0f,(u8 *)vars+0x94,g_muckdweller_settle_accel_a*1.44f,g_muckdweller_settle_accel_b*1.44f,g_muckdweller_settle_accel_c*1.2f,0);
   }
   moby->position[2]=height2+vars->field6C;
-  moby_scale_owner_words_by_angles(moby,(u8 *)vars+0x78,(u8 *)vars+0x7C,g_muckdweller_scale_param,g_muckdweller_angle_x_degrees*0.0003490659f,g_muckdweller_angle_y_degrees*0.0003490659f);
+  moby_wobble(moby,(u8 *)vars+0x78,(u8 *)vars+0x7C,g_muckdweller_scale_param,g_muckdweller_angle_x_degrees*0.0003490659f,g_muckdweller_angle_y_degrees*0.0003490659f);
   moby->rotation[0]=FastAddRotations(vars->field80,moby->rotation[0]);
   moby->rotation[1]=FastAddRotations(vars->field84,moby->rotation[1]);
   FastVecSub(delta,moby->position,old_position);
-  mat_combine_and_store((u8 *)vars+0x20,delta,old_rotation,moby->rotation);
+  moby_ride_from_poses((u8 *)vars+0x20,delta,old_rotation,moby->rotation);
   break;
  }
 }

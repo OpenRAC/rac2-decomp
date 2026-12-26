@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* GCC libgcc2.c and longlong.h: the L_muldi3 module (__muldi3), carried from
  * rac3-decomp's src/boot_elf/core/libgcc/_muldi3.c (func_00127F48), the same
  * instructions there. __mips__ umul_ppmm is the original runtime-library target

@@ -1,17 +1,10 @@
-#include "names.h"
-/* func_PAL_L01_003C05E8, the PAL copy of func_L01_003BCA38: the same C, where wrap func_002A7878(180.0f,240.0f) (({e}) * 5.0f + 2.0f) * 0.. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+/* func_PAL_L01_003C05E8, the PAL copy of func_L01_003BCA38: the same C, where wrap func_002A7878(180.0f,240.0f) (({e}) * 5.0f + 2.0f) * 0.. */
 #include "structs/moby.h"
 extern float math_random_angle(void),math_random_float_range(float,float),FastCos(float),FastSin(float);
-extern int math_random_int_below(int);
 extern void func_002A0F48(char *);
-extern void FastVecScale(void *,void *,float);
-extern float FastVecLength(void *);
-extern void euler_rotation_basis(void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern float fast_arc_tan(float,float);
-extern float FastAddRotations(float,float);
-extern int FloatToInt(float);
 /* Creates one debris piece with a random speed, spin and size, and launches it from the given position (PAL: 50 Hz timings). */
 char *debris_l01_spawn_piece_pal(Moby *parent,int kind,void *position,void *rotation,int life,int mode,void *velocity,void *spin,void *dimensions,float speed)
 {

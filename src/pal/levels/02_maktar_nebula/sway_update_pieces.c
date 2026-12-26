@@ -2,25 +2,22 @@
 #include "pvars/camera_point_actor.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 extern s32 func_002F3220(char *, float);
-extern int fast_dec_word_timer(void *);
 extern s32 func_003D77F8(char *);
 extern s32 moby_is_state_two_no_children(char *);
 extern s32 arena_start_announcer_message(char *, s32);
 extern int g_frame_l02_counter __attribute__((sda));
 extern float g_sway_angle_range[2] __attribute__((sda));
 extern char *g_sway_piece_table __attribute__((sda));
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float ApproachValue(float *, float, float);
-extern void euler_rotation_basis(float *, float *);
 extern void mat_multiply_rotation(char *, char *, float *);
 extern s32 arena_register_spawned_enemy(char *, char *);
 extern s32 g_group_max_index[] __attribute__((sda));
 extern s32 g_group_max_index[] __attribute__((sda));
 extern s16 moby_get_vars_counter(char *);
-extern s32 moby_get_busy_flag(char *);
 
 /* Runs func_L02_003F5430 first when bit 0 of D_L02_001B30C8 is set. The angle at +0x88 is stepped
    (func_002AA2E8, 0.05 degree) towards the target at +0x8C when func_00282948 reports the timer at

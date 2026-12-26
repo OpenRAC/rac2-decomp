@@ -2,6 +2,10 @@
 #include "pvars/sliding_door.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* func_PAL_L09_0040FD68: the PAL copy of func_L09_0040AC48 (src/levels/09_dobbo/sliding_door_update.c),
    a Dobbo door, with its rates and timings for 50 Hz: the 1/3600 rate is 0.0004, the 240-frame
@@ -14,16 +18,10 @@
    ahead of 2.0f. Built with -frac2-keep-user-copies, which keeps the copy through cse and
    combine (tools/compiler/transformers/keep_user_copies.py); the copy then costs no instruction.
    func_PAL_L00_003B9E80 has the same counter copy. */
-extern void moby_set_state(void *, int, int);
-extern int flag_set_first_pending(void *);
 extern void door_init_slide_motion(char *);
 extern void dobbo_update_spin_direction(char *);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern float g_door_slide_speed __attribute__((sda));
 extern float g_door_slide_accel __attribute__((sda));
-extern SoundVoices g_sound_state;
 typedef struct { float value[2]; float rate[2]; } DobboDoorMotion;
 /* Per-frame update of the sliding double door (moby class 3680): it opens, stays open for a while and closes again (PAL: 50 Hz timings). */
 void sliding_l09_door_update_pal(Moby *obj) {

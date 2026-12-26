@@ -1,24 +1,16 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/math.h"
+#include "game/hero.h"
 
 typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; void *ptr[0x980]; s64 d[0x4C0]; VecQuad q[0x260]; } HeroView;
 typedef struct { f32 f[0x300]; } Pose;
 
 extern char g_hero_item_attach_records[];
 
-extern void cam_set_limits_first(float, float);
-extern void cam_set_limits_second(float, float);
-extern void cam_set_limits_third(float, float);
-extern void cam_set_limits_fourth(float, float);
-extern float hero_get_direction_angle_delta(void *, int);
-extern float math_fabs(float);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float ApproachValue(float *, float, float);
-extern float FastSin(float);
-extern float FastCos(float);
 
 /* func_PAL_L00_002B7AF0, the PAL copy of func_L00_002B7B80: the same C, where 40 becomes 33, 10.526316f becomes
    8.771929f (x5/6), and the pose constants 0.27f, 0.037f, 0.025f, 0.055f, 0.3f and 0.07f are scaled by 36/25. */
@@ -194,7 +186,6 @@ void hero_apply_mode_pose_offsets_pal(void)
 }
 
 extern char g_hero_item_attach_records[];
-extern float math_fabs(float);
 typedef struct {
     char pad[0x10E0];
     float f10E0;

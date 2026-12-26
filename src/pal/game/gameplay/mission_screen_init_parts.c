@@ -1,8 +1,11 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
+#include "game/text.h"
+#include "game/particles.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
-extern void *sprite_construct(void *p);
-extern char *label_construct(void *p);
 
 /* func_00338F58 is matched in 00338F58.c. */
 
@@ -31,8 +34,6 @@ typedef struct {
     unsigned int levels;
 } Statistics;
 
-extern void widget_set_position(void *, float, float, float, float);
-extern char *text_format_location_name(void *, int);
 
 extern Float2 g_mission_screen_first_text_offset;
 extern Float2 g_mission_screen_second_text_offset;
@@ -72,7 +73,6 @@ int mission_screen_place_parts_pal(UiMissionScreen *screen)
     return 0;
 }
 
-extern void sprite_draw(char *a);
 extern void label_draw_pal(char *a);
 
 /* early-returns when a 32-bit field is zero, otherwise calls one helper four times and another three times with fixed byte offsets off the argument pointer. */
@@ -90,8 +90,6 @@ void mission_screen_draw_parts_pal(UiMissionScreen *screen)
 }
 
 
-
-
 void popup_set_flag_on_pal(UiPopup *a0) {s32 v=1;a0->flag=v;}
 
 extern void prompt_bar_set_texts_enabled(unsigned char *owner, int value);
@@ -105,8 +103,6 @@ void popup_set_box_value_pal(UiPopup *owner, int value)
 void popup_set_row_pal(UiPopup *a0, s32 a1) { a0->row = a1; }
 
 extern char *func_00288FB8_3(int);
-extern void prompt_bar_set_texts(char *, int, int, int);
-extern void prompt_bar_set_spacing(char *, float);
 
 /* Calls a one-argument helper three times with three fixed small integers, passes the three results and a pointer plus 8 to a four-argument helper, calls a two-argument helper with the same address and 0.0f, then clears the word at offset 764. */
 void popup_init_texts_hidden_pal(UiPopup *p)
@@ -118,7 +114,6 @@ void popup_init_texts_hidden_pal(UiPopup *p)
     prompt_bar_set_spacing(&p->prompts, 0.0f);
     p->unk_2FC = 0;
 }
-
 
 
 extern char *func_L00_0042BAD0_1(char *object);
@@ -147,9 +142,6 @@ typedef struct {
     float x, y;
 } Point2;
 
-extern void *memset(void *, int, int);
-extern void widget_set_scale(void *, float, float, float, float);
-extern char *GetLocalizedString(int);
 extern void label_set_text(void *, int);
 extern Point2 g_list_screen_title_pos, g_list_screen_list_pos, g_list_screen_prev_pos, g_list_screen_next_pos;
 extern Point2 g_list_screen_scale __attribute__((sda));

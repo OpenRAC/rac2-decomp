@@ -2,15 +2,12 @@
 #include "pvars/snd_emitter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/math.h"
 
-
-extern void moby_set_state(u8 *, s32, s32);
-
-extern void euler_rotation_basis(void *, void *);
 
 extern void moby_find_nearby_record(char *);
 
-extern void moby_update_attached_transforms(void *, void *);
 
 /* The level's own rate, read $gp-relative. */
 extern float g_platform_rotation_speed_degrees __attribute__((sda));

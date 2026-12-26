@@ -1,13 +1,7 @@
 #include "common.h"
+#include "vector_math.h"
 
 extern char *g_path_table[];
-extern void FastVecSub(float *, float *, float *);
-extern void FastVecAdd(float *, float *, float *);
-extern void vec_scale_to_length(float *, float *, float);
-extern void FastVecCross(float *, float *, float *);
-extern float math_fabs(float);
-extern float FastVecLength(float *);
-extern float FastVecDot(float *, float *);
 typedef struct {
     float x, y, z, active;
 } PathPoint;

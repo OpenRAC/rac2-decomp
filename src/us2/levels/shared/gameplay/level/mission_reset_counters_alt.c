@@ -1,4 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/moby.h"
+#include "game/text.h"
 typedef struct GornConfig { int words[10]; } GornConfig;
 extern char g_mission_state[];
 extern GornConfig g_reward_slot_table[];
@@ -7,14 +12,6 @@ extern int g_mission_initialized __attribute__((sda));
 extern char *g_hud_blink_moby __attribute__((sda));
 extern int g_kind_choosing_flag __attribute__((sda));
 extern int g_reward_active_flag __attribute__((sda));
-extern void entry_init_all_registered(void);
-extern void hero_set_state_value_a(int);
-extern int table_find_last_used_entry(int);
-extern void hero_set_state_value_b(int);
-extern int cam_is_mode_active(void);
-extern void table_reset_working_values(void);
-extern void level_clear_object_records(void);
-extern void ship_save_transform_state(void);
 
 /* func_US2_L10_004251D0, the v2.00 copy of func_L10_00423698: the same C with the carried-object test
    of func_L10_004235A0, the 0x2C store moved last, and without removing the two temporary objects. */

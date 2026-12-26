@@ -1,10 +1,16 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawMobyLinkQuadsVars {
@@ -72,21 +78,10 @@ typedef struct {
     Vec4 normal;
 } ProjectileCollision;
 
-extern float math_random_angle(void);
-extern float math_random_signed_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
 extern void func_002A0F48(void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern void reflect_vector(void *, void *, void *);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float,
-                          float, int, float, int, int, int, int, int);
 extern void projectile_damage_nearby_on_hit(void *, void *, void *, int);
-extern void DeleteMoby(void *);
 extern int part_alloc_effect_slot(void *, void *, float, float, float);
-extern void gravity_get_up_direction(void *, void *, int);
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
 extern ProjectileCollision ref_L00_003A98E8_0;
 extern int ref_L00_003A98E8_1 MACRO_ADDR;
 
@@ -104,7 +99,7 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
     ProjectilePoint forward;
     ProjectilePoint projected;
     Moby *moby = CreateMoby(MOBY_CLASS_HOVERBOMB_PROJECTILE);
-    char *hit;
+    Moby *hit;
     ProjectileVars *vars;
     float along;
 
@@ -145,7 +140,7 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
         if (CollLine(near, position, 0, g_hero.moby, 0)) {
             hit = ref_L00_003A98E8_0.moby;
             if (hit == 0
-                || (*(short *)(hit + 0xAA) != 0xC87 && *(short *)(hit + 0xAA) != 0xECC)) {
+                || (hit->oclass != 0xC87 && hit->oclass != 0xECC)) {
                 qcopy(moby->position, &ref_L00_003A98E8_0.point);
                 reflect_vector(step, from, &ref_L00_003A98E8_0.normal);
                 vec_scale_to_length(step, step, 0.0333333333f);
@@ -199,26 +194,25 @@ void vec_steer_toward_target(char *position, char *direction, Moby *target)
     }
 }
 
-extern int math_random_int_below(int);
-extern int FloatToInt(float);
 extern char *SpawnSpinningSparkParticle(void *, int, void *, float, float, unsigned int, float, float, int);
 extern char g_default_vector[] __attribute__((section(".sdata")));
 /* Sprays a few sparks from a point when a seeker shot hits. */
 void seeker_spawn_impact_sparks(void *unused, void *position)
 {
     int i, sign;
-    char *particle, *payload;
+    char *payload;
+    Particle *particle;
     for (i=1; i>=0; i--) {
         int n=math_random_int_below(16);
         sign=math_random_int_below(2);
         particle=SpawnSpinningSparkParticle(position, sign ? -n : n, g_default_vector, 0.04f, 1.0f, 0x7f204080, 0.9f, 50000.0f, 1);
-        payload=particle+32;
+        payload=particle->data;
         if(particle) {
-            *(short *)(particle+0xA)=10;
-            particle[9]=FloatToInt(4.0f)+64;
+            particle->timer=10;
+            particle->draw_range=FloatToInt(4.0f)+64;
             *(int *)(payload+4)=2;
             payload[10]=127;
-            payload[11]=*(unsigned char *)(particle+0xA);
+            payload[11]=*(unsigned char *)(((char *)particle)+0xA);
         }
     }
     { int n=16;
@@ -226,14 +220,14 @@ void seeker_spawn_impact_sparks(void *unused, void *position)
     for(j=0;j<2;j++) {
         particle=SpawnSpinningSparkParticle(position,n,g_default_vector,0.02f,1.0f,0x7fffffff,0.97f,15000.0f,1);
         n=-n;
-        payload=particle+32;
+        payload=particle->data;
         if(particle) {
-            particle[9]=FloatToInt(4.0f)+64;
-            *(short *)(particle+0xA)=2;
-            particle[8]=math_random_int_below(255);
+            particle->draw_range=FloatToInt(4.0f)+64;
+            particle->timer=2;
+            particle->spin=math_random_int_below(255);
             *(int *)(payload+4)=2;
             payload[10]=127;
-            payload[11]=*(unsigned char *)(particle+0xA);
+            payload[11]=*(unsigned char *)(((char *)particle)+0xA);
         }
     }
     }
@@ -270,12 +264,6 @@ extern float ref_L00_003ADA30_1[];
 /* The quad's four (u, v) pairs. With sda cc1 costs each address as one instruction, so the u and v
    streams keep separate bases (the assembler still expands each to lui/addiu at -G0). */
 extern float g_moby_link_quad_uvs[][2] __attribute__((sda));
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
 
 /* Draws an effect quad (texture 14) from this moby to every active moby of its class linked in its row. */
 void DrawMobyLinkQuads(Moby *moby)
@@ -332,23 +320,12 @@ typedef float ArcVector[4] __attribute__((aligned(16)));
 extern int g_game_l00_mode MACRO_ADDR;
 extern CollisionHit g_collision_result;
 extern float g_camera_l00_position[];
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
-extern char *moby_get_private_value_2(void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern int GetCollHitMaterial(void);
-extern int fast_dec_word_timer(int *);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void gfx_draw_spinning_quad_pair(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
 
 /* Steps a thrown object's arc until it lands and records the impact point;
    RAC1's predict_mine_impact (overlays/shared/bolts_and_wrench.c) is the same routine. */
-int PredictMineImpact(char *motion, char *object, int mode)
+int PredictMineImpact(char *motion, Moby *object, int mode)
 {
     ArcVector position;
     ArcVector velocity;
@@ -359,25 +336,25 @@ int PredictMineImpact(char *motion, char *object, int mode)
     int i;
     char *vars;
 
-    if (((Hero *)hero)->state.current == 0x6F)
+    if (((Hero *)hero)->state.current == HERO_STATE_STAND_STILL)
         return 0;
     if (g_game_l00_mode != 0)
         return 0;
-    qcopy(previous, object + 0x10);
-    if (*(unsigned char *)(object + 0x20) == 1) {
+    qcopy(previous, object->position);
+    if (object->state == 1) {
         position[0] = FastCos(FastAddRotations(-0.36196801f, fast_arc_tan(((Hero *)hero)->facing[0], ((Hero *)hero)->facing[1]))) * 0.859039f;
         position[1] = FastSin(FastAddRotations(-0.36196801f, fast_arc_tan(((Hero *)hero)->facing[0], ((Hero *)hero)->facing[1]))) * 0.859039f;
         *(int *)&position[2] = 0;
         FastVecAdd(position, position, ((Hero *)hero)->motion.pos);
         position[2] = position[2] + 0.49082f;
         qcopy(velocity, motion);
-        if (((Hero *)hero)->ground_moby != 0 && moby_get_private_value_2(((Hero *)hero)->ground_moby) != 0 && mode != 0) {
+        if (((Hero *)hero)->ground_moby != 0 && moby_get_ride(((Hero *)hero)->ground_moby) != 0 && mode != 0) {
             FastVecAdd(velocity, velocity, ((Hero *)hero)->motion.displacement);
         }
         timer = 120;
     } else {
         vars = *(char **)(*(char **)(motion + 0x30) + 0x68);
-        qcopy(position, object + 0x10);
+        qcopy(position, object->position);
         qcopy(velocity, motion);
         {
             short frames = *(short *)(motion + 0x34);
@@ -420,10 +397,10 @@ int PredictMineImpact(char *motion, char *object, int mode)
         if (mode == 0) {
             if ((char *)g_collision_result.moby == 0)
                 return 0;
-            if (moby_get_private_value_2((char *)g_collision_result.moby) == 0)
+            if (moby_get_ride((char *)g_collision_result.moby) == 0)
                 return 0;
         }
-        if (mode != 2 || (char *)g_collision_result.moby == 0 || moby_get_private_value_2((char *)g_collision_result.moby) == 0) {
+        if (mode != 2 || (char *)g_collision_result.moby == 0 || moby_get_ride((char *)g_collision_result.moby) == 0) {
             gfx_add_draw_callback_first(gfx_draw_spinning_quad_pair, object);
         }
         {
@@ -513,7 +490,6 @@ int path_find_between_nodes(unsigned char from, unsigned char to, unsigned char 
     } while (!done);
     return best_length;
 }
-
 
 
 /* func_L00_003B1270 is defined in L00_003A8E28-g8.c. */

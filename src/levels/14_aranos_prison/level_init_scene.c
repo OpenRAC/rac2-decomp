@@ -5,7 +5,14 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "include_asm.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/hero.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosPartSpawnVars {
@@ -43,7 +50,6 @@ extern void func_321F58();
 
 extern void func_3DFA10();
 
-extern int flag_is_third_pending_set();
 
 extern int func_3322A0();
 
@@ -69,17 +75,6 @@ extern void gfx_draw_flipbook_billboard();
 
 extern int g_fading_quad_texture __attribute__((sda));
 
-extern float math_random_signed_float_range(float a0, float a1);
-
-extern int FloatToInt(float f);
-
-extern long long GetEffectTextureDescriptor(int a);
-
-extern void euler_to_matrix(void *dst, void *src);
-
-extern void FastVecScale(void *dst, void *src, float s);
-
-extern void draw_world_quad(void *dst, void *src, int c);
 
 extern void coll_reset_box_record(char *a);
 
@@ -105,23 +100,10 @@ void level_init_scene(void) {
     func_385CB8(0x4E, 0x1000000 | (g_vram_zbuffer_address >> 13));
 }
 
-extern SoundVoices g_sound_state;
-extern void moby_set_state(void *, int, int);
-extern void FastVecSub(void *dst, void *a, void *b);
-extern float FastVecLength(void *);
-extern void FastVecCross(void *dst, void *a, void *b);
 extern int moby_count_used_child_slots(char *);
-extern int flag_set_first_pending(void *);
-extern int IsPointInCuboid(void *, int);
 extern void moby_wake_children(char *);
-extern int fast_dec_word_timer(int *);
-extern int hero_is_current_selected_id(void *);
-extern float fast_vec_dist(void *, void *);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
 extern void moby_place_from_group_matrices(char *, float);
 extern void moby_clear_dead_linked(char *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Updates moby class 2788 (no label yet): a door-like part that swings between two positions. */
 /* A two-position mover. State 0 stores its two end points (which one is the current
@@ -200,7 +182,7 @@ void swinging_mover_update(Moby *self)
         break;
     case 1:
         flag_set_first_pending(self);
-        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index) != 0) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) != 0) {
             moby_set_state(self, 2, -1);
         }
         break;
@@ -276,7 +258,7 @@ void swinging_mover_update(Moby *self)
     }
     moby_clear_dead_linked(self);
     FastVecSub(movement, self->position, pos);
-    mat_combine_and_store(&vars->ride, movement, rot, self->rot);
+    moby_ride_from_poses(&vars->ride, movement, rot, self->rot);
 }
 
 /* func_L14_003E5030 is matched in its own unit, src/levels/shared/moby/moby_store_pos_lookup_links.c (-O2 -G8 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
@@ -309,14 +291,13 @@ void gfx_draw_moby_edge_lines(Moby *moby, int is_first) {
 extern unsigned short *g_group_entity_lists[];
 extern int g_group_link_limit;
 extern unsigned char *D_L14_001B259C_base[3] __asm__("D_L14_001B259C") __attribute__((sda));
-extern void *moby_get_vars_word_18(char *a0);
 
 /* 0 when an entity of the owner's group (state word 0x68), other than the two states 0xFE and
    0xFD, has a linked object whose word at +0x88 is not the owner; else 1. */
 int group_is_linked_to_owner(Moby *self) {
     ElevatorPlatformVars *vars = self->pvars;
     unsigned short *id_entry;
-    unsigned char *entity;
+    Moby *entity;
     char *linked_vars;
 
     for (id_entry = g_group_entity_lists[vars->group_list];
@@ -327,8 +308,8 @@ int group_is_linked_to_owner(Moby *self) {
         if (entity == 0)
             break;
         /* two tests, as retail has them: `!= 0xFE && != 0xFD` is folded into one range test */
-        if (entity[0x20] != 0xFE) {
-            if (entity[0x20] != 0xFD) {
+        if ((entity->state) != 0xFE) {
+            if ((entity->state) != 0xFD) {
                 linked_vars = moby_get_vars_word_18(entity);
                 if (linked_vars != 0 && *(char **)(linked_vars + 0x88) != self)
                     return 0;
@@ -338,14 +319,13 @@ int group_is_linked_to_owner(Moby *self) {
     return 1;
 }
 
-extern float math_fabs(float x);
 
 /* 1 when an entity of the owner's group (state word 0x68), other than the two states 0xFE and
    0xFD, is more than 1.5 away from it along the float at +0x18; else 0. */
 int group_is_misaligned(Moby *self) {
     ElevatorPlatformVars *vars = self->pvars;
     unsigned short *id_entry;
-    unsigned char *entity;
+    Moby *entity;
 
     for (id_entry = g_group_entity_lists[vars->group_list];
          (vars->group_list & 0xFF) != 0xFF && vars->group_list <= g_group_link_limit &&
@@ -354,9 +334,9 @@ int group_is_misaligned(Moby *self) {
         entity = D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (entity[0x20] != 0xFE) {
-            if (entity[0x20] != 0xFD) {
-                if (math_fabs(*(float *)(entity + 0x18) - self->position[2]) > 1.5f)
+        if ((entity->state) != 0xFE) {
+            if ((entity->state) != 0xFD) {
+                if (math_fabs(entity->position[2] - self->position[2]) > 1.5f)
                     return 1;
             }
         }
@@ -536,9 +516,7 @@ void gfx_draw_fading_quads(Moby *moby, char *target, float unused_scale, int col
 extern float g_wobble_quad_offset __attribute__((sda));
 extern float g_wobble_frequency __attribute__((sda));
 extern float g_wobble_phase_divisor __attribute__((sda));
-extern void FastVecAdd(void *, void *, void *);
 extern void gfx_world_to_screen_unit(void *, float *, float *);
-extern float FastSin(float);
 extern float moby_get_state_progress(char *);
 extern float math_wrap_angle_two_pi(float);
 
@@ -592,11 +570,6 @@ extern s32 g_flash_spawn_param_int __attribute__((sda));
 extern float g_flash_spawn_param_float __attribute__((sda));
 extern char g_identity_l14_matrix[] MACRO_ADDR;
 
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern int FastTweenColor(int, int, float);
-extern char *part_spawn_size_changing(char *pos, char *vel, int life, int color, int speed, int alpha, int endAlpha,
-                           float size, float endSize, float gravity, int kind);
 
 /* Spawns a flash particle: jitters the position at random within the object's scaled radius, blends a
    random opaque colour toward the record's colour (rec+0x84) by the object's fade factor, and spawns it

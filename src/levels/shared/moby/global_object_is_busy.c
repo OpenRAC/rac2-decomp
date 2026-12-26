@@ -2,6 +2,11 @@
 #include "pvars/placement_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 extern unsigned char *g_global_object_data __attribute__((sda));
 
@@ -95,15 +100,7 @@ extern int g_input_lock_state;
 extern int g_hero_action_blocked_flag;
 extern void CalculateAimedLaunchVelocity(void *out, void *pos, int a, int b, float c, float d, float e, float f);
 extern int coll_trace_projectile_to_impact(void *a, void *b, void *c, void *d, void *e, void *f, void *g, float h);
-extern int weapon_get_group(int surface);
 extern void moby_get_facing_direction(void *a, void *b);
-extern float FastVecDot(void *a, void *b);
-extern int fast_dec_word_timer(void *timer);
-extern int weapon_spend_ammo(int a, int b);
-extern int ForceClaimNotice(int a, int b, int c);
-extern void start_equipped_item_animation(void);
-extern int PlayMobySound(int a, int b, void *obj);
-extern void cancel_hero_item_animation(void);
 extern char *spider_bot_create(void *pos, void *offset);
 /* func_L00_002E6EF8 in most levels; another function in levels 08, 09, 19 and 30 */
 extern void ref_L00_004029E8_00(void (*f)(char *), char *arg);

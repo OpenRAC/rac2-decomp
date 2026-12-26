@@ -1,11 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern void FastVecScale(void *, const void *, float);
-extern void FastVecAdd(void *, const void *, const void *);
-extern void FastVecSub(void *, const void *, const void *);
-extern void FastVecCross(void *, const void *, const void *);
-extern float FastVecLength(const void *);
+#include "vector_math.h"
+
 extern int CollLine(const void *, const void *, int, void *, const void *);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
 extern unsigned char g_spark_origin_quad[];

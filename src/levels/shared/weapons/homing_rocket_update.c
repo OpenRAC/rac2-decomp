@@ -1,8 +1,14 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/homing_rocket.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 /* Projectile steering, collision response and impact effects shared by Barlow and Joba.
  * The aligned 0x50-byte template uses the compiler's normal quadword block move.
@@ -17,45 +23,17 @@ extern unsigned char g_camera_l04_state[];
 extern unsigned char g_special_moby_list[];
 extern char g_camera_l04_position[];
 extern HomingUpdateColors g_homing_rocket_colors_a, g_homing_rocket_colors_b;
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void add_vectors(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(void *, void *);
-extern float vec_length_xy(void *);
-extern float FastVecDot(void *, void *);
-extern float FastVecLength(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(void *);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern float math_approach_with_velocity(void *, float, void *, float, float, float, int);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void clamp_vector_length(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void * part_spawn_trailing_spark(void *, void *, int, int, int, int, float);
 extern unsigned char *part_spawn_cloud(void *, void *, int, int, int, int, float, float, float, float, float);
 extern unsigned char *bike_find_aim_target(void *, void *, void *, void *, void *, void *, float, float);
 extern void projectile_steer_around_walls(void *, void *, void *);
 extern void racer_update_event_streak(void);
 extern void *SweepProjectileCollision(void *, void *, void *, void *, void *, void *, void *);
-extern int snd_play_from_class_bank(int, int, void *, int);
 extern int coll_process_hit(void *, int, void *, float, int);
-extern void moby_queue_knockback_for_nodes(void *, void *, void *, int, int, int, int, int, float, float, float);
-extern void multiply_matrix(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
 extern void func_L03_002EFB60(void *, void *, float);
 extern void level_draw_helper(void *, void *, void *);
-extern void set_identity_matrix(void *);
-extern void transform_vector(void *, void *, void *);
 extern void * part_spawn_spark(void *, void *, int, int, int, int, int, int, int, float);
 extern void * part_spawn_spinning_debris(void *, void *, int, int, int);
 extern void * part_spawn_firework_spark(void *, void *, int, int, int, int, float, float, int, int);
@@ -63,7 +41,6 @@ extern void part_spawn_color_blend(void *, void *, int, int, int, float);
 extern void * part_spawn_shockwave_ring(void *, void *, void *, float, int, unsigned char, unsigned char, unsigned char, unsigned char);
 extern void *moby_spawn_template_effect(void *, void *, int, void *);
 extern void * part_spawn_blast_effect_moby(void *, void *, void *, float);
-extern void DeleteMoby(void *);
 /* Updates the homing rocket: it steers at its target, leaves a smoke trail, and blows up with sparks and a camera shake when it hits. */
 void homing_rocket_update(Moby *rocket) {
     HomingUpdateTemplate settings;
@@ -76,7 +53,8 @@ void homing_rocket_update(Moby *rocket) {
     HomingRocketVars *state;
     Moby *target;
     Moby *owner;
-    unsigned char *ownerState, *particle;
+    unsigned char *ownerState;
+    Particle *particle;
     CameraSystem *camera;
     float yaw, pitch, jitter, threshold, camDist, angle, speed, fade;
     int i, j, count, lifeA, lifeB;
@@ -162,7 +140,7 @@ void homing_rocket_update(Moby *rocket) {
     vec_scale_to_length(&trailMotion,&direction,math_random_float_range(0,1)*state->radius);
     FastVecAdd(&trailMotion,&trailMotion,rocket->position);
     particle=part_spawn_cloud(&trailMotion,&temp,60,127,0x606060,3,40000,1000,1,-0.0002f,0);
-    if(particle) { unsigned char b=*g_homing_rocket_particle_color; particle[3]=0x44; particle[2]=b; }
+    if(particle) { unsigned char b=*g_homing_rocket_particle_color; particle->blend=0x44; particle->texture=b; }
     part_spawn_cloud(rocket->position,&temp,6,127,0xB0B0B0,3,40000,1000,1,-0.0004f,0);
     random.q = 0; random.f[2]=0.02f;
     matrix_mul_vec3(&random,&random,rocket->rot_rows);

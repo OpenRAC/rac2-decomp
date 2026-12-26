@@ -2,6 +2,9 @@
 #include "structs/ui.h"
 #include "structs/weapon_row.h"
 #include "enums/item_id.h"
+#include "game/particles.h"
+#include "game/text.h"
+#include "game/audio.h"
 
 extern void *F449e2f67_FUN_003361A8(char *p);
 
@@ -11,7 +14,6 @@ extern void *F449e2f67_FUN_003366D0(char *p);
 
 /* Update the observed two-axis selection fields and their combined index. */
 
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 
 /* Sets up the fourteen parts of the grid menu before they are filled in. */
 char *item_screen_construct(UiItemScreen *menu)
@@ -33,16 +35,11 @@ char *item_screen_construct(UiItemScreen *menu)
     return menu;
 }
 
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
-extern void sprite_init(void *, void *, void *);
 extern void label_init(void *, void *, void *);
 extern int *widget_get_colors(void *);
 extern void label_set_alignment(void *, int);
 extern void widget_set_scale(void *, float, float, float, float);
-extern void sprite_set_image(void *, void *, int);
-extern void icon_init(void *, void *, void *);
-extern char *GetLocalizedString(int);
 extern void label_set_text(void *, int);
 extern int item_screen_update();
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[], g_menu_widget_desc_third[], g_menu_widget_desc_fourth[], g_menu_frame_desc[], g_menu_panel_desc[];
@@ -280,10 +277,8 @@ void item_screen_move_single(UiItemScreen *menu, unsigned int buttons)
 /* Per-mode lookup of the selected entry's id (the short at +0x42 of a 0xE0-byte record).
    Retail reads the mode 1 flag byte through a bare small-data symbol, so it is declared sda
    under its own name (D_001A7AFE, the byte at +6 of the D_001A7AF8 flags) in this -G0 file. */
-extern u8 g_item_slot_to_record[];
 extern unsigned char g_item_owned_flags[];
 extern unsigned char g_starting_items_granted __attribute__((sda));
-extern WeaponRow g_weapon_table[];
 /* The four text ids, copied from their retail data: the build keeps no compiler .rodata. */
 typedef struct { int v[4]; } Ids;
 extern Ids g_grid_menu_text_ids;

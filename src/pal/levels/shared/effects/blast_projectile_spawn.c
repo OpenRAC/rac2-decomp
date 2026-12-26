@@ -1,13 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
 /* func_PAL_L12_0040CBA0, the PAL copy of func_L12_00408050: the same C with the two 15-frame
    effect durations become 12. */
-#include "common.h"
 #include "pvars/blast_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern void euler_rotation_basis(void *, void *);
-extern float math_random_float_range(float, float);
 extern u8 *part_spawn_ground_effect(void *, s32, s32, s32, s32, void *, float, float, float, s32);
 extern float g_blast_projectile_scale __attribute__((sda));
 extern s32 g_blast_ground_effect_type_a __attribute__((sda));

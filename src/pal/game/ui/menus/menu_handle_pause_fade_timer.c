@@ -1,18 +1,14 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/save.h"
+#include "game/gameplay.h"
+
 #include "structs/menu.h"
 #include "structs/weapon_row.h"
 extern MenuSystem g_menu_system;
 extern short g_sequence_active_flag;
 extern int g_selected_map_index;
-extern WeaponRow g_weapon_table[];
-extern u8 g_item_slot_to_record[];
-extern int request_end_slot(int, int);
 extern int request_begin_slot(int, int, int, int, void *);
 extern s16 snd_pump_music_and_disc_read_pal(int);
-extern void LoadClassIntoFreeCacheSlot(int);
 
 /* Counts down the pause fade timer and, when it ends, asks for the load or save slot that matches the mode, preloading the chosen weapon class (PAL). */
 void menu_handle_pause_fade_timer_pal(void)

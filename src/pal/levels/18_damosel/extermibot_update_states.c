@@ -1,30 +1,20 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 /* func_PAL_L18_00435E70, the PAL copy of func_L18_00430E58: the same C, where frame counts
  * are rescaled to 50 Hz, the per-frame rates rise (x6/5, x36/25) and nine callees take PAL names. */
-#include "common.h"
 #include "pvars/extermibot.h"
 #include "structs/moby.h"
 
 extern u8 *g_waypoint_table MACRO_ADDR;
 
-extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void DeleteMoby(void *);
-extern float moby_get_anim_value(void *);
 extern void SetDeathBits_pal(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern int coll_test_hit_at_bone(void *, float, float, int, int, float, int, int, int);
-extern float ApproachValue(void *, float, float);
-extern int moby_dispatch_action_by_kind(void *, void *);
-extern int flag_set_first_pending(void *);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern int moby_aim_move_record_at_target(void *, void *, float, float);
 extern int hero_adjust_jump_speed_to_target_pal(void *, float, float, float);
 extern void extermibot_set_aim_toward_point(void *, void *, int);
 extern int extermibot_is_position_short(void *, void *);

@@ -4,6 +4,8 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 /* func_L00_002B0968: places the hero's item mobys (seven slots, up to three attachments each) on their
  * joints and drives the glow effect of slot 3's second attachment. RAC1 counterpart: update_hero_item_mobys
@@ -22,8 +24,6 @@
 
 
 extern int g_game_l00_mode[] __attribute__((sda));
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern int g_hero_item_attach_enabled __attribute__((sda));
 extern float g_hero_item_step_scale __attribute__((sda));
 extern float g_hero_item_time_scale __attribute__((sda));
@@ -33,20 +33,16 @@ extern u8 g_item_pose_template_a[], g_hero_pose_buffer_b[];
 extern u8 g_item_pose_template_b[], g_hero_pose_buffer_c[];
 extern u8 g_item_pose_template_c[], g_hero_pose_buffer_d[];
 extern u8 g_glow_records[], g_hero_item_saved_pose[];
-extern void mat_get_euler_angles(void *, void *);
 extern void func_002A05A8(void *), func_002A0F48(void *), func_002A10E8(void *);
 extern void FilterTransformHistory(void *, void *, int);
 extern int hero_is_slot_item_wrench(int), hero_is_slot_item_special(int), hero_is_slot_item_one_of_four(int);
 extern void copy_matrix3x4(void *, void *), mat_normalize_columns(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern float vec_length_xy(void *), fast_arc_tan(float, float);
 extern void PackPose(void *, void *, int, int, int);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern void FastVecAdd(void *, void *, void *), lerp_vector(void *, void *, void *, float);
 extern void mat_build_rotation_from_angles(void *, void *), quaternion_nlerp(void *, void *, void *, float), quaternion_to_rotation_basis(void *, void *);
 extern void moby_transform_joint_point(void *, int, void *), hero_queue_glow_draw_routine(void);
 extern float IntToFloat(int), FastSin(float);
-extern int FloatToInt(float);
 
 extern struct {
     u8 pad[0x2E0];
@@ -65,7 +61,7 @@ void update_hero_item_mobys(int value)
     float quaternion[4] __attribute__((aligned(16)));
     float matrix[4][4] __attribute__((aligned(16)));
     int i, j, joint, first, second, third;
-    u8 *moby;
+    Moby *moby;
     u8 *joint_mtx;
     int random_range = 120;
 
@@ -89,7 +85,7 @@ void update_hero_item_mobys(int value)
                 moby = *(u8 **)(slot_mobys + 0x1228);
             if (moby) {
                 u8 *slot = (char *)&g_hero + i * 80;
-                *(u64 *)(moby + 0x38) = g_hero.moby->light;
+                moby->light = g_hero.moby->light;
                 {
                     u8 *def = (unsigned char *)&g_weapon_l00_table[g_item_slot_to_record[*(int *)(slot + 0x1248)]].is_weapon;
                     joint = *(int *)(def + 0x10);
@@ -100,9 +96,9 @@ void update_hero_item_mobys(int value)
                         mat_get_euler_angles((u8 *)(joint * 64 + (int)joint_mtx), (char *)&g_hero + 0x1210 + i * 80);
                         func_002A05A8(moby);
                         func_002A0F48(moby);
-                        *(u16 *)(moby + 0x34) &= 0xFFFB;
+                        moby->flags &= 0xFFFB;
                     } else {
-                        qcopy(moby + 0x10, (char *)&g_hero + 0xC80 + joint * 64);
+                        qcopy(moby->position, (char *)&g_hero + 0xC80 + joint * 64);
                         if (!g_hero_item_attach_enabled || !*(int *)(def + 0x1C)) {
                             if (i == 0)
                                 FilterTransformHistory(moby, (u8 *)(joint * 64 + (int)joint_mtx), 0);
@@ -112,30 +108,30 @@ void update_hero_item_mobys(int value)
                             if (!first && !second && !third)
                                 func_002A05A8(moby);
                             func_002A0F48(moby);
-                            copy_matrix3x4(moby + 0xC0, (u8 *)(joint * 64 + (int)joint_mtx));
+                            copy_matrix3x4(moby->rot_rows, (u8 *)(joint * 64 + (int)joint_mtx));
                             if (!first && !second && !third)
-                                mat_normalize_columns(moby + 0xC0);
+                                mat_normalize_columns(moby->rot_rows);
                             scratch.direction[0] = 1.0f;
                             scratch.direction[1] = 0;
                             scratch.direction[2] = 0;
-                            matrix_mul_vec3(scratch.direction, scratch.direction, moby + 0xC0);
-                            *(float *)(moby + 0xF4) =
+                            matrix_mul_vec3(scratch.direction, scratch.direction, moby->rot_rows);
+                            moby->rot[1] =
                                 -fast_arc_tan(vec_length_xy(scratch.direction), scratch.direction[2]);
-                            *(float *)(moby + 0xF8) = fast_arc_tan(scratch.direction[0], scratch.direction[1]);
+                            moby->rot[2] = fast_arc_tan(scratch.direction[0], scratch.direction[1]);
                             func_002A10E8(moby);
-                            *(u16 *)(moby + 0x34) |= 6;
+                            moby->flags |= 6;
                             if (first) {
-                                PackPose(g_hero_item_pose_buffer, g_hero_pose_buffer_a, *(int *)(moby + 0x24), 0, value);
-                                *(int *)(moby + 0x44) = 0;
-                                *(int *)(moby + 0x40) = 0;
-                                *(u8 **)(moby + 0x58) = g_hero_pose_buffer_a;
-                                *(u8 **)(moby + 0x5C) = g_hero_pose_buffer_a;
+                                PackPose(g_hero_item_pose_buffer, g_hero_pose_buffer_a, ((int)moby->pclass), 0, value);
+                                *(int *)((char *)moby + 0x44) = 0;
+                                *(int *)((char *)moby + 0x40) = 0;
+                                moby->cur_frame_data = g_hero_pose_buffer_a;
+                                moby->next_frame_data = g_hero_pose_buffer_a;
                             } else if (second) {
-                                PackPose(g_item_pose_template_a, g_hero_pose_buffer_b, *(int *)(moby + 0x24), 0, value);
-                                *(int *)(moby + 0x44) = 0;
-                                *(int *)(moby + 0x40) = 0;
-                                *(u8 **)(moby + 0x58) = g_hero_pose_buffer_b;
-                                *(u8 **)(moby + 0x5C) = g_hero_pose_buffer_b;
+                                PackPose(g_item_pose_template_a, g_hero_pose_buffer_b, ((int)moby->pclass), 0, value);
+                                *(int *)((char *)moby + 0x44) = 0;
+                                *(int *)((char *)moby + 0x40) = 0;
+                                moby->cur_frame_data = g_hero_pose_buffer_b;
+                                moby->next_frame_data = g_hero_pose_buffer_b;
                             } else if (third) {
                                 int k;
                                 if (g_game_l00_mode[0] == 2 || g_game_l00_mode[0] == 6) {
@@ -157,16 +153,16 @@ void update_hero_item_mobys(int value)
                                     g_hero_item_attach_records.scale1[2] = 1;
                                 }
                                 if (!j) {
-                                    PackPose(g_item_pose_template_b, g_hero_pose_buffer_c, *(int *)(moby + 0x24), 0, value);
-                                    *(u8 **)(moby + 0x58) = g_hero_pose_buffer_c;
-                                    *(u8 **)(moby + 0x5C) = g_hero_pose_buffer_c;
+                                    PackPose(g_item_pose_template_b, g_hero_pose_buffer_c, ((int)moby->pclass), 0, value);
+                                    moby->cur_frame_data = g_hero_pose_buffer_c;
+                                    moby->next_frame_data = g_hero_pose_buffer_c;
                                 } else {
-                                    PackPose(g_item_pose_template_c, g_hero_pose_buffer_d, *(int *)(moby + 0x24), 0, value);
-                                    *(u8 **)(moby + 0x58) = g_hero_pose_buffer_d;
-                                    *(u8 **)(moby + 0x5C) = g_hero_pose_buffer_d;
+                                    PackPose(g_item_pose_template_c, g_hero_pose_buffer_d, ((int)moby->pclass), 0, value);
+                                    moby->cur_frame_data = g_hero_pose_buffer_d;
+                                    moby->next_frame_data = g_hero_pose_buffer_d;
                                 }
-                                *(int *)(moby + 0x40) = 0;
-                                *(int *)(moby + 0x44) = 0;
+                                *(int *)((char *)moby + 0x40) = 0;
+                                *(int *)((char *)moby + 0x44) = 0;
                                 if (g_game_l00_mode[0] == 2 || g_game_l00_mode[0] == 6) {
                                     u8 *p = g_glow_records;
                                     for (k = 1; k >= 0; k--, p += 64) {
@@ -183,7 +179,7 @@ void update_hero_item_mobys(int value)
                             Hero *p;
                             func_002A05A8(moby);
                             if (!g_hero_item_attach_enabled || i != 0)
-                                mat_get_euler_angles((u8 *)(joint * 64 + (int)joint_mtx), moby + 0xF0);
+                                mat_get_euler_angles((u8 *)(joint * 64 + (int)joint_mtx), moby->rot);
                             else
                                 FilterTransformHistory(moby, (u8 *)(joint * 64 + (int)joint_mtx), 1);
                             p = &g_hero;
@@ -193,15 +189,15 @@ void update_hero_item_mobys(int value)
                                               g_hero_item_time_scale * 0.016666668f);
                                 matrix_mul_vec3(scratch.direction, p->view_offset, p);
                                 FastVecAdd(scratch.direction, scratch.direction, p->motion.pos);
-                                lerp_vector(moby + 0x10, moby + 0x10, scratch.direction, p->item_mode_blend);
-                                mat_build_rotation_from_angles(&scratch.saved[1], moby + 0xF0);
+                                lerp_vector(moby->position, moby->position, scratch.direction, p->item_mode_blend);
+                                mat_build_rotation_from_angles(&scratch.saved[1], moby->rot);
                                 quaternion_nlerp(quaternion, &scratch.saved[1], p->view_quat, p->item_mode_blend);
-                                quaternion_to_rotation_basis(quaternion, moby + 0xC0);
-                                mat_get_euler_angles(moby + 0xC0, moby + 0xF0);
+                                quaternion_to_rotation_basis(quaternion, moby->rot_rows);
+                                mat_get_euler_angles(moby->rot_rows, moby->rot);
                             }
                             func_002A0F48(moby);
                             func_002A10E8(moby);
-                            *(u16 *)(moby + 0x34) |= 6;
+                            moby->flags |= 6;
                         }
                     }
                 }

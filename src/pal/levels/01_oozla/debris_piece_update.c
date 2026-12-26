@@ -1,19 +1,13 @@
-#include "names.h"
-/* func_PAL_L01_003C0A98, the PAL copy of func_L01_003BCEC8: the same C. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+/* func_PAL_L01_003C0A98, the PAL copy of func_L01_003BCEC8: the same C. */
 #include "pvars/debris_piece.h"
 #include "structs/moby.h"
 
 /* Small data reached through $gp: these are only one instruction at -G8. */
 /* Oozla debris update. */
-extern int fast_dec_word_timer(void *);
-extern void DeleteMoby(void *);
-extern int FloatToInt(float);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern float g_debris_drift_scale __attribute__((sda));
 extern char g_coll_line_hit_point[];

@@ -17,8 +17,8 @@ typedef struct WaterRaftVars {
     /* 0x84 */ f32 highest_z;
     /* 0x88 */ u8 pad_88[0x4];
     /* 0x8C */ s32 linked_moby;
-    /* 0x90 */ f32 roll_phase;
-    /* 0x94 */ f32 pitch_phase;
+    /* 0x90 */ f32 wobble_phase;
+    /* 0x94 */ f32 wobble_turn;
     /* 0x98 */ u8 pad_98[0x8];
     /* 0xA0 */ s32 is_in_water;
     /* 0xA4 */ u8 pad_A4[0xC];

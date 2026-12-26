@@ -1,16 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* Manual C reconstruction from verified R5900 retail.
  * Complete vectors/records and observed mixed-bank call inputs are retained.
  */
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern float FastVecDot(void *,void *);
-extern void FastVecCross(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
 
 /* Place the output on the selected side of the fixed horizontal axis. */
 /* Finds a point 6.5 units to one side of the object, across a fixed line on the ground, depending on which side the object is on. */

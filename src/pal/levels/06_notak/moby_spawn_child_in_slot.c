@@ -1,11 +1,8 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/notak_trail_projectile.h"
 #include "structs/moby.h"
-extern float fast_arc_tan(float x, float y);
-extern float vec_length_xy(char *a);
 extern int g_child_slot_used[];
 extern int g_child_slot_light_ids[];
 

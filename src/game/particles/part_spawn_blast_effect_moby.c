@@ -1,6 +1,8 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 /* The blast's own data. Its times are in frames, and each rate is 1 / such a time. */
 typedef struct {
@@ -23,9 +25,7 @@ typedef struct {
 } BlastEffect;
 
 /* Which way is up at a position (assumed: it also gives the direction of gravity). */
-extern void gravity_get_up_direction(void *position, void *out, int mode);
 extern int CollLine(void *from, void *to, int flags, void *skip, int hit);
-extern int fast_bsphere_check(void *sphere, float distance); /* 1: the sphere is in view and near (assumed) */
 extern void part_emit_blast_and_shake(void *moby, void *unused);
 extern char g_camera_eye_state[];
 extern float g_blast_moby_height_limit __attribute__((sda));

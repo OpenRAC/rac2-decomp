@@ -1,16 +1,11 @@
-#include "names.h"
-/* Clamp the listener position to the emitter box and update its sound slot. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+/* Clamp the listener position to the emitter box and update its sound slot. */
 #include "structs/voice.h"
 extern char D_L00_001B8C80_1[];
-extern void FastVecSub(char *, char *, char *);
 extern void func_00282CC0_4(char *, char *, char *);
-extern float math_fabs(float);
-extern void matrix_mul_vec3(char *, char *, char *);
-extern int fast_dec_word_timer(char *);
-extern int snd_start_from_table_entry(int, int, char *, int);
-extern int math_random_int_below(int);
-extern SoundVoices g_sound_state;
 extern char (*g_slot_table)[32] __attribute__((section(".sdata")));
 /* Updates a box-shaped sound emitter: the sound plays from the point of the box nearest the
    listener (the listener's own position when inside), measured in the box's local space where

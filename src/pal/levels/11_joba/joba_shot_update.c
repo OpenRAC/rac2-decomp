@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 /* func_PAL_L11_0045DCE0 (2,500 bytes): the PAL copy of func_L11_004580E8
  * (src/levels/11_joba/joba_shot_update.c). 50 Hz changes: gravity 1/360 -> 0.004, particle
  * life 120 -> 100, spark frame count spin -> (spin * 5 + 2) / 6, case 5 rates and the spin clamp
@@ -7,19 +9,16 @@
  * -frac2-ga-addr-equiv-no-new-save keeps `axis` out of $fp so reload rematerialises it as `la`
  * at the call, as in the v1.01 copy.
  */
-#include "common.h"
 #include "pvars/joba_shot2.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
 
-extern int FloatToInt(float);
 extern float IntToFloat(int),math_random_float_range(float,float),vec_length_xy(void *),FastAddRotations(float,float),vec_distance_squared_xy(void *,void *);
 extern int math_random_int_below(int),CollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float),flag_set_first_pending(void *),fast_dec_word_timer(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
 extern void *moby_get_hit(void *,unsigned int,int);
 extern int moby_turn_toward_target_and_step(void *,void *,float);
-extern float math_step_value_toward_target(void *,void *,float,float,float,float);
 extern int FastDecTimer(void *);
 extern void moby_set_state(void *,int,int),FastVecAdd(void *,void *,void *),vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float),reflect_vector(void *,void *,void *),LerpVector4(void *,void *,void *,float),snd_stop_voice(int),part_init_effect_record(void *,void *,int,float);
 extern void gfx_add_draw_callback_third(void (*)(void *),void *);
@@ -32,11 +31,10 @@ extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,i
 extern void moby_set_controller_speed_limits(void *,float,float,float,float);
 extern void joba_shot_spawn_smoke(void *);
 extern CollisionHit g_collision_l11_result;
-extern SoundVoices g_sound_state;
 /* Whether the moby hit belongs to the same class as this one's owner. */
-static inline int func_IsOwnerClass(char *hit,JobaShot2Vars *vars) {
+static inline int func_IsOwnerClass(Moby *hit,JobaShot2Vars *vars) {
  int same=0;
- if(hit && vars->unbreakable)same=*(s16 *)(hit+0xAA)==*(s16 *)(((char *)vars->unbreakable)+0xAA);
+ if(hit && vars->unbreakable)same=hit->oclass==*(s16 *)(((char *)vars->unbreakable)+0xAA);
  return same;
 }
 extern VecQuad g_identity_l11_matrix;
@@ -55,7 +53,8 @@ extern Vec3f g_joba_shot_fade_color;
 /* Per-frame update of the Joba bouncing shot (moby class 3616): it flies and bounces with a spark trail, fades, then explodes (PAL: 50 Hz timings). */
 void joba_shot_update_pal(Moby *p) {
  JobaShot2Vars *q=p->pvars;
- char *other,*entry;
+ char *other;
+ VoicePoolRow *entry;
  union { struct { float a[4],b[4],c[4]; } v; char damage[48]; } scratch;
  float f; int i,n; unsigned int r,g,blue;
  switch(p->state) {
@@ -148,7 +147,7 @@ void joba_shot_update_pal(Moby *p) {
    coll_process_hit(g_joba_shot_hit_damage,p->position,16,p,scratch.damage);
    p->collision=0;p->flags=(p->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;moby_set_state(p,1,-1);
   if(snd_is_voice_playing_for_owner(p,q->sound)) {
-   int sound=q->sound;if(sound!=-1){entry=VOICE_ROW(sound);if((char *)((VoicePoolRow *)entry)->voice.moby==p&&((VoicePoolRow *)entry)->voice.state)snd_stop_voice(sound);}
+   int sound=q->sound;if(sound!=-1){entry=VOICE_ROW(sound);if((char *)entry->voice.moby==p&&entry->voice.state)snd_stop_voice(sound);}
    q->sound=-1;
   }return;
   }

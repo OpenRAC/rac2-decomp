@@ -8,6 +8,16 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/collision.h"
+#include "game/ui.h"
+#include "game/audio.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DobboDebrisVars {
@@ -27,78 +37,37 @@ extern int g_beam_slot_light_handle_alt[] MACRO_ADDR;
 extern int g_beam_slot_third_value[] MACRO_ADDR;
 extern int g_beam_slot_flag[] MACRO_ADDR;
 
-extern void VU1_addGSregister(int, unsigned long long);
-extern void gfx_append_vectors_to_packet(int, int, unsigned long, int, unsigned long);
 extern void scale_vector_xyz_in_place(void *, void *, float);
-extern float fast_vec_dist(void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern int level_is_resident_flag_clear(void);
 extern float g_beam_slot_uv_scroll[16] MACRO_ADDR;
 extern char g_beam_strip_buffers[][0x60];
 extern int g_beam_slot_state_2[16] MACRO_ADDR;
 extern unsigned char *g_sound_slot_ptrs[16][2];
-extern float IntToFloat(int);
-extern void gfx_queue_draw_callback(void *, void *);
 
 extern void DrawDobboPairedGlowQuads(void *, int, int);
 extern void DrawBeamLinkStrip(int, int, void *, int, int, int, int, int);
 
 extern unsigned char g_bouncing_weapon_index;
-extern void FastVecScale(void *, void *, float);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void part_l00_spawn_impact_burst(void *, void *, void *);
-extern void part_spawn_random_bubble(void *);
 
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
-extern u8 g_item_slot_to_record[];
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_debris_l09_model_ptr __attribute__((sda));
 extern int g_ripple_surface_handle __attribute__((sda)), g_ripple_surface_param __attribute__((sda));
 extern Collision g_collision_l09_result;
-extern WeaponRow g_item_l09_record_table[];
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void shop_trigger_current_state_effect(void *, void *);
-extern void vec_add_object_direction_scaled(void *, void *, float);
-extern void part_emit_sparkle(void *);
-extern void vec_set_length_xy(void *, void *, float);
+extern WeaponRow g_weapon_l09_table[];
 extern int CollLine(void *, void *, int, void *, void *);
-extern int GetCollHitMaterial(void);
 extern void RippleDisturb(int, int, int, float, float, float, float);
-extern void vec_clear_128(void *);
-extern char *moby_spawn_scaled_effect(void *, float);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void *part_spawn_water_drop(void *, void *, int, int);
-extern void reflect_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int fast_dec_word_timer(char *);
-extern void table_clear_entry_flag(int);
-extern void part_spawn_big_explosion(void *, void *, void *);
 
-extern void FastVecAdd(char *, char *, char *);
 
 /* Resident (boot) bodies that are placed in every level program: their addresses differ
    from level to level, so they are named by their boot catalogue name. */
-extern int FastDecTimer(unsigned short *);
-extern int fast_dec_byte_timer(unsigned short *);
 
 /* same resident body, called here with three arguments */
 extern void func_002A7750_3(unsigned char *, int, int);
 
-extern void anim_start_blended(unsigned char *, int, int, int);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern float FastAddRotations(float, float);
-extern void math_update_wrapped_angle_offset(unsigned char *, unsigned char *, unsigned char *, float, float, float);
-extern void moby_scale_owner_words_by_angles(unsigned char *, unsigned char *, unsigned char *, float, float, float);
 extern float math_spring_float_to_goal(unsigned char *, unsigned char *, float, float, float, float);
 
 /* Shared level-runtime bodies this file reaches: the eight-argument record
    starter and the two-argument record stepper. */
-extern void BuildObjectAttachmentTransforms();
-extern void moby_update_attached_transforms(unsigned char *, unsigned char *);
 /* the sixteen-float record starter, called here for its live-record flag */
 extern int Spline_AdvanceByDistance(char *, char *, char *, char *, int, float);
 
@@ -107,7 +76,6 @@ extern unsigned int g_path_l09_table[];
 /* Level 09 table of track pointers, indexed by a record byte. */
 extern short *g_track_entry_table[];
 
-extern float math_random_angle(void);
 extern void beam_slot_clear_by_index(int);
 extern void UpdateBeamLinkStrips(void *, int);
 extern void DrawBeamLinks(Moby *);
@@ -125,10 +93,6 @@ typedef struct {
 
 extern MobList ref_L09_002F8FD8_00;
 extern int g_current_map_index __attribute__((sda));
-extern void anim_start_startup_animations(void);
-extern void UpdateEquipmentPieces(void *);
-extern void math_store_angle_update_result(void *, void *, int, int, float);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void gfx_draw_state_nine_pulsing_quad(void *);
 
 /* Walks the level's list of mobs like func_L02_00300CE8; when the game state is 9 and the
@@ -180,7 +144,7 @@ void debris_update_falling(Moby *obj) {
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
-        (&g_item_l09_record_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+        (&g_weapon_l09_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
     qcopy(&frame.packet.push, ctx);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
@@ -220,14 +184,15 @@ void debris_update_falling(Moby *obj) {
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Collision *collision = &g_collision_l09_result;
-            char *hit, *model;
+            Moby *model;
+            Moby *hit;
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != 0xC0) || ctx->timer <= 0x121) {
+                if ((hit != g_hero.moby && hit->oclass != 0xC0) || ctx->timer <= 0x121) {
                     reread = &g_collision_l09_result;
                     model = reread->hit;
-                    if (*(int *)(model + 0x64) != g_debris_l09_model_ptr || *(short *)(model + 0xAA) == 0x336) {
+                    if (((int)model->update) != g_debris_l09_model_ptr || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
                         reflect_vector(&frame.velocity, ctx, &reread->normal);
@@ -250,7 +215,7 @@ void debris_update_falling(Moby *obj) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
     if (obj->command) {
-        table_clear_entry_flag(ctx->unk_1C);
+        effect_slot_free(ctx->unk_1C);
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
 }
@@ -263,7 +228,7 @@ void debris_update_ground(Moby *obj) {
     } frame;
     DobboDebrisVars *ctx = obj->pvars;
     char *position = obj->position;
-    char *hit;
+    Moby *hit;
     Collision *collision;
 
     frame.velocity.q = 0;
@@ -280,7 +245,7 @@ void debris_update_ground(Moby *obj) {
     if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_item_l09_record_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_weapon_l09_table[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, ctx);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -294,11 +259,11 @@ void debris_update_ground(Moby *obj) {
         hit = collision->hit;
         if (hit) {
             Collision *reread;
-            char *model;
-            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != 0xC0) || ctx->timer < 0x122) {
+            Moby *model;
+            if ((hit != g_hero.moby && hit->oclass != 0xC0) || ctx->timer < 0x122) {
                 reread = &g_collision_l09_result;
                 model = reread->hit;
-                if (*(int *)(model + 0x64) != g_debris_l09_model_ptr || *(short *)(model + 0xAA) == 0x336) {
+                if (((int)model->update) != g_debris_l09_model_ptr || model->oclass == 0x336) {
                     obj->command = 1;
                     {
                         void *source = &reread->point;
@@ -325,7 +290,7 @@ void debris_update_ground(Moby *obj) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
     if (obj->command) {
-        table_clear_entry_flag(ctx->unk_1C);
+        effect_slot_free(ctx->unk_1C);
         if (ctx->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
@@ -463,12 +428,6 @@ typedef struct {
 } DobboLimits;
 extern DobboLimits g_dobbo_limits;
 extern void dobbo_handle_damage(unsigned char *);
-extern int PlayMobySound(int, int, void *);
-extern void DeleteMoby(void *);
-extern void SetDeathBits(void *, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float,
-                          float, int, float, int, int, int, int, int);
 Moby;
 extern Moby *SpawnBeamLink(void *, void *, Moby *, Moby *,
                                            int, float, float, float);
@@ -759,7 +718,6 @@ int ReserveDobboPairSlot(unsigned char *object, unsigned char *partner, int thir
 
 extern VecQuad g_sound_slot_matrices[][4];
 extern VecQuad g_sound_slot_positions[];
-extern void FastMemCopy(void *, void *, int);
 
 /* Stores a new record for the link that holds object, copies both end positions and moves its
    state on (1 to 2, 4 to 3). Returns 1, or 0 when no link holds object. */
@@ -886,8 +844,8 @@ void sub_object_ramp_channels(Moby *moby) {
 void sub_object_update_turn_ramps(unsigned char *moby) {
     Moby *self = moby;
     PatrolDroneVars *vars = self->pvars;
-    math_update_wrapped_angle_offset(moby, &vars->pitch_offset, &vars->pitch_speed, 0.25f, 0.06f, -1.0f);
-    moby_scale_owner_words_by_angles(self, &vars->roll_offset, &vars->roll_speed, 0.15f, 0.05f, 0.025f);
+    moby_bob(moby, &vars->pitch_offset, &vars->pitch_speed, 0.25f, 0.06f, -1.0f);
+    moby_wobble(self, &vars->roll_offset, &vars->roll_speed, 0.15f, 0.05f, 0.025f);
     if (self->state != 1)
         return;
     if (FastDecTimer((unsigned short *)&vars->turn_delay) != 0) {

@@ -2,29 +2,16 @@
 #include "structs/moby.h"
 #include "pvars/homing_helper.h"
 #include "structs/vector.h"
-extern char *moby_get_motion_data(char *);
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 extern void donor_transform_copy(char *);
-extern void FastVecSub(char *, char *, char *);
-extern void FastVecAdd(char *, char *, char *);
-extern void FastVecScale(char *, char *, float);
-extern void vec_clear_128(char *);
 extern void feltzin_helper_clear_slot(int, int);
-extern int fast_dec_word_timer(void *);
 extern int moby_get_sub_object_stored_value(void *);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void mat_transform_via_copy(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float IntToFloat(int);
-extern float math_square(float);
-extern void quaternion_nlerp(void *, void *, void *, float);
-extern void quaternion_to_rotation_basis(void *, void *);
 extern void object_step_along_direction(char *, int);
 extern void feltzin_helper_check_hit_attach(char *, char *);
-extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
 
-extern void DeleteMoby(void *);
 extern int feltzin_helper_end_if_hit(char *);
 /* Per-frame update of the small homing helper object: it follows its owner, curves toward the hero, drifts in a short flight, and ends by bursting and freeing itself. */
 void homing_helper_update(Moby *object)

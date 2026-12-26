@@ -1,10 +1,10 @@
 #include "common.h"
 #include "pvars/gorn_armed_enemy.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 
 extern u32 g_moby_list_address_table[];
-extern char *moby_get_motion_data(void *);
 extern char *D_L15_001B261C_base[] __asm__("D_L15_001B261C") __attribute__((sda));
 
 /* func_L15_00315428 is defined in L15_00315428-effects-g8.c. */
@@ -50,8 +50,6 @@ s32 CountActiveLinkedListObjects(char *list) {
     } while (*(s16 *)cursor++ >= 0);
     return count;
 }
-
-
 
 
 /* func_L15_0041F2F8 is in L15_00315428-f7-g8.c. */

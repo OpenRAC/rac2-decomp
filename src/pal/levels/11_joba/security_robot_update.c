@@ -1,6 +1,11 @@
-#include "names.h"
-/* func_PAL_L11_0044D030, the PAL copy of func_L11_004475A0: the same C, where rename func_L11_004484A8 becomes func_PAL_L11_0044DF38; rename func_L11_00448908 becomes func_PAL_L11_0044E398; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L02_003D1588 becomes func_PAL_L02_003D55D8; rename func_L02_00333438 becomes func_PAL_L02_00335630; rename func_L01_00321178 becomes func_PAL_L01_00323068; rename func_L02_003D1610 becomes func_PAL_L02_003D5660; rename func_L11_00449C70 becomes func_PAL_L11_0044F730; rename func_002B4FF0 becomes func_PAL_002B5BA8; rename func_L11_00448AA8 becomes func_PAL_L11_0044E538; rename func_L11_00340500 becomes func_PAL_L11_00342578; rename func_002B5278 becomes func_PAL_002B5E30; .... */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/hero.h"
+/* func_PAL_L11_0044D030, the PAL copy of func_L11_004475A0: the same C, where rename func_L11_004484A8 becomes func_PAL_L11_0044DF38; rename func_L11_00448908 becomes func_PAL_L11_0044E398; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L02_003D1588 becomes func_PAL_L02_003D55D8; rename func_L02_00333438 becomes func_PAL_L02_00335630; rename func_L01_00321178 becomes func_PAL_L01_00323068; rename func_L02_003D1610 becomes func_PAL_L02_003D5660; rename func_L11_00449C70 becomes func_PAL_L11_0044F730; rename func_002B4FF0 becomes func_PAL_002B5BA8; rename func_L11_00448AA8 becomes func_PAL_L11_0044E538; rename func_L11_00340500 becomes func_PAL_L11_00342578; rename func_002B5278 becomes func_PAL_002B5E30; .... */
 #include "pvars/security_robot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -22,39 +27,15 @@ extern float vec_normalized_direction_dot(char *,void *);
 extern char *arena_get_center_point(int);
 extern int arena_is_point_in_polygon(int,void *);
 extern void moby_set_anim_type_three_pal(char *,int,int);
-extern void part_queue_moby_for_glow(char *,int,void *);
-extern void FastVecSub(void *,void *,void *);
-extern float vec_get_heading_angle(char *,void *,void *);
-extern float fast_arc_tan(float,float);
-extern float FastDiffRots(float,float);
-extern float fast_vec_dist(void *,void *);
-extern float vec_distance_squared_xy(void *,void *);
-extern int flag_set_second_pending(char *);
-extern int flag_set_first_pending(char *);
 extern void anim_start_blended_pal(char *,int,int,int);
-extern void moby_set_state(char *,int,int);
-extern int math_random_int_below(int);
 extern void moby_aim_at_target_offset_pal(char *,void *);
 extern int moby_l01_turn_toward_target_pal(char *,void *);
 extern int moby_turn_toward_target_and_step_pal(char *,void *,float);
 extern int coll_check_move_to_point_pal(char *,void *);
 extern int moby_step_at_own_position_factor_pal(char *,float);
-extern int moby_dispatch_action_by_kind(char *,void *);
-extern void FastMemSet(void *,int,int);
-extern void AttachManipulator(char *,int,void *);
-extern void vec_random_direction(void *,float,float);
 extern void part_spawn_masked_debris_pal(char *,int,void *,float,float,float,float,int);
-extern void moby_set_controller_speed_limits(char *,float,float,float,float);
-extern float moby_get_anim_value(char *);
 extern int moby_call_helper_with_blocks_pal(char *);
 extern int moby_step_at_own_position_pal(char *);
-extern float math_random_float_range(float,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void mat_get_euler_angles(void *,void *);
-extern int hero_set_control_motion_and_step(char *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void moby_rotate_about_point(char *,void *,float,float,float);
-extern void euler_rotation_basis(void *,void *);
 
 /* Per-frame update of the Joba security robot: picks its target (held item or hero), turns and
    walks toward it per state, starts attacks, and handles the death launch (PAL: 50 Hz timings). */

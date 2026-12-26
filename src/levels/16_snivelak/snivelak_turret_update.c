@@ -24,7 +24,6 @@ typedef struct {
 extern char g_turret_debris_vectors[];
 /* Field view at the effect table's original base, not its record stride. */
 
-extern SoundVoices g_sound_state;
 extern int g_snivelak_voice_cue_count, g_pad_held_flags __attribute__((nosda));
 extern unsigned short g_turret_stage_value __attribute__((nosda)), g_turret_target_id __attribute__((nosda));
 extern char *g_moby_instance_table;
@@ -89,7 +88,7 @@ void snivelak_turret_update(Moby *self) {
         }
         if (func_002E73F8(self->position[2] - vars->home[2] + g_turret_angle_offset) > 0.01f)
             func_00317348(&self->position[2], &vars->height_speed, vars->home[2] - g_turret_angle_offset, 0.0005555555690079927f, 0.0005555555690079927f, 0.03333333507180214f);
-        if (func_002E7680(self->position, (char *)&g_hero.motion) > g_turret_hero_range) {
+        if (func_002E7680(self->position, (char *)g_hero.motion.pos) > g_turret_hero_range) {
             angle = func_002E84F0(func_002E7B60(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]), 3.1415927410125732f);
             func_00317800(&self->rot[2], (float *)(&vars->turn_velocity), angle, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977293491364f, 0);
         }

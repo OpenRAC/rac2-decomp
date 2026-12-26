@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern char *g_moby_array_base;
 extern char *g_moby_array_last;

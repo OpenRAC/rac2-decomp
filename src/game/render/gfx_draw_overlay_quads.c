@@ -1,5 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 /* Small data: the three tables the function reaches through $gp. Their addresses
    differ from program to program, so they carry no level address and are named
@@ -12,11 +17,6 @@ extern int g_current_map_index;
 extern unsigned long long g_overlay_quad_packet;
 extern float g_overlay_scale_table[];
 
-extern void VU1_addGSregister(unsigned int, unsigned long long);
-extern void FastMemCopy(unsigned char *, unsigned char *, int);
-extern void FastVecScale(unsigned char *, unsigned char *, float);
-extern void FastVecAdd(unsigned char *, unsigned char *, unsigned char *);
-extern void draw_world_quad(unsigned char *, int, int);
 
 /* Builds the four quads of one draw call: the scale comes from the resident
    mode word indexing a float table, every quad carries the grey 0x80808080,
@@ -182,10 +182,7 @@ typedef struct State {
 extern State g_scene_playback_state;
 extern Moby *g_scene_class_zero_moby __attribute__((sda));
 
-extern void FlushCache(int);
 extern int fast_decompress(int, int);
-extern Moby *CreateMoby(int);
-extern void moby_init_instance(Moby *, int);
 
 /* Creates a moby for every part of a model record and links the parts to the model data. */
 void moby_spawn_model_parts(void)

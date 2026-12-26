@@ -1,14 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
 
 extern float IntToFloat(int a);
 extern int FloatToInt(float f);
 extern int FastTweenColor(float, int, int);
-extern float math_ease_out_quad(float f);
-extern float math_square(float f);
 extern void FastVecScale(char *a, char *b, float f);
 extern void FastVecAdd(char *a, char *b, char *c);
-extern void vec_transform_or_copy(char *a, char *b);
 extern int FastDecTimer(char *p);
 extern void part_kill(char *p);
 
@@ -51,8 +48,5 @@ void part_update_flying_pal(char *self) {
         }
     }
 }
-
-
-
 
 

@@ -5,6 +5,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/text.h"
 
 extern u8 *g_moby_list_start __attribute__((sda));
 
@@ -52,11 +56,11 @@ s32 space_tourist_all_idle(s32 list_index) {
         return 1;
     moby_base = g_moby_list_start;
     do {
-        u8 *moby_record;
+        Moby *moby_record;
         packed_id = *list_cursor;
         moby_record = moby_base + (packed_id & 0x7FFF) * 0x100;
-        if (*(s16 *)(moby_record + 0xAA) == MOBY_CLASS_SPACE_TOURIST) {
-            if (*(u8 *)(moby_record + 0x20) != 1)
+        if (moby_record->oclass == MOBY_CLASS_SPACE_TOURIST) {
+            if (moby_record->state != 1)
                 return 0;
         }
         list_cursor++;
@@ -114,14 +118,14 @@ extern u8 *g_second_tracked_object __attribute__((sda));
 
 /* Whether the tracked object is in a state that still counts as open. */
 s32 tracked_object_is_open(void) {
-    u8 *object = g_tracked_object_ptr;
+    Moby *object = g_tracked_object_ptr;
     s32 result = 1;
 
     if (object == 0) {
         result = 0;
     } else {
-        if (*(u8 *)(object + 0x20) == 6 || *(s8 *)(object + 0x20) < 0
-            || *(u8 *)(object + 0x20) == 8)
+        if (object->state == 6 || *(s8 *)((char *)object + 0x20) < 0
+            || object->state == 8)
             result = 0;
     }
     return result;
@@ -129,32 +133,26 @@ s32 tracked_object_is_open(void) {
 
 /* The same test, with one more state in the closed set. */
 s32 second_tracked_object_is_open(void) {
-    u8 *object = g_second_tracked_object;
+    Moby *object = g_second_tracked_object;
     s32 result = 1;
 
     if (object == 0) {
         result = 0;
     } else {
-        if (*(u8 *)(object + 0x20) == 6) {
+        if (object->state == 6) {
             result = 0;
-        } else if (*(u8 *)(object + 0x20) == 5 || *(u8 *)(object + 0x20) == 8
-                 || *(s8 *)(object + 0x20) < 0) {
+        } else if (object->state == 5 || object->state == 8
+                 || *(s8 *)((char *)object + 0x20) < 0) {
             result = 0;
         }
     }
     return result;
 }
 
-extern int FloatToInt(float);
-extern void moby_set_state(void *,int,int);
-extern void anim_start_blended(void *,int,int,int);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(void *);
-extern int moby_apply_damage_to_object(void *,void *,int);
 extern void squirrel_alert_group(void *);
 extern int weapon_select_aim_target(void *,int,int,int,float,float);
 extern int point_in_path_xy(void *,void *,int,float);
-extern void value_set_and_smooth(void *,void *,int,int,float);
+extern void joint_turn_set_cheat_scale(void *,void *,int,int,float);
 extern u8 g_hero_prev_position[];
 extern u8 *g_path_zone_table[];
 extern float g_guard_zone_range __attribute__((sda));
@@ -207,7 +205,7 @@ void guard_creature_update(Moby *creature) {
             if(!point_in_path_xy(vars->aim.moby->position,zone_info+0x10,*(int *)zone_info,zone_range)) vars->sees_target=0;
         }
     }
-    value_set_and_smooth(creature,&vars->aim_turn,1,1,g_guard_zone_range);
+    joint_turn_set_cheat_scale(creature,&vars->aim_turn,1,1,g_guard_zone_range);
 }
 
 /* The subtitle history (src/game/gameplay/subtitle_update_state_machine.c): per record, its play count, the time it was last
@@ -216,7 +214,6 @@ typedef struct {
     unsigned short count, pad;
     unsigned int time, levels;
 } SubtitleHistory;
-extern int subtitle_request_voice_line(int,int);
 
 /* Plays subtitle lines, each gated on its record in the subtitle history (the record index is
    the second argument of func_00288E18). */
@@ -240,10 +237,10 @@ void UpdateTodanoSubtitleTriggers(Moby *creature) {
         moby_set_state(creature, 1, -1);
         break;
     case 1:
-        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index_00) && (int)g_hero.lock_moby
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_00) && (int)g_hero.lock_moby
             && !g_subtitle_history[121].count)
             subtitle_request_voice_line(0xA22, 121);
-        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index_04) && !g_item_owned_flags[ITEM_INFILTRATOR]) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_04) && !g_item_owned_flags[ITEM_INFILTRATOR]) {
             if (g_subtitle_history[92].count) {
                 u32 now_time = g_frame_counter;
                 u32 last_time = g_subtitle_history[92].time;
@@ -260,7 +257,7 @@ void UpdateTodanoSubtitleTriggers(Moby *creature) {
                 g_subtitle_history[92].levels = (g_subtitle_history[92].levels | (1u << g_current_map_index[0])) | 0x80000000u;
             }
         }
-        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index_08)) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_08)) {
             u8 *watched = g_moby_list_start + (vars->linked_moby << 8);
 
             if (watched && *(s16 *)(watched + 0xAA) == 0xFB8 /* moby class 4024 */ && watched[0x20] != 254 && watched[0x20] != 253) {

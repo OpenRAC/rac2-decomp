@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/camera.h"
 typedef void (*ObjectDispatch)(void *);
 typedef struct { ObjectDispatch entries[5]; } ObjectDispatchRecord;
 extern ObjectDispatchRecord g_object_dispatch_table[];
@@ -16,7 +17,6 @@ typedef struct {
 } ObjectView;
 extern int g_camera_active_flags[];
 extern int Camera_ActivationCheckPriority(void *, void *);
-extern void cam_switch_active(void *);
 extern void moby_toggle_effect(char *);
 extern void script_run_delayed_call_list(void);
 

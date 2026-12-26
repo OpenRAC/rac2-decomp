@@ -1,38 +1,27 @@
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
+#include "game/hero.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/collision.h"
 extern void companion_update_carry_anim(void);
 extern void hero_update_effect_slot(void);
-extern void vec_add_transformed_point(void *, void *, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void moby_transform_joint_to_world(void *, int, void *);
 
-extern void AdvanceHeroAnimation(void);
 extern void UpdateHeroInputAndHistory(void);
 extern void hero_process_action_command(void);
 extern int hero_find_ledge_grab(void *, void *, void *);
-extern void UpdateHeroMotionResponseParameters(void);
-extern void snd_update_slot_object(int, void *, int);
-extern void snd_stop_voice(int);
 extern int coll_sweep_from_object(void *, void *, float, float, int, int, float, int, int);
-extern float hero_get_direction_angle_delta(void *, int);
-extern float fast_subtract_rotations(float, float);
 extern void hero_update_actions(void);
-extern void RebuildRegionObjectMembership(void);
-extern void UpdateDelayedSounds(void);
-extern void attachment_update_all(void);
-extern void hero_update_moby_from_hero(void);
-extern void gfx_fade_screen_effect(void);
-extern void ApplyHeroAxisScales(void);
-extern void UpdateHeroGlowAndExtraManipulators(void);
 extern void UpdateHeroJointEffect(void);
 extern void hero_update_held_object(void);
-extern int PlayMobySound(void *, int, void *);
-extern void coll_clear_map_bits_around_pos(void *);
 extern void hero_queue_glow_draw_routine(void);
-extern void UpdateHeroMobyProbedHeightBounds(void);
 extern void func_002A677C(void *);
-extern SoundVoices g_sound_state;
 typedef struct {
     char pad0[0x11DC]; float rate;
     char pad11e0[0x12F8 - 0x11E0]; float negative_angle;
@@ -46,7 +35,7 @@ extern int g_hero_flag_a;
 /* Retail reads this byte only inside the mode-2 path (002AAD00..002AAD08).
  * Preserve that conditional access rather than speculating it before the guard.
  * Its owning allocation's extent is unknown, so retain an incomplete declaration. */
-extern volatile unsigned char g_state_flag_b[] MACRO_ADDR;
+extern volatile unsigned char g_cheat_big_head_clank[] MACRO_ADDR;
 extern float g_hero_update_rate __attribute__((sda));
 
 /* Runs the hero's per-frame update for the current vehicle or mode, calling the movement, camera and effect updates in order. */
@@ -62,7 +51,7 @@ void hero_update(void) {
             UpdateHeroMotionResponseParameters();
         }
         if (hero->vehicle_mode == 2) {
-            if (hero->state.current == 0x5B) {
+            if (hero->state.current == HERO_STATE_GIANT_CLANK_JUMP) {
                 snd_update_slot_object(8, (void *)hero->moby, 10);
             } else {
                 int effect_slot = hero->sound_slots[0];
@@ -132,7 +121,7 @@ void hero_update(void) {
         char *hero = pos - 0x80;
         coll_clear_map_bits_around_pos(pos);
         if (*(u8 *)(hero + 0x22B4) == 2) {
-            if (*g_state_flag_b) g_hero_tuning_block.field13ec = g_hero_update_rate * 1.4f;
+            if (*g_cheat_big_head_clank) g_hero_tuning_block.field13ec = g_hero_update_rate * 1.4f;
             if (*(short *)(hero + 0x1E2) < 10000) ++*(u16 *)(hero + 0x1E2);
             UpdateHeroGlowAndExtraManipulators();
             companion_update_carry_anim();

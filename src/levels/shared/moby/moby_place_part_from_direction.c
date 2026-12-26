@@ -1,21 +1,17 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/aranos_projectile_falling.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern char *slot_get_by_index(int);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void mat_transform_via_copy(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
+extern char *manipulator_get(int);
 
 /* Builds a rotation from the input direction and places the owner's part with it, then fixes up its position. */
 void moby_l00_place_part_from_direction(Moby *owner, char *input)
 {
     Vec4 local[7];
-    char *transform = slot_get_by_index(*(int *)(owner->pvars + 0x48));
+    char *transform = manipulator_get(*(int *)(owner->pvars + 0x48));
     qcopy(&local[3], input);
     qcopy(local, &local[3]);
     local[4].q = 0;
@@ -33,7 +29,7 @@ void moby_l00_place_part_from_direction(Moby *owner, char *input)
 void moby_l00_place_part_from_direction_2(Moby *owner, char *input)
 {
     Vec4 local[7];
-    char *transform = slot_get_by_index(*(int *)(owner->pvars + 0x48));
+    char *transform = manipulator_get(*(int *)(owner->pvars + 0x48));
     qcopy(&local[3], input);
     qcopy(local, &local[3]);
     local[4].q = 0;
@@ -47,9 +43,6 @@ void moby_l00_place_part_from_direction_2(Moby *owner, char *input)
     FastVecAdd(&local[6], &local[3], &local[5]);
 }
 
-extern int fast_dec_word_timer(int *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 /* Counts down a timer in the moby's pvars and sets its color from how much of 30 frames is left:
    neutral grey (128, 128, 128) at 30, shifting to light red (255, 64, 64) at zero. */
 void moby_fade_colour_by_countdown(Moby *object)

@@ -2,6 +2,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* Small data reached through $gp: only one instruction at -G8. */
 extern int g_barlow_water_color_r __attribute__((sda));
@@ -10,8 +14,6 @@ extern int g_barlow_water_color_b __attribute__((sda));
 
 extern char water_draw_ripple_surface[];
 
-extern void set_moby_color(void *, int, int, int);
-extern void gfx_add_draw_callback_first(void *, void *);
 
 extern int g_tether_l04_hit_result __attribute__((nosda));
 extern char g_effect_default_params[1];
@@ -20,14 +22,12 @@ extern int g_barlow_hit_countdown __attribute__((sda));
 extern int coll_sweep_from_object(void *, void *, int, int, float, float, float, int, int);
 extern int coll_test_point(void *, int, float, void *);
 extern void part_spawn_sparks_around_moby(void *owner, char *offset, void *filter);
-extern int fast_dec_word_timer(void *);
 
 extern int g_unused_word_a __attribute__((sda));
 extern int g_unused_word_b __attribute__((sda));
 extern int g_unused_word_c __attribute__((sda));
 extern char g_camera_l04_position[];
 extern char water_draw_ripple_surface_second[];
-extern void gfx_add_draw_callback_third(void *, void *);
 
 /* Sets up the object on its first frame, then keeps registering its update routine and clearing its flags. */
 void barlow_water_register_update(char *mobyArg)
@@ -87,12 +87,6 @@ typedef struct {
     VecQuad corner;
 } EffectQuadFrame;
 
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
 extern char g_camera_l04_position[];
 /* The two uv columns: macro-addressed tables, so each base is one la. */
 extern float g_tether_beam_uv_u_table[] __attribute__((sda));

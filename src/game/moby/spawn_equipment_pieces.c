@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/moby.h"
 
 typedef struct { char pad[8]; void *active; char gap[20]; float data[4]; } EquipState;
 
@@ -14,7 +15,6 @@ typedef struct {
     EquipState *state;
 } EquipPiece;
 
-extern EquipPiece *CreateMoby(int);
 extern void hero_destroy_equipment_pieces(void);
 extern EquipPiece *g_hero_moby_default;
 extern unsigned int g_equipment_bits MACRO_ADDR;

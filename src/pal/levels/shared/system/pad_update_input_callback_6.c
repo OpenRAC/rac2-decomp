@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/pad.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 
 extern int g_menu_input_flags;
 typedef struct {
@@ -51,10 +53,8 @@ long setup_l00_run_three_return_zero_pal(void)
 }
 
 extern int D_L00_001A904C_3 __attribute__((sda));
-extern PadState g_pad_state;
 extern int level_l00_call_module_handler_with_arg_2(int);
 extern int list_page_get_selected_record(int);
-extern void menu_start_action(int);
 
 /* The same guarded callback update with its own setup call and pending-request reader. */
 int input_l00_callback_send_request_pal(void)
@@ -107,7 +107,6 @@ unsigned long long setup_l00_run_three_return_zero_2_pal(void)
 }
 
 extern void SetupGifPaging(int a);
-extern void DoGifPaging(void);
 extern void module_l00_call_handler_14(void);
 
 /* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */

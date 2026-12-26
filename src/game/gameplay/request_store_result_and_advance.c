@@ -1,17 +1,13 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/particle.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
 
-extern char *part_alloc(int);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_below(int);
-extern int gfx_pack_color_floats(float, float, float, float);
 extern unsigned char *g_part_tex_flash, *g_part_tex_white_flash;
-extern void part_kill(char *);
-extern void FastVecAdd(char *, char *, char *);
 
 #ifndef RAC2_T_REC_F4EC78016
 #define RAC2_T_REC_F4EC78016
@@ -109,7 +105,6 @@ typedef struct {
 
 extern void func_00282CC0_8(void *, void *, void *);
 
-extern s32 fast_dec_word_timer(void *);
 
 extern void func_002B9180_4(void *);
 
@@ -147,20 +142,16 @@ typedef struct {
     int value;
 } State;
 
-extern PadState g_pad_state;
 
 
-extern float coll_get_heightmap_height(VecQuad *pos);
 extern int g_current_map_index MACRO_ADDR;
 extern float g_particle_ground_vector[] MACRO_ADDR;
 
 extern unsigned char *g_fading_texture_indices;
 
-extern void vec_transform_or_copy(char *, char *);
 
 /* func_002BB838 uses the profile in 002BB838-qcopy.c. */
 
-extern int FastTweenColor(int, int, float);
 extern unsigned char *g_color_blend_textures;
 
 
@@ -358,7 +349,7 @@ ASM_FUNC("asm/game", func_002B9420);
 ASM_FUNC("asm/game", func_002BA048);
 
 /* Moves a falling particle and removes it when it sinks below its floor or leaves the map. */
-void part_update_falling(char *particle)
+void part_update_falling(Particle *particle)
 {
     float *fields = (float *)particle;
     float *motion = fields + 0xC;
@@ -382,7 +373,7 @@ void part_update_falling(char *particle)
     FastVecAdd((char *)step, (char *)motion, (char *)g_particle_ground_vector);
     FastVecAdd((char *)(fields + 8), (char *)(fields + 8), (char *)step);
     FastVecAdd((char *)(fields + 4), (char *)(fields + 4), (char *)step);
-    if (*(short *)(particle + 0xA) != 2 && (old_x != (int)fields[8] || old_y != (int)fields[9])) {
+    if (particle->timer != 2 && (old_x != (int)fields[8] || old_y != (int)fields[9])) {
         pos1 = *(VecQuad *)(fields + 8);
         ground_height = coll_get_heightmap_height(&pos1);
         if (ground_height >= g_particle_ground_vector[4]) {
@@ -401,14 +392,14 @@ void part_update_falling(char *particle)
 }
 
 /* Fades a particle in and out over its short life and steps through its texture frames. */
-void part_update_fading_texture(char *particle)
+void part_update_fading_texture(Particle *particle)
 {
-    int alpha = *(short *)(particle + 0xA) * *(int *)(particle + 0x20) / 27;
-    *(unsigned int *)(particle + 4) = (*(unsigned int *)(particle + 4) & 0xFFFFFFu) | (alpha << 24);
-    if (func_00282978_4(particle + 0xA)) {
+    int alpha = particle->timer * *(int *)((char *)particle + 0x20) / 27;
+    particle->color = (particle->color & 0xFFFFFFu) | (alpha << 24);
+    if (func_00282978_4(&particle->timer)) {
         func_002B9180_8(particle);
     } else {
-        particle[2] = g_fading_texture_indices[(27 - *(short *)(particle + 0xA)) / 3];
+        particle->texture = g_fading_texture_indices[(27 - particle->timer) / 3];
     }
 }
 
@@ -422,27 +413,27 @@ void part_update_noop_a(void) {
 /* func_002BAE50 is matched in its own unit, src/game/particles/part_spawn_scaling.c (default flags). */
 
 /* Changes the size of a particle over its life, slows it down, moves it and fades its colour. */
-void part_update_scaling(char *particle)
+void part_update_scaling(Particle *particle)
 {
-    char *motion = particle + 32;
+    char *motion = particle->data;
     int total_life;
     int scaled_life;
     int time_left;
     float size;
 
     total_life = *(int *)(motion + 0x1C);
-    time_left = *(short *)(particle + 0xA);
+    time_left = particle->timer;
     scaled_life = *(short *)(motion + 0x18) * (total_life - time_left) / total_life + *(short *)(motion + 0x1A);
 
     size = Fe617c30b_FUN_00283CE0(scaled_life) * 1000.0f;
-    *(float *)(particle + 0xC) = size;
+    particle->size = size;
     Fe617c30b_FUN_00282D30(motion, motion, 9.8000001907348632812500e-01f);
-    Fe617c30b_FUN_00282CC0(particle + 16, particle + 16, motion);
-    *(unsigned char *)(particle + 8) = *(unsigned char *)(particle + 8) + 1;
+    Fe617c30b_FUN_00282CC0(particle->position, particle->position, motion);
+    particle->spin = particle->spin + 1;
     size = Fe617c30b_FUN_00283CE0(*(int *)(motion + 0x1C));
-    *(int *)(particle + 4) = Fe617c30b_FUN_002A9568(*(int *)(motion + 0x14), *(int *)(motion + 0x10),
-                               (float)*(short *)(particle + 0xA) / size);
-    if (Fe617c30b_FUN_00282978(particle + 10) != 0)
+    particle->color = Fe617c30b_FUN_002A9568(*(int *)(motion + 0x14), *(int *)(motion + 0x10),
+                               (float)particle->timer / size);
+    if (Fe617c30b_FUN_00282978(&particle->timer) != 0)
         Fe617c30b_FUN_002B9180(particle);
 }
 
@@ -512,30 +503,30 @@ void part_update_color_blend(char *particle)
 
 /* decays a float field by 0.04 with a saturating early-out that consults a helper and returns; otherwise adds 12000 to a second field, nudges a third by 0.0484 while it stays below 0.225, merges two 255-scaled byte lanes into a header word, hands a sub-object to two helpers and decrements a byte counter */
 /* Fades a sparkle particle out, makes it glow brighter for a moment and slows it down. */
-void part_update_sparkle(char *particle)
+void part_update_sparkle(Particle *particle)
 {
-    char *motion = particle + 32;
+    char *motion = particle->data;
     float fade_left;
     int blue, alpha;
     int old_color;
 
     fade_left = *(float *)(motion + 0x1C) + (-0.04f);
     *(float *)(motion + 0x1C) = fade_left;
-    if (fade_left <= 0.0f || func_00282978_4(particle + 10) != 0) {
+    if (fade_left <= 0.0f || func_00282978_4(&particle->timer) != 0) {
         func_002B9180_8(particle);
         return;
     }
-    *(float *)(particle + 0xC) = *(float *)(particle + 0xC) + 12000.0f;
+    particle->size = particle->size + 12000.0f;
     if (*(float *)(motion + 0x18) < 0.225f) {
         *(float *)(motion + 0x18) = *(float *)(motion + 0x18) + 0.0484f;
     }
     blue = func_00283CF0_4(*(float *)(motion + 0x18) * 255.0f) & 0xff;
     alpha = func_00283CF0_4(*(float *)(motion + 0x1C) * 255.0f);
-    old_color = *(unsigned short *)(particle + 4);
-    *(int *)(particle + 4) = old_color | (blue << 16) | (alpha << 24);
-    func_00282CC0_14(particle + 16, particle + 16, motion);
+    old_color = *(unsigned short *)((char *)particle + 4);
+    particle->color = old_color | (blue << 16) | (alpha << 24);
+    func_00282CC0_14(particle->position, particle->position, motion);
     func_00282D30_14(motion, motion, 0.9f);
-    *(char *)(particle + 8) = *(unsigned char *)(particle + 8) - 1;
+    particle->spin = particle->spin - 1;
 }
 
 /* func_002BBCB0 is in 002BBCB0-g8-qcopy.c. */
@@ -546,22 +537,22 @@ void part_update_sparkle(char *particle)
 /* Creates a flashing particle near a point. It spins in a random direction and grows each frame. */
 char *part_spawn_flash(char *pos, int spin, int color, float spread, float low, float high, float accel, float size)
 {
-    char *particle = part_alloc(13);
+    Particle *particle = part_alloc(13);
     char *motion;
     if (particle) {
-        qcopy(particle + 16, pos);
-        motion = particle + 32;
-        *(int *)(particle + 4) = color;
-        particle[9] = FloatToInt(4.0f) + 64;
-        particle[3] = 0x48;
-        *(float *)(particle + 0xC) = size;
-        particle[1] = 0;
-        particle[8] = 0;
-        particle[2] = g_part_tex_flash[0];
-        *(float *)(particle + 0x10) += math_random_signed_float_range(0.0f, spread);
-        *(float *)(particle + 0x14) += math_random_signed_float_range(0.0f, spread);
-        *(float *)(particle + 0x18) += math_random_signed_float_range(0.0f, spread);
-        *(short *)(particle + 0xA) = 10;
+        qcopy(particle->position, pos);
+        motion = particle->data;
+        particle->color = color;
+        particle->draw_range = FloatToInt(4.0f) + 64;
+        particle->blend = 0x48;
+        *(float *)((char *)particle + 0xC) = size;
+        particle->shape = 0;
+        particle->spin = 0;
+        particle->texture = g_part_tex_flash[0];
+        particle->position[0] += math_random_signed_float_range(0.0f, spread);
+        particle->position[1] += math_random_signed_float_range(0.0f, spread);
+        particle->position[2] += math_random_signed_float_range(0.0f, spread);
+        particle->timer = 10;
         *(int *)(motion + 4) = 0;
         if (math_random_int_below(2))
             *(int *)(motion + 8) = spin;
@@ -575,35 +566,35 @@ char *part_spawn_flash(char *pos, int spin, int color, float spread, float low, 
 }
 
 /* Spins and grows a flash particle. It flares up, then fades out and is removed. */
-void part_update_flash(char *particle)
+void part_update_flash(Particle *particle)
 {
-    char *motion = particle + 32;
+    char *motion = particle->data;
     int expired;
     int alpha_byte;
     float fade_scale;
 
-    *(unsigned char *)(particle + 8) = *(unsigned char *)(particle + 8) + *(unsigned char *)(motion + 8);
-    *(float *)(particle + 0x18) = *(float *)(particle + 0x18) + *(float *)(motion + 0x10);
-    *(float *)(particle + 0xC) = *(float *)(particle + 0xC) * *(float *)(motion + 0xC);
+    particle->spin = particle->spin + *(unsigned char *)(motion + 8);
+    particle->position[2] = particle->position[2] + *(float *)(motion + 0x10);
+    particle->size = particle->size * *(float *)(motion + 0xC);
     if (*(int *)(motion + 4) == 0) {
-        expired = Fd1c348f5_FUN_00282978(particle + 10);
+        expired = Fd1c348f5_FUN_00282978(&particle->timer);
         if (expired != 0) {
             *(int *)(motion + 4) = 1;
-            *(short *)(particle + 0xA) = 30;
-            *(int *)(particle + 4) = *(int *)(motion + 0x14) | 0x7f000000;
+            particle->timer = 30;
+            particle->color = *(int *)(motion + 0x14) | 0x7f000000;
         } else {
-            fade_scale = (float)(10 - *(short *)(particle + 0xA)) * 9.6000003814697265625000e+00f;
+            fade_scale = (float)(10 - particle->timer) * 9.6000003814697265625000e+00f;
             alpha_byte = Fd1c348f5_FUN_00283CF0(fade_scale);
-            *(int *)(particle + 4) = ((alpha_byte + 32) << 24) | *(int *)(motion + 0x14);
+            particle->color = ((alpha_byte + 32) << 24) | *(int *)(motion + 0x14);
         }
     } else {
-        expired = Fd1c348f5_FUN_00282978(particle + 10);
+        expired = Fd1c348f5_FUN_00282978(&particle->timer);
         if (expired != 0) {
             Fd1c348f5_FUN_002B9180(particle);
         } else {
-            fade_scale = (float)*(short *)(particle + 0xA) * 4.2333333492279052734375e+00f;
+            fade_scale = (float)particle->timer * 4.2333333492279052734375e+00f;
             alpha_byte = Fd1c348f5_FUN_00283CF0(fade_scale);
-            *(int *)(particle + 4) = (alpha_byte << 24) | *(int *)(motion + 0x14);
+            particle->color = (alpha_byte << 24) | *(int *)(motion + 0x14);
         }
     }
 }
@@ -650,20 +641,20 @@ void part_update_pulsing(OBJ *particle)
 }
 
 /* Moves two points of a streak particle along a velocity, fades it and removes it when it is invisible. */
-void part_update_streak(char *particle)
+void part_update_streak(Particle *particle)
 {
-    char *pos_a = particle + 16;
-    char *pos_b = particle + 32;
-    char *velocity = particle + 48;
+    char *pos_a = particle->position;
+    char *pos_b = particle->data;
+    char *velocity = &particle->data[16];
     int color;
 
     FastVecAdd(pos_a, pos_a, velocity);
     FastVecAdd(pos_b, pos_b, velocity);
     vec_transform_or_copy(pos_a, pos_a);
     vec_transform_or_copy(pos_b, pos_b);
-    color = *(int *)(particle + 4) - (FloatToInt(*(float *)(velocity + 0xC)) << 24);
-    *(int *)(particle + 4) = color;
-    *(int *)(particle + 0xC) = color;
+    color = particle->color - (FloatToInt(*(float *)(velocity + 0xC)) << 24);
+    particle->color = color;
+    *(int *)((char *)particle + 0xC) = color;
     if (color < 0)
         part_kill(particle);
 }
@@ -692,9 +683,9 @@ void part_update_color_ramp(s32 *particle) {
 }
 
 /* Makes a glowing particle pulse and cycle its colour while it drifts, then removes it when it has faded. */
-void part_update_glow_pulse(char *particle)
+void part_update_glow_pulse(Particle *particle)
 {
-    float *motion = (float *)(particle + 32);
+    float *motion = (float *)(particle->data);
 
     if (0.0f < motion[3])
         motion[1] = motion[1] + motion[3] * 0.007f;
@@ -702,10 +693,11 @@ void part_update_glow_pulse(char *particle)
         motion[1] = motion[1] + motion[3] * 0.007f;
     else {
         motion[1] = motion[1] + motion[3] * 1.4000000664964318275452e-03f;
-        *(float *)(particle + 0xC) = *(float *)(particle + 0xC) + 5460.0f;
+        particle->size = particle->size + 5460.0f;
     }
 
-    if (motion[1] <= 0.0244f || Fc10c1216_FUN_00282978(particle + 10) != 0) {
+    /* BUG: it goes at an alpha of 0.0244 or less, so one that starts lower is gone after its first frame. */
+    if (motion[1] <= 0.0244f || Fc10c1216_FUN_00282978(&particle->timer) != 0) {
         Fc10c1216_FUN_002B9180(particle);
         return;
     }
@@ -714,13 +706,13 @@ void part_update_glow_pulse(char *particle)
         motion[3] = -motion[3];
         motion[1] = motion[1] + motion[3] * 0.007f;
     }
-    *(float *)(particle + 0xC) = *(float *)(particle + 0xC) + 5460.0f;
-    *(int *)(particle + 4) = (*(int *)(particle + 4) & 0xffffff) | (Fc10c1216_FUN_00283CF0(motion[1] * 255.0f) << 24);
+    particle->size = particle->size + 5460.0f;
+    particle->color = (particle->color & 0xffffff) | (Fc10c1216_FUN_00283CF0(motion[1] * 255.0f) << 24);
     motion[2] = motion[2] + 0.002f;
     if (motion[2] > 1.0f)
         motion[2] = motion[2] - 1.0f;
-    *(char *)(particle + 8) = (char)(motion[2] * 255.0f);
-    Fc10c1216_FUN_00282CC0(particle + 16, particle + 16, (char *)(motion + 4));
+    particle->spin = (char)(motion[2] * 255.0f);
+    Fc10c1216_FUN_00282CC0(particle->position, particle->position, (char *)(motion + 4));
 }
 
 /* func_002BEBC0 is in 002BEBC0-hazard-labels.c (retail keeps a branch label on its
@@ -729,21 +721,21 @@ void part_update_glow_pulse(char *particle)
 /* func_002BEE70 is in 002BEE70-g.c (it needs -g for its line notes' pre-division nops). */
 
 /* Makes a glow particle follow its parent object and pulse. Removes it when the parent is gone. */
-void part_update_following_glow(char *particle)
+void part_update_following_glow(Particle *particle)
 {
     float *motion;
-    char *owner;
+    Moby *owner;
     float pulse;
 
     if (particle == 0)
         return;
-    motion = (float *)(particle + 0x20);
+    motion = (float *)(particle->data);
     owner = *(char **)motion;
-    if (owner == 0 || (*(unsigned char *)(owner + 0x20) & 0xF0) == 0xF0) {
+    if (owner == 0 || (owner->state & 0xF0) == 0xF0) {
         part_kill(particle);
         return;
     }
-    qcopy(particle + 0x10, owner + 0x10);
+    qcopy(particle->position, owner->position);
     pulse = motion[1] + motion[2];
     motion[1] = pulse;
     if (pulse < 0.0f) {
@@ -763,10 +755,10 @@ void part_update_following_glow(char *particle)
     motion[6] += -0.0015f;
     if (motion[6] < 0.0f)
         motion[6] = 0.0f;
-    *(int *)(particle + 4) = gfx_pack_color_floats(motion[4], motion[5], motion[6], motion[1]);
+    particle->color = gfx_pack_color_floats(motion[4], motion[5], motion[6], motion[1]);
     motion[3] += 0.0011f;
     if (motion[3] > 1.0f)
         motion[3] -= 1.0f;
-    *(char *)(particle + 8) = FloatToInt(motion[3] * 255.0f);
-    *(float *)(particle + 0xC) = (*(float **)(particle + 0x20))[0xB] * 3000000.0f + 50000.0f;
+    particle->spin = FloatToInt(motion[3] * 255.0f);
+    particle->size = (*(float **)((char *)particle + 0x20))[0xB] * 3000000.0f + 50000.0f;
 }

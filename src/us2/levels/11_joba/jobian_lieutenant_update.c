@@ -1,8 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/render.h"
 /* func_US2_L11_0042ADB8, the USA v2.00 copy of func_L11_004295A0: the same C, where the first pass counts
    the object only while D_US2_001A9050 is clear, attacker class 0xED8 also leaves D_L11_001AED00 alone, and
    the loop pointer `ids` is declared in its own block; func_002A6C58 becomes func_US2_002A7AA8. */
-#include "common.h"
 #include "pvars/tribe_fighter.h"
 #include "structs/moby.h"
 
@@ -13,39 +19,19 @@ extern u8 *g_moby_l11_table;
 
 extern s32 g_active_rider_count;
 extern s32 g_level_event_state;
-extern f32 coll_probe_ground_height_below(void *, s32, f32);
-extern s32 FloatToInt(f32);
-extern s32 path_build_route_nodes(void *, s32, void *, s32);
 extern void STUB_printf(void *, ...);
 extern char g_str_jobian_lieutenant_debug[];
-extern f32 math_random_signed_float_range(f32, f32);
-extern s32 math_random_int_below(s32);
-extern void moby_set_flag_bit(void *, s32);
 /* Void: no direct call reads $v0, and a void definition matches every place. */
-extern void moby_set_controller_speed_limits(void *, f32, f32, f32, f32);
 
 extern char g_str_debug_lieutenant[];
 extern char g_camera_l11_position[];
 extern s32 g_enemy_spawn_enabled, g_tribe_group_limit, g_arena_progress_level;
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *, s32, s32);
-extern void anim_start_blended(void *, s32, s32, s32);
 extern void func_002A0F48(void *);
-extern void moby_copy_joint_transform_to_object(void *, void *, s32, s32);
-extern f32 fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern void moby_transform_joint_point(void *, s32, void *);
 extern void func_002A05A8(void *);
-extern void copy_matrix3x4(void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, f32);
-extern void mat_normalize_columns(void *);
 extern void func_002A10E8(void *);
 extern void part_spawn_explosion_with_sparks(void *, void *, f32, f32, s32);
-extern s32 moby_apply_damage_to_object(void *, void *, s32);
 extern void part_l11_spawn_paired_sparks(void *, s32);
-extern void gfx_start_color_fade(void *, void *);
 extern void MarkGroupClassCF5CF6Members(void *);
-extern s32 moby_count_group_not_in_state(s32, s32);
 extern s32 hero_check_distance_zones(void *, void *, s32, s32, f32, f32, s32);
 extern void SetDeathBits_us2(void *, s32, s32);
 

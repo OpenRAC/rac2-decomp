@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/gameplay.h"
 
 /* func_00284268: sets up the anti-aliased frame-buffer state D_001A6480 and writes its seven
  * strip and sprite packet loops (adapted from RAC1 framebuf.c, SetupFS_AA_buffer). A unit of its
@@ -90,8 +91,6 @@ extern char g_gfx_clear_packet_a[], g_gfx_clear_packet_b[], g_gfx_clear_packet_c
 extern void sceGsSetDefDispEnv(void *, short, short, short, short, short);
 extern int sceGsSetDefDrawEnv(void *, short, short, short, short, short);
 extern void BuildAspectBlitStrips(int, int);
-extern void FlushCache(int);
-extern void mem_copy_aligned(void *, void *, int);
 
 /* Writes the 64-bit value `value` to `dest`. */
 static inline void store(unsigned long *dest, unsigned long value) {

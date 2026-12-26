@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/ui_us2.h"
 #include "structs/pad.h"
 extern int g_mission_menu_depth __attribute__((sda)), g_mission_select_enabled __attribute__((sda)), g_mission_menu_result __attribute__((sda));
@@ -10,7 +9,6 @@ extern int g_notice_owner MACRO_ADDR;
 extern UiState *g_ui MACRO_ADDR;
 extern char *D_001A8CFC_gp SDATA(D_001A8CFC);
 typedef struct { char pad[0x1C0]; int flags; int pad2[2]; int state; } MenuInput;
-extern PadState g_pad_state;
 extern void mission_select_refresh_us2(void), mission_menu_refresh_items_us2(void);
 extern void circle_menu_position_label_us2(void *), circle_menu_set_enabled_us2(void *, int), circle_menu_set_selection_us2(void *, int);
 extern int direction_list_update(void *, void *), table_find_last_used_entry(int);

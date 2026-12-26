@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* Small-data file: this body reaches its global through $gp, so it only
  * reproduces at -G8. */

@@ -1,6 +1,6 @@
-#include "names.h"
-/* func_PAL_L05_0044AED0, the PAL copy of func_L05_00444B20: the same C, where the four timers are scaled for 50 Hz. */
 #include "common.h"
+#include "vector_math.h"
+/* func_PAL_L05_0044AED0, the PAL copy of func_L05_00444B20: the same C, where the four timers are scaled for 50 Hz. */
 #include "structs/voice.h"
 #include "structs/moby.h"
 
@@ -20,13 +20,11 @@ typedef struct ShipDrawVars {
 extern void gfx_convert_float_pair_bias_coords(void *,int *,int *,int);
 extern void DrawSpriteRing(u8,u8,float,float,float,float,u8,u8);
 extern float IntToFloat(int),FastAddRotations(float,float);
-extern int FloatToInt(float);
 extern int ref_L05_00444B20_00(int,int,void *,int);
 extern void ref_L05_00444B20_01(int);
 extern int g_lock_on_reticle_enabled[];
 extern int g_ship_lock_threshold_alt __attribute__((sda)), g_ship_lock_duration_alt __attribute__((sda));
 extern int g_ship_lock_threshold_normal __attribute__((sda)), g_ship_lock_duration_normal __attribute__((sda));
-extern SoundVoices g_sound_state;
 /* Draws the lock-on reticle ring over the locked target, growing as the lock completes, and plays the lock sounds (PAL: 50 Hz). */
 void ship_draw_lock_on_reticle_pal(Moby *object)
 {

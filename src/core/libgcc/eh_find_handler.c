@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* libgcc _eh.o: find_exception_handler, from the L_eh section of GCC's libgcc2.c,
    carried from rac3-decomp's src/boot_elf/core/libgcc/_eh.c (func_00126D70), the same
    instructions there. The types are eh-common.h's. Built with -fexceptions, as libgcc

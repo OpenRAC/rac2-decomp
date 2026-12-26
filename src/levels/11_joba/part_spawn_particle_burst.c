@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 typedef struct ParticleSettings {
     void *colorRange;
@@ -11,10 +13,6 @@ typedef struct ParticleSettings {
     f32 speed;
 } ParticleSettings;
 extern ParticleSettings g_burst_particle_settings __attribute__((sda));
-extern s32 math_random_int_below(s32);
-extern s32 math_random_int_range(s32, s32);
-extern void vec_add_random_offset(f32 *, f32);
-extern void *enemy_spawn_record(void *, void *, void *, void *, int);
 
 /* Throws out a small burst of random particles from the object's position. */
 void part_spawn_particle_burst(Moby *self) {

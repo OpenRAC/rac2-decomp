@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/music.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* func_PAL_L03_004224D0, the PAL copy of func_L03_0041D128: the same C, where scale func_31BA30(0x28, 0x32); lit 0x6 becomes 0x5; rename func_31BA30 becomes func_002A7820. */
 
 
-extern int math_random_int_range(int a, int b);
 /* The entity's per-frame sub-states; several are still INCLUDE_ASM markers
  * further down this file, hence the prototypes that repeat their definition. */
 extern void endako_boss_blend_parts(u8 *entity);
@@ -65,7 +65,6 @@ void endako_boss_blend_parts(u8 *entity);
 /* func_L03_003F6E88 is defined in L03_003F6E88-g8.c. */
 
 
-extern MusicStreamState g_music_state;
 
 /* Picks the free voice slot the entity asks for, unless the engine is busy
    or already holds that slot. */

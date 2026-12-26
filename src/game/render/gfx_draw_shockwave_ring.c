@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw4Vars {
@@ -14,18 +17,7 @@ typedef struct { float x, y, z, w; } RenderVec __attribute__((aligned(16)));
 /* The 144-byte quad packet func_00280B90 draws: four vertices, their colours,
    their UVs and four GS words. */
 
-extern long long GetEffectTextureDescriptor(int);
-extern void FastVecSub(void *, const void *, const void *);
-extern void vec_scale_to_length(void *, const void *, float);
-extern void FastVecCross(void *, const void *, const void *);
-extern void FastVecScale(void *, const void *, float);
-extern void transform_vector(void *, const void *, const void *);
 extern void gfx_world_to_screen_unit(void *, float *, float *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float math_ease_out_quad(float);
-extern float FastAddRotations(float, float);
-extern void draw_world_quad(void *, void *, int);
 extern RenderVec g_camera_eye_state;
 extern int g_shockwave_ring_bits_base __attribute__((sda));
 extern int g_shockwave_ring_bits_mid_a __attribute__((sda));

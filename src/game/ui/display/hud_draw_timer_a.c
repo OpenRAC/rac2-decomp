@@ -1,16 +1,15 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/text.h"
+#include "vector_math.h"
 extern int g_hud_timer_a_state __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
 extern float g_hud_scale[] __attribute__((sda));
 extern int g_hud_timer_a[] __attribute__((sda));
 extern char g_str_hud_timer_a_format[];
-extern void *image_table_find(int, int);
 extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
 extern int math_split_time_into_parts(int, int *, int *, int *);
 extern int sprintf(char *, char *, ...);
-extern int FloatToInt(float);
-extern void text_draw_medium(int, int, unsigned long, char *, int);
 
 /* The display mode word beside the HUD scale. */
 extern int g_hud_mode[] __attribute__((sda));

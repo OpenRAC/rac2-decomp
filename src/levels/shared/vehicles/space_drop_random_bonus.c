@@ -1,5 +1,6 @@
-#include "include_asm.h"
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 /* Reward slots: a spawn kind is available while value has not reached limit. */
 typedef struct { char pad[16]; int limit, value; char tail[16]; } RewardSlot;
@@ -11,12 +12,7 @@ extern int g_map_play_counts[];
 extern int func_332AB8(int);
 extern int func_L05_0037AAC8(int);
 /* The spawners return the new object, or 0. */
-extern char *space_pickup_spawn(char *);
-extern char *moby_spawn_class_a(char *);
-extern char *moby_spawn_class_b(char *);
-extern char *moby_spawn_class_c(char *);
 extern void moby_spawn_and_count(char *);
-extern char *pickup_spawn_homing(char *);
 
 /* Drops a reward at the object: one roll in four picks a kind (an unavailable
    kind falls back to another drop). A nonzero bonus adds a second roll whose

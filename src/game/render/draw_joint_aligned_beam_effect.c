@@ -2,6 +2,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/particles.h"
 /* Adapted from RAC1 visibomb_and_pyrocitor.c (OpenRAC, GPL-3.0). */
 typedef struct { float x,y,z,w; } __attribute__((aligned(16))) BeamVec;
 typedef struct { float pos[4][4]; unsigned int col[4]; float uv[4][2]; unsigned long tag[4]; } Quad;
@@ -24,20 +30,6 @@ extern float g_beam_vectors[][4];
 extern Vec3f g_beam_glint_points[];
 extern int g_beam_colors[];
 extern void moby_transform_point_list(void *, int, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void set_identity_matrix(void *);
-extern void multiply_matrix(void *, void *, void *);
-extern long GetEffectTextureDescriptor(int);
-extern void FastVecScale(void *, void *, float);
-extern float math_random_float_range(float, float);
-extern void draw_world_quad(void *, void *, int);
-extern void FastVecAdd(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void VU1_addGSregister(int, long);
-extern void font_queue_vu_state(void);
-extern void part_draw_glint_effect(int, void *, void *, void *, int);
 
 /* Aligns the moby with two joints of the source moby (classes 608 or 2412 only) and draws two
    layers of glow quads, a camera-facing glow near its end and a ribbon of 196 points whose

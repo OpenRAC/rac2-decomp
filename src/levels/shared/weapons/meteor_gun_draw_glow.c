@@ -1,8 +1,6 @@
-#include "include_asm.h"
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
-
-extern void VU1_addGSregister(int, long long);
+#include "game/render.h"
 
 extern void gfx_draw_aimed_glow_sprite(char *a, unsigned int b, unsigned int c, float d);
 

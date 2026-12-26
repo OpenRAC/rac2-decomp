@@ -3,6 +3,7 @@
  * x and z depend on D_001A7BB1 (-22.0f/2.25f when set, -19.0f/3.0f otherwise). */
 #include "common.h"
 #include "structs/moby.h"
+#include "game/text.h"
 
 typedef struct { int id, kind, resource, value, extra, owned; } PreviewItem;
 typedef struct { int id, resource, value; } PreviewArmor;
@@ -74,7 +75,6 @@ extern u8 g_item_slot_to_record[];
 typedef struct { char pad[0x46]; short text; char pad48[0x98]; } PreviewInfo;
 extern PreviewInfo g_weapon_table[];
 extern void shop_clear_preview(void), shop_set_message_text(char *);
-extern char *GetLocalizedString(int);
 extern void tex_load_level_pack_pal(void *), LoadDiscTableTexture_pal(int);
 extern float fast_arc_tan(float, float), FastAddRotations(float, float), fast_subtract_rotations(float, float);
 extern void moby_init_instance_pal(void *, int), gfx_pack_render_command_fields(void *, int, int, int, int);

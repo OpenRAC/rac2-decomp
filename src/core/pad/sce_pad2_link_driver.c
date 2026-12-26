@@ -86,6 +86,7 @@ int scePad2CheckDma(int port) {
 
     slot[0] = pad_buf;
     slot[1] = pad_buf + 0x80;
+    /* BUG: one pair of counts for all sockets, so with two of them each would hide the other's news. */
     if (*(int *)(pad_buf + 0x7C) == 0 ||
         (r1_D_00132ED8[0] == *(int *)(pad_buf + 0x7C) &&
          r1_D_00132ED8[1] == *(int *)(slot[1] + 0x7C))) {

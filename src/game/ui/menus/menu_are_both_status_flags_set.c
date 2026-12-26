@@ -3,6 +3,9 @@
 #include "structs/moby_blocks.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/audio.h"
 extern void FastMemSet(unsigned int *, unsigned int, int);
 extern char *g_moby_spawn_pool_end[] __attribute__((sda));
 extern char *g_moby_spawn_pool_start[] __attribute__((sda));
@@ -44,7 +47,6 @@ extern void Ff2d8e5ad_FUN_00282CC0(unsigned char *a, unsigned char *b, unsigned 
 extern float Ff2d8e5ad_FUN_00282E48(unsigned char *a, unsigned char *b);
 
 
-
 extern void func_00282A60_1 (char *node, int zero, int size);
 
 extern void *g_moby_object_slots[16];
@@ -55,7 +57,6 @@ extern void func_002A3F10_1(char *, int, int *, char *);
 
 extern void func_00282D30_4(char *, char *, float);
 
-extern void copy_matrix_rotation(char *, char *);
 
 extern void func_00283788_1(char *, char *, char *);
 
@@ -114,7 +115,6 @@ int menu_are_both_status_flags_set(void)
 }
 
 
-
 /* Finds a free moby slot, initialises it for the given class, and returns it (or 0 if the pool is full). */
 Moby *CreateMoby(int classId)
 {
@@ -171,9 +171,6 @@ void update_moby_animation_state(Moby *moby)
     moby->next_frame_data = *(void **)(*(int *)(*(volatile int *)&moby->pclass + (moby->next_seq << 2) + 72) + (moby->next_frame << 2) + 28);
 }
 
-extern SoundVoices g_sound_state;
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, char *);
 
 /* Starts or stops the sound attached to a moby depending on its flags. */
 void moby_update_sound(Moby *moby)
@@ -224,8 +221,6 @@ float moby_get_anim_value(Moby *moby)
     return value * 0.0625f;
 }
 
-
-extern int log2dim(int);
 
 /* Reads the number of animation entries for a moby and a value built from that count. */
 void moby_get_anim_entry_count(Moby *object, int *count, int *value)
@@ -441,12 +436,9 @@ out:
 
 extern float g_light_direction[];
 extern void func_002A04E8(int, float *);
-extern float fast_arc_tan(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
 
 /* Works out a small direction vector (length 0.14) from a stored angle and saves it, with a fixed -0.99 height. */
-void gfx_compute_light_direction(void)
+void shadow_update_direction(void)
 {
     float v[2];
     float a;
@@ -460,7 +452,6 @@ void gfx_compute_light_direction(void)
 
 /* func_002A0048 is in 0029DE38-dma.c. */
 
-extern void FlushCache(int);
 extern char g_tex_upload_scratch[];
 extern void *g_scratch_upload_ptr __attribute__((sda));
 extern int g_scratch_upload_arg __attribute__((sda));

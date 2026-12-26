@@ -4,6 +4,15 @@
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/moby.h"
 
 /* func_PAL_L14_003E3E84, the PAL copy of func_L00_003D1D28: the same C, with its frame counts at 50 Hz. */
 
@@ -47,10 +56,7 @@ typedef struct {
 
 typedef struct { u8 pad0[0x28]; int id; u8 pad2C[0x28]; float rate; u8 pad58[0x18]; float damage; u8 pad74[0x6C]; } WeaponEntry;
 
-extern PadState g_pad_state;
-extern u8 g_item_slot_to_record[];
 extern u8 g_hero_weapon_id_index NOT_SDA;
-extern WeaponRow g_weapon_l00_table[];
 extern u8 g_spread_weapon_rumble_waves[];
 extern u8 g_default_vector[] MACRO_ADDR;
 typedef struct { u8 pad[0x160]; float f160; int pad164; int i168; int i16C; float f170; int pad174; int i178; } Shake;
@@ -68,38 +74,16 @@ extern float g_local_pos_z_offset __attribute__((sda));
 extern int g_effect_state_param __attribute__((sda));
 
 extern s32 FastDecTimer(s16 *);
-extern int fast_dec_word_timer(void *);
-extern int fast_dec_float_timer(void *);
 extern s32 hero_l00_set_move_state_pal(int, int);
-extern int get_ammo(int);
-extern int weapon_spend_ammo(int, int);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern void cancel_hero_item_animation_pal(void);
 extern void start_equipped_item_animation_pal(void);
-extern void anim_start_blended_with_flags(void *, int, int, int, int);
-extern int actuator_play_waves(void *);
-extern void actuator_end_looping_waves(int);
-extern float math_random_angle(void);
-extern float IntToFloat(int);
-extern int PlayMobySound(int, int, void *);
-extern void gfx_add_draw_callback_third(void *, void *);
 extern void RenderRadialRingAndQuad_pal(u8 *);
 extern void lightning_update_arcs_pal(u8 *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
 extern u8 *part_spawn_pulled_particle(void *, int, float, float, u32, int, int, void *, int, int, int, int);
 extern void InitEffectStrips_pal(u8 *, void *, int);
 extern s32 coll_process_hit(f32, void *, s32, void *, s32);
-extern void QueueMobyImpact(u8 *, Hit *);
 extern int StartAttachedEffect_pal(u8 *, int, u8 *);
-extern void euler_to_matrix(void *, void *);
-extern void copy_matrix3x4(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern float FastAddRotations(float, float);
 extern int weapon_fire_damage_ray_pal(u8 *, void *, void *, Hit *);
 
 
@@ -210,18 +194,18 @@ void spread_weapon_update_pal(Moby *self)
             lightning_update_arcs_pal(self);
         }
         if (self->state == 2 || self->state == 3) {
-            u8 *turret = moby;
+            Moby *turret = moby;
             TurretState *shot = state;
             if (FastDecTimer(&shot->t6)) {
-                if (turret[0x20] == 2) {
-                    turret[0x20] = 3;
+                if ((turret->state) == 2) {
+                    turret->state = 3;
                     qcopy(shot->q30, (g_hero.facing));
                     a[0] = g_effect_local_pos_x;
                     a[1] = g_local_pos_y_offset - 0.25f;
                     a[2] = g_local_pos_z_offset;
                     a[3] = 1.0f;
-                    matrix_mul_vec3(b, a, turret + 0xC0);
-                    FastVecAdd(b, b, turret + 0x10);
+                    matrix_mul_vec3(b, a, turret->rot_rows);
+                    FastVecAdd(b, b, turret->position);
                     {
                         u8 *q = part_spawn_pulled_particle(b, large, 0.4f, 8.0f, 0x80FFFFFF, 2, 0, g_default_vector, 0, 0, 6, 0);
                         if (q)
@@ -238,8 +222,8 @@ void spread_weapon_update_pal(Moby *self)
                             *(TI128 *)(q + 0x10) = *(TI128 *)(b);
                     }
                     a[2] = -a[2];
-                    matrix_mul_vec3(b, a, turret + 0xC0);
-                    FastVecAdd(b, b, turret + 0x10);
+                    matrix_mul_vec3(b, a, turret->rot_rows);
+                    FastVecAdd(b, b, turret->position);
                     {
                         u8 *q = part_spawn_pulled_particle(b, large, 0.4f, 8.0f, 0x80FFFFFF, 2, 0, g_default_vector, 0, 0, 6, 0);
                         if (q)
@@ -257,8 +241,8 @@ void spread_weapon_update_pal(Moby *self)
                     }
                     a[2] = 0.0f;
                     a[1] = g_local_pos_y_offset;
-                    matrix_mul_vec3(b, a, turret + 0xC0);
-                    FastVecAdd(shot->v10, b, turret + 0x10);
+                    matrix_mul_vec3(b, a, turret->rot_rows);
+                    FastVecAdd(shot->v10, b, turret->position);
                     InitEffectStrips_pal(turret, shot->v10, 0);
                     gfx_add_draw_callback_third(RenderRadialRingAndQuad_pal, turret);
                     PlayMobySound(0, 0, turret);
@@ -285,23 +269,23 @@ void spread_weapon_update_pal(Moby *self)
                     int count, i, n, h, k, r;
                     float angle, spread;
 
-                    turret[0x20] = 6;
+                    turret->state = 6;
                     shot->t4 = (0x1C * 5 + 2) / 6;
                     hit.flags = 0x10000;
                     hit.count = 1;
                     hit.b18 = 3;
                     hit.b19 = 2;
-                    hit.oclass = *(u16 *)(turret + 0xAA);
+                    hit.oclass = turret->oclass;
                     hit.damage = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]])->damage;
                     hit.source = turret;
-                    FastVecScale(a, turret + 0xD0, -1.35f);
-                    FastVecAdd(a, a, turret + 0x10);
-                    FastVecScale(b, turret + 0xC0, 0.275f);
+                    FastVecScale(a, turret->rot_rows[1], -1.35f);
+                    FastVecAdd(a, a, turret->position);
+                    FastVecScale(b, turret->rot_rows, 0.275f);
                     FastVecAdd(a, a, b);
                     n = coll_process_hit(1.5f, a, 1, g_hero.moby, 0);
                     for (h = 0; h < n; h++) {
                         if (g_area_hit_targets[h] != g_hero.moby) {
-                            FastVecScale(hit.pos, turret + 0xD0, -1.5f);
+                            FastVecScale(hit.pos, turret->rot_rows[1], -1.5f);
                             hit.pos[3] = 5627.925f;
                             QueueMobyImpact(g_area_hit_targets[h], &hit);
                             StartAttachedEffect_pal(g_area_hit_targets[h], 0x44, turret);
@@ -311,10 +295,10 @@ void spread_weapon_update_pal(Moby *self)
                     copy_matrix3x4(inv, mtx);
                     moby_transform_joint_to_world(turret, 0, origin);
                     if (g_hero.item_near_wall == 1) {
-                        FastVecScale(up, turret + 0xD0, -1.0f);
-                        FastVecScale(side, turret + 0xC0, -1.0f);
-                        FastVecScale(fwd, turret + 0xE0, 0.1f);
-                        multiply_matrix3x3(basis, turret + 0xC0, inv);
+                        FastVecScale(up, turret->rot_rows[1], -1.0f);
+                        FastVecScale(side, turret->rot_rows, -1.0f);
+                        FastVecScale(fwd, turret->rot_rows[2], 0.1f);
+                        multiply_matrix3x3(basis, turret->rot_rows, inv);
                     } else {
                         qcopy(up, ((HeroView *)&g_hero)->b + 0x730);
                         qcopy(side, ((HeroView *)&g_hero)->b + 0x740);

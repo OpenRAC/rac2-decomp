@@ -1,17 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
 
 /* func_L02_0033C760 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-#include "common.h"
 #include "structs/vector.h"
-
-
-extern char *part_alloc(int);
-
-extern int FloatToInt(float);
 
 typedef struct {
     u8 pad00[0x78];
@@ -22,33 +17,33 @@ extern L02_Palette g_chain_link_palette;
 
 /* Creates one link of the glowing chain, joins it to the previous link and returns it. */
 char *part_spawn_chain_link(VecQuad *pos, char *prev, int flag, float scale) {
-    char *node = part_alloc(0x1E);
+    Particle *node = part_alloc(0x1E);
     char *tail;
     char *ptail;
 
     if (node != 0) {
-        tail = node + 0x20;
-        *(int *)(node + 4) = 0x80808080;
-        *(u8 *)(node + 9) = FloatToInt(4.0f) + 0x40;
-        *(u8 *)(node + 3) = 0x44;
-        *(u8 *)(node + 8) = 0x20;
-        *(float *)(node + 0xC) = scale * 210000.0f;
-        *(u8 *)(node + 1) = 0;
+        tail = node->data;
+        node->color = 0x80808080;
+        node->draw_range = FloatToInt(4.0f) + 0x40;
+        node->blend = 0x44;
+        node->spin = 0x20;
+        node->size = scale * 210000.0f;
+        node->shape = 0;
         if (pos != 0) {
-            *(VecQuad *)(node + 0x10) = *pos;
+            *(VecQuad *)node->position = *pos;
             *(short *)(tail + 0x1E) = 1;
         } else {
-            *(VecQuad *)(node + 0x10) = *(VecQuad *)(prev + 0x10);
-            *(float *)(node + 0x18) -= 0.15f;
+            *(VecQuad *)node->position = *(VecQuad *)(prev + 0x10);
+            node->position[2] -= 0.15f;
             *(short *)(tail + 0x1E) = 0;
         }
         if (flag == 0)
             *(short *)(tail + 0x1E) = 0xFF;
-        *(u8 *)(node + 2) = g_chain_link_palette.ids[0];
+        node->texture = g_chain_link_palette.ids[0];
         if (prev != 0) {
             ptail = prev + 0x20;
-            if (*(u8 *)(node + 2) == *(u8 *)(prev + 2))
-                *(u8 *)(node + 2) = g_chain_link_palette.ids[1];
+            if (node->texture == *(u8 *)(prev + 2))
+                node->texture = g_chain_link_palette.ids[1];
             *(char **)(tail + 0x10) = prev;
             *(char **)(ptail + 0x14) = node;
         } else {

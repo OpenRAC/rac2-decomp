@@ -1,8 +1,6 @@
-#include "include_asm.h"
-
-
-
 #include "common.h"
+#include "vector_math.h"
+
 typedef struct {
     f32 velocity[3];
     u8 pad0C[8];
@@ -26,9 +24,6 @@ typedef struct {
     SmokeMotion motion;
 } SmokeParticle;
 extern void part_kill(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Age a smoke particle: fade its colour towards grey and its alpha in and out. */
 void part_update_smoke_pal(SmokeParticle *p)

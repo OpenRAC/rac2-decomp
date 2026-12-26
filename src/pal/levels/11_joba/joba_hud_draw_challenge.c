@@ -1,11 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 /* func_PAL_L11_00449CBC: the PAL copy of v2.00's func_US2_L11_00445CB4
  * (src/us2/levels/11_joba/joba_hud_draw_challenge.c), itself the v2.00 copy of func_L11_00444400, the Joba
  * six-box HUD. The same C, flags and helpers, with PAL's text ids, and its countdowns and clock read
  * the 50 Hz frame counter: seconds are frames / 50 and minutes frames / 3000 (v2.00: / 60, / 3600).
  * Built with -frac2-frame-pointer-liveness, as in v2.00: the flag lets flow2 drop a dead set-once
  * store left in $fp. */
-#include "common.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -95,19 +98,9 @@ extern f32 g_challenge_label_d_y __attribute__((sda));
 extern s32 g_challenge_label_color_a __attribute__((sda));
 extern s32 g_challenge_label_color_b __attribute__((sda));
 
-extern void UpdateViewContext(void);
-extern void text_draw_window_small(Rect *, u64, char *, s32);
-extern void text_draw_window_medium(Rect *, u64, char *, s32);
-extern void text_draw_window_large(Rect *, u64, char *, s32);
 extern int pal_language_at_least_two(void);
-extern void FontSetWindow(Rect *, s32, s32, s32, s32, s32, s32, s32, s32);
-extern f32 IntToFloat(s32);
-extern char *GetLocalizedString(s32);
-extern void VU1_addGSregister(u32, u64);
-extern void gfx_append_draw_list_packet_c(void);
 extern void gfx_draw_scaled_object_two_axes(char *, f32, s32, f32, f32, f32, f32);
 extern void hud_draw_boss_health_bar(f32);
-extern void *image_table_find(s32, s32);
 extern s32 func_001157AC(char *);
 extern s32 sprintf(char *, char *, ...);
 

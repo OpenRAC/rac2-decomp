@@ -1,15 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 extern unsigned char *g_moby_list[];
-extern float fast_arc_tan(float, float);
-extern float vec_length_xy(void *);
-extern float vec_distance_xy(void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
 
 /* Looks through the moby list for the nearest visible enemy or bomb in front of the shooter and returns it with the angles to aim at it. */
 unsigned char *bike_find_aim_target(Moby *shooter, VecQuad *origin, VecQuad *direction, float *yaw, float *pitch, float *height, float angle, float range)

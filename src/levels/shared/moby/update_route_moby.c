@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 extern int g_current_map_index;
 extern u8 g_inventory_have_flags;
 extern u8 g_moby_nibble_table[];
@@ -14,15 +18,8 @@ extern float g_path_roll_rate __attribute__((sda));
 extern char *g_path_list[];
 typedef struct { char pad0[0x464]; u8 collected[1]; } RouteLevelState;
 extern RouteLevelState g_level_collected_flags;
-extern void DeleteMoby(void *);
 extern int taxi_is_flying(void *);
 extern void table_set_entry_field(void *, int);
-extern unsigned char *effect_create_timed(void *, void *, int, int, int, int, int, float);
-extern float fast_arc_tan(float, float);
-extern int moby_fuse_linked_objects(void *, void *, void *, int, int);
-extern int IsPointInCuboid(void *, int);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
 extern float MobySpringTurn(void *, void *, float, float, float, float);
 extern int moby_move_along_path(void *, int, void *);
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
@@ -30,8 +27,6 @@ extern void hud_show_event_notice(void *, int);
 extern int hero_is_on_moby(void *);
 extern void path_update_attached_point_table(void *);
 extern void moby_turn_parts_toward_targets(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 #define I(p,o) (*(int *)((p)+(o)))
 #define F(p,o) (*(float *)((p)+(o)))
 #define H(p,o) (*(u16 *)((p)+(o)))
@@ -131,7 +126,7 @@ void UpdateRouteMoby(char *moby)
         if (!(g_moby_group_flags[B(moby,0xB0)+(currentLevelGp<<4)]&0x80)) break;
         for(i=0;i<5;i++) {
             if(st->trigger[i]==-1 && st->forcedRoute!=i) continue;
-            if(!IsPointInCuboid(&g_hero.motion,st->trigger[i]) && st->forcedRoute!=i) continue;
+            if(!IsPointInCuboid(g_hero.motion.pos,st->trigger[i]) && st->forcedRoute!=i) continue;
             I(moby,0x98)=I(*(char **)(moby+0x24),0x10);
             if(st->approach[i]!=-1) {
                 rot[2]=fast_arc_tan(F(g_path_list[st->approach[i]],0x20)-F(moby,0x10),F(g_path_list[st->approach[i]],0x24)-F(moby,0x14));
@@ -170,7 +165,7 @@ void UpdateRouteMoby(char *moby)
         for(i=0;i<5;i++) {
             if(st->trigger[i]==-1 && st->forcedRoute!=i) continue;
             if(i==M->route) continue;
-            if(!IsPointInCuboid(&g_hero.motion,st->trigger[i]) && st->forcedRoute!=i) continue;
+            if(!IsPointInCuboid(g_hero.motion.pos,st->trigger[i]) && st->forcedRoute!=i) continue;
             I(moby,0x98)=I(*(char **)(moby+0x24),0x10);
             if(st->approach[i]!=-1) {
                 rot[2]=fast_arc_tan(F(g_path_list[st->approach[i]],0x20)-F(moby,0x10),F(g_path_list[st->approach[i]],0x24)-F(moby,0x14));
@@ -215,5 +210,5 @@ void UpdateRouteMoby(char *moby)
     }
     moby_turn_parts_toward_targets(moby);
     FastVecSub(delta,moby+0x10,oldpos);
-    mat_combine_and_store((char *)st+0x20,delta,oldrot,moby+0xF0);
+    moby_ride_from_poses((char *)st+0x20,delta,oldrot,moby+0xF0);
 }

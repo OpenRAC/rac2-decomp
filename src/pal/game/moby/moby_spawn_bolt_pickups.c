@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_render_command_flags[] __attribute__((section(".sdata")));
@@ -18,14 +19,9 @@ extern Global g_player_stats __attribute__((section(".sdata")));
 extern int g_level_idle_frame_counts[], g_level_bolt_scores[];
 extern char *g_path_table[];
 extern char g_str_bolt_pickup_message_a[], g_str_bolt_pickup_message_b[], g_str_bolt_pickup_message_c[], g_str_bolt_pickup_message_d[];
-extern void vec_clear_128(void *);
-extern int math_random_int_below(int);
 extern void STUB_printf(char *, ...);
-extern float IntToFloat(int);
 extern double __extendsfdf2(float);
-extern void FastVecScale(void *, void *, float);
 extern float math_random_angle(void), FastCos(float), FastSin(float), math_random_float_range(float,float);
-extern void vec_scale_to_length(float *, float *, float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 extern int math_solve_quadratic(float *, float *, float, float, float);
 extern int SegmentCrossPolyline(int, void *, void *, void *);

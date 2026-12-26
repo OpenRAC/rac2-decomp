@@ -2,6 +2,12 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/audio.h"
 
 /* func_PAL_003122D0: per-frame update of a crate, after RAC1's crate_update
  * (OpenRAC/rac1-decomp, src/overlays/shared/morphoray_chicken_and_drones.c, GPL-3.0).
@@ -53,7 +59,6 @@ typedef struct {
 } CrateVars;
 
 
-
 typedef struct {
     float position[4];          /* 0x00 */
     Moby *moby;            /* 0x10 */
@@ -69,32 +74,11 @@ extern char g_nearby_mobys[];
 
 
 extern void UpdateCrateStackMotion_pal(Moby *);
-extern CrateHit *moby_get_hit(Moby *, int, int);
-extern int moby_is_in_special_class_range(Moby *);
-extern void vec_clear_128(void *);
 extern void GroundAttachedUpdate(Moby *);
 extern void *moby_spawn_linked_child(Moby *, int);
-extern int flag_set_first_pending(Moby *);
 extern void DestroyCrate_pal(Moby *, int, CrateHit *);
 extern void crate_drop_loot_pal(Moby *);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float IntToFloat(int);
 extern int coll_process_hit(void *, int, Moby *, void *, float);
-extern void moby_queue_knockback_for_nodes(Moby *, void *, void *, int, Moby *, int, int, int, float, float, float);
-extern int math_random_int_range(int, int);
-extern void DeleteMoby(Moby *);
-extern int fast_bsphere_check(void *, float);
-extern int fast_dec_byte_timer(unsigned char *);
-extern void moby_set_state(Moby *, int, int);
-extern int GetFirstMobyInGroup(Moby **, int, int, int);
-extern int GetNextMobyInGroup(Moby **, Moby *, int, int);
-extern float vec_distance_xy(void *, void *);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern int PlayMobySound(int, int, Moby *);
-extern void set_moby_color(Moby *, int, int, int);
 
 void crate_update_pal(Moby *moby)
 {

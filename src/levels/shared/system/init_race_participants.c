@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 typedef struct {
     char pad0[0x1a8];
@@ -49,7 +50,6 @@ extern L04RaceDelay g_race_start_delays[];
 extern int g_current_race_index __attribute__((sda));
 extern float g_race_checkpoint_duration __attribute__((sda));
 extern L04Settings g_is_pal_video __attribute__((sda));
-extern int math_random_int_range(int, int);
 extern unsigned int race_get_course_finish_count(int);
 extern void racer_reset_for_race(Moby *);
 

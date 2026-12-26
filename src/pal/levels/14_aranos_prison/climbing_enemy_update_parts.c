@@ -1,16 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+
 #include "pvars/climbing_enemy.h"
 #include "structs/moby.h"
 
-extern int fast_dec_word_timer(void *);
-extern void group_sync_counter(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastAddRotations(float, float);
 extern void enemy_attach_turn_child_parts_pal(void *, void *, int, void *, float);
 extern void value_set_and_smooth_pal(void *, void *, int, int, float);
-extern int fast_dec_word_timer(void *);
 
 /* Spins the climbing enemy's parts to follow its movement each frame (faster while in state 1). */
 void climbing_enemy_update_parts_pal(Moby *moby) {

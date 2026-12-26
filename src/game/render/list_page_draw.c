@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
+#include "game/text.h"
 
-extern void prompt_bar_draw(char *);
 extern void option_list_set_marked_row(char *, int);
 extern void option_list_draw_rows(char *);
 extern unsigned char g_language;
@@ -17,12 +18,6 @@ void list_page_draw(UiListPage *object)
     option_list_draw_rows(p);
 }
 
-extern void *pool_alloc_cell(void *);
-extern int *ui_use_cell(int, int);
-extern void prompt_bar_init(void *, void *, void *);
-extern char *GetLocalizedString(int);
-extern void prompt_bar_set_texts(void *, int, int, int);
-extern void prompt_bar_set_text_offsets(void *, float, float, float, float, float, float);
 extern int help_log_screen_update(void *, int);
 extern int g_simple_page_prompt_ids[2] __attribute__((sda));
 /* Sets up a simple menu page with a title. */

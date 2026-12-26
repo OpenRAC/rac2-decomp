@@ -1,7 +1,5 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/vector.h"
-
 
 extern char *SpawnLinkedScaledObject(char *, VecQuad *, s32, float);
 extern char *linked_scaled_object_spawn_spin_shrink(char *, VecQuad *, s32, float);

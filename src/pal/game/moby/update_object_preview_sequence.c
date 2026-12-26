@@ -3,6 +3,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/moby.h"
 
 /* func_PAL_003004C8, the PAL copy of func_002FF450 (src/game/moby/update_object_preview_sequence.c):
    the same C with its frame counts at 50 Hz. In a unit of its own: it is built
@@ -38,7 +42,6 @@ typedef struct {
 
 extern PreviewState g_object_preview_state __attribute__((sda));
 extern CameraSystem g_active_camera;
-extern MusicStreamState g_music_state;
 extern int g_preview_music_flag SDATA(D_001AD7E4) __attribute__((sda));
 extern int g_preview_timer SDATA(D_001AD7E8) __attribute__((sda));
 extern int g_preview_frame_count SDATA(D_001AD7F8) __attribute__((sda));
@@ -48,14 +51,6 @@ extern int g_preview_start_frames_c SDATA(D_001AD804) __attribute__((sda));
 extern float g_fov_tangent;
 
 extern int FastDecTimer(short *);
-extern int snd_resume_music_stream(void);
-extern void set_identity_rotation_rows(float *);
-extern void UpdateViewContext(void);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 extern void gfx_register_final_draw_callback(void (*)(void), int);
 extern void shop_draw_preview_fade_overlay(void);
 extern void shop_draw_preview_dim_overlay(void);
@@ -66,7 +61,6 @@ extern void EmitParticlesBeforeCamera_pal(char *);
 extern char *part_spawn_mode_effect_object_pal(char *);
 extern void menu_advance_chain_entry(int);
 extern void help_show_message_for_id_pal(int);
-extern int moby_handle_request_slot_state(int);
 extern int request_begin_slot(int, int, int, int, int);
 
 /* Steps the object preview through its eight states: wait for the subtitle

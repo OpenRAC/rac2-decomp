@@ -1,16 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/particles.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 extern int g_cloud_puff_index __attribute__((sda));
 extern u8 g_cloud_puff_data[];
-extern int part_l00_alloc_effect_slot_2(void *a0, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16);
-extern f32 FastAddRotations(f32 f12, f32 f13);
-extern void gfx_add_draw_callback_third(void *a0, void *a1);
 extern u8 *g_spot_record_table;
-extern f32 math_random_float_range(f32 low, f32 high);
-extern f32 math_random_angle(void);
-extern f32 IntToFloat(int);
 extern u8 g_cloud_puff_table[];
 
 /* Two-state start-up for a cloud puff: state 0 lays the record at +0x10 out (position

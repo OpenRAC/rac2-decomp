@@ -1,18 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-
+#include "vector_math.h"
 
 extern float g_trooper_far_aim_distance __attribute__((sda));
 
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float vec_distance_xy(void *, void *);
 
 /* The follow camera's target: a riding object's mount point when there is one,
    else the hero's near or far focus (or the watched object's position), raised a bit. */

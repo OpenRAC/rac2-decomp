@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/ui.h"
+#include "game/math.h"
 
 typedef struct {
     int unk00;
@@ -25,8 +26,6 @@ extern int g_moby_context_fourth;
 extern char ref_L00_0028AB70_00[];
 extern char *D_001B18DC_1 __attribute__((sda));
 extern char *hud_alloc_mem(int, int, char *, int);
-extern int hud_set_slot_contents(int, int, int, int, int, int, int);
-extern void FastMemZero16(char *, int);
 extern void weapon_menu_init_slots(void);
 extern void hud_reset_bolt_counter_display(void);
 

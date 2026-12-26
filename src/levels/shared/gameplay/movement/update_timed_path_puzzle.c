@@ -1,6 +1,12 @@
 #include "common.h"
 #include "pvars/timed_path_puzzle.h"
 #include "structs/moby.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/gameplay.h"
 
 extern int g_hero_l03_mode, g_current_map_index, g_frame_counter;
 extern int g_pad_held_flags __attribute__((nosda));
@@ -13,19 +19,9 @@ extern int g_path_puzzle_step_count __attribute__((sda)), g_path_puzzle_timer_ma
 extern u16 g_path_puzzle_duration __attribute__((sda));
 extern u16 g_path_puzzle_limit __attribute__((sda));
 extern float g_path_puzzle_drain_rate __attribute__((sda));
-extern void moby_set_state(u8 *, int, int);
-extern float ApproachValue(float *, float, float);
-extern void snd_stop_voice(int);
 extern void InitializePathPuzzle(u8 *), ComputePathPuzzleTurn(u8 *),UpdateChoicePath(u8 *),path_puzzle_animate_turn(u8 *),path_puzzle_choose_next_node(u8 *),path_puzzle_update_glow_color(u8 *),moby_set_flag_on(u8 *);
 extern int path_puzzle_select_node_from_stick(u8 *);
-extern int subtitle_request_voice_line(int,int);
-extern int PlayMobySound(int,int,u8 *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int snd_set_voice_pitch_bend(int,int);
-extern int flag_set_first_pending(u8 *);
 extern int request_end_slot(int,int),FastDecTimer(short *);
-extern void DeleteMoby(u8 *);
 extern void DrawPathPuzzleHud(u8 *);
 extern void gfx_add_draw_callback_first(void (*)(u8 *),u8 *);
 

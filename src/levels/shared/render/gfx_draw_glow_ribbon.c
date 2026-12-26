@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw11Vars {
@@ -32,11 +34,8 @@ extern void FastVecSub(void *, void *, void *);
 extern float FastVecLength(void *);
 extern float math_fabs(float);
 extern int FastTweenColor(float, int, int);
-extern float math_lerp_float(float, float, float);
 extern void FastVecCross(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
-extern void draw_world_quad(void *, int, int);
-extern void VU1_addGSregister(int, unsigned long long);
 extern RibbonVector g_glow_ribbon_offset;
 extern RibbonVector g_camera_pose_buffer;
 

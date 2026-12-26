@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 typedef struct {
     Vec4 vertex[4];
@@ -16,15 +18,6 @@ extern float g_ground_quad_vertex_scale __attribute__((sda));
 extern int g_ground_quad_texture __attribute__((sda));
 extern Vec4 g_ground_quad_vertices[4];
 extern char g_camera_l05_position[];
-extern void VU1_addGSregister(int, unsigned long);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, int, int);
 
 /* Draws a flat tiled textured quad facing the camera at the object's position. */
 void gfx_draw_tiled_ground_quad(Moby *object)

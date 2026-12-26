@@ -4,35 +4,24 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/muckdweller.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/render.h"
 
 typedef struct { u8 data[256]; } AttachObject;
 extern AttachObject *g_moby_l01_table __attribute__((sda));
 extern u8 *g_path_l01_table[] NOT_SDA;
-extern f32 vec_distance_xy(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void matrix_from_basis_rows(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void clamp_vector_length(void *, void *, f32);
-extern s32 point_in_path_xy(void *, void *, s32);
-extern f32 math_random_float_range(f32,f32);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 fast_subtract_rotations(f32, f32);
-extern f32 FastAddRotations(f32, f32);
-extern void vec_build_spherical_offset(void *, f32, f32, f32);
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern s32 coll_cast_object_line(void *, void *, void *, f32, s32, f32, s32, s32, s32);
 extern s32 func_001163B0(void);
-extern s32 FloatToInt(f32);
-extern u8 *part_spawn_trail(void *, void *, void *, u32, u32, s32, s32, s32, s32);
 
 extern void muckdweller_mark_nearby_objects(Moby *, void *, void *);
 extern void moby_follow_attached(void *, void *);
 extern void muckdweller_clear_marked_objects(void **, s32 *);
-extern s32 moby_l01_turn_toward_target(void *, void *);
-extern void enemy_update_wander_heading(void *, void *, void *);
 
 extern f32 func_310648();
 
@@ -48,7 +37,6 @@ extern void func_2E3470(void *a, void *b, void *c);
 
 extern void func_32EF38(void *buf, s32 a1, s32 a2, s32 a3, f32 x, f32 y);
 
-extern void *memset(void *buf, s32 value, s32 count);
 
 extern s32 coll_process_hit(f32 radius, void *pos, s32 flag, void *obj, s32 arg);
 
@@ -278,13 +266,9 @@ void moby_follow_attached(void *moby_arg, void *fallback) {
 /* func_L01_003DD3A0 is in L01_003DD3A0.c. */
 
 /* func_L01_003DD6A8 */
-extern void gfx_update_color_fade(void *, void *);
 
-extern int FastDecTimer(void *);
 
-extern s32 fast_dec_word_timer(void *);
-
-extern void value_set_and_smooth(void *, void *, s32, s32, f32);
+extern void joint_turn_set_cheat_scale(void *, void *, s32, s32, f32);
 
 /* Counts timers down for this object and wraps up its extra update work. */
 void muckdweller_tick_timers(Moby *moby)
@@ -305,7 +289,7 @@ void muckdweller_tick_timers(Moby *moby)
         vars->timer_3D6 = 0x168;
         vars->idle_frames = 0;
     }
-    value_set_and_smooth(moby, &vars->joint1_turn, 1, 1, 1.8f);
+    joint_turn_set_cheat_scale(moby, &vars->joint1_turn, 1, 1, 1.8f);
 }
 
 /* func_L01_003E8ED8 is in L01_003E8ED8-g8.c. */
@@ -335,14 +319,6 @@ typedef struct {
     int sound;                      /* 0x90 */
 } PoseMotion;
 extern PoseRecord *g_swamp_patrol_positions MACRO_ADDR;
-extern SoundVoices g_sound_state;
-extern float FastCos(float);
-extern void FastVecScale(void *, void *, float);
-extern float math_move_angle_toward_target(float, float, float);
-extern void moby_set_state(void *, int, int);
-extern void mat_combine_and_store(void *, void *, void *, void *);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
 
 /* Waits for its command byte, then starts its sound 0 with flag 4 (the slot
    kept in `sound`) and eases into its table pose; at the end stops that sound
@@ -396,15 +372,11 @@ void pose_ease_update(Moby *m)
     }
     if (m->state < 3) {
         FastVecSub(delta, m->position, position);
-        mat_combine_and_store(p->track, delta, rotation, m->rot);
+        moby_ride_from_poses(p->track, delta, rotation, m->rot);
     }
 }
 
 /* func_L01_003ECCF8 */
-extern f32 FastAddRotations(f32, f32);
-extern f32 FastSin(f32);
-extern s32 FloatToInt(f32);
-extern s32 snd_play_from_class_bank(s32, s32, void *, s32);
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
 typedef struct { u8 pad[0x464]; u8 collected[0]; } LevelSaveState;

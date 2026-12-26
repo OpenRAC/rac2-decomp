@@ -1,6 +1,7 @@
-#include "names.h"
-/* func_PAL_L11_0044B820, the PAL copy of func_L11_00445DF8: the same C, where scale ref_L11_00445DF8_04 + func_002A77E0(ref_L11_00445DF8_04). */
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+/* func_PAL_L11_0044B820, the PAL copy of func_L11_00445DF8: the same C, where scale ref_L11_00445DF8_04 + func_002A77E0(ref_L11_00445DF8_04). */
 #include "pvars/joba_arena.h"
 #include "structs/music.h"
 #include "structs/moby.h"
@@ -12,9 +13,6 @@ extern float g_joba_boss_hero_damage_trigger __attribute__((sda));
 extern float g_joba_boss_low_health_fraction __attribute__((sda));
 extern s32 g_joba_boss_action_cooldown __attribute__((sda));
 extern s32 g_player_stats;
-extern MusicStreamState g_music_state;
-extern s32 fast_dec_word_timer(void *);
-extern s32 math_random_int_below(s32);
 extern int arena_queue_voice_line(char *, int);
 
 /* Picks one of the boss's voice lines that has not been played yet and queues it once the

@@ -1,13 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+
 #include "structs/moby.h"
-extern void *moby_get_hit(unsigned char *moby, int a1, int a2);
-extern int PlayMobySound(int a0, int a1, unsigned char *moby);
-extern void vec_random_direction(float *vec, float f12, float f13);
-extern float math_fabs(float value);
 extern void part_spawn_glow_fade_effects_pal(unsigned char *moby, float *position, int a2, int a3, float *velocity, float f12, float f13, float f14, float f15, int color, int t2);
-extern void DeleteMoby(unsigned char *moby);
 
 /* Throws two puffs of the effect at the object's position, lifted by 0.75, then flags the object and updates it twice. */
 void barlow_puff_update_pal(Moby *moby)

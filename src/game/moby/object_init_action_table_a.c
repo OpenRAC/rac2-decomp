@@ -2,6 +2,9 @@
 #include "structs/ui.h"
 #include "pvars/timed_ground_actor.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartDrawVars {
@@ -71,25 +74,24 @@ void part_draw_ring_effect_and_trail(Moby *owner)
 extern int g_game_time;
 extern char *g_moby_list_head;
 extern float g_pickup_attract_radius __attribute__((sda));
-extern float fast_vec_dist(void *, void *);
 extern int pickup_start_fly_if_idle(void *, void *);
 
 /* Pushes nearby objects of one kind away from this object while the effect is on. */
 void moby_push_nearby_away(Moby *object)
 {
-    char *cursor;
+    Moby *cursor;
     if (g_game_time & 1) {
         cursor = g_moby_list_head;
         while (cursor) {
-            int kind = *(unsigned char *)(cursor + 0x20);
+            int kind = cursor->state;
             if (kind == 0xfe) return;
             if (kind == 0xfd) return;
-            if (cursor && *(char **)(cursor + 0x24) &&
-                *(short *)(*(char **)(cursor + 0x24) + 0x46) == 0x13) {
-                if (fast_vec_dist(cursor + 0x10, object->position) < g_pickup_attract_radius)
+            if (cursor && cursor->pclass &&
+                *(short *)(*(char **)((char *)cursor + 0x24) + 0x46) == 0x13) {
+                if (fast_vec_dist(cursor->position, object->position) < g_pickup_attract_radius)
                     pickup_start_fly_if_idle(cursor, object);
             }
-            cursor = *(char **)(cursor + 0x28);
+            cursor = cursor->next;
         }
     }
 }
@@ -101,9 +103,6 @@ extern float g_stick_length_sda __attribute__((sda));
 extern int g_vehicle_steer_active_flag;
 extern float g_vehicle_steer_damping;
 extern float g_vehicle_max_speed __attribute__((sda));
-extern float math_fabs(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void BuildObjectBasisVectors(void *);
 extern void SweepMobyArcProbe(void *);
 extern void vehicle_settle_on_ground(void *);
@@ -165,8 +164,6 @@ extern float g_threshold_sound_levels[8] __attribute__((sda));
 extern float g_threshold_sound_previous_value_sda __attribute__((sda));
 extern float g_threshold_sound_previous_value;
 
-extern float moby_get_anim_value(int *);
-extern int PlayMobySound(int, int, int *);
 
 /* Plays a sound whenever a tracked value crosses one of eight set levels. */
 void snd_play_on_threshold_crossing(void)

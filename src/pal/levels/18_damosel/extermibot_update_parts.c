@@ -1,24 +1,20 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "pvars/extermibot.h"
-extern void moby_copy_joint_transform_to_object(void *,void *,int,int);
 extern void func_PAL_002A0F68(void *);
 extern void func_002A0F48(void *);
-extern void euler_rotation_basis(void *,void *);
 extern void func_002A10E8(void *);
 extern void extermibot_beam_update_pal(void *);
 extern void DrawPairedBranchingRibbonEffects(void *);
 extern void extermibot_update_linked_parts(void *);
 extern void part_spawn_glow_flash(void *);
 extern void gfx_add_draw_callback_third(void (*)(void *),void *);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int,int);
 extern void part_spawn_small_spark_smoke_pal(void *,int);
-extern float fast_vec_dist(void *,void *);
 extern float g_camera_l18_position[];
-extern void moby_update_ground_check(void *);
 extern void value_set_and_smooth_pal(void *,float *,float,int,int);
 
 /* Updates the Extermibot every frame: counts time, keeps the torso and beam parts attached to the body, draws its electric beam, and puffs smoke when the torso is gone. (PAL version) */

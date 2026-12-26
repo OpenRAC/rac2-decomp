@@ -1,20 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "pvars/shot_spawn.h"
 #include "structs/moby.h"
 
-extern int PlayMobySound(int, int, char *);
 extern void *SpawnExplosion_pal(float, float, void *, int, int, int, int, int, int, int, int, int, int, void *);
-extern void moby_get_facing_direction(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern char *tumbling_debris_create_pal(void *, void *, int, int);
-extern void table_clear_entry_flag(int);
 extern void *g_active_tether_object MACRO_ADDR;
 extern int g_shot_fragment_count __attribute__((sda));
 
@@ -62,5 +56,5 @@ void shot_spawn_fragments_pal(Moby *object) {
         fragment = tumbling_debris_create_pal(position, direction, i, state->mode);
         if (fragment != 0) *(int *)(fragment + 0xB8) = (int)object->parent;
     }
-    table_clear_entry_flag(state->effect_slot);
+    effect_slot_free(state->effect_slot);
 }

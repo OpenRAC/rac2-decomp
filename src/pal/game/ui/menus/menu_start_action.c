@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/music.h"
+#include "game/gameplay.h"
 
 int menu_process_request_pal(short request, int param_2, int *param_3);
 
@@ -16,12 +17,9 @@ void menu_start_action_pal(int request)
 
 typedef struct { char pad[0x29C]; int flags[5]; int selected; } Map;
 typedef struct { char pad[0xDB]; unsigned char active; char padDC[0x118 - 0xDC]; char *loaded; unsigned int limit; } State;
-extern MusicStreamState g_music_state;
 extern Map g_map_overlay_state;
 extern MenuSystem g_menu_system;
 extern unsigned char g_map_selection_flag;
-extern void load_request_disc_read_break(void);
-extern void load_request_disc_read_break(void);
 
 /* Cancels the pending map selection: toggles its flag, or stops the disc read when a level load was started (PAL). */
 int map_page_leave_pal(void)

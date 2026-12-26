@@ -2,21 +2,16 @@
 #include "pvars/yeedil_bobbing_platform.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 /* Built with -g as well as the grouped-copy profile: the line notes of -g give the nop pair
    retail has in front of the div.s. */
 
 /* A vector of four floats, copied as one quadword. */
 
-extern int flag_set_first_pending(unsigned char *);
-
-extern void moby_set_state(unsigned char *, int, int);
-
-extern int fast_dec_word_timer(int *);
-
-extern void FastVecSub(void *, const void *, const void *);
-
-extern void mat_combine_and_store(void *, const void *, const void *, const void *);
 
 /* Two-state mover. State 0 records the start position (object + 0x10) in state + 0x60 when
    func_002B3868 returns nonzero, and switches to state 1. State 1 steps the timer at
@@ -51,5 +46,5 @@ void bobbing_l20_platform_update(Moby *object) {
         break;
     }
     FastVecSub(&delta, object->position, &oldPosition);
-    mat_combine_and_store(&state->ride, &delta, &oldRotation, object->rot);
+    moby_ride_from_poses(&state->ride, &delta, &oldRotation, object->rot);
 }

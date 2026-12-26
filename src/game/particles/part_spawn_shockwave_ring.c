@@ -2,6 +2,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 
 #define HALF_TURN 3.1415927f
@@ -16,9 +18,6 @@ typedef struct {
     u16 alpha;
 } ShockwaveRing;
 
-extern float math_random_float_range(float low, float high);
-extern void set_moby_color(void *moby, u8 r, u8 g, u8 b);
-extern float IntToFloat(s32 value);
 extern void func_002A0F48(void *moby);
 
 /* Makes a shockwave ring, turned at random. It starts at 4 / duration of its full size, which is scale times that of its

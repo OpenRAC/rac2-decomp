@@ -4,6 +4,8 @@
 #include "structs/vector.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 
 /* A box of the level: its three sides, its middle, and more that is not read here. 128 bytes. */
@@ -53,8 +55,6 @@ extern int g_spark_color_rgb __attribute__((sda));
 extern float g_spark_particle_param_a __attribute__((sda));
 extern float g_spark_particle_param_b __attribute__((sda));
 extern f32 g_camera_l04_position[];
-extern int fast_bsphere_check(void *sphere, float distance); /* below 0: it is out of view (assumed) */
-extern void DeleteMoby(Moby *moby);
 /* KEPT: the floats stand between the others, which sets up the arguments in retail's order. */
 extern Particle *SpawnSpinningSparkParticle(float jitter, void *position, int spin_speed, float min_growth,
                                             void *velocity, float max_growth, int color, float size, int position_w);

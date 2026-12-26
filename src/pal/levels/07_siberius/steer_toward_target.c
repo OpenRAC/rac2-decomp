@@ -1,16 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+
 #include "pvars/launcher_sequence.h"
 #include "structs/moby.h"
 
 typedef union { s32 q __attribute__((mode(TI))); f32 f[4]; } Vector;
-extern char *moby_get_private_value_2(u8 *);
 extern void FastVecAdd(void *, void *, void *), matrix_mul_vec3(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, f32);
 extern f32 FastVecLength(void *), square_root(f32), FastVecDot(void *, void *);
-extern void vec_clamp_length(void *, f32), mat_combine_and_store(void *, void *, void *, void *);
-extern f32 math_step_value_toward_target(f32 *, f32 *, f32, f32, f32, f32);
+extern void vec_clamp_length(void *, f32), moby_ride_from_poses(void *, void *, void *, void *);
 extern f32 FastAddRotations(f32, f32), FastSin(f32), vec_distance_xy(void *, void *);
 extern f32 g_spin_x_rate __attribute__((sda)), g_spin_y_rate __attribute__((sda));
 extern f32 g_bob_l07_amplitude __attribute__((sda)), g_rotation_base_step __attribute__((sda));
@@ -31,7 +30,7 @@ f32 SteerTowardTarget_pal(Moby *moby)
     qcopy(&old_rotation, moby->rot);
     support = state->support;
     if (support) {
-        FastVecAdd(state->offset, state->offset, (u8 *)moby_get_private_value_2(support) + 0x10);
+        FastVecAdd(state->offset, state->offset, (u8 *)moby_get_ride(support) + 0x10);
         matrix_mul_vec3(&target, state->anchor, ((u8 *)state->support) + 0xC0);
         FastVecAdd(&target, &target, ((u8 *)state->support) + 0x10);
         state->rotation[2] = *(f32 *)((u8 *)((u8 *)state->support) + 0xF8);
@@ -70,6 +69,6 @@ f32 SteerTowardTarget_pal(Moby *moby)
     moby->rot[1] = FastAddRotations(moby->rot[1], g_spin_y_rate * value);
     moby->position[2] += g_bob_l07_amplitude * FastSin(state->angle_108) + state->base_z;
     FastVecSub(&delta, moby->position, &old_position);
-    mat_combine_and_store(&state->ride, &delta, &old_rotation, moby->rot);
+    moby_ride_from_poses(&state->ride, &delta, &old_rotation, moby->rot);
     return vec_distance_xy(state->offset, &target);
 }

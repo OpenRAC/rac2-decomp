@@ -2,6 +2,9 @@
 #include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 
 extern int g_shield_fade_state __attribute__((sda));
@@ -20,11 +23,6 @@ extern int g_shield_fade_param_a;
 
 extern int g_shield_fade_param_b;
 
-extern void AttachManipulator(char *, int, char *);
-
-extern void FastVecScale(char *, char *, float);
-
-extern void build_axis_rotation_quaternion(void *, int, float);
 
 /* func_PAL_L23_0041EDC8, the PAL copy of func_L23_00419D60: the same C, with the two durations scaled for 50 Hz. */
 /* Advances the three-phase transition and updates its state vectors. */

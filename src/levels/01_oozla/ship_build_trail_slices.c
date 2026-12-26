@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 extern int g_oozla_intro_stage __attribute__((sda));
 
@@ -19,11 +20,6 @@ extern int g_level_group_index;
 
 extern void *tv_screen_find_nearest(float, float, float);
 
-extern void matrix_mul_vec3(void *, void *, void *);
-
-extern void FastVecScale(void *, void *, float);
-
-extern void FastVecAdd(void *, void *, void *);
 
 extern char g_ship_trail_mesh[];
 

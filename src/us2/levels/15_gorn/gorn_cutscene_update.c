@@ -1,10 +1,16 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/text.h"
 /* func_US2_L15_00432488, the v2.00 copy of func_L15_004307E0: the same C, where the first pass
    also stops the owner's sound and clears its slot id, then deletes D_L15_001B1584 and
    D_L15_001B1588 when their field 0x34 is set. The last stage drops the D_L15_001B1520 count,
    func_L15_00432008 and func_0029B3E0, and calls func_002AD7B8 first instead of last. */
 
-#include "common.h"
 #include "pvars/gorn_controller.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -24,33 +30,12 @@ extern float camera_pos[4] SDATA(D_L15_001B1550);
 extern int g_gorn_cutscene_basis_flag NOT_SDA;
 extern u8 *g_gorn_path_first_node __attribute__((sda));
 extern u8 *g_gorn_path_next_node __attribute__((sda));
-extern SoundVoices g_sound_state;
 extern int g_gorn_challenge_count;
 extern u8 *g_moby_base;
 extern CollisionHit g_hit_l15_result;
 
-extern void music_Unpause(void);
-extern void entry_init_all_registered(void);
-extern void hero_set_state_value_a(s32 a0);
-extern u8 **level_get_object_list(void);
-extern s32 level_get_saved_value(void);
-extern void entry_spawn_list_objects_with_flag(u8 *a0, s32 a1);
-extern void *level_find_object_by_class_id(int);
-extern int group_count_alive(void *);
-extern int fast_dec_word_timer(void *);
-extern void effect_remove_family_mobys(void);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void mat_get_euler_angles(void *, void *);
 extern void ship_start_transition(void *, void *, int);
-extern void snd_stop_voice(int);
-extern void DeleteMoby(void *);
-extern void moby_set_flag_bit(void *, int);
-extern void hero_set_state_value_c(int);
-extern void moby_mark_flag_and_append_to_list(int);
 extern void gorn_finish_challenge_stage_us2(void *, int);
 
 /* Gorn challenge stage 1 setup and check (USA v2.00): on the first pass starts the scene, then
@@ -66,8 +51,8 @@ void gorn_cutscene_update_us2(Moby *moby)
     if (g_cutscene_l15_started_flag == 0) {
         u8 **list;
         int i, count;
-        u8 *owner_moby = g_moby_base + (vars->linked_moby << 8);
-        u8 *owner_data = *(u8 **)(owner_moby + 0x68);
+        Moby *owner_moby = g_moby_base + (vars->linked_moby << 8);
+        u8 *owner_data = owner_moby->pvars;
         int voice_id = *(int *)(owner_data + 0x270);
 
         if (voice_id != -1) {

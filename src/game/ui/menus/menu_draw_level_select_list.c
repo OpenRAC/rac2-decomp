@@ -1,14 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
+#include "game/text.h"
 typedef struct { int count, selection; int *strings; int enabled[25]; } MenuList;
 extern MenuList g_pause_cinema_controller;
 extern char g_str_level_select_row_fmt[];
 extern int g_level_select_row_height __attribute__((sda));
 extern int g_level_select_list_top __attribute__((sda));
-extern void gfx_set_clear_color_packet(int, int, int, int);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, char *, ...);
-extern void gfx_draw_rounded_box(int, int, int, int, int, int);
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
 
 /* Draws the level select list, one text row per planet, and highlights the chosen one. */
 void menu_draw_level_select_list(void)

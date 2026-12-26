@@ -8,6 +8,11 @@
 #include "common.h"
 #include "pvars/climbing_enemy.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/animation.h"
 
 
 typedef struct {
@@ -23,18 +28,8 @@ typedef struct {
 
 #define DAMAGE(p) ((DamageBlock *)((p) + 0x140))
 
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern void enemy_spawn_child_parts(void *, void *, int, int);
-extern float coll_get_ground_distance_below(void *, void *, void *);
-extern void moby_set_state(void *, int, int);
-extern void anim_start_blended(void *, int, int, int);
 extern void moby_init_with_callback(void *);
-extern void moby_update_ground_check(void *);
-extern float fast_vec_dist(void *, void *);
-extern int moby_apply_damage_to_object(void *, void *, int);
 extern void moby_explode_into_parts(void *);
-extern void group_destroy_attached_parts(void *, void *);
 extern int weapon_select_aim_target(void *, int, void *, int, float, float);
 extern char g_tether_l14_origin_vec[];
 extern int g_moby_l14_pool __attribute__((sda));

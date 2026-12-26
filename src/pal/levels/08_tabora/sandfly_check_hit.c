@@ -1,16 +1,10 @@
-#include "include_asm.h"
-
-
-
-
 #include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+
 #include "structs/hero.h"
 extern u8 g_hero_position_vec[];
-extern f32 fast_vec_dist(void *, void *);
-extern f32 IntToFloat(int);
-extern f32 math_fabs(f32);
-extern float FastCos(float);
-extern float FastSin(float);
 typedef struct {
     u8 pad00[0x20];
     u8 unk_20;
@@ -97,22 +91,11 @@ extern f32 g_ground_height_result;
 extern f32 coll_find_ground_height(Quad *, f32, f32, f32, f32);
 extern void vehicle_compute_height_limits(Ent *);
 extern void sandfly_release_sounds(Ent *);
-extern float math_fabs(float);
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_request_l08_queue[];
 extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
 extern s32 g_glider_flag_table[] __attribute__((sda));
 extern u8 *g_collision_box_table[] __attribute__((sda));
-extern s32 IsPointInCuboid(void *, s32);
-extern s32 req_push_queue(void *, s32);
-extern s32 req_launch_queued(void *);
-extern s32 game_is_either_mode_two(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern f32 math_random_angle(void);
-extern s32 math_random_int_range(s32, s32);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
 
 /* func_L08_00423010 is in its own unit. */
 

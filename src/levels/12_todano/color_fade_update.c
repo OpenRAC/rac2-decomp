@@ -1,14 +1,12 @@
 #include "common.h"
 #include "pvars/color_fade_sync.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 extern f32 g_fade_speed __attribute__((sda));
 extern s32 g_fade_color_a __attribute__((sda)), g_fade_color_b __attribute__((sda));
 extern s32 g_current_map_index MACRO_ADDR;
-extern f32 FastAddRotations(f32, f32);
-extern f32 FastSin(f32);
-extern s32 FastTweenColor(s32, s32, f32);
 extern void moby_sync_level_setting(void *);
-extern void set_moby_color(void *, s32, s32, s32);
 /* Moby class 1060 update. Fades the moby's color back and forth between two colors. */
 void color_l12_fade_update(Moby *moby)
 {

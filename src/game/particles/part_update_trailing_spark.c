@@ -3,11 +3,10 @@
 #include "structs/vector.h"
 #include "structs/particles/trailing_spark.h"
 #include "vector_math.h"
+#include "game/render.h"
+#include "game/particles.h"
 
 
-extern int color_tween(int from, int to, float amount);
-extern void *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
-                                       int has_trail, float size);
 extern int g_game_time __attribute__((sda));
 
 /* Updates a spark that falls, shrinks and changes colour until its time is up. One with a trail drops a smaller spark

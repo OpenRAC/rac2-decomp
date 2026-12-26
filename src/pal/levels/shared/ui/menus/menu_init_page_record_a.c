@@ -1,7 +1,9 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
+#include "game/text.h"
+#include "game/audio.h"
 
-extern int prompt_bar_construct(char *p);
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_page_record_a_pal(char *object)
@@ -106,9 +108,6 @@ char *menu_init_page_record_f_pal(char *object)
 }
 
 
-
-
-
 /* func_0033B540 is matched in 0033AE20-g8.c (-G8 small data). */
 
 
@@ -120,11 +119,9 @@ char *menu_init_page_record_g_pal(char *object)
 }
 
 
-extern char *GetLocalizedString(int);
 extern void prompt_bar_set_texts_pal(void *, int, int, int);
 extern void prompt_bar_update_pal(void *);
 extern void mem_store_two_floats_through_cell(void *, float, float);
-extern int snd_play_from_global_bank(int a, int b, int c);
 extern unsigned char g_option_toggle_b __attribute__((sda));
 
 /* func_PAL_L00_00438CC0, the PAL copy of func_L00_00433560: the same C, with the child's three
@@ -162,8 +159,6 @@ char *menu_init_sub_object_a_pal(char *object)
 }
 
 
-
-
 /* func_PAL_L00_00438FB8, the PAL copy of func_L00_00433810: the same C, with the child's three
    text_a ids set up first and the two object fields 0x30 further on. */
 int menu_update_two_part_flags_b_pal(char *object, int buttons)
@@ -197,7 +192,6 @@ char *menu_init_sub_object_b_pal(char *object)
     Ffb202470_FUN_0033AB50(object + 8);
     return object;
 }
-
 
 
 /* func_PAL_L00_004391F8, the PAL copy of func_L00_00433A08: as func_PAL_L00_00438FB8. */
@@ -243,8 +237,6 @@ void *menu_visit_two_sub_objects_pal(char *object) {
     return object;
 }
 
-
-extern void prompt_bar_draw(char *p);
 
 void menu_get_sub_object_value_pal(char *object)
 {

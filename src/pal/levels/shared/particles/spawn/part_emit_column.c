@@ -2,6 +2,8 @@
 #include "pvars/barrier_pieces.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 /* func_PAL_L22_003F9B18, the PAL copy of func_L22_003F5688: the same C, where the kind and
  * duration take the 50 Hz scale, the constant 60 becomes 50, and the duration's bounds are
@@ -20,17 +22,7 @@ extern int D_L22_001B0A44_gp[] SDATA(D_L22_001B0A44);
 extern int g_column_int_params_b[] __attribute__((sda));
 extern int D_L22_001B0A48_gp[] SDATA(D_L22_001B0A48);
 
-extern float IntToFloat(int);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int FastTweenColor(int, int, float);
-extern int math_random_int_below(int);
-extern void vec_clear_128(void *);
-extern int math_random_int_range(int, int);
 /* The EE passes three vectors and five ints in registers, the ninth int on the stack. */
-extern void *part_spawn_trail(void *, float *, float *, int, int, int, int, int, int);
 
 /* Spawn func_002BAA28 entries along the object's height: the count scales with the
  * height and the level's density (a fifth of it unless fullDensity), each at a

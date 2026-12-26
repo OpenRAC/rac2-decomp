@@ -59,4 +59,8 @@ typedef struct WeaponRow {
 
 typedef char WeaponRowSizeCheck[(sizeof(WeaponRow) == 0xE0) ? 1 : -1];
 
+extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_table[];
+extern WeaponRow g_weapon_l00_table[];
+
 #endif /* STRUCTS_WEAPON_ROW_H */

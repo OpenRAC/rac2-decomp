@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/particles.h"
 
 
 extern float math_random_float_range(float, float);
@@ -8,7 +9,6 @@ extern void matrix_mul_vec3(void *, void *, void *);
 extern void vec_local_offset_to_world(float, float, float, void *, void *);
 extern int FloatToInt(float);
 extern int FastTweenColor(float, int, int);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 extern void vec_clear_128(void *);
 extern void FastVecAdd(void *, void *, void *);
 

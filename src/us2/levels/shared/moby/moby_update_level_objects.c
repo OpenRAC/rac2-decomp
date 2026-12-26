@@ -1,20 +1,19 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/audio.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/particles.h"
 
-extern void SetBackgroundColor(int, int, int);
 extern int request_begin_slot(int, int, int, int, int);
 extern unsigned int ref_L00_0036F480_00(void);
-extern void game_reset_frame_counters(void);
-extern int UpdateSoundVoices();
 extern u8 *func_002A08A0(void);
 extern u8 *g_moby_l00_list_head __attribute__((sda));
 extern void func_002A05A8(char *);
 extern void func_002A0F48(void *);
-extern void hero_l00_update_frame_2(void);
-extern void cam_update_state(void);
 extern void UpdateObjectPreviewSequence(void);
-extern void part_update_all(void);
-extern void game_update_idle_frame_counters(void);
 extern u32 g_save_menu_flags __attribute__((sda));
 extern int g_level_game_mode __attribute__((sda));
 extern u8 g_level_update_enable_flags[] __attribute__((sda));

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
+#include "game/audio.h"
 
 
 extern int g_moby_array_cursor __attribute__((sda));
@@ -9,7 +10,6 @@ extern Moby *g_moby_l19_array MACRO_ADDR;
 extern Moby *g_moby_array_limit MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_warp_triggered_flags[] MACRO_ADDR;
-extern int snd_play_from_global_bank(int, int, void *);
 extern void value_set_entry_by_index_us2(int, int);
 
 /* USA v2.00's own function, no v1.01 twin: walks the moby list 40 entries per call, counting live

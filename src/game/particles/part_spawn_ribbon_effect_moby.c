@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* The ribbon's own data. */
 typedef struct {
@@ -18,7 +19,6 @@ typedef struct {
     s32 glow_color_end;
 } RibbonEffect;
 
-extern float IntToFloat(int value);
 extern void gfx_register_overlay_draw_callback(void (*draw)(Moby *), Moby *moby);
 extern void gfx_draw_ribbon_effect(Moby *moby); /* draws the ribbon */
 

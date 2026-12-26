@@ -1,15 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "vector_math.h"
+
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/joba_drone.h"
 
-extern void moby_set_state(void *a0, int a1, int a2);
-extern void set_moby_color(void *a0, int a1, int a2, int a3);
-extern float math_random_float_range(float a, float b);
-extern void anim_start_blended(void *a0, int a1, int a2, int a3);
-extern void vec_clear_128(void *);
 extern int moby_spawn_linked(char *, int, float, float);
 
 /* Aims the object's stage, re-arms its effect and stores the new heading. */
@@ -56,11 +55,8 @@ void drone_init_state_pal(Moby *moby, int delay, int is_arena_mode)
 
 extern void func_002A05A8(void *a0);
 extern void arena_add_waiting_fighter(char *p, int id);
-extern void snd_stop_voice(int index);
-extern int snd_play_from_class_bank(int index, int value, char *object, int kind);
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int,
                          int, int, int);
-extern SoundVoices g_sound_state;
 
 /* Releases the object's slot in the shared table and drops it to the idle flag block. */
 void drone_reset_to_idle_pal(Moby *moby)
@@ -138,11 +134,7 @@ typedef struct {
     s16 f256;
 } JobaActorState;
 extern Moby *g_damage_target_list[];
-extern int FloatToInt(float);
-extern HitRecord *moby_get_hit(void *, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
 extern char g_camera_l11_position[];
 extern void fighter_reset_to_idle(char *);
 extern void fighter_update_lock_on(char *);

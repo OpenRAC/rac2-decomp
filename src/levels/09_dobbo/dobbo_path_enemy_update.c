@@ -3,37 +3,26 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/animation.h"
 
 extern u16 g_dobbo_timer_value __attribute__((sda));
 extern int g_dobbo_path_sound __attribute__((sda));
 extern char g_str_dobbo_path_debug[];
-extern SoundVoices g_sound_state;
 extern int *g_path_l09_table[];
 
 extern void dobbo_update_large_release_record(char *);
 extern void dobbo_restore_saved_height(char *);
 extern void dobbo_alert_path_enemies(char *);
-extern void anim_start_blended(char *, int, int, int);
-extern void moby_set_state(char *, int, int);
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
-extern void enemy_update_wander_heading(char *, char *, char *);
-extern float IntToFloat(int);
 /* The wrapper replaces the path index with its pointer and forwards the other
    arguments to func_002C9828, then returns a status. */
 extern int table_run_entry_by_index(int, int, char *, char *, int, float);
-extern int flag_set_first_pending(char *);
-extern int PlayMobySound(int, int, char *);
-extern int moby_turn_toward_target_and_step(char *, char *, float);
-extern float vec_distance_xy(char *, char *);
-extern int moby_dispatch_action_by_kind(char *, char *);
 extern void STUB_printf(char *, ...);
-extern void snd_stop_voice(int);
-extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_and_set_height(char *, void *, void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
 extern void part_spawn_masked_debris(char *, int, void *, u8, float, float, float, float);
-extern void SetDeathBits(char *, int, int);
-extern void DeleteMoby(char *);
 extern void dobbo_tick_timers_age(char *);
 extern void dobbo_update_height_separation(char *);
 extern void part_spawn_bone_sparks(char *);
@@ -136,7 +125,7 @@ void dobbo_path_enemy_update(Moby *obj)
                 vars->sound = PlayMobySound(g_dobbo_path_sound, 4, obj);
         }
         moby_turn_toward_target_and_step(obj, vars->aim.position, 0.0f);
-        if (g_hero.damage_source_moby == obj || vec_distance_xy(obj->position, (&g_hero.motion)) < 1.2f) {
+        if (g_hero.damage_source_moby == obj || vec_distance_xy(obj->position, (g_hero.motion.pos)) < 1.2f) {
             if ((u8)(s8)obj->next_seq != 4)
                 anim_start_blended(obj, 4, 0, 5);
             moby_set_state(obj, 8, -1);

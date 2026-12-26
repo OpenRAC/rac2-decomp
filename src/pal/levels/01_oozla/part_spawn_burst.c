@@ -1,5 +1,8 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 typedef struct {
     int color;          /* 0x00 */
@@ -22,16 +25,7 @@ typedef struct {
 } ParticleConfig;
 
 extern const ParticleConfig g_burst_particle_config;
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int func_001163B0(void);
-extern int FloatToInt(float);
-extern u8 *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 
 /* func_PAL_L01_003DCCC8, the PAL copy of func_L01_003D8830: the same C, where 0.016666668f becomes 0.020000001f and x, y and z take the 50 Hz scale. */
@@ -40,7 +34,7 @@ void part_l01_spawn_burst_pal(Moby *moby)
     float pos[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
     float acc[4] __attribute__((aligned(16)));
-    u8 *particle;
+    Particle *particle;
     Moby *owner = moby;
     int color = g_burst_particle_config.color, color2 = g_burst_particle_config.color2, use_alt, life_a, life_b, life_c;
     int i, count;
@@ -77,6 +71,6 @@ void part_l01_spawn_burst_pal(Moby *moby)
         life_c = FloatToInt((math_random_float_range(g_burst_particle_config.z[0], g_burst_particle_config.z[1]) * 5.0f + 2.0f) * 0.16666667f);
         particle = part_spawn_trail(pos, vel, acc, color, color2, life_a, life_b, life_c, -1);
         if (particle && use_alt)
-            particle[3] = 0x48;
+            particle->blend = 0x48;
     }
 }

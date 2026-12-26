@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
 
 
 /* The effect's tuning, four resident tables copied onto the stack: the spread and fall speed of
@@ -13,13 +13,6 @@ extern SparkRange g_spark_l02_range_2;
 extern SparkSizes g_spark_sizes;
 extern SparkColours g_spark_colours;
 extern SparkKinds g_spark_kinds;
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern void vec_random_direction(void *, float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 
 /* func_PAL_L02_00417490, the PAL copy of func_L02_00412808: the same C, where the per-frame
@@ -49,6 +42,5 @@ void part_throw_front_sparks_pal(u8 *moby) {
                   (u8)(((s32)math_random_int_range(kinds.b[2], kinds.b[3]) * 5 + 2) / 6),
                   (u8)math_random_int_below(0xFF), 0, sizes.f[1]);
 }
-
 
 

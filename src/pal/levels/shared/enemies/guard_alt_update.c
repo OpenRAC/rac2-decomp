@@ -1,14 +1,17 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/particles.h"
 /* func_PAL_L13_0040F08C, the PAL copy of func_L13_0040A720: the same C, where blend frame counts are
    scaled by 5/6, the +0x240 timer reloads are scaled and its limit 300 becomes 250, func_002B60B0's
    arguments and func_00282F20's factors take PAL's values, and states 21 and 22 call
    func_PAL_L12_0040CBA0 unconditionally, as in USA v2.00. */
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/guard.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
 
 /* A 0x80-byte record of the level table at D_L13_001B2A0C; its point is at +0x30. */
 typedef struct { u8 pad0[0x30]; VecQuad point; u8 pad40[0x40]; } L13Cam;
@@ -24,35 +27,17 @@ extern char g_str_guard_alt_msg_d[];
 extern s32 g_current_map_index[] __attribute__((section(".sdata")));
 
 extern void STUB_printf(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float vec_distance_xy(void *, void *);
-extern int fast_dec_word_timer(void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
 extern void SetDeathBits_pal(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern int CollLine(void *, void *, int, void *, int);
 extern int math_is_value_within_step_pal(void *, float);
-extern int moby_dispatch_action_by_kind(void *, void *);
-extern int flag_set_first_pending(void *);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern int path_follow_nodes_pal(void *, void *);
-extern int path_set_follower_nodes(void *, void *, int, int);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
-extern int moby_start_effect_from_entry(void *, float);
-extern void part_queue_moby_for_glow(void *, int, void *);
-extern int moby_fuse_linked_objects(void *, void *, void *, void *, int);
 extern int rps_judge_round(void *);
 extern int guard_alt_init_check_pal(void *);
 extern void guard_alt_update_hit_timer(void *);
 extern u8 *blast_projectile_spawn_pal(void *, void *, void *, int, float);
 extern int moby_step_at_own_position_pal(void *);
-extern int flag_set_second_pending(void *);
-extern void DeleteMoby(void *);
 extern int creature_move_along_ground_pal(char *, char *);
 extern int AdvancePathWaypoint_pal(void *, void *);
 extern void moby_turn_toward_hero_pal(void *);
@@ -664,7 +649,7 @@ void guard_alt_update_pal(Moby *moby)
         }
         break;
     case 25: {
-        u8 *hit;
+        Moby *hit;
         if (FastDiffRots(moby->rot[2],
                           fast_arc_tan(vars->aim.position[0] - moby->position[0],
                                         vars->aim.position[1] - moby->position[1])) < 0.78539824f) {
@@ -684,9 +669,9 @@ void guard_alt_update_pal(Moby *moby)
             } else {
                 hit = *(u8 **)(g_collision_l13_result + 0x18);
                 if (hit != 0 && (hit == g_hero.moby || hit == vars->aim.moby
-                                 || *(s16 *)(hit + 0xAA) == 0xC87 || *(s16 *)(hit + 0xAA) == 0xC86
-                                 || *(s16 *)(hit + 0xAA) == 0x1F4 || *(s16 *)(hit + 0xAA) == 0x200
-                                 || *(s16 *)(hit + 0xAA) == 0x1FF)) {
+                                 || hit->oclass == 0xC87 || hit->oclass == 0xC86
+                                 || hit->oclass == 0x1F4 || hit->oclass == 0x200
+                                 || hit->oclass == 0x1FF)) {
                     if (moby->next_seq != 5) {
                         anim_start_blended_pal(moby, 5, 0, 0x8);
                     }

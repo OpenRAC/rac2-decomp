@@ -3,11 +3,11 @@
 #include "structs/hero.h"
 #include "pvars/endako_boss.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
 
-extern void moby_init_child_from_parent(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void moby_update_eased_node(void *, void *, int, float, float);
 extern void value_set_and_smooth_pal(void *, void *, int, int, float);
 extern void anim_start_blended_pal(void *, int, int, int);
 
@@ -39,7 +39,7 @@ void endako_boss_update_attachment_pal(Moby *entity) {
             fast_arc_tan(g_hero.motion.pos[0] - *(float *)(cur + 0x10),
                           g_hero.motion.pos[1] - *(float *)(cur + 0x14)),
             entity->rot[2]);
-        moby_update_eased_node(state->eased_child, &state->child_turn, 0, 0.0432f, 0.43200004f);
+        joint_turn_update(state->eased_child, &state->child_turn, 0, 0.0432f, 0.43200004f);
         value_set_and_smooth_pal(state->eased_child, &state->child_turn, 0, 1, 2.5f);
     }
     {

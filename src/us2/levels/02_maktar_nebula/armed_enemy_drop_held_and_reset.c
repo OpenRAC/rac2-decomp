@@ -2,15 +2,14 @@
 #include "structs/moby.h"
 #include "pvars/armed_enemy.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 
 extern void armed_enemy_release_held_object(char *, VecQuad *);
 extern void enemy_release_effect_record(char *);
-extern void moby_set_anim_type_three(char *, int, int);
-extern void part_queue_moby_for_glow(char *, int, void *);
-extern void FastMemSet(void *, int, int);
-extern void AttachManipulator(char *, int, void *);
-extern void vec_random_direction(char *, float, float);
 extern void part_spawn_masked_debris(char *, int, char *, float, float, float, float, int);
 
 /* func_US2_L02_003D39E0, the USA v2.00 copy of func_L02_003D2488: the same C, plus clearing

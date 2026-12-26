@@ -1,9 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 /* func_PAL_L26_003DFB1C, the PAL copy of func_L26_003DB818: the same C, where the compare 300
  * becomes 250, all three func_002A7820 results stored at +0x220 are scaled to 50 Hz, the last
  * argument of func_PAL_002A7E68 goes 20 > 17 and 10 > 8, and func_00282F20's factor goes
  * 0.083333336f > 0.10000001f. */
-#include "common.h"
 #include "pvars/flying_creature.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,27 +18,12 @@ extern int g_hero_tether_enabled;
 extern ActionChoices g_creature_action_choices;
 extern float g_creature_float_threshold __attribute__((sda));
 extern int flying_creature_update_state_pal(unsigned char *);
-extern void moby_set_state(unsigned char *, int, int);
-extern unsigned long moby_dispatch_action_by_kind(void *, void *);
-extern void group_destroy_attached_parts(char *, char *);
 extern void SetDeathBits_pal(void *, int, int);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int PlayMobySound(int, int, char *);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, void *, float, float);
-extern void mat_get_euler_angles(float *, float *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void part_spawn_masked_debris_pal(char *, int, float *, float, float, float, float, unsigned char);
-extern void DeleteMoby(void *);
-extern int math_random_int_range(int, int);
-extern int flag_set_first_pending(unsigned char *);
-extern int math_random_int_below(int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int moby_check_target_point_from_offset(char *, void *);
 extern void moby_aim_at_target_offset_pal(char *, char *);
 extern float coll_sample_height_at_position(unsigned char *, void *, void *);
-extern float math_fabs(float);
-extern float moby_get_anim_value(char *);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern void creature_tick_timers_pal(void *);
 
@@ -107,7 +96,7 @@ void creature_update_pal(Moby *object) {
         workspace.choices = g_creature_action_choices;
         if (flag_set_first_pending(object) && object->next_seq != workspace.choices.action[math_random_int_below(4)])
             anim_start_blended_pal(object, workspace.choices.action[math_random_int_below(4)], 0, 17);
-        moby_check_target_point_from_offset((char *)object, (&g_hero.motion));
+        moby_check_target_point_from_offset((char *)object, (g_hero.motion.pos));
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             next = workspace.choices.action[math_random_int_below(4)];
             if (next == object->next_seq) next = (next + math_random_int_below(3)) % 4;

@@ -1,6 +1,6 @@
-#include "names.h"
-/* Casts the ray ahead of the object and, on a hit, places the follow point against the surface. */
 #include "common.h"
+#include "vector_math.h"
+/* Casts the ray ahead of the object and, on a hit, places the follow point against the surface. */
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,14 +11,6 @@ extern int g_enemy_timer_base __attribute__((sda));
 
 extern VecQuad g_coll_line_hit_point_2[];
 
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
 extern void func_L22_002F3B38(void *, void *, void *);
 extern int CollLine(void *, void *, int, int, int);
 

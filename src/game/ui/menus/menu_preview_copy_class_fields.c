@@ -13,8 +13,6 @@ typedef struct {
 } ClassRecord;
 
 extern UiState *g_ui __attribute__((sda));
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 
 extern void tab_screen_set_enabled(void *, int);
 extern int item_list_screen_get_selected(unsigned char *);

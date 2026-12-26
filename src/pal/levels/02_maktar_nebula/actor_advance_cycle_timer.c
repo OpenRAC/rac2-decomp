@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern float g_actor_cycle_timer_rate __attribute__((sda));
 extern int g_actor_shared_state;

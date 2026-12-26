@@ -1,6 +1,6 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 typedef struct {
     u8 pad0[0x18];
@@ -23,9 +23,6 @@ extern float g_bobbing_base_offset __attribute__((sda));
 extern float g_bobbing_amplitude __attribute__((sda));
 extern float g_spin_rate_w __attribute__((sda));
 extern int g_random_effect_chance __attribute__((sda));
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
-extern int math_random_int_below(int);
 extern void gfx_draw_glow_rings(Moby *);
 
 /* Keeps a moby bobbing up and down and turning toward its target angles while it is in its running state. */

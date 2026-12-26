@@ -4,8 +4,8 @@
 #include "structs/camera.h"
 #include "structs/particles/moby_attached.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
-extern void moby_transform_joint_point(void *moby, int joint, void *matrix); /* gives the joint's matrix */
 
 /* The camera state, from its position on. */
 

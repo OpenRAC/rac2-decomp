@@ -1,6 +1,7 @@
-#include "include_asm.h"
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 /* The threshold lives in small data, so this file is built with -G8. It differs
    from program to program, so it carries no level. */
@@ -23,7 +24,6 @@ void ring_update_if_below_threshold(Moby *a0)
 extern int g_game_time;
 extern char *g_moby_list_head;
 extern float g_pickup_notify_radius __attribute__((sda));
-extern float fast_vec_dist(void *, void *);
 extern int pickup_start_fly_if_idle(void *, void *);
 
 /* The camera block the level keeps, with the fields this body writes. */
@@ -44,7 +44,6 @@ extern float g_cam_zoom_scale __attribute__((sda));
 extern int g_cam_zoom_effect_source __attribute__((sda));
 extern int g_cam_zoom_effect_target __attribute__((sda));
 extern float g_cam_zoom_effect_distance;
-extern void UpdateViewContext(void);
 
 /* Scales the resident zoom value by the argument's size, keeps it in the
    camera block and hands the block to the shared update. */
@@ -68,19 +67,19 @@ void cam_set_zoom_effect(float size)
 /* Looks through the live objects and reacts to each one of a certain kind that is close to this object. */
 void moby_notify_nearby_of_kind(Moby *object)
 {
-    char *cursor;
+    Moby *cursor;
     if (g_game_time & 1) {
         cursor = g_moby_list_head;
         while (cursor) {
-            int kind = *(unsigned char *)(cursor + 0x20);
+            int kind = cursor->state;
             if (kind == 0xfe) return;
             if (kind == 0xfd) return;
-            if (cursor && *(char **)(cursor + 0x24) &&
-                *(short *)(*(char **)(cursor + 0x24) + 0x46) == 0x13) {
-                if (fast_vec_dist(cursor + 0x10, object->position) < g_pickup_notify_radius)
+            if (cursor && cursor->pclass &&
+                *(short *)(*(char **)((char *)cursor + 0x24) + 0x46) == 0x13) {
+                if (fast_vec_dist(cursor->position, object->position) < g_pickup_notify_radius)
                     pickup_start_fly_if_idle(cursor, object);
             }
-            cursor = *(char **)(cursor + 0x28);
+            cursor = cursor->next;
         }
     }
 }

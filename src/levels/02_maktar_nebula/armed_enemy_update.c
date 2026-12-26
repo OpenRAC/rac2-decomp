@@ -1,21 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/armed_enemy.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
 
 /* A unit of its own so that the call to func_L02_003D2488 goes through its symbol: USA v2.00
    has that function as assembly at an address of its own, and a call within one object can
    only reach the object's own copy. */
 
 extern char g_camera_l02_position;
-extern float fast_vec_dist(void *, void *);
-extern int FloatToInt(float);
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
-extern void moby_update_ground_check(char *);
-extern void *moby_get_hit(char *, int, int);
-extern int moby_apply_damage_to_object(char *, char *, int);
 extern void armed_enemy_find_partner(char *);
 extern int armed_enemy_is_holding_in_attack(char *, void *);
 extern void part_spawn_dust_pairs(char *, int);

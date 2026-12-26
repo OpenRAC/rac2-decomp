@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/particle.h"
+#include "game/math.h"
+
 extern float Fe617c30b_FUN_00283CE0(int a);
 extern void Fe617c30b_FUN_00282D30(char *p, char *q, float f);
 extern void Fe617c30b_FUN_00282CC0(char *p, char *q, char *r);
@@ -11,34 +12,30 @@ extern void Fe617c30b_FUN_002B9180(char *p);
 /* func_002BAE50 is matched in its own unit, src/game/particles/part_spawn_scaling.c (default flags). */
 
 /* Scales a particle over its lifetime, moves it with a slowing velocity, steps its color and removes it when its time is up (PAL). */
-void part_update_scaling_pal(char *part)
+void part_update_scaling_pal(Particle *part)
 {
-    char *data = part + 32;
+    char *data = part->data;
     int lifetime;
     int scaled;
     int time_left;
     float f;
 
     lifetime = *(int *)(data + 0x1C);
-    time_left = *(short *)(part + 0xA);
+    time_left = part->timer;
     scaled = *(short *)(data + 0x18) * (lifetime - time_left) / lifetime + *(short *)(data + 0x1A);
 
     f = Fe617c30b_FUN_00283CE0(scaled) * 1000.0f;
-    *(float *)(part + 0xC) = f;
+    part->size = f;
     Fe617c30b_FUN_00282D30(data, data, 0.976f);
-    Fe617c30b_FUN_00282CC0(part + 16, part + 16, data);
-    *(unsigned char *)(part + 8) = *(unsigned char *)(part + 8) + 1;
+    Fe617c30b_FUN_00282CC0(part->position, part->position, data);
+    part->spin = part->spin + 1;
     f = Fe617c30b_FUN_00283CE0(*(int *)(data + 0x1C));
-    *(int *)(part + 4) = Fe617c30b_FUN_002A9568(*(int *)(data + 0x14), *(int *)(data + 0x10),
-                               (float)*(short *)(part + 0xA) / f);
-    if (Fe617c30b_FUN_00282978(part + 10) != 0)
+    part->color = Fe617c30b_FUN_002A9568(*(int *)(data + 0x14), *(int *)(data + 0x10),
+                               (float)part->timer / f);
+    if (Fe617c30b_FUN_00282978(&part->timer) != 0)
         Fe617c30b_FUN_002B9180(part);
 }
 
-
-extern void part_kill(char *);
-extern s32 fast_dec_word_timer(void *);
-extern void vec_transform_or_copy(char *, char *);
 
 /* Moves a particle with a transform, grows it with a step value and fades its alpha out over the last 5 frames, removing it when its timer runs out. */
 void part_update_moving_fade_out_pal(u8 *part)

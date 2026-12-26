@@ -1,6 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/text.h"
+#include "game/save.h"
+
 #include "structs/hero.h"
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_dobbo_setting_flag_a[];
@@ -19,29 +25,16 @@ extern int g_dobbo_setting_flags[] __attribute__((sda));
 extern int g_dobbo_prices[];
 extern int g_dobbo_currency_limit_low, g_dobbo_currency_limit_high;
 extern void STUB_printf(char *, ...);
-extern void moby_set_state(char *, int, int);
-extern void moby_reset_vars_defaults(char *);
-extern int IsPointInCuboid(char *, int);
-extern int req_push_queue(char *, int);
 extern void level_apply_index_for_key(char *);
-extern s32 req_launch_queued(char *);
-extern int game_is_either_mode_two(void);
 extern void hero_reset_position_and_direction_pal(char *, char *, int, int);
-extern int flag_is_third_pending_set(char *);
 extern void game_set_slowdown_factor_pal(void);
-extern int hero_is_reachable_for_count(char *, int, float);
-extern void text_print_localized_formatted(int, int, int);
-extern void moby_mark_flag_and_append_to_list(int);
 extern void snd_play_indexed_pal(int);
 extern void record_add_or_update_entry(char *, int, char *, int, char *);
-extern void moby_mark_table_entry_flagged(int);
-extern void level_capture_checkpoint_state(char *, char *);
-extern int MemcardSave(int, int);
 
 /* Per-frame update of the bolt-trading character (moby class 3600): it talks to the hero, offers a deal for bolts, and takes the payment when he accepts. */
-void dobbo_paid_offer_npc_update_pal(u8 *obj)
+void dobbo_paid_offer_npc_update_pal(Moby *obj)
 {
-    char *vars = *(char **)(obj + 0x68);
+    char *vars = obj->pvars;
     char *entry;
     int start_currency;
     int offer_currency;
@@ -49,7 +42,7 @@ void dobbo_paid_offer_npc_update_pal(u8 *obj)
     int balance;
     int remaining;
 
-    switch (obj[0x20]) {
+    switch ((obj->state)) {
     case 0:
         if (g_item_owned_flags[0xDA]) {
             moby_set_state(obj, 9, -1);
@@ -73,11 +66,11 @@ void dobbo_paid_offer_npc_update_pal(u8 *obj)
         } else if (g_request_flag_table.state < 0) {
             STUB_printf(g_str_dobbo_setting_b);
             if (g_dobbo_setting_flag_a[0]) {
-                obj[0x30] = 0xff;
+                obj->update_dist = 0xff;
                 STUB_printf(g_str_dobbo_setting_c);
                 moby_set_state(obj, 4, 1);
             } else {
-                obj[0x30] = 0xff;
+                obj->update_dist = 0xff;
                 STUB_printf(g_str_dobbo_setting_d);
                 moby_set_state(obj, 3, 0);
             }
@@ -88,7 +81,7 @@ void dobbo_paid_offer_npc_update_pal(u8 *obj)
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid(&g_hero.motion, *(int *)vars)) {
+        if (IsPointInCuboid(g_hero.motion.pos, *(int *)vars)) {
             STUB_printf(g_str_dobbo_setting_f);
             if (req_push_queue(g_request_l09_queue, 0x5f)) {
                 level_apply_index_for_key(obj);
@@ -100,8 +93,8 @@ void dobbo_paid_offer_npc_update_pal(u8 *obj)
     case 2:
         g_dobbo_setting_flags[2] = 1;
         if (g_game_l09_mode[0] == 2) {
-            obj[0x31] = 0;
-            *(u16 *)(obj + 0x34) |= 1;
+            obj->in_view = 0;
+            obj->flags |= 1;
         }
         if (game_is_either_mode_two())
             break;
@@ -111,20 +104,20 @@ void dobbo_paid_offer_npc_update_pal(u8 *obj)
             entry += *(int *)(vars + 8) << 7;
             hero_reset_position_and_direction_pal(entry + 0x30, entry + 0x70, 0, 1);
         }
-        obj[0x31] = 1;
-        *(u16 *)(obj + 0x34) &= 0xfffe;
+        obj->in_view = 1;
+        obj->flags &= 0xfffe;
         moby_set_state(obj, 3, -1);
         break;
     case 3:
-        obj[0x30] = 0xff;
+        obj->update_dist = 0xff;
         if (flag_is_third_pending_set(obj)) {
             g_dobbo_setting_flag_a[0] = 1;
             moby_set_state(obj, 4, 1);
         }
         break;
     case 4:
-        obj[0x30] = 0xff;
-        if (IsPointInCuboid(&g_hero.motion, *(int *)vars)) {
+        obj->update_dist = 0xff;
+        if (IsPointInCuboid(g_hero.motion.pos, *(int *)vars)) {
             STUB_printf(g_str_dobbo_setting_g);
             if (req_push_queue(g_request_l09_queue, 0x60)) {
                 req_launch_queued(g_request_l09_queue);
@@ -134,10 +127,10 @@ void dobbo_paid_offer_npc_update_pal(u8 *obj)
         }
         break;
     case 5:
-        obj[0x30] = 0x40;
+        obj->update_dist = 0x40;
         if (g_game_l09_mode[0] == 2) {
-            obj[0x31] = 0;
-            *(u16 *)(obj + 0x34) |= 1;
+            obj->in_view = 0;
+            obj->flags |= 1;
         }
         g_dobbo_setting_flags[2] = 1;
         if (game_is_either_mode_two())
@@ -148,8 +141,8 @@ void dobbo_paid_offer_npc_update_pal(u8 *obj)
             entry += *(int *)(vars + 8) << 7;
             hero_reset_position_and_direction_pal(entry + 0x30, entry + 0x70, 0, 1);
         }
-        obj[0x31] = 1;
-        *(u16 *)(obj + 0x34) &= 0xfffe;
+        obj->in_view = 1;
+        *(u16 *)((char *)obj + 0x34) &= 0xfffe;
         g_dobbo_setting_flag_b[0] = 1;
         offer_currency = g_player_bolts;
         if (g_item_owned_flags[0x197]) {
@@ -215,22 +208,22 @@ void dobbo_paid_offer_npc_update_pal(u8 *obj)
     case 8:
         g_dobbo_setting_flags[2] = 1;
         if (g_game_l09_mode[0] == 2) {
-            obj[0x31] = 0;
-            *(u16 *)(obj + 0x34) |= 1;
+            obj->in_view = 0;
+            obj->flags |= 1;
         }
         if (game_is_either_mode_two())
             break;
         g_dobbo_setting_flags[2] = 0;
-        obj[0x31] = 1;
-        *(u16 *)(obj + 0x34) &= 0xfffe;
+        obj->in_view = 1;
+        obj->flags &= 0xfffe;
         moby_mark_flag_and_append_to_list(10);
         snd_play_indexed_pal(10);
         moby_set_state(obj, 9, -1);
-        record_add_or_update_entry(obj + 0x20, 1, obj, 1, g_dobbo_record_template);
-        if (obj[0xb0] != 0xff) {
-            if (!(g_moby_group_flags[obj[0xb0] + (g_current_map_index << 4)] & 0x80))
-                moby_mark_table_entry_flagged(obj[0xb0]);
-            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+        record_add_or_update_entry(&obj->state, 1, obj, 1, g_dobbo_record_template);
+        if ((obj->mission) != 0xff) {
+            if (!(g_moby_group_flags[(obj->mission) + (g_current_map_index << 4)] & 0x80))
+                moby_mark_table_entry_flagged((obj->mission));
+            level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         } else
             MemcardSave(0, -1);
         break;

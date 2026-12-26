@@ -1,28 +1,19 @@
-#include "names.h"
+#include "common.h"
+#include "game/particles.h"
+#include "game/ui.h"
 /* func_PAL_00348868, the PAL copy of func_00346710: the same C, where the later fields and widgets
  * move, the +0x2C0 widget gets a 0.8 scale and two more fields, the text id changes, and the
  * shared 0x60241700 colour lives in a local, so it takes its stack slot ahead of the later widgets. */
-#include "common.h"
 #include "structs/ui_pal.h"
 
 extern char *GetLocalizedString();
-extern int *widget_get_colors();
-extern void widget_set_scale(s32, f32, f32, f32, f32);
-extern void sprite_init();
-extern void sprite_set_image();
-extern void bar_init();
-extern void bar_set_fill_colors();
-extern void bar_set_other_colors();
-extern void icon_init();
 extern void label_init_pal();
-extern void label_set_alignment();
 extern void label_set_text();
 extern void menu_set_word_40_pal();
 extern void bar_set_value();
 extern void bar_set_unk_38();
 extern void bar_set_height();
 extern void bar_set_back_color();
-extern void *ui_use_cell();
 extern void *pool_alloc_cell();
 extern s32 weapon_screen_update_pal();
 extern UiState *g_ui;

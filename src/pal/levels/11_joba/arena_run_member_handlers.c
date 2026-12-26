@@ -1,10 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
-
 
 /* func_L11_00440238 lives in L11_00440238-g8.c (its source unit has the retail small-data view). */
 /* func_L11_00440360 is in L11_0043E1A0-g.c. */
@@ -63,7 +61,7 @@ void arena_run_member_handlers_pal(Moby *obj)
     s32 index = ((JobaArenaVars *)obj->pvars)->crowd_list;
     u16 *cursor;
     u8 *list;
-    u8 *entry;
+    Moby *entry;
 
     if (index == 0xFF)
         return;
@@ -73,7 +71,7 @@ void arena_run_member_handlers_pal(Moby *obj)
     cursor = (u16 *)list;
     do {
         entry = D_L11_001B359C_base[0] + ((*cursor & 0x7FFF) << 8);
-        switch (*(s16 *)(entry + 0xAA)) {
+        switch (entry->oclass) {
         case 0xD98 /* Joba security robot */:
             security_robot_deactivate(entry);
             break;

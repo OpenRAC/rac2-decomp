@@ -1,10 +1,15 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 /* func_PAL_L06_0045D908 (1,572 bytes, Notak): the PAL copy of func_L06_004587E8
  * (src/levels/06_notak/trail_projectile_update.c) with its spin rate for 50 Hz: pi/25 per frame
  * instead of pi/30. Built with the v1.01 unit's flags (config/cflags.txt); its set-once `base`
  * local is allowed by the same owner ruling.
  */
-#include "common.h"
 #include "pvars/notak_trail_projectile.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -14,20 +19,9 @@
 extern short g_trail_active_timers[] __attribute__((sda));
 extern short g_trail_alpha_timers[] __attribute__((sda));
 extern char g_trail_vertex_buffer[];
-extern float FastAddRotations(float, float);
-extern SoundVoices g_sound_state;
 extern char g_effect_vector[] __attribute__((sda));
-extern void snd_stop_voice(int);
-extern int fast_dec_word_timer(void *);
 extern char g_hero_l06_position[];
-extern void FastVecSub(float *, const float *, const float *);
-extern void vec_scale_to_length(char *, char *, float);
-extern int math_random_int_below(int);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
-extern void moby_set_state(char *, int, int);
-extern float math_random_float_range(float, float);
 extern void func_00350388(char *);
 extern CollisionHit g_collision_l06_result;
 extern char g_trail_slot_table[];
@@ -38,19 +32,13 @@ extern int CollLine(void *, void *, int, void *, void *);
 extern int func_0031EBF8(float, void *, int, void *);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern void part_emit_paired_spin(float *, int);
-extern void gfx_free_point_light(int);
-extern void part_spawn_random_direction_effect(void *, float, float);
-extern float FastVecLength(void *);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern void gfx_add_draw_callback_third(void *, void *);
 extern void projectile_draw_trails(char *);
 
 /* Updates a flying projectile: it moves, leaves a twisting trail and bursts when it hits something (PAL: 50 Hz timings). */
 void trail_l06_projectile_update_pal(Moby *moby) {
     float pos[4];
     NotakTrailProjectileVars *vars = moby->pvars;
-    char *hit;
+    Moby *hit;
     float *impact;
     VoicePoolRow *sound_record;
     int snd, index, row, col;
@@ -79,7 +67,7 @@ void trail_l06_projectile_update_pal(Moby *moby) {
             hit = (char *)g_collision_l06_result.moby;
             if (hit) {
                 if (hit == vars->owner) goto update_position;
-                if (*(short *)(hit + 0xAA) != 0x4E)
+                if (hit->oclass != 0x4E)
                     coll_sweep_from_object(moby, moby->position, 0x10001, 0, 1, 0, 0.5f, vars->distance, 1.0f);
                 impact = moby->position;
             } else {

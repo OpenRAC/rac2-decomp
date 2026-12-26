@@ -1,14 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "structs/ui_us2.h"
+#include "game/text.h"
+#include "game/moby.h"
 
 typedef struct { int ids[2]; } SolTextPair;
 extern SolTextPair g_toggle_menu_text_pair;
 extern char g_str_toggle_menu_format[];
 extern void prompt_bar_draw_us2(void *);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
 
 /* Draws the on/off option menu: the prompt bar and the current setting. */
 void widescreen_screen_draw_us2(UiToggleScreen *object)
@@ -63,7 +62,6 @@ void *help_log_screen_construct_us2(UiHelpLogScreen *object) {
     return object;
 }
 
-#include "common.h"
 typedef struct { char pad[8]; short n; void (*fn)(char *); } ENTRY;
 typedef struct {
     int x;
@@ -71,7 +69,6 @@ typedef struct {
     int text;
     float scale;
 } Row;
-extern void sprite_draw(char *);
 extern void label_draw_us2(char *);
 extern void icon_draw(char *);
 extern void widget_set_position(void *, float, float, float, float);

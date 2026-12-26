@@ -2,14 +2,13 @@
 #include "pvars/visibomb_missile.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/math.h"
 
 extern char *g_moby_l00_list_head[] __attribute__((sda));
 extern char *g_object_pointer_table[];
 extern int g_visibomb_watcher_flag __attribute__((sda));
 extern char g_visibomb_script_data[];
 
-extern int point_in_path_xy(char *a, char *b, int c);
-extern int IsPointInCuboid(char *a, int b);
 extern void ref_L00_003A0C00_00(char *a, char *b);
 extern void tether_release(char *a, char *b);
 

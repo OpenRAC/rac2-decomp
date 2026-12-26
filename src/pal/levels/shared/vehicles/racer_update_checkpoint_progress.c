@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "game/animation.h"
 typedef struct {
     unsigned char pad0[0x84];
     int f84;
@@ -18,8 +19,6 @@ typedef struct {
     unsigned char pad4[0x2D0 - 0x1BC];
     float f2d0;
 } Record;
-extern int IsPointInCuboid(void *, int);
-extern void anim_start_blended(char *, int, int, int);
 extern int g_is_pal_video __attribute__((sda));
 extern int g_race_time_ticks;
 

@@ -1,9 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef unsigned char u8;
-
-typedef int s32;
+#include "common.h"
 
 typedef struct {
     u8 prefix[0x40];

@@ -1,22 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/snivelak.h"
 #include "structs/moby.h"
 
 extern float g_snivelak_muzzle_offset[4] __attribute__((sda));
 extern float g_snivelak_shot_speed __attribute__((sda));
 extern u8 g_snivelak_shot_origin[] __attribute__((nosda));
-extern void moby_transform_joint_point(void *, s32, void *);
-extern void transform_vector(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern char *SpawnEA7Moby_pal(void *, void *, void *, s32, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
 
 /* Fires two shots from the boss's body toward the player, one straight and one with a small random offset. */
 void snivelak_fire_body_shots_pal(Moby *moby)

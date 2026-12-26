@@ -1,7 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef unsigned char u8;
+#include "common.h"
 
 /* One 0xA430-byte slot of the level table: a key at +4, then two payloads. */
 typedef struct {

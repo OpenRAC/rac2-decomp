@@ -1,24 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/extermibot.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern void FastVecSub(float *, const float *, const float *);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
 extern s32 snd_is_voice_playing_for_owner(void *, s32);
 extern s32 PlayMobySound(s32, s32, void *);
 extern void snd_stop_voice(int);
-extern SoundVoices g_sound_state;
 extern u8 *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-extern void FastVecSub(float *, const float *, const float *);
-extern void FastVecAdd(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
-extern void vec_random_direction(void *,float,float);
-extern float IntToFloat(int);
 extern int snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
 extern void snd_stop_voice(int);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);

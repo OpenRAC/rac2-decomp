@@ -1,13 +1,10 @@
 #include "common.h"
 #include "pvars/notak_path_gunner.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
-extern void FastVecSub(char *, char *, char *);
-extern void transform_vector(float *, float *, char *);
-extern void matrix_mul_vec3(float *, float *, char *);
-extern float math_ease_out_quad(float);
-extern float math_fabs(float);
-extern int moby_move_and_collide(char *, float *, int, float, float, float);
 extern float MobySpringTurn(char *, float, char *, float, float, float);
 
 /* Moves the actor toward its goal using the given side-to-side and forward limits, and turns it to face the yaw; returns 1 when both directions have slowed to a stop (PAL: 50 Hz timings). */

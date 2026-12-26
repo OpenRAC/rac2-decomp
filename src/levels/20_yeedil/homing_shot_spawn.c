@@ -1,26 +1,17 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
 /* Creates the child, copies both full vectors and initializes its motion.
  * Returns the created object or null; the fifth integer slot and float input are preserved. */
-#include "common.h"
 #include "pvars/yeedil_homing_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-
 extern float g_homing_shot_speed_scale __attribute__((sda));
 extern int g_homing_shot_spark_count __attribute__((sda));
 
-extern void moby_init_child_from_parent(u8 *, u8 *);
-extern float math_random_angle(void);
-extern float math_random_float_range(float a, float b);
-extern float IntToFloat(int);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void part_l11_spawn_spark_ring(char *, int);
-extern int snd_play_from_class_bank(int, int, char *, int);
 
 /* Creates a homing shot (moby class 4855) at a position, aimed at a target, and returns it. */
 char *homing_l20_shot_spawn(char *template, char *position, char *direction, char *target_pos, int travel_frames,

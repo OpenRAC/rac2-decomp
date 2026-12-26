@@ -5,6 +5,7 @@
 #include "structs/hero.h"
 #include "pvars/damosel_orbit_boss_part.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselTrailDrawVars {
@@ -33,7 +34,6 @@ typedef struct DamoselTrailDrawVars {
 
 
 /* makes sure the word chosen by the flag holds an object, then moves it to the given position */
-extern void moby_set_state(void *, s32, s32);
 
 extern void boss_part_handle_hit(u8 *);
 

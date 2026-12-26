@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 extern int g_menu_mode __attribute__((sda));
 extern int g_pal_return_value_a __attribute__((sda));
@@ -10,14 +12,7 @@ int get_pal_return_value_a(void) {
 }
 
 
-
-extern float fast_arc_tan(float, float);
-extern char *moby_get_controller(void *);
-extern float FastAddRotations(float, float);
 extern int FastDecTimer(short *);
-extern int math_random_int_range(int, int);
-extern int moby_step_controller(void *, void *, float);
-extern int moby_step_controller(void *, void *, float);
 
 /* Turns the moby toward a target point (with a wobble) and steps the controller (PAL). */
 int moby_turn_toward_target_and_step_pal(Moby *self, float *target, float amount)

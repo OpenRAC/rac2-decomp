@@ -2,24 +2,14 @@
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
 
 /* func_L02_003D5118 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
 
-
-
-extern void moby_transform_joint_point(char *, int, void *);
-
-extern void vec_scale_to_length(char *, char *, float);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern float coll_project_point_on_segment(char *, char *, char *, char *);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern float FastVecLength(void *);
 
 extern int coll_sweep_from_object(char *, char *, int, float, float, float, int, int, int);
 

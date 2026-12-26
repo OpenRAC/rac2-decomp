@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 extern int g_sheepinator_l00_beam_reset_2[] MACRO_ADDR;
 extern float g_sheepinator_beam_range __attribute__((sda));
@@ -14,9 +15,6 @@ extern int g_sheepinator_spark_active[] MACRO_ADDR;
 extern VecQuad g_sheepinator_spark_directions[] MACRO_ADDR;
 extern VecQuad g_sheepinator_beam_points[];
 extern VecQuad g_sheepinator_beam_offsets[];
-extern float IntToFloat(int);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Resets the Sheepinator beam: sets up the start points of its twelve segments and clears its sparks. */
 void sheepinator_reset_beam(Moby *owner)

@@ -2,6 +2,15 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/math.h"
+#include "game/save.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/animation.h"
+#include "game/moby.h"
 
 /* Opens the vendor menu (RAC1 open_vendor_menu). It calls the boot-only
    func_002F9778, so it has a unit of its own and the call stays extern. */
@@ -55,31 +64,15 @@ extern int g_shop_color_r, g_shop_color_g, g_shop_color_b, g_shop_alt_color_r, g
 extern int g_current_game_mode;
 extern struct { int w, h; } g_screen_width;
 extern char g_load_entry_index[], g_preview_camera_matrix[];
-extern void FastMemSet(void *, int, int);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_clear_128(void *);
 extern void func_002A0F48(void *);
 extern void shop_run_menu_input(void);
 extern void shop_build_vendor_weapon_list(int);
 extern void shop_rebuild_unlocked_slot_list(void);
 extern void BuildShopChannelList(void);
 extern void shop_build_vendor_list_by_flags(void);
-extern void snd_PauseAllSoundsInGroup(int);
-extern void music_Pause(int);
-extern int snd_Pump(void);
 extern void weapon_menu_reset(void);
-extern void level_forward_value(int);
 extern void level_forward_pair(int, int);
-extern int PlayMobySound(int, int, void *);
-extern void subtitle_clear_state(void);
-extern unsigned int stub_empty_8(int, int);
 extern void stub_empty_3(void);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastAddRotations(float, float);
-extern void SetCamera5Pose(void *, void *, int, int, int);
-extern void object_copy_vector_to_selected(void *);
-extern void cam_set_state_rotation(void *);
-extern void cam_update_state(void);
 
 /* Opens the vendor screen: clears its state, picks the menu type from the vendor or how it was called, builds the item list, and moves the camera to the vendor. */
 void OpenVendorMenu(Moby *moby)

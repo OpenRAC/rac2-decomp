@@ -1,10 +1,16 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/collision.h"
 /* func_PAL_L18_0042DC68, the PAL copy of func_L18_00428F08: the same C, with frame counts scaled to
  * 50 Hz, per-frame float rates multiplied by 6/5 or 36/25, and D_L18_001B1260 read as a word.  The
  * callback passed to func_PAL_0029C0F0 is a different function in level 20, hence its ref_ name. */
 /* EE argument banks are independent; the interleaved call declaration agrees
  * with the matched motion callers and preserves each bank's argument order. */
-#include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
@@ -14,7 +20,6 @@ typedef struct { int q __attribute__((mode(TI))); } QuadBlock;
 
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_hero_frame_flag[];
-extern SoundVoices g_sound_state;
 typedef union { u8 b[0x1000]; s16 h[0x800]; u16 uh[0x800]; s32 i[0x400]; u32 ui[0x400]; f32 f[0x400]; u8 *p[0x400]; } View;
 extern u8 g_subtitle_history[];
 extern u8 g_moby_group_flags[];
@@ -42,46 +47,20 @@ extern u8 g_trigger_l18_flags[][0x464];
 extern u8 g_receiver_flag_buffer[];
 
 extern s32 FastDecTimer(void *);
-extern void FastMemSet(void *, u32, s32);
-extern void add_vectors(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastSin(float);
-extern float fast_arc_tan(float, float);
-extern float IntToFloat(s32);
 extern s32 subtitle_request_voice_line_pal(s32, s32);
 extern void level_store_value_pair_pal(s32, void *);
-extern void DeleteMoby(void *);
 extern void SetDeathBits_pal(void *, s32, s32);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
-extern void moby_set_state(void *, s32, s32);
-extern s32 math_random_int_range(s32, s32);
 extern float math_approach_target_with_direction_mode(void *out, float, void *in, s32, float, float, float);
 extern void gfx_update_color_fade_pal(void *, void *);
-extern float math_wrap_angle_to_pi(float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, s32, s32, s32, float, float,
                           float, float, s32, float, s32, s32, s32, s32, s32);
-extern s32 moby_is_in_selected_zone(void *);
-extern int TryClaimNotice(s32, s32, s32);
-extern s32 moby_dispatch_action_by_kind(void *, void *);
-extern s32 flag_set_second_pending(void *);
 extern s32 moby_step_at_own_position_pal(void *);
 extern int moby_step_at_own_position_factor_pal(void *, float);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern void snd_stop_voice(s32);
-extern s32 snd_play_from_class_bank(s32, s32, void *, s32);
-extern void object_copy_vector_to_selected(void *);
-extern void cam_set_state_rotation(void *);
-extern void cam_set_mode_state(s32);
 extern s32 func_001163B0(void);
-extern s32 coll_point_inside_region(void *, s32);
-extern s32 moby_fuse_linked_objects(void *, void *, void *, void *, s32);
-extern int moby_aim_move_record_at_target(void *, void *, float, float);
 extern s32 hero_adjust_jump_speed_to_target_pal(void *, float, float, float);
 extern void hero_attach_to_object_pal(s32, s32, void *);
 extern void hero_detach_from_object_pal(s32);
-extern s32 point_in_path_xy_by_id(void *, s32, s32);
 extern float path_find_best_point_by_id(void *, void *, void *, s32, float);
 extern void ref_PAL_L18_0042DC68_00(void);
 extern void moby_reset_color_grey(void *);
@@ -90,12 +69,10 @@ extern s32 moby_is_target_in_sight(void *, void *);
 extern void moby_start_or_forward_anim_pal(void *, s32, s32, float);
 extern void moby_release_shared_resource(void *);
 extern void moby_acquire_shared_resource(void *);
-extern s32 moby_set_path(void *, s32, s32);
 extern void moby_wake_linked_enemy_pal(void *);
 extern void shooter_flag_group(void *, s32);
 extern void receiver_bot_update_targeting_pal(void *);
 extern void enemy_tick_timers_pal(void *);
-extern s32 enemy_get_kind_index(void *);
 extern int shooter_update_ranged_attack_pal(void *);
 extern void receiver_bot_move_toward_target_pal(void *);
 
@@ -155,7 +132,7 @@ void receiver_bot_update_pal(Moby *moby) {
         if (vars->state_timer == 0) {
             ((View *)moby)->b[0x31] = 1;
             ((View *)moby)->uh[0x34 / 2] &= ~1;
-            path_find_best_point_by_id(camera_pos, moby->position, &g_hero.motion, vars->jump_points, 0.0f);
+            path_find_best_point_by_id(camera_pos, moby->position, g_hero.motion.pos, vars->jump_points, 0.0f);
             moby_start_or_forward_anim_pal(moby, 6, 0, 5.0f);
             moby_aim_move_record_at_target(moby, camera_pos, g_receiver_aim_move_speed * 0.020000001f, g_receiver_aim_turn_rate * 0.00040000002f);
             moby_set_state(moby, RECEIVER_BOT_IN_JUMP, RECEIVER_BOT_ENDS);

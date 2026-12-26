@@ -3,8 +3,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/audio.h"
 
 
 extern float g_shot_l23_speed_scale __attribute__((sda));
@@ -19,34 +21,18 @@ extern s32 g_boss_effect_position;
 extern VecQuad g_hero_back_dir MACRO_ADDR;
 
 
-extern void moby_init_child_from_parent(u8 *, u8 *);
-
 extern void mothership_project_point_onto_surface(void *, float);
 
-extern void FastVecSub(void *, void *, void *);
-
-extern void vec_scale_to_length(void *, void *, float);
-
-extern float gravity_get_center_distance(void *);
-
-extern float fast_vec_dist(void *, void *);
-
-extern float math_fabs(float);
-
-extern float FastVecDot(void *, void *);
-
-extern void FastVecScale(void *, void *, float);
 
 extern s32 mothership_is_held(void);
 
-extern s32 PlayMobySound(s32, s32, u8 *);
 
 /* Creates the follower object for `src` (the effect that tracks `target`, or the hero, or nothing): copies
    the pose rows, fills the state, and when it has a live target works out the direction, the distance and
    the aim test, dropping the target when the aim, the range or the helper says so. */
 /* Creates a homing shot. It chooses a target (given, the hero, or none), points the shot
    at it, and drops the target if it is too far, off to the side or blocked. */
-u8 *SpawnTrackingEffect(u8 *src, VecQuad *pos, u8 *target, s32 track_moby, s32 track_point) {
+u8 *SpawnTrackingEffect(Moby *src, VecQuad *pos, u8 *target, s32 track_moby, s32 track_point) {
     Moby *obj;
     DobboOrbitHomingShotVars *vars;
     VecQuad loc[4];
@@ -68,11 +54,11 @@ u8 *SpawnTrackingEffect(u8 *src, VecQuad *pos, u8 *target, s32 track_moby, s32 t
         obj->scale = obj->scale * g_shot_l23_speed_scale;
         obj->flags = obj->flags | MOBY_OWN_MATRIX;
         vars->speed = 0.33333334f;
-        row0 = *(VecQuad *)(src + 0xC0);
+        row0 = *(VecQuad *)src->rot_rows;
         *(VecQuad *)obj->rot_rows = row0;
-        row1 = *(VecQuad *)(src + 0xD0);
+        row1 = *(VecQuad *)src->rot_rows[1];
         *(VecQuad *)obj->rot_rows[1] = row1;
-        row2 = *(VecQuad *)(src + 0xE0);
+        row2 = *(VecQuad *)src->rot_rows[2];
         *(VecQuad *)obj->rot_rows[2] = row2;
         *(u8 **)&vars->owner = src;
         qcopy(obj->position, pos);
@@ -113,7 +99,7 @@ u8 *SpawnTrackingEffect(u8 *src, VecQuad *pos, u8 *target, s32 track_moby, s32 t
             too_far_off = 0;
             vec_scale_to_length(&loc[2], &loc[2], 1.0f);
             vec_scale_to_length(vars->direction, vars->direction, 1.0f);
-            source_value = gravity_get_center_distance(src + 0x10);
+            source_value = gravity_get_center_distance(src->position);
             target_value = gravity_get_center_distance((u8 *)vars->target_2C);
             distance = fast_vec_dist(loc, &loc[1]);
             if (distance < 5.0f) {
@@ -131,7 +117,7 @@ u8 *SpawnTrackingEffect(u8 *src, VecQuad *pos, u8 *target, s32 track_moby, s32 t
                 if ((s32)vars->target_18 != 0) {
                     g_hero.giant_clank_aim = ((u8 *)vars->direction);
                 } else if (g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP) {
-                    back_dir = (VecQuad *)(src + 0xE0);
+                    back_dir = (VecQuad *)(src->rot_rows[2]);
                     qcopy(&g_hero_back_dir, back_dir);
                     FastVecScale(&g_hero_back_dir, &g_hero_back_dir, -1.0f);
                     g_hero.giant_clank_aim = (u8 *)&g_hero_back_dir;

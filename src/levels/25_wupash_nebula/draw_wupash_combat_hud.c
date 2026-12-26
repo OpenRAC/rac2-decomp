@@ -1,4 +1,10 @@
 #include "common.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/math.h"
 
 extern char g_hud_l25_state[] __attribute__((nosda));
 extern char g_str_hud_message_format[] __attribute__((nosda)), g_str_l25_hud_ammo_format[] __attribute__((nosda));
@@ -7,7 +13,6 @@ extern char *g_hud_icon_a __attribute__((sda)), *g_hud_icon_b __attribute__((sda
 extern char *g_hud_icon_c __attribute__((sda));
 extern char *g_hud_l25_resource_base MACRO_ADDR;
 extern float g_hud_screen_scale MACRO_ADDR;
-extern int fast_dec_word_timer(void *);
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 
 extern char *g_hud_fill_icon_a __attribute__((sda)), *g_hud_fill_icon_b __attribute__((sda));
@@ -22,21 +27,7 @@ typedef struct { int active, pad1[2], capacity, maximum, count; short pad2[2], i
 extern InventoryEntry g_inventory_table[] __attribute__((nosda));
 typedef struct { u8 r, g, b, a; } Rgba;
 extern void hud_draw_fading_icon_pairs(int,int,int,int);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *,char *,...);
-extern void text_draw_medium(int,int,u64,char *,int);
-extern void text_draw_small(int,int,u64,char *,int);
-extern void *image_table_find(char *,int);
-extern float IntToFloat(int);
-extern void gfx_draw_scaled_object(char *,float,float,int,float,float);
-extern int table_find_last_used_entry(int);
-extern int FastTweenColor(unsigned int,unsigned int,float);
-extern void gfx_draw_screen_rectangle(int,int,int,int,int,void *);
-extern int GetIconFrame(int,int);
-extern void hud_draw_sprite_gradient(int,int,int,int,int,void *);
-extern void level_set_counter_plus_one(int);
-extern int level_lookup_step_table(void);
-extern void module_l00_call_handler_2(void);
 extern void hud_draw_object_markers(void);
 
 /* func_L25_0040D208 draws this level's HUD: two counters, the gauges of the selected item, its

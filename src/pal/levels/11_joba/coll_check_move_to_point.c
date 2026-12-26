@@ -1,13 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern void FastVecSub(void *, void *, void *);
+#include "structs/moby.h"
+#include "vector_math.h"
+
 extern int coll_update_controller_pal(char *, char *, void *);
 
 /* Checks the move of the moby to a point (PAL). */
-int coll_check_move_to_point_pal(char *object, void *point)
+int coll_check_move_to_point_pal(Moby *object, void *point)
 {
-    char *target = object + 0x10;
+    char *target = object->position;
     float diff[4];
 
     FastVecSub(diff, point, target);

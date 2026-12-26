@@ -1,17 +1,16 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/slot_effect.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
 
 extern float g_slot_effect_scale_table[] __attribute__((sda));
 extern int g_slot_effect_alpha_table[] __attribute__((sda));
 extern int g_slot_effect_in_use[] __attribute__((sda));
 extern float g_active_slot_effect_count __attribute__((sda));
 extern char g_camera_l23_position[];
-extern float fast_vec_dist(void *, void *);
 extern int FastDecTimer(void *);
-extern void DeleteMoby(void *);
-extern void gfx_add_draw_callback_second(void *, void *);
 extern void DrawExpandingBillboardEffect(void *);
 
 /* Per-frame update of an effect object. It picks its strength from the distance to the

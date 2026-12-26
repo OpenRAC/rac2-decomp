@@ -4,6 +4,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_PAL_L00_003C7548, the PAL copy of func_L00_003C37C8: the same C, where rename func_L00_003C3920 becomes func_PAL_L00_003C76A0; rename func_L00_003A98E8 becomes func_PAL_L00_003AD088. */
 
@@ -13,22 +15,16 @@
    from the last record of each table, and finally the shared flag word. */
 /* Clears the shared flag word this file's small-data area holds at 0x1AFF98. */
 /* Gate followed by a fixed sequence of four bound helpers on the state record at offset 0x68. */
-extern u8 g_item_slot_to_record[];
 
 
-extern WeaponRow g_weapon_l00_table[];
 
 /* A float in the boot's small data: the sda attribute and this unit's -G8 make the
    reference to it $gp-relative, the way retail has it. */
 extern float g_moby_fire_shot_extra __attribute__((sda));
 
-extern void vec_scale_to_length(void *moby, void *muzzle_pos, float f);
 
 extern void part_l00_spawn_spark_shower_pal(char *moby, char *muzzle_pos, void *a2);
 
-extern void vec_compute_object_to_target(int moby, char *muzzle_pos, void *a2, float f);
-
-extern float FastVecLength(void *moby);
 
 extern void *SpawnProjectile_pal(char *moby, void *muzzle_pos, char *a2, int a3, float f12, float f13, float extra);
 

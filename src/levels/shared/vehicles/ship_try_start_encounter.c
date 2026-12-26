@@ -1,14 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/hero.h"
 
 typedef struct {
     char reserved00[0x1C];
     char *row;
 } TableEntry;
 
-extern s32 hero_l00_set_move_state(int, int);
-extern void hero_set_objects_flag_bit(void);
 extern int g_ship_encounter_flag;
 extern int g_current_map_index MACRO_ADDR;
 extern TableEntry *g_ship_encounter_table MACRO_ADDR;

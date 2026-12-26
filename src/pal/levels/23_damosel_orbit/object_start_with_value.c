@@ -1,8 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
-
-typedef int s32;
 extern void cam_swingshot_update(void);
 extern void cam_aim_at_hero(s32);
 

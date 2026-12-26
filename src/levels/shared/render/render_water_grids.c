@@ -1,17 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 /* The -G8 sibling of L04_002CC748.c for the water grid renderer: its globals are read through $gp
    and the packet cursor through a macro address. */
-#include "common.h"
 /* Adapted from RAC1 render_water_grids, GPL-3.0, with RAC2 blend/GS setup. */
 extern void BuildWaterRenderSetupPacket(void);
 extern void VU1_addGSregister(u32,u64);
-extern float math_ease_out_quad(float);
-extern int FastTweenColor(int,int,float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void transform_vector(void *,void *,void *);
 extern int is_vector_outside_clip(void *);
 extern void ripple_heights_to_scratchpad(void *,void *);
 extern void water_submit_patch_at_pos(void *);

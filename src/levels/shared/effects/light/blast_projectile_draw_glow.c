@@ -1,6 +1,6 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 extern int g_blast_ground_effect_type_a __attribute__((sda));
 extern int g_blast_ground_effect_type_b __attribute__((sda));
@@ -8,8 +8,6 @@ extern int g_blast_glow_param_a __attribute__((sda));
 extern int g_blast_glow_param_b __attribute__((sda));
 extern f32 g_blast_glow_size_scale __attribute__((sda));
 extern f32 g_blast_glow_size_factor __attribute__((sda));
-extern s32 math_random_int_range(s32, s32);
-extern f32 math_random_angle(void);
 extern void ref_L12_004081F8_00(u8 *, int, f32, int, int, f32, f32, int, u8 *);
 
 /* The func_L16_003E70E0 pair of glow layers with the sizes scaled by the level's factors. */

@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "pvars/hrugis_cloud_boss.h"
 #include "structs/moby.h"
 

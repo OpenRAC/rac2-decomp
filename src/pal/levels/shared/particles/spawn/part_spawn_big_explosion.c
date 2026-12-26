@@ -4,42 +4,31 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/audio.h"
 
 /* func_PAL_L00_00390F48, the PAL copy of func_L00_0038DE70: the same C, where rename func_00308600 becomes func_PAL_003098C8; expr 0.016666668f becomes 0.020000001f; expr 0.16666667f becomes 0.20000002f; rename func_002A7878_1 becomes func_002A7878. */
 
 typedef struct { int entry[6]; } V1306Table;
 typedef struct { VecQuad q[5]; } __attribute__((aligned(16))) V1306Packet;
 typedef struct { char pad[4]; unsigned char flag; char mid[107]; float f70; char tail[108]; } V1306Material;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern V1306Packet g_particle_packet_template;
 extern V1306Table g_big_explosion_table_a, g_big_explosion_table_b;
 extern char g_camera_l00_position[], g_area_hit_targets[];
 typedef struct { char pad[0x160]; float amount; int unused, duration, state; } V1439Camera;
 extern V1439Camera g_camera_l00_state;
-extern float IntToFloat(int);
-extern void FastVecScale(char *, char *, float);
-extern void FastVecSub(char *, char *, char *);
-extern void FastVecAdd(char *, char *, char *);
-extern float FastVecDot(char *, char *);
-extern void clamp_vector_length(char *, char *, float);
 extern int coll_process_hit(char *, int, char *, int, float);
-extern void moby_queue_knockback_for_nodes(char *, char *, char *, int, int, int, int, int, float, float, float);
-extern int math_random_int_range(int, int);
 extern char *part_spawn_spinning_debris_pal(char *, char *, int, int, int);
-extern int FloatToInt(float);
-extern int gfx_swap_packed_color_channels(int, int);
 extern char *part_spawn_firework_spark(char *, char *, int, int, float, int, int, float, int, int);
 extern char *part_create_explosion(char *, char *, char *, int, int, int, int, int, float);
 extern void swap_color_channel_words(int *, int *, int *, int);
-extern int PlayMobySound(int, int, char *);
 extern char *moby_spawn_template_effect(void *, char *, int, void *);
 static inline V1306Material *V1306Current(void) { return (V1306Material *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon; }
 #define V1306_FLAG (V1306Current()->flag != 0)
 
-extern int math_random_int_below(int mode);
-
-extern float math_random_float_range(float low, float high);
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
@@ -137,14 +126,11 @@ extern void *g_hit_l00_result;
 extern void *ref_L00_0038B848_00(void *arg);
 
 
-
 /* Walk the level's node list from D_L00_001B1EA8: each node's own measure is
  * compared with the limit (2.7, or 10.0 when D_001A7B2A is set); a node of kind
  * 0x13 is then handed to func_003022A0, any other node to its own handler. A mode
  * of 0xFE or 0xFD, or a null next pointer, ends the walk. */
-extern float FastVecLength(char *object);
 
-extern void vec_scale_to_length(char *object, char *other, float value);
 
 /* Fold an angle into the measured 1.8325959 ceiling, ease the remaining gap and
  * hand the result to the setter. */

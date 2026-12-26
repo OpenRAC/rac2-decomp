@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 /* Aims the object at the first entity of its target group that is in range and inside its
  * view cone and hands a turned aim point to func_L01_00321178. Returns 1 if one was found.
@@ -35,16 +38,6 @@ extern float g_enemy_aim_range_b __attribute__((sda));
 extern float g_enemy_aim_cone_deg_b __attribute__((sda));
 extern float g_enemy_aim_turn_deg_b __attribute__((sda));
 
-extern int fast_bsphere_check(void *v, float r);
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern int moby_l01_turn_toward_target(void *, void *);
-extern int moby_get_busy_flag(void *);
 
 /* Finds a nearby target in front of the object and aims at it; returns 1 if one was found. */
 s32 enemy_aim_at_group_entity_in_cone_b(Moby *obj)

@@ -1,23 +1,9 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern void FastVecScale(void *, void *, float);
-extern int math_random_int_range(int, int);
-extern float math_random_signed_float_range(float, float);
-extern char *part_spawn_trail_2(void *, void *, int, float);
-extern float math_fabs(float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern int FloatToInt(float);
-extern void FastVecSub(void *, void *, void *);
-extern void *part_spawn_cloud(void *, void *, int, int, int, int, float, float, float, float, float);
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
 
 
 extern float g_burst_rotation_angle __attribute__((sda));

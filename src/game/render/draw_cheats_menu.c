@@ -1,17 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 /* Adapted from RAC1 src/game/pause.c, DrawCheatsMenu (GPL-3.0),
  * which credits Lombyte src/textbin/ui/menus/draw_cheats_menu.c. */
 typedef struct { short s[12]; } FontWindow;
 struct CheatMenuEntry { int text_id; unsigned char *enabled_flag; int enabled_text_id, disabled_text_id, reserved10; };
 struct CheatsMenu { char pad[0x20]; int width,height; char pad28[8]; int flags; struct CheatMenuEntry *entries; int selected_entry; };
-extern void VU1_addGSregister(int, unsigned long);
 extern void SetupGifPaging(int);
-extern void DoGifPaging(void);
-extern void *memset(void *,int,unsigned int);
-extern char *GetLocalizedString(int);
-extern void text_draw_window_small(FontWindow *,unsigned long,char *,int);
-extern void text_draw_small(int,int,unsigned long,char *,int);
-extern void text_draw_right_aligned_small(int,int,unsigned long,char *,int);
 /* Draws the cheats menu: each cheat name on the left and its on or off text on the right. */
 int DrawCheatsMenu(struct CheatsMenu *menu) {
     FontWindow text_window;

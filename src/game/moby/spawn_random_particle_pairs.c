@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 
 typedef struct Gf2540 {
@@ -17,11 +19,6 @@ typedef struct Gparticle {
 extern Gf2540 g_particle_texture_table;
 extern char g_default_effect_vector[] __attribute__((sda));
 
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_below(int);
-extern Gparticle *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 
 /* The size is set once ahead of the loop, so gcse's constant propagation writes it directly
  * into both calls and it is not hoisted into a callee-saved register. */

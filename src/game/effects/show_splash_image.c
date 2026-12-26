@@ -1,20 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 typedef struct { char prefix[20]; int *data; } SplashState;
 extern SplashState g_loader_memory;
 extern int g_vram_display_address[] __attribute__((sda));
 extern int fast_decompress(int, void *);
-extern void FlushCache(int);
-extern void gfx_reset_packet_buffer(void);
 extern long long tex_upload_blocks_return_setup(void *, int, int, int);
-extern void gfx_write_clear_color_packets(void);
-extern void gfx_set_clear_color_packet(int, int, int, int);
-extern void PutDrawBufferSmall(void);
 extern void gfx_queue_second_strip_packet(void);
-extern void SubmitBufferedDmaChain(void);
-extern void gfx_wait_for_dma_status_bits(int);
-extern int gfx_wait_paths_idle(int, int);
 extern int sceGsSyncV(int);
 
 /* Draw the loaded splash image over 65 frames, fading its alpha from 128 to 0. */

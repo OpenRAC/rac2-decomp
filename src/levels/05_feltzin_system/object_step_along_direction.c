@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 #include "structs/moby.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -23,7 +23,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
 extern s32 ref_L05_00416EC0_00(void *, s32, s32 *, s8 *);
 extern s32 ref_L05_00416EC0_01(s8 *, s8 *, f32);

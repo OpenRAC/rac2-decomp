@@ -1,9 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
 /* Round x to a decimal place count: scale = 10^a0, then round(x * scale) / scale.
    -g for the nop pair before div.s. */
-extern int FloatToInt(float x);
 
 float math_round_to_decimal_places(int places, float x)
 {

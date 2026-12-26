@@ -1,7 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 /* func_PAL_L26_003E0168, the PAL copy of func_L26_003DBE18: the same C, where the two tuning
    words are read as ints and scaled to 50 Hz before they go to the halfwords at 0x1E2 and 0x1E4. */
-#include "common.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -35,19 +39,9 @@ extern float g_flying_creature_turn_degrees __attribute__((sda));
 extern int g_flying_creature_value_a __attribute__((sda));
 extern int g_flying_creature_value_b;
 extern float g_hero_l26_origin[4];
-extern float gravity_get_center_distance(char *);
-extern int math_random_int_below(int);
-extern void enemy_spawn_child_parts(char *, char **, int, int);
-extern void moby_set_state(unsigned char *, unsigned char, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern int moby_apply_damage_to_object(void *, void *, int);
 extern void moby_l26_set_group_alert_flag(void *);
 extern int weapon_select_aim_target(void *, int, void *, int, float, float);
-extern void matrix_from_basis_rows(void *, void *);
-extern void gravity_get_up_direction(char *, char *, int);
-extern void group_destroy_attached_parts(char *, char *);
 
 int flying_creature_update_state_pal(Moby *object) {
     FlyingCreatureVars *private = object->pvars;

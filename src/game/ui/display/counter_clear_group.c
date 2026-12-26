@@ -1,6 +1,4 @@
-typedef unsigned int u32;
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* Measured partial layouts; original type and game roles are unknown. */
 

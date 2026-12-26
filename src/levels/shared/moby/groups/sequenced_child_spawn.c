@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/hero.h"
 
 typedef struct {
     int count0;
@@ -15,10 +18,6 @@ typedef struct {
 } Sub;
 
 
-extern int get_ammo(int);
-extern int weapon_spend_ammo(int, int);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void *projectile_spawn_targeted(int a, void *b, int c, char *d, float e, float f, float g, float h);
 extern float g_sequenced_child_offset_table[4][4] __attribute__((sda));
 extern int g_sequenced_child_flag __attribute__((nosda));

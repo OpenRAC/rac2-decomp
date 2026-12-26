@@ -1,8 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 extern int g_ping_pong_counter_a __attribute__((sda));
 extern int g_ping_pong_counter_b __attribute__((sda));
-extern int FastTweenColor(int, int, float);
 
 /* Blends between two values, ping-ponging back and forth over a span of steps with a shared counter. */
 int math_ping_pong_blend_values(int first, int second, int span, int mode, int reset)

@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -15,16 +17,6 @@ typedef struct PrisonGlowMarkerUpdateVars {
     /* 0x14 */ s32 sound;
 } PrisonGlowMarkerUpdateVars;
 
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern float vec_distance_xy(void *, void *);
-extern int FloatToInt(float);
-extern int PlayMobySound(int, int, void *);
-extern void moby_set_state(void *, int, int);
-extern void snd_stop_voice(int);
-extern void moby_set_flag_bit(void *, int);
-extern void moby_mark_table_entry_flagged(int);
-extern SoundVoices g_sound_state;
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
 extern unsigned char *D_L14_001B259C_1[] __attribute__((sda));
 extern unsigned char g_glow_marker_flag NOT_SDA;
@@ -34,7 +26,8 @@ void prison_glow_marker_update_pal(Moby *object)
 {
     float pos[4];
     PrisonGlowMarkerUpdateVars *state = object->pvars;
-    unsigned char *entry, *voice;
+    VoicePoolRow *entry;
+    VoicePoolRow *voice;
     int glow_value, voice_id;
     float distance;
 
@@ -53,17 +46,17 @@ void prison_glow_marker_update_pal(Moby *object)
         state->sound = -1;
     } else if (object->state == 1) {
         voice = VOICE_ROW(state->sound);
-        if (((VoicePoolRow *)voice)->voice.moby != object || !((VoicePoolRow *)voice)->voice.state)
+        if (voice->voice.moby != object || !voice->voice.state)
             state->sound = PlayMobySound(1, 4, object);
         moby_transform_joint_to_world(object, 0, pos);
-        distance = vec_distance_xy((&g_hero.motion), pos);
+        distance = vec_distance_xy((g_hero.motion.pos), pos);
         state->unk_0C = 0;
         if (g_hero.ground_moby == object && g_hero.grounded_frames && distance < 0.5f) {
             moby_set_state(object, 2, -1);
             voice_id = state->sound;
             if (voice_id != -1) {
                 entry = VOICE_ROW(voice_id);
-                if (((VoicePoolRow *)entry)->voice.moby == object && ((VoicePoolRow *)entry)->voice.state)
+                if (entry->voice.moby == object && entry->voice.state)
                     snd_stop_voice(voice_id);
             }
             state->sound = -1;

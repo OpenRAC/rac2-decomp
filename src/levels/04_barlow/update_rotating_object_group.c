@@ -2,7 +2,11 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/animation.h"
 
 
 typedef struct {
@@ -20,22 +24,8 @@ typedef struct {
 
 extern char *g_moby_l04_pool __attribute__((sda));
 extern char g_str_debug_stub_message[];
-extern SoundVoices g_sound_state;
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float moby_get_anim_value(void *);
-extern float FastSin(float);
-extern float IntToFloat(int);
 /* Integer and FP parameters retain their order within each EE argument bank. */
 extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int PlayMobySound(int, int, void *);
-extern void euler_rotation_basis(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
-extern void snd_stop_voice(int);
-extern int fast_dec_word_timer(void *);
 extern void STUB_printf(void *);
 
 /* Turns a ring of four linked objects a quarter turn at a time, pausing between turns and playing a sound while they turn. */
@@ -110,9 +100,9 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
                     *(float *)(part + 0xF8) = FastAddRotations(obj->rot[2], 0.00872664712369442f);
                 FastVecSub(delta, part + 0x10, old_pos);
                 if (vars->selected == i && vars->direction)
-                    mat_combine_and_store(part_vars + 0x20, delta, rot, part + 0xF0);
+                    moby_ride_from_poses(part_vars + 0x20, delta, rot, part + 0xF0);
                 else
-                    mat_combine_and_store(part_vars + 0x20, delta, rot, rot);
+                    moby_ride_from_poses(part_vars + 0x20, delta, rot, rot);
             }
         }
         if (frame == vars->stopFrame) {
@@ -163,7 +153,7 @@ void UpdateRotatingObjectGroup(Moby *moby_ptr)
                 moby_transform_joint_to_world(moby_ptr, i, part_pos);
                 *(VecQuad *)(part + 0x10) = *(VecQuad *)part_pos;
                 FastVecSub(delta, part + 0x10, old_pos);
-                mat_combine_and_store(part_vars + 0x20, delta, part + 0xF0, part + 0xF0);
+                moby_ride_from_poses(part_vars + 0x20, delta, part + 0xF0, part + 0xF0);
             }
         }
         break;

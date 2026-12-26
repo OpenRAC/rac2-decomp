@@ -2,16 +2,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/yeedil_boss.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 typedef struct { char reserved00[0x30]; float point[4]; char reserved40[0x40]; } HeadingReference;
 extern HeadingReference *g_linked_moby_table;
 extern float g_yeedil_side_step_scale __attribute__((sda));
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Works out a spot beside a path point, to the side of the direction toward the hero, for the enemy to walk to. */
 void yeedil_boss_compute_side_step(Moby *object, float *output)

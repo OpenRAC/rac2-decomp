@@ -1,16 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_002E3478 in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections). */
-#include "include_asm.h"
-#include "names.h"
 
-typedef int s32;
 
-typedef unsigned char u8;
 
 extern float *g_sky_shell_heights;
 extern int g_view_matrix[] __attribute__((sda));
 extern float ref_L00_00261DD0_00[];
-extern float FastAddRotations(float a, float b);
 extern void euler_to_matrix_ee(int *a, float *b);
 
 /* Blends the rotation of one view toward its target and passes it on as a transform. */

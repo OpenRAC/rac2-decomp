@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_L00_00387370 is a unit of its own: the 16-byte block the level copies out of
    the object needs the opt-in grouped quadword-copy profile (-frac2-qcopy
@@ -9,8 +11,6 @@
    moves, and the -G8 profile the level's small-data float is read through. */
 
 
-extern void FastVecAdd(void *out, void *target, void *source);
-extern void vec_add_object_direction_scaled(void *target, void *source, float value);
 extern int CollLine(void *out, void *target, int size, void *owner, int mode);
 
 extern float g_projectile_hit_push_scale __attribute__((sda));

@@ -1,10 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 extern char g_cam_follow_matrix[];
-extern void multiply_matrix3x3(char *a, char *b, char *c);
-extern void vec_set_direction_with_complement(char *a, char *b, float f);
-extern void quaternion_to_rotation_basis(char *a, char *b);
 extern float g_camera_roll_scale __attribute__((sda));
 
 /* Rolls the camera by an amount taken from the stick roll value (PAL: scaled for 50 Hz). */
@@ -15,12 +13,6 @@ typedef struct { char pad[16]; } Block16;
 extern char g_camera_offset_vector[] __attribute__((sda));
 extern char g_camera_l00_position[];
 extern char g_camera_euler_angles __attribute__((sda));
-extern void FastVecSub(char *a, char *b, char *c);
-extern void vec_scale_to_length(char *a, char *b, float f);
-extern void euler_rotation_basis(char *a, char *b);
-extern void FastVecCross(char *a, char *b, char *c);
-extern float FastVecLength(char *a);
-extern void math_approach_target_with_braking(char *a, float f1, float f2, float f3, float f4);
 
 /* Turns the camera to follow the player: builds a rotation from the current view and eases it, then folds it into the camera matrix (PAL: 50 Hz easing constants). */
 void cam_update_follow_rotation_pal(char *ease_state, int use_fixed_angle)

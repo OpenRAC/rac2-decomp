@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 typedef struct {
     float pos[4][4];
     int color[4];
@@ -7,15 +9,7 @@ typedef struct {
     long state, texture, flags, blend;
 } StripQuad;
 
-extern long GetEffectTextureDescriptor(int);
 extern void gfx_init_small_sprite_packet_c(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, int, int);
-extern float IntToFloat(int);
 extern float g_joba_beam_uv_step __attribute__((sda));
 extern float g_camera_l11_position[];
 

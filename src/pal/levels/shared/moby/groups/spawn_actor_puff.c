@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/projectile3.h"
 #include "structs/moby.h"
 extern float g_puff_random_min __attribute__((sda));
@@ -10,8 +10,6 @@ extern int g_growing_puff_param_b __attribute__((nosda));
 extern int g_puff_local_word0 __attribute__((nosda));
 extern int g_puff_local_word1 __attribute__((nosda));
 extern char g_zero_l02_vector[];
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
 extern void part_spawn_growing_puff_pal(void *, void *, float, u32, s32, s32);
 
 /* Spawns one projectile puff at the object with a random size and lifetime (PAL: 5/6 lifetime). */

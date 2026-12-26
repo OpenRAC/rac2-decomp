@@ -1,10 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern void FastVecSub(void *, const void *, const void *);
-extern void vec_set_length_xy(void *, const void *, float);
-extern float FastVecDot(const void *, const void *);
-extern float vec_distance_xy(const void *, const void *);
 
 /* Finds the closest point to a given point on a flat line segment, and returns how far away that point is. */
 float math_closest_point_on_segment_2d(float *out, const float *point, const float *start, const float *end) {

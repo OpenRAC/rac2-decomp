@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 #include "structs/moby.h"
 typedef struct {
@@ -11,14 +13,6 @@ extern s32 g_debris2_piece_spread_range[2] __attribute__((sda));
 extern s32 g_debris2_piece_lifetime_a __attribute__((sda));
 extern s32 g_debris2_piece_flags __attribute__((sda));
 extern s32 g_debris2_piece_lifetime_b __attribute__((sda));
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *, int, int);
-extern float math_random_float_range(float, float);
-extern void *moby_get_hit(void *, u32, s32);
-extern int snd_play_from_class_bank(int, int, void *, int);
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, int, int);
 
 /* Breakable debris with a sound: when its effect slot is hit, breaks into pieces, plays a sound and disappears (PAL: 50 Hz speeds). */

@@ -2,6 +2,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 extern float g_beam_particle_spin_min __attribute__((sda));
 extern float g_beam_particle_spin_max __attribute__((sda));
 extern float g_beam_particle_scale_max __attribute__((sda));
@@ -13,12 +15,6 @@ extern int g_beam_particle_duration_max __attribute__((sda));
 extern float g_beam_particle_drift_min __attribute__((sda));
 extern float g_beam_particle_drift_high_a __attribute__((sda));
 extern float g_beam_particle_drift_high_b __attribute__((sda));
-extern char *level_get_slot_body(int, int);
-extern float math_random_angle(void);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern float IntToFloat(int);
 
 /* The pool's measured stride is 112 bytes, including both nine-float arrays. */
 typedef struct {

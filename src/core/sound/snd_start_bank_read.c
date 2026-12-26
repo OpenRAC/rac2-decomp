@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 extern int g_snd_cd_read_active __attribute__((sda));
 extern int g_snd_bank_load_status __attribute__((sda));
@@ -16,13 +18,10 @@ extern long g_snd_cd_read_record[] __attribute__((sda));
 extern int g_bank_rpc_client MACRO_ADDR;
 extern char g_str_snd_busy_message[];
 extern void printf(const void *, ...);
-extern int snd_Pump(void);
-extern void FlushCache(int);
 extern int sif_rpc_is_handle_valid(const void *);
 extern int sceSifCallRpc(const void *, int, int, int *, int, unsigned int *, int, int, int);
 extern int g_bank_rpc_arg_offset MACRO_ADDR;
 extern char g_str_snd_bank_read_start[], g_str_snd_bank_read_busy[];
-extern int snd_CheckLoadInProgress(int);
 /* Starts reading a sound bank from disc and remembers the function to call when it is done. */
 void snd_BankLoadByLoc_CB(int bank, int offset, int callback, long callback_data) {
     g_snd_bank_load_status = 0;

@@ -1,6 +1,8 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 typedef float Row[4];
 typedef struct {
@@ -19,12 +21,6 @@ typedef struct {
 } Root;
 
 extern int g_transform_history_filter_target __attribute__((sda));
-extern void copy_matrix3x4(void *, void *);
-extern void mat_normalize_columns(void *);
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void mat_get_euler_angles(void *, void *);
 extern float mat_measure_difference(Row *, Row *);
 
 /* Saves the latest object transform in a history and, when asked, averages the recent ones (leaving out odd ones) to give a smooth result. */

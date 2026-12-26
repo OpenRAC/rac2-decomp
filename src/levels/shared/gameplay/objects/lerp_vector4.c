@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/math.h"
 
-
-extern float math_lerp_float(float, float, float);
 
 /* Blends each of the four parts of one vector toward another by the given amount. */
 void LerpVector4(f32 *out, const f32 *from, const f32 *to, f32 amount) {

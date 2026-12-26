@@ -1,13 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
-
-extern void VU1_addGSregister(unsigned int reg, unsigned long long value);
+#include "common.h"
+#include "game/render.h"
 
 extern int g_vram_zbuffer_address;
 
 extern short g_screen_adjust_offsets[];
 
-extern void gfx_draw_colored_rectangle(int a, int b, int c, int d, unsigned long e);
 
 /* The argument is a structure: a word at +4 and a double word at +8. */
 /* Draws a screen-sized fade or tint step using the values stored in the given packet. */

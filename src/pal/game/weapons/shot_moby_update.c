@@ -1,6 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "game/render.h"
+#include "game/save.h"
+#include "vector_math.h"
+
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -27,41 +34,19 @@ typedef struct { char *target; int zero; } QueryExclude;
 typedef struct { char *item; } Candidate;
 extern char g_area_hit_targets[];
 extern const QueryParams g_thrown_shot_query_params;
-extern u8 g_item_slot_to_record[];
 extern char g_hero_l00_position[];
-extern SoundVoices g_sound_state;
-extern WeaponRow g_weapon_l00_table[];
 extern int g_thrown_shot_initialized SDATA(D_L00_001B0134);
-extern void vec_transform_or_copy(void *, void *);
-extern void part_steer_effect_direction(int, void *, int);
-extern void FastVecAdd(void *, void *, void *);
-extern s32 snd_set_voice_pitch_bend(int, int);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void vec_clear_128(void *);
-extern void gravity_get_dir_at_object(void *, void *, int);
 extern void part_spawn_hit_sparks_pal(void *, int, int);
 extern int StartAttachedEffect_pal(void *, int, int);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void QueueMobyImpact(void *, void *);
 extern void spark_spawn_targeted_pal(void *, void *, int);
 extern void part_spawn_spark_burst_pal(void *);
 extern void spark_destroy_moby_free_slot(void *);
-extern void snd_stop_voice(int);
 extern void spark_update_targeted_pal(void *);
 extern void glow_ring_update_entries(void *);
-extern void table_clear_entry_flag(int);
-extern void DeleteMoby(void *);
 extern void ref_L00_003CA730_00(void *, void *);
-extern int math_random_int_range(int, int);
 extern int coll_process_hit(void *, int, void *, int, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern int coll_test_point(void *, int, void *, float);
-extern int fast_dec_word_timer(void *);
-extern int PlayMobySound(int, int, void *);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int save_is_record_value(int, int);
-extern char *moby_get_private_value_0(void *);
 extern char *SelectBestTargetInCone(void *, void *, float, float, int *, void *, int, void *,
                            float, float, float, int, void *);
 
@@ -93,7 +78,7 @@ void shot_moby_update_pal(Moby *self)
         n = coll_process_hit(self->position, 0, self, 0, 0.45f);
         for (i = 0; i < n; i++) {
             obj = ((Candidate *)g_area_hit_targets)[i].item;
-            data = moby_get_private_value_0(obj);
+            data = moby_get_target_info(obj);
             if (obj->oclass == MOBY_CLASS_PLASMA_COIL || obj == g_hero.moby
                 || !((s16)obj->flags & MOBY_IS_TARGET))
                 continue;
@@ -143,7 +128,7 @@ void shot_moby_update_pal(Moby *self)
     case 2: {
         char *info;
         if (state->target) {
-            info = moby_get_private_value_0(state->target);
+            info = moby_get_target_info(state->target);
             if (info) {
                 gravity_get_dir_at_object(state->target, temp.v, 1);
                 FastVecScale(temp.v, temp.v, *(float *)(info + 0x10));
@@ -174,7 +159,7 @@ void shot_moby_update_pal(Moby *self)
                 g_thrown_shot_initialized = 1;
                 PlayMobySound(3, 0, self);
             }
-            info = moby_get_private_value_0(state->target);
+            info = moby_get_target_info(state->target);
             if (info) {
                 gravity_get_dir_at_object(state->target, temp.v, 1);
                 FastVecScale(temp.v, temp.v, *(float *)(info + 0x10));
@@ -206,7 +191,7 @@ void shot_moby_update_pal(Moby *self)
     spark_update_targeted_pal(self);
     glow_ring_update_entries(self);
     if (!save_is_record_value(state->unk_40, state->unk_3C)) {
-        table_clear_entry_flag(state->unk_44);
+        effect_slot_free(state->unk_44);
         DeleteMoby(self);
     } else {
         ref_L00_003CA730_00((void *)part_spawn_spark_burst_pal, self);

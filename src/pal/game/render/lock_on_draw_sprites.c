@@ -1,15 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* func_PAL_00317768, the PAL copy of func_00316248: the same C, where the angle step 0.125f
    becomes 0.15f and the callee func_003169D0 is the PAL copy func_PAL_00317EF8. */
 extern float g_lock_on_sprite_angle __attribute__((sda));
 extern char g_emitter_origin[] __attribute__((sda));
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern int FastTweenColor(int, int, float);
 extern void gfx_draw_owner_effect_slots_pal(void *);
-extern void gfx_draw_billboard_quad(char *, int, unsigned int, int, float, float, float);
 
 /* Draws the lock-on launcher's sprites: the effect slots and three pulsing billboards at the emitter (PAL: faster pulse). */
 void lock_on_draw_sprites_pal(void *object)

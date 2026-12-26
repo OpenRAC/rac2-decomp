@@ -1,28 +1,18 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/render.h"
+#include "game/collision.h"
 
 /* Partial views of the reaction state and its owning object. */
 
 extern int moby_pick_random_matching(void *, int, int *, float *, float *, float *, float *,
                          float *, float *, float *);
-extern void anim_start_blended(void *, int, int, int);
-extern void gfx_start_color_fade(void *, void *);
 extern int g_ground_check_inhibit;
-extern float vec_get_vertical_offset(void *, void *, int);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void vec_pack_to_word(void *, void *);
-extern float FastVecDot(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int moby_steer_toward_nearby(void *, void *, void *, float, float, float);
-extern float vec_length_xy(void *);
-extern void vec_set_length_xy(void *, void *, float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
 
 /* Select a reaction animation and initialize its velocity and timers. */
 int ApplyObjectReaction(Moby *object, HitReaction *state, float *vector, int reaction)

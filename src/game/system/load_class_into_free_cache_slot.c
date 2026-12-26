@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "game/render.h"
 
 
 typedef struct Slot { int w; int rest[4]; } Slot;
@@ -8,12 +9,9 @@ typedef struct Table1 { char pad[19264]; Slot slots[48]; } Table1;
 typedef struct Table2 { char pad[52]; int slots[4]; } Table2;
 extern Table1 g_copy_setup_data;
 extern Table2 g_load_slots;
-extern int load_is_class_cached(int);
 extern void load_class_into_cache_slot(int, int);
 
 typedef struct { char pad[20]; int value; char rest[200]; } CacheRecord;
-extern WeaponRow g_weapon_table[];
-extern u8 g_item_slot_to_record[];
 extern short g_sequence_active_flag;
 extern int g_menu_choice_table __attribute__((sda));
 extern int g_current_item_slot __attribute__((sda));

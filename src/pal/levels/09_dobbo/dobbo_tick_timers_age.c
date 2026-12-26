@@ -1,7 +1,6 @@
-#include "names.h"
+#include "common.h"
 /* func_PAL_L09_00408090, the PAL copy of func_L09_004031D8: the same C, where D_L09_001B13C0 is read as
    a word and scaled to 50 Hz, both in the test and in the store to 0x26C. */
-#include "common.h"
 #include "pvars/dobbo_path_enemy.h"
 #include "structs/moby.h"
 

@@ -2,6 +2,8 @@
 #include "pvars/brawler_legs.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 /* func_L02_003DBB70 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -9,15 +11,6 @@
 
 
 extern char *g_moby_l02_pool[] __attribute__((sda));
-extern void vec_add_random_offset(float *, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern void FastVecScale(void *, void *, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int FastTweenColor(int, int, float);
-extern int FloatToInt(float);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 /* Throws bursts of green glitter particles out from a part of the actor,
    drifting outward and upward. */

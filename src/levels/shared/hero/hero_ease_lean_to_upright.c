@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/hero.h"
 extern void hero_update_lean_reference(void);
-extern void hero_rotate_matrix(float, float, float);
 extern float math_approach_with_velocity(float *position, float target, float *velocity,
                           float acceleration, float damping, float limit, int direction);
 /* Eases the hero's lean back toward upright in most states, or runs the full lean update in modes 1 and 2. */

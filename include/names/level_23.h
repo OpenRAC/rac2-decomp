@@ -578,7 +578,7 @@
 #define g_hero_l23_motion_params               D_L23_00260310
 #define g_anim_record_table                    D_L23_00261E90
 #define g_speed_blend_table                    D_L23_00262210
-#define g_item_l23_material_table              D_L23_00266A70
+#define g_weapon_l23_table                     D_L23_00266A70
 #define g_menu_init_callback_data              D_L23_0028B4E0
 #define g_menu_l23_source_entries              D_L23_0028FA20
 #define g_hero_push_scale_table                D_L23_00291A70

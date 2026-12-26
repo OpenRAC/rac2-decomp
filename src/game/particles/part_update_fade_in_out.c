@@ -1,6 +1,7 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 /* The type's own data, at Particle.data. */
 typedef struct {
@@ -12,7 +13,6 @@ typedef struct {
 } FadeInOut;
 
 /* Counts a frame off a 32-bit timer; true when it has run out. */
-extern int fast_dec_word_timer(void *timer);
 extern int g_particle_fade_lifetime __attribute__((sda));
 
 /* Updates a spinning grey particle that fades in over the first quarter of its life and out over the last. */

@@ -1,22 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/siberius_ship.h"
 #include "structs/vector.h"
-extern void copy_matrix_rotation(void *,void *);
-extern void moby_init_child_from_parent(void *,void *);
-extern void euler_rotation_basis(void *,void *);
-extern void transform_vector(void *,void *,void *);
-extern void multiply_matrix3x3(void *,void *,void *);
 extern void func_002A0F48(void *);
-extern void FastVecSub(void *,void *,void *);
-extern void mat_get_euler_angles(void *,void *);
-extern void mat_combine_and_store(void *,void *,void *,void *);
-extern f32 ApproachValue(void *,f32,f32);
-extern void snd_stop_voice(s32);
-extern SoundVoices g_sound_state;
 typedef struct { f32 v[4]; } Vec;
 extern Vec g_ship_attach_offsets_left[2] __attribute__((sda));
 extern Vec g_ship_attach_offsets_right[2] __attribute__((sda));
@@ -28,7 +21,8 @@ void ship_update_attached_parts_pal(Moby *moby)
  f32 matrix[16],old_position[4],old_rotation[4],delta[4],rotation[4];
  SiberiusShipVars *vars=moby->pvars;
  Moby *child;
- u8 *child_vars,*sound_slot;
+ u8 *child_vars;
+ VoicePoolRow *sound_slot;
  s32 i,sound_id,side_index;
  Moby *attachment;
  u8 *created_vars;
@@ -62,7 +56,7 @@ void ship_update_attached_parts_pal(Moby *moby)
    child_vars=child->pvars;
    FastVecSub(delta,child->position,old_position);
    mat_get_euler_angles(child->rot_rows,child->rot);
-   mat_combine_and_store(child_vars+0x20,delta,old_rotation,child->rot);
+   moby_ride_from_poses(child_vars+0x20,delta,old_rotation,child->rot);
   }
  }
  attachment=vars->attachment;
@@ -81,7 +75,7 @@ void ship_update_attached_parts_pal(Moby *moby)
     sound_id=vars->sound_id;
     if(sound_id!=-1) {
      sound_slot=VOICE_ROW(sound_id);
-     if((u8 *)((VoicePoolRow *)sound_slot)->voice.moby==moby && ((VoicePoolRow *)sound_slot)->voice.state) snd_stop_voice(sound_id);
+     if((u8 *)sound_slot->voice.moby==moby && sound_slot->voice.state) snd_stop_voice(sound_id);
     }
     vars->sound_id=-1;
     attachment->in_view=0;

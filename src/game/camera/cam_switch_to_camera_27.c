@@ -1,6 +1,7 @@
 /* KEPT: built with -G8 -frac2-qcopy, because retail keeps the addresses of the 16-byte copies in registers. */
 #include "common.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
 
 /* The parts of a camera and of its definition that this file uses. */
@@ -21,7 +22,6 @@ typedef struct {
     /* 0x1C */ CameraData *data;
 } CameraDefinition;
 
-extern CameraRecord *moby_find_record_by_handle_id(int id);
 extern void cam_switch_active(void *camera, void *target, int unk_mode);
 extern int g_camera_definition_table;
 extern char g_camera_eye_state[];
@@ -30,7 +30,7 @@ extern char g_camera_eye_state[];
 void cam_switch_to_camera_27(VecQuad *first, VecQuad *second, void *user_data)
 {
     VecQuad vectors[4]; /* the caller's two, then the camera's eye and the vector after it */
-    CameraRecord *camera = moby_find_record_by_handle_id(27);
+    CameraRecord *camera = cam_find_record(27);
     CameraDefinition *definitions = (CameraDefinition *)g_camera_definition_table;
     short index = camera->definition;
     CameraData *data = definitions[index].data;

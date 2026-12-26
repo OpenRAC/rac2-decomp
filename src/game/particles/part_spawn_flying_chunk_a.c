@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 
 /* Moby.pvars of the class that is spawned here. */
@@ -19,7 +20,6 @@ typedef struct {
 #define CHUNK_CLASS 3031
 #define DEGREES_PER_SECOND 0.00029088825f /* radians each frame */
 
-extern float math_random_signed_float_range(float low, float high);
 extern void func_002A0F48(Moby *moby);
 
 /* Spawns a flying chunk of half its size that turns 180 to 360 degrees a second, either way. It returns the moby, or 0

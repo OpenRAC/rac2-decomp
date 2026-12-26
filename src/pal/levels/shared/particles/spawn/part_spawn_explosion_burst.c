@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 typedef struct { float f[4]; } BurstVector __attribute__((aligned(16)));
 typedef struct { int values[6]; } BurstPalette;
 typedef struct {
@@ -14,11 +15,6 @@ typedef struct {
 } BurstFlashTemplate;
 extern BurstPalette g_burst_palette_a[], g_burst_palette_b[];
 extern BurstFlashTemplate g_burst_flash_template[] __attribute__((aligned(16)));
-extern void vec_clear_128(void *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int gfx_swap_packed_color_channels(unsigned int, int);
-extern int math_random_int_range(int, int);
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, int, int, float);
 extern void swap_color_channel_words(int *, int *, int *, int);
 extern char *part_spawn_shockwave_ring_pal(char *, char *, char *, float, int,

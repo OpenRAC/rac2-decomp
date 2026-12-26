@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
 
 /* The seven 0x40-byte effect records in the resident hero state. */
@@ -42,8 +43,6 @@ extern VecQuad g_hero_effect_vectors_c[7];
 extern int g_hero_manipulator_ids[7] SDATA(D_L00_001A7E40);
 extern float g_hero_effect_fade_table[12] SDATA(D_L00_001A7E10);
 extern void hero_update_effect_delay_timer(void);
-extern void moby_detach_manipulator(char *, char *);
-extern void AttachManipulator(unsigned char *, unsigned int, unsigned char *);
 
 /* Clamp control rotations and initialize, fade or retire the hero effects. */
 void ClampHeroControlAndUpdateEffects(void)

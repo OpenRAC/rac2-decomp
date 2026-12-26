@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "pvars/mothership.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 /* func_PAL_L23_0041D1A8, the PAL copy of func_L23_00418160: the same surface_point, where both
  * arms of the timer store are scaled to 50 Hz; cross-jumping shares their tail.
@@ -22,14 +25,6 @@ extern int g_gun_trail_effect_a;
 extern char *g_mothership_crowd_mobys[];
 
 
-extern void moby_transform_joint_point(char *, int, char *);
-
-extern void FastVecScale(char *, char *, float);
-
-extern void FastVecAdd(char *, char *, char *);
-
-extern void FastVecSub(char *, char *, char *);
-
 extern int g_boss_part_index __attribute__((sda));
 
 extern int g_gun_state_value_a __attribute__((sda));
@@ -44,9 +39,6 @@ extern short g_gun_shot_param_short_b __attribute__((sda));
 
 extern void mothership_project_point_onto_surface(char *, float);
 
-extern void moby_set_state(char *, int, int);
-
-extern int PlayMobySound(int, int, char *);
 
 extern void *ribbon_trail_create(char *, float, char *, float, char *, float, unsigned char, float,
                                unsigned char, short, short, int, int, int, int, int);
@@ -54,7 +46,7 @@ extern void *ribbon_trail_create(char *, float, char *, float, char *, float, un
 /* Fires a shot from the gun joint toward the next ring target part and starts its ribbon trail. (PAL: 50 Hz timings) */
 void mothership_fire_gun_at_target_pal(Moby *gun_moby) {
     MothershipVars *state = gun_moby->pvars;
-    char *part = g_mothership_crowd_mobys[g_boss_part_index];
+    Moby *part = g_mothership_crowd_mobys[g_boss_part_index];
     char *part_pos;
     float aim_offset[4];
     float joint_pos[4];
@@ -76,15 +68,15 @@ void mothership_fire_gun_at_target_pal(Moby *gun_moby) {
     FastVecScale((char *)aim_offset, (char *)(joint_matrix + 8), -16.0f);
     *(VecQuad *)surface_point = *(VecQuad *)joint_pos;
     mothership_project_point_onto_surface((char *)surface_point, 0.0f);
-    part_pos = part + 0x10;
+    part_pos = part->position;
     FastVecSub((char *)surface_delta, (char *)surface_point, state->aim_start);
     FastVecScale((char *)surface_delta, (char *)surface_delta, 2.2f);
     FastVecAdd((char *)aim_offset, (char *)aim_offset, (char *)surface_delta);
     FastVecAdd((char *)joint_pos, (char *)joint_pos, (char *)aim_offset);
-    if (*(unsigned char *)(part + 0x20) != 2) {
-        *(VecQuad *)(part + 0xC0) = *(VecQuad *)gun_moby->rot_rows;
-        *(VecQuad *)(part + 0xD0) = *(VecQuad *)gun_moby->rot_rows[1];
-        *(VecQuad *)(part + 0xE0) = *(VecQuad *)gun_moby->rot_rows[2];
+    if (part->state != 2) {
+        *(VecQuad *)part->rot_rows = *(VecQuad *)gun_moby->rot_rows;
+        *(VecQuad *)part->rot_rows[1] = *(VecQuad *)gun_moby->rot_rows[1];
+        *(VecQuad *)part->rot_rows[2] = *(VecQuad *)gun_moby->rot_rows[2];
         *(VecQuad *)part_pos = *(VecQuad *)joint_pos;
     }
     FastVecScale(g_gun_aim_offset, gun_moby->rot_rows[2], g_gun_direction_scale);

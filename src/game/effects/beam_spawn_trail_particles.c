@@ -2,6 +2,12 @@
 #include "pvars/decoy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 /* func_00308600 is defined in 00308600-spawn.c. */
 
@@ -12,14 +18,6 @@ typedef struct { s32 f00; u8 p04[8]; s32 f0C; V4 v10; } N;
 typedef struct { u8 p00[0x10]; V4 v10; u8 p20[0x48]; N *f68; u8 p6C[0x54]; V4 vC0; } X;
 extern s32 g_game_time __attribute__((sda));
 extern f32 math_random_angle(void), FastCos(f32), FastSin(f32);
-extern f32 math_random_float_range(f32, f32);
-extern void matrix_mul_vec3(V4 *, V4 *, V4 *);
-extern void FastVecAdd(V4 *, V4 *, V4 *);
-extern void FastVecSub(V4 *, V4 *, V4 *);
-extern void vec_scale_to_length(V4 *, V4 *, f32);
-extern f32 fast_vec_dist(V4 *, V4 *);
-extern s32 math_random_int_below(s32);
-extern u8 *part_spawn_trailing_spark(V4 *, V4 *, s32, s32, s32, s32, f32);
 extern u8 *SpawnSpinningSparkParticle(V4 *, f32, f32, f32, f32, s32, V4 *, u32, s32);
 
 /* Adapted from RAC1 emit_beam_trail_particles (OpenRAC, GPL-3.0). */
@@ -126,16 +124,8 @@ void beam_spawn_trail_particles(X *moby) {
 
 /* func_0030DE88 is defined in 0030DE88-g8.c. */
 
-extern char *moby_get_hit(char *, int, int);
-extern int fast_dec_word_timer(int *);
-extern int PlayMobySound(int, int, char *);
-extern void gfx_start_color_fade(char *, char *);
-extern void vec_add_random_offset(float *, float);
 /* Integer and float arguments have separate register banks. This interleaving
    preserves the measured argument setup order. */
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
-                         float, float, float, float, int, float, int, int, int, int, int);
-extern void gfx_update_color_fade(char *, char *);
 
 /* Checks whether something hit the object. It takes damage from each hit and bursts when its health runs out. */
 void moby_apply_hit_damage(Moby *object)

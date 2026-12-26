@@ -2,11 +2,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/math.h"
 
 
 /* func_L16_002B5EE0 is in L16_002B5EE0-motion.c. */
-
 
 
 /* func_L16_00395858 is in L16_00395858-state.c. */
@@ -14,13 +14,6 @@
 /* func_L16_003959B8 is in L16_003959B8.c. */
 
 extern void vec_transform_by_object_or_given(char *object, void *out, void *table, int a3);
-extern float fast_arc_tan(float a, float b);
-extern float math_fabs(float a);
-extern void vec_scale_to_length(char *dst, char *src, float x);
-extern float FastSin(float a);
-extern float FastCos(float a);
-extern void quaternion_to_rotation_basis(char *a, char *b);
-extern void multiply_matrix3x3(char *a, char *b, char *c);
 
 /* steers the object along the ground normal the terrain query returns */
 /* func_L16_00395C00 uses its dedicated compiler profile. */
@@ -56,8 +49,6 @@ extern char *g_blocker_moby_table[];
 /* func_L16_004051A8 is in L16_004051A8-g8.c. */
 
 
-
-
 /* func_L16_0040BED0 is in L16_0040BED0.c. */
 
 /* func_L16_0040C5F0 is defined in L16_0040C5F0-g8.c. */
@@ -69,7 +60,6 @@ extern char *g_moby_instance_table __attribute__((sda));
 /* Defined in L16_0040C7E8-g8.c. */
 
 /* func_L16_00413850 is in L16_00413850.c. */
-
 
 
 extern char *g_linked_node_state_ptr;

@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw9Vars {
@@ -24,14 +26,6 @@ typedef struct {
 } RenderPacket;
 extern char g_default_vector[] MACRO_ADDR;
 extern char g_scratch_vec_pair[];
-extern int FloatToInt(float);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void VU1_addGSregister(unsigned int, unsigned long long);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void draw_world_quad(char *, int, int);
 
 /* Debug line labels reproduce the measured assembler division padding. */
 /* Draws a stretched square many times along a line, with each copy fainter than the one before. */

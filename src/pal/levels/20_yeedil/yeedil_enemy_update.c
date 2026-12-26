@@ -1,19 +1,16 @@
 #include "common.h"
 #include "pvars/yeedil_enemy.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
-extern void moby_set_state(char *, int, int);
 extern void object_life_timer_update_pal(char *);
 extern void trooper_aim_at_target_pal(char *);
-extern s32 flag_set_first_pending(char *);
 extern void anim_start_blended_pal(char *, s32, s32, s32);
-extern void moby_transform_joint_point(char *, s32, char *);
-extern void vec_scale_to_length(char *, char *, float);
 extern char *projectile_l09_spawn_pal(char *, char *, char *, s32, s32, float, float, float, float);
-extern void FastVecSub(char *, void *, char *);
 extern char *part_spawn_blast_effect_moby_pal(char *, char *, char *, float);
 extern void SetDeathBits_pal(char *, s32, s32);
-extern void DeleteMoby(char *);
 extern int g_hero_vehicle_mode;
 extern int g_level_l20_progress_stage __attribute__((nosda));
 extern int g_frame_l20_counter;

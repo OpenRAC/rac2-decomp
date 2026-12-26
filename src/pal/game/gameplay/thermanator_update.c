@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/ui.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 extern struct {
     char pad0[0x1230];
@@ -18,19 +22,10 @@ extern float game_get_override_value(float);
 extern void CalculateAimedLaunchVelocity_pal(void *, void *, char *, float, float, float, float, char *);
 extern int coll_trace_projectile_to_impact_pal(float *, float *, float *, float *, void *, void *, int *, float);
 extern void moby_set_entry_list_flag_byte(int, int);
-extern float IntToFloat(int);
-extern void stub_empty_10(void);
 extern void stub_empty_11(void);
 extern char *part_spawn_flying_chunk_b_pal(int, void *, void *);
 extern char *part_spawn_flying_chunk_a_pal(int, void *, void *);
-extern int fast_dec_word_timer(void *);
-extern float FastVecLength(void *);
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern int snd_play_from_class_bank(int, int, char *, int);
 extern int gfx_blend_colors_by_cycle(int, int, int, int);
-extern void gauge_popup_show(int, int, int, float);
-extern void gfx_register_overlay_draw_callback(void *, void *);
 extern void moby_update_attached_effect_by_state_pal(char *);
 typedef struct TargetClass {
     char pad0[0x46];

@@ -1,32 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern void FastVecScale(void *, void *, float);
-extern float IntToFloat(int);
-extern int FloatToInt(float value);
+#include "structs/particle.h"
+#include "vector_math.h"
+
 extern unsigned char *g_effect_param_pointer_b;
 extern char g_camera_l00_position[];
 extern char D_L00_001A8F20_1[] __attribute__((sda));
-extern void FastVecSub(char *, char *, char *);
-extern float fast_arc_tan(float, float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern int math_random_int_below(int);
 extern char *part_spawn_spinning_spark_pal(float *, float, float, int, float *, float, float, unsigned, int);
 extern char *part_spawn_cloud_pal(float *, float *, int, int, unsigned, int, float, float, float, float, float);
 extern char g_camera_l00_position[];
-extern void FastVecSub(char *dst, char *src, char *arg);
-extern float fast_arc_tan(float, float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern void FastVecScale(void *, void *, float);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_below(int);
-#include "common.h"
 #include "structs/hero.h"
 
 /* Emit twenty paired particles around a position, optionally adding two final flashes. */
@@ -67,13 +48,13 @@ void part_l00_spawn_spark_burst_3_pal(float *pos, int unused, int extra)
             math_random_float_range(0.1f, 0.5f) * 210000.0f, 500.0f, 1.0f, 0.0f, 1.0f);
     }
     if (extra == 1) {
-        char *last;
+        Particle *last;
         speed = 525000.0f;
         n = math_random_int_below(255);
         last = part_spawn_cloud_pal(pos, (float *)D_L00_001A8F20_1, 4, 127, 0x207080, n, speed, 0.0f, 1.0f, 0.0f, 1.0f);
-        if (last) last[2] = *g_effect_param_pointer_b;
+        if (last) last->texture = *g_effect_param_pointer_b;
         last = part_spawn_cloud_pal(pos, (float *)D_L00_001A8F20_1, 4, 127, 0x207080, (n + 128) & 255, speed, 0.0f, 1.0f, 0.0f, 1.0f);
-        if (last) last[2] = *g_effect_param_pointer_b;
+        if (last) last->texture = *g_effect_param_pointer_b;
     }
 }
 

@@ -1,10 +1,13 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/spark_records.h"
 #include "pvars/wave_line.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/particles.h"
 
 /* func_L00_00412FF8 reads its spawn counters through $gp, and func_L00_004173B0 its
  * spawn configurations, hence -G8. */
@@ -14,21 +17,9 @@ extern int g_lightning_arc_value __attribute__((sda));
 extern unsigned short g_lightning_arc_flags __attribute__((sda));
 extern char g_lightning_arc_point_buffers[];
 extern char g_lightning_arc_state_buffers[];
-extern void euler_rotation_basis(char *dst, char *src);
-extern void FastVecScale(float *dst, char *src, float scale);
-extern void FastVecAdd(char *dst, char *src, float *local);
 extern void wave_line_reset_effect(char *object);
 
-extern void gravity_get_up_direction(void *, void *, int);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_angle(void);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern void vec_scale_to_length(void *, void *, float);
 extern void *part_spawn_spinning_particle(float, void *, void *, int, int, int, int, float, int, int, int);
-extern void *part_spawn_object_relative_particle(void *, void *, void *, void *, int);
 extern char g_spark_burst_particle_def_c __attribute__((sda));
 extern char g_spark_burst_particle_def_a __attribute__((sda));
 extern char g_spark_burst_particle_def_b __attribute__((sda));

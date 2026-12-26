@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawScrollingTwoLayerRibbonVars {
@@ -16,16 +18,8 @@ typedef struct {
     u64 zero, texture, mode, primitive;
 } Ribbon98A;
 
-extern u64 GetEffectTextureDescriptor(int);
 extern void beam_extend_trail_point(void *, int);
 extern void transform_reset_record(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, int, int);
-extern float IntToFloat(int);
 extern char g_camera_l05_position[];
 
 /* Draw two textured strips along the points, scrolling the wider strip's U coordinate. */

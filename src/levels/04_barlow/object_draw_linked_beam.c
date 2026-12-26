@@ -5,18 +5,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/animation.h"
 
-extern int FastDecTimer(void *);
-extern void set_moby_color(void *, int, int, int);
-extern void anim_start_blended(void *, int, int, int);
-extern void gfx_update_color_fade(void *, void *);
-extern void gfx_add_draw_callback_first(void *);
-extern void render_water_grids(void *, int);
 extern char g_water_l04_grid_data[];
 
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
 extern void gfx_draw_tether_beam_red(void *, void *);
 extern void gfx_draw_tether_beam_white(void *, void *);
 
@@ -40,9 +36,6 @@ typedef struct {
     VecQuad position;
     char pad40[0x40];
 } Record2338;
-extern void *memset(void *, int, int);
-extern void raise_kernel_trap(void);
-extern int math_random_int_range(int, int);
 extern char *g_linked_record_table __attribute__((sda));
 
 /* Draws the beam effect from the linked object's attachment point. */
@@ -68,7 +61,7 @@ void object_draw_linked_beam(char *mobyArg)
 }
 
 /* Does the per-frame upkeep of the object and counts up its age, stopping at the maximum. */
-void object_update_age_timer(Moby *moby)
+void barlow_creature_tick_timers(Moby *moby)
 {
     BarlowCreatureVars *vars = moby->pvars;
     u16 age;
@@ -83,7 +76,7 @@ void object_update_age_timer(Moby *moby)
 }
 
 /* Releases the linked object and clears the link to it. */
-void object_release_linked(Moby *moby)
+void barlow_creature_release_target(Moby *moby)
 {
     BarlowCreatureVars *vars = moby->pvars;
 
@@ -100,7 +93,6 @@ void group_run_shared_routine(void)
     render_water_grids(g_water_l04_grid_data, 10);
 }
 
-extern SoundVoices g_sound_state;
 extern s32 func_00342228(void *, s32);
 extern s32 func_00382FF0(s32, s32, void *);
 extern s32 func_0033D168(s32, s32);
@@ -113,7 +105,7 @@ void proximity_loop_sound_update(Moby *moby)
 {
     ProximityLoopVars *vars = moby->pvars;
 
-    if (func_00342228(&g_hero.motion, vars->cuboid) != 0) {
+    if (func_00342228(g_hero.motion.pos, vars->cuboid) != 0) {
         VoicePoolRow *sound = VOICE_ROW(vars->sound_id);
         if ((u8 *)sound->voice.moby != moby || sound->voice.state == VOICE_FREE) {
             vars->sound_id = func_00382FF0(0x17, 4, moby);
@@ -131,7 +123,7 @@ void proximity_loop_sound_update(Moby *moby)
     } else {
         VoicePoolRow *sound = VOICE_ROW(vars->sound_id);
         if ((u8 *)sound->voice.moby == moby && sound->voice.state != VOICE_FREE) {
-            if (func_0030EFA8(moby->position, &g_hero.motion) > 50.0f) {
+            if (func_0030EFA8(moby->position, g_hero.motion.pos) > 50.0f) {
                 s32 soundId = vars->sound_id;
                 if (soundId != -1) {
                     VoicePoolRow *sound = VOICE_ROW(soundId);
@@ -145,7 +137,7 @@ void proximity_loop_sound_update(Moby *moby)
 }
 
 /* Switches the object, and its linked object if it has one, to new states. */
-void object_set_linked_states(Moby *moby, int stateA, int stateB, int arg3, int arg4)
+void barlow_creature_start_paired_anims(Moby *moby, int stateA, int stateB, int arg3, int arg4)
 {
     BarlowCreatureVars *vars = moby->pvars;
 

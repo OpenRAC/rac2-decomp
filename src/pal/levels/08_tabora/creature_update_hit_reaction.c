@@ -2,20 +2,11 @@
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
 extern s32 g_moby_array __attribute__((sda));
-extern f32 math_random_float_range(f32, f32);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecSub(void *, void *, void *);
-extern f32 FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, f32);
 extern void moby_update_ground_probe(char *);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern s32 g_beam_slot_state[];
 extern s32 g_beam_start_light_ids[];
 extern s32 g_beam_end_light_ids[];

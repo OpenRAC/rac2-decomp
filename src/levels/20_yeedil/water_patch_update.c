@@ -2,6 +2,9 @@
 #include "pvars/water_patch.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/moby.h"
 
 /* Counts and masks have unknown owning extents; these GP address views do not
  * give them invented small array bounds. The initializer consumes six masks. */
@@ -17,12 +20,9 @@ typedef struct { int id, offsets[2], size; } WaterHeaderSlot;
 extern WaterHeaderSlot g_water_header_slots[];
 extern void level_start_fixed_effect(void);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern void water_init_object(u8 *);
-extern void water_add_splash_entry(u32, float);
 extern void water_update_controller(char *);
 extern void water_advance_controller_state(u8 *);
 extern void water_update_ripple_patches(u8 *);
-extern void moby_set_flag_bit(void *, int);
 
 typedef struct {
     int count, activeCount;

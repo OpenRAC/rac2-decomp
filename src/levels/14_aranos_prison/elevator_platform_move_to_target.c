@@ -3,16 +3,14 @@
 #include "structs/moby.h"
 #include "pvars/elevator_platform.h"
 #include "structs/vector.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 
 /* The measured table step is 0x80 bytes; count is unspecified. */
 extern char *g_platform_projection_table __attribute__((sda));
-extern SoundVoices g_sound_state;
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern void mat_combine_and_store(void *, void *, void *, void *);
-extern float math_fabs(float);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
 
 /* Slides a platform toward its target height, moves whatever rides on it and keeps its motion sound playing. */
 void elevator_platform_move_to_target(Moby *self) {
@@ -29,7 +27,7 @@ void elevator_platform_move_to_target(Moby *self) {
     scratch.rotation.q = 0;
     scratch.rotation.f[2] = vars->speed;
     scratch.argument.q = (VecQuad)scratch.rotation.q;
-    mat_combine_and_store(&vars->ride, &scratch.argument, self->rot, self->rot);
+    moby_ride_from_poses(&vars->ride, &scratch.argument, self->rot, self->rot);
     if (0.01f < math_fabs(vars->speed)) {
         VoicePoolRow *sound_entry = VOICE_ROW(vars->sound);
         if ((char *)sound_entry->voice.moby != self || sound_entry->voice.state == VOICE_FREE)

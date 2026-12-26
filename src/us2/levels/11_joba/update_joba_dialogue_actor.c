@@ -1,43 +1,20 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/ui.h"
+#include "game/save.h"
+#include "vector_math.h"
+
 #include "pvars/joba_dialogue_actor.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern void moby_reset_matching_effects(void *);
-extern void moby_reset_vars_defaults(void *);
-extern int IsPointInCuboid(void *, int);
 extern void level_apply_index_for_key(int);
-extern int req_push_queue(void *, int);
-extern int req_launch_queued(void *);
-extern int game_is_either_mode_two(void);
-extern void game_set_slowdown_factor(void);
-extern void moby_set_state(void *, int, int);
-extern void help_unlock_entry(int);
-extern int moby_handle_request_slot_state(int);
 extern void value_set_entry_by_index_us2(int, int);
-extern void moby_mark_table_entry_flagged(int);
-extern void level_capture_checkpoint_state(void *, void *);
-extern int MemcardSave(int, int);
-extern void DeleteMoby(void *);
 extern int FastDecTimer(void *);
-extern int fast_dec_word_timer(void *);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern void anim_start_blended(void *, int, int, int);
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float FastVecLength(void *);
-extern float FastAddRotations(float, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float fast_subtract_rotations(float, float);
-extern float vec_length_xy(void *);
-extern void moby_update_eased_node(void *, void *, int, float, float);
-extern unsigned char g_action_flag, g_unlocked_item_flags;
+extern unsigned char g_action_flag, g_cheats;
 extern int g_object_state_flags_e NOT_SDA;
 extern unsigned char g_level_event_flag_c NOT_SDA;
 extern int g_arena_state;
@@ -71,7 +48,7 @@ void UpdateJobaDialogueActor_us2(Moby *moby) {
         }
         break;
     case 1:
-        if (IsPointInCuboid((&g_hero.motion), data->cuboid_index)) {
+        if (IsPointInCuboid((g_hero.motion.pos), data->cuboid_index)) {
             level_apply_index_for_key((int)moby);
             if (req_push_queue(g_request_l11_queue, 0x70)) {
                 req_launch_queued(g_request_l11_queue);
@@ -94,7 +71,7 @@ void UpdateJobaDialogueActor_us2(Moby *moby) {
         break;
     case 3:
         if (g_level_event_flag_c &&
-            IsPointInCuboid((&g_hero.motion), data->cuboid_index)) {
+            IsPointInCuboid((g_hero.motion.pos), data->cuboid_index)) {
             level_apply_index_for_key((int)moby);
             if (req_push_queue(g_request_l11_queue, 0x71)) {
                 req_launch_queued(g_request_l11_queue);
@@ -120,7 +97,7 @@ void UpdateJobaDialogueActor_us2(Moby *moby) {
                 if (moby->mission != MISSION_NONE) {
                     if (!(g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
                         moby_mark_table_entry_flagged(moby->mission);
-                    level_capture_checkpoint_state((&g_hero.motion), (g_hero.motion.rot));
+                    level_capture_checkpoint_state((g_hero.motion.pos), (g_hero.motion.rot));
                 } else {
                     MemcardSave(0, -1);
                 }
@@ -143,7 +120,7 @@ void UpdateJobaDialogueActor_us2(Moby *moby) {
     track = 0;
     if (moby->next_seq == 1) {
         track = 1;
-        if (vec_distance_xy(moby->position, (&g_hero.motion)) < 8.0f &&
+        if (vec_distance_xy(moby->position, (g_hero.motion.pos)) < 8.0f &&
             FastDiffRots(moby->rot[2],
                 fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0],
                               g_hero.motion.body_center[1] - moby->position[1])) < 1.5707964897155762f) {
@@ -189,8 +166,8 @@ void UpdateJobaDialogueActor_us2(Moby *moby) {
         data->unk_068 = angle * 0.6f;
         data->unk_0E8 = angle * 0.4f;
     }
-    if (g_unlocked_item_flags)
+    if (g_cheats)
         data->unk_070 = 2.75f;
     for (i = 0; i < 2; i++)
-        moby_update_eased_node(moby, (unsigned char *)data + i * 0x80, i, speed, 0.3f);
+        joint_turn_update(moby, (unsigned char *)data + i * 0x80, i, speed, 0.3f);
 }

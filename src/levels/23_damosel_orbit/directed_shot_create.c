@@ -3,11 +3,9 @@
 #include "pvars/timed_record.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-#include "include_asm.h"
-
-extern void gravity_get_up_direction(void *, void *, int);
-extern void vec_scale_to_length(float *, float *, float);
-extern void FastVecCross(float *, float *, float *);
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 /* func_L23_0041E418 is defined in L23_0041E418-g8.c (this unit has no $gp access for it). */
 
@@ -64,21 +62,6 @@ char *directed_shot_create(char *pos, char *dir, float *damage) {
 
 /* func_L23_00425AF8 is defined in L23_00425AF8-g8.c. */
 
-extern void FastVecSub(float *, float *, float *);
-
-extern void FastVecCross(float *, float *, float *);
-
-extern void vec_scale_to_length(float *, float *, float);
-
-extern int math_random_int_range(int, int);
-
-extern float FastNormalizeAngle(float);
-
-extern float FastSin(float);
-
-extern void FastVecScale(float *, float *, float);
-
-extern void FastVecAdd(float *, float *, float *);
 
 extern float g_camera_l23_position[];
 

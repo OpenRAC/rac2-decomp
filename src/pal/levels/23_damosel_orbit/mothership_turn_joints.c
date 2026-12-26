@@ -1,10 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 extern char *g_mothership_boss_moby __attribute__((sda));
-extern void AttachManipulator(char *, int, char *);
-extern void build_axis_rotation_quaternion(void *, int, float);
-extern float fast_subtract_rotations(float, float);
 extern float g_joint_turn_speed_a __attribute__((sda));
 extern float g_joint_turn_speed_b __attribute__((sda));
 

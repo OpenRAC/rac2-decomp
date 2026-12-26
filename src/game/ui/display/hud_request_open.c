@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 extern int g_hud_open_request __attribute__((sda));
 
@@ -21,8 +22,6 @@ int hud_is_open_done(void)
 extern void load_register_disc_read_callback(void), gfx_select_packet_buffer_setup(void), InitMemSlots(void);
 extern void gfx_init_view_context(void), UpdateViewContext(void), text_clear_font_queue_buffer(void);
 extern void gfx_reset_packet_buffer(void), part_init_update_table(void), gfx_install_dma_handlers(void), level_grant_starting_items(void);
-extern void FastMemSet(void *, int, int);
-extern void moby_mark_flag_and_append_to_list(int);
 extern int g_vram_texture_base;
 extern int g_vram_cursor[] __attribute__((sda));
 extern int g_vram_frame_base, g_current_map_index, g_mission_menu_depth;

@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/collision.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern int g_hero_vehicle_mode;
 extern float g_pop_target_param_a __attribute__((sda));
@@ -10,9 +13,6 @@ extern void moby_reset_to_idle(char *);
 extern void moby_vanish_with_effect(char *);
 extern void path_follow_pop_on_touch(char *);
 extern void pushable_moby_update_pal(void *, void *, float, float, float, int);
-extern float coll_probe_ground_height_below(char *, int, float);
-extern float math_fabs(float);
-extern int fast_dec_word_timer(int *);
 typedef struct {
     char pad0[0x20];
     float x20;

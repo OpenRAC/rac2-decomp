@@ -1,8 +1,6 @@
-#include "names.h"
+#include "common.h"
 /* func_PAL_L11_004460C0, the PAL copy of func_L11_00440868: the same C with the callee is PAL's
    func_PAL_L11_003F72D0. */
-#include "include_asm.h"
-#include "common.h"
 #include "pvars/joba_arena.h"
 #include "structs/moby.h"
 

@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 /* func_PAL_L17_003C7A80, the PAL copy of func_L17_003C3C50: the same C, where the periods
    D * 60 become the 50 Hz (D * 300 + 2) / 6 and the cooldown 30 becomes 25.
@@ -27,11 +30,8 @@ extern MotionAnchor *g_path_l17_table[];
 /* One macro pointer: a GP load in case 1's delay slots, absolute in case 4. */
 extern char *g_moby_l17_pool MACRO_ADDR;
 extern float g_anchor_move_seconds __attribute__((sda)), g_anchor_delay_seconds __attribute__((sda));
-extern int fast_dec_word_timer(void *);
 extern void platform_place_on_path_by_timer_pal(void *, void *, void *);
 extern int platform_is_point_below(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Moves the object between two anchors when their source mobys are cleared, waiting at
    the far anchor, and stops while a forward or backward probe is blocked. */
@@ -145,5 +145,5 @@ check_clear:
             vars->blocked = 0;
     }
     FastVecSub(&frame.delta, obj->position, &frame.old);
-    mat_combine_and_store((char *)vars + 0x50, &frame.delta, obj->rot, obj->rot);
+    moby_ride_from_poses((char *)vars + 0x50, &frame.delta, obj->rot, obj->rot);
 }

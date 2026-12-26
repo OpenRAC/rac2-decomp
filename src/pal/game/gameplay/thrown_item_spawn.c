@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 typedef struct {
     char pad0[0x30];
@@ -19,8 +19,6 @@ typedef struct {
     int x74;
     int x78;
 } Vars;
-extern void vec_clear_128(void *v);
-extern float math_random_float_range(float lo, float hi);
 extern int g_game_time;
 extern void func_002A0F48(void *moby);
 

@@ -1,13 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern float IntToFloat(int moby);
-extern int fast_bsphere_check(float *moby, float f12);
-extern float math_random_float_range(float lo, float hi);
-extern char *part_spawn_scaling(float *moby, float *a1, int a2, int a3, int t0, int t1, int t2, int t3);
-extern int FloatToInt(float pos);
 
 /* func_L09_003FEA48 is defined in L09_003FEA48-g8.velocity (this unit has no $gp access for it). */
 
@@ -21,7 +19,7 @@ void part_spawn_joint_sparkles_pal(Moby *moby) {
     Vec4 spawn_vel;
     int i;
     int j;
-    char *part;
+    Particle *part;
 
     qcopy(pos.f, moby->position);
     pos.f[3] = 6.0f;
@@ -39,13 +37,12 @@ void part_spawn_joint_sparkles_pal(Moby *moby) {
             else
                 part = part_spawn_scaling(joint_pos.f, velocity.f, 0x77FF0060, 0x00FF0000, 0x11, 300, -100, 1);
             if (part)
-                part[9] = ((moby->draw_dist >> 5) << 4) + FloatToInt(0.0f);
+                part->draw_range = ((moby->draw_dist >> 5) << 4) + FloatToInt(0.0f);
             part = part_spawn_scaling(joint_pos.f, velocity.f, 0x77FFFFFF, 0x00FF0000, 0xA, 100, -100, 1);
             if (part)
-                part[9] = ((moby->draw_dist >> 5) << 4) + FloatToInt(0.0f);
+                part->draw_range = ((moby->draw_dist >> 5) << 4) + FloatToInt(0.0f);
         }
     }
 }
-
 
 

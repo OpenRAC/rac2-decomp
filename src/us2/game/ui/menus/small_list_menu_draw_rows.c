@@ -1,17 +1,15 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
+#include "game/moby.h"
+#include "game/math.h"
 
-extern void widget_set_position(void *, float, float, float, float);
 extern int menu_get_word_c0_us2(void *);
-extern int *widget_get_colors(void *);
 extern float g_small_list_row_spacing __attribute__((sda));
 extern float g_small_list_text_x_offset __attribute__((sda));
 extern int g_menu_input_flags[];
 extern int small_list_menu_get_selected(void *);
-extern int *widget_get_colors(void *);
-extern void sprite_draw(void *);
 extern void option_list_draw_rows_us2(void *);
-extern int math_ping_pong_blend_values(int, int, int, int, int);
 
 /* Draws the rows of a small list menu. */
 void small_list_menu_draw_rows_us2(UiSmallListMenu *self)

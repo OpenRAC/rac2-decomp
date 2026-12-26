@@ -2,14 +2,13 @@
 #include "pvars/siberius_entity_actions.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
-extern int fast_dec_word_timer(char *);
 extern void value_set_and_smooth_pal(char *, char *, int, int, float);
 extern int g_cutscene_l07_active_flag;
 extern void RideMobyBelow(char *);
-extern void group_sync_counter(char *, char *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastAddRotations(float, float);
 extern void enemy_attach_turn_child_parts_pal(char *, char *, int, void *, float);
 
 /* Clear the two resource slots, step the state counter, refresh the object's

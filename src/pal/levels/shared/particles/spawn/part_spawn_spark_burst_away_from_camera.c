@@ -1,14 +1,7 @@
-#include "names.h"
-/* func_PAL_L00_003B7608, the PAL copy of func_L00_003B3C40: the same C, where rename func_002BDCE8 becomes func_PAL_002BE9A8; scale D_L00_001AF904; wrap D_L00_001AF908 / func_00283CE0(angle) (({e}) * 1.2f). */
 #include "common.h"
+#include "vector_math.h"
+/* func_PAL_L00_003B7608, the PAL copy of func_L00_003B3C40: the same C, where rename func_002BDCE8 becomes func_PAL_002BE9A8; scale D_L00_001AF904; wrap D_L00_001AF908 / func_00283CE0(angle) (({e}) * 1.2f). */
 #include "structs/vector.h"
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern float math_random_angle(void);
-extern int math_random_int_below(int);
-extern float IntToFloat(int);
 extern char *part_spawn_spinning_spark_pal(char *, float, float, float, float, int, char *, int, int);
 extern char g_camera_l00_position[];
 extern char g_default_vector[] MACRO_ADDR;

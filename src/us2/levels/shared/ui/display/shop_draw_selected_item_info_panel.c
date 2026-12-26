@@ -1,7 +1,9 @@
 #include "common.h"
 #include "structs/memcard.h"
 #include "structs/weapon_row.h"
-
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 
 
 typedef struct { short field[12]; } TextLayout;
@@ -13,24 +15,15 @@ typedef struct {
     char padding[0xB8];
     ShopEntry entries[0];
 } PurchaseModel;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern int g_menu_call_number __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 extern char g_str_menu_value_format[7];
 extern char g_str_number_plain_format[3];
-extern void *memset(void *, int, unsigned int);
-extern void text_draw_window_medium(TextLayout *, unsigned long long, unsigned char *, int);
 extern int sprintf(char *, char *, ...);
-extern int GetSelectedShopItemPrice(void);
 typedef struct { int price; int pad[3]; unsigned char *name; int pad2[2]; } ShopItem;
 typedef struct { char prefix[0x144]; ShopItem items[0]; } ShopModel;
 extern ShopModel g_purchase_menu_model;
 extern float g_menu_slide_scale __attribute__((sda));
-extern int GetIconFrame(int, int);
-extern void hud_draw_sprite_gradient(int, int, int, int, int, unsigned int *);
-extern char *GetLocalizedString(int);
-extern void text_draw_right_aligned_medium(int, int, unsigned long long, unsigned char *, int);
 
 /* Layouts measured from the selected-item panel. */
 typedef struct { unsigned int word[4]; } PanelColors;
@@ -42,18 +35,12 @@ extern int g_bolt_count __attribute__((sda));
 extern int ref_US2_L00_00378C38_00 __attribute__((sda));
 extern float ref_US2_L00_00378C38_01 __attribute__((sda));
 extern int g_is_pal_video __attribute__((sda));
-extern void text_format_number_with_separators(char *, int);
-extern void text_draw_medium(int, int, unsigned long long, unsigned char *, int);
-extern int text_draw_centered_medium(int, int, unsigned long long, unsigned char *, int);
-extern void text_draw_right_aligned_small(int, int, unsigned long long, unsigned char *, int);
 
 /* Measured from func_002FAE68: the state it steps and the status block it tests. */
 typedef struct { char pad[0x38]; int st; } CardPrompt;
 extern void *g_shop_message_state_labels[];
 extern CardPrompt g_vendor_menu_state;
-extern MemoryCardState g_memcard_state;
 extern int g_special_items_bought_flags __attribute__((sda));
-extern void shop_set_message_text(char *);
 extern void shop_mark_bought_special_items_owned(void);
 
 /* func_US2_L00_00378C38, the v2.00 copy of func_L00_003778F0: the same panel, where the top
@@ -99,8 +86,6 @@ void shop_draw_selected_item_info_panel_us2(void) {
 }
 
 
-
-
 /* Selected-item prompt and panel; the model has 28-byte trailing records. */
 typedef struct {
     char pad00[0x80];
@@ -110,7 +95,6 @@ typedef struct {
     struct { int price; int rest[6]; } cells[0]; /* Variable-length trailing table. */
 } UpgradeModel;
 extern void text_draw_shrunk_to_width_us2(int, int, unsigned long long, unsigned char *, int, int, float);
-extern void hud_draw_sprite(int, int, int, int, int, int);
 
 /* func_US2_L00_00379928, the v2.00 copy of func_L00_00378578: the same panel, with its prompts drawn
  * through func_US2_00280440 at scale 0.7 and moved up when D_001A7B90 is set. */
@@ -226,7 +210,6 @@ typedef struct {
     char padding[0xBC];
     ConfirmRow rows[0];
 } ConfirmModel;
-extern void *memset(void *, int, unsigned int);
 
 /* Draws the confirmation prompt, with another message and layout when the price is affordable. */
 void shop_draw_purchase_affordability_prompt_us2(void) {
@@ -258,8 +241,6 @@ void shop_draw_purchase_affordability_prompt_us2(void) {
         text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x31B4), -1);
     }
 }
-
-
 
 
 /* func_US2_L00_0037A5D0, the v2.00 copy of func_002FAE68: the same state machine, where the

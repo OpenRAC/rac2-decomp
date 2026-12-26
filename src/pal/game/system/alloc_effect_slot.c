@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+
 typedef struct {
     float offset[4];             
     float rotation[4];           
@@ -21,21 +24,13 @@ typedef struct {
 } PoolEffect;
 extern PoolEffect g_pool_effect_slots[3];
 extern char g_emitter_origin[] MACRO_ADDR;
-extern float math_random_float_range(float min, float max);
-extern float math_random_signed_float_range(float min, float max);
-extern void vec_clear_128(void *vector);
-extern char *moby_get_private_value_0(void *object);
-extern void gravity_get_dir_at_object(void *object, void *out, int);
-extern void FastVecScale(void *out, void *vector, float scale);
-extern void FastVecAdd(void *,void *,void *);
 extern int g_slot_play_counters[] MACRO_ADDR;
-extern void FastVecAdd(void *, void *, void *);
 
 /* func_00316248 is in 0030F7B0-g8.c. */
 
 /* Fills the first free effect slot for owner: random angles, speeds and amplitudes, a timer
  * of duration frames, and the object's position as the start (offset when it has a record). */
-void alloc_effect_slot_pal(void *owner, char *object, int duration)
+void alloc_effect_slot_pal(void *owner, Moby *object, int duration)
 {
     PoolEffect *pool = g_pool_effect_slots;
     int i = 0;
@@ -77,13 +72,13 @@ void alloc_effect_slot_pal(void *owner, char *object, int duration)
         effect->object = object;
         effect->expired = 0;
 
-        info = moby_get_private_value_0(object);
+        info = moby_get_target_info(object);
         if (info != 0) {
             gravity_get_dir_at_object(object, displacement, 1);
             FastVecScale(displacement, displacement, *(float *)(info + 0x10));
-            FastVecAdd(effect->position, displacement, object + 16);
+            FastVecAdd(effect->position, displacement, object->position);
         } else {
-            char *source = object + 16;
+            char *source = object->position;
 
             qcopy(effect->position, source);
         }

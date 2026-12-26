@@ -1,6 +1,10 @@
 #include "common.h"
 #include "pvars/hrugis_finish_mission_reward.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/save.h"
+#include "game/hero.h"
 
 /* The owner record keeps its effect slot at +0x270. */
 typedef struct { u8 pad[0x270]; s32 effect; } RewardOwnerState;
@@ -25,13 +29,9 @@ extern u32 g_pad_held_flags;
 extern s32 g_selected_mission_index __attribute__((sda));
 
 extern void func_00373410(s32);
-extern s32 fast_dec_word_timer(void *);
-extern void FadeToBlack(s32);
 extern void level_store_value_pair(s32, void *);
 extern s32 menu_draw_reward_panel(void);
 extern void mission_store_completion_counts(void);
-extern int MemcardSave(s32, s32);
-extern void hero_set_state_value_c(s32);
 extern void hrugis_reset_mission_state(u8 *);
 extern int request_begin_slot(s32, s32, s32, s32, s32);
 
@@ -44,8 +44,8 @@ extern int request_begin_slot(s32, s32, s32, s32, s32);
    test: retail allocates it that way (the test in $v1, the pad word kept in $v0). */
 void hrugis_finish_mission_reward(Moby *obj, s32 kind) {
     HrugisFinishMissionRewardVars *s = obj->pvars;
-    u8 *owner_moby = g_moby_pool_base + s->linked_moby * 256;
-    RewardOwnerState *os = *(RewardOwnerState **)(owner_moby + 0x68);
+    Moby *owner_moby = g_moby_pool_base + s->linked_moby * 256;
+    RewardOwnerState *os = owner_moby->pvars;
     s32 id = os->effect;
     s32 completed_count, reward, tmp, capped;
     u8 multiplier;

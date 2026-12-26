@@ -1,6 +1,5 @@
 /* func_PAL_0032B930, the PAL copy of func_0032A140: the same C, where the 60, 120, 10 and 40 frame
  * counts become 50, 100, 8 and 33 and the 0.0523599 spin step becomes 0.0628319 (x6/5). */
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"

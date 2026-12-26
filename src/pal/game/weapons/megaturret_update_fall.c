@@ -1,11 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern float g_projectile_speed __attribute__((sda));
-extern void FastVecAdd(void *a, void *b, void *c);
-extern void vec_add_object_direction_scaled(void *a, void *b, float c);
 extern int CollLine(void *a, void *b, int c, void *d, int e);
 
 extern float g_object_direction_scale __attribute__((sda));

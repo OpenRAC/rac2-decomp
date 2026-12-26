@@ -1,4 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/particles.h"
 /* func_PAL_L01_003A9CB8, the PAL copy of func_L01_003A6638: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002ABBB8 becomes func_PAL_002AC718; rename func_L01_002BEB90 becomes func_PAL_L01_002BEC60; scale (*(u16 *)(object+0x34) | 0x41); wrap (vertical*maximum-F(state,0x4C)) (({e}) * 1.2f); lit 6 becomes 5; lit 5 becomes 2; rewrap object; rewrap D_L01_001AF878. */
 /* func_PAL_L01_003A9CB8: the update of a moby steered with the stick, by its state byte at +0x20.
  * State 0 copies the yaw at +0x18 to +0x44 and starts animation 1. State 1 turns and moves the
@@ -6,7 +12,6 @@
  * an explosion, damages the mobys in range and starts the timer at +0x40 (state 2). State 2 waits
  * for the timer, then calls func_003355A8 and func_PAL_L01_002BEC60 and deletes the moby, as state 1
  * does when the moby leaves the 2..1021 box. */
-#include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -41,47 +46,22 @@ extern float g_hover_max_step_speed __attribute__((sda));
 extern float g_hover_push_strength __attribute__((sda));
 extern float g_hover_max_angle_degrees __attribute__((sda));
 extern float g_debris_velocity_vector[] MACRO_ADDR;
-extern u8 g_item_slot_to_record[];
-extern PadState g_pad_state;
-extern WeaponRow g_action_table[];
+extern WeaponRow g_weapon_l01_table[];
 extern u8 g_collision_l01_hit[];
 extern u8 g_contact_moby_list[];
 extern int g_hero_misc_flag;
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void hero_get_clamped_stick_tilt(float *,float *);
-extern float FastAddRotations(float,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
 extern void moby_move_with_collision(void *);
-extern float FastVecLength(void *);
 extern void gfx_draw_vehicle_beam(void *,void *);
-extern void euler_to_matrix(void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern float math_fabs(float);
-extern void FastVecScale(void *,void *,float);
 extern int CollLine(void *,void *,int,void *,void *);
-extern float FastVecDot(void *,void *);
-extern float FastArcSin(float);
-extern void copy_matrix_rotation(void *,void *);
-extern void copy_matrix3x4(void *,void *);
-extern void FastVecCross(void *,void *,void *);
-extern void multiply_matrix(void *,void *,void *);
-extern void mat_get_euler_angles(void *,void *);
-extern void matrix_from_basis_rows(void *,void *);
-extern void transform_vector(void *,void *,void *);
 extern s32 func_L00_002EE4D8(void *,void *,float);
 extern void SpawnExplosionEffects_pal(char *owner, void *direction, float *position,
     float radius, float damage, int sparks, int flashes, int smoke,
     float glow, float white, float cutoff, float scale, int sound, float blast,
     int shake, int debris, int quality, unsigned char channels, int flags);
 extern int coll_process_hit(void *,int,void *,void *,float);
-extern void moby_queue_knockback_for_nodes(void *,void *,void *,int,int,int,int,int,float,float,float);
-extern int fast_dec_word_timer(void *);
-extern void cam_set_mode_state(int);
 extern int SetHeroMoveState_pal(int,int);
-extern void DeleteMoby(void *);
-extern void part_queue_ground_shadow(void *,float);
 /* Updates a moby the player steers with the stick: it moves, slides along walls, and explodes on Circle (PAL version). */
 void steered_moby_update_pal(Moby *moby)
 {
@@ -120,7 +100,7 @@ void steered_moby_update_pal(Moby *moby)
 
                 hero_get_clamped_stick_tilt(&horizontal,&vertical);
                 state->unk_18 = state->unk_44 = FastAddRotations(state->unk_44,g_hover_turn_rate_scale*(horizontal*0.0003490659f));
-                maximum = (&g_action_table[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->shot_speed*0.020000001f;
+                maximum = (&g_weapon_l01_table[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->shot_speed*0.020000001f;
                 state->speed += (((vertical*maximum-state->speed)) * 1.2f)*g_hover_vertical_smoothing;
                 speed = state->speed/maximum;
                 moby->anim_speed = speed+speed+horizontal;
@@ -211,7 +191,7 @@ void steered_moby_update_pal(Moby *moby)
                 SpawnExplosionEffects_pal((char *)moby,velocity,explosion_at,0.0f,0.0f,sparks,flashes,smoke,4.0f,2.0f,0.0f,1.0f,1,20.0f,1,1,-1,0,0x810001);
                 count = coll_process_hit(moby->position,sphere_flags,moby,sphere_hit,g_hover_collision_radius);
                 *(VecQuad *)center = *(VecQuad *)moby->position;
-                moby_queue_knockback_for_nodes(moby,center,g_contact_moby_list,count,spared,0x830000,3,2,(&g_action_table[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->damage,1.0f,1.0f);
+                moby_queue_knockback_for_nodes(moby,center,g_contact_moby_list,count,spared,0x830000,3,2,(&g_weapon_l01_table[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->damage,1.0f,1.0f);
                 state->timer = (((int)(g_hover_state_flags) * 5 + 2) / 6);
                 moby->collision = 0;
                 moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;

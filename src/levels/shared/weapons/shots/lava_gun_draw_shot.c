@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/lava_gun.h"
+#include "game/render.h"
 
-extern void VU1_addGSregister(unsigned int reg, unsigned long value);
 extern void DrawPositionRingTrail(char *, unsigned int, int, float);
 extern void lava_gun_draw_glow_sprite(char *, void *, unsigned int, float);
 extern void DrawEffectSlots(char *);

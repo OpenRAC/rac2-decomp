@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
+#include "game/render.h"
 
-extern void DrawItemGrid(int *);
 extern char g_selection_menu_rows[];
 extern int g_item_grid_build_fourth_desc_a __attribute__((sda));
 extern int g_item_grid_build_fourth_desc_b __attribute__((sda));
@@ -89,8 +90,6 @@ extern void gadget_screen_move_pair_pal(char *, int);
 extern void gadget_screen_move_column(char *, int);
 extern int g_menu_input_flags __attribute__((section(".data")));
 extern int math_ping_pong_blend_values_pal(int,int,int,int,int);
-extern int *widget_get_colors(void *);
-extern void widget_set_position(void *,float,float,float,float);
 extern int ref_L00_00345F70_00 __attribute__((sda));
 typedef struct {float x,y;} LayoutPair;
 extern LayoutPair g_selection_menu_title_offset __attribute__((section(".data")));

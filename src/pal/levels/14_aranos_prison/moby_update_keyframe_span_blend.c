@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pvars/keyed_group.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* func_PAL_L14_003E92D8, the PAL copy of func_L14_003E4EA0: the same C, where both ends of the
    span are key positions scaled to 50 Hz and the current position stays unscaled. A unit of its
@@ -18,7 +19,6 @@ extern float g_keyframe_blend_bias_a __attribute__((sda));
 extern float g_keyframe_blend_bias_b __attribute__((sda));
 extern float g_keyframe_blend_scale_a __attribute__((sda));
 extern float g_keyframe_blend_scale_b __attribute__((sda));
-extern float math_fabs(float);
 
 /* Blends the keyframe span of a group moby: works out how far the current position is between two keys and stores two blend values in the linked moby (PAL: keys scaled to 50 Hz). */
 void moby_update_keyframe_span_blend_pal(Moby *moby)

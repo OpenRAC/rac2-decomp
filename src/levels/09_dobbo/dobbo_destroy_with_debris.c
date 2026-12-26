@@ -2,16 +2,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/particles.h"
 
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void SetDeathBits(char *, int, int);
-extern int PlayMobySound(int, int,char*);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void part_spawn_explosion_with_sparks(char *, void *, int,float, float);
 extern void part_spawn_masked_debris(char *, int, float *,unsigned char,float, float,float, float);
-extern void DeleteMoby(void *);
 
 /* Blows the object up: plays a sound, throws pieces away from the hero and removes the object. */
 void dobbo_destroy_with_debris(Moby *object)

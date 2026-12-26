@@ -1,6 +1,5 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
 #include "enums/item_id.h"
 /* func_PAL_L00_002CB6A8, the PAL copy of func_L00_002CB2D8. */
 

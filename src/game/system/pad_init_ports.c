@@ -12,7 +12,6 @@ typedef struct {
     int f19C;
 } State;
 
-extern PadState g_pad_state;
 extern State g_pad_device_state;
 extern int g_pad_port_request_block[2] __attribute__((sda));
 

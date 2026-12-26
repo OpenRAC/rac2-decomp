@@ -2,22 +2,17 @@
 #include "pvars/siberius_group_entity.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 
 extern void group_entity_base_update(void *);
-extern void moby_set_state(void *, int, int);
-extern int flag_set_first_pending(void *);
-extern void anim_start_blended(void *, int, int, int);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
 extern float entity_move_to_tracked_height(void *,void *,float,float);
-extern float math_random_signed_float_range(float,float);
 extern int coll_sweep_from_object(void *,void *,float,float,float,int,int,int,int);
-extern float FastVecLength(void *);
 extern void vec_clamp_length(void *,float);
 extern void entity_spawn_particle_pair(void *);
 extern float math_step_value_toward_target(void *,float,void *,float,float,float);
-extern void vec_scale_to_length(void *,void *,float);
 extern void entity_tick_timers(void *);
 extern float g_group_entity_accel_param __attribute__((sda));
 extern float g_group_entity_speed_param __attribute__((sda));

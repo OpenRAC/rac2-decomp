@@ -21,7 +21,7 @@ void platform_move_along_path_by_timer(Moby *moby, int *path, float duration) {
     int index;
     float delta[4];
     if (vars->cuboid != -1 && vars->needs_hero == 1 &&
-        func_003221C8(&g_hero.motion, vars->cuboid) &&
+        func_003221C8(g_hero.motion.pos, vars->cuboid) &&
         g_hero.motion.pos[2] <= moby->position[2] + 0.05f &&
         func_002EF0B0(moby->position, g_linked_moby_base + vars->cuboid * 128 + 0x30) <= g_platform_path_reach_dist) {
         vars->phase -= 1.0f;

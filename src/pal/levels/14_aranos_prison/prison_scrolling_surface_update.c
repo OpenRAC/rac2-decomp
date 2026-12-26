@@ -1,24 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+
 #include "structs/voice.h"
 #include "structs/moby.h"
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_range(int, int);
-extern int flag_set_first_pending(void *);
-extern void snd_stop_voice(int);
-extern SoundVoices g_sound_state;
 extern void gfx_draw_scrolling_surface_quad(void *);
 extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
-extern int fast_dec_word_timer(void *);
-extern int flag_set_first_pending(void *);
-extern void moby_set_state(void *, int, int);
-extern int fast_dec_word_timer(void *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_range(int, int);
-extern int flag_set_first_pending(void *);
-extern void snd_stop_voice(int);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void gfx_draw_scrolling_surface_quad(void *);
 

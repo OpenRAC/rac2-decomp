@@ -2,6 +2,12 @@
 #include "structs/weapon_row.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/animation.h"
 typedef struct { u8 pad00[0xC]; u8 rank; } MobyClass;
 typedef struct { u8 pad00[0x24]; MobyClass *cls; u8 pad28[0x54]; s16 visible; } SlotMoby;
 typedef struct { u8 pad00[0x34]; int dirty; } Panel;
@@ -36,27 +42,13 @@ typedef struct {
     u8 diving;
 } HeroState;
 extern u8 g_hero[];
-extern PadState g_pad_state;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern int g_menu_choice_table[] __attribute__((sda));
 extern u8 g_movie_seen_flags[] __attribute__((sda));
 extern u8 g_player_stats[] __attribute__((sda));
 extern u8 g_status_flag_b[] __attribute__((sda));
 extern void synthenoid_spawn_or_kilonoid(Vec4 *, int);
-extern int weapon_spend_ammo(int, int);
 extern unsigned char *CreateTrailOwnerMoby(int);
-extern int PadPressedWithin(u32, int, int *);
-extern int hero_is_action_allowed(void);
-extern int hero_is_in_special_kind_or_mode(void);
-extern int fast_dec_byte_timer(void *);
-extern int load_is_class_cached(int);
-extern void LoadClassIntoFreeCacheSlot(int);
-extern void hero_clear_slot_records(void);
-extern int math_random_int_range(int, int);
 extern void hero_start_timed_state_for_mode(int);
-extern void cancel_hero_item_animation(void);
-extern void anim_start_blended(void *, int, int, int);
 
 
 /* Applies the hero's pending item request for equipment slot SLOT. */

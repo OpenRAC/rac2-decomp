@@ -1,16 +1,15 @@
-#include "names.h"
+#include "common.h"
 #include "structs/moby.h"
+#include "game/hero.h"
 /* func_L18_002C4000 (496 bytes, 3 places: levels 18, 19 and 20), in its own unit for the hero
  * union view: the hero's fixed-address fields are read through one based register. The last
  * beqz (the % 6 test) reaches the epilogue's ld $s0 through the division-guard barrier on
  * reorg's redundant-insn search (docs/build/compiler-notes.md, "a division guard ends the
  * redundant-insn search"). */
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern u32 g_pad_pressed_flags;
 extern s32 g_hero_frozen_flag MACRO_ADDR;
-extern void set_hero_animation(s32, s32, float);
 extern u8 *shooter_fire_shot(u8 *, s32);
 /* Handles the player grabbing and letting go of a held object, and triggers its pickup effect. */
 void hero_update_held_grab(void)

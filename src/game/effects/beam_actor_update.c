@@ -1,7 +1,11 @@
-#include "include_asm.h"
+#include "common.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 /* func_0030C440: the resident copy of func_L00_00396288 (beam actor), over the boot's own
    light table, matrix and flags. */
-#include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -24,18 +28,10 @@ typedef struct { float color[4]; float pos[3]; float radius; } Light;
 extern Light g_dynamic_lights[];
 extern int g_beam_reset_flag __attribute__((sda));
 extern int gfx_add_point_light(void *, int, float, float);
-extern int fast_dec_word_timer(void *);
-extern void beam_draw_ribbons_level(void *);
-extern void stub_empty_10(void);
 extern void SpawnEffectBurst(void *, int);
 extern void gfx_free_point_light(int), matrix_mul_vec3(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *), InitializeBoltPointChain(void *), beam_update_chain_points(void *);
 extern void stub_empty_11(void);
-extern void gfx_register_overlay_draw_callback(void *, void *);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
-extern float IntToFloat(int);
 /* Maintains the beam's endpoint, light fade and looping sound state. */
 void beam_actor_update(Moby *actor) {
     Vec4 offset;

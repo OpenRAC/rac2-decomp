@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 extern int g_scene_sequence_id __attribute__((sda));
 extern int g_scene_sequence_end_state;
 typedef struct {

@@ -4,6 +4,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/camera.h"
 
 /* The one body of L08_003D3928.c whose retail bytes reach 8_tabora's data through $gp:
    a store in ordinary flow, which only the small-data profile (-G8, from this file's
@@ -50,13 +54,7 @@ extern float g_lock_on_marker_x8 __attribute__((sda));
 extern VecQuad g_hero_position_vec;
 extern s32 g_lock_on_state MACRO_ADDR;
 
-extern void *memset(void *, int, unsigned int);
-extern int IsPointInCuboid(void *, int);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
 extern L08Marker *cam_alloc_override_slot_pal(int);
-extern void cam_end_override(void *);
 
 static __inline__ void CopyTarget(L08Target *dst, L08Target *src)
 {

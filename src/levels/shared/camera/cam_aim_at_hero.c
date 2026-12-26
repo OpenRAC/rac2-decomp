@@ -1,16 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern float FastArcSin(float);
-extern float math_step_spring_damper_stored(char *, float, float, float, float, float);
-extern void FastVecCross(void *, void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern char g_cam_aim_up_axis[];
 
 /* Turns the camera smoothly to look at the hero's position, then rebuilds the camera's other two direction vectors. */

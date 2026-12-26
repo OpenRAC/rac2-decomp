@@ -2,6 +2,11 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/math.h"
 
 /* Measured prefixes of the hit packet, material entry and selector. */
 typedef struct {
@@ -33,14 +38,10 @@ typedef struct {
 
 
 extern EffectAngles g_effect_angles;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern int g_effect_moby_count __attribute__((sda));
 extern char *spark_move_projectile(Moby *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
 
-extern void QueueMobyImpact(void *, void *);
 extern int StartAttachedEffect(void *, int, int);
 /* The integer and FP register banks retain their own argument order. */
 extern char *SelectBestTargetInCone(void *, float, void *, float, float, float, void *,
@@ -48,19 +49,10 @@ extern char *SelectBestTargetInCone(void *, float, void *, float, float, float, 
 extern int pair_is_owner_key_free(void *, void *);
 extern void KeyOwnerTableInsert(void *, void *, int);
 extern void spark_spawn_orbiting_record(void *, void *, int);
-extern int PlayMobySound(int, int, void *);
-extern int fast_dec_word_timer(void *);
-extern float IntToFloat(int);
-extern float math_random_float_range(float, float);
-extern void vec_clear_128(void *);
 extern void *part_spawn_ground_effect(void *, float, float, int, unsigned int, int, int,
                           void *, float, int);
-extern void moby_get_facing_direction(void *, void *);
 extern void part_l00_spawn_spark_burst_2(void *, void *, int, int);
-extern void table_clear_entry_flag(int);
 extern void pair_clear_owner_key_entries(void *);
-extern void gfx_free_point_light(int);
-extern void DeleteMoby(void *);
 extern void effect_update_spark_slots(void *);
 extern void spark_update_orbit(void *);
 extern void ref_L00_003BAC30_00(void *, Moby *);
@@ -136,7 +128,7 @@ void UpdateMovingEffectState(Moby *self)
             moby_get_facing_direction(self->position, &packet);
             part_l00_spawn_spark_burst_2(self->position, &packet, 6, 0x72FF);
             part_l00_spawn_spark_burst_2(self->position, &packet, 6, 0xFF0000);
-            table_clear_entry_flag(state->f50);
+            effect_slot_free(state->f50);
             pair_clear_owner_key_entries(self);
             light_handle = state->light_index;
             g_effect_moby_count--;

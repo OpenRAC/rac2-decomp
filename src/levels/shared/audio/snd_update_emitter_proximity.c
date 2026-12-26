@@ -1,13 +1,10 @@
 #include "common.h"
 #include "structs/voice.h"
-extern SoundVoices g_sound_state;
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
 extern char g_camera_l00_position[];
 extern char *g_slot_table __attribute__((section(".sdata")));
-extern float fast_vec_dist(char *, char *);
-extern int fast_dec_word_timer(int *);
-extern int snd_start_from_table_entry(int, int, char *, int);
-extern int math_random_int_below(int);
-extern void snd_stop_voice(int);
 /* Starts a looping sound when the hero comes near this sound emitter and stops it when the hero moves away. */
 void snd_update_emitter_proximity(char *emitter) {
     int *state = *(int **)(emitter + 8);

@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/save.h"
+#include "game/audio.h"
 /* func_PAL_L01_0037B73C, the PAL copy of func_L00_00383B90 (src/levels/shared/system/goal_controller_update.c):
  * the same C, where the step 0.13333334f becomes 0.16000001f, the angle -0.052359886f becomes
  * -0.062831864f, the score timer 240 becomes 200, the PAL callees take their func_PAL_ names, and both
@@ -8,7 +10,6 @@
  * initial value that makes timer outlive the block for cse, keep the copy into old alive until
  * local-alloc ties the two, so the copy leaves no instruction and timer is allocated first.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef struct { Vec4f rows[4]; } __attribute__((aligned(16))) ControllerMatrix;
@@ -39,7 +40,6 @@ extern char g_default_vector[] MACRO_ADDR;
 extern ControllerContact g_collision_result;
 extern ControllerCamera g_camera_l00_position;
 extern int request_begin_slot(int,int,int,int,unsigned char *);
-extern int request_end_slot(int,int);
 extern int sheep_board_create_objects(char *);
 extern void set_identity_rotation_rows(void *),moby_set_state(void *,int,int);
 extern void DrawThreeObjectCounters(void *);
@@ -55,7 +55,6 @@ extern void vec_transform_by_object_or_given(void *,void *,void *,void *);
 extern void moby_queue_hit(char *,int,int,void *,void *,float);
 extern void DeleteMoby(void *),func_002A0F48(void *);
 extern void part_spawn_goal_score_pal(void *,void *);
-extern int PlayMobySound(int,int,void *);
 extern float FastAddRotations(float,float),math_fabs(float);
 extern void matrix_from_basis_rows(void *,void *),matrix_mul_vec3(void *,void *,void *);
 

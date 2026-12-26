@@ -1,34 +1,16 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 /* func_PAL_L00_003FE110, the PAL copy of func_L00_003F9A30: the same C, with its timers and
  * per-frame rates scaled to 50 Hz and each spark id local to its own loop. */
-#include "common.h"
 #include "structs/vector.h"
 
-extern void vec_transform_or_copy(void *, void *);
 extern void cam_update_screen_fade_pal(void);
-extern float FastAddRotations(float, float);
 extern int FastDecTimer(void *);
-extern int fast_dec_word_timer(void *);
-extern void DeleteMoby(void *);
 extern void gfx_register_final_draw_callback(void *, void *);
 extern void draw_moby_glow_sprites_pal(void);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_angle(void);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void FastVecScale(void *, void *, float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern void vec_add_transformed_or_copy(void *, void *, void *);
-extern void *part_spawn_trail_2(void *, void *, int, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void *part_spawn_spinning_particle(void *, void *, unsigned, unsigned, float, int, int, int, int, int, float);
 extern char *SpawnSpinningSparkParticle(float, float, void *, int, void *, unsigned, int, float, float);
 extern char g_default_vector[] __attribute__((sda));

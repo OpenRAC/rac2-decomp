@@ -1,6 +1,7 @@
-#include "names.h"
-/* func_PAL_L00_002B9508, the PAL copy of func_L00_002B9598: the same C, where rename-macro func_L00_002B4458 becomes func_PAL_L00_002B4380; lit 0.2f becomes 0.28800002f; rename func_00282CC0_3 becomes func_00282CC0; rename func_00282C88_5 becomes func_00282C88; rename func_00282E20_3 becomes func_00282E20; rename func_00282CF0_3 becomes func_00282CF0; rename func_00283248_5 becomes func_00283248; rename func_00282D30_4 becomes func_00282D30. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/hero.h"
+/* func_PAL_L00_002B9508, the PAL copy of func_L00_002B9598: the same C, where rename-macro func_L00_002B4458 becomes func_PAL_L00_002B4380; lit 0.2f becomes 0.28800002f; rename func_00282CC0_3 becomes func_00282CC0; rename func_00282C88_5 becomes func_00282C88; rename func_00282E20_3 becomes func_00282E20; rename func_00282CF0_3 becomes func_00282CF0; rename func_00283248_5 becomes func_00283248; rename func_00282D30_4 becomes func_00282D30. */
 #include "structs/hero.h"
 #include "structs/vector.h"
 
@@ -8,11 +9,6 @@
 #define RAC2_T_TI_F41EB487E
 #endif
 
-extern void FastVecScale(void *a, void *b, float value);
-
-extern void FastVecSub(void *a, void *b, void *c);
-
-extern void FastVecAdd(void *a, void *b, void *c);
 
 #ifndef RAC2_T_VEC4_F41EB487E
 #define RAC2_T_VEC4_F41EB487E
@@ -22,12 +18,6 @@ extern void FastVecAdd(void *a, void *b, void *c);
 #define RAC2_T_RESIDENTSTATE_F41EB487E
 #endif
 
-
-extern void vec_clear_128(void *a);
-
-extern float fast_arc_tan(float a, float b);
-
-extern float vec_length_xy(void *p);
 
 typedef struct {
     u8 pad0[0x88];
@@ -64,16 +54,7 @@ typedef struct {
     u8 pad2298[0x220];
     float f24b8;
 } State9598;
-extern void hero_resolve_stick_direction(int, float);
-extern void hero_steer_heading(int, float, float, float);
-extern void hero_build_move_impulse(float, float);
 extern void ref_L00_002B9598_0(int);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastVecDot(void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float math_fabs(float);
 extern int g_hero_state_flags;
 
 /* initialises three 16-byte records, folds a resident 32-byte quad into the first of them, then for the stored mode 2 runs a four-argument fallback and for mode 1 with a short or low field re-copies the resident quad; finally scales and copies the two remaining records through three more calls */
@@ -153,7 +134,6 @@ void hero_steer_reference_point_pal(void)
 }
 
 /* The resident block the slot table lives in, and the two vector helpers. */
-extern float fast_arc_tan(float a, float b);
 
 /* Transform the direction into resident space and return its selected angle delta. */
 /* The resident id this forwards, and the helper it calls. */
@@ -172,7 +152,6 @@ extern float fast_arc_tan(float a, float b);
 
 
 /* The level vector at +0x150 of the block func_L00_002BA410 queries. */
-extern void vec_clear_128(void *m);
 /* Once per hero state, set up the object at resident +0x1220 (the special case uses a stored angle
    and the level vector at +0x150 of the block func_L00_002BA410 queries, otherwise the unit scale
    and the parent transform) and pass the composed transform to the object at +0xF0.

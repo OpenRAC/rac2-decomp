@@ -1,6 +1,11 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/collision.h"
 
 /* func_PAL_L20_002B9270, the PAL copy of func_L20_002B93E0: the same C, where the resident
    counter is scaled to 50 Hz at each use, every read of it goes through $gp, the 0xB5
@@ -25,19 +30,11 @@ extern s32 FastDecTimer(s32);
 extern s32 hero_l20_set_move_state_pal(s32, s32);
 extern s32 subtitle_request_voice_line_pal(s32, s32);
 extern void hero_l20_decide_state_transition(void);
-extern void RebuildRegionObjectMembership(void);
 extern void UpdateDelayedSounds_pal(void);
-extern void attachment_update_all(void);
-extern void hero_update_moby_from_hero(void);
-extern void gfx_fade_screen_effect(void);
-extern void ApplyHeroAxisScales(void);
 extern void UpdateHeroGlowAndExtraManipulators_pal(void);
 extern void UpdateHeroJointEffect_pal(void);
 extern void hero_update_held_object_pal(void);
-extern int PlayMobySound(void *, void *, void *);
-extern void coll_clear_map_bits_around_pos(void *);
 extern s32 receiver_bot_start_sequence(s32);
-extern void UpdateHeroMobyProbedHeightBounds(void);
 extern void func_002A677C(s32);
 
 /* The hero's per-frame update: the state-1 fixups, then in state 4 (outside cutscenes, not
@@ -112,13 +109,13 @@ void hero_l20_update_frame_pal(void)
     }
     {
         char *pos = &g_hero.motion;
-        char *hero_base;
+        Hero *hero_base;
 
         coll_clear_map_bits_around_pos(pos);
         hero_base = pos - 0x80;
-        if (*(u8 *)(hero_base + 0x22B4) == 4 && g_hero_hazard_flag == 0 && *(s16 *)(hero_base + 0x1E0) == 0 &&
-            *(int *)(hero_base + 0x2294) != 0x6F)
-            receiver_bot_start_sequence(*(int *)(hero_base + 0x2290));
+        if (hero_base->vehicle_mode == 4 && g_hero_hazard_flag == 0 && hero_base->move_lock_timer == 0 &&
+            hero_base->state.current != HERO_STATE_STAND_STILL)
+            receiver_bot_start_sequence(((int)hero_base->moby));
     }
     UpdateHeroMobyProbedHeightBounds();
     hero = &g_hero;

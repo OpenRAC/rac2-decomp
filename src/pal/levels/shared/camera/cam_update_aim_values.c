@@ -1,8 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/vehicle_handle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/math.h"
+#include "vector_math.h"
 extern s32 g_saved_float_hold_active __attribute__((sda));
 extern f32 g_saved_float_hold_value __attribute__((sda));
 extern f32 g_saved_hold_float __attribute__((nosda));
@@ -21,9 +22,6 @@ extern void follow_camera_set_lateral_spring(f32, f32);
 extern void follow_camera_set_up_spring(f32, f32);
 extern void follow_camera_no_pull_back(void);
 extern void follow_camera_start_slide(void);
-extern s32 IsPointInCuboid(void *, s32);
-extern f32 IntToFloat(s32);
-extern f32 math_ease_out_quad(f32);
 extern s32 g_current_map_index;
 
 /* Flags the level's object, feeds the camera its aim values and advances the
@@ -41,7 +39,7 @@ void cam_update_aim_values_pal(s32 *counter, Moby *moby) {
     follow_camera_set_distance(0, g_aim_camera_distance_near, g_aim_camera_distance_far);
 
     if (owner->cuboid_index >= 0 &&
-        IsPointInCuboid(&g_hero.motion, owner->cuboid_index) != 0) {
+        IsPointInCuboid(g_hero.motion.pos, owner->cuboid_index) != 0) {
         follow_camera_set_auto_pitch(0.52359885f);
     }
 

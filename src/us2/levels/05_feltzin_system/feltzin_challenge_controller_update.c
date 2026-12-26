@@ -4,6 +4,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/camera.h"
 
 typedef struct {
     int id, pad4[4], count, pad18[3], enabled, pad28, pending;
@@ -35,15 +39,11 @@ extern char *g_feltzin_target_mobys[] __attribute__((sda));
 extern void hero_set_state_value_a(int), hero_set_state_value_b(int), level_select_random_object(void);
 extern void level_store_pair_with_increment(int, int), moby_set_flag_bit(void *, int);
 extern int hero_l00_set_move_state_us2(int, int);
-extern void hero_set_state_value_c(int);
 extern int LockedEntryMenuInput_us2(void);
-extern void ship_save_transform_state(void);
 extern int subtitle_request_voice_line_us2(int, int);
-extern int fast_dec_word_timer(void *);
 extern void feltzin_mission_one_update_us2(void *), feltzin_mission_two_update_us2(void *);
 extern void feltzin_mission_three_update_us2(void *), UpdateFeltzinGateCourse_us2(void *);
 extern void level_store_value_pair_us2(int, void *);
-extern int cam_is_mode_active(void);
 extern void feltzin_challenge_reset_free_records(void), feltzin_challenge_shutdown_us2(void);
 extern s32 DrawFeltzinCombatHud_us2(void);
 extern int feltzin_target_damage(char *, int);

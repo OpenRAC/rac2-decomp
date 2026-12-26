@@ -1,11 +1,15 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/math.h"
+#include "game/render.h"
 /* func_0028D1E8 (3,056 bytes, 28 places): the radial weapon-select panel. Own unit:
  * -O2 -G8 -ffunction-sections -frac2-cse2-keep-const-vars -frac2-sched-barrier-anti
  * (config/cflags.txt; docs/build/compiler-notes.md). b1/b2 keep their own 0x8710 copies in
  * $s1/$s2 as retail, and the draw-1 argument copy issues before `lui $a1`. Owner standard of
  * 12 November 2026 for the switches.
  */
-#include "common.h"
 #include "structs/ui.h"
 
 typedef struct { int xy[8][2]; } RadialPositions;
@@ -19,20 +23,8 @@ extern RadialItem **g_radial_menu_pages;
 extern int g_radial_menu_page_index __attribute__((sda));
 extern UiState *g_ui;
 extern float g_hud_scale;
-extern float IntToFloat(int);
-extern float FastAddRotations(float,float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void *image_table_find(char *,int);
 extern void gfx_draw_scaled_object_two_axes(char *,int,float,float,float,float,float);
-extern int math_ping_pong_blend_values(int,int,int,int,int);
-extern void AppendScreenRectPacket(int,int,int,int,unsigned long,int);
-extern int GetIconFrame(int,int);
-extern void hud_draw_sprite_gradient(int,int,int,int,int,int *);
-extern char *GetLocalizedString(int);
 extern int func_001157AC(char *);
-extern int FastTweenColor(int,int,float);
-extern int text_draw_centered_small(int,int,u64,char *,int);
 
 /* Draws one piece of the menu background at x 129, with y taken from `base_y` times the HUD
    scale, rounded by adding `rounding`, at horizontal and vertical scales `scale_x` and `scale_y`

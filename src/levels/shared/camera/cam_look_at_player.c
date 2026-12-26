@@ -1,10 +1,6 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
-
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
+#include "vector_math.h"
 
 typedef union {
     int q __attribute__((mode(TI)));

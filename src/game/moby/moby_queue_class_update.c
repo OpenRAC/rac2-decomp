@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 

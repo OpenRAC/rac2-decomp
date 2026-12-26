@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 
 #include "common.h"
@@ -70,17 +72,6 @@ extern float g_beam_l16_base_length_c __attribute__((nosda));
 extern float g_beam_l16_camera_position[];
 
 extern void part_reset_quad_record_b(L23Quad *);
-extern void gfx_init_quad_packet_state(L23Quad *, s32, s32, s32);
-extern void draw_world_quad(L23Quad *, void *, s32);
-extern void FastVecAdd(float *, float *, float *);
-extern void FastVecSub(float *, float *, float *);
-extern void FastVecCross(float *, float *, float *);
-extern void vec_scale_to_length(float *, float *, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
-extern float math_random_angle(void);
-extern void gfx_draw_billboard_quad(u8 *, s32, u32, s32, float, float, float);
 
 
 /* Same body as func_L23_00428490, with this function's own callees. */

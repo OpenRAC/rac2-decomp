@@ -2,45 +2,22 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
 
-extern void FastVecScale(void *, void *, float);
 extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
 extern char g_camera_l04_position[];
-extern void transform_vector(void *, void *, void *);
 
-extern void FastVecSub(f32 *,f32 *,f32 *);
-
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
 
 extern u32 FastDecTimer(u8 *);
 extern void part_kill(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 
-extern void vec_scale_to_length(float *, float *, float);
-extern float FastVecDot(void *, void *);
 extern int CollLine(void *, void *, int, void *, void *);
-extern float cam_get_view_space_vector_length(void *);
 extern void cam_set_view_space_vector_length(void *, void *, float);
-extern void cam_set_view_space_height(void *, void *, float);
-extern void hero_build_move_impulse(float, float);
-extern float ApproachValue(float *, float, float);
-extern void hero_approach_speed(float, float);
 extern void cam_offset_point_by_side_direction(void *, void *, float);
-extern void hero_steer_heading(int, float, float, float);
-extern void ApproachHeroVelocity(float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastDiffRots(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void hero_start_pose_offset(float, float, float);
-extern void BuildOffsetVectorPair(void *, void *, int, float, float);
-extern int GetCollHitMaterial(void);
-extern void hero_resolve_stick_direction(int, float);
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
 extern unsigned char g_camera_l00_state[];
@@ -130,7 +107,6 @@ typedef struct {
 
 extern f32 math_approach_with_velocity(f32 *position, f32 target, f32 *velocity,
                          f32 acceleration, f32 damping, f32 limit, s32 direction);
-
 
 
 /* Check the hero's surface contact and optionally apply its movement impulse. */
@@ -325,15 +301,6 @@ void hero_update_airborne_steering(void) {
 /* rac1-decomp src/core/00118A40.c: func_00118EC0 */
 
 
-
-
-
-
-extern s32 FloatToInt(f32 value);
-extern s32 math_random_int_below(s32 limit);
-extern void vec_scale_to_length(f32 *dst, f32 *a, f32 len);
-extern void FastVecSub(f32 *dst, f32 *a, f32 *b);
-
 /* the level's pointer to the byte the record carries in its second flag byte */
 extern u32 g_part_tex_sparkle;
 extern u32 g_part_tex_streak;
@@ -352,8 +319,6 @@ typedef struct {
 extern MobListStruct g_level_update_mob_list;
 
 /* shared callee, named by its catalogue row (04:0031D3C8) */
-extern void UpdateEquipmentPieces(void *mob);
-extern void math_store_angle_update_result(void *mob, void *p, s32 a2, s32 a3, f32 alpha);
 
 /* Walks the list of mobs: the ones of type 0xE29 get the 0x800 flag, the ones of type
    0xD54 are handed to func_002E64A0, and the ones of type 0xFA0 with a 0x68 pointer
@@ -364,18 +329,14 @@ extern void math_store_angle_update_result(void *mob, void *p, s32 a2, s32 a3, f
 /* func_L04_0033D0C0 is defined in L04_0033D0C0.c. */
 
 
-
 /* func_L04_00344568 is in L04_002CC748-axis.c. */
 
-extern f32 FastVecDot(void *a, void *b);
-extern void transform_vector(void *a, void *b, void *c);
 
 /* Copies the caller's matrix into a local one, takes the two aim angles off
    the target vector, springs one of them, and turns the copy by the three
    angles before handing its axes to the caller. */
 
 
-extern PadState g_pad_state;
 
 /* Returns the float steps entries back from the head of a 30-entry history ring (steps capped
    at the ring's count); RAC1's read_pad_float_history. */
@@ -390,15 +351,9 @@ extern PadState g_pad_state;
    and its alpha byte: it starts at the target, or at its joint JOINT moved 0.4 toward
    D_L04_001B9680 when JOINT is not -1. */
 
-extern s32 FloatToInt(f32);
-extern f32 math_random_float_range(f32, f32);
-extern s32 math_random_int_below(s32);
 /* func_L04_0035F3E0 is defined in L04_0035F3E0-qcopy.c. */
 
 extern void part_kill(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float IntToFloat(int);
 
 /* Same body as func_002C7620, with this function's own callees. */
 
@@ -409,7 +364,6 @@ extern float IntToFloat(int);
 /* func_L04_00365300 is defined in L04_00365300.c. */
 
 /* func_L04_003A0FC8 is in L04_003A0FC8-g8.c. */
-
 
 
 /* clears the three grids of every ripple patch and sets the patch's header fields */
@@ -453,7 +407,6 @@ typedef struct {
 extern Tbl g_water_splash_table;
 
 extern unsigned char g_bouncing_weapon_index;
-extern void FastVecScale(void *, void *, float);
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern int g_debris_l04_model_id __attribute__((sda));
 extern Collision g_probe_hit;
@@ -477,8 +430,6 @@ extern u16 g_particle_delay_timers[];
 #endif
 extern s32 g_particle_life_step MACRO_ADDR;
 extern u16 g_particle_life_reload MACRO_ADDR;
-extern f32 math_random_signed_float_range(f32 a0, f32 a1);
-extern f32 math_random_float_range(f32 a0, f32 a1);
 
 /* A sixteen-byte record per spawn slot (L04SpawnRecord, above). */
 
@@ -494,8 +445,6 @@ extern u16 g_particle_delay_timers[];
 extern s32 g_particle_life_step;
 extern u16 g_particle_life_reload;
 
-extern f32 math_random_signed_float_range(f32 a0, f32 a1);
-extern f32 math_random_float_range(f32 a0, f32 a1);
 
 extern u32 g_running_total __attribute__((sda));
 

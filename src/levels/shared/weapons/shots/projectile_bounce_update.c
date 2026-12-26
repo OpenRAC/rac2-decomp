@@ -1,6 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -19,39 +25,13 @@ typedef struct ProjectileBounceVars {
 } ProjectileBounceVars;
 
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
-extern u8 g_item_slot_to_record[];
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_bounce_model_ptr __attribute__((sda));
 extern int g_ripple_l15_x __attribute__((sda)), g_ripple_l15_y __attribute__((sda));
 extern Collision g_hit_l15_result;
-extern WeaponRow g_item_l15_slot_table[];
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void shop_trigger_current_state_effect(void *, void *);
-extern void vec_add_object_direction_scaled(void *, void *, float);
-extern void part_emit_sparkle(void *);
-extern void vec_set_length_xy(void *, void *, float);
+extern WeaponRow g_weapon_l15_table[];
 extern int CollLine(void *, void *, int, void *, void *);
-extern int GetCollHitMaterial(void);
 extern void RippleDisturb(int, int, int, float, float, float, float);
-extern void vec_clear_128(void *);
-extern char *moby_spawn_scaled_effect(void *, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern void *part_spawn_water_drop(void *, void *, int, int);
-extern void reflect_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int fast_dec_word_timer(char *);
-extern void table_clear_entry_flag(int);
-extern void part_spawn_big_explosion(void *, void *, void *);
-
-
-extern void FastVecAdd(char *, char *, char *);
-
 
 
 /* Moves a thrown projectile, bounces it off surfaces, and sprays sparks when it lands. */
@@ -83,7 +63,7 @@ void projectile_bounce_update(Moby *obj) {
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
-        (&g_item_l15_slot_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+        (&g_weapon_l15_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
     qcopy(&frame.packet.push, ctx);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
@@ -123,14 +103,15 @@ void projectile_bounce_update(Moby *obj) {
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Collision *collision = &g_hit_l15_result;
-            char *hit, *model;
+            Moby *model;
+            Moby *hit;
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0x121) {
+                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0x121) {
                     reread = &g_hit_l15_result;
                     model = reread->hit;
-                    if (*(int *)(model + 0x64) != g_bounce_model_ptr || *(short *)(model + 0xAA) == 0x336) {
+                    if (((int)model->update) != g_bounce_model_ptr || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
                         reflect_vector(&frame.velocity, ctx, &reread->normal);
@@ -153,7 +134,7 @@ void projectile_bounce_update(Moby *obj) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
     if (obj->command) {
-        table_clear_entry_flag(ctx->unk_1C);
+        effect_slot_free(ctx->unk_1C);
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
 }

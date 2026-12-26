@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,13 +23,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "pvars/timed_ground_actor.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern void vec_clear_128(f32 *v);
-extern f32 FastVecLength(f32 *v);
 extern f32 g_stick_length;
 
 /* Reads the stick input stored in the hero data, limits each axis to the range -1 to 1, saves it in the object and stores the stick length. */

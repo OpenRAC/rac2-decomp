@@ -1,9 +1,7 @@
-#include "names.h"
+#include "common.h"
 /* func_002A89A8: both copies of the object position are qcopy(), so the destinations
  * are held in registers and the 0.01f store sits between them, as in retail. */
-#include "common.h"
 #include "structs/vector.h"
-
 
 extern float g_coll_ground_height;
 extern int CollLine(void *, void *, int, void *, int);

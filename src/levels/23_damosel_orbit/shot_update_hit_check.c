@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselShotVars {
@@ -16,9 +19,6 @@ typedef struct DamoselShotVars {
    stays on each path, as retail has it, where it would otherwise take the `$a0` move from
    behind the copy and fill the return test's `beql` slot from the epilogue. */
 
-
-
-extern void vec_scale_to_length(float *, float *, float);
 
 typedef struct {
     u8 pad[0x18];
@@ -46,9 +46,6 @@ extern s32 CollLine(void *, void *, s32, void *, s32);
 
 extern void make_hit_descriptor(float, L23Hit *, u8 *, s32, L23Vec *);
 
-extern void QueueMobyImpact(u8 *, L23Hit *);
-
-extern int actuator_play_pattern(s32);
 
 extern void part_start_random_scale_effect(void *, s32, s32);
 

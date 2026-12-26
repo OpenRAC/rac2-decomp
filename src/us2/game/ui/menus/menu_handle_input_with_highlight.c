@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/ui_us2.h"
+#include "game/gameplay.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -15,7 +16,6 @@
  */
 extern void SetupGifPaging(long);
 
-extern void DoGifPaging(void);
 
 unsigned long long gadgets_page_draw(void);
 

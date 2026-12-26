@@ -3,18 +3,13 @@
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
 
-extern int math_random_int_range(int, int);
-extern float math_random_signed_float_range(float, float);
 extern int moby_move_over_ground(char *, char *, float *, int, float, float, float, float);
-extern float coll_probe_ground_height_below(char *, int, float);
-extern float math_move_angle_toward_target(float, float, float);
 extern void StepAngleTowardTarget(float *, int, float, float);
 extern int FastDecTimer(char *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(char *, char *);
 
 /* Runs the timer state, then integrates a copied position vector through two sine helpers
    and applies the result to the object's 0x24 field, either from the target position or from
@@ -54,7 +49,7 @@ void moby_wander_around_home_point_pal(char *moby, char *home, float speed, floa
     } else {
         float t;
 
-        f = vec_distance_xy((char *)pos, (&g_hero.motion));
+        f = vec_distance_xy((char *)pos, (g_hero.motion.pos));
         limit = st->hero_radius;
         if (f < limit) {
             t = f / limit;

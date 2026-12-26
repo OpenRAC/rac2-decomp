@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
-extern char *moby_get_private_value_0(void *);
 extern float moby_measure_target_reach(char *,char *,float,float,float,float,int *);
 extern unsigned int g_target_moby_list[];
 
@@ -21,7 +21,7 @@ void *FindBestTargetByReach(VecQuad *from, float facing_angle, float max_distanc
     void *target_info;
 
     while (moby) {
-        target_info = (void *)moby_get_private_value_0((void *)moby);
+        target_info = (void *)moby_get_target_info((void *)moby);
         if (target_info != 0 && *(float *)target_info != 0.0f) {
             score = moby_measure_target_reach(origin_ptr, (char *)moby, facing_angle, max_distance, max_angle, max_elevation, &out_of_range);
             if (!out_of_range) {

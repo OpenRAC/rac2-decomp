@@ -4,6 +4,12 @@
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
 
 /* One of the three 0xA0-byte effect slots of D_0022AA10, filled by func_00316400. */
 typedef struct {
@@ -27,12 +33,7 @@ typedef struct {
 
 extern PoolEffect g_pool_effect_slots[3];
 extern char g_emitter_origin[] MACRO_ADDR;
-extern float math_random_float_range(float min, float max);
-extern float math_random_signed_float_range(float min, float max);
-extern void vec_clear_128(void *vector);
-extern char *moby_get_private_value_0(void *object);
-extern void gravity_get_dir_at_object(void *object, void *out, int);
-extern void FastVecScale(void *out, void *vector, float scale);
+extern char *moby_get_target_info(void *object);
 
 extern char *Ffc961fca_FUN_002AD0B0(char *a1);
 
@@ -62,9 +63,7 @@ extern void Fc936841d_FUN_00282CC0(char *target, char *first, char *local);
 #endif
 
 
-
 extern int D_L00_002A27F0[];
-extern void anim_start_blended(void *, int, int, int);
 extern void DeleteMoby(void *);
 extern void func_002A10E8(void *);
 
@@ -159,8 +158,6 @@ finish:
 extern char *g_turret_target_moby __attribute__((sda));
 extern float g_tick_time_scale[] __attribute__((sda));
 extern void moby_carry_with_surface(Moby *, char *);
-extern int cam_moby_update(unsigned char *);
-extern int math_random_int_below(int);
 extern void moby_set_state(unsigned char *, unsigned char, int);
 extern void DeleteMoby(void *);
 
@@ -218,9 +215,7 @@ void moby_carry_with_surface(Moby *moby, char *surface_moby)
 /* func_003116E8: per-frame update of ground-attached crates and their stacks, after RAC1's
  * ground_attached_update (OpenRAC/rac1-decomp, GPL-3.0); RAC2 adds class 0x200 and drops iCC.
  * The group==255 path passes the uninitialized member slot, as retail and RAC1 do. */
-extern int math_random_int_below(int);
 extern void DeleteMoby(void *);
-extern void FastVecAdd(void *,void *,void *);
 typedef struct SupportMoby SupportMoby;
 typedef struct SupportVars SupportVars;
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) SupportVector;
@@ -270,15 +265,12 @@ typedef struct { int count, pad[3]; SupportPathEntry entries[1]; } SupportPath;
 extern int g_slot_play_counters[] MACRO_ADDR;
 extern char g_collision_hit[];
 extern SupportPath *g_path_table[];
-extern float FastAddRotations(float,float);
 extern int CollLine(void *,void *,int,void *,int);
 extern int moby_is_in_special_class_range(void *);
-extern char *moby_get_private_value_2(void *);
+extern char *moby_get_ride(void *);
 extern int moby_get_attachment_rotation_angles(void *,void *,void *,void *,void *,void *);
 extern int GetFirstMobyInGroup(void *,int,int,int);
 extern int GetNextMobyInGroup(void *,void *,int,int);
-extern void raise_kernel_trap(void);
-extern float fast_vec_dist(void *,void *);
 /* Settles a crate or similar moby onto whatever is below it: the ground, another crate of its
    group or a moving surface. With a group it handles every member, restacking them and advancing
    the path of special stacks. */
@@ -328,7 +320,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
         if (moby_is_in_special_class_range((*(SupportHit *)g_collision_hit).moby) != 0) return;
         vars->support = 0;
         vars->flags |= 8;
-        if (moby_get_private_value_2((*(SupportHit *)g_collision_hit).moby) != 0) {
+        if (moby_get_ride((*(SupportHit *)g_collision_hit).moby) != 0) {
             if (moby != 0) moby->occlusion = 0x7F80;
             moby_get_attachment_rotation_angles(member, (*(SupportHit *)g_collision_hit).moby, &moby->position, moby->rotation, &vars->link_pos, &vars->link_rot);
             vars->stack_level = 0;
@@ -403,7 +395,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
             probe_up.z += vars->height * 0.5f;
             probe_down.z = 0.1f;
             if (CollLine(&probe_up, &probe_down, 2, moby, 0) != 0) {
-                if ((*(SupportHit *)g_collision_hit).moby != 0 && moby_get_private_value_2((*(SupportHit *)g_collision_hit).moby) != 0) {
+                if ((*(SupportHit *)g_collision_hit).moby != 0 && moby_get_ride((*(SupportHit *)g_collision_hit).moby) != 0) {
                     if (moby != 0) moby->occlusion = 0x7F80;
                     moby_get_attachment_rotation_angles(member, (*(SupportHit *)g_collision_hit).moby, &member->position, member->rotation, &vars->link_pos, &vars->link_rot);
                     vars->stack_level = 0;
@@ -482,13 +474,8 @@ int moby_is_state_six(Level16VendorMoby *moby) {
 }
 
 
-
-
-
-
 /* Returns 1 when the object is in state 1. */
 int moby_is_state_one(Moby *p) { return (p->state) == 1; }
-
 
 
 /* func_00312EB0 is defined in 00312EB0-qcopy.c. */
@@ -496,9 +483,6 @@ int moby_is_state_one(Moby *p) { return (p->state) == 1; }
 /* func_00313210 is in 0030F7B0-g16.c. */
 
 extern char g_nanotech_ball_axes[][16];
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 typedef struct { char pad[0x30]; char *entries[1]; } SolEmitterData;
 
@@ -538,7 +522,7 @@ void emitter_get_slot_position(Moby *emitter, float *position, int index)
 
 /* Fills the first free effect slot for owner: random angles, speeds and amplitudes, a timer
  * of duration frames, and the object's position as the start (offset when it has a record). */
-void AllocEffectSlot(void *owner, char *target, int duration)
+void AllocEffectSlot(void *owner, Moby *target, int duration)
 {
     PoolEffect *pool = g_pool_effect_slots;
     int i = 0;
@@ -580,13 +564,13 @@ void AllocEffectSlot(void *owner, char *target, int duration)
         effect->object = target;
         effect->expired = 0;
 
-        pvars = moby_get_private_value_0(target);
+        pvars = moby_get_target_info(target);
         if (pvars != 0) {
             gravity_get_dir_at_object(target, displacement, 1);
             FastVecScale(displacement, displacement, *(float *)(pvars + 0x10));
-            FastVecAdd(effect->position, displacement, target + 16);
+            FastVecAdd(effect->position, displacement, target->position);
         } else {
-            char *target_position = target + 16;
+            char *target_position = target->position;
 
             qcopy(effect->position, target_position);
         }
@@ -594,12 +578,6 @@ void AllocEffectSlot(void *owner, char *target, int duration)
     }
 }
 
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void lerp_vector(void *, void *, void *, float);
-extern float IntToFloat(int);
-extern int fast_dec_word_timer(void *);
 
 /* Advances the owner's effect slots. p is set only after the owner test, in the block of the
  * origin copy: there p + 0x20 is not anticipatable, so gcse leaves the last call's own address
@@ -638,7 +616,7 @@ void UpdateEffectSlots(void *owner)
         effect->rotation[1] = FastSin(effect->angle2[1]) * effect->amplitude2[1];
         effect->rotation[2] = -FastSin(effect->angle2[2]) * effect->amplitude2[2];
         if (effect->object) {
-            pvars = moby_get_private_value_0(effect->object);
+            pvars = moby_get_target_info(effect->object);
             if (pvars) {
                 gravity_get_dir_at_object(effect->object, up_offset, 1);
                 FastVecScale(up_offset, up_offset, *(float *)(pvars + 0x10));

@@ -1,6 +1,11 @@
-#include "names.h"
-/* func_PAL_L22_00401BA0, the PAL copy of func_L22_003FD2D8: the same C, where rename func_L22_003FD958 becomes func_PAL_L22_00402258; wrap D_L22_001B0D48 (({e}) * 1.2f); wrap D_L22_001B0D48 (({e}) * 1.2f); wrap D_L22_001B0D48 (({e}) * 1.2f); wrap D_L22_001B0D48 (({e}) * 1.2f). */
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/moby.h"
+#include "game/audio.h"
+/* func_PAL_L22_00401BA0, the PAL copy of func_L22_003FD2D8: the same C, where rename func_L22_003FD958 becomes func_PAL_L22_00402258; wrap D_L22_001B0D48 (({e}) * 1.2f); wrap D_L22_001B0D48 (({e}) * 1.2f); wrap D_L22_001B0D48 (({e}) * 1.2f); wrap D_L22_001B0D48 (({e}) * 1.2f). */
 #include "pvars/spinning_effect2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,21 +19,7 @@ extern float g_spin_effect_offset_a __attribute__((sda));
 extern float g_spin_effect_offset_b __attribute__((sda));
 extern int g_spin_effect_spark_count __attribute__((sda));
 extern char *g_spin_effect_target_moby __attribute__((sda));
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void vec_negate_and_forward(void *, void *, int);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void set_identity_rotation_rows(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void arena_push_point_out(void *, float);
-extern void DeleteMoby(void *);
-extern int snd_start_in_slot(int, int, int);
-extern int flag_set_first_pending(void *);
-extern int math_random_int_below(int);
 extern int CollLine(void *, void *, int, int, int);
-extern float fast_vec_dist(void *, void *);
 extern void part_emit_spark_burst_alt_pal(void *, void *, int, int);
 
 /* Updates a spinning effect moby (alternate type): spins and shrinks its matrix, sprays sparks, follows the hero or its target, and nudges itself out of walls (PAL: 50 Hz timings). */

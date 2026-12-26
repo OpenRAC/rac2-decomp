@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 typedef struct { s16 vertex, texture; } SpriteIndex;
 extern int g_current_map_index;
@@ -17,12 +19,6 @@ extern int g_ship_crosshair_blend_d SDATA(D_L05_001B1C8C);
 extern int g_ship_crosshair_blend_e SDATA(D_L05_001B1C90);
 extern u32 g_ship_crosshair_color SDATA(D_L05_001B1C94);
 extern float g_ship_crosshair_scale SDATA(D_L05_001B1C98);
-extern u64 GetEffectTextureDescriptor(int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void draw_world_quad(void *, void *, int);
 
 /* Draws the object's four textured quads, each with four corners taken from the index table,
    in a basis facing the camera. */

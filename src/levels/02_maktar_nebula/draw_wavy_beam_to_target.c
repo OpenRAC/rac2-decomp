@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawWavyBeamToTargetVars {
@@ -32,19 +35,6 @@ extern const BeamColours g_beam_colours;
 extern u8 *g_matrix_l02_record_table __attribute__((sda));
 extern s32 g_arena_state_words __attribute__((sda));
 
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float IntToFloat(int);
-extern void FastVecScale(void *, void *, float);
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
-extern int FastTweenColor(int, int, float);
-extern void DrawTwoLayerPolylineRibbon(void *, int, int, int, int, int, float, float, float);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern void lerp_vector(void *, void *, void *, float);
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 
 /* Draw callback that func_L02_004124A0 registers while the actor's fade (+0xC of its block at

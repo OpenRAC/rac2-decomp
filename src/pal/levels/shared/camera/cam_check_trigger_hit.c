@@ -1,21 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/math.h"
 /* func_PAL_L00_0042C190, the PAL copy of func_L00_00426C78: the same C, where the count limit
    7 becomes 6, the timer 30 becomes 25, and the time record is scaled to 50 Hz. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
-extern float FastVecDot(char *, char *);
-extern float FastVecLength(char *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastArcSin(float);
-extern void FastVecScale(char *, char *, float);
-extern void FastVecSub(char *, char *, char *);
 extern char *FindIntersectingGridPrimitive(char *, float);
-extern void follow_camera_turn_to_direction_at(char *, float, float);
-extern void cam_reset_default(void);
 extern int FastDecTimer(char *);
 typedef struct { char *table; } Table_b0898;
 extern Table_b0898 g_camera_def_table[] __attribute__((section(".sdata")));

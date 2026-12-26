@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "game/hero.h"
+
 #include "pvars/water.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -29,9 +30,7 @@ extern u16 g_water_small_spawn_table[] SDATA(D_L08_001B01C8);
 extern int g_water_small_spawn_value_a __attribute__((sda));
 extern int g_water_small_spawn_value_b __attribute__((sda));
 extern void water_start_effect(void);
-extern void gfx_add_draw_callback_first(void);
 extern void water_init_object_pal(L08SpawnBlock *);
-extern void water_add_splash_entry(void *, float);
 extern void water_update_controller_pal(L08SpawnBlock *);
 extern void water_advance_controller_state(L08SpawnBlock *);
 extern void water_update_ripple_patches(L08SpawnBlock *);

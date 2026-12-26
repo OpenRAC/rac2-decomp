@@ -3,22 +3,18 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/render.h"
 
 extern float g_beam_l30_spin_degrees __attribute__((sda));
 extern char *g_hit_l30_result NOT_SDA;
 extern int coll_sweep_from_object(void *, float, void *, float, int, float, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern void FastVecAdd(void *, void *, void *);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int coll_test_point(void *, int, void *, float);
-extern void FastVecScale(void *, void *, float);
 extern int coll_process_hit(void *, float, int, void *, void *);
-extern void vec_clear_128(void *);
 extern char *part_create_flash(void *, int, int, int, int, int, int, int, int, float, int);
-extern void DeleteMoby(void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void gfx_queue_draw_callback(void *, void *);
 extern void func_L30_00416FB0(void);
 /* Moves the museum projectile each frame, explodes it on a hit or after 4 seconds, and spins its model. */
 void UpdateMuseumProjectile(Moby *moby) {

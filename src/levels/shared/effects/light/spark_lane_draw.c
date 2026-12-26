@@ -1,12 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 /* -mno-split-addresses keeps the absolute factor load inside the loop.
  * The interleaved placement-call prototype preserves both EE argument banks.
  */
 
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
 
 /* the level's two blend words and the scale the placement call takes, all through $gp,
  * and the absolute factor the blend call takes. */
@@ -22,13 +22,6 @@ extern void gfx_set_gs_register_constant(void);
 
 extern void gfx_draw_billboard_quad_with_uv(f32 *, f32, s32, f32, f32, s32);
 
-extern void matrix_mul_vec3(f32 *, f32 *, u8 *);
-
-extern void FastVecAdd(u8 *, u8 *, u8 *);
-
-extern f32 math_lerp_float(f32, f32, f32);
-
-extern s32 FloatToInt(f32);
 
 /* Walk the four controller entries, transform a cleared local vector with its Z
  * component scaled by the two controller lanes, then submit a weighted placement. */

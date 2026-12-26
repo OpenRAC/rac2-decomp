@@ -2,6 +2,8 @@
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 /* KEPT: built with -frac2-sticky-volatile-refs; see docs/build/compiler-notes.md. */
 
@@ -18,10 +20,7 @@ extern int g_spark_second_color_a __attribute__((nosda));
 extern int g_spark_second_color_b __attribute__((nosda));
 extern int g_spark_trail_texture __attribute__((sda));
 
-extern void lerp_vector(void *out, void *from, void *to, float amount);
 /* The w of each velocity is the size. */
-extern Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
-                                  int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 
 /* Throws count trails from a position. Each flies off with a random velocity between two given ones, is slowed by
    gravity (units a second, each second) and gets 0.7 to 1.3 times the given frames. */

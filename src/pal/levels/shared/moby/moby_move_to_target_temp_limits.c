@@ -1,10 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-
-extern void *moby_get_vars_word_18(char *moby);
-extern int moby_step_controller(void *moby, void *target, float step_param);
-extern void *moby_get_vars_word_18(char *moby);
-extern void *moby_get_vars_word_18(char *moby);
+#include "common.h"
+#include "game/moby.h"
 
 /* Set the record's fields for the call, then put the old ones back. */
 int moby_move_to_target_temp_limits_pal(void *moby, void *target, int flag_mask, float step_param, float max_speed, float accel) {

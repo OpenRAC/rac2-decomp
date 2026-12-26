@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 /* Clamp the value to [1024, 4096], publish it scaled and quantised, then rerun the engine.
    The first float is an incomplete array so the address is the split %hi/%lo form that the
    retail computes early; the two int words are sda arrays (assembler macro form, never
@@ -7,7 +8,6 @@ extern float g_view_distance[];
 extern int g_view_distance_quantized[] __attribute__((sda));
 extern int g_moby_pool_base_copy[] __attribute__((sda));
 extern float g_view_distance_inset_scaled __attribute__((sda));
-extern void UpdateViewContext(void);
 
 /* Limits the value to a safe range, stores it in several engine settings, then refreshes the view. */
 void gfx_set_clamped_view_distance(float value)

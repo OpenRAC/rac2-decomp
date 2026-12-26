@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/snivelak_turret.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -17,7 +20,6 @@ typedef struct {
     } work;
     SteeringLimits limits;
 } SteeringWorkspace;
-extern SoundVoices g_sound_state;
 extern struct {
     char pad[0x1fb0];
     float x, y;
@@ -42,14 +44,7 @@ typedef struct {
     float filtered_x, filtered_y;
 } SteeringAngleSettings;
 extern SteeringAngleSettings g_steering_angle_settings MACRO_ADDR;
-extern float math_fabs(float);
-extern float ApproachValue(float *, float, float);
-extern float FastAddRotations(float, float);
 extern void math_clamp_speed_to_braking_limit(float *, float, float);
-extern int PlayMobySound(int, int, char *);
-extern void snd_stop_voice(int);
-extern void FastVecSub(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Smooth the steering inputs, update yaw/pitch rates, and limit pitch travel. */
 void UpdateSnivelakSteering_pal(Moby *object)
@@ -148,5 +143,5 @@ void UpdateSnivelakSteering_pal(Moby *object)
         state->handle = -1;
     }
     FastVecSub(&local.work.delta, object->position, &local.position);
-    mat_combine_and_store(&state->ride, &local.work.delta, &local.angles, object->rot);
+    moby_ride_from_poses(&state->ride, &local.work.delta, &local.angles, object->rot);
 }

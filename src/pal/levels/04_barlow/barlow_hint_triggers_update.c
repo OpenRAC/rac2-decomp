@@ -1,4 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/render.h"
 /* func_PAL_L04_00426EF0, the PAL copy of func_L04_00422318: Barlow level object update (hint
  * triggers and the vendor checks). The same C, where the time is scaled to 50 Hz at each read and
  * the intervals become 250, 900, 200, 360000, 60000 and 90000. Each repeated division is merged
@@ -15,7 +19,6 @@
  * Statistic record 52 uses the same saturating update as the other hint records
  * (see func_00289178 and L12_00398E50-g8.c): the test folds, and the time is read again.
  */
-#include "common.h"
 #include "pvars/hint_triggers.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -36,14 +39,10 @@ extern int g_barlow_vendor_seen_inactive __attribute__((sda));
 
 typedef struct { void *object; int state; float intensity; } HintFlare;
 extern HintFlare g_lens_flare;
-extern int IsPointInCuboid(void *,int);
-extern int subtitle_request_voice_line(int,int);
-extern void hud_queue_hint_message(int,int);
 extern void lens_flare_reset_light_position(void *);
 extern void sparkle_init_table(void *);
 extern float screen_query_point_value(void *);
 extern void gfx_l04_draw_lens_flare(void);
-extern void gfx_add_draw_callback_first(void *,void *);
 static __inline__ unsigned int BarlowLevelBit(int level) { return 1U << level; }
 
 static __inline__ unsigned int BarlowHintPlayed(Statistics *hint, int level) { return hint->levels & BarlowLevelBit(level); }
@@ -63,19 +62,19 @@ void barlow_hint_triggers_update_pal(Moby *moby)
         sparkle_init_table(moby);
         break;
     case 1:
-        if (IsPointInCuboid(&g_hero.motion,vars->cuboid_index_00) && !*(int *)(g_barlow_hint_state + 0) && *(int *)(g_barlow_hint_state + 0x24)==-1 && !g_subtitle_history[2519].count && !g_statistics_table[115].count) {
+        if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_00) && !*(int *)(g_barlow_hint_state + 0) && *(int *)(g_barlow_hint_state + 0x24)==-1 && !g_subtitle_history[2519].count && !g_statistics_table[115].count) {
             subtitle_request_voice_line(0x9D7,0x2E); g_subtitle_history[46].count=65535;
         }
-        if (IsPointInCuboid(&g_hero.motion,vars->cuboid_index_0C) && !*(int *)(g_barlow_hint_state + 0) && *(int *)(g_barlow_hint_state + 0x24)==-1 && !g_barlow_hint_inside_flag) {
+        if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_0C) && !*(int *)(g_barlow_hint_state + 0) && *(int *)(g_barlow_hint_state + 0x24)==-1 && !g_barlow_hint_inside_flag) {
             if (++vars->frames>1200) { subtitle_request_voice_line(0x9DE,0x35); vars->frames=0; }
         }
-        if (IsPointInCuboid(&g_hero.motion,vars->cuboid_index_28) && !*(int *)(g_barlow_hint_state + 0) && *(int *)(g_barlow_hint_state + 0x24)==-1 && g_barlow_hint_inside_flag && (g_hero.state.current==0 || g_hero.state.current==2) && (((g_game_flag_table.b[116]>>g_current_map_index)^1)&1)) {
+        if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_28) && !*(int *)(g_barlow_hint_state + 0) && *(int *)(g_barlow_hint_state + 0x24)==-1 && g_barlow_hint_inside_flag && (g_hero.state.current==HERO_STATE_IDLE || g_hero.state.current==HERO_STATE_RUN) && (((g_game_flag_table.b[116]>>g_current_map_index)^1)&1)) {
             prev_time=g_subtitle_history[35].maximum;
             if(((s32)(g_frame_counter) * 5 + 2) / 6-prev_time>250 || !prev_time) subtitle_request_voice_line(0x9CC,0x23);
             else if(prev_time<((s32)(g_frame_counter) * 5 + 2) / 6) g_subtitle_history[35].maximum=((s32)(g_frame_counter) * 5 + 2) / 6;
         }
-        if(IsPointInCuboid(&g_hero.motion,vars->cuboid_index_40)) g_game_flag_table.b[116]|=BarlowLevelBit(g_current_map_index);
-        if(IsPointInCuboid(&g_hero.motion,vars->cuboid_index_08) && !*(int *)(g_barlow_hint_state + 0) && *(int *)(g_barlow_hint_state + 0x24)==-1 && !g_barlow_hint_seen_flag && g_subtitle_history[49].levels>=0) subtitle_request_voice_line(0x9DA,0x31);
+        if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_40)) g_game_flag_table.b[116]|=BarlowLevelBit(g_current_map_index);
+        if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_08) && !*(int *)(g_barlow_hint_state + 0) && *(int *)(g_barlow_hint_state + 0x24)==-1 && !g_barlow_hint_seen_flag && g_subtitle_history[49].levels>=0) subtitle_request_voice_line(0x9DA,0x31);
         if(g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !*(int *)(g_barlow_hint_state + 0) && *(int *)(g_barlow_hint_state + 0x24)==-1 && IsPointInCuboid(((HeroStateView *)&g_hero)->b+0x80,vars->cuboid_index_14)) {
                 ++vars->inside_frames;
                 if(IsPointInCuboid(((HeroStateView *)&g_hero)->b+0x80,vars->cuboid_index_14) && vars->inside_frames>200) {
@@ -87,11 +86,11 @@ void barlow_hint_triggers_update_pal(Moby *moby)
             if(g_hero.state.control_mode==HERO_MODE_SWIM) g_subtitle_history[50].count=65535;
             else vars->inside_frames=0;
         }
-        if(!(g_game_flag_table.b[117]&16) && IsPointInCuboid(&g_hero.motion,vars->cuboid_index_44) && g_hero.pack_disabled && (((s32)(g_frame_counter) * 5 + 2) / 6-g_progress_statistics[38].maximum>360000 || !g_progress_statistics[38].count)) {
+        if(!(g_game_flag_table.b[117]&16) && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_44) && g_hero.pack_disabled && (((s32)(g_frame_counter) * 5 + 2) / 6-g_progress_statistics[38].maximum>360000 || !g_progress_statistics[38].count)) {
             g_game_flag_table.b[117]|=16; hud_queue_hint_message(0xA3C,0x93);
         }
-        if(IsPointInCuboid(&g_hero.motion,vars->cuboid_index_48) && ((s32)(g_frame_counter) * 5 + 2) / 6-g_progress_statistics[20].maximum>60000 && !(BarlowHintPlayed(&g_subtitle_history[32], g_current_map_index))) subtitle_request_voice_line(0x9C9,0x20);
-        if(g_item_owned_flags[ITEM_THERMANATOR] && IsPointInCuboid(&g_hero.motion,vars->cuboid_index_2C)) {
+        if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_48) && ((s32)(g_frame_counter) * 5 + 2) / 6-g_progress_statistics[20].maximum>60000 && !(BarlowHintPlayed(&g_subtitle_history[32], g_current_map_index))) subtitle_request_voice_line(0x9C9,0x20);
+        if(g_item_owned_flags[ITEM_THERMANATOR] && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_2C)) {
             prev_time=g_subtitle_history[51].maximum;
             if(((s32)(g_frame_counter) * 5 + 2) / 6-prev_time>900 || !prev_time) subtitle_request_voice_line(0x9DC,0x33);
             else if(prev_time<((s32)(g_frame_counter) * 5 + 2) / 6) g_subtitle_history[51].maximum=((s32)(g_frame_counter) * 5 + 2) / 6;
@@ -102,7 +101,7 @@ void barlow_hint_triggers_update_pal(Moby *moby)
         }
         if(vars->linked_moby!=-1 && g_item_owned_flags[ITEM_THERMANATOR]) {
             q=*(BarlowVendor **)(g_moby_l04_pool+(vars->linked_moby<<8)+0x68);
-            if(IsPointInCuboid(&g_hero.motion,vars->cuboid_index_20)) {
+            if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_20)) {
                 if(!q->active && !g_barlow_vendor_hint_done) {
                     if(g_subtitle_history[52].count) {
                         if(((s32)(g_frame_counter) * 5 + 2) / 6-g_subtitle_history[52].maximum>900 || !g_subtitle_history[52].maximum) subtitle_request_voice_line(0x9DD,0x34);
@@ -118,7 +117,7 @@ void barlow_hint_triggers_update_pal(Moby *moby)
             if(q->active && g_barlow_vendor_seen_inactive) { g_barlow_vendor_hint_done=1; g_subtitle_history[52].count=65535; }
             else if(!q->active) g_barlow_vendor_seen_inactive=1;
         }
-        if(IsPointInCuboid(&g_hero.motion,vars->cuboid_index_04) && ((s32)(g_frame_counter) * 5 + 2) / 6-g_progress_statistics[9].maximum>90000 && !(BarlowHintPlayed(&g_subtitle_history[12], g_current_map_index))) subtitle_request_voice_line(0x9B5,12);
+        if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_04) && ((s32)(g_frame_counter) * 5 + 2) / 6-g_progress_statistics[9].maximum>90000 && !(BarlowHintPlayed(&g_subtitle_history[12], g_current_map_index))) subtitle_request_voice_line(0x9B5,12);
         break;
     }
     g_lens_flare.intensity=screen_query_point_value(moby);

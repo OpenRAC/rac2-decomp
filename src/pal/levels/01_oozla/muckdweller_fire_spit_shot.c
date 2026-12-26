@@ -1,23 +1,15 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/muckdweller.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 /* func_PAL_L01_003E0710, the PAL copy of func_L01_003DC078: the same C, where speeds and
    accelerations grow by 6/5, and particle lifetimes take (x * 5 + 2) / 6 for 50 Hz. */
-extern f32 vec_distance_xy(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern s32 coll_cast_object_line(void *, void *, void *, f32, s32, f32, s32, s32, s32);
-extern f32 math_random_float_range(f32, f32);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 fast_subtract_rotations(f32, f32);
-extern f32 FastAddRotations(f32, f32);
-extern void vec_build_spherical_offset(void *, f32, f32, f32);
 extern s32 func_001163B0(void);
-extern s32 FloatToInt(f32);
-extern u8 *part_spawn_trail(void *, void *, void *, u32, u32, s32, s32, s32, s32);
 
 void muckdweller_fire_spit_shot_pal(Moby *moby, s32 skip) {
     f32 pos[4] __attribute__((aligned(16)));

@@ -407,7 +407,7 @@
 #define g_hero_l12_action_float_table           D_L12_0025ECA0
 #define g_hero_l12_action_data                  D_L12_0025EE30
 #define g_hero_l12_blend_table                  D_L12_0025EE90
-#define g_item_l12_material_table               D_L12_002636F0
+#define g_weapon_l12_table                      D_L12_002636F0
 #define g_trail_slice_mesh                      D_L12_0027F710
 #define g_menu_list_callback                    D_L12_002881D0
 #define g_menu_l12_source_entries               D_L12_0028C720

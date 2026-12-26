@@ -1,13 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern float FastAddRotations(float f12, float f13);
-extern float FastSin(float f12);
-extern int FastTweenColor(int a0, int a1, float f12);
-extern float math_random_float_range(float f12, float f13);
-extern void moby_set_light_color(void *a0, int a1);
-extern float FastAddRotations(float, float);
-extern float math_random_float_range(float low, float high);
+#include "game/moby.h"
+#include "vector_math.h"
 
 /* Flickers the glow light colour of a moby and fades its brightness byte up (when on) or down (when off) (PAL). */
 void glow_flicker_update_pal(void *moby, float *phase, int enable) {

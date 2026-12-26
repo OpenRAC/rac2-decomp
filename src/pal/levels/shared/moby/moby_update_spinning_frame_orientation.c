@@ -1,15 +1,11 @@
 #include "common.h"
 #include "pvars/beam_endpoint_and_particles.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
 
 extern float g_spinning_moby_rot_rate __attribute__((sda));
-extern void vec_scale_to_length(void *, void *, float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float fast_subtract_rotations(float, float);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void gfx_draw_beam_effect_passes(int);
 
 /* Rebuilds the record's second frame and folds the resident angle step in. */

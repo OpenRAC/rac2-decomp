@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object (Moby.pvars), as far as the code uses it. */

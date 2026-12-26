@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "vector_math.h"
 
 /* func_L00_004005B0 is a unit of its own: it needs the opt-in quadword-copy profile and
    its scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which
@@ -10,9 +13,6 @@
    level's globals through $gp. */
 
 
-extern void euler_rotation_basis(char *a, char *b);
-extern int slot_alloc_for_object(char *a, int b);
-extern void vec_clear_128(char *a);
 extern int part_alloc_effect_slot(char *a, int b, float x, float y, float z);
 extern void func_002A0F48(char *a);
 extern char *g_global_object_data __attribute__((sda));

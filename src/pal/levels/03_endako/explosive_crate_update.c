@@ -1,11 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern void moby_set_state(char *,s32,s32);
-extern void FastVecSub(char *,char *,char *);
 extern s32 g_current_map_index MACRO_ADDR;
 extern unsigned char g_moby_nibble_table[];
 extern struct { char pad[0x464]; u8 flags[1]; } g_trigger_l03_flags;
@@ -20,25 +23,10 @@ typedef struct {
     char pad170[0x10]; f32 f180; char pad184[4]; s32 i188;
 } EffectState7E20;
 extern EffectState7E20 g_hero_l03_state_alias;
-extern f32 coll_probe_ground_height_below(char *,s32,f32);
-extern s32 IsPointInCuboid(char *,s32);
-extern f32 FastVecLength(char *);
-extern void math_approach_target_with_braking(f32 *,f32,f32,f32,f32);
-extern void vec_scale_to_length(char *,char *,f32);
-extern void FastVecAdd(char *,char *,char *);
-extern int path_push_point_away(s32,char *,char *,f32);
-extern s32 GetCollHitMaterial(void);
-extern s32 snd_play_from_class_bank(s32,s32,char *,s32);
-extern void vec_clear_128(char *);
 extern void moby_init_effect_track(char *);
-extern s32 flag_set_first_pending(char *);
 extern s32 FastDecTimer(void *);
 extern int coll_sweep_from_object(char *,char *,s32,s32,s32,s32,f32,f32,f32);
 extern char *part_spawn_blast_effect_moby_pal(char *,char *,char *,f32);
-extern s32 coll_test_point(char *,s32,char *,f32);
-extern s32 moby_fuse_linked_objects(char *,char *,char *,s32,s32);
-extern s32 fast_dec_word_timer(void *);
-extern char *moby_get_hit(char *,s32,s32);
 typedef struct {
     char pad[0x5C]; s32 flags, effect, index; char pad68[8];
     f32 home[4], velocity[4], displacement[4];

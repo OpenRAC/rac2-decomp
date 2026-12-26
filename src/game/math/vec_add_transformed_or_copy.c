@@ -2,15 +2,12 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
+#include "game/moby.h"
+#include "vector_math.h"
 
 
 extern int ref_L00_003001E0_00 __attribute__((sda));
 
-
-extern int moby_transform_point_by_attachment(void *, void *, void *, void *);
-
-extern void FastVecAdd(void *, void *, void *);
 
 /* Adds a vector to another one, first transforming it when a transform is set, otherwise copies it. */
 void vec_add_transformed_or_copy(void *dest, void *source, void *extra)

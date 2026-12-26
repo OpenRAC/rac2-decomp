@@ -1,21 +1,15 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_PAL_L11_0044CC18, the PAL copy of func_L11_004471A8: the same C, where the timer's reload
    value is scaled to 50 Hz and 1.0f / 60.0f becomes 0.020000001f. D_L11_001B19A8 is a word: USA's
    halfword load is its narrowing to the u16 timer, which the scale here no longer allows. */
 
 
-extern float math_random_float_range(float, float);
-extern s32 math_random_int_below(s32);
 extern s32 FastDecTimer(void *);
 extern float *arena_get_center_point(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
 extern char *joba_swirl_effect_create_pal(void *, void *, void *, float, float, float, float);
 extern s32 g_timed_effect_duration __attribute__((sda));
 extern s32 g_timed_effect_chance __attribute__((sda));
@@ -54,7 +48,7 @@ void part_spawn_timed_effect_near_anchor_pal(JobObject *object)
         chance = g_timed_effect_chance;
         state->spawn_timer = timer;
         if (!math_random_int_below(chance)) {
-            qcopy(position, ((VecQuad *)&g_hero.motion));
+            qcopy(position, ((VecQuad *)g_hero.motion.pos));
             FastVecSub(velocity, position, arena_get_center_point(object));
             velocity[2] = 0;
             vec_scale_to_length(velocity, velocity, g_timed_effect_radius);

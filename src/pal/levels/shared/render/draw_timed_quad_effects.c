@@ -1,7 +1,9 @@
 /* func_PAL_L00_003B7BB8, the PAL copy of func_L00_003B4198: the same C, where rename func_L00_003B4560 becomes func_PAL_L00_003B7FC0; scale age; scale D_L00_001AF8E0 - 30; rewrap D_L00_001AF8E0. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/render.h"
 
 
 /* A quadword vector: .q moves all four floats at once. */
@@ -16,15 +18,6 @@ typedef struct {
     u64 tex1;                   /* 0x80 */
     u64 alpha;                  /* 0x88: GS ALPHA blend (0x48 additive, 0x44 normal) */
 } EffectQuad;
-
-/* The moby fields this unit reads. */
-typedef struct {
-    u8 pad00[0x10];
-    Vec4 position;            /* 0x10 */
-    u8 state;                   /* 0x20 */
-    u8 pad21[0x68 - 0x21];
-    void *vars;                 /* 0x68 */
-} Moby;
 
 /* The effect's instance data. */
 typedef struct {
@@ -58,14 +51,12 @@ extern float g_ring_core_view_offset __attribute__((sda));       /* core offset 
 extern float IntToFloat(int value);
 extern float math_random_signed_float_range(float min, float max);
 extern int FloatToInt(float value);
-extern u64 GetEffectTextureDescriptor(int texture);
 extern void FastVecSub(void *out, void *a, void *b);
 extern void FastVecAdd(void *out, void *a, void *b);
 extern void vec_scale_to_length(void *out, void *in, float length);
 extern void FastVecScale(void *out, float scale, void *in);
 extern void FastVecCross(void *out, void *a, void *b);
 extern void transform_vector(void *out, void *point, void *matrix);
-extern void draw_world_quad(EffectQuad *quad, void *a1, int a2);
 extern void mesh_draw_four_signs_pal(Moby *moby, float fade);
 extern void jitter_trail_draw(void);
 
@@ -87,7 +78,7 @@ void draw_timed_quad_effects_pal(Moby *moby)
     int k;
     int alpha;
     short age;
-    EffectVars *vars = moby->vars;
+    EffectVars *vars = moby->pvars;
 
     if (moby->state != 2) {
         age = vars->age;
@@ -110,9 +101,9 @@ void draw_timed_quad_effects_pal(Moby *moby)
         quad.uv[3][1] = 1.0f;
 
         /* A matrix facing D_L00_001B8DC0, placed at the moby. */
-        FastVecSub(billboard, &g_camera_l00_position, &moby->position);
+        FastVecSub(billboard, &g_camera_l00_position, moby->position);
         vec_scale_to_length(billboard, billboard, 1.0f);
-        billboard[3].q = moby->position.q;
+        billboard[3].q = (*(VecQuad *)moby->position);
         FastVecScale(&billboard[2], -1.0f, ((Vec4 *)g_hero.gravity_dir));
         FastVecCross(&billboard[1], billboard, &billboard[2]);
         vec_scale_to_length(&billboard[1], &billboard[1], 1.0f);
@@ -143,7 +134,7 @@ void draw_timed_quad_effects_pal(Moby *moby)
         quad.colors[0] = quad.colors[1] = quad.colors[2] = quad.colors[3]
             = (g_ring_core_color & 0xFFFFFF) | g_ring_core_alpha_bits;
         vec_scale_to_length(&billboard[3], billboard, g_ring_core_view_offset);
-        FastVecAdd(&billboard[3], &billboard[3], &moby->position);
+        FastVecAdd(&billboard[3], &billboard[3], moby->position);
         radius = g_ring_core_size + math_random_signed_float_range(0.0f, 0.1f);
         for (k = 0; k < 4; ++k) {
             FastVecScale(&corner, radius, &g_ring_quad_corners[k]);

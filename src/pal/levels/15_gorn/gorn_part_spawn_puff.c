@@ -1,7 +1,8 @@
 /* func_PAL_L15_0043ABF0, the PAL copy of func_L15_00434F90: the same C with 50 Hz speeds and lifetimes. */
-#include "include_asm.h"
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 typedef struct HrugisEffectCamera {
     char pad00[0x140];
@@ -9,22 +10,14 @@ typedef struct HrugisEffectCamera {
 } HrugisEffectCamera;
 
 extern HrugisEffectCamera g_hero_l15_state_floats;
-extern float fast_arc_tan(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern unsigned char *SpawnSpinningSparkParticle(float, float, float, float,
                                     void *, int, void *, int, int);
-extern int math_random_int_range(int, int);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
 
 /* Spawns a spinning spark particle at a joint of the Gorn ship, thrown away from the hero. (PAL: 50 Hz speeds and lifetimes) */
 void gorn_part_spawn_puff_pal(Moby *object, int joint, int spread_mode, float radius) {
     float initial[4], point[4], velocity[4];
     float heading, speed, tilt, yaw;
-    unsigned char *particle;
+    Particle *particle;
     unsigned char *data;
     int one = 1;
 
@@ -46,13 +39,13 @@ void gorn_part_spawn_puff_pal(Moby *object, int joint, int spread_mode, float ra
     particle = SpawnSpinningSparkParticle(0, 1.0f, 1.01f, radius * 210000.0f,
                              point, -one, velocity, 0x101010, 0);
     if (particle != 0) {
-        particle[3] = 0x44;
-        *(short *)(particle + 0xA) = ((s32)(math_random_int_range(40, 70)) * 5 + 2) / 6;
-        particle[9] = FloatToInt(4.0f) + 0x60;
-        data = particle + 0x20;
+        particle->blend = 0x44;
+        particle->timer = ((s32)(math_random_int_range(40, 70)) * 5 + 2) / 6;
+        particle->draw_range = FloatToInt(4.0f) + 0x60;
+        data = particle->data;
         *(float *)(data + 0x1C) = IntToFloat(((s32)(math_random_int_range(1, 10)) * 5 + 2) / 6);
         *(int *)(data + 4) = 3;
         data[0xA] = 0x7F;
-        data[0xB] = particle[0xA];
+        data[0xB] = (*(unsigned char *)((char *)particle + 0xA));
     }
 }

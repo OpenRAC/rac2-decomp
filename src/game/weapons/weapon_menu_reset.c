@@ -1,6 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-typedef unsigned char u8;
+#include "common.h"
 
 extern void hud_reset_elements(void);
 extern int g_weapon_menu_entry __attribute__((sda));

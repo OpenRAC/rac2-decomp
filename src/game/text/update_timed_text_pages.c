@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 
 /* Prototype evidence (Sep 4/Sep 7 2003 builds): function is
@@ -29,12 +28,12 @@ extern int g_menu_text_id[];
 int UpdateTimedTextPages(PageC3 *menu)
 {
     int fast, previous, value, result;
-    u8 *pad = g_pad_state;
-    u8 *ctx = g_menu_system;
+    InputC3 *pad = g_pad_state;
+    CtxC3 *ctx = g_menu_system;
     u8 *owner;
-    fast = (((InputC3 *)pad)->held & 15) == 15;
-    if (!((CtxC3 *)ctx)->mode || (fast && ((u32)((InputC3 *)pad)->held & 16))) {
-        if ((((u32 *)&((InputC3 *)pad)->held)[1] & 0x900) && !((CtxC3 *)ctx)->active) return 1;
+    fast = (pad->held & 15) == 15;
+    if (!ctx->mode || (fast && ((u32)pad->held & 16))) {
+        if ((((u32 *)&pad->held)[1] & 0x900) && !ctx->active) return 1;
         {
             u8 *pad2 = g_pad_state;
             if (*(int *)(pad2 + 0x1c4) & 16) {

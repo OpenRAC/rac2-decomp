@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/math.h"
 
 typedef struct PlayerDriveView {
     unsigned char pad0[0x20]; float basis[16];
@@ -39,22 +43,8 @@ typedef struct DriveSettings {
     unsigned char pad15C[0x370 - 0x15C]; VecQuad direction;
 } DriveSettings;
 extern DriveSettings g_camera_l01_state;
-extern void hero_build_move_impulse(float, float);
-extern void hero_approach_speed(float, float);
-extern void hero_steer_heading(int, float, float, float);
-extern void hero_approach_velocity(float);
 extern void cam_offset_point_by_side_direction(VecQuad *, VecQuad *, float);
-extern void cam_set_view_space_height(VecQuad *, VecQuad *, float);
 extern void cam_set_view_space_vector_length(void *, const void *, float);
-extern float cam_get_view_space_vector_length(char *);
-extern float ApproachValue(float *, float, float);
-extern float FastVecDot(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastDiffRots(float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* Update directional movement for the active player locomotion state. */
 void UpdateHeroVelocityForState(void)

@@ -1,5 +1,13 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "structs/weapon_row.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/moby.h"
+#include "game/ui.h"
+#include "vector_math.h"
 
 extern char g_hero[];
 
@@ -7,36 +15,25 @@ extern int g_current_map_index;
 
 extern int g_hero_aim_speed_start;
 
-extern u8 g_item_slot_to_record[];
 
 extern WeaponRow g_weapon_l22_table[];
 
 extern char g_pickup_entry_table[];
 
-extern void hero_clear_queued_anim(void);
-
-extern int hero_l22_set_move_state(int mode, int flag);
 
 extern void trail_reset_slots(void);
 
-extern int hero_slot_item_id(int index);
 
 /* Loads the level's tuning constants and starts the two subsystems. */
 /* func_L22_002A8B98 is defined in L22_002A8B98-init.c. */
 
 
 extern void hero_build_relative_point(void *, int, float, float, float);
-extern float ApproachValue(float *, float, float);
 extern int g_pad_pressed_flags;
-extern int PadPressedWithin(int, int, int);
 extern int player_slot_has_object(void *);
-extern void release_moby_animation_slot(void *, void *);
 extern void *allocate_moby_animation_slot(void *, int);
 extern void initialize_moby_animation_blend(void *, void *, int, int, int, int);
-extern void AdvanceAndDecodeAnimationFrames(void *, void *);
-extern int fast_dec_word_timer(void *);
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern void vec_add_transformed_point(void *, void *, float, float, float);
 /* the two calls whose targets differ between levels 22 and 23 */
 extern void ref_L22_002AA678_00(void *, void *, int);
 extern void ref_L22_002AA678_01(void *, void *, int, int, int);
@@ -167,21 +164,6 @@ void hero_update_effect_slot(void) {
 
 extern int g_pad_pressed_flags;
 
-extern void cancel_hero_item_animation(void);
-
-extern void UpdateHeroSlotCallbacks(void);
-
-extern void level_release_slot_list(void *p);
-
-extern void hero_set_objects_flag_bit(void);
-
-extern void hero_clear_tracked_slots(void);
-
-extern void attachment_reset_all(void);
-
-extern int hud_set_slot_contents(int a0, int a1, void *a2, void *a3, void *a4, int a5, int a6);
-
-extern int level_run_slot_callback(int a0);
 
 extern void hero_l22_update_speed_targets(void);
 
@@ -193,8 +175,6 @@ extern void ref_L22_002B70F8_00(void);
 extern void ref_L22_002B70F8_01(void);
 
 extern void ref_L22_002B70F8_02(void);
-
-
 
 
 /* Restarts the run: resets the racer's state block, plays the two subsystem
@@ -210,8 +190,8 @@ void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
     hero[0x22B6] = 1;
     UpdateHeroSlotCallbacks();
     *(int *)(hero + 0x2290) = *(int *)(hero + 0xC18);
-    level_release_slot_list(hero + 0x18E0);
-    level_release_slot_list(hero + 0x1A30);
+    moby_trail_end(hero + 0x18E0);
+    moby_trail_end(hero + 0x1A30);
     *(int *)(*(int *)(hero + 0x2290) + 0x9C) = -1;
     if (mode != 4 || *(u8 *)(hero + 0x22B4) != mode)
         hero_set_objects_flag_bit();
@@ -259,8 +239,6 @@ void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
 }
 
 
-extern float vec_distance_xy(void *, void *);
-extern float ApproachValue(float *, float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Sets the hero's movement speed targets for the current mode and eases the current speeds toward them. */
@@ -322,10 +300,8 @@ void hero_l22_update_speed_targets(void) {
 }
 
 
-
 extern unsigned char g_screen_mode_flag;
 
-extern int hero_l22_set_move_state(int a0, int a1);
 
 /* plays one of three resident messages, picked by the type byte; the second argument
    is 1 or 2 depending on the caller's flag */
@@ -337,7 +313,7 @@ void text_play_mode_message(int slow) {
         mode = 2;
     switch (type) {
     case 0:
-        hero_l22_set_move_state(0, mode);
+        hero_l22_set_move_state(HERO_STATE_IDLE, mode);
         break;
     case 1:
         hero_l22_set_move_state(0x3F, mode);

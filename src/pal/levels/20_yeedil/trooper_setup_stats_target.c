@@ -1,18 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+
 #include "structs/moby.h"
 extern float g_trooper_speed_scale __attribute__((sda));
 extern float g_trooper_turn_limit __attribute__((sda));
 extern float g_trooper_turn_accel __attribute__((sda));
 extern float g_trooper_spin_speed __attribute__((sda));
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern void moby_change_class_from_tables(void *, int);
-extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void *moby_get_hit(void *, u32, s32);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
-extern void DeleteMoby(void *);
 extern int weapon_select_aim_target(void *, int, int, int, float, float);
 typedef struct {
     char pad0[0x10];

@@ -1,6 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "pvars/dobbo_orbit_homing_shot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,22 +18,13 @@ extern float g_shot_min_aim_dot __attribute__((sda));
 extern u8 *g_mothership_boss_moby __attribute__((sda));
 extern s32 g_boss_effect_position;
 extern VecQuad g_hero_back_dir MACRO_ADDR;
-extern void moby_init_child_from_parent(u8 *, u8 *);
 extern void mothership_project_point_onto_surface(void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float gravity_get_center_distance(void *);
-extern float fast_vec_dist(void *, void *);
-extern float math_fabs(float);
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
 extern s32 mothership_is_held(void);
-extern s32 PlayMobySound(s32, s32, u8 *);
 
 /* Creates the follower object for `src` (the effect that tracks `target`, or the hero, or nothing): copies
    the pose rows, fills the state, and when it has a live target works out the direction, the distance and
    the aim test, dropping the target when the aim, the range or the helper says so. */
-u8 *SpawnTrackingEffect_pal(u8 *src, VecQuad *pos, u8 *target, s32 track_flag, s32 chase_flag) {
+u8 *SpawnTrackingEffect_pal(Moby *src, VecQuad *pos, u8 *target, s32 track_flag, s32 chase_flag) {
     Moby *follower;
     DobboOrbitHomingShotVars *vars;
     VecQuad path_pts[4];
@@ -49,11 +46,11 @@ u8 *SpawnTrackingEffect_pal(u8 *src, VecQuad *pos, u8 *target, s32 track_flag, s
         follower->scale = follower->scale * g_shot_l23_speed_scale;
         follower->flags = follower->flags | MOBY_OWN_MATRIX;
         vars->speed = 0.40000004f;
-        row0 = *(VecQuad *)(src + 0xC0);
+        row0 = *(VecQuad *)src->rot_rows;
         *(VecQuad *)follower->rot_rows = row0;
-        row1 = *(VecQuad *)(src + 0xD0);
+        row1 = *(VecQuad *)src->rot_rows[1];
         *(VecQuad *)follower->rot_rows[1] = row1;
-        row2 = *(VecQuad *)(src + 0xE0);
+        row2 = *(VecQuad *)src->rot_rows[2];
         *(VecQuad *)follower->rot_rows[2] = row2;
         *(u8 **)&vars->owner = src;
         qcopy(follower->position, pos);
@@ -94,7 +91,7 @@ u8 *SpawnTrackingEffect_pal(u8 *src, VecQuad *pos, u8 *target, s32 track_flag, s
             too_far_up = 0;
             vec_scale_to_length(&path_pts[2], &path_pts[2], 1.0f);
             vec_scale_to_length(vars->direction, vars->direction, 1.0f);
-            src_height = gravity_get_center_distance(src + 0x10);
+            src_height = gravity_get_center_distance(src->position);
             target_height = gravity_get_center_distance((u8 *)vars->target_2C);
             target_dist = fast_vec_dist(path_pts, &path_pts[1]);
             if (target_dist < 5.0f) {
@@ -112,7 +109,7 @@ u8 *SpawnTrackingEffect_pal(u8 *src, VecQuad *pos, u8 *target, s32 track_flag, s
                 if ((s32)vars->target_18 != 0) {
                     g_hero.giant_clank_aim = ((u8 *)vars->direction);
                 } else if (g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP) {
-                    back_row = (VecQuad *)(src + 0xE0);
+                    back_row = (VecQuad *)(src->rot_rows[2]);
                     qcopy(&g_hero_back_dir, back_row);
                     FastVecScale(&g_hero_back_dir, &g_hero_back_dir, -1.0f);
                     g_hero.giant_clank_aim = (u8 *)&g_hero_back_dir;
@@ -131,8 +128,6 @@ u8 *SpawnTrackingEffect_pal(u8 *src, VecQuad *pos, u8 *target, s32 track_flag, s
     return follower;
 }
 
-extern int PlayMobySound(int, int, u8 *);
-extern void DeleteMoby(u8 *object);
 extern float g_homing_shot_param_a __attribute__((sda));
 extern float g_homing_shot_param_b __attribute__((sda));
 extern float g_homing_shot_param_c __attribute__((sda));
@@ -152,24 +147,11 @@ typedef struct {
     float f1C;
     s32 f20;
 } L23Rec;
-extern void gravity_get_up_direction(void *, void *, s32);
-extern float ApproachValue(float *, float, float);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float square_root(float);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern s32 math_random_int_below(s32);
-extern void vec_random_direction(void *, float, float);
 extern s32 CollLine(void *, void *, s32, s32, void *);
-extern s32 fast_dec_word_timer(void *);
 extern void SpawnExplosionEffects_pal(u8 *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                           float, float, float, float, float, float, float);
 extern int coll_process_hit(void *, s32, s32, void *, float);
 extern void vec_turn_toward_target(void *, void *, void *, void *, void *, void *, float, float, float, float);
-extern void *part_spawn_gravity_fade(void *, void *, s32, s32, s32, s32, s32, float, float, float, s32);
 
 void homing_l23_shot_update_pal(Moby *shot) {
     float up[4] __attribute__((aligned(16)));

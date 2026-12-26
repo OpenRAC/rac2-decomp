@@ -1,17 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/maktar_nebula_arena.h"
+#include "game/text.h"
+#include "game/render.h"
 
 
 extern void arena_draw_menu_help_prompts(char *, int);
-extern char *GetLocalizedString(int);
-extern long long GetEffectTextureDescriptor(int);
 extern void FontPrintScaled(float, float, long long, char *, float, int, long long, char *);
-extern void FontSetWindow(char *, int, int, int, int, int, int, int, int);
 extern int arena_get_challenge_save_index(int);
 extern unsigned int func_001157AC(char *);
-extern void text_draw_window_large(char *, long long, char *, int);
-extern void text_draw_window_small(char *, long long, char *, int);
 extern int sprintf(char *, char *, ...);
 
 extern float g_arena_info_title_scale __attribute__((sda));

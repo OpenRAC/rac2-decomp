@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "pvars/clank_scene.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -31,11 +32,9 @@ extern void moby_set_state(), script_queue_keyed_request(), moby_init_child_from
 extern void func_002A0F48(), state_set_flag_one(), part_start_record_effect_by_index_pal(), moby_set_group_enabled();
 extern void hero_reset_position_and_direction_pal(), hero_reset_carried_objects(), DeleteMoby(), moby_mark_table_entry_flagged();
 extern void game_set_stored_value_pair(), game_set_slowdown_factor_pal();
-extern s32 req_launch_queued();
 extern void clank_scene_finish_pal(), console_remote_view_cleanup_pal(), object_restore_linked_after_scene_pal();
 extern int IsPointInCuboid(), req_push_queue(), flag_is_third_pending_set();
 extern float FastAddRotations(float, float), FastSin(float);
-extern int FastTweenColor(int, int, float);
 
 /* Clank scene switch (PAL): first runs the Clank cutscene when the hero reaches the area, then the
    remote view console; also pulses the console glow colour. */
@@ -46,7 +45,7 @@ void clank_scene_switch_update_pal(Moby *obj)
 
     switch (state) {
     case 0: {
-        char *clank;
+        Moby *clank;
 
         obj->update_dist = 255;
         if (!(*(unsigned char *)(g_moby_group_flags + (obj->mission + (g_current_map_index << 4))) & 128)) {
@@ -62,15 +61,15 @@ void clank_scene_switch_update_pal(Moby *obj)
                 }
                 clank = CreateMoby(0x57);
                 moby_init_child_from_parent(clank, obj);
-                qcopy_nc(clank + 0x10, g_linked_effect_records[vars->cuboid_index].position);
-                qcopy_nc(clank + 0xF0, g_linked_effect_records[vars->cuboid_index].rotation);
-                *(unsigned short *)(clank + 0x32) = 0x30;
-                *(unsigned short *)(clank + 0x34) |= 2;
+                qcopy_nc(clank->position, g_linked_effect_records[vars->cuboid_index].position);
+                qcopy_nc(clank->rot, g_linked_effect_records[vars->cuboid_index].rotation);
+                clank->draw_dist = 0x30;
+                clank->flags |= 2;
                 anim_start_immediate(clank, 0x13, 0);
-                *(int *)(clank + 0x98) = 0;
-                qcopy_nc(clank + 0x10, g_clank_scene_spawn_position);
-                *(float *)(clank + 0xF4) = g_clank_scene_spawn_value_x;
-                *(float *)(clank + 0xF8) = g_clank_scene_spawn_value_y;
+                clank->collision = 0;
+                qcopy_nc(clank->position, g_clank_scene_spawn_position);
+                *(float *)((char *)clank + 0xF4) = g_clank_scene_spawn_value_x;
+                clank->rot[2] = g_clank_scene_spawn_value_y;
                 func_002A0F48(clank);
                 vars->spawned = clank;
                 if (g_game_flag_table.first) {
@@ -110,7 +109,7 @@ void clank_scene_switch_update_pal(Moby *obj)
     }
     case 1:
         if (!g_game_flag_table.first
-            && IsPointInCuboid((&g_hero.motion), vars->cuboid_index)
+            && IsPointInCuboid((g_hero.motion.pos), vars->cuboid_index)
             && req_push_queue(g_str_clank_scene_key, 0x31)) {
             req_launch_queued(g_str_clank_scene_key);
             game_set_stored_value_pair(object_restore_linked_after_scene_pal, obj);

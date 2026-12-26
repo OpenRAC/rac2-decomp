@@ -2,17 +2,15 @@
 #include "pvars/moving_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/particles.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers. */
 
 
 extern int part_alloc_effect_slot(void *a0, void *a1, float f12, float f13, float f14);
 
-extern int part_l00_alloc_effect_slot_2(void *a0, float f12, float f13, float f14, float f15, float f16);
-
-extern float math_random_angle(void);
-
-extern void euler_rotation_basis(void *a0, void *a1);
 
 /* The counter the level keeps for these objects. The sda attribute and this unit's -G8
    make the reference to it $gp-relative, the way retail has it. */

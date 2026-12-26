@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
 
 extern char *g_render_list_head;
 extern char *g_render_list_tail;
@@ -9,7 +9,6 @@ extern char g_str_render_list_marker[];
 
 extern void func_002F00A8(void);
 extern int func_002F0218(int);
-extern void gfx_append_vu1_preset_a(void);
 extern void STUB_printf(const char *, ...);
 
 /* Adds an empty marker to the render list, runs the main render passes, records how big the list got, and links the markers together. */

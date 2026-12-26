@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/pad.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 /* Measured purchase panel: 28-byte rows up to the selection limit at +0x740. */
 typedef struct { int cost, value4, value8, item, remainder[3]; } PurchaseRow;
@@ -29,11 +31,8 @@ typedef struct {
     int last_item;
 } PlayerProgress;
 extern PlayerProgress g_player_bolts __attribute__((sda));
-extern PadState g_pad_state;
 extern int g_previous_pad_pressed __attribute__((sda));
-extern int PlayMobySound(int, int, int);
 extern void shop_build_vendor_list_by_flags(void);
-extern void PrepareVendorSelectionPreview(void);
 
 /* The purchase confirmation's state machine: warn about the price, wait for a button, then buy. */
 void UpdatePurchaseConfirmationDialog(int *result, int *unused)

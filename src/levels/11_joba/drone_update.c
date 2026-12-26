@@ -1,4 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/animation.h"
+#include "game/hero.h"
 /* func_L11_00453358: the Joba drone's state machine (patrol path, chase, grab, release, fall).
  * Own -G8 unit: the level gate D_L11_001A8FF4 and D_L11_001B1D40 are $gp-relative, and its jump
  * table and float pool need a .rodata of their own.
@@ -9,7 +16,6 @@
  * Case 9's `height = 0.0f;` is the same construct as case 9 of the matched twin
  * func_L02_0040BE08: it keeps case 9's tail apart from case 13's in jump2's cross-jumping.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -69,37 +75,10 @@ extern f32 g_drone_target_angle_c;
 extern u8 *g_path_l11_table[];
 
 extern int CollLine(void *, void *, int, void *, void *);
-extern s32 coll_test_point(void *, s32, void *, float);
-extern float math_fabs(float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float fast_arc_tan(float, float);
-extern void euler_rotation_basis(void *, void *);
-extern float FastAddRotations(float, float);
 extern void func_002A677C(void *);
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
-extern void vec_random_direction(void *, float, float);
 extern int coll_sweep_from_object(void *, void *, int, float, float, float, int, int, int);
 extern int coll_test_hit_at_bone(void *, int, int, float, float, float, int, int, int);
-extern float math_move_angle_toward_target(float, float, float);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern void mat_get_euler_angles(void *, void *);
-extern int flag_set_first_pending(u8 *);
-extern int flag_set_second_pending(u8 *);
-extern void moby_rotate_about_point(void *, void *, float, float, float);
-extern int moby_turn_toward_target_and_step(void *, void *, float);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern char *part_spawn_ground_effect(void *, float, float, int, unsigned int, int, int, void *, float, int);
-extern int moby_l01_turn_toward_target(void *, void *);
-extern int moby_aim_at_target_offset(void *, void *);
-extern int hero_set_control_motion_and_step(void *, void *);
 extern u8 *arena_get_center_point(u8 *);
 extern int arena_is_point_in_polygon(u8 *, void *);
 extern void func_L11_00441A38(u8 *, int, int);

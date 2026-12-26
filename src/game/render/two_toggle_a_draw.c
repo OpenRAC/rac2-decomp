@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/text.h"
+#include "game/ui.h"
 
 /* Draws the two-line option row: each line is the shared "%s: %s" format over a label and the
  * variant text picked by one of two resident flags; the line matching the current selection
@@ -9,10 +11,7 @@ extern SolTextPair2 g_toggle_menu_text_pair;
 extern char g_str_toggle_menu_format[];
 extern unsigned char g_subtitles_option __attribute__((sda));
 extern unsigned char g_toggle_option_a __attribute__((sda));
-extern void prompt_bar_draw(void *);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
 
 /* Draws the prompt bar and two on/off option lines, the upper for one toggle and the lower for
    subtitles, with the selected line brighter. */

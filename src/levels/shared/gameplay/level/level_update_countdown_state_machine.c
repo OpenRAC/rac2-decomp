@@ -1,9 +1,8 @@
-#include "names.h"
+#include "common.h"
 /* func_L00_002FC058 (184 bytes, 27 levels): a small state machine. State 1 arms the
    counter from the saved word; state 2 counts it down, runs the two hooks when
    func_L00_002FC018 says so, and otherwise advances or resets on the 0x10 pad flag.
    The empty case 0 gives retail's slti dispatch. */
-#include "common.h"
 
 extern int g_triangle_hold_state __attribute__((sda));
 extern int g_triangle_hold_duration __attribute__((sda));

@@ -1,5 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 
 /* func_US2_002CAC28, the v2.00 copy of func_002C9CF8: the same C, plus a flag at 0x1F4. The flag is
    cleared unless func_US2_002B5B30() is 4 and func_002857B0() is 8, it skips func_00132AF8,
@@ -15,13 +17,7 @@ extern char g_pause_link_second[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_pause_state_word;
 extern int mode_get_global_value_a_us2(void);
-extern int menu_get_mode(void);
-extern void snd_PauseAllSoundsInGroup(int);
-extern void music_Pause(int);
-extern int snd_Pump(void);
 extern void ConfigureMenuChoiceList_us2(void);
-extern void map_set_current_and_refresh(int);
-extern int menu_update_entry_states(void);
 extern void menu_update_unlock_entries_us2(void);
 
 typedef struct {

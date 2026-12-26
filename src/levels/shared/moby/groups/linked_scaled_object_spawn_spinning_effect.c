@@ -2,9 +2,9 @@
 #include "pvars/spinning_effect2.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/gameplay.h"
 
 
-extern void set_identity_rotation_rows(void *);
 extern int g_linked_object_spawn_counter;
 
 /* Creates a moby of class 3645 linked to the owner at the given position, with a size scale; a nonzero flag gives it a staggered timer. */

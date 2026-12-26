@@ -1,9 +1,7 @@
-#include "include_asm.h"
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 
 extern int g_spawn_list_table[];
-#include "common.h"
 extern int g_feltzin_target_mobys MACRO_ADDR;
 
 /* Sets the active flag on every object listed in the object's link list. */

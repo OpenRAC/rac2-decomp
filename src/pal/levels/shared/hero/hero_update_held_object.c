@@ -1,11 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern u8 g_attachment_records[];
-extern void vec_clear_128(void *);
 typedef struct {
     u8 pad000[0x80];
     VecQuad q080;
@@ -16,12 +18,8 @@ typedef struct {
     u8 *p2290;
     s32 f2294;
 } HeroView;
-extern void moby_transform_joint_point(void *, s32, void *);
 extern void func_002A0F48(u8 *);
-extern void copy_matrix3x4(u8 *, void *);
 extern void anim_start_blended_pal(u8 *, s32, s32, s32);
-extern void euler_to_matrix(void *, void *);
-extern void multiply_matrix(void *, void *, void *);
 typedef struct {
     float matrix[4][4];
     float euler[4];

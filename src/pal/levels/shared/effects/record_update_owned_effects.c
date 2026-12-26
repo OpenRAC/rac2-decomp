@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 typedef struct {
     float f[38];
     int timer;
@@ -12,8 +13,6 @@ typedef struct {
 } Record;
 extern Record g_effect_records[24];
 extern void gfx_draw_jittered_curve_pal(char *, char *);
-extern float math_random_float_range(float, float);
-extern void gfx_draw_billboard_quad(void *, int, int, int, float, float, float);
 
 /* func_L05_00397F48 is in L05_00397F48-g8.c. */
 

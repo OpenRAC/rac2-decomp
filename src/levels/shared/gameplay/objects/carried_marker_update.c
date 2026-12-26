@@ -2,6 +2,9 @@
 #include "pvars/carried_marker.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/math.h"
 
 #define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
 
@@ -14,12 +17,6 @@ extern float g_carried_marker_override_z __attribute__((sda));
 extern int g_carried_marker_state;
 extern char g_hero_origin_vec[];
 
-extern int IsPointInCuboid(char *, int);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern void FastVecAdd(float *, float *, char *);
-extern char *cam_alloc_override_slot(int);
-extern void cam_end_override(char *);
-extern void FastVecSub(char *, float *, char *);
 
 /* Per-frame update of the carried-object marker: arms it, tracks markerOffset linked flag, and while the hero is in state 0x31 places and sizes the marker from the grabbed object's bounds. */
 void carried_marker_update(Moby *obj) {

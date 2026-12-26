@@ -1,8 +1,9 @@
 #include "common.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
 extern void SetupGifPaging(int a);
-extern void DoGifPaging(void);
 extern void level_l00_call_module_handler_7(void);
 
 /* Run the three measured setup calls with an explicit long zero, then return the defined integer zero. */
@@ -23,10 +24,8 @@ typedef struct {
     int fallback;
 } CallbackState;
 extern CallbackState g_pause_input_state;
-extern PadState g_pad_state;
 extern int level_l00_call_module_handler_with_arg_5(int);
 extern int list_menu_get_selected_record(int);
-extern void menu_start_action(int);
 
 /* The same guarded callback update with its own setup call and pending-request reader. */
 int input_l00_callback_send_request_2_us2(void)

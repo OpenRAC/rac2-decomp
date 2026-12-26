@@ -1,18 +1,17 @@
-#include "names.h"
-/* Selects the object action from its command, trigger readiness and linked parent state. */
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/animation.h"
+/* Selects the object action from its command, trigger readiness and linked parent state. */
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 extern int g_trooper_anim_period __attribute__((sda));
 extern void trooper_fire_arm_shot(char *);
 extern int path_is_entry_reachable(void *, int);
-extern int enemy_select_path(void *, int, int);
 extern void enemy_set_animation_state(void *, int, int, int);
 extern int path_toggle_handle_cache(char *);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_range(int, int);
 extern int func_001163B0(void);
-extern void anim_start_blended(void *, int, int, int);
 /* Picks the enemy's next action from its current command and whether its trigger is ready. */
 void enemy_choose_next_action(Moby *obj)
 {

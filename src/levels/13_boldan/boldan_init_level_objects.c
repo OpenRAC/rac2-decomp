@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "pvars/boldan_linked_door.h"
 #include "pvars/boldan_progress_flags_from_triggers.h"
 #include "pvars/cam_value_from_trigger_boxes.h"
@@ -9,6 +10,12 @@
 #include "pvars/toggle_switch_trigger_boxes.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/animation.h"
 
 extern f32 func_2F9748(f32, f32);
 extern s32 func_32A4D0(u8 *, s32);
@@ -26,7 +33,6 @@ extern u8 g_moby_group_flags[];
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 *g_moby_slot_table __attribute__((sda));
 extern u8 *D_L13_001B291C_2;
-extern u8 g_hero[];
 
 typedef struct {
     unsigned char pad00[0x30];
@@ -39,9 +45,6 @@ typedef struct {
 
 extern MobList ref_L13_00306F38_00;
 extern int g_current_map_index __attribute__((sda));
-extern void anim_start_startup_animations(void);
-extern void UpdateEquipmentPieces(void *);
-extern void math_store_angle_update_result(void *, void *, int, int, float);
 typedef struct { unsigned char pad[0x7C]; short f7C; } ObjectView;
 
 /* Walks the level's list of mobs like func_L02_00300CE8; when the game state is 0xD and the
@@ -141,11 +144,7 @@ void moby_spin_yaw_small(Moby *moby) {
 /* The level's lift platform: it picks its next state from the neighbour it hangs on,
    then drives the platform through it. func_002AAA00 takes two pointers, four floats
    (radians) and an integer, in that order. */
-extern f32 vec_distance_xy(void *, void *);
-extern f32 fast_vec_dist(void *, void *);
 extern f32 math_approach_target_with_direction_mode(void *, void *, f32, f32, f32, f32, s32);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Lift arm that tilts down when the player is near or presses the control, then slides back after a short wait. */
 void lift_arm_tilt_down_update(Moby *moby) {
@@ -284,19 +283,11 @@ void cam_set_value_from_trigger_boxes(Moby *moby) {
 /* The object's five states, state 0 to 4. The dispatch reads the level's own jump table
    (the five-word table in the level's data at 0x2ADD00); `cases` only keeps the labels alive. */
 extern void *D_L13_002ADD00[];
-extern SoundVoices g_sound_state;
 extern u8 g_str_linked_door_msg_a[];
 extern u8 g_str_linked_door_msg_b[];
 extern u16 *g_door_list_table[];
 extern s32 g_level_l13_progress_stage __attribute__((sda));
 extern void STUB_printf(void *);
-extern void DeleteMoby(void *);
-extern void moby_set_state(u8 *, s32, s32);
-extern s32 IsPointInCuboid(u8 *, s32);
-extern s32 flag_set_first_pending(u8 *);
-extern void snd_stop_voice(s32);
-extern s32 snd_start_in_slot(s32, s32, u8 *);
-extern s32 fast_dec_word_timer(u8 *);
 
 /* Controls a door-like object: moves between its open and closed states and switches other objects on or off as it goes. */
 void linked_l13_door_update(Moby *moby) {
@@ -399,7 +390,6 @@ done:
 
 /* func_L13_004230B0 is in L13_004230B0.c. */
 
-extern s32 IsPointInCuboid(u8 *, s32);
 extern u8 g_game_flag_table[];
 
 /* Marks five progress flags when the player enters four trigger boxes or another object reaches a certain state. */
@@ -435,8 +425,6 @@ void boldan_set_progress_flags_from_triggers(Moby *moby) {
 /* func_L13_0042BE60: the catalogue entry starts 8 bytes before the body (a stray
    "addiu $sp,$sp,0x190 ; nop" tail). Not a function start — left as retail asm. */
 
-extern int PlayMobySound(s32, s32, u8 *);
-extern float math_step_value_toward_target(f32 *, f32 *, f32, f32, f32, f32);
 
 /* Waits for another object to reach its active state, then lifts this object up to its top height. */
 void rising_l13_platform_update(Moby *moby) {

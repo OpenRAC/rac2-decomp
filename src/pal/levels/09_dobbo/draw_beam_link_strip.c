@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef struct {
@@ -18,18 +21,8 @@ extern float g_glow_size_peak __attribute__((sda)), g_glow_size_base __attribute
 extern float g_glow_width_scale __attribute__((sda));
 extern SparkBank g_spark_bank;
 extern void *g_sound_slot_ptrs[16][2];
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern unsigned long long GetEffectTextureDescriptor(int);
-extern float math_random_float_range(float, float);
-extern int level_is_resident_flag_clear(void);
-extern void draw_world_quad(void *, int, int);
 extern void matrix_mul_vec3(void *, void *, void *), clamp_vector_length(void *, void *, float);
 extern float FastSin(float), IntToFloat(int), math_random_angle(void);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern int func_001163B0(void);
 extern char *part_spawn_short_lived_pal(void *, void *, int, void *);
 
@@ -45,7 +38,7 @@ void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int oute
     unsigned long long flags, blend, mode;
     float size, initialSize;
     float fraction, r0, r1, r2;
-    char *particle;
+    Particle *particle;
     Vec4 *vel;
     SparkOutput *output;
 
@@ -160,19 +153,19 @@ void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int oute
                 particle = part_spawn_short_lived_pal(&packets[0].vertex[func_001163B0() & 3], vel, alpha * 64 / 100,
                                              g_sound_slot_ptrs[slot][0]);
                 if (particle) {
-                    particle[2] = *g_spark_bank.bank;
-                    output = (SparkOutput *)(particle + 0x20);
-                    output->inverse = 1.0f / IntToFloat(*(short *)(particle + 0xA));
+                    particle->texture = *g_spark_bank.bank;
+                    output = (SparkOutput *)(particle->data);
+                    output->inverse = 1.0f / IntToFloat(particle->timer);
                     output->color = 0x7F3F20;
-                    *(float *)(particle + 0xC) = 150000.0f;
+                    particle->size = 150000.0f;
                     particle = part_spawn_short_lived_pal(&packets[0].vertex[func_001163B0() & 3], vel, alpha * 127 / 100,
                                                  g_sound_slot_ptrs[slot][0]);
                     if (particle) {
-                        particle[2] = *g_spark_bank.bank;
-                        output = (SparkOutput *)(particle + 0x20);
-                        output->inverse = 1.0f / IntToFloat(*(short *)(particle + 0xA));
+                        particle->texture = *g_spark_bank.bank;
+                        output = (SparkOutput *)(particle->data);
+                        output->inverse = 1.0f / IntToFloat(particle->timer);
                         output->color = 0xFFFFFF;
-                        *(float *)(particle + 0xC) = 30000.0f;
+                        particle->size = 30000.0f;
                     }
                 }
             }

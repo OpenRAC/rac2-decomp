@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 #include "structs/weapon_row.h"
+#include "game/ui.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/audio.h"
+#include "game/math.h"
 
 typedef struct { float x, y; } Pair;
 typedef struct { int value; } MenuColor;
@@ -9,25 +15,12 @@ typedef struct { int value; char pad[20]; int id; } Item;
 typedef struct { Item *items; } Items;
 extern Items *g_radial_menu_pages;
 extern UiState *g_ui;
-extern u8 g_item_slot_to_record[];
 extern int g_help_entry_state[];
-extern WeaponRow g_weapon_table[];
 extern struct { char pad[0x1C4]; int buttons; } g_pad_state;
-extern void *memset(void *, int, unsigned int);
-extern void widget_set_position(void *, float, float, float, float);
-extern void widget_set_visible(void *, int);
-extern void icon_set(void *, int, int);
 extern char *menu_return_object_unchanged(void *);
-extern void shop_choose_item_colors(int, int *, int *, int *);
-extern int *widget_get_colors(void *);
-extern void bar_set_fill_colors(void *, int, int);
 extern void menu_set_word_40_us2(void *, int);
-extern void bar_set_value(void *, int);
-extern int snd_play_from_global_bank(int, int, void *);
 extern void quick_select_screen_move_weapon(void *, int);
 extern void quick_select_screen_move_gadget(void *, int);
-extern unsigned int math_ping_pong_blend_values(unsigned int, unsigned int, int, int, int);
-extern void sprite_set_frame(void *, float);
 
 /* Updates the eight item rows, their colors and the current menu selection. */
 int radial_menu_update_us2(UiQuickSelectScreen *self, int buttons)

@@ -2,15 +2,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/hero.h"
+#include "game/animation.h"
 
 
 extern int hero_pick_linked_anim_pair(int, int *, int *);
 
 extern int FindSlotTableKey(int, int *);
 
-extern int hero_slot_item_id(int);
-
-extern void anim_start_blended(void *, int, int, int);
 
 /* Sets the animations of the two linked hero objects to match the hero's new animation. */
 void hero_sync_linked_object_anims(int seq, int frame, float f12)

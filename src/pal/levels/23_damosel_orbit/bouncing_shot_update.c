@@ -1,6 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/ui.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -27,36 +34,14 @@ typedef struct BouncingL23ShotUpdate2Vars {
 } BouncingL23ShotUpdate2Vars;
 
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
-extern u8 g_item_slot_to_record[];
 extern int g_projectile_model_ref __attribute__((sda));
 extern int g_ripple_object __attribute__((sda)), g_ripple_param __attribute__((sda));
 extern Collision g_collision_result;
-extern WeaponRow g_weapon_l00_table[];
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void shop_trigger_current_state_effect(void *, void *);
-extern void vec_add_object_direction_scaled(void *, void *, float);
 extern void part_emit_sparkle_pal(void *);
-extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int GetCollHitMaterial(void);
 extern void RippleDisturb(int, int, int, float, float, float, float);
-extern void vec_clear_128(void *);
-extern char *moby_spawn_scaled_effect(void *, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
 extern void *part_spawn_water_drop_pal(void *, void *, int, int);
-extern void reflect_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int fast_dec_word_timer(void *);
-extern void table_clear_entry_flag(int);
 extern void part_spawn_big_explosion_pal(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* Moves a bouncing shot, makes water ripples when it hits water and bounces or ends it on a hit. (PAL) */
 void bouncing_l23_shot_update_pal(Moby *moby) {
@@ -127,14 +112,15 @@ void bouncing_l23_shot_update_pal(Moby *moby) {
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Collision *collision = &g_collision_result;
-            char *hit, *model;
+            Moby *model;
+            Moby *hit;
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0xF1) {
+                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0xF1) {
                     reread = &g_collision_result;
                     model = reread->hit;
-                    if (*(int *)(model + 0x64) != g_projectile_model_ref || *(short *)(model + 0xAA) == 0x336) {
+                    if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                         moby->command = 1;
                         qcopy(moby->position, &reread->point);
                         reflect_vector(&frame.velocity, vars, &reread->normal);
@@ -157,15 +143,13 @@ void bouncing_l23_shot_update_pal(Moby *moby) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
     if (moby->command) {
-        table_clear_entry_flag(vars->unk_1C);
+        effect_slot_free(vars->unk_1C);
         part_spawn_big_explosion_pal(moby, &frame.velocity, &frame.normal);
     }
 }
 
 
 extern unsigned char g_bouncing_weapon_index;
-extern void FastVecScale(void *, void *, float);
-extern void gravity_get_up_direction(void *, void *, int);
 extern void part_l00_spawn_impact_burst_pal(void *, void *, void *);
 extern void part_spawn_random_bubble_pal(void *);
 
@@ -177,7 +161,7 @@ void bouncing_l23_shot_update_2_pal(Moby *moby) {
     } frame;
     BouncingL23ShotUpdate2Vars *vars = moby->pvars;
     char *position = moby->position;
-    char *hit;
+    Moby *hit;
     Collision *collision;
 
     frame.velocity.q = 0;
@@ -208,11 +192,11 @@ void bouncing_l23_shot_update_2_pal(Moby *moby) {
         hit = collision->hit;
         if (hit) {
             Collision *reread;
-            char *model;
-            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0xF2) {
+            Moby *model;
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0xF2) {
                 reread = &g_collision_result;
                 model = reread->hit;
-                if (*(int *)(model + 0x64) != g_projectile_model_ref || *(short *)(model + 0xAA) == 0x336) {
+                if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                     moby->command = 1;
                     {
                         void *source = &reread->point;
@@ -239,7 +223,7 @@ void bouncing_l23_shot_update_2_pal(Moby *moby) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
     if (moby->command) {
-        table_clear_entry_flag(vars->unk_1C);
+        effect_slot_free(vars->unk_1C);
         if (vars->unk_14 < 17)
             part_spawn_big_explosion_pal(moby, &frame.velocity, &frame.normal);
         else

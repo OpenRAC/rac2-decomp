@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern int D_L00_001A904C_1 __attribute__((sda));
 extern int tab_screen_update(int a, int b);

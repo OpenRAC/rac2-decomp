@@ -1,17 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/hero.h"
 
-extern void *moby_get_hit(void *, int, int);
-extern float moby_update_aim_target_strength(void *, void *);
 extern void gfx_start_color_fade(void *, void *), gfx_update_color_fade(void *, void *);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_range(int, int);
 extern float math_random_float_range(float, float), FastAddRotations(float, float);
 extern int IsPointInCuboid(void *, int), flag_set_first_pending(void *);
-extern void DeleteMoby(void *);
-extern int fast_dec_word_timer(void *);
-extern int PlayMobySound(int, int, void *);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern void vec_scale_to_length(void *, void *, float), matrix_mul_vec3(void *, void *, void *), vec_add_random_offset(void *, float), FastVecAdd(void *, void *, void *);
@@ -27,7 +25,6 @@ extern int g_turret_fire_timer_min __attribute__((sda));
 extern int g_turret_fire_timer_max __attribute__((sda));
 extern u8 g_turret_l18_muzzle_offset[] SDATA(D_L18_001B1AE0);
 extern u8 g_turret_shot_direction[] SDATA(D_L18_001B1AF0);
-extern u8 *protopet_count_group(int, int *);
 extern void protopet_launch_shot(void *, void *, void *);
 
 typedef struct {
@@ -81,7 +78,7 @@ void UpdateBouncingChildLauncher(Moby *obj) {
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (vars->startRegion != -1 && IsPointInCuboid(&g_hero.motion, vars->startRegion))
+        if (vars->startRegion != -1 && IsPointInCuboid(g_hero.motion.pos, vars->startRegion))
             moby_set_state(obj, 2, -1);
         break;
     case 2:
@@ -123,7 +120,7 @@ void UpdateBouncingChildLauncher(Moby *obj) {
                 vars->fireTimer = math_random_int_range(g_turret_fire_timer_min, g_turret_fire_timer_max);
             }
         } else if (vars->fireTimer == -1) {
-            if (vars->fireRegion != -1 && IsPointInCuboid(&g_hero.motion, vars->fireRegion)) {
+            if (vars->fireRegion != -1 && IsPointInCuboid(g_hero.motion.pos, vars->fireRegion)) {
                 vars->fireTimer++;
                 SpawnExplosion(obj->position, 1, 25, 20, 20, 20, 45, 1, 1.0f, 20.0f, 1, 1, 0, 0);
                 PlayMobySound(1, 0, obj);

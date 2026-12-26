@@ -1,8 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "enums/snd_command.h"
-
-typedef int s32;
 
 extern s32 snd_StreamSafeCheckCDIdle(s32);
 

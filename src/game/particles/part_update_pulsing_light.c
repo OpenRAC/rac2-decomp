@@ -1,6 +1,6 @@
 /* KEPT: built with -g, in a file of its own. */
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "vector_math.h"
 
 /* The type's own data, at Particle.data. */

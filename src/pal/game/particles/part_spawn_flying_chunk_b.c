@@ -2,8 +2,8 @@
 #include "pvars/falling_chunk.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern float math_random_float_range(float, float);
 extern void func_002A0F48(void *);
 
 /* Creates a flying chunk moby at data, moving by source, with random spin; starts fully opaque

@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/text.h"
 
 /* Bordered text panel: background box, six border pieces, then the text lines.
    The border offsets are per-program records (ref_ names); 0x1D0 is a float field. */
@@ -9,11 +13,6 @@ typedef struct { TextOffset a, b, c; } TextOffsets;
 extern BorderOffset g_text_panel_corner_offset;
 extern BorderOffset g_text_panel_edge_offset;
 extern TextOffsets g_text_panel_text_offsets;
-extern void gfx_draw_screen_rectangle(int, int, int, int, int, void *);
-extern void widget_set_position(void *, float, float, float, float);
-extern void widget_set_scale(void *, float, float, float, float);
-extern void sprite_draw(void *);
-extern void text_draw_small(int, int, long, signed char *, int);
 
 /* Draws a text panel with a coloured background, border pieces on each side and its lines of text. */
 void text_panel_draw(UiTextBox *panel)

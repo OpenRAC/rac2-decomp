@@ -1,8 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 /* func_0032D758: start an attached effect on an object, in the first free slot of the level's
    effect table. Its own unit because the slot array has its real type here, where 00327038.c
    only has an opaque search view of it. D_001A7A80 is reached by an unsplit lui/addiu pair. */
-#include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 
@@ -10,12 +11,9 @@
 extern s32 part_find_effect_slot_by_object(void *object);
 /* func_0032D758's effect type rows, kind flags and per-bank effect parameters. */
 typedef struct { int active; unsigned char type; char pad[0x47]; short kind; char tail[0x92]; } EffectType;
-extern WeaponRow g_weapon_table[];
 extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
-extern u8 g_item_slot_to_record[];
 typedef struct { float scale; int ticks; char pad[8]; } EffectParams;
 extern EffectParams g_effect_params_table[2][119];
-extern float *moby_get_private_value_0(void *);
 /* The matched slot consumer reads +0x0C as phase; creation clears its bits. */
 typedef struct {
     int remaining, color, flags;
@@ -25,7 +23,6 @@ typedef struct {
     int tag, active;
 } EffectSlot;
 extern EffectSlot g_health_l00_drain_slots[];
-extern void get_moby_color(void *, int *, int *, int *);
 
 /* Returns 1 if the item's record is active and is of type 2, or is of type 1 and the item is 12,
    14, 17, 18 or 53. */
@@ -72,7 +69,7 @@ int StartAttachedEffect(Moby *target, int weapon_id, int tag)
     if (!(target->flags & MOBY_IS_TARGET)) return 1;
     if ((signed char)target->state < 0) return 1;
     if (!target->collision) return 1;
-    health = moby_get_private_value_0(target);
+    health = moby_get_target_info(target);
     if (!health || *health <= 0.0f) return 1;
     if (part_find_effect_slot_by_object(target) != -1) return 1;
     for (i = 0; i < 30; i++) {

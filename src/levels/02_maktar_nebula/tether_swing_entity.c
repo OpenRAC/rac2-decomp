@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_L02_003E8E90 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy), which gives retail's `lq`/`sq` with a register address. It reads $gp data,
@@ -16,21 +18,6 @@ extern float g_tether_swing_tilts[2];
 
 extern float g_tether_swing_velocity_limit __attribute__((sda));
 
-extern float fast_arc_tan(float, float);
-
-extern float FastDiffRots(float, float);
-
-extern float FastAddRotations(float, float);
-
-extern void vec_build_spherical_offset(void *, float, float, float);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern void vec_clamp_length(float *, float);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern float FastVecDot(void *, void *);
 
 /* Steers the point at +0x10 of the actor's private data. The velocity comes from the actor's
    heading (turned by pi when the hero is within a quarter turn of it, as seen from the actor) and

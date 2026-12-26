@@ -1,5 +1,7 @@
 /* func_L00_003C5310: needs -frac2-sticky-volatile-refs (keeps the f20=f21 move after the final copy); see docs/build/compiler-notes.md. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* Own unit: -fmove-all-movables lets loop.c hoist the second strip loop's
  * copy-destination address in its first pass (the default threshold leaves it
@@ -13,17 +15,6 @@ typedef struct {
     long reserved, texture, state, flags;
 } QuadPacket;
 extern Vector g_ribbon_strip_view_position;
-extern void gfx_init_quad_packet_state(QuadPacket *,int,int,int);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecCross(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern float IntToFloat(int);
-extern unsigned int FastTweenColor(unsigned int,unsigned int,float);
-extern void draw_world_quad(QuadPacket *,void *,int);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *,void *,float);
-extern void VU1_addGSregister(unsigned int,unsigned long long);
 
 /* Draws a flat ribbon along a list of points, plus a second narrower strip on top of it. */
 void gfx_draw_ribbon_strip(Vector *points,int count,int texture1,int texture2,

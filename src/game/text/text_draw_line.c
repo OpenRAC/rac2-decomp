@@ -1,8 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-typedef unsigned char u8;
-typedef unsigned long u64;
-typedef int s32;
+#include "common.h"
+#include "vector_math.h"
 extern void VU1_addGSregister(unsigned int,unsigned long);
 /* Adapted from RAC1 draw.c func_001F6668_r (GPL-3.0), the FontPrint counterpart. */
 struct Glyph_F6668 { u8 u,v; signed char top,adv; };
@@ -71,7 +68,6 @@ void text_draw_line(s32 x, s32 y, u64 color, u8 *text, s32 character_limit, u64 
     } while (*cursor != 0);
 }
 
-extern float IntToFloat(int);
 extern void EmitTexturedRectangle(float x, float y, float draw_width, float draw_height,
                          int u, int v, int width, int height,
                          unsigned int *colors, u64 texture);

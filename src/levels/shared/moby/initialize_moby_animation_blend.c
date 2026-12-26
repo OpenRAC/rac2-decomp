@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/animation.h"
 
-extern void AdvanceAndDecodeAnimationFrames(unsigned char *, unsigned char *);
 
 /* Sets up an animation state from a source animation and optionally advances it right away. */
 void initialize_moby_animation_blend(Moby *source, unsigned char *state, int valueA, int valueB, int frameCount, int advanceNow)

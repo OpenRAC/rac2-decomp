@@ -1,25 +1,15 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/audio.h"
 
-extern void moby_set_state(void *, int, int);
-extern int IsPointInCuboid(void *, int);
-extern u8 *protopet_count_group(int, int *);
-extern int flag_set_first_pending(void *);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern int PlayMobySound(int, int, void *);
-extern void vec_clear_128(void *);
-extern void vec_add_random_offset(void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void protopet_launch_shot(void *, void *, void *);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern int projectile_compute_flight_time(float, float, float, float);
-extern int math_random_int_below(int);
-extern float IntToFloat(int);
-extern float FastNormalizeAngle(float);
-extern float FastSin(float);
-extern float FastCos(float);
 extern float g_leader_vertical_speed_max __attribute__((sda));
 extern float g_debris_angle_x_max_deg __attribute__((sda));
 extern float g_debris_angle_y_max_deg __attribute__((sda));
@@ -44,11 +34,11 @@ typedef struct {
 
 /* Updates the launcher: it bounces up and down, throws out pieces on a trigger, and
    finally wobbles until it settles. */
-void UpdateGroupLauncher(u8 *moby)
+void UpdateGroupLauncher(Moby *moby)
 {
     float velocity[4], position[4];
     int count1, count2, count, i;
-    u8 *piece;
+    Moby *piece;
     Moby *object = (Moby *)moby;
     LauncherState *vars = object->pvars;
     float zero, duration;
@@ -59,7 +49,7 @@ void UpdateGroupLauncher(u8 *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (vars->firstId != -1 && IsPointInCuboid(&g_hero.motion, vars->firstId)) {
+        if (vars->firstId != -1 && IsPointInCuboid(g_hero.motion.pos, vars->firstId)) {
             protopet_count_group(vars->group, &count1);
             if (count1 >= 4)
                 moby_set_state(moby, 2, -1);
@@ -90,7 +80,7 @@ void UpdateGroupLauncher(u8 *moby)
         } else {
             moby_set_state(moby, 2, -1);
         }
-        if (vars->secondId != -1 && IsPointInCuboid(&g_hero.motion, vars->secondId)) {
+        if (vars->secondId != -1 && IsPointInCuboid(g_hero.motion.pos, vars->secondId)) {
             protopet_count_group(vars->group, &count2);
             if (count2 >= 4)
                 moby_set_state(moby, 3, -1);
@@ -108,13 +98,13 @@ void UpdateGroupLauncher(u8 *moby)
                     vec_clear_128(velocity);
                     velocity[2] = g_debris_launch_speed_z * 0.0166666675f;
                     vec_add_random_offset(velocity, g_debris_velocity_jitter * 0.0166666675f);
-                    FastVecAdd(position, moby + 0x10, g_debris_spawn_offset);
+                    FastVecAdd(position, moby->position, g_debris_spawn_offset);
                     protopet_launch_shot(piece, position, velocity);
-                    *(u8 **)(piece + 0xB8) = moby;
+                    piece->parent = moby;
                 }
             }
             if (i) {
-                SpawnExplosion(moby + 0x10, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1,
+                SpawnExplosion(moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1,
                               1.0f, 20.0f, 1, 1, 0, 0);
                 PlayMobySound(0, 0, moby);
                 vars->verticalSpeed += math_random_float_range(g_debris_vertical_speed_min, g_debris_vertical_speed_max) * 0.0166666675f;
@@ -138,7 +128,7 @@ void UpdateGroupLauncher(u8 *moby)
     case 4:
         if (flag_set_first_pending(moby)) {
             vec_clear_128(vars);
-            vec_clear_128(moby + 0xF0);
+            vec_clear_128(moby->rot);
             object->position[2] = vars->restHeight;
             vars->period = IntToFloat(g_debris_wave_period);
             vars->amplitude = g_debris_wave_amplitude;

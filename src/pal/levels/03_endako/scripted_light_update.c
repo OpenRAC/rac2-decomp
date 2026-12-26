@@ -1,12 +1,13 @@
 #include "common.h"
 #include "pvars/scripted_light.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 
 extern u8 *g_moby_record_base __attribute__((sda));
 extern s32 g_endako_boss_forced_behaviour __attribute__((sda));
 extern u8 *SpawnSpinningSparkParticle(void *p, float f0, float f1, float f2, int z, void *local,
                          float f3, int v, int t);
-extern s32 flag_is_third_pending_set();
 extern u8 *g_entity_id_lists[];
 typedef struct {
     u8 pad00[0x30];
@@ -18,9 +19,7 @@ typedef struct {
 } L03Block;
 extern L03Block g_endako_state;
 extern s32 g_hero_l03_mode __attribute__((sda));
-extern void set_moby_color(u8 *a0, s32 a1, s32 a2, s32 a3);
 extern s32 moby_pack_handle(u8 *a0);
-extern void moby_set_light_color(u8 *a0, s32 a1);
 
 /* Flashes a scripted light on the target moby during the boss cutscene timeline (PAL). */
 void scripted_light_update_pal(Moby *moby) {

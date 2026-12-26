@@ -11,6 +11,11 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 
 typedef struct {
@@ -40,7 +45,6 @@ typedef struct {
 } Packet;
 
 
-extern PadState g_pad_state;
 
 extern int g_target_lock_disabled __attribute__((sda));
 extern float g_tether_beam_length __attribute__((sda));
@@ -79,22 +83,7 @@ extern float g_tether_beam_min_width __attribute__((sda));
 extern Ctl *g_target_lock_aim_state __attribute__((sda));
 extern int g_frame_l00_counter MACRO_ADDR;
 
-extern long long GetEffectTextureDescriptor(int);
-extern float vec_distance_xy(void *, void *);
-extern void moby_set_flag_bit(void *, int);
-extern void level_capture_checkpoint_state(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float IntToFloat(int);
-extern float math_wrap_angle_to_pi(float);
-extern float FastSin(float);
-extern float math_ease_out_quad(float);
 extern float math_complement_power(float, int);
-extern int FloatToInt(float);
-extern float FastAddRotations(float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void draw_world_quad(void *, void *, int);
 
 void target_tether_draw_beam_pal(MobyView *moby)
 {
@@ -191,7 +180,7 @@ void target_tether_draw_beam_pal(MobyView *moby)
         g_hero.move_lock_timer = 25;
         moby_set_flag_bit(control->moby, 1);
         if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
-            level_capture_checkpoint_state((Vec4 *)&g_hero.motion, (Vec4 *)g_hero.motion.rot);
+            level_capture_checkpoint_state((Vec4 *)g_hero.motion.pos, (Vec4 *)g_hero.motion.rot);
         }
     }
     if (control->f44 > dist) {

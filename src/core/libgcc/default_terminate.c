@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* libgcc _eh.o: __default_terminate, from the L_eh section of GCC's libgcc2.c
    (GPL-2.0-or-later with the libgcc linking exception), built like 00120A30.c. It is
    terminate_func's default, referenced from two data words, and calls abort

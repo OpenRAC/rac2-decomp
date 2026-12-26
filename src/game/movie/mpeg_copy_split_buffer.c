@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern void *func_001153D4(void *, const void *, unsigned int);
 

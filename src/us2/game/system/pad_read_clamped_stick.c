@@ -1,16 +1,14 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/timed_ground_actor.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
 /* func_US2_00330BE8, the USA v2.00 copy of func_0032FDD0: the same C, where the
    first axis is negated only while the byte D_US2_001A7A4C is clear, as in
    func_US2_00327AB0. */
 
 extern unsigned char g_level_status_byte MACRO_ADDR;
-extern void vec_clear_128(float *stick);
-extern float FastVecLength(float *stick);
 extern float g_stick_length MACRO_ADDR;
 
 /* Reads the pad stick, negates and clamps it to the unit range and stores its length (v2.00 copy). */

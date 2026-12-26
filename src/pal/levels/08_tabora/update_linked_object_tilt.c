@@ -2,16 +2,13 @@
 #include "pvars/linked_object_tilt.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
 extern char *g_moby_array;
 extern float g_tilt_weight_factor __attribute__((sda)), g_tilt_over_limit_degrees __attribute__((sda)), g_tilt_range_degrees __attribute__((sda));
 extern float g_tilt_restore_factor __attribute__((sda)), g_tilt_distance_divisor __attribute__((sda)), g_tilt_hero_trigger_degrees __attribute__((sda)), g_tilt_damp_factor __attribute__((sda));
 extern int seesaw_is_linked_switched_on(int);
-extern float FastCos(float);
-extern float vec_distance_xy(void *, void *);
-extern float FastAddRotations(float, float);
-extern float math_fabs(float);
-extern int PlayMobySound(int, int, void *);
 extern void moby_attach_parts(void *);
 
 /* Seesaw beam: tilts when the hero stands on either end and rocks back toward level, playing a creak sound as it moves (PAL: 50 Hz timings). */
@@ -49,27 +46,27 @@ void UpdateLinkedObjectTilt_pal(Moby *object) {
         if (g_hero.grounded_frames) {
             if (g_hero.ground_moby == state->beam_end_00) {
                 float angular = FastCos(object->rot[1]);
-                float distance = vec_distance_xy((&g_hero.motion), object->position);
+                float distance = vec_distance_xy((g_hero.motion.pos), object->position);
                 float coefficient = g_tilt_weight_factor;
                 angular *= 6.981318e-06f;
                 delta = coefficient * angular * distance / g_tilt_distance_divisor;
             }
             if (g_hero.ground_moby == state->beam_end_04) {
                 magnitude = FastCos(object->rot[1]);
-                delta = -(g_tilt_weight_factor * 6.981318e-06f) * magnitude * vec_distance_xy((&g_hero.motion), object->position) / g_tilt_distance_divisor;
+                delta = -(g_tilt_weight_factor * 6.981318e-06f) * magnitude * vec_distance_xy((g_hero.motion.pos), object->position) / g_tilt_distance_divisor;
             }
         }
         if (g_hero.state.control_mode == HERO_MODE_LEDGE) {
             if (g_hero.ledge_moby == state->beam_end_00) {
                 float angular = FastCos(object->rot[1]);
-                float distance = vec_distance_xy((&g_hero.motion), object->position);
+                float distance = vec_distance_xy((g_hero.motion.pos), object->position);
                 float coefficient = g_tilt_weight_factor;
                 angular *= 6.981318e-06f;
                 delta = coefficient * angular * distance / g_tilt_distance_divisor;
             }
             if (g_hero.ledge_moby == state->beam_end_04) {
                 magnitude = FastCos(object->rot[1]);
-                delta = -(g_tilt_weight_factor * 6.981318e-06f) * magnitude * vec_distance_xy((&g_hero.motion), object->position) / g_tilt_distance_divisor;
+                delta = -(g_tilt_weight_factor * 6.981318e-06f) * magnitude * vec_distance_xy((g_hero.motion.pos), object->position) / g_tilt_distance_divisor;
             }
         }
         if (object->rot[1] > g_tilt_over_limit_degrees * 0.01745329424738884f)

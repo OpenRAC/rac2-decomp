@@ -1,9 +1,13 @@
 /* Two particles, and parts of the pause menu: its actions, the input of its pages and its closing. */
+#include "common.h"
 #include "structs/menu.h"
+#include "structs/hero.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "structs/particles/slowing_fade_2.h"
 #include "vector_math.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/save.h"
 
 /* ---- Particles ---- */
 
@@ -86,7 +90,6 @@ extern void (*g_menu_action_callback_a)(int) __attribute__((sda));
 extern void (*g_menu_action_callback_b)(int) __attribute__((sda));
 extern void (*g_menu_action_callback_c)(int) __attribute__((sda));
 extern char g_page_options[];
-extern int menu_send_request(int request, char *screen);
 
 /* Runs the action for a menu mode, such as calling a stored handler. Returns whether there was one. */
 int menu_handle_mode_action(int mode)
@@ -164,11 +167,6 @@ int menu_update_page_input(void)
     return result;
 }
 
-typedef struct {
-    u8 unk_00[0x22C8];
-    /* 0x22C8 */ s32 equip_requests[1]; /* 4 of them: what the hero takes after the menu */
-} HeroState;
-
 #define EQUIP_NOTHING 0x77
 
 typedef struct {
@@ -183,18 +181,13 @@ typedef struct {
     /* 0x74 */ s32 bank_bases[8]; /* where each bank is, 0: not loaded */
 } HudBankTable;
 
-extern HeroState g_hero;
 extern CollisionHit g_collision_hit[];
 extern int g_menu_choice_table[] __attribute__((sda)); /* what the hero had before the menu */
 extern HudBankTable *g_hud_group_size_table;
 extern int g_vram_frame_base __attribute__((sda));
-extern void gfx_wait_for_dma_status_bits(int bits);
-extern void gfx_reset_packet_buffer(void);
 extern void Hud_SendResidentBank(int bank, int base, int immediate);
 extern void hud_unlink_bank_group(int bank);
-extern void level_forward_value_b(int value);
-extern void level_forward_value(int value);
-extern void SubmitBufferedDmaChain(void);
+extern void hud_meter_show(int value);
 
 /* Closes the menu after a short wait and saves any changed choices. */
 void menu_close_and_save_choices(void)
@@ -221,7 +214,7 @@ void menu_close_and_save_choices(void)
         int selected = g_menu_system.equipped[j];
 
         if (before != selected) {
-            g_hero.equip_requests[j] = selected ? selected : EQUIP_NOTHING;
+            g_hero.pending_item[j] = selected ? selected : EQUIP_NOTHING;
         }
     }
     g_vram_frame_base = g_menu_system.saved_texture_start;
@@ -234,7 +227,7 @@ void menu_close_and_save_choices(void)
     if (g_hud_group_size_table->bank_bases[4]) {
         hud_unlink_bank_group(4);
     }
-    level_forward_value_b(360);
+    hud_meter_show(360);
     level_forward_value(180);
     g_menu_system.state = MENU_IS_CLOSING;
     g_menu_system.page_frames = 0;

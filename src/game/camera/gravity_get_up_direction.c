@@ -1,15 +1,12 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "names.h"
-
+#include "game/gameplay.h"
+#include "game/math.h"
 
 extern int g_hero_locked_flag __attribute__((sda));
 
 extern int D_L00_001A8FF4_1 __attribute__((sda));
 
-
-extern void set_vector_unit_z(char *a);
-
-extern void vec_compute_flat_direction_from_point(char *a, char *b, int c);
 
 extern void func_00282CF0_5(char *a, char *b, char *c);
 

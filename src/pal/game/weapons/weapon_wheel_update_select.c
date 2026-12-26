@@ -4,6 +4,10 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/ui.h"
 
 typedef struct { char pad[0x14]; int name; char pad18[0x70]; unsigned short valid; char pad8a[4]; unsigned short ammo; char pad90[0x50]; } Info;
 typedef struct { char pad[0xf0]; unsigned short uses; char padf2[2]; unsigned int maxFrame, levels; } Stats;
@@ -22,10 +26,7 @@ extern float g_wheel_angle_delta;
 extern int g_weapon_wheel_selected;
 extern int g_weapon_wheel_state;
 extern int g_frame_counter_3, g_weapon_wheel_open_frame;
-extern u8 g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
-extern WeaponRow g_weapon_table[];
-extern PadState g_pad_state;
 extern char g_str_wheel_debug[];
 extern Stats g_progress_statistics;
 extern unsigned int g_frame_counter;
@@ -36,12 +37,8 @@ extern void hud_request_open(void), menu_set_state_word_three(void);
 extern void hud_show_ring_pal(void *, int);
 extern int FastDecTimer(void *);
 extern float square_root(float), fast_arc_tan(float, float), IntToFloat(int), fast_subtract_rotations(float, float), FastDiffRots(float, float), FastNormalizeAngle(float);
-extern int FloatToInt(float);
 extern void STUB_printf(void *), load_request_disc_read_break(void);
-extern int snd_play_from_global_bank(int, int, int);
-extern int load_is_class_cached(int);
 extern void LoadClassIntoFreeCacheSlot(int), menu_advance_state_in_mode_seven(void), hud_clear_flag_b(void), hud_clear_flag_a(void);
-extern int hud_close_element_by_key(int);
 
 static inline Info *InfoOf(int id)
 {

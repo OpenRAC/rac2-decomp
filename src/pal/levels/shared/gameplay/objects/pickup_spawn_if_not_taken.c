@@ -1,11 +1,11 @@
 /* func_PAL_L05_00432530, the PAL copy of func_L05_0042C928: the same C, where 0.00029088825f
    becomes 0.0003490659f; func_L01_00397950 becomes func_PAL_L01_0039AD60. */
-#include "include_asm.h"
-#include "names.h"
 #include "common.h"
 #include "pvars/spinning_collectible.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 extern u8 g_level_progress_flags[] MACRO_ADDR;
 extern int g_current_map_index_word;
@@ -14,9 +14,7 @@ extern float g_collectible_spin_y __attribute__((sda));
 extern float g_collectible_spin_z __attribute__((sda));
 extern Moby *g_pickup_first_moby __attribute__((sda));
 extern Moby *g_moby_l05_list_head;
-extern float math_random_angle(void);
 extern void moby_init_randomized_vars_pal(char *a0);
-extern void set_moby_color(char *a0, s32 a1, s32 a2, s32 a3);
 
 /* Creates a collectible of class 0x126C at a position, unless that one has already been collected (PAL). */
 char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)

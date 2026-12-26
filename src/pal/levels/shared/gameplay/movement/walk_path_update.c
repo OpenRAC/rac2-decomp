@@ -1,8 +1,11 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/collision.h"
 
 extern void ref_L22_003A4FF8_00(void);
 extern int math_get_float_bit(int, float);
@@ -15,7 +18,6 @@ typedef struct RecordView {
 
 
 extern RecordView *g_ship_path_table[];
-
 
 
 /* func_L22_003A15D0 is defined in L22_003A15D0-g8.c. */
@@ -45,7 +47,6 @@ extern void func_002F3AB0(void *, void *, void *);
 extern float func_002F3C40(void *, void *);
 extern int WalkPathIsClear(char *, VecQuad *, VecQuad *);
 extern int space_ship_trace_safe_point_ahead(void *);
-extern void arena_push_point_out(void *, float);
 extern void lane_store_nearest_point_as_current(void *, int);
 extern void WalkPathPickNext(char *, int, int, float);
 extern void func_00321298(void *, void *, void *, void *);
@@ -61,7 +62,7 @@ void WalkPathUpdate_pal(Moby *obj) {
     qcopy_nc(target, st->target);
     qcopy_nc(flat, st->target);
     arena_push_point_out(flat, 0.0f);
-    if (st->target == &g_hero.motion) hit = st->target_hit;
+    if (st->target == g_hero.motion.pos) hit = st->target_hit;
     else hit = WalkPathIsClear(obj, (VecQuad *)obj->position, (VecQuad *)st->target);
     if (!hit && st->state == 0) st->state = 1;
     active = 1;
@@ -71,7 +72,7 @@ void WalkPathUpdate_pal(Moby *obj) {
         }
     } else if (st->state == 4) {
         if (hit) { st->avoiding = 0; active = 0; }
-    } else if (st->target == (&g_hero.motion) && st->target_hit) {
+    } else if (st->target == (g_hero.motion.pos) && st->target_hit) {
         st->avoiding = 0; active = 0;
     } else if (!st->state && hit) {
         st->avoiding = 0; active = 0;
@@ -163,18 +164,12 @@ void WalkPathUpdate_pal(Moby *obj) {
     st->angle = func_0032A758(obj, point, 0);
 }
 
-extern float fast_vec_dist(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, int, int);
-extern void arena_push_point_out(void *, float);
 
 /* func_L22_003A2988 is defined in L22_003A2988-qcopy-barrier.c. */
 
 /* func_L22_003A2A28 is defined in L22_003A2A28-qcopy-barrier.c. */
 
-extern int list_is_key_missing(int);
 
 extern void func_002F3AB0(void *, void *, void *);
 extern float func_002F3C40(void *, void *);
@@ -187,14 +182,9 @@ extern void func_0032A5F8(void *, void *, int);
 extern void func_002F3D60(void *, void *, float);
 
 
-
 extern VecQuad g_spawn_point;
 extern void pickup_reset_tables(char *);
-extern int math_random_int_below(int);
-extern void *memset(void *, int, unsigned int);
 extern void SpawnRandomKindAt(void *, int);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecScale(void *, void *, float);
 
 /* func_L22_003A3B50 is defined in L22_0039D708-g8.c. */
 

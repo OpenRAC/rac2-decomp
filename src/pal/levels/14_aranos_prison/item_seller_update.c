@@ -1,17 +1,19 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/hero.h"
+#include "game/save.h"
+#include "game/math.h"
 /* func_PAL_L14_0042B28C, the PAL copy of func_L14_00425CB0: the same C, where the text ids 0x27D5/0x27D6 become
    0x1327/0x1328, the delays 180, 120 and one 10 become 150, 100 and 8, both random timers take the 50 Hz scale,
    and the joint speed and rate (now a local) are scaled by 1.44. */
-#include "common.h"
 #include "pvars/item_seller.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-
-
 extern u8 g_item_seller_busy MACRO_ADDR, g_item_seller_flags[] MACRO_ADDR, g_item_seller_done_flag MACRO_ADDR;
-extern u8 g_shop_flags[] MACRO_ADDR, g_unlocked_item_flags MACRO_ADDR;
+extern u8 g_shop_flags[] MACRO_ADDR, g_cheats MACRO_ADDR;
 extern s32 g_seller_state_words[] MACRO_ADDR;
 
 extern s32 g_pad_held_flags NOT_SDA;
@@ -26,32 +28,24 @@ extern s32 g_item_price_low NOT_SDA, g_item_price_high NOT_SDA;
 #define PRICE_LT(m) (D_L14_001A7C88[7] ? (m) < D_L14_0029187C : (m) < D_L14_00291878)
 
 
-extern void part_spawn_effect_on_matching_things(s32, s32, s32, float);
+extern void cutscene_scale_joint_of_class(s32, s32, s32, float);
 extern s8 *moby_get_or_create_linked(s32);
 extern void moby_set_state(s32, s32, s32);
 extern void moby_reset_vars_defaults(s32);
-extern int req_push_queue(void *, s32);
 extern void level_apply_index_for_key(s32);
-extern s32 req_launch_queued(void *);
-extern int game_is_either_mode_two(void);
-extern int hero_is_reachable_for_count(s32, s32, float);
 extern void module_call_table_handler(s32), text_print_localized_formatted(s32, s32, s32);
 extern void DeleteMoby(s32), moby_set_byte_on_group(s32, s32);
-extern int MemcardSave(s32, s32);
-extern int fast_dec_word_timer(s32);
 extern float math_random_float_range(float, float);
 extern int FloatToInt(float);
-extern void anim_start_blended(s32, s32, s32, s32);
 extern float vec_distance_xy(s32, void *), fast_arc_tan(float, float), FastDiffRots(float, float);
 extern float FastVecLength(void *), FastAddRotations(float, float);
 extern void vec_build_spherical_offset(s32, float, float, float), FastVecAdd(s32, s32, s32);
 extern void FastVecSub(void *, void *, void *);
 extern float fast_subtract_rotations(float, float), vec_length_xy(void *);
-extern void moby_update_eased_node(s32, s32, s32, float, float);
 extern void moby_copy_joint_transform_to_object(s32, s32, s32, s32);
 
 static inline void update_joint(s32 obj, s32 joint, s32 index, float speed, float rate) {
-    moby_update_eased_node(obj, joint, index, speed, rate);
+    joint_turn_update(obj, joint, index, speed, rate);
 }
 
 /* Item seller: waits for the hero, offers the item for bolts, takes the payment and hands the item over, while its head and eyes follow the hero or wander (PAL: 50 Hz timings). */
@@ -60,7 +54,7 @@ void item_seller_update_pal(Moby *moby) {
     s32 vars = (s32)moby->pvars, request_table;
     float speed, rate, yaw, pitch, aim_yaw;
 
-    part_spawn_effect_on_matching_things(moby, 0, 0x11D3, 2.5f);
+    cutscene_scale_joint_of_class(moby, 0, 0x11D3, 2.5f);
     switch (moby->state) {
     case 0:
         ((ItemSellerVars *)vars)->existing = 0;
@@ -184,7 +178,7 @@ void item_seller_update_pal(Moby *moby) {
 
     speed = .02f;
     rate = .3f;
-    if (vec_distance_xy((int)moby->position, (&g_hero.motion)) < 8.f
+    if (vec_distance_xy((int)moby->position, (g_hero.motion.pos)) < 8.f
         && FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0],
                                                      g_hero.motion.body_center[1] - moby->position[1])) < 1.5707964897155762f) {
         if (FastVecLength(g_hero.motion.displacement) > .01f) ((ItemSellerVars *)vars)->look_frames = 100;
@@ -220,7 +214,7 @@ void item_seller_update_pal(Moby *moby) {
     ((ItemSellerVars *)vars)->head_yaw = yaw * .5f;
     ((ItemSellerVars *)vars)->neck_yaw = yaw * .3f;
     if (((ItemSellerVars *)vars)->existing) moby_copy_joint_transform_to_object(moby, ((ItemSellerVars *)vars)->existing, 2, 0);
-    if (g_unlocked_item_flags) ((ItemSellerVars *)vars)->talk_distance = 2.75f;
+    if (g_cheats) ((ItemSellerVars *)vars)->talk_distance = 2.75f;
     update_joint(moby, vars, 0, speed * 1.44f, rate * 1.44f);
     update_joint(moby, vars + 0x80, 1, speed * 1.44f, rate * 1.44f);
 }

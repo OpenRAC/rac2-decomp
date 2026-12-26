@@ -2,6 +2,10 @@
 #include "pvars/swinging_glow.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 /* func_US2_L14_003DFE88, the USA v2.00 copy of func_L14_003DE9B0: case 0 also records the
  * current angle at vars + 0x1C, and case 2 fades the colour by the angle left to turn instead
@@ -13,14 +17,6 @@
 extern char *g_moby_l14_pool __attribute__((sda));
 /* One unsplit `la`: it cannot fill the guard branch'vars delay slot, so the slot comes from the target. */
 extern char g_identity_l14_matrix[] MACRO_ADDR;
-extern void moby_set_state(void *, int, int);
-extern int flag_set_first_pending(void *);
-extern float fast_vec_dist(void *, void *);
-extern int IsPointInCuboid(void *, int);
-extern float FastSin(float);
-extern void moby_set_flag_bit(void *, int);
-extern void moby_rotate_about_point(void *, void *, float, float, float);
-extern void euler_rotation_basis(void *, void *);
 
 /* Swinging glow update (USA v2.00): turns the glowing bar about its pivot when the hero is near,
    pulsing its colour. */
@@ -53,7 +49,7 @@ void swinging_glow_update_us2(Moby *moby) {
             if (fast_vec_dist(g_hero.motion.pos, moby->position) < 10.0f) {
                 moby_set_state(moby, 2, -1);
             }
-        } else if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index)) {
+        } else if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             moby_set_state(moby, 2, -1);
         }
         break;

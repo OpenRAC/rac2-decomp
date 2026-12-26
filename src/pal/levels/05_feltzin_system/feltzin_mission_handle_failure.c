@@ -1,12 +1,14 @@
 #include "common.h"
 #include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/hero.h"
 
-extern s32 fast_dec_word_timer(u8 *a0);
-extern void FadeToBlack(s32 a0);
-extern char *GetLocalizedString(s32 a0);
 extern int level_l00_call_module_handler_with_arg_9_pal(s32 a0, s32 a1);
-extern void entry_init_all_registered(void);
 extern void feltzin_challenge_reset(u8 *a0);
 extern s32 g_feltzin_failure_flag __attribute__((sda));
 
@@ -32,13 +34,7 @@ void feltzin_mission_handle_failure_pal(Moby *actor, s32 mission)
     }
 }
 
-extern void music_Unpause(void);
-extern void hero_set_state_value_a(s32 a0);
-extern u8 **level_get_object_list(void);
-extern s32 level_get_saved_value(void);
 extern void entry_spawn_list_objects_with_flag_pal(u8 *a0, s32 a1);
-extern void moby_scatter_group_on_radius(u8 *a0, u8 *a1, f32 f12);
-extern void moby_set_group_random_push(u8 *a0, u8 *a1, f32 f12);
 extern void feltzin_mission_reward_update_pal(u8 *a0, s32 a1);
 extern void feltzin_mission_handle_failure_pal(Moby *a0, s32 a1);
 extern s32 g_feltzin_challenge_active __attribute__((sda));

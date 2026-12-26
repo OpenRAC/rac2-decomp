@@ -40,7 +40,7 @@ extern int hero_l00_set_move_state_us2(int,int);
 extern void UpdateHoverVehicleMotion(char *,int), set_hero_animation(int,int,float), moby_mark_in_range(char *);
 extern void moby_set_state(char *,int,int), moby_update_ground_check(char *), gfx_add_draw_callback_third(void (*)(char *),void *);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern void moby_scale_owner_words_by_angles(char *,void *,void *,float,float,float);
+extern void moby_wobble(char *,void *,void *,float,float,float);
 extern void *memcpy(void *,const void *,unsigned int);
 typedef struct {
  float velocity[4]; char pad10[16]; float pitch,yaw,roll,pad2C;
@@ -123,7 +123,7 @@ void MuseumVehicleUpdate_us2(MuseumVehicle *obj) {
         }
         if (activate) {
             hero_l00_set_move_state_us2(HERO_STATE_RIDE,0);set_hero_animation(g_vehicle_animation_id,0,15.0f);
-            qcopy(((unsigned int *)g_hero.motion.rot),obj->rotation);qcopy(((unsigned int *)&g_hero.motion),obj->position);
+            qcopy(((unsigned int *)g_hero.motion.rot),obj->rotation);qcopy(((unsigned int *)g_hero.motion.pos),obj->position);
             g_hero.ship_moby=obj;obj->state=3;obj->flags=0;I((char *)g_hero.moby,0x9C)=-1;
         }
         break;
@@ -166,9 +166,9 @@ void MuseumVehicleUpdate_us2(MuseumVehicle *obj) {
     roll_rate=g_vehicle_roll_rate; yaw_rate=g_vehicle_yaw_rate; pitch_rate=g_vehicle_pitch_rate;
     vars->bob=bob;
     obj->position[2]+=vars->bob*vars->power.throttle;
-    moby_scale_owner_words_by_angles(obj,&vars->yaw_rate,&vars->pitch_rate,roll_rate*0.017453294f,yaw_rate*(vars->power.throttle*angle_scale),pitch_rate*(vars->power.throttle*angle_scale));
+    moby_wobble(obj,&vars->yaw_rate,&vars->pitch_rate,roll_rate*0.017453294f,yaw_rate*(vars->power.throttle*angle_scale),pitch_rate*(vars->power.throttle*angle_scale));
     obj->rotation[2]=vars->roll;obj->rotation[0]=FastAddRotations(obj->rotation[0],vars->pitch);obj->rotation[1]=FastAddRotations(obj->rotation[1],vars->yaw);
-    if (obj->state==3) {moby_transform_joint_to_world(obj,(int)g_vehicle_joint_index,((unsigned int *)&g_hero.motion));{Hero *h = &g_hero;h->motion.pos[2]+=g_vehicle_hero_height_offset;}qcopy(((unsigned int *)g_hero.motion.rot),obj->rotation);
+    if (obj->state==3) {moby_transform_joint_to_world(obj,(int)g_vehicle_joint_index,((unsigned int *)g_hero.motion.pos));{Hero *h = &g_hero;h->motion.pos[2]+=g_vehicle_hero_height_offset;}qcopy(((unsigned int *)g_hero.motion.rot),obj->rotation);
         gfx_add_draw_callback_third(DrawMuseumStatusGauge,obj);
     }
     if (obj->visible && fast_vec_dist(obj->position,g_camera_l30_position)<64.0f) {moby_update_ground_check(obj);obj->delay=60;}

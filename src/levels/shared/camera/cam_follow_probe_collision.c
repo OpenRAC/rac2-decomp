@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_L00_004239A8 needs -G8 for the $gp-relative bias constant. The bias is a read-only
  * tuning value: retail schedules its load across the preceding halfword store, which only an
@@ -9,10 +10,6 @@ extern char g_follow_camera_object[];
 extern char D_L00_001BF220_1[];
 extern char g_collision_position[];
 extern const float g_cam_collision_base_radius __attribute__((sda));
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
 extern int coll_find_nearby_shape_points(void *, float);
 extern int coll_test_point(void *, float, void *, void *);
 extern int cam_follow_constrain_distance(char *, void *, int, int);

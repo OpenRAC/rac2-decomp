@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 extern float g_pair_game_centre_pull __attribute__((sda));
 
 /* Pulls a velocity towards the centre of the playfield, more strongly the closer the position is to

@@ -10,6 +10,14 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "enums/hero_state.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/save.h"
+#include "game/hero.h"
+#include "game/animation.h"
 typedef struct { Vec4 row[4]; } Matrix;
 typedef void (*DrawCallback)(void *);
 
@@ -48,14 +56,11 @@ typedef struct {
 
 
 extern PlayerView g_hero;
-extern PadState g_pad_state;
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index;
 extern u8 g_challenge_nearby_flag;
-extern MusicStreamState g_music_state;
-extern u8 g_item_slot_to_record[];
 typedef struct { u8 unknown00[0x14]; int sound; u8 unknown18[0xE0 - 0x18]; } SlotInfo;
-extern WeaponRow g_material_l02_table[];
+extern WeaponRow g_weapon_l02_table[];
 typedef struct { u8 unknown[0x464]; u8 completed[0]; } ChallengeProgress;
 extern ChallengeProgress g_cell_flags;
 extern int g_challenge_pad_flags __attribute__((nosda));
@@ -80,37 +85,20 @@ extern char g_str_l02_challenge_debug_a[], g_str_l02_challenge_debug_b[], g_str_
 
 extern void STUB_printf(const char *, ...);
 extern int CollLine(void *, void *, int, void *, int);
-extern float math_fabs(float);
-extern void FastVecAdd(void *, const void *, const void *);
-extern void FastVecSub(void *, const void *, const void *);
-extern float fast_vec_dist(const void *, const void *);
-extern void transform_vector(void *, const void *, const void *);
 extern float FastCos(float), FastSin(float);
-extern void euler_rotation_basis(void *, const void *);
 extern float FastAddRotations(float, float), FastDiffRots(float, float);
-extern int load_is_class_cached(int);
 extern void DeleteMoby(void *);
 extern void moby_transform_joint_point(char *, int, char *);
 extern void moby_mark_table_entry_flagged(unsigned int);
-extern void gfx_pack_render_command_fields(u64 *, int, int, int, int);
-extern void UpdateViewContext(void);
 extern void moby_set_state(u8 *, int, int);
-extern float math_random_angle(void);
 extern int moby_count_group_not_in_state(int, int);
 extern void StepAngleTowardTarget(float *, int, float, float);
-extern void vec_clamp_length(float *, float);
 extern int request_begin_slot(int, int, int, int, u8 *);
-extern int request_end_slot(int, int);
 extern char *part_spawn_ripple(void *, int, u32, float, float);
-extern int PlayMobySound(int, int, char *);
-extern int snd_play_from_class_bank(int, int, char *, int);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int,
                          float, float, int, int, int, void *);
 extern void cam_set_mode_state(int);
-extern int hero_get_target_state_kind(void);
-extern void gfx_add_draw_callback_first(DrawCallback, void *);
 extern void moby_set_flag_bit(u8 *, int);
-extern int PadPressedWithin(int, int, int *);
 extern void cam_reset_entry(int);
 extern void hero_set_move_state_by_speed_pal(void);
 extern int moby_is_hero_inside_trigger_boxes(char *);
@@ -118,13 +106,9 @@ extern int gate_move_along_path_pal(char *);
 extern void moby_show_angles_debug(char *);
 extern void moby_flip_element_turn_directions(void *);
 
-extern void LoadClassIntoFreeCacheSlot(int);
-extern int ForceClaimNotice(int, int, int);
 extern void object_copy_vector_to_selected(const void *), cam_set_state_rotation(const void *);
-extern void SetCamera5Pose(const void *, const void *, int, int, int);
 extern int hero_l00_set_move_state_pal(int, int);
 extern void set_hero_animation_pal(int, int, float);
-extern void script_queue_keyed_request(int, int);
 extern void advance_path_follower_pal(char *, int);
 extern void menu_draw_challenge_pal(void *);
 extern void puzzle_reset_linked_part_group_pal(char *);
@@ -241,7 +225,7 @@ void challenge_controller_update_pal(Moby *object)
         if (nearby && g_challenge_nearby_flag) {
             ForceClaimNotice(12, 0x130F, 1);
             ids = g_item_slot_to_record;
-            slots = (SlotInfo *)&g_material_l02_table[0].is_weapon;
+            slots = (SlotInfo *)&g_weapon_l02_table[0].is_weapon;
             if (load_is_class_cached(slots[ids[0x26]].sound) == 0) {
                 LoadClassIntoFreeCacheSlot(slots[ids[0x26]].sound);
             } else if (g_pad_state.pressed & PAD_TRIANGLE) {

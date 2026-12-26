@@ -1,8 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
-extern float math_fabs(float);
-extern float square_root(float);
 extern float ApproachValue(float *, float, float);
 
 /* Moves a value toward a target: it speeds up, brakes early enough, and stops on the target. */

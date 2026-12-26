@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/impact.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -40,40 +45,15 @@ extern float g_vehicle_pickup_distance __attribute__((sda));
 extern float g_vehicle_reverse_scale __attribute__((sda));
 extern int g_vehicle_idle_anim __attribute__((sda));
 extern int g_vehicle_current_anim __attribute__((sda));
-extern char * moby_get_hit(void *,int,int);
 extern float func_002A0558(void *,void *);
-extern int TryClaimNotice(int,int,int);
 extern s32 hero_l00_set_move_state_pal(int,int);
 extern void set_hero_animation_pal(int,int,float);
-extern float FastVecLength(void *);
-extern float FastAddRotations(float,float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float math_fabs(float);
-extern float IntegerPower(int,float);
-extern void FastVecAdd(void *,void *,void *);
-extern float coll_probe_ground_height_below(void *,int,float);
-extern float fast_subtract_rotations(float,float);
-extern void FastVecScale(void *,void *,float);
 extern void part_spawn_spark_effect_pal(void *,void *,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecCross(void *,void *,void *);
-extern void mat_get_euler_angles(void *,void *);
-extern void matrix_from_basis_rows(void *,void *);
-extern void transform_vector(void *,void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void make_hit_descriptor(void *,void *,int,void *,float);
 extern void moby_transform_joint_to_world(void *,int,void *);
-extern void FastVecSub(void *,void *,void *);
-extern int coll_test_point(void *,int,void *,float);
-extern float FastVecDot(void *,void *);
 extern int coll_process_hit(void *,int,void *,void *,float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern void DeleteMoby(void *);
-extern void moby_scale_owner_words_by_angles(void *,void *,void *,float,float,float);
 extern void gfx_add_draw_callback_first(void (*)(char *),void *);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(void *);
 extern void hover_read_inputs_basic(float *,float *,float *,float *);
 extern void hud_draw_vehicle_gauges_pal(char *);
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 vector, point, normal; } Collision;
@@ -108,12 +88,12 @@ void UpdateHoverVehicleMoby_pal(HoverMoby *obj) {
     struct { float x,y,z,w; int active; } in;
     float limit, speed, cap, sign, thrust, height, target;
     HoverState *st=obj->data;
-    char *hit;
+    Impact *hit;
     if (obj->state) {
         obj->position.f[2]=st->base_height;
         hit=moby_get_hit(obj,0x30001,0);
-        if (hit && *(char **)((u8 *)hit + 0x20) && *(short *)(*(char **)((u8 *)hit + 0x20)+0xAA)!=0x853) {
-            st->health-=*(float *)((u8 *)hit + 0x2c);
+        if (hit && hit->source && *(short *)(*(char **)((u8 *)hit + 0x20)+0xAA)!=0x853) {
+            st->health-=hit->damage;
             if(st->health<=0) obj->state=5;
         }
         obj->damage_flag=255;
@@ -268,12 +248,12 @@ physics:
     st->phase=FastAddRotations(st->phase,g_vehicle_bob_speed*0.0003490659f);
     st->bob=FastSin(st->phase)*g_vehicle_l30_bob_amplitude;
     obj->position.f[2]+=st->bob;
-    moby_scale_owner_words_by_angles(obj,&st->tilt_x,&st->tilt_y,g_vehicle_tilt_x_degrees*0.01745329424738884f,g_vehicle_tilt_y_rate*0.0003490659f,g_vehicle_tilt_z_rate*0.0003490659f);
+    moby_wobble(obj,&st->tilt_x,&st->tilt_y,g_vehicle_tilt_x_degrees*0.01745329424738884f,g_vehicle_tilt_y_rate*0.0003490659f,g_vehicle_tilt_z_rate*0.0003490659f);
     obj->rotation.f[2]=st->heading;
     obj->rotation.f[0]=FastAddRotations(obj->rotation.f[0],st->lean);
     obj->rotation.f[1]=FastAddRotations(obj->rotation.f[1],st->pitch);
     if(obj->state==3) {
-        moby_transform_joint_to_world(obj,1,(Vec4 *)&g_hero.motion);
+        moby_transform_joint_to_world(obj,1,(Vec4 *)g_hero.motion.pos);
         qcopy_nc((Vec4 *)g_hero.motion.rot,&obj->rotation);
         gfx_add_draw_callback_first(hud_draw_vehicle_gauges_pal,obj);
     }

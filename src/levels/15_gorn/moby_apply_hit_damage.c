@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/moby_blocks.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/audio.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -17,7 +21,7 @@ extern int g_cutscene_l15_started_flag __attribute__((sda));
 extern int g_gorn_enabled_flag __attribute__((sda));
 
 extern unsigned char g_gorn_challenge_vars[];
-extern unsigned char g_weapon_l15_table[];
+extern unsigned char g_item_l15_record_table[];
 
 extern int func_80381310(int a0);
 extern void func_80380770(int a0, void *a1);
@@ -36,26 +40,19 @@ extern u8 g_sound_volume_slots[];
 
 /* Copies the four clamped channel bytes into the render block's colour slots. */
 
-extern char *moby_get_hit(char *a0, int a1, int a2);
-extern void gfx_update_color_fade(char *a0, char *a1);
-extern void gfx_start_color_fade(char *a0, char *a1);
-extern int snd_play_from_class_bank(int index, int value, char *object, int kind);
 /* The effect call is declared as returning int on purpose: its (unused) result
    stays in $v0, which is what keeps the $gp load below out of $v0. */
 extern char *part_spawn_shockwave_burst(void *a0, void *a1, int a2, int a3, int a4, int a5, int a6, int a7,
                              int a8, int a9, int a10, float f12);
 extern void space_drop_random_bonus(char *a0, int a1, int a2);
-extern int moby_is_in_use(char *a0);
-extern void moby_release_from_group(char *a0);
-extern void moby_reset_action_state(char *a0);
 
 /* The moby's death timer: it ticks the stored time down and, once it reaches zero,
    fires the object's effect and takes the moby down, which it reports. */
 int moby_l15_apply_hit_damage(Moby *obj, int flag)
 {
-    char *attached_part;
+    ColorFade *attached_part;
     float *health_ptr;
-    char *hit_info;
+    Impact *hit_info;
     GornMobyApplyVars *vars;
     short class_id;
     int ret = 0;
@@ -70,10 +67,10 @@ int moby_l15_apply_hit_damage(Moby *obj, int flag)
     }
     if (hit_info != 0) {
         if (attached_part != 0) {
-            *(unsigned char *)(attached_part + 7) = 0xFF;
+            attached_part->color[0] = 0xFF;
             gfx_start_color_fade(obj, attached_part);
         }
-        *health_ptr = *health_ptr - *(float *)(hit_info + 0x2C);
+        *health_ptr = *health_ptr - hit_info->damage;
         class_id = obj->oclass;
         if (class_id != 0xB73 /* moby class 2931 */) {
             if (class_id == 0x1211 /* moby class 4625 */) {

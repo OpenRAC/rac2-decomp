@@ -1,5 +1,4 @@
-#include "names.h"
-
+#include "common.h"
 
 extern int g_flag_word_clear_view;
 

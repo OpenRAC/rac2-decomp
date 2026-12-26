@@ -1,9 +1,8 @@
-#include "include_asm.h"
-#include "structs/moby.h"
 #include "common.h"
-extern char *moby_get_motion_data(unsigned char *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
+#include "structs/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
 extern float g_follower_speed_limit __attribute__((sda));
 
 typedef float Vec000[4] __attribute__((aligned(16)));
@@ -17,14 +16,6 @@ typedef struct {
     float axis_scale;   /* 0x140 */
 } ObjectView;
 
-extern int follower_get_state(unsigned char *);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float FastDiffRots(float, float);
-extern void mat_build_rotation_from_angles(void *, void *);
-extern void quaternion_nlerp(void *, void *, void *, float);
-extern void quaternion_to_rotation_basis(void *, void *);
 extern float g_follower_max_scale __attribute__((sda));
 extern char *g_camera_state_ptr NOT_SDA;
 

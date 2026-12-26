@@ -1,4 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "game/animation.h"
 /* func_L00_00402E50 is the level programs' copy of func_00331800
  * (src/game/gameplay/wandering_creature_update.c). It has its own unit for its jump table and
  * -frac2-hazard-labels, without which it does not match.
@@ -7,7 +14,6 @@
  * declaration the call sets F0, which ends the F12 copy's dependence on the
  * later calls, and sched2 issues that copy after F14/F15, A0 and A1.
  * The arguments interleave by bank; each bank keeps its order. */
-#include "common.h"
 #include "pvars/sheep.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -15,31 +21,9 @@
 extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_result;
 extern int g_active_tether_object;
 extern int g_hero_locked_flag, g_hero_action_blocked_flag;
-extern void copy_matrix_rotation(void *,void *);
-extern void mat_get_euler_angles(void *,void *);
-extern int moby_transform_point_and_rotation_by_parent(void *,int,void *,void *,void *,void *);
-extern void euler_rotation_basis(void *,void *);
-extern void *moby_get_hit(void *,int,int);
 extern void explosion_effect_update(void *);
-extern float fast_arc_tan(float,float);
-extern void part_queue_ground_shadow(void *,float);
-extern void moby_set_state(void *,int,int);
-extern void anim_start_blended(void *,int,int,int);
-extern float math_random_float_range(float,float);
-extern float vec_distance_xy(void *,void *);
-extern int fast_dec_word_timer(void *);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int,int);
-extern float FastAddRotations(float,float);
 extern void MobySpringTurn(float,void *,void *,float,float,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern int moby_move_over_ground(void *,void *,void *,float,float,float,float,int);
-extern int coll_test_point(void *,int,void *,float);
-extern void moby_forward_position_call(void *,void *,int);
 extern int CollLine(void *,void *,int,void *,int);
-extern int GetCollHitMaterial(void);
-extern float coll_probe_ground_height_below(void *,int,float);
 
 /* Updates a Sheep (moby class 3709): it wanders around, picks a new action now and then, and is removed if it falls into the wrong place. */
 void sheep_update(Moby *object)
@@ -75,7 +59,7 @@ void sheep_update(Moby *object)
             if (r>=20 && r<50) anim_start_blended(object,4,0,10);
             if (r>=50 && r<100) anim_start_blended(object,1,0,10);
         }
-        if (vec_distance_xy(object->position,(&g_hero.motion))<2 && !g_hero_action_blocked_flag && !g_hero_locked_flag) {
+        if (vec_distance_xy(object->position,(g_hero.motion.pos))<2 && !g_hero_action_blocked_flag && !g_hero_locked_flag) {
             moby_set_state(object,2,-1);
             anim_start_blended(object,2,0,10);
             object->anim_speed=0.75f;
@@ -110,7 +94,7 @@ void sheep_update(Moby *object)
             object->anim_speed=0.75f;
         }
         position=object->position;
-        if (vec_distance_xy(position,(&g_hero.motion))<2) {
+        if (vec_distance_xy(position,(g_hero.motion.pos))<2) {
             moby_set_state(object,2,-1);
             object->anim_speed=0.1f;
             anim_start_blended(object,2,0,10);
@@ -134,7 +118,7 @@ void sheep_update(Moby *object)
         break;
     case 2:
         position=object->position;
-        if (vec_distance_xy(position,(&g_hero.motion))<2) {
+        if (vec_distance_xy(position,(g_hero.motion.pos))<2) {
             angle=FastAddRotations(object->rot[2],math_random_float_range(-30,30)*0.017453294f);
             MobySpringTurn(angle,object,&state->turn_velocity,0.00014544412260875106f,0.00043633237f,0.013089972f);
             vec_scale_to_length(temp,object->rot_rows,0.004166667f);

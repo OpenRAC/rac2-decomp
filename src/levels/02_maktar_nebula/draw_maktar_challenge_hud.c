@@ -1,4 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 /* func_L02_003FE8B8: draws the level's six HUD text boxes (layout table scaled by D_L02_001B3E04
  * and rounded), then per mode (data + 0x120 == 3, 5, 12, else) the titles, the time or count
  * through sprintf (func_00115DA8), and the boss bar (func_L02_003FE768). Twin of
@@ -8,7 +12,6 @@
  * dead `one` set in $fp. The label_y/label_y4/hud_coord dead-test helpers, set-once constant
  * locals, the nonempty do-while(0) groups and func_00300A00's bank-preserving argument order are
  * allowed by owner rulings (2026-11-08/09). */
-#include "common.h"
 #include "structs/moby.h"
 
 typedef struct {
@@ -79,17 +82,8 @@ extern f32 g_hud_label_e_float1 __attribute__((sda));
 extern s32 g_hud_label_color_a __attribute__((sda));
 extern s32 g_hud_label_color_b __attribute__((sda));
 
-extern void UpdateViewContext(void);
-extern void text_draw_window_small(Rect *, u64, char *, s32);
-extern void text_draw_window_large(Rect *, u64, char *, s32);
-extern void FontSetWindow(Rect *, s32, s32, s32, s32, s32, s32, s32, s32);
-extern f32 IntToFloat(s32);
-extern char *GetLocalizedString(s32);
-extern void VU1_addGSregister(u32, u64);
-extern void gfx_append_draw_list_packet_c(void);
 extern void gfx_draw_scaled_object_two_axes(char *, f32, s32, f32, f32, f32, f32);
 extern void hud_draw_boss_health_bar(f32);
-extern void *image_table_find(s32, s32);
 extern s32 func_001157AC(char *);
 extern s32 sprintf(char *, char *, ...);
 

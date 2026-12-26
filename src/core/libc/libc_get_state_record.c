@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 
 extern void *g_libc_state_record;
 
@@ -79,7 +79,6 @@ extern int g_malloc_lock_sema;
 
 extern int GetThreadId(void);
 
-extern int WaitSema(int arg0);
 
 /* Takes the memory lock. If another thread holds it, this waits; the same thread can take it again. */
 int malloc_lock_acquire(void) {

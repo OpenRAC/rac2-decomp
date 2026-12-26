@@ -1,10 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+
 extern char *g_lava_gun_beam_slots __attribute__((sda));
-extern void vec_transform_or_copy(void *, void *);
 extern float math_spring_float_to_goal(float *, float, float *, float, float, float);
-extern int fast_dec_word_timer(int *);
 
 /* Walks the ten 0x530-byte records: spins the two direction vectors, then steps the fade state. */
 void part_l00_update_effect_slots_2_pal(void)

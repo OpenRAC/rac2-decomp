@@ -1,7 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/wandering.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 extern f32 g_dobbo_fast_move_speed __attribute__((sda));
 extern f32 g_dobbo_slow_move_speed __attribute__((sda));
 extern s32 g_release_effect_state __attribute__((sda));
@@ -11,9 +12,6 @@ extern s32 func_323340(char *moby, char *a1, s32 a2);
 extern int moby_is_hero_or_special(char *moby);
 extern s32 g_current_map_index;
 extern void dobbo_wandering_init_vars(void);
-extern float fast_vec_dist(char *moby, char *a1);
-extern void moby_update_ground_check(void *moby);
-extern s32 moby_apply_damage_to_object(char *moby, char *a1, s32 a2);
 extern void dobbo_alert_wandering_group(char *moby);
 extern void dobbo_destroy_with_debris(char *moby);
 extern s32 weapon_select_aim_target(char *moby, s32 a1, s32 a2, s32 a3, f32 f12, f32 f13);
@@ -21,10 +19,7 @@ extern char g_camera_l09_position[];
 extern s32 g_max_l09_group_id;
 extern u8 *D_L09_001B285C_1;
 extern s32 g_dobbo_glow_colors[2];
-extern s32 FastTweenColor(s32, s32, f32);
 extern s32 g_frame_l09_counter;
-extern f32 FastAddRotations(f32, f32);
-extern f32 FastSin(f32);
 
 /* Releases the record the sub-object holds once the resident mode word says 9, then
    rebuilds the sub-object's effect. */
@@ -65,11 +60,6 @@ void dobbo_update_release_record_pal(char *moby) {
 }
 
 extern float g_dobbo_slow_move_speed __attribute__((sda));
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_angle(void);
-extern void moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
 typedef struct DobboEmitter {
     u8 pad_0[0x28];

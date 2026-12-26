@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/memcard.h"
 #include "structs/moby.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "vector_math.h"
 
 extern char g_str_transition_debug[];
 typedef struct { char pad[0xB0]; float value; } Camera;
@@ -9,37 +13,22 @@ typedef struct { char pad[0x64]; int variant; } SceneMenu;
 extern SceneMenu g_hero_moby_default;
 typedef struct { char pad[0x34]; int frame; char pad38[0x154]; char *first; } Scene;
 extern Scene g_scene_playback_state;
-extern MemoryCardState g_memcard_state;
 extern char *g_transition_effect_list MACRO_ADDR;
 extern int g_frame_counter_3 MACRO_ADDR, g_transition_force_flag MACRO_ADDR;
 extern int g_gfx_pass_mode __attribute__((sda));
 extern float g_screen_fade MACRO_ADDR;
 extern int g_screen_height;
-extern void gfx_append_draw_list_buffer_tag(int);
-extern void gfx_build_view_matrices(void);
 extern void moby_update_watched_objects(void);
-extern void gfx_write_clear_color_packets(void);
-extern void UpdateViewContext(void);
 extern void cam_build_view_transforms(void);
 extern void SetupGifPaging(int);
 extern void gfx_draw_overlay_quads(void);
-extern void DoGifPaging(void);
 extern void tex_upload_main_textures(void);
 extern void append_dma_tag(int);
-extern void gfx_draw_fade_strip(int);
+extern void hud_draw_planet_name(int);
 extern void ship_draw_engine_flames(void *);
-extern void render_environment_mapped_object(void *);
 extern void part_draw_effect_records(void);
 extern void STUB_printf(void *,int,int);
 extern void ship_spawn_thruster_particles(void *);
-extern void VU1_addGSregister(unsigned int,unsigned long long);
-extern void gfx_wait_for_dma_status_bits(unsigned long long);
-extern void PatchMobyGifs(void);
-extern void gfx_set_clear_color_packet(int,int,int,int);
-extern unsigned long long GetEffectTextureDescriptor(int);
-extern int FloatToInt(float);
-extern void DrawTexturedQuad(int,int,int,int,int,int,int,int,unsigned long long,unsigned long long);
-extern void DrawRotatedSprite(float,float,float,float,float,int,int,unsigned long long);
 
 /* Renders the transition scene, its loading indicator and the final fade. */
 void transition_render_scene(void) {
@@ -70,7 +59,7 @@ void transition_render_scene(void) {
     if (g_hero_moby_default.variant==4 && g_scene_playback_state.frame>60) {
         alpha = (g_scene_playback_state.frame-60)*2;
         if (alpha>128) alpha = 128;
-        gfx_draw_fade_strip(alpha);
+        hud_draw_planet_name(alpha);
     }
     if (!g_transition_effect_list || *(short *)(g_transition_effect_list + 0xAA)==0xD54 /* moby class 3412 */) {
         object = g_scene_playback_state.first;

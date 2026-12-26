@@ -5,6 +5,10 @@
 #include "structs/memcard.h"
 #include "structs/weapon_row.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/text.h"
+#include "game/render.h"
 
 /* A row of a choice list: its label, the byte it edits and up to four choice labels. */
 typedef struct {
@@ -39,9 +43,7 @@ typedef struct {
     int active;
 } CtxB6;
 
-extern PadState g_pad_state;
 
-extern void snd_play_menu_sound_if_enabled(int, int);
 
 /* Qwen draft (branch qwen/autonomy, 385de342), checked by tools/check.py */
 int menu_process_request(short param_1, int param_2, int *param_3);
@@ -82,13 +84,11 @@ typedef struct { signed char a, b; } TWO;
 
 extern void func_0027C540_1(int);
 
-extern void text_draw_small(int, int, long, signed char *, int);
 
 extern int  GetIconFrame(int, int);
 
 extern int  GetFrameTexture(int);
 
-extern void DrawRotatedSprite(float, float, float, float, float, int, int, int);
 
 extern void func_0027C660_1(void);
 
@@ -126,10 +126,8 @@ void menu_start_action(int args)
 
 typedef struct { char pad[0x29C]; int flags[5]; int selected; } Map;
 typedef struct { char pad[0xDB]; unsigned char active; char padDC[0x118 - 0xDC]; char *loaded; unsigned int limit; } State;
-extern MusicStreamState g_music_state;
 extern Map g_map_overlay_state;
 extern unsigned char g_map_selection_flag;
-extern void load_request_disc_read_break(void);
 
 /* Cancels a pending map choice by flipping its flag back and clearing the selection. */
 int map_page_leave(void)
@@ -224,9 +222,6 @@ typedef struct {
 } Settings;
 extern Settings g_is_pal_video __attribute__((sda));
 extern int *g_map_select_list __attribute__((sda));
-extern void map_set_current_and_refresh(int);
-extern void snd_set_default_group_volumes(void);
-extern void snd_SetPlaybackMode(int);
 
 /* Sound menu input: back and close, row navigation, volume sliders and the mode toggle. */
 int menu_sound_list_update(Menu *menu)
@@ -336,7 +331,6 @@ int help_log_text_enter(char *object)
 }
 
 extern short g_sequence_active_flag;
-extern void load_request_disc_read_break(void);
 extern int g_subtitle_entries __attribute__((sda));
 extern int g_block_load_object_word;
 
@@ -358,8 +352,6 @@ int help_log_text_leave(char *object)
 
 extern unsigned char g_language __attribute__((sda));
 extern int g_subtitle_state[];
-extern int load_start_disc_read(int, int, int);
-extern void mem_copy_aligned(void *, void *, int);
 
 /* The loader object of func_002D81B0: its flags, the entry table it replaced and its state. */
 typedef struct {
@@ -421,13 +413,9 @@ int help_log_text_update(char *object)
 /* func_002D89D8 is defined in 002D5E98-listbox.c. */
 
 extern UiState *g_ui[] __attribute__((sda));
-extern u8 g_item_slot_to_record[];
 extern int g_help_entry_state[];
-extern WeaponRow g_weapon_table[];
 extern void *menu_return_object_unchanged(void *);
 extern void widget_set_visible(unsigned char *, int);
-extern void bar_set_value(char *, int);
-extern void bar_set_max(unsigned char *, int);
 extern void radial_menu_place_item(char *, int, int, int, int);
 /* Draws one icon for a menu row at the given spot, using the row image if it has one. */
 void menu_row_icon_draw(char *source, short *row, int first, int second, int x, int y)
@@ -584,7 +572,6 @@ int map_page_buttons_draw(int *object)
 /* func_002D99E8 is built from 002D99E8-g8.c for small-data access. */
 
 
-
 /* func_002D9DA0 is in 002D5E98-texture.c. */
 
 /* The screen position the object is drawn at, and the 64-bit packet its draw call carries. */
@@ -609,7 +596,6 @@ typedef struct {
     int value;
 } Object;
 
-extern void DrawTexturedQuad(int, char *, int, int, int, int, int, int, unsigned long long, unsigned long long);
 
 /* Draws the object at the screen position in D_001A6480, sized by the object's own width
    and height. The draw's colour is a grey 0x808080 whose top byte comes from the object's
@@ -674,7 +660,6 @@ typedef struct {
     int index, pending;
 } MenuStreamHandles;
 
-extern short snd_pump_music_and_disc_read(int);
 
 /* Resets the object stream handles and selection to -1 and starts a stream step. */
 int menu_picture_leave(MenuStreamHandles *object) {
@@ -721,7 +706,6 @@ typedef struct { short pad0[2]; short type; short id; short pad8; } MenuRow;
 typedef struct { char pad0[0x48]; MenuRow *rows; } MenuRows;
 typedef struct { char pad0[0xE8]; MenuRows *rows; } MenuOwner;
 
-extern MemoryCardState g_memcard_state;
 
 /* D_001F2840 seen through the fields this function reads. */
 typedef struct {
@@ -735,11 +719,7 @@ typedef struct {
 
 extern unsigned char g_item_owned_flags[];
 extern unsigned char g_game_flag_table[];
-extern int request_is_current_slot(int);
-extern char *GetLocalizedString(int);
 extern void SetupGifPaging(int);
-extern void DoGifPaging(void);
-extern void text_draw_window_medium(TextWindow *, long, unsigned char *, int);
 extern unsigned long long load_texture_file(int);
 
 /* Draws the menu panel. Modes 0 and 1 print message 0x2E00 (or the menu's override) centred
@@ -884,7 +864,6 @@ extern char g_page_planet_missions[];
 extern int g_dialog_style_table[];
 /* The frame counter as an incomplete sda array: retail's tied absolute macro load. */
 extern int g_frame_counter_3[] __attribute__((sda));
-extern void VU1_addGSregister(int, unsigned long long);
 extern void hud_draw_sprite_region(unsigned long long, int, int, int, int, int, int, int, int, int);
 
 /* Draws the textured frame around the map dialog, scrolling the inner texture. */
@@ -1081,7 +1060,6 @@ int in_level_movies_list_enter(char *object) {
 }
 
 extern int g_menu_list_busy_flag;
-extern void snd_play_menu_sound_if_enabled(int, int);
 
 /* Handles input for a list of 30 entries: close, back, and moving up or down with wrap-around. */
 int sketchbook_list_update(char *object)
@@ -1115,7 +1093,6 @@ int sketchbook_list_update(char *object)
 
 
 extern int g_menu_list_busy_flag;
-extern void snd_play_menu_sound_if_enabled(int, int);
 
 /* Handles input for a list of 12 entries: close, back, and stepping forward or back with wrap-around. */
 int epilogue_list_update(char *object)

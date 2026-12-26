@@ -1,6 +1,9 @@
-#include "names.h"
-/* func_PAL_L04_00412AA0, the PAL copy of func_L04_0040E460: the same C, where rename func_L04_0040C0C0 becomes func_PAL_L04_00410678. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+/* func_PAL_L04_00412AA0, the PAL copy of func_L04_0040E460: the same C, where rename func_L04_0040C0C0 becomes func_PAL_L04_00410678. */
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -33,34 +36,14 @@ typedef struct RacerVars {
 
 extern signed char *g_moby_l04_pool __attribute__((sda));
 extern void racer_release_sound_handles(int, unsigned char *);
-extern void FastVecScale(void *, void *, float);
 /* Integer and float arguments keep their order within each EE register bank. */
-extern void FastVecSub(void *, void *, void *);
 extern float func_L00_002EE290(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 extern int g_game_tick_counter[] __attribute__((sda));
 extern int g_pad_pressed_flags;
 extern float g_projection_scale_float;
-extern float FastSin(float);
-extern float FastCos(float);
-extern float ApproachValue(void *, float, float);
-extern int fast_dec_word_timer(void *);
-extern int fast_dec_byte_timer(void *);
-extern void moby_update_transform_history_followers(void *, int);
-extern void level_init_pending_slot(void *, void *);
-extern void level_append_record_to_table(void *, float, int, int);
-extern void level_release_slot_list(void *);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int PlayMobySound(int, int, void *);
-extern int snd_set_slot_field(int, int);
+extern void moby_trail_add_copy(void *, float, int, int);
 extern void UpdateViewContext(void);
-extern int GetFirstMobyInGroup(void *, int, int, int);
-extern int GetNextMobyInGroup(void *, void *, int, int);
 extern void set_identity_matrix(void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void transform_vector(void *, void *, void *);
 /* Frozen Batch A A04-table-select-76; acknowledged claim 8c4d82cfbf43e138ed35e757fdaeee3e7c4651fa684549ba9d5e8ac22c56d111. */
 typedef unsigned char BatchA_A04_u8;
 
@@ -74,10 +57,8 @@ extern BatchA_A04_u8 g_game_flag_table[];
    draws the effect with it. */
 void bike_animate_boost_flame_streak(void *arg0);
 
-extern float math_fabs(float);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void bike_animate_boost_flame_streak(void *);
-extern void FastVecSub(void *, void *, void *);
 extern float func_L00_002EE290(void *);
 /* func_L04_004045E0 is in L04_00402D90-follower.c. */
 
@@ -86,10 +67,6 @@ extern float func_L00_002EE290(void *);
 /* func_L04_004073E8 is in L04_00402D90-trail.c. */
 
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern int FloatToInt(float);
 /* A04-table-select-76 freshly exact-verified under family reservation */
 BatchA_A04_u32 race_get_course_win_count(BatchA_A04_u8 *a0);
 
@@ -122,11 +99,6 @@ void part_l04_spawn_burst_pal(VecQuad *position, VecQuad *direction, int count, 
 
 extern void racer_emit_exhaust_particles();
 
-extern void FastVecScale(void *, void *, float);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern float IntToFloat(int);
 
 /* The five floats come first and the two ints last: the floats then go to
    f12-f16 and the ints to a1 and a2, and the int argument is set up after
@@ -139,7 +111,6 @@ extern float IntToFloat(int);
    back to the floor. */
 void racer_emit_exhaust_particles(char *a0);
 
-extern SoundVoices g_sound_state;
 
 /* Releases the callback records this moby still holds: every handle slot that is set
    names a record of the callback table, and the one that belongs to this moby is
@@ -149,7 +120,7 @@ void racer_release_sound_handles(int a0, BatchA_A04_u8 *a1);
 /* Inlining puts the literal rate straight into $f12, so each call loads it again. */
 static inline void CallL00_00322AC0(void *state, float rate, int level, int slot)
 {
-    level_append_record_to_table(state, rate, level, slot);
+    moby_trail_add_copy(state, rate, level, slot);
 }
 
 /* Updates the racer boost each frame: collects nearby boost pickups, charges the boost, and keeps the boost flame, sound and camera zoom going (PAL). */
@@ -180,7 +151,7 @@ void racer_update_boost_pal(Moby *moby)
         ApproachValue(&vars->unk_27C, 0.20000002f, 0.008f);
         ApproachValue(&vars->view_angle, 97.0f, 0.96631575f);
         if (vars->timer_278) fast_dec_word_timer(&vars->timer_278);
-        moby_update_transform_history_followers((unsigned char *)vars + 0x4e0, 1);
+        moby_trail_update((unsigned char *)vars + 0x4e0, 1);
         state = (unsigned char *)vars + 0x4e0;
     } else {
         if ((moby->state == 3 || (g_pad_pressed_flags & 10)) && vars->timer_338 < 25 && vars->unk_33C > 0) {
@@ -200,7 +171,7 @@ void racer_update_boost_pal(Moby *moby)
                 if (vars->unk_27C <= 0.020000001f) *(int *)(child_state + 0x1c0) = 0;
             }
             if (!vars->unk_640) {
-                level_init_pending_slot(moby, (unsigned char *)vars + 0x4e0);
+                moby_trail_start(moby, (unsigned char *)vars + 0x4e0);
                 CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 64, 1);
                 CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 48, 2);
                 CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 32, 3);
@@ -211,11 +182,11 @@ void racer_update_boost_pal(Moby *moby)
         state = (unsigned char *)vars + 0x4e0;
         if (fast_dec_word_timer(&vars->timer_338)) {
             active = 0.0f;
-            level_release_slot_list(state);
+            moby_trail_end(state);
             vars->unk_640 = 0;
         } else {
             active = 1.0f;
-            moby_update_transform_history_followers(state, 1);
+            moby_trail_update(state, 1);
         }
         ApproachValue(&vars->unk_27C, active * 0.120000005f, 0.002f);
         if (vars->unk_27C < 0.0f) vars->unk_27C = 0.0f;
@@ -284,7 +255,7 @@ void racer_update_boost_pal(Moby *moby)
                     if (vars->unk_27C <= 0.020000001f) *(int *)(child_state + 0x1c0) = 0;
                 }
                 if (!vars->unk_640) {
-                    level_init_pending_slot(moby, (unsigned char *)vars + 0x4e0);
+                    moby_trail_start(moby, (unsigned char *)vars + 0x4e0);
                     CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 64, 1);
                     CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 48, 2);
                     CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 32, 3);

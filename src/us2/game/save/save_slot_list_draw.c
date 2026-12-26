@@ -1,16 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 /* func_US2_002DE768, the USA v2.00 copy of func_002DDA10 (src/game/render/draw_menu_check_box.c): the same C, where
    the score line prints the plain number right aligned in a column through func_0027FA10 and then
    draws a separator string every three digits, a comma or, in languages 3 to 5, a full stop. The
    empty-slot text is 0x2DAA. The language byte is element 4 of the byte table at D_001A7BB0: the
    symbol-plus-offset form is the unsplit two-word load, which reorg keeps out of the delay slot of
    the digit-count loop's first test. */
-#include "include_asm.h"
-#include "common.h"
 extern void SetupGifPaging(int);
-extern void DoGifPaging(void);
-extern int GetIconFrame(int, int);
-extern void hud_draw_sprite(int, int, int, int, int, int);
 extern int g_save_menu_screen;
 extern char g_menu_system[];
 
@@ -56,9 +54,6 @@ extern char g_str_save_slot_score_fmt[] NOT_SDA;
 extern char g_str_save_slot_thousands_fmt[] NOT_SDA;
 extern char g_str_save_slot_date_fmt[] NOT_SDA;
 
-extern void text_draw_medium(int, int, long, char *, int);
-extern int text_draw_centered_medium(int, int, u64, char *, int);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, char *, ...);
 
 extern unsigned char g_language_settings[] __attribute__((sda));
@@ -70,7 +65,6 @@ extern int g_score_plain_offset_y __attribute__((sda));
 extern float g_score_digit_spacing_2 __attribute__((sda));   /* digit width */
 extern char g_str_score_comma_format_2[] NOT_SDA;               /* "," */
 extern char g_str_score_plain_format_2[] NOT_SDA;               /* "." */
-extern void text_draw_right_aligned_medium(int, int, long, char *, int);
 
 int save_slot_list_draw_us2(char *menu)
 {

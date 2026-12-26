@@ -1,14 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/ant_ring.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern s32  func_32AB10(char *a0);
-extern s32  PlayMobySound(s32 a0, s32 a1, char *a2);
-extern void moby_set_state(char *a0, s32 a1, s32 a2);
-extern f32  math_random_signed_float_range(f32 a0, f32 a1);
-extern f32  FastAddRotations(f32 a0, f32 a1);
 extern char g_sound_l03_slot_table[];
 extern s32  func_312898(s32 a0, s32 a1, void *a2);
 extern u8  *g_moby_record_base;

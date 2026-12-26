@@ -1,10 +1,4 @@
-#include "ps2_hw.h"
-#include "names.h"
-#include "include_asm.h"
-
-typedef int s32;
-
-typedef unsigned char u8;
+#include "common.h"
 
 /* func_003512B8 : rounds a field to a multiple of 2048 under a semaphore */
 extern s32 WaitSema(s32);

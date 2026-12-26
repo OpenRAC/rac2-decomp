@@ -1,10 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-
-
-extern float math_random_float_range(float lo, float hi);
 
 extern int part_alloc_effect_slot(char *object, int a, float b, float c, float d);
 

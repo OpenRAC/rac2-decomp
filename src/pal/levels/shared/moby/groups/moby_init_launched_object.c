@@ -1,14 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
-extern char *moby_get_private_value_0(void *);
-extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 struct LaunchState {
     float direction[4];
@@ -45,7 +40,7 @@ void moby_init_launched_object_pal(Moby *moby, struct LaunchState *launch, int a
         launch->lifetime = lifetime;
         launch->active = active;
     }
-    effect = moby_get_private_value_0(moby);
+    effect = moby_get_target_info(moby);
     if (effect && *(float *)effect == 0.0f) {
         launch->flags |= 0x20;
         moby->collision = 0;

@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 extern int D_L00_001B19C8_1[] __attribute__((sda));
 extern char *D_L00_001B1EA8_1[] __attribute__((sda));
 extern float g_nearby_object_notify_range __attribute__((sda));

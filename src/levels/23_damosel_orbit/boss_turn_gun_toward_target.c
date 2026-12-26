@@ -2,6 +2,10 @@
 #include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* func_L23_0041B6D8 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -9,23 +13,6 @@
 
 extern float g_gun_turn_speed_degrees __attribute__((sda));
 
-extern void moby_transform_joint_point(char *, int, char *);
-
-extern void AttachManipulator(char *, int, char *);
-
-extern void build_axis_rotation_quaternion(void *, int, float);
-
-extern float fast_subtract_rotations(float, float);
-
-extern void FastVecSub(char *, char *, char *);
-
-extern void FastVecAdd(char *, char *, char *);
-
-extern void vec_scale_to_length(char *, char *, float);
-
-extern float FastVecDot(char *, char *);
-
-extern void FastVecCross(char *, char *, char *);
 
 extern void mothership_project_point_onto_surface(char *, float);
 

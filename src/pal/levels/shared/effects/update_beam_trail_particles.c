@@ -1,6 +1,8 @@
-#include "names.h"
-/* func_PAL_L05_0041E068, the PAL copy of func_L05_00419370: the same C, where both effect lifetimes are scaled for 50 Hz. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/render.h"
+/* func_PAL_L05_0041E068, the PAL copy of func_L05_00419370: the same C, where both effect lifetimes are scaled for 50 Hz. */
 #include "structs/moby.h"
 
 extern int g_current_map_index;
@@ -10,14 +12,7 @@ extern int g_level_effect_enabled __attribute__((sda));
 /* The resident level index is also read through its GP address view. */
 extern int current_level_gp SDATA(D_001A79F0);
 extern float g_effect_direction_vec[4] __attribute__((sda));
-extern int coll_is_point_inside_unit_sphere(void *, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern void gfx_draw_billboard_quad(void *, int, int, int, float, float, float);
 extern char *SpawnSpinningSparkParticle(void *, float, float, int, void *, int, float, float, int);
-extern int math_random_int_range(int, int);
-extern int FloatToInt(float);
 
 /* Updates the trail particles around the beam object and draws them as sprites (PAL: both effect lifetimes scaled for 50 Hz). */
 void UpdateBeamTrailParticles_pal(Moby *object)

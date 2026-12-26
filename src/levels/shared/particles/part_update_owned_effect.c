@@ -1,6 +1,8 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 /* What makes the glows and counts them. */
 typedef struct {
@@ -64,10 +66,6 @@ enum GlowKind {
 #define OWNED_GLOW_COUNT 320
 
 extern OwnedGlow *g_blast_l00_pool MACRO_ADDR;
-extern float math_square(float value);
-extern float math_ease_out_quad(float value);
-extern int fast_dec_word_timer(void *timer); /* FastDecTimer for a 32-bit timer */
-extern void gravity_get_up_direction(void *position, void *out, int);
 
 /* Updates every glow of one owner: its colour, size and spin change and it moves. A glow that has faded out is freed.
    When the owner's moby is near the end of its state 2, all but GLOW_KEEPS_LOOK start to fade. */

@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 extern float g_look_rate_scale_a __attribute__((sda));
 extern float g_look_sensitivity_a __attribute__((sda));
@@ -26,10 +27,6 @@ int hero_get_camera_params_pal(float *height_out, float *pitch_out, float *yaw_o
     return 0;
 }
 
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
 extern char g_camera_l00_position[];
 
 /* Eases the camera height behind the hero and copies the hero camera data into the level camera block. */

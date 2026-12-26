@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/gameplay.h"
 
 extern void Fe524d931_FUN_0033AE28(char *p);
 extern void Fe524d931_FUN_0033B018(char *p, float x, float y);
 extern int Fe524d931_FUN_002E5E58(int a, int b, int c);
-extern void UpdateViewContext(void);
 extern unsigned char g_display_mode_flag;
 
 /* Updates the on/off option menu: when confirm is pressed it flips the setting and plays a sound. */

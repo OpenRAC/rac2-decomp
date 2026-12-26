@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
 
 /* func_PAL_L04_00417578, the PAL copy of func_L04_00412EC0: the same C, where the switch timers scale
  * from 180 and 120 to 150 and 100, and the route timer becomes (x * 300 + 2) / 6 in float. The second loop's
@@ -59,15 +63,6 @@ extern s32 g_racer_route_race_index __attribute__((sda));
 extern RouteFlags g_race_challenge_table[];
 
 /* The EE ABI assigns the float and integer argument banks independently. */
-extern void anim_sample_key_track(f32, f32, void *, void *, void *, void *);
-extern s32 FindNearestRoutePointIndex(void *, void *, s32);
-extern f32 IntToFloat(s32);
-extern s32 FloatToInt(f32);
-extern f32 math_random_float_range(f32, f32);
-extern s32 IsPointInCuboid(void *, s32);
-extern s32 math_random_int_below(s32);
-extern s32 fast_dec_word_timer(void *);
-extern void FastVecSub(void *, void *, void *);
 extern f32 func_L00_002EE290(void *);
 
 /* Selects linked routes near the object and returns completed routes to the main route. */

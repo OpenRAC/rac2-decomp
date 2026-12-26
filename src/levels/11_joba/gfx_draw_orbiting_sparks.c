@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaGfxDraw5Vars {
@@ -13,12 +15,6 @@ typedef struct JobaGfxDraw5Vars {
 
 /* func_L11_0046D660 is in L11_004618C0-f7-g8.c. */
 
-extern void gfx_draw_billboard_quad(void *a0, int a1, unsigned int a2, int a3, float f12, float f13,
-                          float f14);
-
-extern float math_random_angle(void);
-
-extern int FloatToInt(float f12);
 
 /* Emits two coloured passes over each 16-byte entry. */
 void gfx_draw_orbiting_sparks(Moby *moby) {

@@ -1,6 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/music.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -12,7 +18,6 @@ extern int currentLevel_gp SDATA(D_001A79F0);
 typedef Moby L02E1A40Object;
 extern Moby *g_moby_l02_pool[] __attribute__((sda));
 extern Moby *entityPool_gp SDATA(D_L02_001B359C);
-extern MusicStreamState g_music_state;
 extern float g_pickup_spin_speed SDATA(D_L02_001B0760);
 extern float g_pickup_second_spin_speed SDATA(D_L02_001B0764);
 extern float g_pickup_sparkle_size_range SDATA(D_L02_001B0768);
@@ -25,29 +30,11 @@ extern int D_L02_001B0780_abs[] __asm__("D_L02_001B0780") __attribute__((sda));
 extern int g_pickup_color_b SDATA(D_L02_001B0788);
 extern int D_L02_001B0788_abs[] __asm__("D_L02_001B0788") __attribute__((sda));
 extern int g_frame_l02_counter[] __attribute__((sda));
-extern void moby_set_flag_bit(void *,int);
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *,int,int);
-extern float FastAddRotations(float,float);
-extern void gfx_add_draw_callback_first(void *,void *);
 extern void DrawPulsingRingEffect(void *);
-extern float ApproachValue(void *,float,float);
-extern int math_random_int_below(int);
-extern float math_random_angle(void);
 extern float FastCos(float),FastSin(float);
-extern void FastVecAdd(void *,void *,void *);
-extern float math_random_float_range(float,float);
-extern int FastTweenColor(int,int,float);
-extern int math_random_int_range(int,int);
-extern void vec_clear_128(void *);
-extern float IntToFloat(int);
 extern void *part_spawn_hero_relative(void *,void *,int,float,int,int,int);
-extern void hero_start_target_state(void *,int,float);
 extern float vec_distance_xy(void *,void *),math_fabs(float);
-extern int flag_set_first_pending(void *);
-extern int PlayMobySound(int,int,char *);
 extern void value_set_entry_by_index_us2(int,int);
-extern s32 snd_resume_music_stream(void);
 typedef struct {
     int other, first, second; char pad0[8]; int auxiliary;
     float angle, angle2, fade; char pad1[4]; int color0, color1, alpha;

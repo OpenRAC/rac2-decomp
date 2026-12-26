@@ -1,13 +1,9 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/particles.h"
 
-extern void prompt_bar_set_spacing(void *, float);
-extern void *pool_alloc_cell(void *);
-extern int *ui_use_cell(int, int);
-extern void prompt_bar_init(void *, void *, void *);
-extern char *GetLocalizedString(int);
-extern void prompt_bar_set_texts(void *, int, int, int);
-extern void prompt_bar_set_text_offsets(void *, float, float, float, float, float, float);
 extern int subtitles_screen_update(void *, int);
 extern int g_subtitles_screen_prompt_ids[2] __attribute__((sda));
 /* Sets up a menu page with a single on/off option. */
@@ -158,7 +154,6 @@ void single_toggle_e_init(UiToggleScreen *object, UiPool *argument)
 
 extern int list_page_update(void *, int);
 extern int g_list_page_prompt_ids[2] __attribute__((sda));
-extern void option_list_init(void *, void *);
 extern void option_list_set_row_places(void *, int, int);
 extern void option_list_set_marks_selected(void *, int);
 /* Sets up a menu page that shows a scrolling list. */
@@ -197,14 +192,6 @@ void list_page_init(UiListPage *object, UiPool *argument)
 extern int sound_screen_update(void *, int);
 extern int g_sound_screen_prompt_ids[2] __attribute__((sda));
 extern char g_circle_menu_icon_data[];
-extern void bar_init(void *, int, int, void *, void *);
-extern void bar_set_height(void *, int);
-extern void bar_set_max(void *, int);
-extern void bar_set_value(void *, int);
-extern void bar_set_fill_colors(void *, int, int);
-extern void bar_set_other_colors(void *, int, int);
-extern void bar_set_back_color(void *, int);
-extern void bar_set_unk_38(void *, int);
 /* Sets up the audio options menu with its two volume sliders and title box. */
 void sound_screen_init(UiSoundScreen *object, UiPool *argument)
 {

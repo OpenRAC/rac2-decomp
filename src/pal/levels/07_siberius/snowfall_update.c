@@ -1,10 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
 /* func_PAL_L07_0037B708, the PAL copy of func_L07_00378AE0: the same C, where rename func_L07_00379020 becomes func_PAL_L07_0037BC50; rename func_L07_00336860 becomes func_PAL_L07_00338B98; expr 0.055555556f becomes 0.020000001f; expr 0.027777778f becomes 0.010000001f; expr 0.13888888f becomes 0.050000004f; lit 4.0f becomes 4.8f. */
 
-#include "common.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
-
 
 /* Mixed address forms are deliberate: retail loads these with lui+lw (MACRO_ADDR),
  * a split %hi/%lo pair (nosda) or $gp (sda/SDATA). */
@@ -20,16 +23,6 @@ extern float g_hero_l07_state_block[]; /* hero */
 extern Vec4f g_snow_velocity_vec MACRO_ADDR;
 
 extern void part_scatter_around_camera_pal(void *);
-extern void moby_set_state(void *, int, int);
-extern void math_random_planar_offset(void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecLength(void *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int flag_set_first_pending(void *);
-extern int coll_point_inside_region(void *, int);
 extern char *part_spawn_snow_pal(void *, void *, int, int);
 
 

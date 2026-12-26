@@ -1,15 +1,14 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/ui.h"
 
 extern void menu_set_state_word_three(void);
-extern float square_root(float);
-extern float fast_arc_tan(float, float);
-extern int math_ping_pong_blend_values(int, int, int, int, int);
-extern int snd_play_from_global_bank(int, int, void *);
 extern void menu_advance_state_in_mode_seven(void);
-extern int hud_close_element_by_key(int);
-extern PadState g_pad_state;
 extern short g_weapon_wheel_slot_state, g_weapon_wheel_slot_six, g_weapon_wheel_slot_five, g_weapon_wheel_slot_seven;
 extern int g_radial_slot_count __attribute__((sda));
 extern int g_radial_menu_page_index;

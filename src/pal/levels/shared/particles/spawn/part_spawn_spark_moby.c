@@ -1,13 +1,8 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/swaying_effect.h"
 #include "structs/moby.h"
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* Creates one small flying particle object (moby class 4535) at the given spot, moving in the given direction. */
 char *part_spawn_spark_moby_pal(Moby *moby, void *position, void *velocity, int kind, float size, float life)

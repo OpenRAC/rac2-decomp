@@ -1,32 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 typedef struct { Vec4 v; f32 x10; s16 h14; s16 h16; u8 b18; u8 pad[3]; s32 x1C; } FadeSplitMotion;
 typedef struct { u8 pad[2]; u8 b2; u8 pad3; u32 x4; u8 b8; u8 pad9; s16 hA; f32 fC; Vec4 pos; FadeSplitMotion e; } FadeSplitParticle;
 typedef struct { Vec4 v; s32 x10; s32 x14; u8 pad[4]; f32 x1C; s32 x20; } FadeSplitCollision;
 extern int CollLine(void *, void *, int, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
 extern unsigned char *g_part_tex_smoke_table;
 void part_kill(void *);
 int FastDecTimer(short *);
-extern float IntToFloat(int v);
-extern void FastVecScale(char *dst, char *table, float scale);
-extern int math_random_int_below(int);
-extern void FastVecAdd(char *, char *, char *);
 extern int CollLine(void *, void *, int, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
-extern void FastVecAdd(char *, char *, char *);
-extern int FloatToInt(float);
-extern void FastVecAdd(char *, char *, char *);
-extern float IntToFloat(int v);
-extern int FloatToInt(float);
-extern void FastVecSub(void *, void *, void *);
 
 /* func_PAL_002C19C0 uses the quadword-copy profile in 002C0CC0-qcopy.c. */
 

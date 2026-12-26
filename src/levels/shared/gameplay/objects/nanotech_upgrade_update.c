@@ -2,6 +2,11 @@
 #include "pvars/nanotech_upgrade.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/ui.h"
 
 /* The current level: read through $gp only from a branch delay slot, absolute elsewhere. */
 extern s32 g_current_map_index __attribute__((section(".sdata")));
@@ -33,21 +38,6 @@ extern f32 g_nanotech_spin_rates[3] __attribute__((sda));
 
 extern f32 g_nanotech_bob_scale __attribute__((sda));
 
-extern f32 FastAddRotations(f32, f32);
-extern void DeleteMoby(u8 *);
-extern void vec_scale_to_length(u8 *, u8 *, f32);
-extern void FastVecAdd(u8 *, u8 *, u8 *);
-extern void FastVecSub(float *, u8 *, u8 *);
-extern float fast_vec_dist(void *, void *);
-extern void euler_rotation_basis(void *, void *);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern u8 *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void hud_queue_hint_message(int, int);
 extern void moby_init_random_colors(u8 *);
 extern void gfx_draw_glow_ring_sprites(u8 *);
 

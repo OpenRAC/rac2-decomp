@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
+#include "game/text.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 extern void func_00336320_1(char *a);
 extern void func_00336A78_1(char *a);
@@ -41,8 +45,6 @@ void popup_set_box_value_us2(UiPopup *owner, int value)
 void popup_set_row_us2(UiPopup *a0, s32 a1) { a0->row = a1; }
 
 extern char *func_00288FB8_3(int);
-extern void prompt_bar_set_texts(char *, int, int, int);
-extern void prompt_bar_set_spacing(char *, float);
 
 /* Calls a one-argument helper three times with three fixed small integers, passes the three results and a pointer plus 8 to a four-argument helper, calls a two-argument helper with the same address and 0.0f, then clears the word at offset 764. */
 void popup_init_texts_hidden_us2(UiPopup *p)
@@ -55,7 +57,6 @@ void popup_init_texts_hidden_us2(UiPopup *p)
     p->unk_2FC = 0;
 }
 
-extern char *GetLocalizedString(int);
 extern void prompt_bar_set_texts_us2(void *, void *, void *, void *);
 extern void prompt_bar_set_spacing_us2(void *, float);
 
@@ -82,7 +83,6 @@ extern int g_menu_prompt_flag_a __attribute__((sda));
 extern int g_menu_prompt_flag_b __attribute__((sda));
 extern void prompt_bar_set_extras_enabled_us2(int *p, int flag);
 extern void prompt_bar_draw_us2(int *p);
-extern void sprite_draw(int *p);
 
 /* Lazily initialises a sub-object of the argument behind two global flags and a field, runs one guarded setup step on it, then hands it to two callees. */
 void popup_draw_us2(UiPopup *obj)
@@ -125,10 +125,6 @@ typedef struct {
     float x, y;
 } Point2;
 
-extern void *memset(void *, int, int);
-extern void widget_set_scale(void *, float, float, float, float);
-extern void widget_set_position(void *, float, float, float, float);
-extern char *text_format_location_name(void *, int);
 extern void label_set_text(void *, int);
 extern Point2 g_list_screen_title_pos, g_list_screen_list_pos, g_list_screen_prev_pos, g_list_screen_next_pos;
 extern Point2 g_list_screen_scale __attribute__((sda));

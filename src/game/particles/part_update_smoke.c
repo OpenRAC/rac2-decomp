@@ -25,6 +25,7 @@ void part_update_smoke(Particle *particle)
     }
     fraction = IntToFloat(particle->timer) / IntToFloat(motion->life);
     fraction = 1.0f - fraction;
+    /* BUG: the colour should change with the age too, but it does so by a thousandth of one unit. */
     red = FloatToInt(IntToFloat(motion->red) + fraction * -0.001f) & 0xFF;
     green = FloatToInt(IntToFloat(motion->green) + fraction * -0.0011f) & 0xFF;
     blue = FloatToInt(IntToFloat(motion->blue) + fraction * -0.00111f) & 0xFF;

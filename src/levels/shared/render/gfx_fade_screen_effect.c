@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* Walk a two-step fade of one resident float and drop the enable flag once it is finished.
    The float's address is a per-program value, so each of the four uses is a ref_ name whose
    value the build reads from the retail bytes; the word is read with the assembler macro

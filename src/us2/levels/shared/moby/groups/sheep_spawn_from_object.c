@@ -1,7 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 typedef struct {
     u8 pad00[4];
@@ -40,19 +43,9 @@ typedef struct {
 extern s32 g_enemy_ai_frozen[] __attribute__((sda));
 extern s32 g_hero_height_zone_active[] __attribute__((sda));
 extern u8 g_sheepinator_weapon_index[];
-extern WeaponRow g_weapon_l00_table[];
 
-extern void vec_clear_128(void *);
-extern void copy_matrix_rotation(void *, void *);
 extern Moby *CreateMoby(int);
-extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
-extern void SetDeathBits(void *, int, int);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern Link *moby_get_private_value_0(void *);
-extern void mat_get_euler_angles(float *, float *);
 extern void sheep_add_to_active_list(void *);
 
 /* func_US2_L00_00404C18, the USA v2.00 copy of func_L00_00403730: the same C, where the flags test reads source and a link already in mode 2 also takes the mode-2 arm. */
@@ -97,7 +90,7 @@ Moby *sheep_spawn_from_object_us2(Moby *source) {
         }
         vars->rate = rate;
         vars->f60 = -1;
-        link = moby_get_private_value_0(source);
+        link = moby_get_target_info(source);
         link->f17 = 0x10;
         if (source->flags & 0x1000) {
             SetDeathBits(source, 0, 3);

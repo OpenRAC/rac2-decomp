@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* Refresh the two tuning factors, or zero them on the two states that ask for it.
    The factors are two adjacent floats: the second is written as element 1 of the first's
    small-data array, which keeps its store out of the return's delay slot. */

@@ -1,12 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+
 #include "pvars/timed_path_puzzle.h"
 #include "structs/moby.h"
 
-extern f32 math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
-extern void quaternion_nlerp(void *, void *, void *, f32);
-extern void quaternion_to_rotation_basis(void *, void *);
 extern f32 g_path_puzzle_turn_rate_a __attribute__((sda));
 extern f32 g_path_puzzle_turn_rate_b __attribute__((sda));
 extern f32 g_path_puzzle_turn_speed __attribute__((sda));

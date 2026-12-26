@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -10,17 +14,9 @@ extern int g_hero_mode_state[] __attribute__((sda));
 extern unsigned char g_contact_hit_flag MACRO_ADDR;
 extern unsigned char g_bolt_multiplier MACRO_ADDR;
 extern char g_surface_table[];
-extern float fade_get_value(void);
-extern float fade_reduce_value(float);
-extern void hero_clear_tracked_slots(void);
-extern void FastVecSub(f32 *,f32 *,f32 *);
 extern void hero_build_relative_point(void *,int,float,float,float);
 extern s32 hero_l04_set_move_state_us2(int,int);
-extern char *moby_get_hit(void *,int,int);
 extern void AdjustPlayerHealth_us2(int);
-extern int hero_play_sound(int,int);
-extern void hero_flatten_push_vector(void *,int,float,float);
-extern void cam_scale_view_space_height(void *,void *,float);
 typedef union {
     unsigned char b[0x2500];
     short h[0x1280];
@@ -28,12 +24,7 @@ typedef union {
     float f[0x940];
     char *p[0x940];
 } GroundHero;
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
 extern u32 FastDecTimer(u8 *);
-extern void FastVecAdd(void *, void *, void *);
-extern int FloatToInt(float);
-extern float FastVecDot(void *, void *);
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
 extern f32 math_approach_with_velocity(f32 *position, f32 target, f32 *velocity,
@@ -48,22 +39,10 @@ typedef struct {
     u32 field2290;
     u32 field2294;
 } D00189E20;
-extern s32 FloatToInt(f32 value);
-extern s32 math_random_int_below(s32 limit);
-extern void FastVecSub(f32 *dst, f32 *a, f32 *b);
 extern u32 g_part_tex_sparkle;
 extern u32 g_part_tex_streak;
-extern s32 GetFirstMobyInGroup(u32 *out, s32 kind, s32 arg2, s32 arg3);
-extern s32 GetNextMobyInGroup(u32 *out, u32 value, s32 arg2, s32 arg3);
-extern f32 FastVecDot(void *a, void *b);
-extern f32 square_root(f32 x);
-extern f32 fast_arc_tan(f32 a, f32 b);
 extern s32 func_001163B0(void);
 extern u8 *g_part_tex_joint_follow[];
-extern s32 FloatToInt(f32);
-extern f32 math_random_float_range(f32, f32);
-extern s32 math_random_int_below(s32);
-extern void FastVecAdd(void *, void *, void *);
 extern f32 g_water_texture_coords[];
 extern f32 g_water_base_texture_coords[];
 extern s32 g_water_scroll_flags[];
@@ -82,8 +61,6 @@ extern u16 g_particle_delay_timers[];
 #define MACRO_ADDR __attribute__((section(".sdata")))
 extern s32 g_particle_life_step MACRO_ADDR;
 extern u16 g_particle_life_reload MACRO_ADDR;
-extern f32 math_random_signed_float_range(f32 a0, f32 a1);
-extern f32 math_random_float_range(f32 a0, f32 a1);
 extern f32 g_particle_speeds[];
 extern f32 g_particle_sizes[];
 extern f32 g_particle_uv_offsets[];
@@ -94,8 +71,6 @@ extern u16 g_particle_fade_out_timers[];
 extern u16 g_particle_delay_timers[];
 extern s32 g_particle_life_step;
 extern u16 g_particle_life_reload;
-extern f32 math_random_signed_float_range(f32 a0, f32 a1);
-extern f32 math_random_float_range(f32 a0, f32 a1);
 extern u32 g_running_total __attribute__((sda));
 
 /* Check the hero's surface contact and optionally apply its movement impulse. */

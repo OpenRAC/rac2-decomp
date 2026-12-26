@@ -1,4 +1,8 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
 
 /* The background sky effects (rac1's update_sky_effects twin): seeds 256 effects
    on the first frame - 10 orbiting stars and 246 twinkling points on the shell -
@@ -40,18 +44,8 @@ typedef struct {
 extern SkyEffectData *g_sky_effect_data[] __attribute__((sda));
 extern float g_sky_effect_matrix[] MACRO_ADDR;
 
-extern void set_identity_matrix(float *);
-extern void cam_update_view_rotation(int);
-extern void gfx_process_view_entry(int);
 extern int func_001163B0(void);
-extern int math_random_int_below(int);
-extern float math_random_angle(void);
-extern float IntToFloat(int);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float math_fabs(float);
 extern void gfx_draw_sky_effects(void);
-extern void VU1_addGSregister(unsigned int, unsigned long long);
 
 /* Updates and draws the background sky effects. The first call seeds 256 of them (10 orbiting
    stars and 246 twinkling points on a shell); every call then moves the stars, re-randomizes the

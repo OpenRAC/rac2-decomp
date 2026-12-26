@@ -1,24 +1,20 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
 /* func_L01_003B4480 in its own unit: it copies 128 bits, and the retail's copy keeps
    both addresses in registers, which is the compiler's opt-in grouped copy
    (-frac2-qcopy, config/cflags.txt). The flag changes every TImode copy in a unit,
    so the unit holds this function alone. */
 
-#include "common.h"
 #include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 /* The 128-bit integer mode is what reaches retail's lq/sq copies. */
 
-extern float coll_probe_ground_height_below(void *a0, int a1, float f12);
-extern int GetCollHitMaterial(void);
-extern void vec_add_random_offset(float *v, float f);
 extern float level_get_water_height(void);
-extern float math_random_float_range(float a, float b);
-extern int math_random_int_below(int a);
 extern void *part_spawn_ripple(char *a0, int a1, int a2, float f12, float f13);
-extern float FastVecLength(void *a0);
 extern void part_spawn_water_splash_effects(void *a0, int a1, int a2, int a3);
 
 /* The float the second argument of func_002C19D8 points at. */

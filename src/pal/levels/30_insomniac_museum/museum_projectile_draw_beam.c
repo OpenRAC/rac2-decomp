@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 extern float g_beam_width_a __attribute__((sda));
 extern float g_beam_width_b __attribute__((sda));
@@ -38,17 +40,6 @@ extern float g_beam_l30_base_length_b __attribute__((sda));
 extern char g_camera_l30_position[];
 extern float g_beam_length_params[];
 extern void part_reset_quad_record_c(void *);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void draw_world_quad(void *, int, int);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
-extern float math_random_angle(void);
-extern void gfx_draw_billboard_quad(void *, int, int, int, float, float, float);
 
 typedef struct {
     float vertices[4][4];

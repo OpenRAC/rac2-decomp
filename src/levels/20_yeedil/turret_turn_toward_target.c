@@ -3,6 +3,11 @@
 #include "structs/moby.h"
 #include "pvars/yeedil_turret.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
@@ -27,45 +32,15 @@ extern float g_turret_turn_step __attribute__((sda));
 
 extern int g_frame_l20_counter __attribute__((sda));
 
-extern void moby_set_state(char *, int, int);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern void vec_scale_to_length(void *dst, void *src, float x);
-
-extern float vec_length_xy(void *vec);
-
-extern void vec_set_length_xy(char *a, char *b);
-
-extern int path_push_point_away(char *a, char *b, char *c, float f);
-
-extern char *part_spawn_blast_effect_moby(char *, char *, void *, float);
 
 /* func_002A8C28 returns a value here: retail keeps $v0 live after the call,
    and only a non-void prototype gives the flag word $v1 instead of $v0. */
 extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int, int);
 
-extern float FastAddRotations(float, float);
-
-extern float FastSin(float);
-
-extern void part_queue_ground_shadow(char *, float);
-
-extern float fast_arc_tan(float, float);
 
 extern float math_approach_target_with_direction_mode(char *a, char *b, int c, float d, float e, float f,
                             float g);
 
-extern float ApproachValue(float *, float, float);
-
-
-extern void moby_init_child_from_parent(u8 *, u8 *);
-
-extern float math_random_angle(void);
-
-extern void euler_rotation_basis(void *, void *);
-
-extern float math_random_float_range(float a, float b);
 
 extern int coll_process_hit(float f, char *a, int b, char *c, int d);
 

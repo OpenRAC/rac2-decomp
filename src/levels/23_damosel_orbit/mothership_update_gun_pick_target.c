@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* The private data of the object (Moby.pvars), as far as the code uses it. */
 typedef struct MothershipVars {
@@ -77,16 +80,6 @@ extern volatile int g_selected_moby;
 
 extern char *g_mothership_crowd_mobys[];
 
-
-extern void moby_transform_joint_point(char *, int, char *);
-
-extern void FastVecScale(char *, char *, float);
-
-extern void FastVecAdd(char *, char *, char *);
-
-extern int fast_dec_word_timer(char *);
-
-extern void DeleteMoby(int);
 
 extern int weapon_get_targetable_point(char *, float *);
 

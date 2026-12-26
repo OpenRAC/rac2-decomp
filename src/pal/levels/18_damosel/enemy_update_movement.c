@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -25,11 +27,8 @@ typedef struct DamoselEnemyVars {
 
 extern int moby_step_at_own_position_factor_pal(void *,float);
 extern int moby_step_at_own_position_pal(void *);
-extern int ComputeRegionRouteHeading(void *,void *,void *,void *,int,void *,void *,float,float);
 extern int moby_step_controller_pal(void *,void *,float);
 extern int moby_turn_toward_target_and_step_pal(void *,void *,float);
-extern void moby_set_state(void *,int,int);
-extern void vec_add_random_offset(void *,float);
 
 /* Moves an enemy each frame: walks it along its path or toward its target, and drops it into state 3 when it takes a hit. (PAL version) */
 void enemy_update_movement_pal(Moby *obj) {

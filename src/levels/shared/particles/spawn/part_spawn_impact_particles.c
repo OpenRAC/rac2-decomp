@@ -1,5 +1,5 @@
+#include "common.h"
 #include "structs/camera_view.h"
-#include "names.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 

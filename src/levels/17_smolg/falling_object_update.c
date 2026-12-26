@@ -50,7 +50,7 @@ void falling_l17_object_update(Moby *self) {
     }
     if (g_flash_frame_counter >= 31) {
         if (data->is_falling == 0 && data->shake_frames >= 51 &&
-            func_002EF078(position, &g_hero.motion) < 15.0f && self->state == 0) {
+            func_002EF078(position, g_hero.motion.pos) < 15.0f && self->state == 0) {
             func_00327FF8(self, 0x931, 0, 0x931, 4, 6, 0, g_effect_color_params);
             func_003629B8(0, 0, self);
             self->state = 1;

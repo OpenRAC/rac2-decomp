@@ -1,17 +1,16 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/math.h"
+
 #include "structs/hero.h"
 extern int hero_get_item_icon_id(int);
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 #define P(p,o) (*(char **)((char *)(p)+(o)))
-extern void *moby_get_private_value_0(void *);
-extern int hero_slot_item_id(int);
 extern char *ref_L00_002AEB18_0(int,int);
 extern void ref_L00_002AEB18_1(int,void *);
 extern void ref_L00_002AEB18_2(int,void *,int,int,int,int);
 extern void ref_L00_002AEB18_3(int,void *);
-extern float ApproachValue(float *,float,float);
 extern char g_hero_status_overlay_buffer[];
 
 /* Shows or hides a small icon over the hero, picking the picture by what the hero is doing, and fades it (PAL). */
@@ -22,7 +21,7 @@ void hero_update_status_icon_overlay_pal(void)
     unsigned char *data;
     char *overlay;
     if(g_hero.look_target) {
-        data=moby_get_private_value_0(g_hero.look_target);
+        data=moby_get_target_info(g_hero.look_target);
         enabled=1;
         id=0x72;
         if(data[0x2c]) {

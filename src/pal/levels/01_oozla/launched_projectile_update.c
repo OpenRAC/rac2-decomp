@@ -1,19 +1,16 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "pvars/launched_projectile.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 
-extern SoundVoices g_sound_state;
 extern u8 *g_moby_l01_table MACRO_ADDR;
 extern u8 *g_path_l01_table[];
 extern f32 g_l01_moby_scale_factor __attribute__((sda));
 extern s32 AdvancePointAlongPolyline(u8 *object, u8 *entry, void *out, s32 current, s32 direction, f32 step);
-extern s32 PlayMobySound(s32 a0, s32 a1, void *a2);
-extern void DeleteMoby(void *a0);
-extern void FastVecSub(void *a0, void *a1, void *a2);
-extern void mat_combine_and_store(void *a0, void *a1, void *a2, void *a3);
 
 /* Moves a launched projectile along its path, plays its sounds and removes it at the end of the path (PAL: 50 Hz speed). */
 void launched_projectile_update_pal(Moby *moby)
@@ -45,7 +42,7 @@ void launched_projectile_update_pal(Moby *moby)
         DeleteMoby(moby);
     } else {
         FastVecSub(delta, moby->position, vars->last_position);
-        mat_combine_and_store(&vars->ride, delta, moby->rot, moby->rot);
+        moby_ride_from_poses(&vars->ride, delta, moby->rot, moby->rot);
         qcopy(vars->last_position, moby->position);
     }
 }

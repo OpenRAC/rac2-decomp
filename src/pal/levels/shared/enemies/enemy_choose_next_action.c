@@ -1,16 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 extern int g_trooper_anim_period __attribute__((sda));
 extern void trooper_fire_arm_shot_pal(char *);
 extern int path_is_entry_reachable_pal(void *, int);
-extern int enemy_select_path(void *, int, int);
 extern void enemy_set_animation_state_pal(void *, int, int, int);
 extern int path_toggle_handle_cache(char *);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_range(int, int);
 extern int func_001163B0(void);
 extern void anim_start_blended_pal(void *, int, int, int);
 

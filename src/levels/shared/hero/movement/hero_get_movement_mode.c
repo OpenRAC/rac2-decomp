@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
+#include "game/camera.h"
 
 
 typedef struct {
@@ -19,7 +19,6 @@ extern volatile u8 g_status_flag_b[4] __attribute__((sda));
 extern s32 D_L00_001A8FF4_1 __attribute__((sda));
 
 
-
 #ifndef RAC2_T_FAMILYC94396F4VECTOR_FC94396F4
 #define RAC2_T_FAMILYC94396F4VECTOR_FC94396F4
 #endif
@@ -29,13 +28,10 @@ extern s32 D_L00_001A8FF4_1 __attribute__((sda));
 #endif
 
 
-
 extern void func_00282F20_6(u8 *buffer, u8 *table, f32 parameter);
 
 extern void cam_set_view_space_vector_length(u8 *buffer, Vec3f *source, f32 zero);
 
-extern void cam_set_view_space_height(Vec3f *destination,
-                    Vec3f *source, f32 zero);
 
 extern void func_00282CC0_16(Vec3f *destination,
                     Vec3f *source, u8 *buffer);
@@ -107,7 +103,7 @@ void hero_build_relative_offset(float *p, int flag, float scale, float value, fl
     p[2] = height;
     func_002830C0_2(p, p, &g_hero);
     if (flag != 0)
-        func_00282CC0_2(p, p, &g_hero.motion);
+        func_00282CC0_2(p, p, g_hero.motion.pos);
 }
 
 extern void func_2EE0D0(void *dst);
@@ -125,7 +121,7 @@ void hero_build_relative_point(float *p, int flag, float x, float y, float z)
     p[2] = z;
     func_2EE5D8(p, p, &g_hero);
     if (flag != 0)
-        func_2EE108(p, p, &g_hero.motion);
+        func_2EE108(p, p, g_hero.motion.pos);
 }
 
 /* Applies the shared destination/source transform with the opposite amount. */

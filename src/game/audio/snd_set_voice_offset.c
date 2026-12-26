@@ -2,7 +2,6 @@
 #include "structs/voice.h"
 #include "structs/vector.h"
 
-extern SoundVoices g_sound_state;
 
 /* Gives a sound voice a position offset from its owner and marks the voice to use it. */
 int snd_set_voice_offset(int voiceIndex, char *offsetVector) {

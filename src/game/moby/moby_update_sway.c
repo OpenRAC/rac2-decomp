@@ -1,3 +1,8 @@
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 /* func_002B44C0 (1,248 bytes, 28 places): the camera sway update. The offset copy uses qcopy_nc
  * although work[2] is read right after it (the generated code still reloads it from memory);
  * allowed by owner ruling, 13 November 2026.
@@ -5,11 +10,9 @@
  * (config/cflags.txt; docs/build/compiler-notes.md). Owner standard of 12 November 2026 for
  * the switches.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
 
 typedef struct {
     VecQuad anchor;
@@ -30,19 +33,8 @@ typedef struct {
 } Sway;
 
 
-extern void *memset(void *, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void vec_transform_by_object_or_given(char *, void *, void *, void *);
-extern int fast_dec_word_timer(void *);
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void gravity_offset_object_position(char *, void *, void *, float);
-extern char *moby_get_private_value_2(char *);
-extern void mat_combine_and_store(char *, void *, void *, void *);
 
 /* Makes an object sway like a spring: it is pushed toward a target or the player, wobbles and settles, and its position and tilt follow. */
 void moby_update_sway(Moby *self, Sway *sway, float *target)
@@ -123,9 +115,9 @@ update:
     else if (roll < -sway->limit[2])
         roll = -sway->limit[2];
     gravity_offset_object_position(self, self->position, self->position, roll);
-    body = moby_get_private_value_2(self);
+    body = moby_get_ride(self);
     if (body != 0) {
         FastVecSub(step, self->position, old_position);
-        mat_combine_and_store(body, step, old_rotation, self->rot);
+        moby_ride_from_poses(body, step, old_rotation, self->rot);
     }
 }

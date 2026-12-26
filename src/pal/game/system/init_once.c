@@ -1,6 +1,7 @@
-#include "ps2_hw.h"
-#include "names.h"
-#include "include_asm.h"
+#include "common.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* func_PAL_002914E0, the PAL copy of func_00290C60 (RAC1's InitOnce): the same C, where D_001A7B90 is
    set to 1 and a switch on sceScfGetLanguage's result picks the game language first, as in RAC1. */
@@ -18,26 +19,20 @@ extern void SetPalMode(int);
 extern void EnableCache(int);
 extern int sceGsSyncVCallback(int (*)(void));
 extern int timer_update_vsync_counters(void);
-extern void gfx_select_packet_buffer_setup(void);
-extern void gfx_reset_packet_buffer(void);
 extern void gfx_install_dma_handlers(void);
-extern void gfx_write_clear_color_packets(void);
 extern int sceCdInit(int);
 extern int sce_cd_disk_ready(int);
 extern int sceSifRebootIop(char *);
 extern int iop_is_reset_done(void);
 extern void STUB_printf(char *);
 extern void sceSifInitRpc(int);
-extern int DIntr(void);
 extern int iop_remote_cmd_bind_server(void);
 extern void func_0011F628(void);
 extern int iop_loadfile_reset_state(void);
 extern int sceCdMmode(int);
 extern int iop_file_reset_state(void);
 extern void load_start_request(int, int, void *);
-extern void FlushCache(int);
 extern void save_build_file_names(void *);
-extern void gfx_start_dma_channel0_and_wait(void *);
 /* Takes an address in retail's call, though its body (src/core/libc/mem_copy_bytes_2.c) never reads it. */
 extern void load_default_copy_setup(void *);
 extern int fast_decompress_pal(void *, void *);
@@ -47,18 +42,14 @@ extern void iop_init_remote_buffer_server(void);
 extern void pad_init_ports(void);
 extern void mc_show_message_on_problem(void);
 extern void gfx_init_view_context(void);
-extern void UpdateViewContext(void);
 extern void ResetSoundState(void);
 extern void InitFileLoadSystem(void);
 extern void load_clear_class_cache_table(void);
 extern int console_get_region_pal(void);
 extern int console_get_region(void);
-extern void FastMemSet(void *, int, int);
 extern int func_00126288(void *, int, int, int, int, int, int, int);
 extern int sceGsExecLoadImage(void *, void *);
-extern int gfx_wait_paths_idle(int, int);
 extern void tex_load_pif_from_disc_table_pal(void);
-extern void req_reset_queue(void *);
 
 extern char g_str_iop_reboot_image[];   /* path of the IOP reboot image */
 extern char g_str_rebooted_iop[];   /* "Rebooted IOP" */

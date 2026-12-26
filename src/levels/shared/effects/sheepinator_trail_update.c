@@ -2,14 +2,11 @@
 #include "pvars/sheepinator_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 extern float g_aim_target_range MACRO_ADDR;
-extern int fast_dec_word_timer(int *);
-extern void DeleteMoby(void *);
-extern void vec_clear_128(VecQuad *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int FloatToInt(float);
 /* Moves the child down its owner's local axis, fading it near the end of its life. */
 void sheepinator_trail_update(Moby *actor) {
     SheepinatorTrailVars *state = actor->pvars;

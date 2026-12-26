@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 typedef struct { int update_func; int draw_func; } Pair;
 typedef struct { char pad[0x7390]; Pair pair[2]; } State;
 extern char *g_ui[] __attribute__((sda));

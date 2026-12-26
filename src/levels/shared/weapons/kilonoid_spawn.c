@@ -1,20 +1,17 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "game/hero.h"
+#include "game/audio.h"
 
 /* func_L00_003D3DE0 has a unit of its own: the four-slot table at gp+0x12C0 is a 16-byte
  * small-data object (-G16), and its three-row copy loop keeps retail's upward counter
  * only without the second loop pass (-fno-rerun-loop-opt, config/cflags.txt). */
 extern char *g_kilonoid_slots[4] __attribute__((sda));
 /* The hero moby pointer: resident data, not small data. */
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
-extern int weapon_spend_ammo(int, int);
-extern int snd_play_from_class_bank(int, int, char *, int);
 
 /* Spawn the owner's companion moby into the first free one of four slots. */
 char *kilonoid_spawn(Moby *owner, VecQuad *position)
@@ -26,9 +23,9 @@ char *kilonoid_spawn(Moby *owner, VecQuad *position)
     int i, j;
     i = 0;
     do {
-        char *m = g_kilonoid_slots[i];
-        if (m == 0 || *(short *)(m + 0xAA) != MOBY_CLASS_KILONOID || (unsigned char)m[0x20] == 0xFE
-            || (unsigned char)m[0x20] == 0xFD) {
+        Moby *m = g_kilonoid_slots[i];
+        if (m == 0 || m->oclass != MOBY_CLASS_KILONOID || (unsigned char)(m->state) == 0xFE
+            || (unsigned char)(m->state) == 0xFD) {
             slot = i;
             break;
         }

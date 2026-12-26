@@ -1,24 +1,18 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/projectile4.h"
 #include "pvars/projectile_trail_impact.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
 
 extern void gravity_get_up_direction(void *pos, void *out, int mode);
-extern void FastVecAdd(void *dst, void *a, void *b);
-extern void vec_scale_to_length(void *dst, void *src, float scale);
 extern int CollLine(void *from, void *to, int mode, int filter, void *hit);
 extern int coll_test_point(float radius, void *pos, int mode, int filter);
-extern int PlayMobySound(int a, int b, void *object);
-extern int FloatToInt(float x);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float,
-                          int, float, int, int, int, int, int);
 extern int coll_process_hit(void *pos, int kind, int filter, void *hit, float amount);
-extern int fast_dec_word_timer(void *timer);
-extern void DeleteMoby(void *object);
 extern void projectile_update_orientation(void *object);
 
 /* Moves the projectile, then explodes it on a hit or when its timer runs out, and destroys

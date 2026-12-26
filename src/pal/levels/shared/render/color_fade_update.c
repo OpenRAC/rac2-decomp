@@ -1,10 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/color.h"
 #include "structs/moby.h"
 
-extern float FastAddRotations(float a0, float a1);
 typedef struct {
     char pad_000[0x140];
     float x_140;
@@ -13,17 +14,12 @@ typedef struct {
 } Aimvec_F0b10;
 extern Aimvec_F0b10 g_camera_l00_state;
 extern Aimvec_F0b10 g_camera_l00_state;
-extern void DeleteMoby(char *);
-extern int IsPointInCuboid(void *, int);
-extern float FastSin(float);
-extern int FastTweenColor(int, int, float);
 extern void func_L00_0036EF68(char *, int, int, int);
 extern void ref_L00_003F3160_00(void *, void *);
 extern void gfx_draw_lit_group_points(char *);
 extern int g_tie_group_count __attribute__((sda));
 extern unsigned short **g_level_reloc_record __attribute__((sda));
 extern unsigned char *g_tie_table __attribute__((sda));
-extern void DeleteMoby(char *a0);
 
 /* A three-state object whose record (the pointer at +0x68) carries a group index at +0, two
    RGB triples and two RGBA quadruples as separate bytes, a packed colour at +0x10 and a few

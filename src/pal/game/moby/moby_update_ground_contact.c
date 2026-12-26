@@ -2,13 +2,11 @@
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/animation.h"
 
 extern void coll_find_ground_below_object(void *, void *, float);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(void *, void *);
 extern int coll_check_object_inside_polygon(void *);
-extern void anim_start_blended(void *, int, int, int);
 extern int coll_is_object_well_above_ground(void *, void *);
 extern void moby_queue_hit_default_push(void *, int, int, void *, float);
 

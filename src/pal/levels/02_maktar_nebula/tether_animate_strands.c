@@ -1,6 +1,8 @@
-#include "names.h"
-/* func_PAL_L02_003ED620, the PAL copy of func_L02_003E91F0: the same C, where wrap D_L02_001B0CAC (({e}) * 1.2f). */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+/* func_PAL_L02_003ED620, the PAL copy of func_L02_003E91F0: the same C, where wrap D_L02_001B0CAC (({e}) * 1.2f). */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -17,17 +19,7 @@ extern float g_tether_strand_points[2][20][4];
 extern float g_tether_strand_prev_heights[20], g_tether_strand_sideways[20][4], g_tether_strand_heights[20];
 extern char g_zero_l02_vector[] __attribute__((sda));
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
-extern char *moby_get_private_value_0(void *);
-extern float fast_vec_dist(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void FastVecScale(void *, void *, float);
 extern float IntToFloat(int), math_wrap_angle_to_pi(float), FastSin(float), FastCos(float), math_random_signed_float_range(float, float);
-extern void lerp_vector(void *, void *, void *, float);
-extern float FastVecLength(void *);
-extern void FastVecAdd(void *, void *, void *);
 extern float fast_arc_tan(float, float), math_random_float_range(float, float);
 extern int math_random_int_range(int, int), math_random_int_below(int);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
@@ -50,7 +42,7 @@ void tether_animate_strands_pal(Moby *moby) {
     g_tether_lateral_phase = fast_subtract_rotations(g_tether_lateral_phase, g_tether_lateral_phase_speed);
     g_tether_l02_wave_phase_2 = FastAddRotations(g_tether_l02_wave_phase_2, g_tether_l02_wave_phase_speed);
     if (state->target) {
-        char *settings = (char *)moby_get_private_value_0(state->target);
+        char *settings = (char *)moby_get_target_info(state->target);
         qcopy(endpoint, state->target + 0x10);
         endpoint[2] += *(float *)(settings + 0x10);
         length = fast_vec_dist(state->start, endpoint) * 0.05f;

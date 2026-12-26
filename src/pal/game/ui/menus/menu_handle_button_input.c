@@ -14,6 +14,8 @@
 #include "structs/particles/growing_fading.h"
 #include "structs/particles/falling_smoke.h"
 #include "vector_math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 /* ---- Particles ---- */
 
@@ -64,7 +66,6 @@ extern unsigned int stub_empty_28(void);
 extern int menu_handle_command_pal(int choice);
 extern int menu_handle_mode_action(int choice);
 extern int menu_run_action_by_index(int choice);
-extern int snd_play_from_global_bank(int sound, unsigned int flags, void *moby);
 
 /* Handles menu button input and picks the right handler for the current screen. Plays a sound if input was used. */
 int start_page_update_pal(void)
@@ -102,7 +103,6 @@ int start_page_update_pal(void)
 }
 
 extern void SetupGifPaging(long arg);
-extern void DoGifPaging(void);
 extern void resident_choice_list_draw(void);
 
 /* Draws the centred rows of the resident list menu. Returns 0. */

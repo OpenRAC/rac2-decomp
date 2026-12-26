@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
 /* A unit of its own: at the default -G0 the sda globals are one assembler operand, the retail's
    absolute lui + load through the destination register, or one $gp store in the delay slot of
@@ -8,14 +10,11 @@
    sets $a0 from D_001A7B90 before calling it: the load survives only as an argument of the call. */
 
 extern char g_loader_memory[];
-extern PadState g_pad_state;
 extern int g_current_map_index __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
 extern UiState *g_ui __attribute__((sda));
 
-extern void *memset(void *, int, int); /* memset */
 extern void menu_apply_pal_scale_mode(int);
-extern int *ui_use_cell(int, int);
 extern char *ui_init(int *, int);
 extern void menu_no_op_a(void);
 extern void resident_hud_item_bolt_draw(void);

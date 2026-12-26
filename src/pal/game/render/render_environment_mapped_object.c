@@ -1,6 +1,10 @@
-#include "names.h"
-/* func_PAL_002EDA88, the PAL copy of func_002ECB70: the same C. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+/* func_PAL_002EDA88, the PAL copy of func_002ECB70: the same C. */
 
 /* func_PAL_002EDA88 draws the 38 environment-mapped quads of a 43-vertex mesh, as RAC1's
    render_environment_mapped_object (src/game/space.c) does with per-class tables. */
@@ -13,18 +17,6 @@ extern int g_env_map_state __attribute__((sda));
 extern int g_env_map_active __attribute__((sda));
 extern int g_env_map_fade_timer __attribute__((sda));
 extern short g_transition_mode NOT_SDA;
-extern unsigned long long GetEffectTextureDescriptor(int);
-extern void moby_transform_joint_point(void *, int, void *);
-extern float math_fabs(float);
-extern int fast_dec_word_timer(int *);
-extern float IntToFloat(int);
-extern void transform_vector(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float square_root(float);
-extern void draw_world_quad(void *, int, int);
 /* Draws a shiny reflection mesh on an object, with textures that follow the camera. */
 void render_environment_mapped_object_pal(void *object)
 {

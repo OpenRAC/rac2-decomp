@@ -2,6 +2,7 @@
 #include "pvars/guard.h"
 #include "pvars/trooper.h"
 #include "structs/moby.h"
+#include "game/hero.h"
 
 typedef struct { u8 bytes[16]; } InitBytes;
 typedef struct { float data[12]; } InitBlock;
@@ -13,7 +14,6 @@ extern float g_guard_anim_rate_a __attribute__((sda)),g_guard_anim_rate_b __attr
 extern int FloatToInt(float),func_001163B0(void),math_random_int_range(int,int);
 extern u8 *part_spawn_flying_fragment(void *,int,void *,void *,int,int,void *,void *,void *,float);
 extern void moby_set_controller_speed_limits(u8 *,float,float,float,float);
-extern float path_l01_compute_segment_lengths(u8 *);
 extern int part_spawn_damage_debris(void *,void *,void *),enemy_select_path(void *,int,int);
 extern void FastVecSub(void *,void *,void *), shared_counter_release(void *), moby_set_state(void *,int,int), guard_switch_animation(void *,int,int,int);
 /* Sets up a creature moby on creation: its stats and animations, then it spawns a helper moby

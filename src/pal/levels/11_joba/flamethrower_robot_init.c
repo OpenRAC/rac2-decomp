@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "pvars/joba_flamethrower_robot.h"
 
@@ -14,11 +17,8 @@ typedef struct JobaFlamethrowerRobotPalVars {
     /* 0x2D2 */ s16 unk_2D2;
 } JobaFlamethrowerRobotPalVars;
 
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern void moby_set_state(char *, int, int);
 extern void func_PAL_002A0F68(char *);
-extern void set_moby_color(char *, int, int, int);
 extern int part_spawn_damage_debris_pal(char *, char *, char *);
 extern int moby_spawn_linked(char *, int, float, float);
 extern u16 *g_group_id_lists[];
@@ -65,14 +65,10 @@ void flamethrower_robot_init_pal(Moby *object, int mode, int active) {
 }
 
 
-extern void vec_random_direction(void *a0, float f12, float f13);
 extern void part_spawn_masked_debris_pal(char *a0, int a1, void *a2, float f12, float f13, float f14,
                         float f15, int a3);
 extern char *SpawnExplosion_pal(char *, int, int, int, int, int, int, int,
                          float, float, int, int, int, int);
-extern int snd_play_from_class_bank(int, int, char *, int);
-extern void vec_random_direction(void *, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void part_spawn_masked_debris_pal(char *, int, void *, float, float, float, float, int);
 
 /* Turns the flamethrower robot off and spawns the explosion and debris. */

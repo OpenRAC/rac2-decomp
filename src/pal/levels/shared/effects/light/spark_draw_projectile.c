@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/render.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SparkDrawVars {
@@ -9,10 +11,6 @@ typedef struct SparkDrawVars {
 
 extern float func_002A7878_2(float a, float b);
 extern unsigned int func_002A7820_1(int a, int b);
-extern void VU1_addGSregister(unsigned int reg, unsigned long value);
-extern float math_random_angle(void);
-extern void gfx_draw_billboard_quad(char *a, int b, unsigned int c, int d, float e, float f,
-                          float g);
 extern void effect_draw_slot_sprites(char *a0);
 extern void spark_process_owned_records(char *a0);
 

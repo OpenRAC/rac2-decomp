@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -25,17 +27,11 @@ extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u8 *g_moby_l19_array[] __attribute__((sda));
 extern int g_mover_var_index[];
-extern void BuildObjectAttachmentTransforms(char *, char *, int, int, int, int, int, int);
-extern void moby_update_attached_transforms(char *, char *);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 extern u16 *g_group_ptr_table[];
 extern u8 *g_moby_l19_array[] __attribute__((sda));
 extern s32 g_max_l19_group_index[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
-extern s32 flag_is_third_pending_set(u8 *);
-extern void DeleteMoby(u8 *);
 extern float g_group_release_speed_min_a[] SDATA(D_L19_001B1ECC);
 extern float g_group_release_speed_max_a[] SDATA(D_L19_001B1ED0);
 extern float g_group_release_speed_min_b[] SDATA(D_L19_001B1ED4);

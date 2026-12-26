@@ -1,6 +1,5 @@
-#include "names.h"
-/* func_002F7320: needs -frac2-keep-block-zero-copy (cse keeps `i = result`); see docs/build/compiler-notes.md. */
 #include "common.h"
+/* func_002F7320: needs -frac2-keep-block-zero-copy (cse keeps `i = result`); see docs/build/compiler-notes.md. */
 
 typedef struct {
     int key;

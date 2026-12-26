@@ -1,10 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/particles.h"
 /* func_L23_0042A8C0 is a unit of its own for its mixed $gp and macro addresses. The non-clobbering
    transfers write only its private stack rows and the ring's edge table, so the ring index stays
    live across them. D_L23_001B1B98 has two names because retail keeps both of its stores, which
    flow would merge through one name. */
 
-#include "common.h"
 #include "pvars/effect.h"
 #include "structs/moby.h"
 
@@ -67,25 +70,11 @@ extern s16 g_trail_effect_short_a __attribute__((sda));
 
 extern s16 g_trail_effect_short_b __attribute__((sda));
 
-extern void gfx_free_point_light(s32);
-
-extern void FastVecScale(void *, void *, float);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern float math_random_float_range(float, float);
-
-extern s32 part_l00_alloc_effect_slot_2(void *, float, float, float, float, float);
 
 extern s32 mothership_is_blast_cooling_down(void);
 
 extern void func_L03_002EFB60(void *, void *, float);
 
-extern void euler_rotation_basis(void *, void *);
-
-extern void multiply_matrix3x3(void *, void *, void *);
-
-extern void transform_vector(void *, void *, void *);
 
 extern void *ribbon_trail_create(void *, u8 *, void *, u8, u8, s16, s16, float, float, float, float, s32, s32, s32,
                                s32, s32);

@@ -1,10 +1,10 @@
 #include "common.h"
 #include "pvars/crate_drop_loot.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
-extern int math_random_int_below(int);
 extern int g_nanotech_cooldown __attribute__((sda));
-extern void SetDeathBits(void *, int, int);
 extern int PickAmmoDropItem(void *, int *);
 extern char *SpawnWeaponAmmoPickup(void *, int, int, int);
 

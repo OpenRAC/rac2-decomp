@@ -1,19 +1,12 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef struct { float dir[4]; float spin; float speed; int life; void *owner; float scale; char pad24[0xC]; } Debris;
 extern Debris g_debris_pieces[];
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern void moby_get_facing_direction(void *, float *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(float *, float *, float);
 
 /* Takes the first free debris slot for owner: a random spin and speed, a 37-frame life, and a
    direction pointing away from the hero's target. */

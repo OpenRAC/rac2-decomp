@@ -1,13 +1,14 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/text.h"
+#include "game/particles.h"
+#include "game/ui.h"
 
 extern int g_tab_screen_tab_values __attribute__((sda));
 extern char g_tab_screen_records[];
 extern void option_list_set_selected(void *, int);
 extern void option_list_set_rows(unsigned char *, float *);
-extern char *GetLocalizedString(int);
 extern void label_set_text(void *, unsigned int);
-extern void sprite_set_frame(void *, float);
 
 /* Switches a tab menu to the given tab: loads its records, title and look. */
 void tab_screen_switch_tab_us2(UiTabScreen *self, int tab_index)
@@ -42,7 +43,6 @@ void tab_screen_switch_tab_us2(UiTabScreen *self, int tab_index)
 extern float g_tab_screen_cursor_step_y __attribute__((sda));
 extern float g_tab_screen_cursor_base_y;
 extern float g_tab_screen_cursor_offset_x __attribute__((sda));
-extern void widget_set_position(void *, float, float, float, float);
 
 /* Moves the cursor to the selected row of the current tab. */
 void tab_screen_position_cursor_us2(UiTabScreen *self)

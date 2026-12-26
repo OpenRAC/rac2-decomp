@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 extern int g_ground_check_inhibit[] __attribute__((sda));
 extern int g_hero_effect_inhibit[] __attribute__((sda));
 extern Vec4 g_camera_vector_scratch;
@@ -7,7 +8,6 @@ extern Vec4 g_coll_hit_position;
 extern float g_coll_ground_height;
 extern int CollLine(void *, void *, int, void *, int);
 extern void gravity_offset_position(void *, float *, float *, float);
-extern float fast_vec_dist(void *, void *);
 
 /* Finds the ground below a position and returns the height or distance to it, also giving the spot that was hit. */
 float coll_get_ground_distance_below(Vec4 *position, void *owner, Vec4 *output)

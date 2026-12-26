@@ -3,6 +3,9 @@
 #include "pvars/ride_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
@@ -18,17 +21,6 @@ extern float g_platform_tilt_period __attribute__((sda));
 
 extern float g_platform_footprint_half_size __attribute__((sda));
 
-extern void math_update_wrapped_angle_offset(char *, char *, char *, float, float, float);
-
-extern void moby_scale_owner_words_by_angles(char *, char *, char *, float, float, float);
-
-extern void FastVecSub(float *, float *, float *);
-
-extern void invert_rotation_matrix(float *, float *);
-
-extern void matrix_mul_vec3(float *, float *, float *);
-
-extern float math_fabs(float);
 
 /* Re-aims one record's two angle pairs from the level's shared angle words: the 0x118/0x11C
    pair takes 0.000290888245f (arcseconds to radians) times the shared 0x1B0330 word, with the
@@ -39,14 +31,14 @@ void platform_update_bob_sway(Moby *moby)
     RidePlatformVars *state = moby->pvars;
 
     if (moby->state == 3) {
-        math_update_wrapped_angle_offset(moby, &state->bob_phase, &state->bob_offset, g_platform_bob_amplitude,
+        moby_bob(moby, &state->bob_phase, &state->bob_offset, g_platform_bob_amplitude,
                       g_platform_bob_period * 0.000290888245f,
                       state->base_height);
     } else {
-        math_update_wrapped_angle_offset(moby, &state->bob_phase, &state->bob_offset, g_platform_bob_amplitude,
+        moby_bob(moby, &state->bob_phase, &state->bob_offset, g_platform_bob_amplitude,
                       g_platform_bob_period * 0.000290888245f, -1.0f);
     }
-    moby_scale_owner_words_by_angles(moby, &state->roll_phase, &state->pitch_phase, g_platform_sway_amplitude,
+    moby_wobble(moby, &state->wobble_phase, &state->wobble_turn, g_platform_sway_amplitude,
                   g_platform_sway_period * 0.000290888245f,
                   g_platform_tilt_period * 0.000290888245f);
 }
@@ -59,7 +51,7 @@ int platform_is_player_inside_footprint(Moby *moby)
     float local_point[4];
     float matrix[12];
 
-    FastVecSub(local_point, (&g_hero.motion), moby->position);
+    FastVecSub(local_point, (g_hero.motion.pos), moby->position);
     invert_rotation_matrix(matrix, moby->rot_rows);
     matrix_mul_vec3(local_point, local_point, matrix);
     if (!(math_fabs(local_point[0]) <= g_platform_footprint_half_size))

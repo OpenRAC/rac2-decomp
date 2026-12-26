@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 /* func_00304AD0 - 148 bytes, 1 place (the boot).
  *
  * Boot-only twin of func_00307298: the bodies are the same instruction for
@@ -9,15 +11,12 @@
  * catalogue row.
  */
 
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 /* The 128-bit integer mode is what reaches retail's lq/sq copies. */
 
 extern float g_projectile_speed __attribute__((sda));
-extern void FastVecAdd(void *a, void *b, void *c);
-extern void vec_add_object_direction_scaled(void *a, void *b, float c);
 extern int CollLine(void *a, void *b, int c, void *d, int e);
 
 /* Copies the owner's position, asks the vector unit whether it is inside the

@@ -1,5 +1,7 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/math.h"
 
 /* A lift that eases its height between a home height and an endpoint. Its child moby (0xC16)
  * pulses until the hero triggers it; func_L00_003CD8E0 is alone in this -G8 unit. */
@@ -15,14 +17,11 @@ extern const int g_menu_toggle_option;
 extern float FastAddRotations(float, float), FastSin(float), math_fabs(float), math_random_angle(void);
 extern float vec_distance_xy(void *, void *), fast_vec_dist(void *, void *);
 extern int FloatToInt(float), hero_is_current_selected_id(int), snd_is_voice_playing_for_owner(void *, int), PlayMobySound(int, int, void *);
-extern int IsPointInCuboid(void *, int);
 extern void moby_set_state(void *, int, int), snd_stop_voice(int), DeleteMoby(void *), func_002A0F48(void *);
-extern char *CreateMoby(int), *cam_alloc_override_slot(int);
 extern void cam_end_override(void *), SetCamera5Pose(void *, void *, int, int, int), cam_set_state_rotation(void *);
 extern void object_copy_vector_to_selected(void *), cam_set_mode_state(int);
-extern void FastVecSub(void *, void *, void *), mat_combine_and_store(void *, void *, void *, void *);
+extern void FastVecSub(void *, void *, void *), moby_ride_from_poses(void *, void *, void *, void *);
 extern float math_spring_float_to_goal(void *, void *, float, float, float, float);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern int snd_play_from_class_bank(int, int, void *, int);
 
 typedef struct {
@@ -77,7 +76,7 @@ void UpdateAranosVerticalLift(LiftMoby *moby) {
     qcopy(&frame.rotation, &moby->rotation);
     switch ((unsigned char)obj[0x20]) {
     case 0: {
-        char *created;
+        Moby *created;
         *(unsigned short *)(obj + 0x34) |= 0x800;
         ctx->flags |= 1;
         qcopy(&ctx->home, &moby->position);
@@ -100,7 +99,7 @@ void UpdateAranosVerticalLift(LiftMoby *moby) {
             DeleteMoby(obj);
             return;
         }
-        created[0x30] = obj[0x30];
+        created->update_dist = obj[0x30];
         *(short *)(ctx->child + 0x32) = *(short *)(obj + 0x32);
         ctx->child[0x31] = 1;
         {
@@ -187,7 +186,7 @@ void UpdateAranosVerticalLift(LiftMoby *moby) {
         break;
     case 3:
         if (F(obj, 0x18) > ctx->otherTarget) {
-            if (IsPointInCuboid((Vec *)&g_hero.motion, ctx->trigger)) {
+            if (IsPointInCuboid((Vec *)g_hero.motion.pos, ctx->trigger)) {
                 if (F(obj, 0x18) - g_hero.motion.pos[2] < 1.8f && g_hero.motion.pos[2] < F(obj, 0x18))
                     break;
                 math_spring_float_to_goal(obj + 0x18, &ctx->velocity, ctx->otherTarget, 0.02f, 0.3f, 0.10000001f);
@@ -210,7 +209,7 @@ void UpdateAranosVerticalLift(LiftMoby *moby) {
         break;
     }
     FastVecSub(&frame.delta, &moby->position, &frame.old);
-    mat_combine_and_store(ctx->transform, &frame.delta, &frame.rotation, obj + 0xF0);
+    moby_ride_from_poses(ctx->transform, &frame.delta, &frame.rotation, obj + 0xF0);
     {
         char *child = ctx->child;
         qcopy(child + 0x10, &moby->position);

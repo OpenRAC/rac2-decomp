@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_002AE838: normalises a byte-colour vector: subtracts (127, 127, 127, 0) from the
  * vector func_002830F0 builds and scales it by w * 0.0001 into the first argument.
  * func_00282D30 takes (dst, src, scale), and the scale is read before the subtraction,
@@ -7,8 +8,6 @@
 typedef __attribute__((mode(TI))) int TI;
 
 extern void FastVectorFromPackedChars(void *dst, float *src);
-extern void FastVecSub(void *dst, void *a, void *b);
-extern void FastVecScale(void *dst, void *src, float scale);
 
 /* Turns a packed colour value into a small vector centred on zero and scaled down. */
 void vec_unpack_from_word(void *result, void *source)

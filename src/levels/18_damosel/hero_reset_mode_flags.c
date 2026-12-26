@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "game/math.h"
 
 /* The two arms on 0x340 are one in retail: jump2 cross-jumps them, the branch goes and its load
    stays as a dead lw that also ends the extended block, so the hero address is rebuilt. */
 
 
-extern void FastMemZero16(void *, int);
 extern u8 g_hero_mode_flag MACRO_ADDR;
 
 /* Re-initialises the 16-byte block at 0x1490 and then, from the saved mode in it, raises the matching flags. */

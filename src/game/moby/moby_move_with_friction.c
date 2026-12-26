@@ -5,11 +5,13 @@
 #include "pvars/robot.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/camera.h"
 
 extern float g_move_friction_step __attribute__((sda));
-extern float math_fabs(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void BuildEightDirectionOffsets(void *);
 extern void moby_probe_surface_and_move(void *);
 extern void vehicle_align_to_ground_surface(void *);
@@ -44,8 +46,6 @@ extern char *g_spider_bot_moby __attribute__((sda));
 /* These scalar symbols anchor eight adjacent small-data words in each table. */
 extern float g_spider_bot_threshold_table __attribute__((sda));
 extern int g_spider_bot_sound_table __attribute__((sda));
-extern float moby_get_anim_value(void *);
-extern int PlayMobySound(int, int, void *);
 
 /* Plays a sound each time the tracked object's value crosses one of eight set levels. */
 void snd_play_on_threshold_cross(void)
@@ -162,21 +162,10 @@ typedef struct {
 
 extern unsigned int stub_empty_19(int);
 extern int g_ground_check_inhibit;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern unsigned char g_extras_unlocked_flag;
-extern float math_random_angle(void);
-extern float fast_arc_tan(float, float);
-extern void gravity_get_up_direction(float *, float *, int);
-extern float vec_length_xy(float *);
-extern void vec_random_direction(float *, float, float);
-extern float math_random_float_range(float, float);
 extern void vec_transform_and_set_height(char *, float *, float *, int, float);
-extern char *cam_moby_create(char *, int, int, int, void *, void *, void *, unsigned char, float, float);
 extern void UpdateWeaponAmmoPickup(void *);
-extern float gravity_get_center_distance(float *);
 extern void func_002A0F48(void *);
-extern void hero_copy_field_to_moby(char *);
 
 /* Spawns an ammo pickup (class 0xCDB, updated by func_0031FC28) for a weapon at a position;
    an amount of -1 takes the weapon's default, doubled while D_001A7A0A is set. */
@@ -231,7 +220,7 @@ char *SpawnWeaponAmmoPickup(float *position, int weapon, int amount, int extra)
         else
             data->groundZ = spawn->position[2];
         func_002A0F48(spawn);
-        hero_copy_field_to_moby(spawn);
+        moby_copy_hero_light(spawn);
     }
     return spawn;
 }

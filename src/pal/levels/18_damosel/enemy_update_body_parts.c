@@ -1,23 +1,22 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern u8 *part_spawn_gravity_fade(void *, void *, int, unsigned, int, int, int,
-                          float, float, float, int);
 extern u8 g_explosion_effect_desc[] __attribute__((sda));
 extern u8 *g_particle_template_table[];
 extern u8 *fireball_spawn(void *, void *, void *, int, float, float);
 extern void gfx_update_color_fade_pal(u8 *arg0, u8 *arg1);
-extern void moby_update_eased_node(u8 *arg0, u8 *arg1, s32 arg2, float arg3, float arg4);
 extern void value_set_and_smooth_pal(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, float arg4);
-extern void moby_update_ground_check(u8 *arg0);
-extern float fast_vec_dist();
 extern u8 g_beam_target_vec[];
 extern u16 *g_condition_target_lists[];
 extern u8 *g_moby_l18_table[] __attribute__((sda));
 extern s32 g_max_l18_group_index[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
-extern s32 IsPointInCuboid(u8 *, s32);
 extern s32 CollLine(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
 extern u16 *g_condition_target_lists[];
 extern u8 *g_moby_l18_table[] __attribute__((sda));
@@ -29,9 +28,9 @@ void enemy_update_body_parts_pal(u8 *moby) {
     Moby *obj = moby;
     u8 *vars = obj->pvars;
     gfx_update_color_fade_pal(moby, vars + 0x50);
-    moby_update_eased_node(obj, vars + 0x680, 1, 0.0432f,
+    joint_turn_update(obj, vars + 0x680, 1, 0.0432f,
                   0.43200004f);
-    moby_update_eased_node(obj, vars + 0x600, 0, 0.0432f,
+    joint_turn_update(obj, vars + 0x600, 0, 0.0432f,
                   0.43200004f);
     value_set_and_smooth_pal(obj, vars + 0x770, 2, 1, 2.5f);
     if (obj->state_time <= 0xFFFEu) {

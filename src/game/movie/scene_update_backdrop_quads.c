@@ -1,13 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_002ED0A0: the state block is one struct global (retail bases every field on
    &D_001B8840 and re-derives it from the kept %hi after the calls). The colour loop counts
    j up with the source table indexed by it: loop.c reverses the counter and emits the
    reduced table pointer and count after the hoisted invariants, retail's preheader order. */
-#include "include_asm.h"
-#include "names.h"
 typedef struct { char pad0[0x30]; int a30; int count34; char pad38[0xC]; short n44; char pad46[0xA]; char *obj50; char pad54[0x138]; char *list[1]; } State;
 extern State g_scene_playback_state;
-extern void FastVecAdd(unsigned char *, unsigned char *, unsigned char *);
 /* Sets up the four fading quads of one record in the resident state block:
    picks the 0xD54 record, rebuilds its 0x10-byte blocks through the colour
    helpers and stores the record's first word into the state's draw object. */
@@ -16,9 +14,6 @@ extern char g_backdrop_quad_data[];
 extern char g_backdrop_quad_base[];
 extern char g_camera_eye_state[];
 
-extern void matrix_mul_vec3(char *, char *, char *);
-extern void FastVecSub(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
 
 /* Moves the four backdrop quads of the scene to follow a special object. */
 void scene_update_backdrop_quads(void)

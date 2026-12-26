@@ -1,10 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_PAL_L19_004289C0, the PAL copy of func_L19_00423270: the same C, where 0.016666668f becomes
    0.020000001f and the fade 255 - x over 255 becomes 212 - (x * 5 + 2) / 6 over 212. The scale makes
    the loop too long for loop.c to hoist its constants, so the floats stay literals in the loop and
    the 20 is a local set before it, which lets i * spacing still reduce to a counter. */
-#include "include_asm.h"
-#include "common.h"
 #include "structs/moby.h"
 
 extern char g_hero_origin_vec[];
@@ -22,16 +21,8 @@ extern u32 g_group_release_color_end[] SDATA(D_L19_001B1EF4);
 extern int g_group_release_fade_param_a[] SDATA(D_L19_001B1EFC);
 extern int g_group_release_fade_param_b[] SDATA(D_L19_001B1F00);
 extern int g_frame_l19_counter[] __attribute__((sda));
-extern int math_random_int_below(int);
-extern void vec_random_direction(float *, float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
-extern void FastVecSub(void *, void *, void *);
-extern float IntToFloat(int);
-extern float math_fabs(float);
-extern int FastTweenColor(unsigned int, unsigned int, float);
 extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, int, int, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Spawns the flickering glow sprites of a pickup object, and sometimes sparks, trailing toward the player (PAL: 50 Hz timings). */
 void EmitGrelbinGlowSprites_pal(Moby *moby)

@@ -1,11 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 /* func_L11_004461E8 (11_joba): scale state machine at state+0x1FA. Case 1 copies the source vertex rows and
  * opens the record; cases 2 and 4 ease the scale at 0x1BC toward its target; case 5 snaps it closed. A scale
  * change rescales the vertex rows and the record's two vectors, and state 2 advances the two phase/weight rows.
  * Retail loads the record table pointer $gp-relative only in case 4's finish (the bc1f delay slot), hence the
  * GP view there; the scale is a struct member, so case 5's record load can be scheduled before its store.
  */
-#include "common.h"
 #include "pvars/joba_arena.h"
 #include "structs/moby.h"
 
@@ -15,14 +17,6 @@ extern JobaRecord461E8 *D_L11_001B359C_GP SDATA(D_L11_001B359C);
 extern u8 *g_path_l11_table[];
 extern float g_ribbon_scale_target_a __attribute__((sda)), g_ribbon_scale_target_b __attribute__((sda));
 extern float g_ribbon_scale_approach_rate __attribute__((sda)), g_ribbon_phase_speed __attribute__((sda));
-extern void set_identity_rotation_rows(void *);
-extern float ApproachValue(float *,float,float);
-extern float math_fabs(float);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern float math_random_float_range(float,float);
 /* Opens, resizes and closes the ribbon effect by easing its scale over time. */
 void joba_update_ribbon_scale(Moby *moby)
 {

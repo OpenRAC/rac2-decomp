@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -20,14 +22,7 @@ typedef struct {
     char gap[2];
     unsigned char alpha, brightness;
 } ExhaustTail;
-extern int math_random_int_below(int);
-extern int fast_dec_word_timer(char *);
-extern int FloatToInt(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern char *part_spawn_spinning_spark_pal(void *, float, float, float, int, void *, float, int, int);
-extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
-extern void moby_scale_owner_words_by_angles(void *, void *, void *, float, float, float);
 extern float g_exhaust_angle_a __attribute__((sda));
 extern float g_exhaust_angle_b __attribute__((sda));
 extern float g_exhaust_rate_a __attribute__((sda));
@@ -137,9 +132,9 @@ void paired_spark_emitter_update_pal(Moby *moby) {
         }
     }
     if ((unsigned char)moby->state == 2) {
-        math_update_wrapped_angle_offset(moby, (char *)vars + 0xC, vars, g_exhaust_angle_a,
+        moby_bob(moby, (char *)vars + 0xC, vars, g_exhaust_angle_a,
             g_exhaust_angle_b * 0.0003490659f, vars->base_height);
-        moby_scale_owner_words_by_angles(moby, (char *)vars + 4, (char *)vars + 8,
+        moby_wobble(moby, (char *)vars + 4, (char *)vars + 8,
             g_exhaust_angle_degrees * 0.017453294f, g_exhaust_rate_a * 0.0003490659f,
             g_exhaust_rate_b * 0.0003490659f);
         {

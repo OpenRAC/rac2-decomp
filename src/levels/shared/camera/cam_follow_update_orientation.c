@@ -1,9 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 
 #ifndef RAC2_T_V4_F0FBA48D3
 #define RAC2_T_V4_F0FBA48D3
@@ -11,15 +14,9 @@
 
 extern void func_00282CF0_2(void *b, void *c, void *d);
 
-extern void vec_scale_to_length(void *dst, void *src, float x);
-
-extern void FastVecAdd(void *c, void *c2, void *s);
 
 extern void func_00282CF0_2(void *b, void *c, void *p);
 
-extern void vec_scale_to_length(void *dst, void *src, float y);
-
-extern void FastVecAdd(void *b, void *p, void *s);
 
 extern void func_00282CF0_2(void *b, void *s, void *e);
 
@@ -33,9 +30,6 @@ extern float g_follow_cam_lerp_factor __attribute__((sda));
 
 extern void func_00282CF0_4(float *out, char *a, char *b);
 
-extern void lerp_vector(float *out, char *a, char *b, float k);
-
-extern float FastVecLength(void *v);
 
 extern void func_00282F20_3(float *out, float *in, float k);
 
@@ -59,14 +53,7 @@ extern char *g_follow_camera_object;
 extern int g_cam_collision_line_mask MACRO_ADDR;
 extern Vec4f g_hero_l00_position;
 extern Vec4f g_camera_up_vector;
-extern void copy_matrix3x4(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
 extern int CollLine(void *, void *, unsigned int, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
 
 /* Places the follow camera and rebuilds its direction vectors. When asked, it first moves the camera to its spot behind the hero, pulling it in if a wall is in the way. */
 void cam_follow_update_orientation(int reposition)
@@ -361,14 +348,6 @@ void follow_camera_lock_stick(void)
 }
 
 extern char g_camera_move_state[];
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern float FastArcSin(float);
-extern float fast_subtract_rotations(float, float);
-extern float math_fabs(float);
-extern float cubic_hermite_scalar(float, float, float, float, float);
 
 /* Turns the camera sideways to face a direction. It works out the signed angle between the camera and the target and stores a steering amount. */
 float follow_camera_turn_to_direction(Camera *object, char *vector, float threshold)

@@ -1,9 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern void part_spawn_masked_debris(void *, int, void *, int, float, float, float, float);
-extern void DeleteMoby(void *);
 
 typedef union {
     int q __attribute__((mode(TI)));

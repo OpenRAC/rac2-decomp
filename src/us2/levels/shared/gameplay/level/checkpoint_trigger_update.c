@@ -2,17 +2,17 @@
 #include "pvars/checkpoint_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/camera.h"
+#include "game/moby.h"
 extern int g_frame_l00_counter;
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
 typedef struct { char pad[0x464]; u8 disabled[1]; } TriggerTable;
 extern TriggerTable g_level_work_area, g_controller_level_state;
 extern char *g_last_checkpoint_actor __attribute__((sda));
-extern void cam_reset_entry(int arg0);
 extern int fast_dec_word_timer(int *), IsPointInCuboid(void *, int);
-extern void moby_mark_table_entry_flagged(unsigned int);
 extern float coll_probe_ground_height_below(void *, int, float), math_fabs(float);
-extern void level_capture_checkpoint_state(void *, void *), value_set_entry_by_index(int, int);
+extern void level_capture_checkpoint_state(void *, void *), msg_box_show_short_text_id(int, int);
 /* Applies a regional activation trigger and records its checkpoint flags. */
 void checkpoint_trigger_update_us2(Moby *trigger) {
     CheckpointTriggerVars *state = trigger->pvars;
@@ -42,7 +42,7 @@ void checkpoint_trigger_update_us2(Moby *trigger) {
     if ((flags & 16) && *(u32 *)((char *)&g_hero + 0x229C) > 1 && *(u32 *)((char *)&g_hero + 0x229C) != 9) return;
     if ((flags & 32) && g_hero.state.current == HERO_STATE_RIDE) return;
     if (state->is_waiting == 2 && fast_dec_word_timer((int *)&state->delay)) state->is_waiting = 0;
-    active = IsPointInCuboid((&g_hero.motion), state->cuboid_index);
+    active = IsPointInCuboid((g_hero.motion.pos), state->cuboid_index);
     if (active) goto activate;
     {
         unsigned short trigger_id = (u16)trigger->uid;
@@ -78,7 +78,7 @@ activate:
             *packed = value;
         }
         if (state->saves_checkpoint && g_last_checkpoint_actor != trigger) {
-            value_set_entry_by_index(0x2DCC, 90);
+            msg_box_show_short_text_id(0x2DCC, 90);
             g_last_checkpoint_actor = trigger;
         }
         state->delay = 900;

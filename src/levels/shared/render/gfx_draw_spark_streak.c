@@ -1,7 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw3Vars {
@@ -16,16 +17,7 @@ typedef struct {
     unsigned long tag, tex, alpha, test;
 } Beam;
 
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern float math_random_float_range(float, float);
 extern int func_001163B0(void);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
 extern void ref_L02_004230B0_00(void *);
 extern Vec4 g_camera_l02_position;
 extern unsigned int g_spark_streak_inner_color __attribute__((sda));

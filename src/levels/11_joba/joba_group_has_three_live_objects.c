@@ -3,6 +3,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SceneEffectVars {
@@ -14,15 +18,7 @@ typedef struct SceneEffectVars {
 
 /* Bodies of L11_004465F8.c whose globals the compiler reaches through $gp (-G8). */
 
-extern float math_random_float_range(float, float);
-extern s32 math_random_int_below(s32);
-extern s32 FastDecTimer(void *);
 extern float *arena_get_center_point(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
 extern char *joba_swirl_effect_create(void *, void *, void *, float, float, float, float);
 extern u16 g_timed_effect_duration __attribute__((sda));
 extern s32 g_timed_effect_chance __attribute__((sda));
@@ -192,7 +188,7 @@ void part_spawn_timed_effect_near_anchor(Moby *object)
         chance = g_timed_effect_chance;
         state->spawnTimer = timer;
         if (!math_random_int_below(chance)) {
-            qcopy(position, ((VecQuad *)&g_hero.motion));
+            qcopy(position, ((VecQuad *)g_hero.motion.pos));
             FastVecSub(velocity, position, arena_get_center_point(object));
             velocity[2] = 0;
             vec_scale_to_length(velocity, velocity, g_timed_effect_radius);
@@ -214,15 +210,7 @@ void part_spawn_timed_effect_near_anchor(Moby *object)
     }
 }
 
-extern s32 FloatToInt(float);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern void *moby_get_hit(void *, s32, s32);
-extern s32 moby_apply_damage_to_object(void *, void *, s32);
-extern void matrix_from_basis_rows(void *, void *);
-extern void gravity_get_up_direction(void *, void *, s32);
 extern s32 arena_is_point_in_inner_zone(s32, void *);
-extern void moby_set_state(void *, s32, s32);
 extern char g_camera_l11_position[];
 extern s32 g_enemy_ai_frozen;
 extern void security_robot_deactivate(void *);
@@ -320,11 +308,7 @@ void turret_enemy_update(Moby *object)
     }
 }
 
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern void flamethrower_robot_deactivate(void *);
-extern void moby_transform_joint_point(void *, int, void *);
-extern void vec_clear_128(void *);
-extern void transform_vector(void *, void *, void *);
 extern s32 weapon_select_aim_target(void *, s32, s32, s32, float, float);
 
 /* Per-frame update of an L11 object: on its first frame it seeds its state block (a random-sign

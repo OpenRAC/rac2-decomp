@@ -1,15 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/render.h"
 /* func_US2_L04_004185D8, the USA v2.00 copy of func_L04_00417028: the same C, where rename func_0029B658 becomes func_US2_0029C448. */
 /* func_US2_L04_004185D8 (levels 04 and 11): the timer box. It formats the elapsed time, draws the box
    (corners through menu_coord) and the centred text, whose y goes through label_y. */
 
 extern int g_current_lap __attribute__((sda));
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
 extern int func_001157AC(char *);
-extern void gfx_draw_rounded_box(int, int, int, int, int, int);
 extern void hud_draw_box_frame_us2(float, float, float, float, int, int);
-extern int text_draw_centered_large(int, int, unsigned long long, char *, int);
 extern int D_L04_001B0920_gp __asm__("D_L04_001B0920__gp") __attribute__((section(".sdata")));
 extern char g_str_race_time_label_format[];
 extern char g_str_race_time_label_format_alt[];

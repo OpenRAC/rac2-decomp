@@ -1,7 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
 /* func_PAL_L08_003D0538, the PAL copy of func_L08_003CC750: the same C, where 1/60 becomes 0.02, the 180-tick
    limit becomes 150, and the fall-through speed and the shrink rate gain their 6/5 scale. */
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/orb.h"
 #include "structs/hero.h"
@@ -20,8 +20,6 @@ extern void moby_set_state(void *,int,int), anim_start_blended_pal(void *,int,in
 extern void gfx_draw_glowing_spark_rings_pal(void *);
 extern float vec_distance_xy(void *,void *), vec_length_xy(void *);
 extern void FastVecSub(void *,void *,void *), clamp_vector_length(void *,void *,float), FastVecAdd(void *,void *,void *);
-extern int snd_play_from_class_bank(int,int,void *,int);
-extern int snd_play_from_global_bank(int, int, void *);
 extern void DeleteMoby(void *), value_set_entry_by_index_pal(int, int);
 extern int level_get_saved_count(void);
 /* Collectible that waits until the hero is close, then flies to the hero, shrinks, and is collected with a sound and a saved flag (PAL: 50 Hz timings). */
@@ -55,7 +53,7 @@ void orb_update_pal(Moby *object) {
         distance = vec_length_xy(vector);
         threshold = 0.12f;
         if ((object->state_time) < 150) {
-            if ((*(int *)((char *)(&g_hero.motion)+0x2214)) != 0x31)
+            if ((*(int *)((char *)(g_hero.motion.pos)+0x2214)) != 0x31)
                 speed = g_orb_fly_speed_near * ((state->base_speed) * 0.020000001f);
             else {
                 speed = g_orb_fly_speed_far * ((state->base_speed) * 0.020000001f);

@@ -3,6 +3,10 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
 
 /* func_PAL_L11_004791F0, the PAL copy of func_L11_00472E10: the same C, where func_L00_002B9D60
    becomes func_PAL_L00_002B9CD8. */
@@ -12,16 +16,8 @@ extern int g_current_map_index;
 extern u8 g_moby_nibble_table[];
 typedef struct { u8 prefix[0x464]; u8 flags[1]; } LevelFlags;
 extern LevelFlags g_level_flags;
-extern SoundVoices g_sound_state;
 extern u8 *g_moby_l11_table __attribute__((sda));
-extern int moby_is_in_selected_zone(void *);
-extern void state_set_flag_one(void);
 extern void hero_reset_position_and_direction_pal(float *, float *, int, int);
-extern float vec_distance_xy(void *, void *);
-extern int snd_start_in_slot(int, int, int);
-extern void snd_stop_voice(int);
-extern int flag_is_third_pending_set(u8 *);
-extern void DeleteMoby(void *);
 
 /* Updates a collectible spot (moby class 4478): when it is taken it frees its child mobys, counts it in the save data and removes itself (PAL: 50 Hz timings). */
 void collectible_spot_update_pal(Moby *moby) {

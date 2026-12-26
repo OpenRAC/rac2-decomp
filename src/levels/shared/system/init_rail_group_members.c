@@ -4,7 +4,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
 
 
 typedef struct Rail {
@@ -44,15 +44,6 @@ extern float g_vector_pair_template_b[2][4];
 extern float g_vector_pair_template_c[2][4];
 extern float g_vector_pair_template_d[2][4];
 extern float g_vector_pair_template_e[2][4];
-extern float fast_vec_dist(void *, void *);
-extern int math_random_int_below(int);
-extern float IntToFloat(int);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern void vec_clear_128(void *);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern void FastVecScale(void *, void *, float);
 
 /* Sets up a group of objects that ride along a rail. It shuffles the group, spaces the members out along the rail with random speeds, and sets their attachment points by model type. */
 void InitRailGroupMembers(Moby *owner, int group) {

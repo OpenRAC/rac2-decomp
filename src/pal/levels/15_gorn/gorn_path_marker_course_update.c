@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/text.h"
+#include "game/audio.h"
+
 #include "pvars/gorn_controller.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -15,15 +16,12 @@ extern Vec4 g_camera_l15_position NOT_SDA;
 extern int g_current_map_index;
 extern unsigned char g_level_progress_flags[];
 extern void music_Unpause(void), DeleteMoby(void *), entry_init_all_registered(void), hero_set_state_value_b(int), hero_set_state_value_a(int), entry_spawn_list_objects_with_flag_pal(char *, int);
-extern char **level_get_object_list(void);
 extern int level_get_saved_value(void), level_get_saved_value_b(void *), fast_dec_word_timer(int *);
 extern void FastVecSub(void *, void *, void *), FastVecCross(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 extern float FastVecDot(void *, void *), fast_vec_dist(void *, void *);
 extern void gorn_finish_challenge_stage_pal(void *, int), ResetGornStageCounters(void *);
-extern char *GetLocalizedString(int);
 extern void hero_add_clamped_stat(float), effect_set_enabled(void *, int), effect_set_color(void *, unsigned int);
 extern int level_l00_call_module_handler_with_arg_9_pal(void *, int);
-extern int snd_play_from_class_bank(int, int, void *, int);
 extern char *pickup_spawn_if_not_taken_pal(void *, int, int, int);
 extern int g_cutscene_l15_started_flag __attribute__((sda));
 extern char * g_gorn_path_first_node __attribute__((sda));

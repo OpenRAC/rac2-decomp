@@ -1,24 +1,17 @@
+#include "common.h"
 #include "structs/explosion.h"
-#include "names.h"
 #include "structs/camera_view.h"
 #include "structs/particle.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
 
 typedef int Quad __attribute__((mode(TI)));
 typedef float Vec4[4] __attribute__((aligned(16)));
 
 /* KEPT: some prototypes have their floats after the integers and some between them; the order decides which argument is
    worked out first. */
-extern Particle *part_spawn_gravity_fade(void *position, void *velocity, int life, int color, int spin_speed,
-                                         int start_alpha, int end_alpha, float start_size, float end_size,
-                                         float gravity, int position_w);
-extern Particle *part_spawn_fading_drift(void *position, void *velocity, int life, int color, int spin_speed,
-                                         int start_alpha, int end_alpha, float start_size, float end_size,
-                                         float gravity, int picture);
-extern Particle *part_spawn_trail_2(void *origin, void *velocity, int life, float gravity);
-extern Moby *part_spawn_shockwave_ring(void *parent, void *position, void *unk_vector, int duration, int red,
-                                       int green, int blue, int alpha, float scale);
 extern void SpawnExplosionEffects(void *owner, void *direction, void *position, float radius, float damage,
                                   int sparks, int flashes, int smoke, float glow, float white, float cutoff,
                                   float scale, int sound, int shake, int debris, int quality, int channels,
@@ -27,7 +20,6 @@ extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float 
                                             void *velocity, int color, int carry, float size_factor_max,
                                             float size);
 /* The angle of a direction. */
-extern void math_build_axis_angle_quat(void *quaternion, void *axis, float angle);
 
 extern float g_explosion_burst_inner_scale __attribute__((sda));
 extern float g_explosion_burst_outer_scale __attribute__((sda));

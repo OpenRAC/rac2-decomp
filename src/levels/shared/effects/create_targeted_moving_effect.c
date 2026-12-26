@@ -36,7 +36,8 @@ char *CreateTargetedMovingEffect(char *pos, Moby *parent, Moby *target, float sc
 {
     float point[4], offset[4];
     Moby *object = ref_L00_003E2180_00(0xbfe /* moby class 3070 */);
-    char *state, *data;
+    E2CounterState *state;
+    char *data;
     float speed, lifetime;
     int valid, count;
     if (object) {
@@ -47,10 +48,10 @@ char *CreateTargetedMovingEffect(char *pos, Moby *parent, Moby *target, float sc
         object->in_view = 1;
         object->parent = parent;
         object->state = 0;
-        *(float *)(state + 0x30) = scale;
+        *(float *)((u8 *)state + 0x30) = scale;
         speed = ((struct E2Weapon *)((char *)g_moving_effect_weapon_table + g_moving_effect_weapon_id * 224))->speed * (1.0f / 60.0f);
         if (g_moving_effect_hero_state.mode == 1) {
-            ref_L00_003E2180_04(state + 0x20, parent->rot_rows[1], -speed);
+            ref_L00_003E2180_04((u8 *)state + 0x20, parent->rot_rows[1], -speed);
         } else if (target) {
             qcopy(point, target->position);
             data = ref_L00_003E2180_05(target);
@@ -59,51 +60,51 @@ char *CreateTargetedMovingEffect(char *pos, Moby *parent, Moby *target, float sc
                 ref_L00_003E2180_07(offset, offset, *(float *)(data + 0x10));
                 ref_L00_003E2180_08(point, point, offset);
             }
-            ref_L00_003E2180_09(state + 0x20, point, pos);
-            ref_L00_003E2180_04(state + 0x20, state + 0x20, speed);
+            ref_L00_003E2180_09((u8 *)state + 0x20, point, pos);
+            ref_L00_003E2180_04((u8 *)state + 0x20, (u8 *)state + 0x20, speed);
         } else if (g_moving_effect_hero_state.flag) {
-            ref_L00_003E2180_10(state + 0x20, pos, speed, 30.0f, 0.349065899848938f);
+            ref_L00_003E2180_10((u8 *)state + 0x20, pos, speed, 30.0f, 0.349065899848938f);
         } else {
-            ref_L00_003E2180_04(state + 0x20, g_moving_effect_hero_state.v, speed);
+            ref_L00_003E2180_04((u8 *)state + 0x20, g_moving_effect_hero_state.v, speed);
         }
         qcopy(object->position, pos);
-        *(float *)(state + 0x2c) = speed;
+        *(float *)((u8 *)state + 0x2c) = speed;
         ref_L00_003E2180_11(object);
-        lifetime = *(float *)(state + 0x30);
+        lifetime = *(float *)((u8 *)state + 0x30);
         lifetime /= speed;
-        *(int *)(state + 0x38) = ref_L00_003E2180_12(lifetime);
-        *(float *)(state + 0x3c) = 1.0f / ref_L00_003E2180_13(*(int *)(state + 0x38));
+        *(int *)((u8 *)state + 0x38) = ref_L00_003E2180_12(lifetime);
+        *(float *)((u8 *)state + 0x3c) = 1.0f / ref_L00_003E2180_13(*(int *)((u8 *)state + 0x38));
         object->scale = object->pclass->scale * 6.0f;
         object->state = 0;
-        *(char **)(state + 0x1c) = target;
+        *(char **)((u8 *)state + 0x1c) = target;
         if (target) {
             data = ref_L00_003E2180_05(target);
             if (data) *(unsigned short *)(data + 0x1e) |= 0x80;
         }
-        *(float *)(state + 0x40) = 1.0f;
-        *(float *)(state + 0x44) = ref_L00_003E2180_14(0.0f, 0.06981317698955536f);
-        *(float *)(state + 0x48) = ref_L00_003E2180_14(0.0f, 0.13962635397911072f);
-        *(float *)(state + 0x4c) = ref_L00_003E2180_14(0.0f, 0.27925270795822144f);
+        *(float *)((u8 *)state + 0x40) = 1.0f;
+        *(float *)((u8 *)state + 0x44) = ref_L00_003E2180_14(0.0f, 0.06981317698955536f);
+        *(float *)((u8 *)state + 0x48) = ref_L00_003E2180_14(0.0f, 0.13962635397911072f);
+        *(float *)((u8 *)state + 0x4c) = ref_L00_003E2180_14(0.0f, 0.27925270795822144f);
         object->rot[0] = ref_L00_003E2180_15();
         object->rot[1] = ref_L00_003E2180_15();
         object->rot[2] = ref_L00_003E2180_15();
-        *(float *)(state + 4) = ref_L00_003E2180_15();
-        *(float *)(state + 8) = ref_L00_003E2180_15();
-        *(float *)(state + 0xC) = ref_L00_003E2180_15();
-        *(int *)(state + 0x14) = ((LancerVars *)parent->pvars)->owner_index;
-        *(int *)(state + 0x18) = parent->oclass;
-        valid = ref_L00_003E2180_16(*(int *)(state + 0x18), *(int *)(state + 0x14));
+        *(float *)((u8 *)state + 4) = ref_L00_003E2180_15();
+        *(float *)((u8 *)state + 8) = ref_L00_003E2180_15();
+        *(float *)((u8 *)state + 0xC) = ref_L00_003E2180_15();
+        *(int *)((u8 *)state + 0x14) = ((LancerVars *)parent->pvars)->owner_index;
+        *(int *)((u8 *)state + 0x18) = parent->oclass;
+        valid = ref_L00_003E2180_16(*(int *)((u8 *)state + 0x18), *(int *)((u8 *)state + 0x14));
         if (!valid) {
             ref_L00_003E2180_19(object);
             return 0;
         }
         count = g_moving_effect_next_slot;
-        ((E2CounterState *)state)->field_10 = 0;
+        state->field_10 = 0;
         ref_L00_003E2180_18 = 0.0f;
         if ((unsigned int)count >= 16) g_moving_effect_next_slot = 0;
-        ((E2CounterState *)state)->slot = g_moving_effect_next_slot;
+        state->slot = g_moving_effect_next_slot;
         if (++g_moving_effect_next_slot >= 16) g_moving_effect_next_slot = 0;
-        *(int *)(state + 0x34) = ref_L00_003E2180_20(object, 1.0f, 1.0f, 1.0f, 0);
+        *(int *)((u8 *)state + 0x34) = ref_L00_003E2180_20(object, 1.0f, 1.0f, 1.0f, 0);
         ref_L00_003E2180_21(ref_L00_003E2180_22, object);
         ref_L00_003E2180_23(object);
     }

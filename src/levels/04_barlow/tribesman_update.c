@@ -1,4 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
 /* func_L04_0044DB18: the Barlow beast state machine (10,064 bytes, US and US2;
  * absent from PAL). Both switches are written in retail case-body order. Callee
  * prototypes follow their matched callers: argument registers are loaded in
@@ -6,7 +9,6 @@
  * func_002A8C28 its three floats before the three ints, and func_002B60B0
  * returns nothing (an unused return value moves local-alloc choices).
  */
-#include "common.h"
 #include "pvars/barlow_tribesman.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -22,9 +24,6 @@ extern int g_tribesman_group_limit __attribute__((sda));
 extern int tribesman_update_common(u8 *);
 extern int flag_set_second_pending(u8 *);
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-extern float math_fabs(float);
-extern int fast_dec_word_timer(void *);
-extern void anim_start_blended(u8 *, int, int, int);
 extern int math_random_int_range(int, int), math_random_int_below(int);
 extern void moby_set_state(u8 *, u8, int);
 extern float vec_distance_xy(void *, void *), fast_arc_tan(float, float);
@@ -38,11 +37,9 @@ extern int linked_part_consume_timer(char *);
 extern void func_002A0F48(void *), euler_rotation_basis(void *, void *);
 extern float moby_get_anim_value(char *), coll_probe_ground_height_below(void *, int, float);
 extern float FastCos(float), FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
 extern void SetDeathBits(void *, int, int);
 extern void part_queue_moby_for_glow(void *, unsigned int, void (*)(void *));
 extern int moby_move_over_ground(void *, void *, void *, float, float, float, float, int);
-extern float ApproachValue(float *, float, float);
 extern void enemy_update_wander_heading(void *, void *, void *);
 extern float fast_subtract_rotations(float, float), FastDiffRots(float, float);
 extern int flag_is_third_pending_set(u8 *), path_follow_nodes(char *, char *), moby_count_group_not_in_state(int, int);

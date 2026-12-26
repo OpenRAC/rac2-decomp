@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/audio.h"
+
 #include "pvars/aranos.h"
 #include "structs/moby.h"
 typedef struct { char pad[0x464]; unsigned char collected[0]; } ControllerLevelState;
@@ -13,11 +16,7 @@ extern char g_default_vector[] __attribute__((sda));
 extern char g_str_aranos_debug_message[];
 typedef struct { char pad[0x30]; int phase, frame; char pad2[0x15c]; int first, second; } Controller10;
 extern Controller10 g_tutorial_probe_context;
-extern void DeleteMoby(void *);
-extern void enemy_spawn_child_parts(int, void *, int, int);
 extern void enemy_attach_turn_child_parts_pal(int, float, void *, int, void *);
-extern float FastAddRotations(float, float);
-extern int PlayMobySound(int, int, void *);
 extern void STUB_printf(void *);
 
 /* Updates the Aranos controller object, which runs the two scripted camera and object sequences (PAL: 50 Hz timings). */

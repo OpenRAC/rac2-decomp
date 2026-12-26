@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
@@ -10,16 +14,7 @@ extern int g_current_map_index;
 extern float *g_trace_surface_height_ptr;
 extern float g_trace_camera_eye_state[];
 extern int part_alloc_effect_slot(void *, void *, float, float, float);
-extern void part_steer_effect_direction(int, float *, int);
-extern void vec_add_object_direction_scaled(void *, float *, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern int GetCollHitMaterial(void);
-extern int fast_dec_word_timer(int *);
-extern void FastVecAdd(float *, float *, float *);
-extern void FastVecSub(float *, float *, float *);
-extern void FastVecScale(float *, float *, float);
-extern void vec_scale_to_length(float *, float *, float);
-extern void table_clear_entry_flag(int);
 
 /* Flies a small test effect from the start point along the motion direction until it hits something, then reports the hit spot, surface direction and what was hit. */
 int coll_trace_projectile_to_impact_pal(float *start, float *motion, float *destination, float *normal,
@@ -73,6 +68,6 @@ int coll_trace_projectile_to_impact_pal(float *start, float *motion, float *dest
         FastVecScale(previous, previous, 0.94f);
         FastVecAdd(destination, previous, g_trace_camera_eye_state);
     }
-    table_clear_entry_flag(slot);
+    effect_slot_free(slot);
     return result;
 }

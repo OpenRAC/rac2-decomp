@@ -1,5 +1,5 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/breakable_object4050.h"
 #include "pvars/breakable_object_alt.h"
 #include "pvars/five_mechanism.h"
@@ -8,6 +8,13 @@
 #include "pvars/patrol_shooter.h"
 #include "pvars/wake_actors.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct NotakObjectStartVars {
@@ -20,11 +27,6 @@ extern char *g_moby_l06_table[] __attribute__((sda));
 extern float func_35A780(void);
 extern void func_458138(char *);
 
-extern int fast_dec_word_timer(char *);
-extern int math_random_int_below(int);
-extern int FloatToInt(float);
-extern void gfx_update_color_fade(char *, char *);
-extern int math_random_int_range(int, int);
 /* EE argument banks preserve position/count/velocity/color/flags and four floats. */
 extern char *SpawnSpinningSparkParticle(char *, float, float, float, int, char *, float, unsigned int, int);
 
@@ -88,17 +90,8 @@ extern char g_effect_vector[];
 /* Pushes the moby away and starts its tumbling fall with a burst of effects. */
 extern void object_start_tumble(Moby *);
 
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(float *, float *, float *);
-extern float FastVecLength(float *);
-extern void vec_scale_to_length(float *, float *, float);
 extern int moby_move_over_ground(char *, char *, char *, int, float, float, float, float);
-extern float ApproachValue(float *, float, float);
-extern float math_step_value_toward_target(float *, char *, float, float, float, float);
 extern f32 math_approach_target_with_direction_mode(char *, float, float, float, float, char *, int);
-extern float FastDiffRots(float, float);
-extern int ComputeRegionRouteHeading(char *, int, float *, char *, int, char *, char *, float,
-                             float);
 
 /* Picks the actor's next walking or idle animation after it reaches a goal or finishes a turn. */
 void actor_choose_idle_anim(Moby *moby)
@@ -264,18 +257,13 @@ void trigger_linked_object(Moby *moby)
 
 extern char g_str_actor_hit_debug[];
 extern char g_hero_l06_position[];
-extern int path_build_route_nodes(void *, int, void *, int);
 extern void STUB_printf(const char *, ...);
-extern float math_random_signed_float_range(float, float);
 extern void moby_set_state(void *, int, int);
-extern void anim_start_blended(void *, int, int, int);
-extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
 extern int moby_apply_damage_to_object(void *, void *, int);
 extern void actor_alert_group(u8 *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 extern void SetDeathBits(void *, int, int);
-extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
 extern void DeleteMoby(void *);
 
 /* A Notak enemy's update, the same shape as func_L06_00443A38: spawn-time setup, then the
@@ -480,7 +468,8 @@ void actor_tick_timers_spawn_dust(Moby *moby)
     NotakPathGunnerVars *vars = moby->pvars;
     float velocity[4], position[4];
     int count;
-    unsigned char *first, *particle;
+    unsigned char *first;
+    Particle *particle;
     gfx_update_color_fade(moby, (char *)vars + 0x50);
     if (moby->command) {
         moby->command = 0;
@@ -525,10 +514,10 @@ void actor_tick_timers_spawn_dust(Moby *moby)
     particle = SpawnSpinningSparkParticle((char *)position, .05f, 1, .97f, 16, (char *)velocity, 157500, 0x8FFFFFFF, 0);
     if (particle) {
         unsigned char *state;
-        state = particle + 0x20;
-        particle[9] = FloatToInt(4) + 0x70;
-        *(short *)(particle + 0xA) = 23;
-        particle[8] = math_random_int_below(255);
+        state = particle->data;
+        particle->draw_range = FloatToInt(4) + 0x70;
+        particle->timer = 23;
+        particle->spin = math_random_int_below(255);
         *(int *)(state + 4) = 2;
         state[0xA] = 0x8F;
         state[0xB] = first[0xA];
@@ -732,13 +721,6 @@ void effect_pool_clear(void)
 
 /* func_L06_004577B0 lives in L06_0041DED8-g8.c: it reads its first angle through $gp. */
 
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
-extern char *cam_moby_create(char *, int, int, int, char *, char *,
-                           float *, int, float, float);
 
 /* Throws debris particles from the object, one for each of the low 15 bits set in mask. Each
    flies in a random horizontal direction with a random upward speed (the speed ranges are in
@@ -780,7 +762,7 @@ void wake_actors_trigger_update(Moby *moby)
     char *hit_moby;
     short *id_list, *id_cursor;
     Moby *actor;
-    char *actor_vars;
+    PatrolShooterVars *actor_vars;
     if (moby->state == 0) {
         moby->flags |= 0x800;
         moby->state = 1;
@@ -798,14 +780,14 @@ void wake_actors_trigger_update(Moby *moby)
                     actor = g_moby_l06_table[0] + ((*id_cursor & 0x7FFF) << 8);
                     if ((signed char)actor->state >= 0 && actor->oclass == 0xBBA /* moby class 3002 */) {
                         actor_vars = actor->pvars;
-                        if (*(float *)(actor_vars + 0x20) > 0.0f) {
-                            *(float *)(actor_vars + 0x5A4) = func_35A780();
-                            qcopy(actor_vars + 0x5B0, actor_vars + 0x460);
-                            *(short *)(actor_vars + 0x24C) = 0x10E;
+                        if (actor_vars->info.health > 0.0f) {
+                            actor_vars->goal_yaw = func_35A780();
+                            qcopy(actor_vars->goal, actor_vars->home);
+                            actor_vars->timer = 0x10E;
                             actor->state = 4;
                             func_35A270(actor, 6, 0, 10);
-                            *(int *)(actor_vars + 0x5A0) = 0;
-                            *(short *)(actor_vars + 0x492) = 0;
+                            actor_vars->is_firing = 0;
+                            actor_vars->is_alert = 0;
                             actor->state = 5;
                             actor->behavior = 1;
                         }
@@ -825,9 +807,9 @@ void wake_actors_trigger_update(Moby *moby)
                 actor = g_moby_l06_table[0] + ((*id_cursor & 0x7FFF) << 8);
                 if ((signed char)actor->state >= 0 && actor->oclass == 0xBBA /* moby class 3002 */) {
                     actor_vars = actor->pvars;
-                    *(float *)(actor_vars + 0x5A4) = func_35A780();
-                    qcopy(actor_vars + 0x5B0, actor_vars + 0x460);
-                    *(short *)(actor_vars + 0x24C) = 0x10E;
+                    actor_vars->goal_yaw = func_35A780();
+                    qcopy(actor_vars->goal, actor_vars->home);
+                    actor_vars->timer = 0x10E;
                     actor->state = 4;
                     func_35A270(actor, 6, 0, 10);
                     actor->state = 5;

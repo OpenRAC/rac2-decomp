@@ -3,33 +3,21 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 
 typedef struct { int action[4]; } ActionChoices;
 extern int g_hero_tether_enabled;
 extern ActionChoices g_creature_action_choices;
 extern float g_creature_float_threshold __attribute__((sda));
 extern int flying_creature_update_state(unsigned char *);
-extern void moby_set_state(unsigned char *, int, int);
-extern unsigned long moby_dispatch_action_by_kind(void *, void *);
-extern void group_destroy_attached_parts(char *, char *);
-extern void SetDeathBits(void *, int, int);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int PlayMobySound(int, int, char *);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, void *, float, float);
-extern void mat_get_euler_angles(float *, float *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
-extern void DeleteMoby(void *);
-extern int math_random_int_range(int, int);
-extern int flag_set_first_pending(unsigned char *);
-extern int math_random_int_below(int);
-extern void anim_start_blended(void *, int, int, int);
-extern int moby_check_target_point_from_offset(char *, void *);
-extern int moby_aim_at_target_offset(char *, char *);
 extern float coll_sample_height_at_position(unsigned char *, void *, void *);
-extern float math_fabs(float);
-extern float moby_get_anim_value(char *);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern void creature_tick_timers(void *);
 
@@ -104,7 +92,7 @@ void creature_update(Moby *object) {
         workspace.choices = g_creature_action_choices;
         if (flag_set_first_pending(object) && object->next_seq != workspace.choices.action[math_random_int_below(4)])
             anim_start_blended(object, workspace.choices.action[math_random_int_below(4)], 0, 20);
-        moby_check_target_point_from_offset((char *)object, (&g_hero.motion));
+        moby_check_target_point_from_offset((char *)object, (g_hero.motion.pos));
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             next = workspace.choices.action[math_random_int_below(4)];
             if (next == object->next_seq) next = (next + math_random_int_below(3)) % 4;

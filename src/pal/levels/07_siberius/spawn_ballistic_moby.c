@@ -1,18 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/camera.h"
+#include "vector_math.h"
+
 #include "pvars/siberius_beam.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void moby_init_child_from_parent(void *, void *);
-extern float math_random_angle(void);
-extern void euler_rotation_basis(void *, void *);
-extern void vec_set_length_xy(void *, void *, float);
 extern float weapon_compute_shot_launch_speed(float *a, float *b, float *out, float d, float e);
-extern void matrix_from_basis_rows(void *, void *);
 extern float g_debris_l07_gravity __attribute__((sda));
 extern float g_debris_speed __attribute__((sda));
 extern float g_debris_l07_scale_factor __attribute__((sda));
@@ -77,11 +74,6 @@ extern f32 g_bomb_scale __attribute__((sda));
 extern f32 g_beam_fade_in_rate __attribute__((sda));
 extern f32 g_beam_fade_out_rate __attribute__((sda));
 extern f32 g_beam_spin_rate __attribute__((sda));
-extern f32 ApproachValue(f32 *value, f32 target, f32 step);
-extern void moby_set_state(u8 *a, u8 b, s32 c);
-extern void DeleteMoby(void *a);
-extern f32 FastAddRotations(f32 a, f32 b);
-extern void gfx_add_draw_callback_first(void *a, void *b);
 extern void beam_get_end_points(void *a, void *b, void *c);
 extern s32 coll_cast_object_line(void *a, void *b, void *c, s32 d, f32 e, f32 f, s32 g, s32 h, s32 i);
 extern char DrawSegmentedBeam[];
@@ -91,7 +83,6 @@ extern u16 **g_group_l07_id_lists;
 extern u8 *g_joint_record_table;
 extern u8 *g_matrix_l07_record_table;
 extern s32 g_ship_phase_state;
-extern u8 *cam_alloc_override_slot(s32);
 extern f32 func_2E49C8(f32 a, f32 b);
 extern f32 func_2E5360(f32 a, f32 b);
 extern f32 g_aim_yaw_turn_accel __attribute__((sda));
@@ -100,7 +91,6 @@ extern u8 *g_world_info __attribute__((nosda));
 extern u8 *g_snowfall_target_moby MACRO_ADDR;
 extern u8 g_aim_yaw_init_flag;
 extern u32 g_frame_l07_counter MACRO_ADDR;
-extern f32 fast_vec_dist(u8 *a, u8 *b);
 extern f32 g_bomb_scale __attribute__((sda));
 extern u8 *g_hit_object_list[];
 

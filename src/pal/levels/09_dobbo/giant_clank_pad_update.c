@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -15,7 +15,6 @@ extern u8 *D_L09_001B285C_1;
 extern u16 *g_track_entry_table[];
 extern int math_random_int_below(int a);
 extern int math_random_int_range(int a, int b);
-extern void moby_set_light_color(char *moby, int a1);
 extern float FastAddRotations(float a, float b);
 extern float FastCos(float a);
 extern float FastSin(float a);

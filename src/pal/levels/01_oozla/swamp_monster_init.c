@@ -2,6 +2,9 @@
    values rise for 50 Hz (x1.2 for f7c and f80, x36/25 for f84-f8c) and the scale constants change. */
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/hero.h"
 
 
 typedef struct {
@@ -74,12 +77,7 @@ typedef struct {
     float f2ec;
 } State;
 
-extern int FloatToInt(float);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern float path_l01_compute_segment_lengths(void *);
-extern void *moby_spawn_linked_helper(void *, void *, int, float, float);
-extern void moby_set_state(void *, int, int);
-extern void moby_set_animation_and_speed(void *, int, int, int);
+extern void *hit_relay_create(void *, void *, int, float, float);
 extern char *g_path_l01_table[];
 extern float g_swamp_monster_init_param __attribute__((sda));
 extern float g_swamp_monster_range_near __attribute__((sda));
@@ -148,7 +146,7 @@ void swamp_monster_init_pal(Moby *moby)
     if (state->f2c0 != -1) {
         path_l01_compute_segment_lengths(g_path_l01_table[state->f2c0]);
     }
-    moby_spawn_linked_helper(moby, moby->position, 11, 1.2f, 2.0f);
+    hit_relay_create(moby, moby->position, 11, 1.2f, 2.0f);
     state->f2e1 = 1;
     state->f2e0 = 0;
     state->f2e2 = 0;

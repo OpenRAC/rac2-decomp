@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pvars/guard.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* func_PAL_L12_00419BD8, the PAL copy of func_L12_00414C60: the same C, with the timer
    period scaled to 50 Hz and the per-frame steps at 0.02 and 0.04. */
@@ -8,11 +9,8 @@
 extern f32 g_guard_hand_aim_speed __attribute__((sda));
 extern s32 g_guard_attack_sequence_value __attribute__((sda));
 extern f32 g_guard_near_distance __attribute__((sda));
-extern f32 vec_distance_xy(void *, void *);
 extern s32 FastDecTimer(void *);
 extern s32 guard_is_line_of_sight_blocked(void *, s32, s32, s32);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
 extern char *moby_spawn_aimed_effect(void *, void *, f32, void *);
 
 typedef struct { char pad[0x2F0]; u8 *slots[2]; } SlotVars;

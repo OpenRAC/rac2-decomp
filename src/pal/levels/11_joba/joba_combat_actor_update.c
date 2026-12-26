@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -39,24 +42,12 @@ extern float g_fighter_hit_param_c SDATA(D_L11_001B1D80);
 extern float g_fighter_hit_param_d SDATA(D_L11_001B1D84);
 extern float g_fighter_hit_param_e SDATA(D_L11_001B1D88);
 extern float g_fighter_hit_param_f SDATA(D_L11_001B1D8C);
-extern void moby_set_state(void *, int, int);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(void *, void *);
-extern float vec_distance_squared_xy(void *, void *);
-extern float math_random_float_range(float, float);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern float moby_get_anim_value(void *);
-extern float FastDiffRots(float, float);
-extern int flag_set_second_pending(void *);
-extern int flag_set_first_pending(void *);
 extern char *arena_get_center_point(void *);
 extern int arena_is_point_in_polygon(void *, void *);
 extern int arena_get_group_index(void *);
-extern int math_random_int_below(int);
 extern void fighter_pick_goal_near_target(void *, void *);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
-extern int moby_dispatch_action_by_kind(void *, void *);
 extern void moby_set_anim_type_three_pal(void *, int, int);
 extern void part_queue_moby_for_glow(void *, int, void (*)(char *));
 extern void fighter_choose_action(void *);
@@ -68,9 +59,6 @@ extern void joba_fighter_walk_dust_pal(void *, void *);
 extern float MobySpringTurn(void *, float, float, float, float *, float);
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern void joba_damage_objects_in_radius(void *, int, float, float, float, float, float, float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
 extern int coll_test_hit_at_bone(void *, float, float, int, int, float, int, int, int);
 
 /* Per-frame update of a Joba arena fighter: it walks to a spot, picks fights, turns toward and chases the player, and swings at them (PAL version). */
@@ -99,7 +87,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
         heading = fast_arc_tan(vars->target->position[0] - fighter->position[0],
                                 vars->target->position[1] - fighter->position[1]);
     } else {
-        *(VecQuad *)target = *(VecQuad *)(&g_hero.motion);
+        *(VecQuad *)target = *(VecQuad *)(g_hero.motion.pos);
         heading = fast_arc_tan(g_hero.motion.pos[0] - fighter->position[0],
                                 g_hero.motion.pos[1] - fighter->position[1]);
     }

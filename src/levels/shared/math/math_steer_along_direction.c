@@ -1,7 +1,5 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/vector.h"
-
 
 extern s32 func_2F36F0(void *);
 extern void func_3330A8(void *);

@@ -2,8 +2,8 @@
 #include "pvars/hover_tank.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern float fast_vec_dist(void *, void *);
 extern int find_nearest_path_point(int, VecQuad *, VecQuad *, float, float, float, int *, float *, int);
 extern short path_step_along_entry(char *, int, VecQuad *, int, int, float);
 extern int path_move_moby_turn_speed(char *, VecQuad *, float);

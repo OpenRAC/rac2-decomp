@@ -1,13 +1,13 @@
 #include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
 extern unsigned char g_map_unlocked_flags[] __attribute__((sda));
 extern char D_00188660[], g_scene_music_state[], D_00152C00[], D_001393E0[], D_001B9040[], D_001BAF80[], D_001BADC0[], D_001AC1E0[], D_001C5540[], D_00240450[], D_001B8840_raw[] __asm__("D_001B8840");
 extern int g_equipment_pieces[];
 extern int g_transition_pending_sound __attribute__((sda)), g_transition_flag __attribute__((sda));
 extern void FastMemSet(void *, int, int), FlushCache(int);
-extern s16 snd_pump_music_and_disc_read(int);
 extern void *snd_StreamSafeCdCallback(void (*)(s32));
 extern int snd_Pump(void), snd_CheckLoadInProgress(int), sceGsSyncV(int), UpdatePlaybackScene(void), ServiceLevelArchiveLoad(void);
-extern char *CreateMoby(int);
 extern void moby_clear_object_slots(), snd_set_reverb_ex(), snd_release_command_batches(), snd_clear_all_voices(), snd_wait_for_music_idle(), snd_UnloadBank(), snd_ResolveBankXREFS(), STUB_printf(), SetBackgroundColor(), mc_update_state(), map_update_state_machine(), gfx_remove_dma_handlers(), FadeToBlack(), load_copy_setup_entry(), SpawnEquipmentPieces(), part_init_effect_table(), SubmitBufferedDmaChain(), gfx_swap_packet_buffer(), PutDrawBufferSmall(), gfx_queue_second_strip_packet(), gfx_append_draw_list_header(), pad_poll_ports(), gfx_wait_for_dma_status_bits(), InitializeLevelRuntime(), transition_draw_background();
 extern int LoadLevelChunkFromDisc();
 extern int g_small_data_value[] __attribute__((sda));

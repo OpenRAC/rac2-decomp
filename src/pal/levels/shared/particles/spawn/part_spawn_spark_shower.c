@@ -1,10 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern s32 math_random_int_below(int a);
-extern float math_random_float_range(float a, float b);
-extern unsigned int math_random_int_range(int a, int b);
-extern void vec_random_direction(char *p, float a, float b);
+#include "vector_math.h"
+
 extern char *part_spawn_spinning_spark_pal(float fa, float fb, float fc, float fd, char *p, int z,
                      char *direction, unsigned int color, int one);
 

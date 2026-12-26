@@ -1,31 +1,16 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern void vec_add_random_offset(void *, float);
-extern float vec_distance_xy(void *, void *);
 extern void moby_queue_hit(void *, int, int, void *, void *, float);
 extern char *part_spawn_debris_pal(void *, int, int, int, int, int, int, float, float);
 extern unsigned char *g_part_tex_burst_ember_table;
 extern char *g_particle_pool_base[] __attribute__((sda));
-extern int FastTweenColor(int,int,float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern int func_001163B0(void);
 void part_kill(void *);
 int FastDecTimer(short *);
-extern float IntToFloat(int v);
-extern void FastVecAdd(char *, char *, char *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern int func_001163B0(void);
-extern void FastVecAdd(char *, char *, char *);
-extern int FastTweenColor(int, int, float);
-extern void FastVecAdd(char *, char *, char *);
-extern float IntToFloat(int v);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* func_PAL_002C3798 uses the quadword-copy profile in 002C2A88-qcopy.c. */
 

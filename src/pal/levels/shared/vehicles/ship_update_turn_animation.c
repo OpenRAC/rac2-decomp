@@ -1,17 +1,9 @@
 /* func_PAL_L05_00449258, the PAL copy of func_L05_00442F90: the same C, with the turn time scaled for 50 Hz. */
 #include "common.h"
 #include "structs/vector.h"
-extern float FastVecDot(void *, void *);
-extern float FastArcSin(float);
-extern float math_fabs(float);
-extern float IntToFloat(int);
-extern float math_cosine_blend(float,float,float);
-extern void mat_transform_via_copy(void *,void *);
-extern void FastVecCross(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
+#include "vector_math.h"
+#include "game/math.h"
 extern int FastDecTimer(void *);
-extern void quaternion_nlerp(void *,void *,void *,float);
-extern void quaternion_to_rotation_basis(void *,void *);
 extern int g_ship_turn_anim_early __attribute__((sda)), g_ship_turn_anim_default __attribute__((sda));
 /* Runs the ship's turn animation: when it is facing upside down it starts a timed blend of the ship's basis, returning 1 while it plays (PAL: 50 Hz). */
 int ship_update_turn_animation_pal(char *object)

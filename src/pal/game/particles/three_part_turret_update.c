@@ -9,6 +9,11 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
 
 
 typedef struct {
@@ -41,36 +46,18 @@ typedef struct {
 } Vars;
 
 
-
 extern char g_str_turret_ticks_debug[];
 
 extern void STUB_printf(const char *, ...);
 extern void gfx_register_world_draw_callback(void (*)(Moby *), Moby *);
 extern void gfx_register_overlay_draw_callback(void (*)(Moby *), Moby *);
-extern void FastVecSub(void *, void *, void *);
-extern float vec_length_xy(void *);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern void euler_rotation_basis(void *, void *);
-extern float FastDiffRots(float, float);
-extern void DeleteMoby(void *);
-extern float moby_get_anim_value(Moby *);
 extern void anim_start_blended_pal(Moby *, int, int, int);
-extern void moby_set_state(Moby *, int, int);
-extern int math_random_int_range(int, int);
-extern float moby_turn_toward_position(Moby *, void *, void *, float, float, float);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern int coll_test_hit_at_bone(Moby *, int, float, float, int, float, int, int, int);
 extern float math_spring_float_to_goal(s32, float, s32, float, float, float);
 extern float vec_spring_to_target(s32, s32, s32, float, float, float);
-extern float math_step_value_toward_target(float *, void *, float, float, float, float);
-extern void moby_scale_owner_words_by_angles(Moby *, void *, void *, float, float, float);
 extern int moby_dispatch_action_by_kind_pal(Moby *, void *);
-extern s32 flag_set_second_pending(Moby *);
 extern int moby_turn_toward_target_and_step_pal(Moby *, float *, float);
 extern int moby_step_controller_pal(Moby *, void *, float);
-extern void moby_set_controller_speed_limits(Moby *, float, float, float, float);
 extern void three_part_turret_init_update_pal(Moby *);
 extern void three_part_turret_update_parts_pal(Moby *);
 extern void three_part_turret_draw_effects(Moby *);
@@ -166,7 +153,7 @@ void three_part_turret_update_pal(Moby *self)
     case 2:
         break;
     case 3:
-        moby_scale_owner_words_by_angles(self, vars->sway, vars->tilt, 0.06981318f, 0.062831864f, 0.015707966f);
+        moby_wobble(self, vars->sway, vars->tilt, 0.06981318f, 0.062831864f, 0.015707966f);
         break;
     case 5:
         vars->ticks++;
@@ -249,17 +236,17 @@ void three_part_turret_update_pal(Moby *self)
         }
         break;
     case 12:
-        if (vec_distance_xy(self->position, (&g_hero.motion)) < 2.8f
+        if (vec_distance_xy(self->position, (g_hero.motion.pos)) < 2.8f
             && FastDiffRots(self->rot[2], fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1])) < 0.38397247f) {
             moby_set_state(self, 13, -1);
             if (self->next_seq != 16) anim_start_blended_pal(self, 16, 4, 2);
             vars->hold = 0;
-        } else if (vec_distance_xy(self->position, (&g_hero.motion)) > 2.8f) {
-            moby_turn_toward_target_and_step_pal(self, (&g_hero.motion), vars->range);
+        } else if (vec_distance_xy(self->position, (g_hero.motion.pos)) > 2.8f) {
+            moby_turn_toward_target_and_step_pal(self, (g_hero.motion.pos), vars->range);
         } else {
             moby_step_controller_pal(self, self->position, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
         }
-        if (vec_distance_xy(self->position, (&g_hero.motion)) > 5.0f && self->seq == 8) {
+        if (vec_distance_xy(self->position, (g_hero.motion.pos)) > 5.0f && self->seq == 8) {
             if (self->next_seq != 11) anim_start_blended_pal(self, 11, 0, 3);
             moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
         }
@@ -269,7 +256,7 @@ void three_part_turret_update_pal(Moby *self)
             if (g_hero.damage_source_moby == self) {
                 moby_set_state(self, 14, -1);
                 if (self->next_seq != 17) anim_start_blended_pal(self, 17, 0, 6);
-            } else if (vec_distance_xy(self->position, (&g_hero.motion)) > 4.0f) {
+            } else if (vec_distance_xy(self->position, (g_hero.motion.pos)) > 4.0f) {
                 moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
                 moby_set_state(self, 12, -1);
                 if (self->next_seq != 11) anim_start_blended_pal(self, 11, 0, 8);
@@ -295,7 +282,7 @@ void three_part_turret_update_pal(Moby *self)
         break;
     case 14:
         if (self->anim_flags & 2) {
-            if (vec_distance_xy(self->position, (&g_hero.motion)) > 4.0f) {
+            if (vec_distance_xy(self->position, (g_hero.motion.pos)) > 4.0f) {
                 moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
                 moby_set_state(self, 12, -1);
                 if (self->next_seq != 11) anim_start_blended_pal(self, 11, 0, 8);

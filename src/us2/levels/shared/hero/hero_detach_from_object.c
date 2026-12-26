@@ -1,28 +1,20 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/moby.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/camera.h"
+
 #include "enums/hero_state.h"
-extern void hero_clear_tracked_slots(void);
-extern void attachment_reset_all(void);
-extern void hero_clear_queued_anim(void);
 extern s32 hero_l18_set_move_state_us2(s32, s32);
 extern u8 g_hero[];
 extern u8 g_hero[];
 extern u8 g_anim_entry_table_a[], g_anim_entry_table_b[];
 extern s32 g_game_l18_mode_state[] __attribute__((sda));
-extern char *moby_get_private_value_0(u8 *);
 extern void level_store_value_pair_us2(s32, s32);
-extern void hero_reset_speeds_and_vectors(void);
-extern void attachment_reset_all(void);
 extern void menu_init_panel_layout(u8 *);
-extern void weapon_wheel_update_select(u8 *);
-extern int weapon_wheel_draw(u8 *);
 extern s32 hud_set_slot_contents(s32, s32, void (*)(u8 *), void (*)(u8 *), void (*)(u8 *), s32, s32);
-extern s32 level_run_slot_callback(u32);
-extern void hero_clear_tracked_slots(void);
-extern void hero_clear_queued_anim(void);
 extern s32 anim_copy_entry_data(char *, s32, s32, s32);
-extern void cam_reset_default(void);
 
 /* Gives control back to the hero and restores the saved position and camera state (USA v2.00 copy). */
 void hero_detach_from_object_us2(s32 keep)
@@ -34,9 +26,9 @@ void hero_detach_from_object_us2(s32 keep)
     s32 mode;
     u8 *attached;
     u8 *restored;
-    u8 *current;
+    Moby *current;
     if (base[0x22B4] == 4) {
-        record = (float *)moby_get_private_value_0(*(u8 **)(base + 0x2290));
+        record = (float *)moby_get_target_info(*(u8 **)(base + 0x2290));
         if (record) *record = (float)*(s32 *)(base + 0x24CC);
         object = *(u8 **)(base + 0xC18);
         qcopy((base + 0x80), (object + 0x10));
@@ -65,12 +57,12 @@ void hero_detach_from_object_us2(s32 keep)
     *(float *)(g_hero + 0xC24) = 1.0f;
     hero_clear_queued_anim();
     current = *(u8 **)(g_hero + 0x2290);
-    if (current[0x42] != 255) {
-        value = anim_copy_entry_data((char *)current, current[0x42], current[0x40], (s32)g_anim_entry_table_a);
+    if ((current->seq) != 255) {
+        value = anim_copy_entry_data((char *)current, (current->seq), (current->frame), (s32)g_anim_entry_table_a);
         *(s32 *)(*(u8 **)(g_hero + 0x2290) + 0x58) = value;
     }
     current = *(u8 **)(g_hero + 0x2290);
-    value = anim_copy_entry_data((char *)current, current[0x43], current[0x41], (s32)g_anim_entry_table_b);
+    value = anim_copy_entry_data((char *)current, (current->next_seq), (current->next_frame), (s32)g_anim_entry_table_b);
     *(s32 *)(*(u8 **)(g_hero + 0x2290) + 0x5C) = value;
     if (*(s32 *)(g_hero + 0x2294) == 0x61) {
         switch (g_game_l18_mode_state[0]) {

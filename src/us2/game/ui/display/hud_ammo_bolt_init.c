@@ -1,6 +1,10 @@
-#include "names.h"
-/* func_US2_0034C008 (6,048 bytes): USA v2.00 copy of func_0034B2C8 (src/game/ui/display/hud_init.c). */
 #include "common.h"
+#include "game/particles.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/save.h"
+/* func_US2_0034C008 (6,048 bytes): USA v2.00 copy of func_0034B2C8 (src/game/ui/display/hud_init.c). */
 #include "structs/ui_us2.h"
 
 typedef union {
@@ -25,27 +29,19 @@ extern char g_str_ammo_bolt_name_format_second[];
 extern s32 g_is_pal_video __attribute__((sda));
 extern s32 g_player_bolts[] __attribute__((sda));
 
-extern void sprite_init(char *o, char *text, s32 arg);
-extern void sprite_set_image(char *o, char *font, s32 n);
 extern void widget_set_position(char *o, f32 x, f32 y, f32 z, f32 w);
 extern void widget_set_scale(char *o, f32 x, f32 y, f32 z, f32 w);
 extern s32 *widget_get_colors(char *o);
 extern float *widget_get_scale(char *o);
 extern s32 *widget_get_position(char *o);
-extern void *memset(void *dst, s32 c, s32 n);
 extern void label_init(char *o, char *text, s32 arg);
 extern void label_set_text(char *o, char *buf);
 extern void label_set_alignment(char *o, s32 n);
-extern void icon_init(char *o, char *text, s32 arg);
 extern void icon_set(char *o, s32 id, s32 n);
-extern void *pool_alloc_cell(s32 arg);
 extern f32 *ui_use_cell(s32 n, s32 a);
 extern void widget_share_visible(char *o, f32 *v);
 extern void widget_set_visible(char *o, s32 n);
 extern int sprintf(char *buf, char *fmt, ...);
-extern f32 FastAddRotations(f32 a, f32 b);
-extern f32 FastCos(f32 a);
-extern f32 FastSin(f32 a);
 extern void widget_share_scale(char *o, s32 *v);
 extern void meter_init(char *o, char *font, s32 arg);
 extern void meter_set_position(char *o, f32 x, f32 y);
@@ -65,7 +61,6 @@ extern void morph_set_color(char *o, s32 n, s32 v);
 extern void morph_set_cell(char *o, s32 row, s32 group, f32 x, f32 y, f32 z, f32 w);
 extern void morph_set_speed(char *o, f32 v);
 extern void hud_set_counts_other_items(char *o, s32 mode);
-extern s32 save_count_items_above_baseline(void);
 
 static inline f32 hud_bits_34B2C8(s32 i)
 {

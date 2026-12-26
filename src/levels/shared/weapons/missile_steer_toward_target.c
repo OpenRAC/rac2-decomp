@@ -1,20 +1,10 @@
 #include "common.h"
 #include "pvars/guided_rocket.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern void FastVecSub(void *,void *,void *);
-extern float FastVecLength(void *);
-extern void mat_build_rotation_toward_vector(void *,void *,void *,int,float);
-extern float IntToFloat(int);
-extern void FastVecCross(void *,void *,void *);
-extern float FastVecDot(void *,void *);
-extern float FastArcSin(float);
-extern float math_fabs(float);
-extern void vec_scale_to_length(void *,void *,float);
-extern float math_step_spring_damper_stored(char *,float,float,float,float,float);
 extern float FastSin(float),FastCos(float);
-extern void FastVecScale(void *,void *,float);
-extern void vec_rotate_by_quaternion(void *,void *,void *);
 /* Turns a missile toward a target, limited by how fast it can turn. Returns how sharply it is turning, from 0 to 1. */
 float missile_steer_toward_target(Moby *object,void *target,void *up)
 {

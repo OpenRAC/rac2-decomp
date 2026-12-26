@@ -2,15 +2,11 @@
 #include "pvars/collectible_todano.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/ui.h"
 
-extern void math_update_wrapped_angle_offset(u8 *, u8 *, u8 *, float, float, float);
-extern void DeleteMoby(void *);
 extern void gfx_draw_sparkle_trail_to_hero(void *);
-extern float vec_distance_xy(void *, void *);
-extern void value_set_entry_by_index(int, int);
-extern void help_unlock_entry(int);
-extern void moby_set_flag_bit(void *, int);
-extern int moby_handle_request_slot_state(int);
 extern float g_collectible_angle_offset __attribute__((sda));
 extern float g_collectible_spin_speed __attribute__((sda));
 extern float g_collectible_tilt_x __attribute__((sda));
@@ -58,7 +54,7 @@ void collectible_update_todano(Moby *object) {
     ((TodanoRotation *)object)->rx = g_collectible_tilt_x * 0.0174532942f;
     ((TodanoRotation *)object)->ry = g_collectible_tilt_y * 0.0174532942f;
     ((TodanoRotation *)object)->rz = g_todano_spin_degrees * 0.0174532942f;
-    math_update_wrapped_angle_offset(object, g_collectible_angle_state_a, g_collectible_angle_state_b, g_collectible_angle_offset, g_collectible_spin_speed * 0.00029088825f, 0.0f);
+    moby_bob(object, g_collectible_angle_state_a, g_collectible_angle_state_b, g_collectible_angle_offset, g_collectible_spin_speed * 0.00029088825f, 0.0f);
     flag_index = (u16)object->uid;
     flag_table = &g_object_flags;
     if (flag_table->flags[(s16)flag_index]) goto kill;
@@ -78,7 +74,7 @@ kill:
 update:
     gfx_draw_sparkle_trail_to_hero(object);
     if (vec_distance_xy(object->position, g_hero.motion.pos) < 1.5f) {
-        value_set_entry_by_index(0x1246, 0x1F4);
+        msg_box_show_short_text_id(0x1246, 0x1F4);
         help_unlock_entry(0x10);
         moby_set_flag_bit(g_moby_list_start + (state->linked_moby << 8), 1);
         moby_handle_request_slot_state(0x10);

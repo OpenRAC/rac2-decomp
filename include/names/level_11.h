@@ -706,7 +706,7 @@
 #define g_hero_alt_state                         D_L11_00273510
 #define g_hero_action_param_table                D_L11_00275090
 #define g_hero_l11_float_sequences               D_L11_00275220
-#define g_item_l11_record_table                  D_L11_00279BA0
+#define g_weapon_l11_table                       D_L11_00279BA0
 #define g_menu_item_payload                      D_L11_0029E610
 #define g_owned_item_menu_entries                D_L11_002A2B60
 #define g_str_header_count_box                   D_L11_002A3AD0
@@ -733,7 +733,7 @@
 #define level_start_progress_cue                 func_L11_0030ED58
 #define moby_update_list_flags                   func_L11_0030F060
 #define mat_build_direction_roll                 func_L11_00332EE0
-#define moby_call_helper_with_blocks             func_L11_003404E0
+#define moby_update_collision_controller         func_L11_003404E0
 #define coll_check_move_to_point                 func_L11_00340500
 #define menu_init_owned_item_rows                func_L11_00369700
 #define debris_l11_spawn_piece                   func_L11_00396DC8
@@ -893,7 +893,7 @@
 #define arena_l11_is_wave_complete               func_L11_00442710
 #define arena_start_challenge_result_scene       func_L11_004427B8
 #define arena_is_entity_far_in_direction         func_L11_00442B60
-#define arena_run_helper_on_spawn_groups         func_L11_00442C80
+#define arena_release_spawn_groups               func_L11_00442C80
 #define arena_assign_fighters_to_spawns          func_L11_00442E38
 #define arena_start_intro_script                 func_L11_00443380
 #define arena_update_intro_script                func_L11_004433D8

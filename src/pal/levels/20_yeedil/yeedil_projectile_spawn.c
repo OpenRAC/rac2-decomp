@@ -2,12 +2,11 @@
 #include "pvars/yeedil_projectile.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_turret.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 extern float g_yeedil_projectile_radius __attribute__((sda));
-extern void moby_init_child_from_parent(u8 *, u8 *);
-extern float math_random_angle(void);
-extern void euler_rotation_basis(void *, void *);
-extern float math_random_float_range(float a, float b);
 /* func_L20_0044A838 is defined in L20_0044A838-g8.c. */
 
 /* func_L20_00449BB0 is defined in L20_00449BB0-g8.c. */
@@ -43,10 +42,8 @@ char *yeedil_projectile_spawn_pal(char *parent, char *position, char *direction,
 
 extern float g_turret_small_turn_step __attribute__((sda));
 extern float g_turret_turn_step __attribute__((sda));
-extern float fast_arc_tan(float, float);
 extern float math_approach_target_with_direction_mode(char *a, char *b, int c, float d, float e, float f,
                             float g);
-extern float ApproachValue(float *, float, float);
 
 /* Turns the turret to face its target and eases its yaw and pitch toward the aimed angles. */
 void turret_turn_toward_target_pal(Moby *moby) {

@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 typedef struct {
     char pad00[0x10];
@@ -17,7 +17,6 @@ typedef struct {
     int spin_time;
 } MobyView;
 extern MobyView *CreateMoby(int size);
-extern float math_random_float_range(float lo, float hi);
 extern int part_alloc_effect_slot(MobyView *object, int a, float b, float c, float d);
 extern void func_002A0F48(MobyView *object);
 

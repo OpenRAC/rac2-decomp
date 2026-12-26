@@ -1,6 +1,14 @@
 #include "common.h"
+#include "enums/cheat.h"
 #include "pvars/two_item_trader_npc.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/save.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/animation.h"
 
 /* One entity of the group: the kind word is at 0xAA. */
 typedef struct L19Thing {
@@ -18,30 +26,14 @@ typedef struct L19Group {
 
 extern L19Group g_cutscene_l19_state;
 extern s32 g_hero_l19_mode[] __attribute__((sda));
-extern u8 g_unlocked_item_flags[] __attribute__((sda));
+extern u8 g_cheats[] __attribute__((sda));
 extern u8 g_glow_manipulator_data[] __attribute__((sda));
 extern f32 g_glow_scale_vec[] __attribute__((sda));
 
-extern void AttachManipulator(u8 *, u32, u8 *);
 extern int text_sum_subtitle_lengths(void);
-extern int game_is_either_mode_two(void);
-extern void moby_set_state(void *, int, int);
-extern void moby_reset_vars_defaults(void *);
-extern int hero_is_reachable_for_count(void *, int, float);
 extern void text_print_localized_formatted(int, ...);
 extern void level_apply_index_for_key(void *);
-extern int req_push_queue(void *, int);
-extern int req_launch_queued(void *);
-extern void moby_set_byte_on_group(int, int);
-extern void DeleteMoby(void *);
-extern int MemcardSave(int, int);
-extern void value_set_entry_by_index(int, int);
 extern int subtitle_request_voice_line(int, int);
-extern int flag_is_byte_set(void);
-extern void module_call_table_handler(int);
-extern int math_random_int_range(int, int);
-extern int snd_play_from_class_bank(int, int, char *, int);
-extern void moby_update_eased_node(void *, void *, void *, float, float);
 
 extern int g_frame_l19_counter[] __attribute__((sda));
 extern int g_glow_state_flags[] __attribute__((sda));
@@ -62,7 +54,7 @@ void mystic_glow_all(void)
 
     if (g_hero_l19_mode[0] != 2)
         return;
-    if (g_unlocked_item_flags[0] == 0)
+    if (g_cheats[CHEAT_BIG_HEAD_NPCS] == 0)
         return;
     for (i = 0; i < g_cutscene_l19_state.count; i++) {
         mystic = g_cutscene_l19_state.items[i];
@@ -87,7 +79,7 @@ void moby_glow_all_same_class(L19Thing *ref_moby)
 
     if (g_hero_l19_mode[0] != 2)
         return;
-    if (g_unlocked_item_flags[0] == 0)
+    if (g_cheats[CHEAT_BIG_HEAD_NPCS] == 0)
         return;
     for (i = 0; i < g_cutscene_l19_state.count; i++) {
         other = g_cutscene_l19_state.items[i];
@@ -236,7 +228,7 @@ void UpdateTwoItemTraderNpc(Moby *moby)
             if (moby->group != MOBY_NO_GROUP)
                 moby_set_byte_on_group(moby->group, 1);
             g_game_flag_table[0x89] = 1;
-            value_set_entry_by_index(0x1294, -1);
+            msg_box_show_short_text_id(0x1294, -1);
             remaining = 2;
             if (g_game_flag_table[0x84])
                 remaining--;
@@ -304,7 +296,7 @@ void UpdateTwoItemTraderNpc(Moby *moby)
             moby_set_state(moby, 7, -1);
         break;
     }
-    if (g_unlocked_item_flags[0])
+    if (g_cheats[CHEAT_BIG_HEAD_NPCS])
         vars->unk_70 = 2.75f;
-    moby_update_eased_node(moby, vars, 0, 0.02f, 0.3f);
+    joint_turn_update(moby, vars, 0, 0.02f, 0.3f);
 }

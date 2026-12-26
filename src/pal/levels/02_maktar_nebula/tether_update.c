@@ -1,13 +1,17 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/tether.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
 extern char *g_moby_l02_pool;
-extern SoundVoices g_sound_state;
 extern unsigned short g_tether_link_id NOT_SDA;
 extern float g_tether_capture_distance __attribute__((sda));
 extern float g_tether_distance_offset __attribute__((sda));
@@ -19,30 +23,12 @@ extern float g_tether_break_separation __attribute__((sda));
 extern float g_tether_strand_params[4] __attribute__((sda, aligned(16)));
 extern float effectOffset003E87D8[4] SDATA(D_L02_001B0BF0);
 typedef struct { char pad[0x34]; unsigned short flags; } Actor;
-extern void moby_set_state(void *, int, int);
-extern void moby_init_child_from_parent(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern void moby_set_flag_bit(void *, int);
-extern void vec_clear_128(void *);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float FastDiffRots(float, float);
 extern float math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
 extern void tether_pull_entity_pal(void *);
-extern int PlayMobySound(int, int, void *);
 extern void follow_camera_turn_to_point_at(char *, float, float);
-extern void follow_camera_start_slide(void);
-extern void follow_camera_set_lateral_spring(float, float);
-extern int flag_set_first_pending(void *);
 extern int tether_swing_entity_pal(void *);
 extern void path_enemy_start_fall(void *, void *);
 extern void platform_start_fall(void *, void *);
-extern float math_fabs(float);
-extern void snd_stop_voice(int);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int flag_is_third_pending_set(void *);
 extern void gfx_add_draw_callback_first(void (*)(char *), void *);
 extern void DrawMirroredRibbons_pal(char *);
 
@@ -90,11 +76,11 @@ void tether_update_pal(Moby *moby) {
             turn_limit = g_tether_turn_limit * 0.0003490659f;
             math_approach_target_with_direction_mode(&moby->rot[2], &state->turn_speed, 0, angle, turn_step, turn_step * 3.0f, turn_limit);
             tether_pull_entity_pal(moby);
-            separation = vec_distance_xy(moby->position, (&g_hero.motion));
+            separation = vec_distance_xy(moby->position, (g_hero.motion.pos));
             if (g_hero.lock_moby != target || separation > g_tether_break_separation) {
                 float distance, scaled_distance;
                 g_hero.lock_moby = 0;
-                distance = fast_vec_dist(moby->position, (&g_hero.motion)) - g_tether_distance_offset;
+                distance = fast_vec_dist(moby->position, (g_hero.motion.pos)) - g_tether_distance_offset;
                 if (distance < 0.0f)
                     distance = 0.0f;
                 scaled_distance = distance * 0.020000001f;

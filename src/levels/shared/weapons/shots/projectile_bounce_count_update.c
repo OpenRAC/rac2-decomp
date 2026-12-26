@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -6,6 +5,12 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ProjectileBounceVars {
@@ -15,23 +20,11 @@ typedef struct ProjectileBounceVars {
     /* 0x1C */ s32 unk_1C;
 } ProjectileBounceVars;
 
-extern void FastVecAdd(void *, void *, void *);
-extern void gravity_get_up_direction(char *, char *, int);
-extern void FastVecScale(void *, void *, float);
-extern void part_spawn_random_bubble(char *);
-extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern void reflect_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int fast_dec_word_timer(s32 *);
-extern void table_clear_entry_flag(int);
-extern void part_spawn_big_explosion(void *, void *, void *);
-extern void part_l00_spawn_impact_burst(void *, void *, void *);
 extern unsigned char g_bouncing_weapon_index;
-extern WeaponRow g_item_l15_slot_table[];
+extern WeaponRow g_weapon_l15_table[];
 extern CollisionHit g_hit_l15_result;
 extern void *g_bounce_model_ptr MACRO_ADDR;
-
 
 
 /* Moves a projectile each frame and bounces it off surfaces, counting its hits. */
@@ -59,7 +52,7 @@ void projectile_bounce_count_update(Moby *object)
     *(int *)(collision + 0x14) = 0x830000;
     if (state->timer < 0x122)
         *(int *)(collision + 0x14) = 0x830001;
-    *(float *)(collision + 0x1c) = (&g_item_l15_slot_table[g_bouncing_weapon_index])->damage;
+    *(float *)(collision + 0x1c) = (&g_weapon_l15_table[g_bouncing_weapon_index])->damage;
     *(int *)(collision + 0x20) = 1;
     qcopy(collision, state);
     vec_set_length_xy(collision, collision, 1.0f);
@@ -92,7 +85,7 @@ void projectile_bounce_count_update(Moby *object)
         FastVecAdd(delta, delta, state);
     }
     if ((unsigned char)object->command) {
-        table_clear_entry_flag(state->unk_1C);
+        effect_slot_free(state->unk_1C);
         if (state->unk_14 < 20)
             part_spawn_big_explosion(object, delta, normal);
         else

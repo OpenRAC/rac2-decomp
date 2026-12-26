@@ -1,7 +1,8 @@
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 /* What enemy_spawn_record makes its sparks from. */
 typedef struct {
@@ -23,9 +24,6 @@ extern ParticleSettings g_spark_ring_particle_settings __attribute__((sda));
 extern void *enemy_spawn_record(void *position, void *velocity, ParticleSettings *settings, void *kind,
                                 int spin_speed);
 /* KEPT: the floats stand before the last int; they go to registers of their own. */
-extern Particle *part_spawn_gravity_fade(void *position, void *velocity, int life, u32 color, int spin_speed,
-                                         int start_alpha, int end_alpha, float start_size, float end_size,
-                                         float gravity, int position_w);
 
 /* Throws a ring of sparks that rise and flat puffs out from a position, spread evenly from a random angle. */
 void part_l11_spawn_spark_ring(void *position, int count)

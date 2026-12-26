@@ -1,12 +1,15 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/ui.h"
+#include "game/ui.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 /* The 23-word descriptor func_00337210 takes, filled from the object: the defaults
    first, then the object's own fields. The same shape as func_00344F98, in the -G8
    unit where the small data comes out $gp-relative. */
-extern void DrawItemGrid(int *);
 
 extern char g_item_grid_second_mode_rows[];
 
@@ -110,10 +113,7 @@ void item_grid_build_descriptor_fourth_mode(UiWeaponScreen *menu)
 typedef struct { short v[5]; } SelectionEntry;
 typedef struct { char pad[0x48C]; int column, row, selected, state; } SelectionOwner;
 
-extern int snd_play_from_global_bank(int, int, void *);
 extern unsigned char g_item_owned_flags[] __attribute__((section(".sdata")));
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern int g_selection_grid_cursor[];
 extern int g_selected_item_material __attribute__((sda));
 extern SelectionEntry g_menu_item_table_second[];
@@ -177,12 +177,7 @@ void gadget_screen_move_grid(SelectionOwner *owner, int buttons)
 /* func_00348EC0: draws the list menu's rows centred on the screen. The row spacing is rounded with
    label_y after the row count is read; that block end is what gives retail's count, spacing and
    0.5 registers. Standalone declarations, the boot's addresses. */
-#include "common.h"
 
-extern int math_ping_pong_blend_values(int, int, int, int, int);
-extern void sprite_draw(char *);
-extern float *widget_get_position(char *);
-extern int *widget_get_colors(char *);
 extern float g_list_menu_label_y __attribute__((sda));
 extern float g_hud_scale[] MACRO_ADDR;
 extern int g_screen_height[] MACRO_ADDR;

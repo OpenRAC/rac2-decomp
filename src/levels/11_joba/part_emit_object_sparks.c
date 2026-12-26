@@ -1,5 +1,6 @@
-#include "include_asm.h"
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 typedef float SparkVec4[4] __attribute__((aligned(16)));
 
@@ -11,12 +12,6 @@ typedef struct {
 } Spark;
 
 extern char *arena_get_center_point(char *);
-extern void vec_add_random_offset(void *, float);
-extern void vec_clear_128(void *);
-extern float math_random_float_range(float, float);
-extern s32 math_random_int_below(s32);
-extern s32 math_random_int_range(s32, s32);
-extern void *enemy_spawn_record(void *, void *, void *, s32, s32);
 
 extern s32 g_object_spark_chance __attribute__((sda));
 extern s32 g_object_spark_type_min __attribute__((sda));

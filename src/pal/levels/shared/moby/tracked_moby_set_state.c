@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/moby.h"
 extern int g_spider_bot_moby __attribute__((sda));
 extern void helper_set_active_flag(void);

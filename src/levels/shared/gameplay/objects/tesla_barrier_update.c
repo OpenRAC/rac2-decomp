@@ -5,16 +5,19 @@
 #include "structs/moby.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 
 /* func_L00_003C3D90: per-frame update of an electric-arc effect moby (both oclass 0xA5C and 0x1192):
    sound upkeep, colour fade, eight particle pairs, area damage, target locking and five ribbon arcs.
    Its own unit for -G8, -g (the nop pair before the ratio's div.s) and -frac2-mult-add-no-flatten (the
    ribbon point givs); flags in config/cflags.txt. */
 extern int g_game_l00_mode;
-extern SoundVoices g_sound_state;
-extern u8 g_item_slot_to_record[];
 typedef struct { char pad0[4]; unsigned char active; char pad5[0x6b]; float strength; char pad74[0x6c]; } WeaponEntry;
-extern WeaponRow g_weapon_l00_table[];
 typedef struct { char pad[0xb4]; int changed; } ChangedState;
 extern ChangedState g_help_entry_state;
 extern char g_camera_l00_position[];
@@ -49,14 +52,9 @@ extern int g_tesla_effect_color __attribute__((sda));
 /* Ribbon spread: D_L00_001AFF7C in most levels, 0x001AFF80 in 00_aranos_tutorial. */
 extern float g_tesla_ribbon_spread __attribute__((sda));
 extern void fade_tick_timer(void);
-extern int snd_is_voice_playing_for_owner(void *,int);
-extern int PlayMobySound(int,int,void *);
-extern void snd_stop_voice(int);
 extern unsigned char *CreateTrailOwnerMoby(int);
-extern float fade_get_value(void);
 extern int weapon_can_use_held(float);
 extern void fade_reset_level(void);
-extern void DeleteMoby(void *);
 extern float math_fabs(float);
 extern int FloatToInt(float);
 extern float IntToFloat(int);
@@ -68,20 +66,13 @@ extern void moby_transform_joint_to_world(void *,int,void *);
 extern int math_random_int_range(int,int);
 extern float math_random_angle(void);
 extern void vec_build_spherical_offset(void *,float,float,float);
-extern char *part_spawn_bluish_fade(void *,int,int,int);
-extern int fast_dec_word_timer(void *);
-extern int fast_dec_float_timer(void *);
 extern int coll_process_hit(void *,int,void *,int,float);
-extern float *moby_get_private_value_0(void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecSub(void *,void *,void *);
-extern void QueueMobyImpact(void *,void *);
 extern void part_l00_spawn_spark_pairs_2(void *,int);
 extern char *lightning_arc_spawn(void *,int);
-extern void part_spawn_random_direction_effect(void *,float,float);
 extern float math_random_float_range(float,float);
 extern void math_apply_axis_rotation_to_quat(void *,void *,void *,float);
-extern void gfx_add_draw_callback_first(void *,void *);
 extern void trail_effect_update_draw(void *);
 typedef struct { char pad0[0x46]; short category; } MobyInfo;
 typedef struct EffectContext EffectContext;
@@ -149,7 +140,7 @@ void tesla_barrier_update(Moby *self)
     else pvars->colour=FastTweenColor(ratio,g_tesla_barrier_alt_color_a,g_tesla_barrier_alt_color_b);
     FastDecTimer(&pvars->flash_timer);
     FastVecScale(offset,g_hero.moby->rot_rows[2],0.75f);
-    FastVecAdd(self->position,(&g_hero.motion),offset);
+    FastVecAdd(self->position,(g_hero.motion.pos),offset);
     moby_transform_joint_to_world(g_hero.moby,10,joint_pos);
     for(i=0;i<8;i++) {
         if(!g_tesla_barrier_effects[i]) {
@@ -212,7 +203,7 @@ void tesla_barrier_update(Moby *self)
                 Moby *object=g_area_hit_targets[p];
                 float *health=0;
                 if(!object->in_view || !object || object->state==0xfe || object->state==0xfd || !object->pclass || ((MobyInfo *)object->pclass)->category!=5) continue;
-                health=moby_get_private_value_0(object);
+                health=moby_get_target_info(object);
                 if(health) {
                     if(health[0]<=0) continue;
                     FastVecScale(scaled,self->rot_rows[2],health[4]);
@@ -234,7 +225,7 @@ void tesla_barrier_update(Moby *self)
             float *health=0;
             int freeSlot;
             if(!g_area_hit_targets[j]->in_view || !g_area_hit_targets[j] || g_area_hit_targets[j]->state==0xfe || g_area_hit_targets[j]->state==0xfd || !g_area_hit_targets[j]->pclass || ((MobyInfo *)g_area_hit_targets[j]->pclass)->category!=5) continue;
-            health=moby_get_private_value_0(g_area_hit_targets[j]);
+            health=moby_get_target_info(g_area_hit_targets[j]);
             if(health && health[0]<=0) continue;
             freeSlot=-1;
             /* ctx->targets[k] through the byte offset k << 2: retail forms ctx + (k << 2) first. */

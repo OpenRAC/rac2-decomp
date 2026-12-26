@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 
 /* Three height planes per patch, including mirrored edges and corner samples. */
 typedef struct {
@@ -16,8 +18,6 @@ typedef struct {
 /* Grid offsets and cell sizes are adjacent members of the ripple parameters. */
 extern float g_disturb_grid_params[] MACRO_ADDR;
 extern int g_disturb_page_current __attribute__((sda)), g_disturb_page_other __attribute__((sda));
-extern float square_root(float);
-extern float math_fabs(float);
 
 /* Adds a ripple bump to the water surface patches around a point and copies edge values to neighbouring patches. */
 void RippleDisturb(SurfacePatch *patch, int count, int mode,

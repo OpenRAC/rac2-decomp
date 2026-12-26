@@ -1,6 +1,7 @@
-#include "names.h"
-/* func_PAL_002A7650, the PAL copy of func_002A6C58: the same C, where rename func_002A6AE0 becomes func_PAL_002A74D8; rename func_0029B720 becomes func_PAL_0029C0B8; rename func_002ADB78 becomes func_PAL_002AE6D8. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+/* func_PAL_002A7650, the PAL copy of func_002A6C58: the same C, where rename func_002A6AE0 becomes func_PAL_002A74D8; rename func_0029B720 becomes func_PAL_0029C0B8; rename func_002ADB78 becomes func_PAL_002AE6D8. */
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -43,10 +44,7 @@ extern int g_hero_health_percent;
 extern void moby_count_kill_or_event_pal(Moby *, int);
 extern void STUB_printf(char *, int, int, int);
 extern int stat_scale_by_nibble_lookup(char *, int, int);
-extern char *moby_get_private_value_0(Moby *);
 extern void level_forward_value_b_pal(int);
-extern float fast_vec_dist(void *, void *);
-extern int FloatToInt(float);
 extern void moby_spawn_bolt_pickups_pal(Moby *, int, int, int, int, int, float);
 
 /* Gives out the reward when an enemy or crate is destroyed: counts the kill, works out the bolts and scatters them (PAL). */
@@ -81,7 +79,7 @@ void SetDeathBits_pal(Moby *moby, int flags, int arg)
             if (((unsigned short)moby->uid & 1) ? (n >> 4) & 8 : n & 8) reward = stat_scale_by_nibble_lookup(g_reward_scale_table_b, (short)count, moby->uid);
             else reward = stat_scale_by_nibble_lookup(g_reward_scale_table_a, (short)count, moby->uid);
         }
-        info = moby_get_private_value_0(moby);
+        info = moby_get_target_info(moby);
         if (info && (unsigned char)info[0x17] != 255) {
             if (slot >= 0) {
                 total = 0;
@@ -131,7 +129,7 @@ void SetDeathBits_pal(Moby *moby, int flags, int arg)
     bolts += extra;
     dropflags = flags & 0x100 ? 5 : 1;
     if (g_hero.quick_drops || (flags & 0x200)) dropflags |= 2;
-    if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP && fast_vec_dist((&g_hero.motion), moby->position) < 4.0f) dropflags |= 2;
+    if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP && fast_vec_dist((g_hero.motion.pos), moby->position) < 4.0f) dropflags |= 2;
     if (flags & 0x400) dropflags |= 0x10;
     dropflags |= 8;
     if (g_hero_health_percent <= 99) dropflags |= 2;
@@ -153,4 +151,3 @@ void SetDeathBits_pal(Moby *moby, int flags, int arg)
 extern VecQuad ref_L00_002A7470_00[];
 
 
-extern WeaponRow g_weapon_table[];

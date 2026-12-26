@@ -1,4 +1,10 @@
 #include "common.h"
+#include "game/text.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "game/math.h"
 
 /* func_PAL_L05_00422CA8: the PAL copy of v2.00's func_US2_L05_0041F478
  * (src/us2/levels/05_feltzin_system/draw_feltzin_combat_hud.c), itself the v2.00 copy of func_L05_0041DF58, the
@@ -72,22 +78,9 @@ extern Block g_feltzin_color_block_a, g_feltzin_color_block_b, g_feltzin_color_b
 extern HudWeapon g_spawn_entry_table[];
 
 extern void hud_draw_feltzin_mission_sprites(s32, s32, s32, s32);
-extern char *GetLocalizedString(s32);
 extern s32 sprintf(char *, char *, ...);
-extern void text_draw_medium(s32, s32, u64, char *, s32);
-extern s32 fast_dec_word_timer(s32 *);
 extern void math_split_time_into_parts(s32, s32 *, s32 *, s32 *);
-extern void *image_table_find(void *, s32);
-extern f32 IntToFloat(s32);
-extern void gfx_draw_scaled_object(void *, f32, f32, s32, f32, f32);
-extern s32 table_find_last_used_entry(s32);
-extern s32 FastTweenColor(u32, u32, f32);
-extern void gfx_draw_screen_rectangle(s32, s32, s32, s32, s32, u32 *);
-extern int GetIconFrame(s32, s32);
-extern void hud_draw_sprite_gradient(void *, s32, s32, s32, s32, Block *);
-extern void text_draw_small(s32, s32, u64, char *, s32);
 extern void level_set_counter_plus_one_pal(s32);
-extern s32 level_lookup_step_table(void);
 extern void menu_draw_top_panel_pal(void), hud_draw_object_markers(void);
 
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)

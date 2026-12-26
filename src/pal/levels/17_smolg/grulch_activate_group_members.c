@@ -1,22 +1,17 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+
 #include "structs/moby.h"
 extern s32 g_path_l17_table[];
 extern s32 func_31B160(s32);
 extern f32 func_2EF0B0(s32, s32);
 extern s32 g_flash_frame_counter __attribute__((sda));
 extern s32 func_2F0108(u32, u32, f32);
-extern f32 FastSin(f32);
 extern s32 g_moby_l17_pool __attribute__((sda));
 extern s32 g_aim_hit_result;
 extern s32 func_2DF570(s32, s32, s32, s32, s32);
-extern f32 math_fabs(f32);
 extern f32 g_fan_var_value SDATA(D_L17_001B04BC);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 FastDiffRots(f32, f32);
-extern f32 FastCos(f32);
-extern f32 ApproachValue(void *, f32, f32);
 extern u16 *g_group_l17_member_table[];
 extern u8 *D_L17_001B2C1C_base[] __asm__("D_L17_001B2C1C") __attribute__((sda));
 extern s32 g_max_l17_group_id[] __attribute__((sda));
@@ -44,7 +39,5 @@ void grulch_activate_group_members_pal(Moby *obj)
         state->mode = 0x3E;
     }
 }
-
-
 
 

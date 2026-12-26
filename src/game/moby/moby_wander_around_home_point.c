@@ -3,23 +3,16 @@
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 #ifndef RAC2_T_V4_002AE8C0
 #define RAC2_T_V4_002AE8C0
 #endif
 
-extern int math_random_int_range(int, int);
-extern float math_random_signed_float_range(float, float);
 extern int moby_move_over_ground(char *, char *, float *, int, float, float, float, float);
-extern float coll_probe_ground_height_below(char *, int, float);
-extern float math_move_angle_toward_target(float, float, float);
 extern void StepAngleTowardTarget(float *, int, float, float);
-extern int FastDecTimer(char *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(char *, char *);
-
 
 
 /* Runs the timer state, then integrates a copied position vector through two sine helpers

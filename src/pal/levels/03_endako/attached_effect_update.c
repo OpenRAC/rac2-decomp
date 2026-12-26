@@ -1,10 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+
 #include "pvars/attached_effect.h"
 #include "structs/moby.h"
 
-extern void moby_set_state(char *a0, s32 a1, s32 a2);
 extern void func_32C010();
 extern void func_32C328(char *a0, char *a1, s32 a2);
 extern s32  func_32AB10(char *a0);

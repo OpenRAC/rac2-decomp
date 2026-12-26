@@ -1,43 +1,30 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "pvars/flying_vehicle.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern void DeleteMoby(void *);
-extern int IsPointInCuboid(void *, int);
-extern SoundVoices g_sound_state;
-extern float vec_distance_xy(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 typedef struct EntityEntry { char bytes[256]; } EntityEntry;
 extern EntityEntry *g_moby_l04_pool MACRO_ADDR;
 extern char *g_route_path_table[];
-extern float fast_arc_tan(float, float);
-extern float math_random_angle(void);
-extern void moby_set_state(void *, int, int);
-extern int flag_is_third_pending_set(void *);
-extern int PlayMobySound(int, int, void *);
 extern int moby_step_controller_pal(void *, void *, float);
 extern float MobySpringTurn(void *, float, float, float, float, void *);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
-extern int path_set_follower_nodes(void *, void *, int, int);
-extern void moby_set_flag_bit(void *, int);
 extern void hovering_object_update_motion_pal(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int math_random_int_below(int);
 extern char *part_spawn_spinning_spark_pal(void *, float, float, float, int, void *, float, unsigned int, int);
-extern int FloatToInt(float);
 
 /* Moves a flying vehicle back and forth between two stops, turning to face each one, with sparks trailing behind and a linked rider carried along (PAL build). */
 void flying_vehicle_update_pal(Moby *moby)
 {
  FlyingVehicleVars *state = moby->pvars;
  float oldpos[4], delta[4], oldrot[4], temp[4], temp2[4], velocity[4], pos[4];
- char *entry;
+ Moby *entry;
  char *particle;
  char *middle;
  char *second;
@@ -77,17 +64,17 @@ void flying_vehicle_update_pal(Moby *moby)
   break;
  case 4:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 5, -1);}
-  else if (IsPointInCuboid(&g_hero.motion, state->cuboid_index_194)) moby_set_state(moby, 5, -1);
+  else if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_194)) moby_set_state(moby, 5, -1);
   else {float heading = fast_arc_tan(*(float *)(g_route_path_table[state->path] + 0x10) - moby->position[0], *(float *)(g_route_path_table[state->path] + 0x14) - moby->position[1]); MobySpringTurn(moby, heading, 0.0016755164f, 0.0016755164f, 0.12566373f, &state->turn_velocity);}
   break;
  case 3:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 6, -1);}
-  else if (IsPointInCuboid(&g_hero.motion, state->cuboid_index_190)) moby_set_state(moby, 6, -1);
+  else if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_190)) moby_set_state(moby, 6, -1);
   else {float heading = fast_arc_tan(*(float *)(g_route_path_table[state->path] + 0x20) - moby->position[0], *(float *)(g_route_path_table[state->path] + 0x24) - moby->position[1]); MobySpringTurn(moby, heading, 0.0016755164f, 0.0016755164f, 0.12566373f, &state->turn_velocity);}
   break;
  case 6:
-  qcopy(temp, entry + 0x10);
-  if (vec_distance_xy(entry + 0x10, g_hero.motion.pos) < 2.0f && g_hero.ground_moby != moby) break;
+  qcopy(temp, entry->position);
+  if (vec_distance_xy(entry->position, g_hero.motion.pos) < 2.0f && g_hero.ground_moby != moby) break;
   qcopy(moby->position, state->start_position);
   moby_l01_turn_toward_target_pal(moby, g_route_path_table[state->path] + 0x20);
   qcopy(state->start_position, moby->position);
@@ -97,8 +84,8 @@ void flying_vehicle_update_pal(Moby *moby)
   }
   break;
  case 5:
-  qcopy(temp, entry + 0x10);
-  if (vec_distance_xy(entry + 0x10, g_hero.motion.pos) < 2.0f && g_hero.ground_moby != moby) break;
+  qcopy(temp, entry->position);
+  if (vec_distance_xy(entry->position, g_hero.motion.pos) < 2.0f && g_hero.ground_moby != moby) break;
   qcopy(moby->position, state->start_position);
   moby_l01_turn_toward_target_pal(moby, g_route_path_table[state->path] + 0x10);
   qcopy(state->start_position, moby->position);
@@ -116,12 +103,12 @@ void flying_vehicle_update_pal(Moby *moby)
   if ((char *)sound->voice.moby != moby || !sound->voice.state) state->sound = PlayMobySound(0, 4, moby);
  }
  FastVecSub(delta, moby->position, oldpos);
- mat_combine_and_store(&state->ride, delta, oldrot, moby->rot);
- qcopy(entry + 0x10, moby->position);
+ moby_ride_from_poses(&state->ride, delta, oldrot, moby->rot);
+ qcopy(entry->position, moby->position);
  vec_scale_to_length(temp, moby->rot_rows, 2.2f);
- FastVecAdd(entry + 0x10, moby->position, temp);
+ FastVecAdd(entry->position, moby->position, temp);
  vec_scale_to_length(temp2, moby->rot_rows[2], 0.5f);
- FastVecAdd(entry + 0x10, entry + 0x10, temp2);
+ FastVecAdd(entry->position, entry->position, temp2);
  velocity[0] = 0; velocity[3] = 1.0f; velocity[2] = -0.2f; velocity[1] = 0;
  angle = math_random_int_below(16);
  if (math_random_int_below(2)) angle = -angle;

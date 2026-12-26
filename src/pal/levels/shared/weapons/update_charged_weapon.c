@@ -1,14 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
 typedef struct { float f[4]; } __attribute__((aligned(16))) ChargeWeaponVec;
 typedef struct { char pad[0x50]; float speed; char tail[0x8C]; } ChargeWeaponMaterial;
-extern WeaponRow g_weapon_l00_table[];
-extern PadState g_pad_state;
 typedef struct { float values[18]; char pad[8]; ChargeWeaponVec a, b; char tail[16]; } ChargeWeaponEffect;
 extern ChargeWeaponEffect g_charge_weapon_effect_table[];
 extern char g_camera_l00_position[0x100];
@@ -21,24 +22,18 @@ extern char *g_charge_weapon_moby __attribute__((sda));
 extern float g_charge_rate_up __attribute__((sda)), g_charge_rate_down __attribute__((sda)), g_charge_min __attribute__((sda)), g_charge_boost_rate __attribute__((sda)), g_charge_max __attribute__((sda));
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void AttachManipulator(void *,int,void *);
-extern int AcquireEntitySlot(void *,int,void *);
-extern u8 *level_get_slot_body(int,int);
 extern float math_random_signed_float_range(float,float), math_random_float_range(float,float);
 extern void vec_clear_128(void *), sheepinator_clear_records(void);
 extern s32 hero_l00_set_move_state_pal(int,int);
 extern int fast_dec_word_timer(void *), get_ammo(int);
 extern void hud_add_moby_marker(void *,unsigned int,float,void *,float,int,int,float,int);
-extern void vec_compute_object_to_target(char *,void *,void *,float);
 extern char *part_start_effect_in_front_of_hero(void *,int,float,float,float,float,float);
-extern char *moby_get_private_value_0(char *);
+extern char *moby_get_target_info(char *);
 extern void gravity_get_up_direction(void *,void *,int),moby_forward_position_call(void *,void *,int);
 extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *);
 extern float fast_vec_dist(void *,void *),math_fabs(float);
 extern int fast_dec_float_timer(void *),sheepinator_is_mode_four(void),weapon_spend_ammo(int,int);
-extern int PlayMobySound(int,int,void *);
-extern void vec_scale_to_length(void *,void *,float);
 extern int coll_process_hit(void *,int,void *,int,float);
-extern void FastVecSub(void *,void *,void *);
 extern char *SpawnParticlePoolMoby_pal(void *,int,void *,void *);
 extern void ref_L00_003E8180_00(void *,void *),plasma_coil_draw_beams_pal(void);
 extern float fast_subtract_rotations(float,float),FastSin(float),FastCos(float);
@@ -48,7 +43,7 @@ typedef struct { float timer; int handle, anim, unknown; float charge, angle; ch
 void UpdateChargedWeapon_pal(Moby *moby) {
     ChargeWeaponVec velocity, origin, target, delta, point;
     int unused;
-    char *hit = 0;
+    Moby *hit = 0;
     ChargeWeaponVars *vars = moby->pvars;
     ChargeWeaponMaterial *material = (ChargeWeaponMaterial *)&g_weapon_l00_table[g_charged_beam_weapon_index].is_weapon;
     float speed = material->speed * 0.020000001f;
@@ -110,12 +105,12 @@ void UpdateChargedWeapon_pal(Moby *moby) {
         if (vars->timer==0 && hit && get_ammo(-1)) {
             char *extra;
             /* The copy only writes target; no scalar local or source field aliases it. */
-            qcopy_nc(&target,hit+0x10);
-            extra=moby_get_private_value_0(hit);
+            qcopy_nc(&target,hit->position);
+            extra=moby_get_target_info(hit);
             if (extra) {
-                gravity_get_up_direction(hit+0x10,&delta,1);
+                gravity_get_up_direction(hit->position,&delta,1);
                 FastVecScale(&delta,&delta,*(float *)((u8 *)extra + 0x10));
-                FastVecAdd(&target,&delta,hit+0x10);
+                FastVecAdd(&target,&delta,hit->position);
             }
             {
                 float scale=math_fabs(0.9f-fast_vec_dist(g_camera_l00_position,&target)*0.006666667f*0.65f);
@@ -156,7 +151,7 @@ void UpdateChargedWeapon_pal(Moby *moby) {
                 count=coll_process_hit(&target,0,moby,0,1.0f);
                 for(i=0;i<count;i++) {
                     Moby *candidate=g_area_hit_targets[i];
-                    char *details=moby_get_private_value_0(candidate);
+                    char *details=moby_get_target_info(candidate);
                     if (candidate==g_hero.moby || !(candidate->flags&0x1000) || candidate->oclass==0xC87 || candidate->oclass==0xECC) continue;
                     qcopy(&point,candidate->position);
                     if (details) {
@@ -170,12 +165,12 @@ void UpdateChargedWeapon_pal(Moby *moby) {
                 }
                 if (hit) {
                     char *extra;
-                    qcopy(&delta,hit+0x10);
-                    extra=moby_get_private_value_0(hit);
+                    qcopy(&delta,hit->position);
+                    extra=moby_get_target_info(hit);
                     if (extra) {
-                        gravity_get_up_direction(hit+0x10,&point,1);
+                        gravity_get_up_direction(hit->position,&point,1);
                         FastVecScale(&point,&point,*(float *)((u8 *)extra + 0x10));
-                        FastVecAdd(&delta,&point,hit+0x10);
+                        FastVecAdd(&delta,&point,hit->position);
                     }
                     FastVecSub(&velocity,&delta,&target);
                     vec_scale_to_length(&velocity,&velocity,speed);

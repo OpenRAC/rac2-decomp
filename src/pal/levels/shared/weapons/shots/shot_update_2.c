@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "pvars/shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -11,17 +14,9 @@ extern char *g_hit_l11_result NOT_SDA;
 extern int g_glow_flare_disabled __attribute__((sda));
 extern u32 g_shot_light_sprite __attribute__((sda));
 extern int coll_sweep_from_object(void *, float, float *, int, float, float, int, int, int);
-extern void moby_set_state(u8 *, u8, int);
-extern void FastVecAdd(void *, void *, void *);
 extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
 extern int CollLine(void *, void *, int, void *, CollisionFilter *);
-extern int coll_test_point(void *, int, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern float math_random_float_range(float, float);
-extern void *part_spawn_gravity_fade(void *, void *, int, u32, int, int, int, float, float, float, int);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, void *, float, float);
-extern void DeleteMoby(void *);
 extern void part_draw_shot_glow_sprites(u8 *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 

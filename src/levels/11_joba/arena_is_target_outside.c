@@ -2,11 +2,11 @@
 #include "pvars/joba_arena.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/math.h"
+#include "game/collision.h"
 typedef struct { s32 field00; u8 remainder[12]; } JobaPolygonHeaderView;
 extern JobaPolygonHeaderView *g_path_l11_table[];
 extern u8 *arena_get_center_point(u8 *);
-extern s32 point_in_path_xy(float *, float *, s32);
-extern s32 coll_point_inside_record_volume(void *, s32);
 
 /* Rejects a target using the state polygons and class-dependent height limits. */
 /* Says whether a target should be ignored because it is outside the arena or too low. */

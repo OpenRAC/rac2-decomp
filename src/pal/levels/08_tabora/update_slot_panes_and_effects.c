@@ -1,9 +1,11 @@
-#include "names.h"
-/* func_PAL_L08_0042ECD0, the PAL copy of func_L08_00429560: the same C, where rename func_L08_0034A078 becomes func_PAL_L08_0034C4A8. */
 #include "common.h"
+#include "structs/moby.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+/* func_PAL_L08_0042ECD0, the PAL copy of func_L08_00429560: the same C, where rename func_L08_0034A078 becomes func_PAL_L08_0034C4A8. */
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern s32 level_is_resident_flag_clear(void);
 extern f32 g_slot_pane_matrices[3][4][4],g_slot_pane_points[6][20][4];
 extern f32 g_beam_targets[3][4] MACRO_ADDR;
 extern s32 g_beam_slot_state[3] MACRO_ADDR,g_beam_slot_key[3] MACRO_ADDR,g_beam_modes[3] MACRO_ADDR,g_beam_light_masks[3] MACRO_ADDR;
@@ -20,10 +22,7 @@ extern void matrix_mul_vec3(void *,void *,void *),vec_scale_to_length(void *,voi
 extern f32 FastVecLength(void *),FastAddRotations(f32,f32),fast_subtract_rotations(f32,f32),IntToFloat(s32);
 extern f32 coll_probe_ground_height_below(void *,s32,f32),math_wrap_angle_to_pi(f32),FastSin(f32),FastCos(f32);
 extern f32 math_random_float_range(f32,f32),math_random_signed_float_range(f32,f32);
-extern s32 math_random_int_below(s32);
-extern void part_spawn_random_direction_effect(void *,f32,f32);
 extern char *part_spawn_short_lived_pal(void *,void *,s32,s32);
-extern s32 part_l00_alloc_effect_slot_2(void *,f32,f32,f32,f32,f32);
 /* Per-frame update of one beam slot: lays out the two 20-point strips between the slot's ends
    (a sine wave and a noisy one on top of it), spawns sparks at both ends and keeps the two
    lights at the ends.  RAC1's counterpart is update_slot_panes_and_effects.
@@ -41,7 +40,8 @@ void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
     f32 delta[4],point[4],step[4],basis[4][4],end_delta[4],end[4],velocity[4],temp[4];
     s32 first,second,i,j,k,light;
     f32 spacing,previous,advance,height,half,angle_step,weight,wave,twist,sway,sway_sin,twist_cos,rand,first_t,second_t;
-    char *effect,*data,*owner,*start_light,*end_light;
+    char *effect, *data, *start_light, *end_light;
+    Moby *owner;
     f32 (*first_row)[4],(*second_row)[4];
     s32 index=slot;
 
@@ -75,7 +75,7 @@ void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
         if(i>0){
             height=coll_probe_ground_height_below(point,0,0.5f)+g_ground_probe_height_offset;
             owner=g_hero.ship_moby;
-            if(owner && g_collision_l08_result.owner==owner) height=*(f32 *)(owner+0x18);
+            if(owner && g_collision_l08_result.owner==owner) height=owner->position[2];
             height=point[2]-height;
             if(previous+half<height) height=previous+half;
             else if(height>0) height=(height+previous)*0.5f;

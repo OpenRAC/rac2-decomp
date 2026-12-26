@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/interpolated_particle_emitter.h"
 #include "structs/moby.h"
 
@@ -11,8 +12,6 @@ extern void DeleteMoby(void *);
 extern int moby_transform_point_and_rotation_by_parent(void *,void *,void *,void *,void *,void *);
 extern void FastVecSub(void *,void *,void *),vec_transform_by_object_or_given(void *,void *,void *,int);
 extern void lerp_vector(void *,void *,void *,float),FastVecAdd(void *,void *,void *);
-extern float ApproachValue(void *,float,float);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void moby_set_state(void *,int,int),make_hit_descriptor(void *,void *,int,void *,float);
 extern int CollLine(void *,void *,int,void *,void *);
 extern float math_random_angle(void),math_random_float_range(float,float),FastCos(float),FastSin(float);

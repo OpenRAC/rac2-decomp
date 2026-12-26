@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 
 typedef struct {
@@ -17,11 +21,6 @@ typedef struct {
 extern f32 g_group_entity_accel_step __attribute__((sda));
 extern f32 g_group_entity_speed_limit __attribute__((sda));
 extern f32 g_tracked_height_offset __attribute__((sda));
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void math_approach_target_with_braking(void *, float, float, float, float);
-extern int moby_turn_toward_target_and_step(void *, float *, float);
 
 /* Follow the camera height between the moby's home and the hero, never under the floor. */
 float entity_move_to_tracked_height(Moby *moby, float *goal_pos, float turn_rate)

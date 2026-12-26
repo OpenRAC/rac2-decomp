@@ -1,6 +1,6 @@
-#include "names.h"
-/* func_PAL_L09_003FCF28, the PAL copy of func_L09_003F8598: the same C, where the frame count stored at 0x2E0 is scaled for 50 Hz. */
 #include "common.h"
+#include "vector_math.h"
+/* func_PAL_L09_003FCF28, the PAL copy of func_L09_003F8598: the same C, where the frame count stored at 0x2E0 is scaled for 50 Hz. */
 #include "pvars/trooper.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -16,7 +16,6 @@ extern unsigned char *g_path_l09_table[];
 
 extern int g_trooper_spawn_delay_max __attribute__((sda));
 
-extern float vec_distance_xy(void *, void *);
 
 extern int trooper_legs_find_largest_value(unsigned char *);
 
@@ -29,9 +28,9 @@ void transfer_state_to_nearest_eligible_object_pal(Moby *object) {
     unsigned short *list;
     Moby *candidate;
     unsigned char *pool;
-    unsigned char *candidate_data;
+    TrooperVars *candidate_data;
     Moby *best;
-    unsigned char *best_data;
+    TrooperVars *best_data;
     int frame;
     int target_index;
     float best_distance;
@@ -57,16 +56,16 @@ void transfer_state_to_nearest_eligible_object_pal(Moby *object) {
         distance = vec_distance_xy(candidate->position, &position);
         if (candidate_data == 0)
             continue;
-        if ((candidate_data[0x302] & 1) == 0)
+        if (((candidate_data->wake_flags) & 1) == 0)
             continue;
         if (source_data->squad != -1) {
             group = trooper_legs_find_largest_value(object) + 1;
-            if (group != *(int *)(candidate_data + 0x420))
+            if (group != candidate_data->squad)
                 continue;
-            if (trooper_legs_count_with_value(candidate, group) >= *(int *)(candidate_data + 0x42C))
+            if (trooper_legs_count_with_value(candidate, group) >= candidate_data->min_squad)
                 continue;
         }
-        if (source_data->squad_id != 0 && source_data->squad_id != *(int *)(candidate_data + 0x424))
+        if (source_data->squad_id != 0 && source_data->squad_id != candidate_data->squad_id)
             continue;
         if (distance < best_distance) {
             best_distance = distance;
@@ -76,20 +75,20 @@ void transfer_state_to_nearest_eligible_object_pal(Moby *object) {
     if (best != 0) {
         best_data = best->pvars;
         frame = g_trooper_spawn_delay_max;
-        *(int *)(best_data + 0x2B0) = source_data->entry_path;
-        *(int *)(best_data + 0x2B4) = source_data->start_path;
-        *(int *)(best_data + 0x2B8) = source_data->fight_path;
-        *(int *)(best_data + 0x2BC) = source_data->after_entry_path;
-        *(int *)(best_data + 0x2C0) = source_data->woken_path;
-        *(int *)(best_data + 0x2D0) = source_data->sleep_area;
-        *(int *)(best_data + 0x2D4) = source_data->awake_area;
-        *(unsigned short *)(best_data + 0x2E0) = ((s32)(frame) * 5 + 2) / 6;
-        *(int *)(best_data + 0x2DC) = source_data->woken_path;
-        best_data[0x2EA] = 1;
-        best_data[0x302] = (best_data[0x302] | 2) & 0xFE;
-        best_data[0x303] = source_data->keeps_moving;
+        best_data->entry_path = source_data->entry_path;
+        best_data->start_path = source_data->start_path;
+        best_data->fight_path = source_data->fight_path;
+        best_data->after_entry_path = source_data->after_entry_path;
+        best_data->woken_path = source_data->woken_path;
+        best_data->sleep_area = source_data->sleep_area;
+        best_data->awake_area = source_data->awake_area;
+        best_data->alert_timer = ((s32)(frame) * 5 + 2) / 6;
+        best_data->path = source_data->woken_path;
+        best_data->was_woken = 1;
+        best_data->wake_flags = ((best_data->wake_flags) | 2) & 0xFE;
+        best_data->keeps_moving = source_data->keeps_moving;
         best->flags = best->flags & ~MOBY_NO_UPDATE;
-        best_data[0x31D] = 1;
-        best_data[0x31C] = 1;
+        best_data->hidden = 1;
+        best_data->command = 1;
     }
 }

@@ -3,16 +3,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern int math_random_int_below(int);
-extern void FastVecScale(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void func_L22_002F3B38(void *, void *, void *);
-extern float FastVecDot(void *, void *);
 extern VecQuad g_trace_axis;
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, int, int);
 extern float g_planet_radius __attribute__((sda));
 

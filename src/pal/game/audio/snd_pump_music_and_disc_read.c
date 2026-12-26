@@ -1,11 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/music.h"
-extern MusicStreamState g_music_state;
+#include "game/audio.h"
 extern void snd_update_music_system(void);
-extern void snd_release_command_batches(void);
-extern int snd_Pump(void);
-extern void snd_hold_command_batches(void);
 extern void spin_wait(s32);
 
 /* Runs the music and disc read steps once, or repeatedly until the disc read is idle when asked. Returns the read state (PAL). */

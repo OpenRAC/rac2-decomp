@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
-extern float IntToFloat(int);
 extern u32 D_L04_001B2E84_1 MACRO_ADDR;
 extern int g_particle_life_step MACRO_ADDR;
 extern int g_particle_delay_reload MACRO_ADDR;

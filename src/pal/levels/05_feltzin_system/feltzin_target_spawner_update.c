@@ -1,16 +1,16 @@
 #include "common.h"
 #include "pvars/feltzin_target_spawner.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
-extern s32 fast_dec_word_timer(u8 *a0);
 extern s32 func_0030CBA8(s32 a0);
 extern u8 **func_00379EB8(void);
 extern s32 func_00379EC8(void);
 extern void *state_get_stored_pointer_value(u8 *a0);
 extern void level_append_object(u8 *a0, s32 a1, s32 a2, s32 a3);
-extern s32 moby_process_collision_hit(u8 *a0, s32 a1, s32 a2, s32 a3);
 extern s32 list_count_ready_objects(u8 *a0);
-extern s32 math_random_int_range(s32 a0, s32 a1);
 extern u32 *func_00379CA0(u8 *a0);
 extern u8 *func_0037B440(s32 a0);
 extern void feltzin_target_spawner_init_pal(u8 *a0);

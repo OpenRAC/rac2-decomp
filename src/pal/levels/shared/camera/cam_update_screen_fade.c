@@ -1,9 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 /* func_PAL_L00_004007B0, the PAL copy of func_L00_003FBF78: the same C, where the duration
    D_L00_001B0B60 becomes (D_L00_001B0B60 * 5 + 2) / 6. The division guard of that scale must
    end reorg's forward search from the first call (retail keeps its slot empty), hence
    -frac2-sticky-volatile-refs on this unit. */
-#include "common.h"
 
 /* The counter pair gives a ratio; the three bytes and four floats are interpolated with it and
    stored in the record. Retail reaches the byte and float tables through the assembler's
@@ -31,10 +33,6 @@ typedef struct {
 } L00FadeRecord;
 extern L00FadeRecord g_hud_float_params;
 
-extern int fast_dec_word_timer(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void UpdateViewContext(void);
 
 /* Fades the fog colour and distances toward white while the screen fade timer runs (PAL: 50 Hz duration). */
 void cam_update_screen_fade_pal(void)

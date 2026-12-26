@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/hero.h"
 
 /* Ground-material portion of the shared hero input handler. */
 
 extern unsigned char g_hero_input_enabled __attribute__((sda));
-extern void FastMemZero16(void *, int);
-extern float math_fabs(float);
-extern s32 hero_l04_set_move_state(int, int);
 
 /* Checks what kind of ground the hero stands on (ice, water, slippery) and sets the matching flags. */
 void UpdateHeroGroundMaterialFlags(void)

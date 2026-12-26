@@ -1,6 +1,9 @@
-#include "names.h"
-/* func_PAL_L03_00426850, the PAL copy of func_L03_00421398: the same C, where rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_L00_0032A530 becomes func_PAL_L00_0032C600. */
 #include "common.h"
+#include "structs/impact.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+/* func_PAL_L03_00426850, the PAL copy of func_L03_00421398: the same C, where rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_L00_0032A530 becomes func_PAL_L00_0032C600. */
 #include "pvars/exploding_barrier.h"
 #include "structs/moby.h"
 
@@ -8,12 +11,6 @@ extern u8 g_effect_descriptor_default[] MACRO_ADDR;
 typedef struct { float v[4]; } __attribute__((aligned(16))) VecF720;
 extern VecF720 g_collision_start_point, g_camera_pose_buffer;
 extern float g_laser_beam_uv_v[] MACRO_ADDR;
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *, int, int);
-extern u8 *moby_get_hit(void *, int, int);
-extern int flag_set_first_pending(void *);
-extern int fast_dec_word_timer(void *);
-extern void vec_local_offset_to_world(void *, void *, float, float, float);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void fading_effect_update(void);
 extern void ScatterObjectPieces_pal(void *, void *, void *, void *, int, int, int, int, int, int, void *);
@@ -40,7 +37,7 @@ void endako_exploding_barrier_update_pal(Moby *moby)
 {
     ExplodingBarrierVars *state = moby->pvars;
     u8 pos[16] __attribute__((aligned(16)));
-    u8 *hit;
+    Impact *hit;
     Moby *other;
     u16 *cursor;
     int i, j, index, bits;
@@ -78,7 +75,7 @@ void endako_exploding_barrier_update_pal(Moby *moby)
     }
     case 1:
         hit = moby_get_hit(moby, 0x10000, 0);
-        if (hit && (other = *(u8 **)(hit + 0x20)) && other->oclass == 0xCFC /* moby class 3324 */ &&
+        if (hit && (other = hit->source) && other->oclass == 0xCFC /* moby class 3324 */ &&
             moby->position[2] <= other->position[2] + 0.5f) {
             for (cursor = g_entity_id_lists[moby->group];
                  moby->group != MOBY_NO_GROUP && moby->group <= g_object_group_count && cursor != 0 &&

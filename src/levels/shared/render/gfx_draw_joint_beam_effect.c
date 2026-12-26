@@ -1,17 +1,18 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/particles.h"
 /* func_L00_0038FE10 draws a joint-aligned beam: three quads and a 196-point scrolling ribbon. RAC1 has the same effect
    as draw_joint_aligned_beam_effect (src/overlays/shared/visibomb_and_pyrocitor.c). g_beam_child needs NOT_SDA, and the
    UV table is read through both its MACRO_ADDR view and an SDATA view. */
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) Vector;
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float math_random_float_range(float, float);
 extern Vector g_camera_l00_position;
 /* The draw packet has four positions, four packed colors and four UV pairs. */
 typedef unsigned long long PacketWord;
@@ -29,16 +30,6 @@ extern Vec3f g_joint_beam_points[196];
 extern float g_joint_beam_scroll_uvs[196][2];
 extern unsigned int g_joint_beam_colors[196];
 extern void moby_transform_point_list(void *, int, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void set_identity_matrix(void *);
-extern void multiply_matrix(void *, void *, void *);
-extern PacketWord GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
-extern void transform_vector(void *, void *, void *);
-extern void VU1_addGSregister(int, PacketWord);
-extern void font_queue_vu_state(void);
-extern void part_draw_glint_effect(int, void *, void *, void *, int);
 
 /* Draws the glowing joint-aligned beam effect: a few flat quads and a scrolling ribbon. */
 void gfx_draw_joint_beam_effect(Moby *object)

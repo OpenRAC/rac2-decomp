@@ -1,16 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
-extern void FastVecSub(float *, const float *, const float *);
-extern void matrix_mul_vec3(float *, const float *, const float *);
 extern void vec_scale_by_direction(Moby *, float *, const float *);
-extern void lerp_vector(float *out, float *a, float *b, float t);
-extern void vec_scale_to_length(float *out, float *in, float s);
-extern void FastVecCross(float *out, float *a, float *b);
-extern void gravity_get_up_direction(float *a, float *b, int c);
-extern void quaternion_to_rotation_basis(float *a, float *b);
-extern void multiply_matrix3x3(float *a, float *b, float *c);
 extern void coll_clamp_movement_vector_pal(char *o, float *p, float *v);
 
 void moby_slide_along_hit_points_pal(Moby *o)

@@ -1,7 +1,14 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FollowerVars {
@@ -63,37 +70,21 @@ typedef struct NotakObjectRingVars {
 } NotakObjectRingVars;
 
 
-
 extern char *g_moby_l06_table __attribute__((sda));
 
 extern u8 *g_group_l06_id_lists[];
-extern void moby_set_state(char *, int, int);
-extern void anim_start_blended(char *, int, int, int);
-extern int math_random_int_range(int, int);
-extern int PlayMobySound(int, int, char *);
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[];
 extern char *g_path_list[];
-extern float path_l01_compute_segment_lengths(char *);
-extern void FastMemSet(char *, int, int);
 extern int actor_choose_path_goal(char *);
-extern int moby_apply_damage_to_object(char *, char *, int);
 extern void trigger_linked_object(char *);
-extern void math_update_wrapped_angle_offset(char *, char *, char *, float, float, float);
-extern void moby_scale_owner_words_by_angles(char *, char *, char *, float, float, float);
 extern char g_effect_target_records[], g_hero_l06_position[];
 extern char g_effect_items[], g_effect_models[], g_effect_data[], g_effect_aux_buffer[], g_effect_more_data[];
 extern int g_effect_group_counts[] SDATA(D_L06_001B1858);
 extern int g_effect_context_a SDATA(D_L06_001B187C);
 extern int g_effect_context_b SDATA(D_L06_001B1880);
 extern void effect_pool_clear(void), gfx_add_draw_callback_third(void);
-extern int snd_start_in_slot(int, int, char *);
-extern void snd_stop_voice(int);
 extern void water_init_object(void *), water_update_controller(void *), water_advance_controller_state(void *), water_update_ripple_patches(void *);
-extern void water_add_splash_entry(char *, float);
-extern float math_fabs(float);
-extern float math_step_value_toward_target(char *, char *, float, float, float, float);
-extern int IsPointInCuboid(char *, int);
 typedef struct {
     int kind, count; char *items, *models, *data; int *states; char *aux, *more;
     int *a, *b; unsigned char *owner; void (*update)(void), (*callback)(void);
@@ -133,18 +124,9 @@ extern float g_creature_wander_time_a __attribute__((sda));
 extern char g_str_notak_debug_a[];
 extern char g_str_notak_debug_b[];
 extern void STUB_printf(const char *, ...);
-extern void raise_kernel_trap(void);
-extern int FloatToInt(float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_angle(void);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
 /* Alerts the actors in the object's group and tells its marker objects to light up. */
 extern void actor_alert_group_and_markers(Moby *);
 extern void moby_l06_explode_and_remove(char *);
-extern void SetDeathBits(void *, int, int);
-extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
-extern void DeleteMoby(void *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 
 /* A Notak enemy's update (spawn-time setup, then the shared distance, target and ground
@@ -299,10 +281,6 @@ typedef struct {
 
 extern void marker_draw_group(Moby *);
 extern L06ColorPair g_marker_color_pairs[];
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern int FastTweenColor(int, int, float);
-extern void moby_transform_joint_point(void *moby, int joint, void *out);
 extern void gfx_add_draw_callback_first(void *, void *);
 
 /* Advances the owner's pulse (the angle, then the blend it gives), tints the owner with the
@@ -354,8 +332,6 @@ void marker_update_pulse(Moby *self)
    symbol, which is how retail loads the two colours. */
 extern int g_marker_corner_vec __attribute__((sda));
 extern int g_marker_tween_colors[2];
-extern void FastVecScale(void *out, void *in, float scale);
-extern void transform_vector(void *a, void *b, void *c);
 extern void gfx_l00_draw_billboard_quad(void *buf, int color, float f12, float f13);
 
 /* Draws a pulsing billboard for each live class 0xDB0 moby in the group except kinds 0xFD and
@@ -490,8 +466,8 @@ int follower_init_and_check_hits(Moby *moby)
         if ((unsigned int)(hit_result - 4) < 2) moby_set_state((char *)moby, 8, -1);
     }
     if (vars->unk_98 & 3) moby->collision = 0;
-    math_update_wrapped_angle_offset((char *)moby, (char *)vars + 0x280, (char *)vars + 0x284, .3f, .02327106148f, -1);
-    moby_scale_owner_words_by_angles((char *)moby, (char *)vars + 0x288, (char *)vars + 0x28C, .1047197655f, .005235988647f, .006108653265982866f);
+    moby_bob((char *)moby, (char *)vars + 0x280, (char *)vars + 0x284, .3f, .02327106148f, -1);
+    moby_wobble((char *)moby, (char *)vars + 0x288, (char *)vars + 0x28C, .1047197655f, .005235988647f, .006108653265982866f);
     return 0;
 }
 

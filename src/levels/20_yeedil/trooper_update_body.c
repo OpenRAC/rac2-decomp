@@ -4,6 +4,12 @@
 #include "structs/hero.h"
 #include "pvars/yeedil_trooper.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/animation.h"
 
 typedef struct { unsigned char pad[0x70]; long f70, f78, f80, f88; } QuadPacket;
 typedef union {
@@ -11,17 +17,11 @@ typedef union {
     struct { Vec4 corners[4]; unsigned int colours[4]; float uv[8]; } geometry;
 } RenderQuad;
 
-extern void FastVecAdd(char *, char *, char *);
 
 extern void make_hit_descriptor(char *, int, int, void *, float);
 
 extern int CollLine(void *, void *, int, int, void *);
 
-extern int fast_dec_word_timer(void *);
-
-extern int snd_play_from_class_bank(int, int, void *, int);
-
-extern void gfx_add_draw_callback_third(void *, int);
 
 extern void EmitJitteredParticleTrail(char *);
 
@@ -53,7 +53,6 @@ extern void SpawnHealthThresholdEffects(char *);
 
 extern void trooper_count_closer_mates(char *);
 
-extern float fast_subtract_rotations(float, float);
 
 extern float math_approach_target_with_direction_mode(char *, char *, float, float, float, float, int);
 
@@ -87,7 +86,6 @@ void trooper_update_body(char *moby_in) {
 
 /* func_L20_0039D880 is defined in L20_0039D880.c. */
 
-extern void anim_start_blended(void *, int, int, int);
 
 /* Plays one animation on the trooper and on its torso part. */
 void trooper_play_anim_with_torso(Moby *moby, int anim_id, int blend_time, float frame) {
@@ -101,9 +99,6 @@ void trooper_play_anim_with_torso(Moby *moby, int anim_id, int blend_time, float
 
 /* func_L20_0039DBC8 is defined in L20_0039DBC8-g8.c (it needs the -G8 profile). */
 
-extern void DeleteMoby(int);
-
-extern void moby_set_state(char *, int, int);
 
 /* Takes the trooper apart: resets it and deletes its torso and leg parts. */
 void trooper_destroy_parts(Moby *moby) {
@@ -213,14 +208,6 @@ extern char *FindLastGroupMemberInRange(char *, char *);
 
 /* func_L20_0039E158 is in L20_0039E158.c with its grouped-copy profile. */
 
-extern f32 math_random_float_range(f32, f32);
-extern f32 FastAddRotations(f32, f32);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
-extern void FastVecSub(void *, void *, void *);
-extern f32 FastVecLength(void *);
-extern void vec_set_length_xy(char *, char *, f32);
-extern f32 vec_distance_xy(void *, void *);
 extern float g_hero_aim_data;
 
 /* func_L20_0039E1E8: picks a point state[0x260] 8 to 12 units (in xy) from a target.
@@ -302,19 +289,16 @@ void group_lower_save_heights(Moby *moby) {
 
         do {
             u16 entry = *id_list;
-            char *member = base + ((entry & 0x7FFF) << 8);
+            Moby *member = base + ((entry & 0x7FFF) << 8);
 
-            *saved_z = *(f32 *)(member + 0x18);
+            *saved_z = member->position[2];
             saved_z++;
-            *(u16 *)(member + 0x34) |= 0x41;
-            *(f32 *)(member + 0x18) = *(f32 *)(member + 0x18) - twenty;
+            member->flags |= 0x41;
+            member->position[2] = member->position[2] - twenty;
         } while (*(s16 *)id_list++ >= 0);
     }
 }
 
-extern float IntToFloat(int);
-
-extern float cubic_hermite_scalar(float, float, float, float, float);
 
 /* Lifts a group of objects back from their lowered height as a timer runs, then shows them again. */
 void group_raise_from_saved_heights(Moby *moby) {
@@ -336,12 +320,12 @@ void group_raise_from_saved_heights(Moby *moby) {
     do {
         f32 old_z = *saved_z;
         u16 entry = *id_list;
-        char *member = base + ((entry & 0x7FFF) << 8);
+        Moby *member = base + ((entry & 0x7FFF) << 8);
         f32 low_z = old_z - 20.0f;
 
         saved_z++;
-        *(u16 *)(member + 0x34) &= 0xFFBE;
-        *(f32 *)(member + 0x18) = low_z + (old_z - low_z) * scale;
+        member->flags &= 0xFFBE;
+        member->position[2] = low_z + (old_z - low_z) * scale;
     } while (*(s16 *)id_list++ >= 0);
 }
 
@@ -353,7 +337,6 @@ void group_raise_from_saved_heights(Moby *moby) {
 
 extern s32 path_check_entry_for_moby(char *, s32);
 
-extern f32 vec_distance_xy(void *, void *);
 
 extern char *g_path_point_tables[];
 

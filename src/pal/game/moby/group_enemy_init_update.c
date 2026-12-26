@@ -1,25 +1,17 @@
-#include "names.h"
-/* func_PAL_00326010, the PAL copy of func_003248A8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_002AC728 becomes func_PAL_002AD288; rename func_002A6C58 becomes func_PAL_002A7650. */
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+/* func_PAL_00326010, the PAL copy of func_003248A8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_002AC728 becomes func_PAL_002AD288; rename func_002A6C58 becomes func_PAL_002A7650. */
 #include "structs/moby.h"
 #include "pvars/robot.h"
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int,int);
-extern void moby_set_controller_speed_limits(void *,float,float,float,float);
 extern int CollLine(void *,void *,int,void *,int);
-extern float coll_probe_ground_height_below(void *,int,float);
-extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void func_002A0F48(void *);
-extern void enemy_spawn_child_parts(void *,void *,int,int);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(void *);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
 extern void group_alert_peers_type_b(void *);
-extern int moby_count_group_not_in_state(int,int);
 extern int weapon_select_aim_target(void *,int,void *,float,float,int);
-extern void group_destroy_attached_parts(void *,void *);
 extern void part_spawn_explosion_with_sparks_pal(void *,void *,int,float,float);
 extern void SetDeathBits_pal(void *,int,int);
 extern void enemy_destroy_child_cleanup_b(void *);

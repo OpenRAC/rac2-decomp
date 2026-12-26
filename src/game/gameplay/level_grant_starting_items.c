@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/ui.h"
+#include "game/moby.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -23,12 +25,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
-extern void help_unlock_entry();
 extern s32 level_validate_item_list();
 extern void gfx_run_filter_over_all_slots(s32);
-extern s32 moby_handle_request_slot_state();
 extern volatile s32 g_menu_choice_table;
 extern volatile s32 g_hero_aim_speed_start;
 extern s32 g_current_map_index __attribute__((sda));

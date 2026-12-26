@@ -1,14 +1,12 @@
 #include "common.h"
 #include "pvars/aranos_prison_swing.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 
 extern float g_swing_offset __attribute__((sda));
-extern void euler_rotation_basis(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Applies the swing angle to the object: turns its rotation, moves it around its pivot point and carries along anything riding on it. */
 void swing_apply_to_object(char *object) {
@@ -28,5 +26,5 @@ void swing_apply_to_object(char *object) {
     FastVecAdd(&world, &world, object);
     FastVecSub(&delta, vars->position, &world);
     FastVecAdd(object, object, &delta);
-    mat_combine_and_store(&vars->ride, &delta, &rotation, angles);
+    moby_ride_from_poses(&vars->ride, &delta, &rotation, angles);
 }

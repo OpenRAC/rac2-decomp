@@ -1,9 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
-typedef int s32;
-typedef unsigned char u8;
-typedef float f32;
 extern s32 func_001163B0(void);
 extern f32 func_002A7940_5(void);
 extern f32 func_002A7878_10(f32, f32);
@@ -24,13 +20,13 @@ typedef struct SourceView {
     u8 b28;
     float f2C;
 } SourceView;
-extern RecordView *moby_get_private_value_0(s32);
-extern char *moby_get_private_value_4(s32);
+extern RecordView *moby_get_target_info(s32);
+extern char *moby_get_hit_reaction(s32);
 extern u8 moby_get_kind_slot(u8 *);
 
 /* Tracks which target the player is aiming at and returns an updated strength value, with a short delay before switching (PAL). */
 f32 moby_update_aim_target_strength_pal(s32 id, SourceView *src) {
-    RecordView *aim = moby_get_private_value_0(id);
+    RecordView *aim = moby_get_target_info(id);
     f32 strength = 0.0f;
     if (aim != 0) {
         u8 *old_target = aim->p18;
@@ -76,10 +72,10 @@ f32 moby_update_aim_target_strength_pal(s32 id, SourceView *src) {
             }
             if ((f32)aim->s4 <= 1.0f && strength > 0.0f && strength < 1.0f) strength = 1.0f;
             if (src->f24 & 0x100000) {
-                u8 *other_state = moby_get_private_value_4(id);
+                u8 *other_state = moby_get_hit_reaction(id);
                 if (other_state != 0) other_state[0x18] = 1;
             } else {
-                u8 *other_state = moby_get_private_value_4(id);
+                u8 *other_state = moby_get_hit_reaction(id);
                 if (other_state != 0) other_state[0x18] = 0;
             }
         }

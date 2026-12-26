@@ -2,15 +2,12 @@
 #include "pvars/ribbon_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_L23_00425568 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. */
 
-extern void FastVecSub(float *, float *, float *);
-
-extern float FastVecLength(float *);
-
-extern void math_l00_interpolate_cubic_vector(VecQuad *out, float *a, float *b, VecQuad *c, VecQuad *d, float t);
 
 extern void math_compute_curve_control_point(u8 *obj, float *dst, VecQuad *src1, VecQuad *src2, float scale);
 

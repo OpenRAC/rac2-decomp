@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GlowRingVars {
@@ -22,12 +23,6 @@ typedef struct {
 } Ring;
 
 extern Ring *g_glow_ring_entries[] __attribute__((sda));
-extern float IntToFloat(int);
-extern void vec_scale_to_length(void *, void *, float);
-extern int math_random_int_range(int, int);
-extern float FastCos(float);
-extern int FloatToInt(float);
-extern void FastVecAdd(void *, void *, void *);
 extern void gfx_draw_two_strip_beam(void *, void *, int, int, int, int, float, float, float);
 
 /* For every ring entry of the object (64 slots), steps its angle round the full

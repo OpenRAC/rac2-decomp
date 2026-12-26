@@ -1,8 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
 
 extern int *g_dma_packet_cursor;
-extern void VU1_addGSregister(unsigned int, unsigned long);
 extern void vu1_add_vif_code(int);
 
 /* Adapted from RAC1 framebuf.c, draw_centered_capture_background (GPL-3.0).

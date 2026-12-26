@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDrawVars {
@@ -14,8 +15,6 @@ typedef struct GfxDrawVars {
     /* 0x1C */ s32 unk_1C;
 } GfxDrawVars;
 
-extern void VU1_addGSregister(int, int);
-extern void gfx_draw_colored_rectangle(int, int, int, int, unsigned long);
 extern struct { char pad[0x150]; short x, y; } g_screen_adjust_offsets;
 extern void gfx_draw_jittered_billboard_quad_copy(void *, int, float, float, float, float, float, int);
 

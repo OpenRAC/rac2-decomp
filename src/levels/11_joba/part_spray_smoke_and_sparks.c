@@ -1,9 +1,18 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "pvars/joba_shot2.h"
 #include "pvars/joba_beam_shot.h"
 #include "pvars/joba_drone.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaEffectSpawnVars {
@@ -16,31 +25,10 @@ typedef struct JobaEffectSpawnVars {
 
 /* Small-data unit: the bodies whose state lives at $gp-relative offsets. */
 
-extern void gfx_draw_billboard_quad(void *a0, void *a1, void *a2, float f12, float f13, float f14,
-                          int a3);
-
-extern float math_random_angle(void);
-
-extern int math_random_int_range(int a0, int a1);
-
-extern float math_random_float_range(float a, float b);
 
 extern void part_draw_billboard_sprite(char *a0, void *a1, void *a2, int a3, int t0, float f12,
                               float f13);
 
-extern void vec_scale_to_length(char *a0, void *a1, float f12);
-
-extern void math_build_axis_angle_quat(void *a0, void *a1, float f12);
-
-extern void FastVecScale(char *a0, void *a1, float f12);
-
-extern void vec_rotate_by_quaternion(void *a0, void *a1, void *a2);
-
-extern void FastVecAdd(void *a0, void *a1, void *a2);
-
-extern float fast_subtract_rotations(float a, float b);
-
-extern void gfx_add_draw_callback_first(void *a0, void *a1);
 
 extern void joba_effect_update_particles(char *p);
 
@@ -48,15 +36,6 @@ extern void gfx_init_square_packet(char *p);
 
 extern void part_spawn_random_spark_beam(char *p, float *v);
 
-extern void lerp_vector(float *out, char *a, char *b, float k);
-
-extern float vec_distance_xy(char *p, float *v);
-
-extern float fast_arc_tan(float a, float b);
-
-extern void euler_to_matrix(float *matrix, float *quat);
-
-extern void draw_world_quad(char *pkt, float *matrix, int mode);
 
 extern int func_001163B0(void);
 
@@ -94,48 +73,10 @@ extern float g_effect_offset_angle __attribute__((sda));
 extern s32 g_hero_l11_input_blocked __attribute__((sda));
 
 /* The shared table of the level's live projectiles. */
-extern SoundVoices g_sound_state;
 
 /* The aiming target the level's spot checks measure against. */
 extern char g_camera_l11_position[];
 
-extern int FloatToInt(float);
-
-extern void moby_set_state(void *, int, int);
-
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-
-extern void get_moby_color(void *, void *, void *, void *);
-
-extern void moby_update_ground_check(void *);
-
-extern float moby_update_aim_target_strength(void *, void *);
-
-extern void *moby_get_hit(void *, unsigned int, int);
-
-extern float fast_vec_dist(void *, void *);
-
-extern int snd_is_voice_playing_for_owner(void *, int);
-
-extern void snd_stop_voice(int);
-
-extern int PlayMobySound(int, int, char *);
-
-extern void matrix_from_basis_rows(void *, void *);
-
-extern void gravity_get_up_direction(void *, void *, int);
-
-extern void gfx_start_color_fade(void *, void *);
-
-extern void vec_random_direction(void *, float, float);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern float FastVecDot(void *, void *);
-
-extern float FastVecLength(void *);
-
-extern float FastAddRotations(float, float);
 
 extern float func_L00_002EE290(void *);
 
@@ -147,13 +88,6 @@ extern u8 *arena_get_center_point(u8 *);
 
 extern int arena_is_point_in_inner_zone(u8 *, u8 *);
 
-extern float math_random_signed_float_range(float, float);
-
-extern int math_random_int_below(int);
-
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-
-extern void vec_build_spherical_offset(void *, float, float, float);
 
 extern char *part_spawn_ground_effect(void *, int, int, float, float, float, int, int, void *, int);
 
@@ -174,7 +108,7 @@ void part_spray_smoke_and_sparks(float *center, int count, int mode)
 {
     float vel[4], pos[4], axis[4], up[4], a[4], b[4], out[4];
     int i, j, sign;
-    char *effect;
+    Particle *effect;
     float size, speed, angle, heading;
 
     FastVecSub(axis, g_camera_l11_position, center);
@@ -202,7 +136,7 @@ void part_spray_smoke_and_sparks(float *center, int count, int mode)
                 FastVecScale((char *)vel, vel, 1.5f);
                 effect = part_spawn_ground_effect(pos, 60, g_ground_effect_kind_a, size * 0.35f, size, g_ground_effect_param, 0, sign, vel, 0);
                 if (effect)
-                    effect[9] = FloatToInt(4.0f) + 112;
+                    effect->draw_range = FloatToInt(4.0f) + 112;
                 effect = part_spawn_ground_effect(pos, 60, g_ground_effect_kind_b, size * 0.245f, size * 0.7f, g_ground_effect_param, 1, -sign, vel, 0);
             } else {
                 FastVecSub(a, g_camera_l11_position, pos);
@@ -210,7 +144,7 @@ void part_spray_smoke_and_sparks(float *center, int count, int mode)
                 FastVecAdd(vel, vel, a);
                 effect = part_spawn_ground_effect(pos, 40, g_ground_effect_kind_a, size * 2.05f, size, g_ground_effect_param, 0, sign, vel, 0);
                 if (effect)
-                    effect[9] = FloatToInt(4.0f) + 112;
+                    effect->draw_range = FloatToInt(4.0f) + 112;
                 effect = part_spawn_ground_effect(pos, 40, g_ground_effect_kind_b, size * 1.4350000619888306f, size * 0.7f, g_ground_effect_param, 1, -sign, vel, 0);
             }
         } else {
@@ -218,7 +152,7 @@ void part_spray_smoke_and_sparks(float *center, int count, int mode)
                 FastVecScale((char *)vel, vel, 1.5f);
                 effect = part_spawn_ground_effect(pos, 60, g_ground_effect_kind_a, size * 0.3f, size, g_ground_effect_param, 0, sign, vel, 0);
                 if (effect)
-                    effect[9] = FloatToInt(4.0f) + 112;
+                    effect->draw_range = FloatToInt(4.0f) + 112;
                 effect = part_spawn_ground_effect(pos, 60, g_ground_effect_kind_b, size * (0.3f * 0.7f), size * 0.7f, g_ground_effect_param, 1, -sign, vel, 0);
             } else {
                 FastVecSub(a, g_camera_l11_position, pos);
@@ -226,12 +160,12 @@ void part_spray_smoke_and_sparks(float *center, int count, int mode)
                 FastVecAdd(vel, vel, a);
                 effect = part_spawn_ground_effect(pos, 40, g_ground_effect_kind_a, size * 0.25f, size, g_ground_effect_param, 0, sign, vel, 0);
                 if (effect)
-                    effect[9] = FloatToInt(4.0f) + 112;
+                    effect->draw_range = FloatToInt(4.0f) + 112;
                 effect = part_spawn_ground_effect(pos, 40, g_ground_effect_kind_b, size * 0.175f, size * 0.7f, g_ground_effect_param, 1, -sign, vel, 0);
             }
         }
         if (effect)
-            effect[9] = FloatToInt(4.0f) + 112;
+            effect->draw_range = FloatToInt(4.0f) + 112;
     }
     for (j = 1; j >= 0; j--) {
         angle = math_random_float_range(-0.9599312f, -1.3962636f);
@@ -478,7 +412,6 @@ void drone_launcher_update_state(Moby *moby)
 }
 
 extern unsigned short g_joba_shot_lifetime __attribute__((sda));
-extern float fast_arc_tan(float a, float b);
 extern void func_002A0F48(char *p);
 
 /* Initialises a spawned object: clears its state flags, copies the two start vectors and the
@@ -486,7 +419,7 @@ extern void func_002A0F48(char *p);
 void joba_shot_init(Moby *moby, int owner, int controller, int goal_object, float gravity, float damage, void *start_pos,
                        float *velocity, int fade_time)
 {
-    char *vars = moby->pvars;
+    JobaShot2Vars *vars = moby->pvars;
 
     int flags_word;
 
@@ -497,24 +430,23 @@ void joba_shot_init(Moby *moby, int owner, int controller, int goal_object, floa
     moby->update_dist = 0xFF;
     moby->draw_dist = 0xFF;
     moby->state = 2;
-    *(int *)(vars + 0x15C) = owner;
+    *(int *)((char *)vars + 0x15C) = owner;
     *(int *)&moby->parent = controller;
     qcopy(moby->position, start_pos);
-    qcopy(vars + 0xC0, velocity);
-    *(unsigned short *)(vars + 0x16C) = g_joba_shot_lifetime;
-    *(int *)(vars + 0x150) = fade_time;
-    *(float *)(vars + 0x4C) = gravity;
-    *(unsigned short *)(vars + 0x16E) = 0;
+    qcopy(vars->move.velocity, velocity);
+    vars->lifetime = g_joba_shot_lifetime;
+    vars->duration = fade_time;
+    vars->move.gravity = gravity;
+    vars->bounces = 0;
     *(int *)moby->rot = 0;
     *(int *)&moby->rot[1] = 0;
     moby->rot[2] = fast_arc_tan(velocity[0], velocity[1]);
-    *(float *)(vars + 0x158) = damage;
+    vars->damage = damage;
     func_002A0F48(moby);
-    *(int *)(vars + 0x164) = goal_object;
+    *(int *)((char *)vars + 0x164) = goal_object;
     moby->glow_color = 0xFF84E643;
 }
 
 extern void part_l11_spawn_spark_ring(void *, int);
 extern float g_swirl_effect_scale __attribute__((sda));
 extern int g_swirl_effect_arg __attribute__((sda));
-extern int snd_play_from_class_bank(int, int, char *, int);

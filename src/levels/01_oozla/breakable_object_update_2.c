@@ -1,6 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 /* func_L01_0040F958, in a unit of its own: retail reaches its globals with
    assembler macro loads (-mno-split-addresses), $gp-relative where they sit in
@@ -16,18 +22,7 @@ extern float D_L01_001B1640_gp[] SDATA(D_L01_001B1640);
 extern float g_breakable_effect_offset_y_alt[] NOT_SDA;
 extern float g_breakable_offset_z[] NOT_SDA;
 
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
-extern void FastVecScale(void *, void *, float);
 extern void part_spawn_masked_debris(void *, int, float *, unsigned char, float, float, float, float);
-extern void vec_local_offset_to_world(void *, void *, float, float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void part_l01_spawn_spark_burst(float *, float *, int, int, int, float, float, float);
-extern void part_spawn_scaled_bolts(void *, int, float);
-extern int PlayMobySound(int, int, void *);
-extern int flag_set_first_pending(void *);
-extern int fast_dec_word_timer(int *);
-extern void DeleteMoby(void *);
 
 typedef struct { int blocked, timer; } DestructionState;
 

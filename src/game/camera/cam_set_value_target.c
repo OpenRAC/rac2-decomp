@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -23,9 +24,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
-extern f32 IntToFloat(s32);
 extern s8 g_active_camera[];
 
 /* Sets a camera value: snaps it to the target, or eases to it over a number of frames. */

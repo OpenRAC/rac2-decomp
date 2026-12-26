@@ -1,21 +1,18 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/particles.h"
+#include "game/text.h"
 
 extern int planet_screen_update(char *, int);
 extern char g_circle_menu_icon_data[];
-extern char *GetLocalizedString(int);
 extern void label_set_text(void *, void *);
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
 extern void prompt_bar_init(void *, void *, void *);
 extern void label_init(void *, void *, void *);
-extern void sprite_init(void *, void *, void *);
 extern void widget_set_scale(void *, float, float, float, float);
 extern void label_set_alignment(void *, int);
 extern unsigned int *widget_get_colors(void *);
-extern void icon_init(void *, void *, void *);
 extern void icon_set(void *, int, int);
-extern void sprite_set_image(void *, void *, int);
 extern int g_info_panel_prompt_ids[2] __attribute__((sda));
 extern UiState *g_ui;
 extern char g_info_panel_count_desc_header[], g_info_panel_count_desc_first[], g_info_panel_count_desc_second[], g_info_panel_count_desc_third[];

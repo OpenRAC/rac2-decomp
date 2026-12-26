@@ -2,6 +2,10 @@
    0.020000001f. */
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct OozlaGfxDrawVars {
@@ -16,16 +20,6 @@ typedef struct OozlaGfxDrawVars {
 
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct { Vec p[4]; int color[4]; float uv[4][2]; long gs[4]; } Quad;
-extern long GetEffectTextureDescriptor(int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern u32 gfx_pack_color_floats(float, float, float, float);
-extern float SplitFloatFraction(float *, float);
-extern float FastSin(float);
-extern float math_ease_out_quad(float);
-extern int FloatToInt(float);
-extern void draw_world_quad(void *, int, int);
 extern float g_ribbon_length __attribute__((sda));
 extern float g_ribbon_l01_segment_count __attribute__((sda));
 extern float g_ribbon_width __attribute__((sda));

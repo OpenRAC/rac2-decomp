@@ -1,9 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/vector.h"
-
-
-
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/audio.h"
 
 /* func_PAL_002CB5D0, the PAL copy of func_002CA790: the same C, where PAL adds a
    0x30-byte copy and two calls, tests field_1F4, and func_0027D330 takes 0xD. */
@@ -34,20 +33,9 @@ extern char g_menu_system[];
 extern char g_camera_eye_state[];
 extern float g_fov_tangent[];
 
-extern void gfx_select_packet_buffer_setup(void);
-extern void mem_copy_aligned(void *, void *, int);
-extern void UpdateViewContext(void);
-extern void gfx_build_view_matrices(void);
-extern void select_moby_context(int);
-extern void gfx_apply_display_config(void);
-extern void FadeToBlack(int);
-extern void snd_ContinueAllSoundsInGroup(int);
 extern int flag_is_word_set(void);
-extern void music_Unpause(void);
-extern int snd_Pump(void);
 extern s32 UpdateSoundVoices_pal(void);
 extern s16 snd_pump_music_and_disc_read_pal(int);
-extern void pad_clear_port_state(void);
 
 void restore_menu_display_state_pal(void)
 {
@@ -65,7 +53,7 @@ void restore_menu_display_state_pal(void)
     UpdateViewContext();
     gfx_build_view_matrices();
     select_moby_context(0);
-    gfx_apply_display_config();
+    gfx_update_fog();
     mode = menu->field_01C;
     menu->field_11C = 0;
     menu->field_114 = 0;

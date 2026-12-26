@@ -12,8 +12,6 @@
 
 
 extern char g_camera_l00_position[];
-extern WeaponRow g_weapon_l00_table[];
-extern u8 g_item_slot_to_record[];
 extern int g_hero_locked_flag MACRO_ADDR; /* set on a round world (assumed) */
 extern float g_hit_l00_sparks_size_min __attribute__((sda));
 extern float g_hit_l00_sparks_size_max __attribute__((sda));

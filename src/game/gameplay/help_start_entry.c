@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/weapon_row.h"
+#include "game/ui.h"
 
 /* func_002887B0: the switch only sets a flag (retail's jump table lands on one shared
  * a1 = 1), one call per arm is cross-jumped into retail's single call, and the per-class
@@ -34,7 +35,6 @@
  */
 
 
-
 typedef struct {
     int word00;
     unsigned char byte04;
@@ -49,13 +49,10 @@ typedef struct {
     unsigned char pad94[0x4C];
 } ClassRecord;
 
-extern WeaponRow g_weapon_table[];
 
-extern u8 g_item_slot_to_record[];
 
 extern int g_help_entry_state[];
 
-extern int menu_seek_chain_entry(int, int);
 
 /* Starts a help entry with the short or long variant depending on its id. Returns whether it started. */
 int help_start_entry(int helpId)

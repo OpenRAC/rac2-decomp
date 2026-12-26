@@ -8,6 +8,11 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 
 #define SPARK_COUNT 20
 
@@ -73,16 +78,9 @@ extern char g_camera_l00_position[];
 extern unsigned char *g_effect_param_pointer_b; /* a picture */
 extern u8 *g_part_tex_l00_by_type[]; /* the pictures of each PARTICLE_* type */
 
-extern int moby_is_in_special_class_range(Moby *moby);
-extern float *moby_get_private_value_0(Moby *moby);
-extern void set_moby_color(Moby *moby, int red, int green, int blue);
 /* The angle of a direction. */
 /* Divides a vector by a number. */
-extern void clamp_vector_length(void *out, void *vector, float divisor);
 /* Counts a timer down; not 0 when it has run out (assumed). */
-extern int fast_dec_word_timer(void *timer);
-extern void gfx_draw_billboard_quad(void *position, int texture, int color, int kind, float scale, float offset,
-                                    float angle);
 extern void *AllocateOwnedEffectParticle(BlastRecord *record, int kind, float unk_f12, float unk_f13, int position);
 extern void part_update_owned_effect(BlastRecord *record);
 extern void blast_draw_pieces(BlastRecord *record);
@@ -90,12 +88,6 @@ extern void blast_draw_pieces(BlastRecord *record);
 extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float size_factor_min, int spin_speed,
                                             void *velocity, float size_factor_max, float size, unsigned color,
                                             int carry);
-extern Particle *part_spawn_cloud(void *position, void *velocity, int life, int alpha, unsigned int rgb,
-                                  int spin_speed, float size, float size_step, float velocity_scale,
-                                  float up_speed, float carry);
-extern Particle *part_spawn_gravity_fade(void *position, void *velocity, int life, unsigned int color,
-                                         int spin_speed, int start_alpha, int end_alpha, float start_size,
-                                         float end_size, float gravity, int position_w);
 
 /* Makes a cloud of 20 grey puffs and 20 white glows that fly to the side where the camera is, with a flash in the
    middle when has_flash is 1. */
@@ -217,7 +209,7 @@ int moby_is_health_empty(Moby *moby)
     if (moby_is_in_special_class_range(moby) != 0) {
         return 0;
     }
-    health = moby_get_private_value_0(moby);
+    health = moby_get_target_info(moby);
     if (health == 0) {
         return 0;
     }

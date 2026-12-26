@@ -2,6 +2,10 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/world_quad.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw17Vars {
@@ -38,16 +42,6 @@ extern float g_texture_scroll_step;
 extern s32 g_ripple_grid_fade_start;
 extern s32 g_ripple_grid_duration;
 extern float ref_PAL_L06_004046D8_00 __attribute__((sda));
-extern float fast_vec_dist(void *,void *);
-extern void set_scale_matrix(void *,float);
-extern void euler_to_matrix(void *,void *);
-extern void multiply_matrix(void *,void *,void *);
-extern float IntToFloat(s32);
-extern s32 FloatToInt(float);
-extern u64 GetEffectTextureDescriptor(s32);
-extern u32 FastTweenColor(u32,u32,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void draw_world_quad(void *,void *,s32);
 
 /* Draws the scrolling mesh grid of a ripple-grid ribbon moby as textured quads, fading each column by age (PAL). */
 void gfx_draw_ripple_grid_pal(Moby *obj)

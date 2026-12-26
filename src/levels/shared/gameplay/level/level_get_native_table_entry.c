@@ -1,9 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef int s32;
-
-typedef unsigned int u32;
+#include "common.h"
 
 typedef struct { u32 items[5]; } NativeTable20;
 

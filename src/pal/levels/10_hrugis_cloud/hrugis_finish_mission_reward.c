@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/save.h"
+#include "game/hero.h"
+
 #include "pvars/hrugis_finish_mission_reward.h"
 #include "structs/moby.h"
 
@@ -20,14 +24,9 @@ extern s32 g_player_bolts;
 extern u8 g_extras_unlocked_flag;
 extern u32 g_pad_held_flags;
 extern s32 g_selected_mission_index __attribute__((sda));
-extern void snd_stop_voice(s32);
-extern s32 fast_dec_word_timer(void *);
-extern void FadeToBlack(s32);
 extern void level_store_value_pair_pal(s32, void *);
 extern s32 menu_draw_reward_panel_pal(void);
 extern void mission_store_completion_counts(void);
-extern int MemcardSave(s32, s32);
-extern void hero_set_state_value_c(s32);
 extern void hrugis_reset_mission_state(u8 *);
 extern int request_begin_slot(s32, s32, s32, s32, s32);
 

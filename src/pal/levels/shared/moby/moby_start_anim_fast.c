@@ -1,10 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+
 #include "structs/moby.h"
-extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 
 /* Positions A0 with four angles, then moves it kind six to kind two of length ten. */
 void moby_start_anim_fast_pal(Moby *moby) {

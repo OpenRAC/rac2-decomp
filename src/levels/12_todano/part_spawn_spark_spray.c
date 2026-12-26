@@ -1,7 +1,7 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
-extern int math_random_int_below(int);
-extern int FloatToInt(float);
+#include "vector_math.h"
 /* The qualified Notak particle family preserves these five GPR/four FP banks. */
 extern unsigned char *SpawnSpinningSparkParticle(void *,float,float,float,int,void *,float,unsigned int,int);
 
@@ -20,7 +20,8 @@ void part_l12_spawn_spark_spray(Moby *object,int positive)
     float velocity[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
     int rotation;
-    unsigned char *first,*particle;
+    unsigned char *first;
+    Particle *particle;
     velocity[0]=0.0f;
     velocity[2]=positive?0.5f:-0.5f;
     velocity[1]=0.0f;
@@ -54,11 +55,11 @@ void part_l12_spawn_spark_spray(Moby *object,int positive)
     }
     particle=SpawnSpinningSparkParticle(position,0.05f,1.0f,0.97f,16,velocity,210000.0f,0xDFFFFFFFu,0);
     if(particle) {
-        struct SparkPayloadPrefix *state=(struct SparkPayloadPrefix *)(particle+0x20);
+        struct SparkPayloadPrefix *state=(struct SparkPayloadPrefix *)(particle->data);
         int brightness=FloatToInt(4.0f);
-        *(unsigned short *)(particle+0xA)=5;
-        particle[9]=brightness+0x70;
-        particle[8]=math_random_int_below(255);
+        particle->timer=5;
+        particle->draw_range=brightness+0x70;
+        particle->spin=math_random_int_below(255);
         state->mode=2;
         state->alpha=0xDF;
         state->lifetime=first[0xA];

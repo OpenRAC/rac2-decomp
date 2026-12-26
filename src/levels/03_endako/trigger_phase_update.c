@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 extern char *g_moby_record_base[] __attribute__((sda));
 typedef struct {
@@ -12,10 +14,6 @@ extern u8 g_trigger_phase_flags[] __attribute__((sda));
 extern u8 g_moby_nibble_table[], g_moby_group_flags[];
 extern int g_current_map_index[] __attribute__((sda));
 extern int actor_is_in_states_two_to_four(void *);
-extern int IsPointInCuboid(void *, int);
-extern void moby_set_group_enabled(int, int);
-extern int moby_count_group_not_in_state(int, int);
-extern void moby_set_state(void *, int, int);
 typedef struct {
     int source, handle, active, first, second;
     int handles[4];
@@ -46,7 +44,7 @@ void trigger_phase_update(Moby *obj)
     case 1: {
         int triggered = 0;
         if (state->source != -1 && actor_is_in_states_two_to_four(g_moby_record_base[0]+state->source*256)) triggered = 1;
-        else if (state->handle != -1 && IsPointInCuboid(&g_hero.motion, state->handle)) triggered = 1;
+        else if (state->handle != -1 && IsPointInCuboid(g_hero.motion.pos, state->handle)) triggered = 1;
         else if (state->active != -1) triggered = moby_count_group_not_in_state(state->active, -1) == 0;
         if (triggered) moby_set_state(obj, 2, -1);
         break;

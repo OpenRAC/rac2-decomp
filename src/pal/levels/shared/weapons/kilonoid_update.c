@@ -90,7 +90,7 @@ void kilonoid_update_pal(Moby *object)
         state->hits = 0;
         state->unk_30 = 0;
         state->kilonoid_state = ((s32)(g_kilonoid_state_value) * 5 + 2) / 6;
-        *(VecQuad *)state->hero_position = *(VecQuad *)(&g_hero.motion);
+        *(VecQuad *)state->hero_position = *(VecQuad *)(g_hero.motion.pos);
         {
             unsigned char *current = g_sound_state + (signed char)state->sound_slot * 0x70;
             if (*(unsigned char **)(current+0x88) != object || !current[0x74]) {
@@ -119,10 +119,10 @@ void kilonoid_update_pal(Moby *object)
             }
         }
         displaced = 0;
-        if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP && ref_L00_003D4A20_03(state->hero_position, (&g_hero.motion))>400.0f) displaced = 1;
+        if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP && ref_L00_003D4A20_03(state->hero_position, (g_hero.motion.pos))>400.0f) displaced = 1;
         if (displaced) {
             if (g_current_map_index == 7 && g_hero.ground_moby && g_hero.ground_moby->oclass == 0x11d9) {
-                ref_L00_003D4A20_04(temp, (&g_hero.motion), state->hero_position);
+                ref_L00_003D4A20_04(temp, (g_hero.motion.pos), state->hero_position);
                 ref_L00_003D4A20_05(object->position, object->position, temp);
             } else {
                 ReleaseSound((signed char)state->sound_slot, object);
@@ -132,7 +132,7 @@ void kilonoid_update_pal(Moby *object)
                 goto destroy;
             }
         }
-        *(VecQuad *)state->hero_position = *(VecQuad *)(&g_hero.motion);
+        *(VecQuad *)state->hero_position = *(VecQuad *)(g_hero.motion.pos);
         if (state->fade_frames>17 && (object->anim_flags&MOBY_ANIM_ENDED)) {
             if (object->next_seq != 1) anim_start_blended_pal(object, 1, 0, ((s32)(ref_L00_003D4A20_07(7, 12)) * 5 + 2) / 6);
             object->anim_speed = ref_L00_003D4A20_08(0.95f, 1.05f);

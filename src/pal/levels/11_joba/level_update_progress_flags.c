@@ -1,9 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+
 #include "structs/moby.h"
-extern void moby_set_state(u8 *a0, u8 a1, s32 a2);
-extern int snd_play_from_global_bank(int a0, unsigned int a1, void *a2);
 extern void value_set_entry_by_index_pal(int a0, int a1);
 extern s32 g_arena_progress_level;
 extern s32 g_enemy_spawn_enabled __attribute__((sda));

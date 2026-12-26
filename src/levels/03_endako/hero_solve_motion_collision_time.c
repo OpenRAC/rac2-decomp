@@ -5,6 +5,15 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/ui.h"
+#include "game/render.h"
+#include "game/camera.h"
+#include "game/animation.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FlyingObjectVars {
@@ -17,49 +26,21 @@ typedef struct FlyingObjectVars {
 } FlyingObjectVars;
 
 extern unsigned char g_bouncing_weapon_index;
-extern void gravity_get_up_direction(void *, void *, int);
-extern void part_spawn_random_bubble(void *);
-extern void part_l00_spawn_impact_burst(void *, void *, void *);
 
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
-extern u8 g_item_slot_to_record[];
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_flying_model_id __attribute__((sda));
 extern int g_ripple_param_a __attribute__((sda)), g_ripple_param_b __attribute__((sda));
 extern Collision g_hero_ground_collision;
-extern WeaponRow g_item_l03_record_table[];
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void shop_trigger_current_state_effect(void *, void *);
-extern void vec_add_object_direction_scaled(void *, void *, float);
-extern void part_emit_sparkle(void *);
-extern void vec_set_length_xy(void *, void *, float);
-extern int GetCollHitMaterial(void);
+extern WeaponRow g_weapon_l03_table[];
 extern void RippleDisturb(int, int, int, float, float, float, float);
-extern void vec_clear_128(void *);
 extern char *moby_spawn_scaled_effect(void *, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_below(int);
-extern void *part_spawn_water_drop(void *, void *, int, int);
-extern void reflect_vector(void *, void *, void *);
-extern int fast_dec_word_timer(char *);
-extern void table_clear_entry_flag(int);
-extern void part_spawn_big_explosion(void *, void *, void *);
 
 
 /* func_L03_002CCB70 is in the sibling file L03_002CCB70-decider.c (its own profile). */
 
 
-extern void FastVecScale(void *, const void *, float);
-extern void FastVecAdd(void *, const void *, const void *);
-extern void FastVecSub(void *, const void *, const void *);
-extern void vec_scale_to_length(void *, const void *, float);
-extern void coll_push_vector_from_negative_axes(void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern float cam_get_view_space_angle(void *);
 extern float cam_get_view_space_height(void *);
 extern int math_solve_quadratic(float *, float *, float, float, float);
 extern char g_collision_direction[];
@@ -83,9 +64,6 @@ extern f32 g_object_scale SDATA(D_L03_001A9420);
 extern s32 g_object_timer SDATA(D_L03_001A9424);
 /* Four rows of three quadwords, filled from twelve joints of one object. */
 extern VecQuad g_joint_world_matrices[][3];
-extern void anim_start_startup_animations(void);
-extern void UpdateEquipmentPieces(void *);
-extern void math_store_angle_update_result(void *, void *, u32, u32, f32);
 extern void EmitScaledObjectParticles(void *);
 
 /* Solve the forward collision time for each of the resident movement modes. */
@@ -252,10 +230,6 @@ s32 level_count_active_entries(void)
 
 
 extern void *moby_get_vars_word_18(char *a0);
-extern float fast_arc_tan(float a, float b);
-extern float FastAddRotations(float a, float b);
-extern int FastDecTimer(short *p);
-extern int math_random_int_range(int a0, int a1);
 /* The callee's parameters are listed in the order the retail code sets the
    registers up in: int, int, float, int, float, float. */
 extern int moby_move_to_target_temp_limits(char *a0, char *a1, float f12, char *a2, float f13, float f14);
@@ -317,7 +291,7 @@ void flying_object_update_splash(Moby *obj) {
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
-        (&g_item_l03_record_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+        (&g_weapon_l03_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
     qcopy(&frame.packet.push, ctx);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
@@ -357,14 +331,15 @@ void flying_object_update_splash(Moby *obj) {
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Collision *collision = &g_hero_ground_collision;
-            char *hit, *model;
+            Moby *model;
+            Moby *hit;
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0x121) {
+                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer <= 0x121) {
                     reread = &g_hero_ground_collision;
                     model = reread->hit;
-                    if (*(int *)(model + 0x64) != g_flying_model_id || *(short *)(model + 0xAA) == 0x336) {
+                    if (((int)model->update) != g_flying_model_id || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
                         reflect_vector(&frame.velocity, ctx, &reread->normal);
@@ -387,7 +362,7 @@ void flying_object_update_splash(Moby *obj) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
     if (obj->command) {
-        table_clear_entry_flag(ctx->unk_1C);
+        effect_slot_free(ctx->unk_1C);
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
 }
@@ -401,7 +376,7 @@ void flying_object_update_bounce(Moby *obj) {
     } frame;
     FlyingObjectVars *ctx = obj->pvars;
     char *position = obj->position;
-    char *hit;
+    Moby *hit;
     Collision *collision;
 
     frame.velocity.q = 0;
@@ -418,7 +393,7 @@ void flying_object_update_bounce(Moby *obj) {
     if (ctx->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_item_l03_record_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_weapon_l03_table[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, ctx);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -432,11 +407,11 @@ void flying_object_update_bounce(Moby *obj) {
         hit = collision->hit;
         if (hit) {
             Collision *reread;
-            char *model;
-            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
+            Moby *model;
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
                 reread = &g_hero_ground_collision;
                 model = reread->hit;
-                if (*(int *)(model + 0x64) != g_flying_model_id || *(short *)(model + 0xAA) == 0x336) {
+                if (((int)model->update) != g_flying_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
                         void *source = &reread->point;
@@ -463,7 +438,7 @@ void flying_object_update_bounce(Moby *obj) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
     if (obj->command) {
-        table_clear_entry_flag(ctx->unk_1C);
+        effect_slot_free(ctx->unk_1C);
         if (ctx->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else

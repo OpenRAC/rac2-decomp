@@ -1,19 +1,20 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/render.h"
+
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
-extern PadState g_pad_state;
-extern u8 g_item_slot_to_record[];
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_focus_lock_flag;
 typedef struct MuseumCompletion { char pad[0x464]; unsigned char complete[0]; } MuseumCompletion;
 extern char g_museum_completion[];
-extern WeaponRow g_item_l30_material_table[];
+extern WeaponRow g_weapon_l30_table[];
 extern int g_hero_focus_frame_count;
 extern char *g_moby_l30_table;
 extern char D_L30_001B1FC0_gp[] SDATA(D_L30_001B1FC0), D_L30_001B1FD0_gp[] SDATA(D_L30_001B1FD0), D_L30_001B1FE0_gp[] SDATA(D_L30_001B1FE0);
@@ -24,21 +25,14 @@ extern int g_museum_effect_timer MACRO_ADDR, g_museum_effect_end_time MACRO_ADDR
 extern int g_track_slot_table[][4];
 extern char g_str_effect_settings[],g_str_effect_duration[],g_str_effect_limit[],g_str_track_id_a[],g_str_track_id_b[],g_str_track_id_c[],g_str_track_id_d[],g_str_track_id_e[],g_str_track_id_f[],g_str_track_id_g[],g_str_track_id_h[],g_str_track_id_i[],g_str_track_id_j[],g_str_track_id_k[],g_str_track_id_l[],g_str_track_id_m[],g_str_track_id_n[];
 extern void moby_set_state(char *,int,int), moby_set_flag_bit(char *,int);
-extern int flag_set_first_pending(char *);
 extern void museum_effect_object_spawn(char *),museum_effect_holder_update(char *),museum_effect_object_release(char *);
-extern int ForceClaimNotice(int,int,int);
-extern int load_is_class_cached(int);
 extern void LoadClassIntoFreeCacheSlot(int), hero_start_loader_state(int);
 extern s32 hero_l00_set_move_state_pal(int,int);
 extern void matrix_mul_vec3(void *,void *,void *),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
 extern float FastAddRotations(float,float),fast_arc_tan(float,float),vec_distance_xy(void *,void *);
-extern void hero_start_target_state(void *,int,float);
-extern int hero_get_target_state_kind(void);
 extern void set_hero_animation_pal(int,int,float),cam_set_value_target(int,int,float,float,float,float);
 extern void SetCamera5Pose(void *,void *,int,int,int),object_copy_vector_to_selected(void *),cam_set_state_rotation(void *);
-extern void vec_clamp_length(void *,float);
 extern void StepAngleTowardTarget(void *,int,float,float);
-extern float ApproachValue(float *,float,float);
 extern int request_begin_slot(int,int,char *,int,int);
 extern void set_identity_rotation_rows(void *),vec_clear_128(void *),euler_rotation_basis(void *,void *),cam_reset_entry(int);
 extern char *museum_tweak_menu_spawn(char *);
@@ -96,8 +90,8 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
     case 1:
         if (g_hero.ground_moby!=obj || g_hero_focus_frame_count<16 || !g_focus_lock_flag) break;
         ForceClaimNotice(12,0x1BC9,1);
-        if (!load_is_class_cached((&g_item_l30_material_table[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0])) {
-            LoadClassIntoFreeCacheSlot((&g_item_l30_material_table[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0]);
+        if (!load_is_class_cached((&g_weapon_l30_table[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0])) {
+            LoadClassIntoFreeCacheSlot((&g_weapon_l30_table[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0]);
             break;
         }
         if ((unsigned int)g_pad_state.pressed&PAD_TRIANGLE) {
@@ -122,14 +116,14 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
     case 3:
         if (flag_set_first_pending(obj)) {
             hero_l00_set_move_state_pal(HERO_STATE_STAND_STILL,0);set_hero_animation_pal(0x54,0,17.0f);
-            FastVecSub(vec,g_camera_l30_position,(&g_hero.motion));
+            FastVecSub(vec,g_camera_l30_position,(g_hero.motion.pos));
             matrix_mul_vec3(vec,vec,(g_hero.inv_rot_matrix));
             SetCamera5Pose(g_camera_l30_position,g_camera_l30_position,3,100,0);
             exhibit->fade=0;
         }
         matrix_mul_vec3(vec,D_L30_001B1FC0_gp,obj->rot_rows);
         FastVecAdd(vec,vec,obj->position);
-        FastVecSub((g_hero.motion.platform_delta),vec,(&g_hero.motion));
+        FastVecSub((g_hero.motion.platform_delta),vec,(g_hero.motion.pos));
         g_hero.motion.platform_delta[2]=0;
         vec_clamp_length((g_hero.motion.platform_delta),0.015000001f);
         StepAngleTowardTarget((&g_hero.motion.rot[2]),0,FastAddRotations(obj->rot[2],3.1415927f),0.020943955f);
@@ -137,10 +131,10 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
         if ((g_hero.anim_flags&2) && g_hero.moby->next_seq==0x54) set_hero_animation_pal(0x55,0,6.0f);
         if (g_hero.state.current!=HERO_STATE_STAND_STILL) moby_set_state(obj,1,-1);
         matrix_mul_vec3(pos,D_L30_001B1FD0_gp,((Hero *)&g_hero));
-        FastVecAdd(pos,pos,(&g_hero.motion));
+        FastVecAdd(pos,pos,(g_hero.motion.pos));
         qzero_nc(rot);
         matrix_mul_vec3(target,D_L30_001B1FE0_gp,((Hero *)&g_hero));
-        FastVecAdd(target,target,(&g_hero.motion));
+        FastVecAdd(target,target,(g_hero.motion.pos));
         rot[2]=fast_arc_tan(target[0]-pos[0],target[1]-pos[1]);
         rot[1]=-fast_arc_tan(vec_distance_xy(pos,target),target[2]-pos[2]);
         object_copy_vector_to_selected(pos);cam_set_state_rotation(rot);

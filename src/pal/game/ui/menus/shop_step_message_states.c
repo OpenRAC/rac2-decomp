@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/ui.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -25,21 +27,17 @@
  */
 /* func_PAL_002FBEB4, the PAL copy of func_002FAE68: the same C, where each string pointer passed to
  * func_002F88D8 becomes a func_00288FB8(id) lookup (ids 0x1B72, 0x1B70, 0x1B71, 0x1B6F). */
-#include "common.h"
 #include "structs/memcard.h"
 
 /* The resident table already holds the retail label addresses. The unused
  * label list keeps each C branch available; it is not read by the program. */
 extern void *g_shop_message_state_labels[];
 
-extern char *GetLocalizedString(s32 id);
-extern void shop_set_message_text(s8 *a);
 extern void shop_mark_bought_special_items_owned(void);
 
 typedef struct A { s8 pad[0x38]; s32 st; } A;
 
 extern A g_vendor_menu_state;
-extern MemoryCardState g_memcard_state;
 extern s32 g_special_items_bought_flags;
 
 void shop_step_message_states_pal(void) {

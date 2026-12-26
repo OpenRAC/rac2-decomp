@@ -1,8 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 /* func_PAL_L06_00407488, the PAL copy of func_L06_00403710: the same C at 50 Hz, with its frame
    counts, turn rates and speeds rescaled and the two waits passed through the PAL scale, one
    written out in each arm. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -10,26 +14,10 @@ extern char *g_path_list[];
 extern s32 g_current_map_index;
 extern float g_lift_path_offset __attribute__((sda));
 extern float g_hero_lift_angle NOT_SDA;
-extern s32 FloatToInt(float);
-extern void DeleteMoby(void *);
-extern s32 math_random_int_below(s32);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
-extern float fast_arc_tan(float, float);
 extern float math_approach_target_with_direction_mode(float *, float, float, float, float, float *, s32);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern s32 fast_dec_word_timer(s32 *);
-extern float math_fabs(float);
-extern s32 IsPointInCuboid(void *, s32);
-extern float FastAddRotations(float,float);
-extern void euler_rotation_basis(void *,void *);
-extern s32 PlayMobySound(s32,s32,void *);
 extern void part_spawn_splash_burst_pal(void *,void *);
 extern void hero_reset_position_and_direction_pal(void *,void *,s32,s32);
-extern s32 point_in_path_xy(void *,void *,s32);
-extern s32 flag_set_first_pending(void *);
 extern void hero_record_play_counters_pal(void);
 typedef struct {
     char p0[0x48];
@@ -97,7 +85,7 @@ void hero_l06_lift_update_pal(Moby *obj)
         break;
     case 2:
         fast_dec_word_timer(&data->wait);
-        if (math_fabs(g_hero.water_surface_z-data->homeZ)<0.8f && g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !IsPointInCuboid(&g_hero.motion,data->range)) {
+        if (math_fabs(g_hero.water_surface_z-data->homeZ)<0.8f && g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !IsPointInCuboid(g_hero.motion.pos,data->range)) {
             if (data->wait == 0) {
                 *(float *)((u8 *)obj + 0xF4) = -1.5533431768417358f;
                 obj->rot[2] = FastAddRotations(g_hero_lift_angle,1.5707964897155762f);
@@ -113,11 +101,11 @@ void hero_l06_lift_update_pal(Moby *obj)
                 qcopy(step,g_hero.motion.pos);
                 step[2] = g_hero.water_surface_z;
                 part_spawn_splash_burst_pal(obj,step);
-                hero_reset_position_and_direction_pal(&g_hero.motion,g_hero.motion.rot,111,0);
+                hero_reset_position_and_direction_pal(g_hero.motion.pos,g_hero.motion.rot,111,0);
                 g_hero.hide_hero = 1;
             }
         } else if (g_hero.state.current!=HERO_STATE_WATER_JUMP) {
-            if (point_in_path_xy(&g_hero.motion,g_path_list[data->path]+0x10,*(s32 *)((u8 *)(g_path_list[data->path]) + 0))) data->wait=((s32)(data->insideWait) * 5 + 2) / 6;
+            if (point_in_path_xy(g_hero.motion.pos,g_path_list[data->path]+0x10,*(s32 *)((u8 *)(g_path_list[data->path]) + 0))) data->wait=((s32)(data->insideWait) * 5 + 2) / 6;
             else data->wait=((s32)(data->outsideWait) * 5 + 2) / 6;
         }
         break;

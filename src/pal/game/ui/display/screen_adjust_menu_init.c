@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/audio.h"
+#include "game/ui.h"
 
 extern void *pool_alloc_cell (s32, s32);
 extern void *ui_use_cell (s32, s32);
@@ -42,12 +44,7 @@ void progressive_scan_screen_init_pal (UiToggleScreen *menu, UiPool *owner)
 }
 
 extern void prompt_bar_update_pal(void *);
-extern void prompt_bar_set_position(void *, float, float);
-extern void widget_set_position(void *, float, float, float, float);
-extern int snd_play_from_global_bank(int, int, void *);
-extern void snd_SetPlaybackMode(int);
 extern void bar_set_value(void *, int);
-extern void snd_set_default_group_volumes(void);
 extern unsigned char g_subtitles_option[] __attribute__((sda));
 extern struct { int w0, w1, w2; } g_pad_menu_flags;
 extern float g_sound_screen_offset_a __attribute__((sda));

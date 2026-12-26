@@ -1,14 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/electric_orb.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/render.h"
 
-extern void DeleteMoby(char *);
-extern int fast_dec_word_timer(void *);
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
 extern int FastTweenColor(float, int, int);
 extern float IntToFloat(int);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void electric_orb_draw_pal(char *);
 extern int g_electric_orb_spin_rate __attribute__((sda));
 extern int g_electric_orb_color_a __attribute__((sda));

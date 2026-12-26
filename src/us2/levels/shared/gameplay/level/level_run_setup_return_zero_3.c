@@ -1,8 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 
 extern void SetupGifPaging(int a);
-extern void DoGifPaging(void);
 extern void module_l00_call_handler_15(void);
 
 /* Sets up GIF paging, runs one level module handler, finishes paging and returns zero. */

@@ -2,6 +2,12 @@
 #include "pvars/spinning_effect2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 extern char g_spawn_point[];
 extern float g_pickup_pull_distance;
@@ -12,21 +18,7 @@ extern float g_spin_effect_offset_a __attribute__((sda));
 extern float g_spin_effect_offset_b __attribute__((sda));
 extern int g_spin_effect_spark_count __attribute__((sda));
 extern char *g_spin_effect_target_moby __attribute__((sda));
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void vec_negate_and_forward(void *, void *, int);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void set_identity_rotation_rows(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void arena_push_point_out(void *, float);
-extern void DeleteMoby(void *);
-extern int snd_start_in_slot(int, int, int);
-extern int flag_set_first_pending(void *);
-extern int math_random_int_below(int);
 extern int CollLine(void *, void *, int, int, int);
-extern float fast_vec_dist(void *, void *);
 extern void part_emit_spark_burst_alt(void *, void *, int, int);
 
 /* Per-frame update for moby class 3645: spins and shrinks the effect, keeps it near the player or its owner, sprays particles, and removes it when its timer runs out. */

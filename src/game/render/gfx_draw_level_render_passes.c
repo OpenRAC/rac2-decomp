@@ -1,19 +1,18 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 extern int g_vram_cursor __attribute__((sda));
 extern int g_vram_frame_base;
 extern unsigned char *g_dma_packet_cursor __attribute__((nosda));
 extern char g_level_render_pass_packet[];
 
-extern void VU1_addGSregister(unsigned int reg, unsigned long long value);
-extern void FlushCache(int);
 extern void func_002F1010(void);
 extern void gfx_run_level_render_step(void);
 extern void func_002F35B0(void);
 extern void func_002F1E88(void);
 extern void func_002F2A38(void);
-extern void FastMemCopy(void *, void *, int);
 
 /* Starts the display list for the level, moves the resident chain cursor and
    appends the 0x20-byte packet at D_001ACA60. */

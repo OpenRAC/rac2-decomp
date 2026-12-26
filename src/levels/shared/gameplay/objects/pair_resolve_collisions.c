@@ -1,13 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 extern float g_pair_game_collision_radius __attribute__((sda));
-extern void FastVecSub(void *,void *,void *);
 extern float FastVecLength(void *),FastVecDot(void *,void *);
 extern void FastVecScale(void *,void *,float),reflect_vector(void *,void *,void *);
 extern void pair_game_wrap_coordinates(float *,float *);
-extern void *moby_get_hit(void *,unsigned int,int);
 extern void part_l00_spawn_explosion_particles(void *,void *);
 typedef struct {
     unsigned char *actors[2];

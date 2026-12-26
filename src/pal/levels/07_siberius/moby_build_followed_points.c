@@ -1,6 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 extern int g_current_map_index;
 typedef struct {
     double x;
@@ -25,17 +26,12 @@ typedef struct {
 } L07Mat;
 extern L07Mat g_followed_points_matrix;
 extern int g_followed_point_vec __attribute__((sda));
-extern void vec_fast_to_int_helper(void *src, Vec2 *dst);
-extern void quaternion_to_rotation_basis(Vec2 *src, Vec2 *dst);
-extern void matrix_mul_vec3(Vec2 *out, Vec2 *in, Vec2 *rotation);
-extern void FastVecScale(Vec2 *out, Vec2 *in, f32 scale);
-extern void FastVecAdd(Vec2 *out, Vec2 *in, Vec2 *add);
 
 /* Places four marker points around the level object, scaled and turned to match the object it follows. */
 void moby_build_followed_points_pal(void) {
     Vec2 rotation[3];
     Vec2 quat[3];
-    void *followed_obj;
+    Moby *followed_obj;
     int slot_index;
     f32 scale;
     L07Mat *points_matrix;
@@ -65,9 +61,9 @@ void moby_build_followed_points_pal(void) {
             point = points_matrix->m;
             base_point = (Vec2 *)&g_followed_point_vec;
 
-            vec_fast_to_int_helper((u8 *)((Moby *)followed_obj)->cur_frame_data + 0x10, quat);
+            vec_fast_to_int_helper((u8 *)followed_obj->cur_frame_data + 0x10, quat);
             quaternion_to_rotation_basis(quat, rotation);
-            scale = ((Moby *)followed_obj)->scale / (((Moby *)followed_obj)->pclass)->scale;
+            scale = followed_obj->scale / (followed_obj->pclass)->scale;
 
             for (i = 0; i < 4; i++) {
                 matrix_mul_vec3(point, base_point, rotation);

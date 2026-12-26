@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 typedef union { int quad __attribute__((mode(TI))); struct { float x, y, z, w; } f; } HopVector;
 typedef struct {
     HopVector field_0;
@@ -91,21 +92,11 @@ extern void cam_set_view_space_vector_length(float, void *, void *);
 extern void cam_offset_point_by_side_direction(void *, void *, float);
 extern void hero_steer_heading(float, float, float, int);
 extern void hero_approach_velocity_pal(float);
-extern float FastVecDot(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
 extern void cam_set_view_space_height(float, void *, void *);
-extern float FastDiffRots(float, float);
 extern float math_approach_with_velocity(float *, float *, int, float, float, float, float);
-extern float fast_subtract_rotations(float, float);
 extern void hero_start_pose_offset(float, float, float);
 extern float cam_get_view_space_vector_length(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern unsigned char g_hero_l03_state_block[];
-extern float ApproachValue(float *, float, float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Per-state airborne steering of the player: velocity, facing and speed targets. */
 void hero_update_hop_velocity_pal(void) {

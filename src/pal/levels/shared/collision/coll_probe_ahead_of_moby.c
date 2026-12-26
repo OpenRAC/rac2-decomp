@@ -1,9 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
-extern float FastCos(float);
-extern float FastSin(float);
 extern int moby_move_toward_target_pal(char *,char *,float *,float *,float);
 
 /* Looks at a point 100 units in front of an object and passes it on (PAL). */

@@ -1,7 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
 /* func_PAL_L00_003A6238, the PAL copy of func_L00_003A2C60: the same C, where 60 frames become 50,
  * 1/60 becomes 0.020000001f and both particles scale brightness by 1.44f. */
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
@@ -14,16 +15,7 @@ extern float g_spark_l00_up_speed_min __attribute__((sda));
 extern float g_spark_l00_up_speed_max __attribute__((sda));
 extern float g_spark_l00_size_min __attribute__((sda));
 extern float g_spark_l00_size_max __attribute__((sda));
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void vec_clear_128(VecQuad *);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
-extern int FloatToInt(float);
 
 /* Spray paired particles perpendicular to the viewing direction. */
 void part_l00_spawn_spark_spray_pal(void *position, int count, float brightness)
@@ -43,7 +35,7 @@ void part_l00_spawn_spark_spray_pal(void *position, int count, float brightness)
     }
     if (count > 0) {
         do {
-            char *particle;
+            Particle *particle;
             float angle;
             float size = math_random_float_range(g_spark_l00_size_min, g_spark_l00_size_max);
             int spin = math_random_int_below(2);
@@ -57,11 +49,11 @@ void part_l00_spawn_spark_spray_pal(void *position, int count, float brightness)
             particle = part_spawn_ground_effect(position, 50, size * 0.1f, size,
                                      0x7F7F2020, 0, spin, velocity, brightness * 1.44f, 1);
             if (particle)
-                *(unsigned char *)(particle + 9) = FloatToInt(4.0f) + 0x70;
+                particle->draw_range = FloatToInt(4.0f) + 0x70;
             particle = part_spawn_ground_effect(position, 50, size * 0.07f, size * 0.7f,
                                      0x7FFF4040, 1, -spin, velocity, brightness * 1.44f, 1);
             if (particle)
-                *(unsigned char *)(particle + 9) = FloatToInt(4.0f) + 0x70;
+                particle->draw_range = FloatToInt(4.0f) + 0x70;
         } while (--count);
     }
 }

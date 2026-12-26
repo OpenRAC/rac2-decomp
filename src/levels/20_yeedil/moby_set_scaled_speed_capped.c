@@ -4,6 +4,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/electric_orb.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/particles.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilMobySet2Vars {
@@ -43,18 +49,11 @@ void moby_set_scaled_speed_capped(Moby *moby) {
    cross-jumping merges after scheduling; with one shared label instead,
    the argument moves of case 5's func_0032DA58 call come out in another
    order. */
-extern void moby_set_state(char *, int, int);
 extern void object_life_timer_update(char *);
 extern void trooper_aim_at_target(char *);
-extern s32 flag_set_first_pending(char *);
-extern void anim_start_blended(char *, s32, s32, s32);
-extern void moby_transform_joint_point(char *, s32, char *);
 extern void vec_scale_to_length(char *, char *, float);
 extern char *projectile_l09_spawn(char *, char *, char *, s32, s32, float, float, float, float);
 extern void FastVecSub(char *, void *, char *);
-extern char *part_spawn_blast_effect_moby(char *, char *, char *, float);
-extern void SetDeathBits(char *, s32, s32);
-extern void DeleteMoby(char *);
 
 extern int g_hero_vehicle_mode;
 extern int g_level_l20_progress_stage __attribute__((nosda));
@@ -186,12 +185,10 @@ end:
    $gp. Each branch makes its own func_00283D38 call; cross-jumping
    merges the two identical call tails, which puts the 0.5f add in the
    jal delay slot as in the retail. */
-extern int fast_dec_word_timer(void *);
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
 extern int FastTweenColor(float, int, int);
 extern float IntToFloat(int);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void electric_orb_draw(char *);
 
 extern int g_electric_orb_spin_rate __attribute__((sda));
@@ -240,9 +237,6 @@ void electric_orb_update(Moby *moby) {
    checkpoint's when the mission byte is 0xFF, or its group bit is clear in D_L20_001B2DE0
    and set in the level's D_0019B2E8 row. */
 
-extern int moby_count_group_not_in_state(int, int);
-extern int IsPointInCuboid(void *, int);
-extern void moby_set_group_enabled(int, int);
 
 extern u8 g_moby_group_flags[] __attribute__((nosda));
 extern u8 g_collectable_group_flags[] __attribute__((nosda));

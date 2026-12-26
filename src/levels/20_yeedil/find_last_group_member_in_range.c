@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FindLastGroupMemberInRangeVars {
@@ -13,7 +14,6 @@ typedef struct FindLastGroupMemberInRangeVars {
 extern char *g_group_l20_id_lists[];
 extern int g_group_count;
 extern char *g_group_l20_member_table;
-extern float vec_distance_xy(void *, void *);
 
 /* Walks the id lists that arg0's state names for arg1's class (0xD0F: two lists,
    0x119E/0x12EF: one) and returns the last moby, not flagged at +0x34 bit 0, for which
@@ -51,13 +51,13 @@ char *FindLastGroupMemberInRange(Moby *moby, Moby *owner) {
              (group_ids[i] & 0xFF) != 0xFF && g_group_count >= group_ids[i] && record != 0 &&
              (*(s16 *)(record - 1) >= 0 || record == (u16 *)g_group_l20_id_lists[group_ids[i]]);
              record++) {
-            char *member = g_group_l20_member_table + ((*record & 0x7FFF) << 8);
+            Moby *member = g_group_l20_member_table + ((*record & 0x7FFF) << 8);
 
             if (member == 0) {
                 break;
             }
-            if (!(*(u16 *)(member + 0x34) & 1)) {
-                if (vec_distance_xy(member + 0x10, moby->position) < range) {
+            if (!(member->flags & 1)) {
+                if (vec_distance_xy(member->position, moby->position) < range) {
                     best = member;
                 }
             }

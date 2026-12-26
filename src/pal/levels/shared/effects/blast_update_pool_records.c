@@ -5,6 +5,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 typedef struct {
     Vec4f position, direction;
@@ -15,17 +17,6 @@ typedef struct {
     char *owner;
 } Effect;
 extern Effect *g_blast_l00_pool_2 MACRO_ADDR;
-extern void vec_clear_128(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int FastTweenColor(int, int, float);
-extern float math_square(float);
-extern float math_ease_out_quad(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastAddRotations(float, float);
-extern int math_random_int_range(int, int);
-extern int fast_dec_word_timer(void *);
 
 /* Ages the blast pool records that belong to one owner: it moves and fades them, and frees each one when its time runs out (PAL: 50 Hz counts). */
 void blast_update_pool_records_pal(char *owner)

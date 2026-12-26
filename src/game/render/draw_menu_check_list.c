@@ -1,9 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 /* Menu list page: draws a title, then one text row per entry of the scratchpad list. The selected
  * row is highlighted and scrolled into view; a check box beside each row shows its mask bit.
  * `limit` is one local for both the text's x and the top bound: being set twice sends it to
  * global-alloc, which is what gives the local scroll value $v0 and leaves it $v1. */
-#include "common.h"
 
 typedef struct { u16 top, bottom, left, right, x, y, width, height, line, flags, extra0, extra1; } TextBox;
 typedef struct {
@@ -17,16 +20,6 @@ extern int g_pause_menu_busy_flag __attribute__((sda));
 extern int g_menu_flag_b __attribute__((sda));
 extern int g_map_overlay_state[];
 extern void SetupGifPaging(int);
-extern int menu_list_active_entries(int *, int *, int *, int);
-extern void VU1_addGSregister(unsigned int, unsigned long);
-extern char *GetLocalizedString(int);
-extern void text_draw_small(int, int, long, signed char *, int);
-extern void *memset(void *, int, unsigned int);
-extern void gfx_draw_rounded_box(int, int, int, int, int, int);
-extern void gfx_disable_screen_flag(void);
-extern void gfx_enable_screen_flag(void);
-extern void DoGifPaging(void);
-extern void text_draw_window_medium(TextBox *, int, signed char *, int);
 extern void DrawMenuCheckBox(int, int, int);
 
 /* Draws a titled list of the active entries, each with a check box showing its bit in the mask;

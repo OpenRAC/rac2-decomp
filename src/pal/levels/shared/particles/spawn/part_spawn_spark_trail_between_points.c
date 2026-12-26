@@ -1,27 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_PAL_L00_004098C0, the PAL copy of func_L00_00404ED8: the same C, with the
    per-frame float rates and the puff's life range at 50 Hz, and the particle's
    life scaled as it is passed. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-
-extern float math_random_float_range(float lo, float hi);
-extern float math_random_signed_float_range(float a, float b);
-extern int math_random_int_range(int lo, int hi);
-extern void FastVecSub(void *out, void *a, void *b);
-extern void FastVecAdd(void *out, void *a, void *b);
-extern void vec_scale_to_length(void *out, void *a, float scale);
-
-extern float FastVecLength(void *v);
-extern float IntToFloat(int n);
-extern int FloatToInt(float f);
 extern int func_001163B0(void);
-extern int math_random_int_below(int n);
-extern void FastVecScale(void *out, void *v, float scale);
-extern void vec_add_random_offset(void *v, float f);
 extern char *part_spawn_cloud_pal(void *pos, void *vel, int life, int alpha, unsigned int colour, int n,
                            float a, float b, float c, float d, float e);
 extern char *part_spawn_spark_pal(void *pos, void *vel, unsigned int colour, int a, int life, int b, int c,

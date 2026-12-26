@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+
 typedef struct {
     u8 p0[0x18];
     s32 f18;
@@ -21,7 +21,6 @@ extern SelectTable g_copy_setup_data;
 extern s32 g_disc_table_handles[];
 extern unsigned long g_tex_draw_packets[3];
 extern s32 g_tex_block_reloc_state __attribute__((sda));
-extern void gfx_wait_for_dma_status_bits(s32);
 extern s32 load_read_disc_with_pause_pal(s32, s32, s32);
 extern void tex_relocate_block(s32, s32, void *, s32);
 

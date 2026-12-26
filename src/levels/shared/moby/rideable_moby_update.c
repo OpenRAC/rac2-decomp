@@ -14,10 +14,18 @@
  *   sched1's order, which decides local-alloc's FP registers in this long block (calls do not end it).
  */
 #include "common.h"
+#include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
 
 typedef union { VecQuad q; f32 f[4]; } RideVector __attribute__((aligned(16)));
 /* The initializer writes through +0x20; consumers also transport +0x24.
@@ -99,56 +107,16 @@ typedef struct {
     RideVector rot;
 } RideMoby;
 
-extern s32 fast_dec_byte_timer(void *);
-extern void *moby_get_hit(void *, u32, s32);
-extern void gfx_start_color_fade(void *, void *);
-extern void gfx_update_color_fade(void *, void *);
 extern f32 func_002A0558(void *, void *);
-extern s32 TryClaimNotice(s32, s32, s32);
-extern s32 hero_l08_set_move_state(s32, s32);
-extern void set_hero_animation(int, int, f32);
 extern int FastDecTimer(void *);
-extern int fast_dec_word_timer(void *);
-extern int math_random_int_below(int);
 extern void moby_mark_nearby_creatures_active(char *);
 extern void hero_read_aim_input_values(f32 *, f32 *, f32 *, f32 *, f32 *, f32 *);
-extern f32 FastVecLength(void *);
-extern f32 FastAddRotations(f32, f32);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
-extern f32 math_fabs(f32);
-extern f32 IntegerPower(s32, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern f32 coll_probe_ground_height_below(void *, int, f32);
-extern int GetCollHitMaterial(void);
-extern f32 fast_subtract_rotations(f32, f32);
-extern void FastVecScale(void *, void *, f32);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecCross(void *, void *, void *);
-extern void mat_get_euler_angles(void *, void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void make_hit_descriptor(f32, void *, void *, s32, void *);
-extern void FastVecSub(void *, void *, void *);
-extern s32 coll_process_triangles(void *, f32);
-extern s32 coll_test_point(void *, s32, void *, f32);
-extern f32 FastVecDot(void *, void *);
 extern void part_emit_disk_particles(void *, void *, s32, f32, f32, f32, f32, f32, f32);
 extern s32 coll_process_hit(f32, void *, s32, void *, void *);
-extern void DeleteMoby(void *);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern f32 IntToFloat(s32);
-extern s32 FloatToInt(f32);
 extern void *part_spawn_attached_effect(void *, void *);
-extern void moby_store_position_private(void *, void *);
-extern void gfx_add_draw_callback_third(void *, void *);
-extern f32 fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
 extern void UpdateAttachedChildObjects(void *);
-extern void moby_scale_owner_words_by_angles(void *, void *, void *, f32, f32, f32);
 
-extern PadState g_pad_state;
 extern s32 g_current_map_index MACRO_ADDR;
 extern s32 g_cutscene_l08_active_flag __attribute__((sda));
 extern f32 g_hover_speed_gain __attribute__((sda));
@@ -255,7 +223,7 @@ void RideableMobyUpdate(RideMoby *moby)
     f32 thrust;
     s32 mounting;
     RideVars *vars;
-    u8 *hit;
+    Impact *hit;
     u8 *attacker;
 
     vars = (RideVars *)moby->pvars;
@@ -265,7 +233,7 @@ void RideableMobyUpdate(RideMoby *moby)
     if (moby->state != 0) {
         moby->pos.f[2] = vars->base_z;
         hit = moby_get_hit(moby, 1, 0);
-        if (hit != 0 && (attacker = *(u8 **)(hit + 0x20)) != 0) {
+        if (hit != 0 && (attacker = hit->source) != 0) {
             s16 kind = *(s16 *)(attacker + 0xAA);
             if (kind != 0x85C && kind != 0x942 && kind != 0xFFF) {
                 if (attacker != vars->last_attacker || vars->hit_cooldown == 0) {
@@ -273,12 +241,12 @@ void RideableMobyUpdate(RideMoby *moby)
                     vars->x98 = 0xD2;
                     vars->x99 = 0xD2;
                     gfx_start_color_fade(moby, (u8 *)vars + 0x90);
-                    vars->health -= *(f32 *)(hit + 0x2C);
+                    vars->health -= hit->damage;
                     g_hero.ship_hp = vars->health;
                     if (vars->health <= 0.0f) {
                         moby->state = 5;
                     }
-                    vars->last_attacker = *(u8 **)(hit + 0x20);
+                    vars->last_attacker = hit->source;
                     vars->hit_cooldown = g_hover_byte_param;
                 }
             }
@@ -660,7 +628,7 @@ void RideableMobyUpdate(RideMoby *moby)
         vars->bob_offset = FastSin(vars->bob_phase) * g_hover_sway_scale * vars->engine_power;
         moby->pos.f[2] += vars->bob_offset * vars->engine_power;
         t = vars->engine_power * 0.000290888245f;
-        moby_scale_owner_words_by_angles(moby, (u8 *)vars + 0x50, (u8 *)vars + 0x54, g_hover_tilt_degrees * 0.017453294f,
+        moby_wobble(moby, (u8 *)vars + 0x50, (u8 *)vars + 0x54, g_hover_tilt_degrees * 0.017453294f,
             g_hover_tilt_rate_x * t, g_hover_tilt_rate_y * t);
     }
     moby->rot.f[2] = vars->heading;
@@ -713,14 +681,14 @@ void RideableMobyUpdate(RideMoby *moby)
                 if (vars->target_marker == 0) {
                     vars->target_marker = part_spawn_attached_effect(moby, vars->target + 0x10);
                 } else {
-                    moby_store_position_private(vars->target_marker, vars->target + 0x10);
+                    moby_store_position_in_pvars(vars->target_marker, vars->target + 0x10);
                 }
             } else if (vars->target_marker != 0) {
                 DeleteMoby(vars->target_marker);
                 vars->target_marker = 0;
             }
         }
-        moby_transform_joint_to_world(moby, g_hover_joint_index, &g_hero.motion);
+        moby_transform_joint_to_world(moby, g_hover_joint_index, g_hero.motion.pos);
         g_hero.motion.pos[2] += g_hover_hero_z_offset;
         *(VecQuad *)g_hero.motion.rot = moby->rot.q;
         gfx_add_draw_callback_third(hud_draw_health_gauge, moby);

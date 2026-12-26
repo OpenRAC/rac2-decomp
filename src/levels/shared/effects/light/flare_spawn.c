@@ -3,18 +3,15 @@
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/collision.h"
 
 typedef union { VecQuad bits; float f[4]; } __attribute__((aligned(16))) BeamVector;
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct { float vertices[4][4]; unsigned int colors[4]; float uv[4][2]; u64 registers[4]; } __attribute__((aligned(16))) BeamQuad;
 
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern float fast_vec_dist(void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastArcSin(float);
 extern void SpawnBurstEffects(char *, char *);
 extern char g_camera_l00_state[];
 typedef struct SpawnState {
@@ -27,7 +24,6 @@ typedef struct SpawnState {
 } SpawnState;
 
 
-#include "include_asm.h"
 
 extern int func_00282978_5(char *handle);
 
@@ -91,9 +87,6 @@ extern void func_00282CF0_9(char *local, char *first, char *second);
 
 extern void func_00282CC0_15(char *target, char *first, char *local);
 
-extern void gravity_get_up_direction(char *a0, void *a1, int a2);
-
-extern void FastVecScale(void *a0, void *a1, float f12);
 
 extern void lightning_arcs_update_owned(char *a0);
 
@@ -113,8 +106,6 @@ extern char g_tracked_target_records[];
 /* func_L00_0040B098 is defined in L00_0040B098.c. */
 
 /* func_L00_0040B2C0 is defined in L00_0040B2C0-flags-g8.c. */
-
-
 
 
 /* func_L00_0040BA30 is defined in L00_0040BA30-g8.c. */
@@ -213,7 +204,6 @@ void flare_update(Moby *object)
 /* func_L00_00410178 is defined in L00_00410178.c. */
 
 
-
 /* func_L00_00410690 is defined in L00_00410690-g64.c. */
 
 /* Reads the halfword at +0x1A of the object's node and grades it: 4 at or above 90, 3 above 60,
@@ -269,7 +259,6 @@ void target_apply_slot_color(ObjectView *slot)
 }
 
 
-
 /* func_L00_004115E8 is defined in L00_004096B0-g8.c. */
 
 /* Walks the thirty records of the level's block and, for every record whose +0x18 pointer is
@@ -303,14 +292,8 @@ void tracked_target_offsets_update(char *moby)
 
 
 extern char g_tumbling_piece_records[];
-extern char *moby_get_private_value_0(char *);
-extern float FastAddRotations(float, float);
 extern float FastCos(float), FastSin(float), IntToFloat(int);
-extern void FastVecAdd(void *, void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern int fast_dec_word_timer(void *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void QueueMobyImpact(void *, void *);
 extern void part_emit_spark_particle_pairs(void *, int, int);
 /* Moves each of this object's 48 flying pieces toward its target. When a piece arrives it hits the target with damage and sparks, and the piece is freed. */
 void tumbling_pieces_update(Moby *moby)
@@ -326,7 +309,7 @@ void tumbling_pieces_update(Moby *moby)
         current_pos = record + 0x20;
         qcopy(current_pos, record + 0x40);
         if (*(char **)(record + 0xb4)) {
-            link_data = moby_get_private_value_0(*(char **)(record + 0xb4));
+            link_data = moby_get_target_info(*(char **)(record + 0xb4));
             if (link_data) {
                 gravity_get_up_direction(*(char **)(record + 0xb4) + 0x10, offset_vec, 1);
                 FastVecScale(offset_vec, offset_vec, *(float *)(link_data + 0x10));
@@ -357,7 +340,7 @@ void tumbling_pieces_update(Moby *moby)
         *(float *)(record + 0x18) = -FastSin(*(float *)(record + 0x8C)) * *(float *)(record + 0xA4);
         qcopy(record + 0x30, record + 0x50);
         if (*(char **)(record + 0xb0)) {
-            link_data = moby_get_private_value_0(*(char **)(record + 0xb0));
+            link_data = moby_get_target_info(*(char **)(record + 0xb0));
             if (link_data) {
                 gravity_get_up_direction(*(char **)(record + 0xb0) + 0x10, offset_vec, 1);
                 FastVecScale(offset_vec, offset_vec, *(float *)(link_data + 0x10));

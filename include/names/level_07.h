@@ -306,7 +306,7 @@
 #define g_level_unused_bytes_b                  D_L07_0025C274
 #define g_hero_state_info_table                 D_L07_0025DD90
 #define g_hero_height_table                     D_L07_0025DF20
-#define g_weapon_record_table                   D_L07_002628A0
+#define g_weapon_l07_table                      D_L07_002628A0
 #define g_followed_points_matrix                D_L07_0027E8C0
 #define g_level_select_payload                  D_L07_00287380
 #define g_level_select_source_entries           D_L07_0028B8E0

@@ -1,4 +1,7 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 typedef struct {
     float matrix[16];
@@ -13,15 +16,6 @@ typedef struct {
 } CameraPrefix;
 extern CameraPrefix g_active_camera;
 extern void gfx_init_large_quad_packet(char *);
-extern u64 GetEffectTextureDescriptor(int);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(const void *, const void *);
-extern float math_random_angle(void);
-extern void euler_to_matrix(void *, const void *);
-extern void FastVecSub(void *, const void *, const void *);
-extern void vec_scale_to_length(void *, const void *, float);
-extern void FastVecScale(void *, const void *, float);
-extern void draw_world_quad(const void *, const void *, int);
 
 typedef char WorldQuadExtent[(sizeof(WorldQuad) == 0x90) ? 1 : -1];
 

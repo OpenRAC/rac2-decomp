@@ -1,15 +1,10 @@
 #include "common.h"
 #include "pvars/timed_child_effects.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
-extern void euler_rotation_basis(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern int FastTweenColor(int, int, float);
-extern void moby_set_light_color(void *, int);
-extern void vec_unpack_from_word(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 extern void func_002A10E8(void *);
 
 /* Scales the first child by the timer, then places the other three relative to it from their

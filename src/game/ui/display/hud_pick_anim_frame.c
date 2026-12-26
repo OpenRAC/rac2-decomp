@@ -2,13 +2,8 @@
  * The frame number and the result are one variable (retail keeps both in $s0), and the
  * ping-pong reflection and the re-arm time keep their sums in separate statements, so
  * fold does not reassociate them: retail adds the 2 and the 10 first. */
-#include "include_asm.h"
-#include "names.h"
-#include "names.h"
-
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef int s32;
+#include "common.h"
+#include "vector_math.h"
 
 typedef struct HudElementEntry {
     u16 f0;
@@ -28,7 +23,6 @@ typedef struct HudElementAnim {
 
 extern HudElementEntry *g_hud_element_table __attribute__((sda));
 extern s32 g_game_time __attribute__((sda));
-extern s32 math_random_int_below(s32);
 
 /* Picks the frame of an animation record: clamp, loop, ping-pong or one-shot. */
 s32 hud_pick_anim_frame(HudElementAnim *anim) {

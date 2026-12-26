@@ -1,20 +1,17 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/particles.h"
+#include "game/text.h"
+#include "game/gameplay.h"
 
-extern void sprite_set_frame(void *, float);
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[];
 extern UiState *g_ui[] __attribute__((sda));
-extern void sprite_init(void *, void *, void *);
 extern int *widget_get_colors(void *);
-extern void sprite_set_image(void *, void *, int);
 extern void option_list_init(void *, void *);
 extern char g_menu_widget_desc_third[], g_menu_frame_desc[], g_menu_small_icon_desc[];
 extern int g_small_list_menu_data __attribute__((sda));
-extern void icon_init(void *, void *, void *);
 extern void icon_set(void *, int, int);
-extern void *memset(void *, int, int);
 extern void option_list_set_selected(void *, int);
 extern void widget_set_scale(void *, float, float, float, float);
 

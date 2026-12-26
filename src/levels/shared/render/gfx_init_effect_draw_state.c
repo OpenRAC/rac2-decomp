@@ -1,10 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
 
-extern void gfx_resident_table_reset(void);
 extern void gfx_update_all_view_transforms(void);
-extern void gfx_link_packet_chain(void);
-extern void VU1_addGSregister(unsigned int reg, unsigned long value);
 
 /* per level: the pointer handed to the first setter and the $gp slot it lands in */
 extern int g_sky_heights_active __attribute__((sda));

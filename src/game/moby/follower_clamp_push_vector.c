@@ -1,21 +1,19 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
 
 /* func_002EE988 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
 
-extern char *moby_get_motion_data(unsigned char *owner);
 extern unsigned int scene_get_state_word(void);
-extern void FastVecSub(void *a0, void *a1, void *a2);
-extern float FastVecLength(char *a0);
-extern void FastVecScale(char *a0, char *a1, float f);
 extern void func_00282F20_10(VecQuad *, char *, float);
 extern void func_00282CC0_26(char *, VecQuad *, char *);
 extern int CollLine(char *a0, char *a1, int mode, char *self, int flag);
-extern int coll_test_point(char *a0, int mode, char *self, float scale);
 extern VecQuad g_coll_hit_position;
 extern VecQuad g_coll_hit_point;
 extern char *g_follower_tuning_table __attribute__((sda));

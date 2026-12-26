@@ -1,7 +1,6 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
 
 extern u8 *g_heightmap_data MACRO_ADDR;
 extern f32 g_heightmap_origin[] __attribute__((sda));
@@ -11,9 +10,6 @@ extern f32 g_heightmap_height_scale MACRO_ADDR;
 extern s32 g_heightmap_cache_key MACRO_ADDR;
 extern s32 g_map_mode;
 
-extern void FastVecSub(void *, void *, void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 
 /* Looks up the terrain height under a position from a height map, giving a large default when the position is off the map. */
 float coll_get_heightmap_height(VecQuad *position) {

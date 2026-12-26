@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
+
 #include "structs/ui_us2.h"
 extern UiState *g_ui;
 extern int g_screen_width;
@@ -10,16 +12,8 @@ extern int g_extras_page_unlocked[] SDATA(D_001ABA08);
 extern short g_extras_page_text_ids[] MACRO_ADDR;
 extern float g_menu_alpha_scale;
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
-extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern char *GetLocalizedString(int);
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
-extern int text_draw_centered_medium(int, int, unsigned long, char *, int);
 extern int func_001157AC(char *);
-extern int text_measure_width_medium(char *, int);
-extern void menu_draw_scroll_arrows_and_frame(void);
-extern void menu_draw_text_highlight_frame(int, unsigned int);
 
 /* Draws the extras page list with five rows around the cursor, locked pages as question text. */
 int movies_page_draw_us2(void)

@@ -1,18 +1,22 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/swamp_monster_arm.h"
 #include "pvars/swamp_monster_eye.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/ui.h"
+#include "game/animation.h"
+#include "game/save.h"
+#include "game/camera.h"
+#include "game/text.h"
 
 /* Quadword copies and clears, the spelling that reaches lq/sq. */
 
-extern int fast_dec_word_timer(void *a0);
-
-extern int FastDecTimer(void *a0);
-
-extern void DeleteMoby(void *a0);
 
 extern u32 g_hit_l01_result[];
 
@@ -23,7 +27,6 @@ extern s32 func_3120A8(void *a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5,
 
 extern s32 func_355780(u32 a0, u32 a1, void *a2);
 
-extern void moby_set_state(void *a0, s32 a1, s32 a2);
 extern u8 *D_L01_001B255C_sda[] __attribute__((sda));
 extern u8 *g_path_l01_table[];
 
@@ -41,19 +44,7 @@ extern int g_hero_l01_control_mode __attribute__((sda));
 extern int g_cutscene_flag __attribute__((sda));
 extern float g_hero_l01_reach_timer_b __attribute__((sda));
 extern u32 g_frame_counter __attribute__((sda));
-extern float FastAddRotations(float, float);
-extern int IsPointInCuboid(void *, int);
-extern int req_push_queue(void *, int);
-extern s32 req_launch_queued(void *);
 extern void part_spawn_sparkles_and_glow_rings(void *);
-extern int game_is_either_mode_two(void);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
-extern void help_unlock_entry(int);
-extern int moby_handle_request_slot_state(int);
-extern void value_set_entry_by_index(int, int);
-extern int MemcardSave(int, int);
-extern void cam_lock_entry(int);
-extern int subtitle_request_voice_line(int, int);
 
 /* func_L01_003CAFE0 is in L01_003CAFE0-ctx-g16.c. */
 
@@ -109,9 +100,6 @@ void swamp_monster_test_attack_segment_hits_hero(u8 *moby, u32 segment_start, u3
     *sound_flag = 1;
 }
 
-extern void script_queue_keyed_request(s32 a0, s32 a1);
-extern void anim_start_blended(void *a0, s32 a1, s32 a2, s32 a3);
-extern s32 math_closest_point_on_polygon_edge(void *a0, void *a1, void *a2, s32 a3);
 
 /* While the owner's kind (+0x95) is 6, serves the two entities whose ids lie at +0xA0 and +0xA4. */
 /* Shares health between this body and its two linked parts. When it runs out, both play their death moves. */
@@ -119,7 +107,7 @@ s32 swamp_monster_sync_linked_parts_health(Moby *moby)
 {
     SwampMonsterEyeVars *vars;
     Moby *part;
-    u8 *part_vars;
+    SwampMonsterArmVars *part_vars;
     s32 *part_ids;
     s32 i;
     u8 *path_table;
@@ -134,36 +122,33 @@ s32 swamp_monster_sync_linked_parts_health(Moby *moby)
             continue;
         part = D_L01_001B255C_sda[0] + (part_ids[i] << 8);
         part_vars = part->pvars;
-        if (moby->behavior == 4 && *(s32 *)(part_vars + 0x74) == 1)
+        if (moby->behavior == 4 && part_vars->aim.found == 1)
             script_queue_keyed_request(vars->request_key_D0, vars->request_D8);
         if (part->behavior == 8)
             continue;
-        shared_value = *(s32 *)(part_vars + 0xC0);
+        shared_value = part_vars->rest_delay;
         if (shared_value < vars->has_goal)
             shared_value = vars->has_goal;
         vars->has_goal = shared_value;
-        *(s32 *)(part_vars + 0xC0) = shared_value;
+        part_vars->rest_delay = shared_value;
         if (vars->info.health <= 0.0f) {
             if (moby->next_seq != 5)
                 anim_start_blended(moby, 5, 0, 10);
             vars->info.health = 0.0f;
-            *(f32 *)(part_vars + 0x20) = 0.0f;
+            part_vars->info.health = 0.0f;
             if (part->next_seq != 4 && part->seq != 4)
                 anim_start_blended(part, 4, 0, 10);
             part->behavior = 8;
             moby_set_state(moby, 0, 6);
         }
-        qcopy(vars->target_position, part_vars + 0x60);
+        qcopy(vars->target_position, &part_vars->aim);
         path_table = g_path_l01_table[vars->area_path];
-        math_closest_point_on_polygon_edge(vars->goal, part_vars + 0x60, path_table + 0x10, *(s32 *)path_table);
+        math_closest_point_on_polygon_edge(vars->goal, &part_vars->aim, path_table + 0x10, *(s32 *)path_table);
     }
     return vars->has_goal;
 }
 
 /* Sends the timer string and steps the 0x2E/0x28/0x2A state fields of the owner. */
-extern s32 FloatToInt(f32 a0);
-extern float path_l01_compute_segment_lengths(void *a0);
-extern void anim_start_immediate(void *a0, s32 a1, s32 a2);
 
 /* Seeds the state block (random timers, the saved position, its mode bytes), lets the table
    entry it names inherit the object's float at +0x18, then starts either the flagged (0xAC)
@@ -224,13 +209,6 @@ void swamp_monster_release_timers(Moby *moby)
 extern s32 g_swamp_monster_thresholds[] __attribute__((sda));
 extern u16 *g_group_list_table[];
 
-extern void *moby_get_hit(void *, s32, s32);
-extern f32 moby_update_aim_target_strength(void *, void *);
-extern u8 *moby_get_private_value_0(u8 *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern f32 IntToFloat(s32);
-extern void hud_start_overlay(s32, s32, f32);
 
 /* While the owner's kind (+0x95) is 5 or 6 and its timer (+0x20) is positive, finds the entity
    func_002A9640 names (only when the state's halfword at +0x26 is below 1) and its distance
@@ -248,7 +226,7 @@ void swamp_monster_apply_damage(Moby *moby)
     SwampMonsterEyeVars *state = moby->pvars;
     u8 *attacker;
     u8 *hit_source;
-    u8 *group_member;
+    Moby *group_member;
     u8 *hit_record;
     u16 *member_list;
     f32 damage;
@@ -273,7 +251,7 @@ void swamp_monster_apply_damage(Moby *moby)
                     group_member = D_L01_001B255C_sda[0] + ((*member_list & 0x7FFF) << 8);
                     if (group_member == 0)
                         break;
-                    hit_record = moby_get_private_value_0(group_member);
+                    hit_record = moby_get_target_info(group_member);
                     if (hit_record != 0) {
                         *(u16 *)(hit_record + 6) = hit_duration;
                         *(f32 *)hit_record = *(f32 *)hit_record - damage;
@@ -281,7 +259,7 @@ void swamp_monster_apply_damage(Moby *moby)
                         *(s32 *)(hit_record + 0x18) = (s32)state->info.attacker;
                         *(u16 *)(hit_record + 0x1C) = *(u16 *)&state->info.attack_time;
                     }
-                    group_member[0xA8] = 0xFF;
+                    group_member->hit_slot = 0xFF;
                 }
             } else {
                 state->info.health = state->info.health - damage;
@@ -349,7 +327,7 @@ void cutscene_trigger_update(Moby *moby)
         break;
     case 1:
         moby->rot[2] = FastAddRotations(moby->rot[2], 0.078539826f);
-        if (IsPointInCuboid(&g_hero.motion, *(int *)(vars + 4))) {
+        if (IsPointInCuboid(g_hero.motion.pos, *(int *)(vars + 4))) {
             vars = g_cutscene_vars;
             if (req_push_queue(vars, 0x26)) {
                 req_launch_queued(vars);
@@ -374,7 +352,7 @@ void cutscene_trigger_update(Moby *moby)
         hero_reset_position_and_direction(anchor + 0x30, anchor + 0x70, 0x6F, 1);
         help_unlock_entry(0x24);
         moby_handle_request_slot_state(0x24);
-        value_set_entry_by_index(0x1225, -1);
+        msg_box_show_short_text_id(0x1225, -1);
         MemcardSave(0, -1);
         if (*(int *)(vars + 0xC) != -1) {
             vars = *(u8 **)(g_moby_l01_table + (*(int *)(vars + 0xC) << 8) + 0x68);

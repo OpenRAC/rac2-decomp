@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,7 +23,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/moby.h"
 
 extern s8 g_cam_mode_table[];
@@ -32,7 +32,6 @@ extern s32 target_seeker_update(void *);
 extern s32 cam_moby_update_colliding(void *);
 extern s32 stub_return_one_a(void *);
 extern s32 stub_return_one_b(void *);
-extern s32 FastDecTimer(void *);
 extern s32 g_game_time;
 
 /* Updates one camera object each frame; returns 1 when it should be removed (for example when it leaves the world). */

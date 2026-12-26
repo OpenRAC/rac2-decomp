@@ -1,8 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_PAL_L14_0042C988, the PAL copy of func_L14_004272D8: the same C, where the particle count
    n gets the 50 Hz scale. Built with -g: the line label before the div.s gives retail's two nops. */
-#include "include_asm.h"
-#include "common.h"
 
 extern f32 g_spark_side_float_params[2] __attribute__((sda));
 extern s32 g_spark_side_color_params[2] __attribute__((sda));
@@ -10,14 +9,6 @@ extern s32 g_spark_side_count_ranges[4] __attribute__((sda));
 extern f32 g_spark_spawn_chance __attribute__((sda));
 extern f32 g_spark_side_offsets[2][4] __attribute__((sda));
 
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float IntToFloat(int);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 
 /* Spawns a burst of sparks from a random side of the object (PAL: particle count scaled for

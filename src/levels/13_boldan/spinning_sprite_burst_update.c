@@ -2,20 +2,18 @@
 #include "pvars/spinning_sprite_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/particles.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 
 extern float g_default_l13_effect_vector;
 
-extern void moby_set_state(char *, s32, s32);
-extern void *moby_get_hit(char *, s32, s32);
 extern void *part_spawn_object_following_effect(void *, char *, s32, s32, float, float, s32, s32, s32, s32);
-extern int PlayMobySound(s32, s32, char *);
-extern void part_spawn_scaled_bolts(char *, s32, float);
 extern char *SpawnExplosion(void *, s32, s32, s32, float, float, s32, s32, s32, s32, s32, s32, s32, s32);
-extern float FastAddRotations(float, float);
-extern void euler_rotation_basis(void *, void *);
 extern void part_spawn_masked_debris(char *, s32, float *, float, float, float, float, s32);
-extern void DeleteMoby(char *);
 
 /* Three-state effect object: arms its emitter, waits for the trigger, then spins a burst of four sprites and retires. */
 void spinning_sprite_burst_update(Moby *obj)

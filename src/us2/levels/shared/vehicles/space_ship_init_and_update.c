@@ -1,9 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
-extern PadState g_pad_state;
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
 typedef struct Sub_15D0 {
     char pad0[0x8];
     signed char f8;
@@ -158,18 +159,12 @@ extern char g_ship_pickup_table[], g_camera_l22_position[];
 extern char g_ship_init_params_template[] MACRO_ADDR;
 extern char *g_ship_slot_array_start, *g_ship_slot_array_end;
 extern void anim_choose_next(void *);
-extern void cam_reset_entry(void *);
 extern void func_001163A0(unsigned int);
-extern void FastVecSub(void *,void *,void *);
-extern float FastVecLength(void *);
-extern int math_random_int_below(int);
 extern void lane_build_connection_masks(void *),pickup_spawn_initial(char *);
 extern char *CreateMoby(int);
-extern void set_identity_rotation_rows(void *);
 extern void level_store_value_pair_us2(void *,void *);
 extern int level_call_helper_return_true(void);
 extern int DrawSpaceCombatHud(void);
-extern float fast_vec_dist(void *,void *);
 extern void moby_update_ground_check(void *),func_002A0F48(void *);
 extern void gravity_get_up_direction(void *,void *,int), vec_negate_and_forward(void *,void *,int);
 extern int moby_apply_damage_to_object(void *,void *,int);

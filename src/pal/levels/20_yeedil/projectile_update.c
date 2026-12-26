@@ -1,19 +1,18 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/moby.h"
+
 #include "pvars/projectile4850.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void FastVecAdd(char *, char *, char *);
 extern void make_hit_descriptor(char *, int, int, void *, float);
 extern int CollLine(void *, void *, int, int, void *);
-extern int fast_dec_word_timer(void *);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern void gfx_add_draw_callback_third(void *, int);
 extern void EmitJitteredParticleTrail_pal(char *);
 extern void part_l20_spawn_spark_burst_pal(char *, int, int);
 extern void gfx_draw_projectile_trail(void);
-extern void DeleteMoby(int);
 extern char g_spark_position[];
 
 /* Flies a shot forward each frame, checks what it hits, and on a hit makes sparks and removes the shot. (PAL version) */

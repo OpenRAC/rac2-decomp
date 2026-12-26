@@ -1,15 +1,10 @@
-#include "names.h"
+#include "common.h"
 /* func_US2_L02_003FF768, the USA v2.00 copy of func_L02_003FE1B0: the same C. */
 
-typedef unsigned char u8;
 
-typedef unsigned short u16;
 
-typedef unsigned int u32;
 
-typedef short s16;
 
-typedef int s32;
 
 extern char *g_moby_l02_pool __attribute__((sda));
 

@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GrelbinPartEmitVars {
@@ -8,12 +11,7 @@ typedef struct GrelbinPartEmitVars {
     /* 0x22C */ f32 unk_22C;
 } GrelbinPartEmitVars;
 
-extern void moby_transform_joint_point(void *, int, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void gfx_draw_billboard_quad(void *, float, float, float, int, int, int);
-extern void part_spawn_random_direction_effect(void *, float, float);
-extern float math_random_angle(void);
 extern int g_beam_glow_alpha __attribute__((sda));
 extern int g_beam_l19_glow_color __attribute__((sda));
 extern float g_beam_l19_glow_size __attribute__((sda));

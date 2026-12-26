@@ -1,7 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
 
 extern int g_menu_input_flags;
 extern int g_menu_input_flags;
@@ -23,10 +23,8 @@ int level_l00_menu_input_update_pal(void) {
 }
 
 
-#include "common.h"
 extern void SetupGifPaging(long);
 extern void level_l00_call_module_handler_pal(void);
-extern void DoGifPaging(void);
 
 /* Brackets a level module handler call with GIF paging setup and flush, then returns zero. */
 int level_l00_paging_call_handler_pal(void)

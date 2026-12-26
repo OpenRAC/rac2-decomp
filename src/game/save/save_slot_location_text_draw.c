@@ -1,20 +1,17 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/memcard.h"
+#include "game/text.h"
+#include "game/gameplay.h"
 
 /* The save-info slots at D_001393E0, as in func_0029B0B0 (0029AE78.c): the entries start at 0x30.
  * The other fields' roles are unknown. D_00258D70 holds two ints per entry. */
 
 
-extern MemoryCardState g_memcard_state;
 extern MenuSystem g_menu_system;
 extern int g_menu_text_id_table[];
 extern int g_save_location_line_height __attribute__((sda));
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
-extern char *GetLocalizedString(int);
-extern char *text_format_location_name(char *, int);
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
 
 /* Menu line for the current slot: prints its name (and the follow-up line)
    while the menu is in its listing state. */

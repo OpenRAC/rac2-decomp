@@ -1,5 +1,8 @@
 /* func_00306318 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
 #include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/moby.h"
 
 typedef int EffectWord __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } EffectVector __attribute__((aligned(16)));
@@ -10,23 +13,12 @@ typedef struct {
     unsigned long primitive, texture, mode, registers;
 } EffectPacket;
 typedef struct { u8 prefix[0x140]; EffectVector position; } EffectCameraView;
-extern unsigned long GetEffectTextureDescriptor(int);
-extern float math_random_float_range(float, float);
 extern int func_001163B0(void);
 extern void gfx_init_effect_packet(char *);
 extern void gfx_init_effect_packet_2(char *);
 extern void gfx_draw_facing_glow_small(void *, float *);
 extern void gfx_draw_facing_glow(void *, float *);
 extern void gfx_draw_facing_glow_2(void *, float *);
-extern void moby_transform_joint_to_world(char *, int, char *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, void *, int);
 #define EFFECT_COPY(destination, source) (*(EffectWord *)(destination) = *(EffectWord *)(source))
 
 extern EffectCameraView g_ribbon_beam_camera_view;

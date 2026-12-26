@@ -1,15 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
-typedef unsigned char u8;
-
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern int FloatToInt(float);
-extern int FastTweenColor(int, int, float);
-extern float math_random_float_range(float, float);
 extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 extern int g_spark_burst_colors_a[2] __attribute__((sda));
 extern int g_spark_burst_colors_b[2] __attribute__((sda));

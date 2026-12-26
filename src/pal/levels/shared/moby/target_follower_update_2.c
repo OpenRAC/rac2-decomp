@@ -1,7 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 /* func_PAL_L08_0043B2AC, the PAL copy of func_L08_004356B8: the same C, where both
    `vars+0x18` steps become `D_L08_001B1F90 * 1.2f` and 0.00029088825f becomes 0.0003490659f. */
-#include "common.h"
 #include "pvars/target_follower.h"
 #include "structs/moby.h"
 
@@ -11,16 +13,7 @@ extern float g_follower_scale_step __attribute__((sda)), g_follower_float_param_
 extern u8 g_follower_moby_flag __attribute__((sda));
 extern float g_hud_l08_bar_threshold[] __attribute__((sda));
 extern float g_hero_l08_matrix[];
-extern void DeleteMoby(void *);
-extern float vec_distance_xy(void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void UpdateNearestTarget(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
 
 /* Interpolates an object between two points and turns it toward its target. */
 void target_l08_follower_update_pal(Moby *moby)

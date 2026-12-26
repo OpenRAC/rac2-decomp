@@ -1,10 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "vector_math.h"
 /* func_US2_L03_003C8620 (656 bytes, Endako): the USA v2.00 copy of func_L03_003C7018
  * (src/levels/03_endako/menu_draw_two_line_panel.c), the two-line menu panel: the same code, only
  * its addresses and its four text ids (v2.00 numbers its text differently) differ. Same C
  * and unit flags (config/cflags.txt); label_y/label_y2 are the dead-test helpers allowed by
  * owner ruling (7 November 2026). */
-#include "common.h"
 
 struct MenuCoordinate { float x, y; };
 extern unsigned char *g_menu_data_base __attribute__((sda));
@@ -18,12 +19,8 @@ extern int g_screen_l03_mode __attribute__((sda));
 extern float g_screen_l03_scale __attribute__((sda));
 extern char g_str_panel_label_format[], g_str_menu_label_format[];
 extern unsigned char g_panel_line_flag[] __attribute__((sda));
-extern void *image_table_find(unsigned char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, char *, ...);
-extern int FloatToInt(float);
-extern int text_draw_centered_medium(int, int, unsigned long, unsigned char *, int);
 extern void sub_object_get_value_first(char *);
 extern void sub_object_get_value_second(char *);
 

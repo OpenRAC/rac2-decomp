@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern char g_gadget_position[] __attribute__((sda));
@@ -16,9 +16,7 @@ extern float g_museum_gadget_fx_fade __attribute__((sda));
 extern int g_museum_gadget_fx_count __attribute__((sda));
 extern int g_museum_gadget_fx_life __attribute__((sda));
 extern char g_museum_gadget_muzzle_offset[16] __attribute__((sda)), g_museum_gadget_effect_vec[16] __attribute__((sda));
-extern void moby_set_state(void *,int,int);
 extern int cam_moby_update_pal(void *);
-extern void *moby_get_hit(void *,int,int);
 extern void vec_clear_128(void *),set_vector_unit_z(void *),FastVecSub(void *,void *,void *),FastVecCross(void *,void *,void *),matrix_mul_vec3(void *,void *,void *),FastVecAdd(void *,void *,void *),euler_rotation_basis(void *,void *);
 extern void vec_set_length_xy(void *,void *,float),vec_scale_to_length(void *,void *,float);
 extern float FastSin(float),FastCos(float);

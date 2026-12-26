@@ -1,19 +1,12 @@
-#include "names.h"
-/* func_PAL_L00_003EC0E0, the PAL copy of func_L00_003E7E40: the same C, where wrap *(const int *)(info + 8) (((int)({e}) * 5 + 2) / 6); lit 10 becomes 8; rewrap func_002A7820(D_L00_001B0690_gp, D_L00_001B0694). */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+/* func_PAL_L00_003EC0E0, the PAL copy of func_L00_003E7E40: the same C, where wrap *(const int *)(info + 8) (((int)({e}) * 5 + 2) / 6); lit 10 becomes 8; rewrap func_002A7820(D_L00_001B0690_gp, D_L00_001B0694). */
 #include "structs/vector.h"
 
 typedef float TrailVector[4] __attribute__((aligned(16)));
-extern char *moby_get_private_value_4(u8 *);
 extern int coll_scatter_points_in_shapes(float, char *, int, Vec4f *, int);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
-extern u32 FastTweenColor(u32, u32, float);
-extern int math_random_int_range(int, int);
-extern void *part_spawn_trail(void *, float *, float *, int, int, int, int, int, int);
 extern float D_L00_001B0660_gp SDATA(D_L00_001B0660);
 extern int D_L00_001B0664_gp SDATA(D_L00_001B0664);
 extern float D_L00_001B0668_gp SDATA(D_L00_001B0668);
@@ -46,7 +39,7 @@ void part_spawn_model_trails_pal(unsigned char *object, const unsigned char *inf
     float angle, speed, size;
     u32 original;
     int count, i, color, end_color, duration;
-    model = (const unsigned char *)moby_get_private_value_4(object);
+    model = (const unsigned char *)moby_get_hit_reaction(object);
     if (model == 0)
         return;
     count = coll_scatter_points_in_shapes(D_L00_001B0660_gp, (char *)object, 32, points, model[0x19]);

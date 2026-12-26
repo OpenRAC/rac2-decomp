@@ -1,17 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 typedef struct Vec3 { f32 x; f32 y; f32 z; } Vec3;
 typedef struct Vec4 { f32 x; f32 y; f32 z; f32 w; } Vec4;
 extern void *cam_moby_create_pal(void *, s32, s16, s32, void *, void *, void *, s32, f32, f32);
-extern void FastVecAdd(Vec3 *, Vec3 *, Vec4 *);
-extern void vec_scale_to_length(Vec4 *, void *, f32);
-extern void matrix_mul_vec3(Vec3 *, Vec3 *, void *);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
-extern f32 math_random_float_range(f32, f32);
-extern f32 math_random_angle(void);
 extern void part_update_fading_debris_pal(void);
 extern s32 g_ground_check_inhibit;
 

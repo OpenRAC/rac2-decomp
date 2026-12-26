@@ -1,21 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 /* func_PAL_L03_00424858, the PAL copy of func_L03_0041F410: the same C, where 0.016666668f becomes
  * 0.020000001f and the first random value is scaled to 50 Hz. The scale's extra insns keep loop.c from
  * hoisting 210000.0f on its own, so the loop's constants are locals, in retail's preheader order. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern float fast_vec_dist(void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern int math_random_int_range(int, int);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern void vec_random_direction(void *, float, float);
-extern void lerp_vector(void *, void *, void *, float);
-extern u8 *part_spawn_cloud(void *, void *, int, int, int, int, float, float, float, float, float);
-extern int math_random_int_below(int);
-extern u8 *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 extern int g_laser_beam_particle_loops __attribute__((sda));
 extern int g_laser_beam_particle_count __attribute__((sda));
 extern int g_laser_beam_particle_color __attribute__((sda));
@@ -67,9 +59,9 @@ void laser_bot_emit_beam_particles_pal(Moby *moby, Vec4 *from, Vec4 *to, int ena
             lerp_vector(&aux, from, to, life + (float)j * step);
             aux.f[2] += 0.02f;
             {
-                u8 *particle = part_spawn_trail(&aux, &velocity, &point, 0x40000000, 0x10000000, 5,
+                Particle *particle = part_spawn_trail(&aux, &velocity, &point, 0x40000000, 0x10000000, 5,
                                     g_laser_beam_type_range, D_L03_001B1C60_1[1], -1);
-                if (particle) particle[1] = 1;
+                if (particle) particle->shape = 1;
             }
         }
     }

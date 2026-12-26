@@ -1,8 +1,7 @@
-#include "names.h"
+#include "common.h"
 /* func_PAL_L07_003FD168, the PAL copy of func_L07_003F8908: the same C, where the two delays
  * each arm stores take PAL's 50 Hz scale. Those stores use struct members: as a fixed scalar
  * cannot alias a member, the scheduler moves each arm's second load above its first store. */
-#include "common.h"
 #include "structs/moby.h"
 
 extern s32 ref_L07_003F8908_00(s32 a0);

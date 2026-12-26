@@ -1,10 +1,11 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
 
 extern float math_spring_float_to_goal(f32 *a, f32 *b, f32 c, f32 d, f32 e, f32 f);
-extern f32 math_fabs(f32 v);
-extern f32 ApproachValue(f32 *p, f32 v, f32 w);
 
 /* func_L00_002C8CB0 is built in its dedicated unit. */
 
@@ -61,9 +62,6 @@ void hero_update_height_offset_pal(void)
 }
 
 
-
-extern s32 hero_l00_set_move_state(int a0, int a1);
-extern int PadPressedWithin(int, int, int *);
 extern int hero_get_step_offset_from_direction(void);
 extern int pad_presses_within_frames(int, int, int, int);
 extern int g_pad_pressed_flags[];

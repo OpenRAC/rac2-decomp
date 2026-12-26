@@ -1,5 +1,6 @@
+#include "common.h"
 #include "structs/impact.h"
-#include "names.h"
+#include "vector_math.h"
 
 /* The part of the collision result that this file uses. */
 typedef struct {
@@ -9,7 +10,6 @@ typedef struct {
 
 extern CollisionResult g_collision_hit;
 extern Impact g_impact_queue[];
-extern float FastVecLength(void *vector);
 
 /* Queues a hit for a moby. When a stronger one already waits for it, only the flags are added to that. */
 void moby_queue_hit(Moby *target, Moby *source, int new_flags, void *position, void *push, float damage)

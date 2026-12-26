@@ -1,13 +1,12 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/render.h"
 
 
 extern int label_get_width(void *);
 extern u64 tex_get_effect_descriptor_us2(int);
 extern void text_draw_scaled_us2(float, float, u64, u8 *, int, float, u64, u8 *);
 extern float text_fit_scale_to_width_us2(u8 *, int, int, float);
-extern void gfx_enable_screen_flag(void);
-extern void gfx_disable_screen_flag(void);
 
 /* func_US2_003378A0, the USA v2.00 copy of func_00336A78: the same C with a new start, which sets
    the mode word func_0027F110/func_0027F120 write from +0x54, and with +0x48 set stores the

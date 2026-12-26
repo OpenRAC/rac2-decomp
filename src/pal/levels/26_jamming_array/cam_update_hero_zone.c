@@ -1,8 +1,11 @@
-#include "include_asm.h"
+#include "common.h"
+#include "game/camera.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
-#include "common.h"
 #include "structs/moby.h"
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/pad.h"
@@ -41,7 +44,6 @@ typedef struct CameraView {
 extern Entry *g_control_zone_table;
 extern s32 g_hero_special_mode;
 extern s32 g_current_map_index;
-extern PadState g_pad_state;
 extern CameraSystem g_hero_l23_state_block;
 extern s32 g_control_zone_mode;
 extern f32 g_control_zone_angle_rad __attribute__((sda));
@@ -58,26 +60,7 @@ extern f32 g_control_zone_aim_offset_b __attribute__((sda));
 extern f32 g_control_zone_tuning_deg __attribute__((sda));
 extern f32 g_control_zone_angle_deg __attribute__((sda));
 extern f32 g_control_zone_gravity_dist __attribute__((sda));
-extern f32 fast_vec_dist(void *, void *);
-extern f32 gravity_get_center_distance(void *);
-extern s32 cam_release_request_slot(void *);
-extern s32 cam_claim_request_slot(void *);
-extern s32 IsPointInCuboid(void *, s32);
-extern f32 math_fabs(f32);
-extern void follow_camera_no_pull_back(void);
-extern void set_follow_camera_orbit_clamp_mode(s32);
-extern void follow_camera_start_slide(void);
-extern void follow_camera_set_lateral_spring(f32, f32);
-extern s32 fast_dec_word_timer(void *);
-extern void follow_camera_turn_to_direction_at(void *, f32, f32);
 extern f32 hero_find_collision_time(f32, f32, f32);
-extern s32 FloatToInt(f32);
-extern void follow_camera_set_up_spring(f32, f32);
-extern void moby_push_axis_to_linked_node(f32, f32);
-extern void follow_camera_set_look_height(s32, f32, f32);
-extern void follow_camera_set_distance(s32, f32, f32);
-extern void follow_camera_set_height(f32, f32);
-extern void follow_camera_set_auto_pitch(f32);
 
 /* Same body as func_L23_004402D8, with this function's own callees. */
 void cam_update_hero_zone_pal(MobyView *moby)
@@ -117,7 +100,7 @@ void cam_update_hero_zone_pal(MobyView *moby)
         if (vars->f28[i] < 0) {
             break;
         }
-        if (IsPointInCuboid((&g_hero.motion), vars->f28[i]) != 0) {
+        if (IsPointInCuboid((g_hero.motion.pos), vars->f28[i]) != 0) {
             follow_camera_set_up_spring(0.04f, 0.2f);
             follow_camera_set_distance(0, vars->f40, 0.003f);
             follow_camera_set_height(vars->f44, 0.003f);
@@ -172,7 +155,7 @@ void cam_update_hero_zone_pal(MobyView *moby)
             } else {
                 follow_camera_set_up_spring(0.015f, 0.2f);
             }
-            dist = fast_vec_dist((&g_hero.motion), (g_hero.motion.gravity_point)) - vars->f24;
+            dist = fast_vec_dist((g_hero.motion.pos), (g_hero.motion.gravity_point)) - vars->f24;
             if (g_control_zone_blend_dist < dist) {
                 dist = g_control_zone_blend_dist;
             } else if (dist < 0.0f) {
@@ -216,7 +199,7 @@ void cam_update_hero_zone_pal(MobyView *moby)
             f32 value_a;
             f32 value_b;
 
-            dist = fast_vec_dist((&g_hero.motion), (g_hero.motion.gravity_point)) - vars->f24;
+            dist = fast_vec_dist((g_hero.motion.pos), (g_hero.motion.gravity_point)) - vars->f24;
             if (g_control_zone_blend_dist < dist) {
                 dist = g_control_zone_blend_dist;
             } else if (dist < 0.0f) {

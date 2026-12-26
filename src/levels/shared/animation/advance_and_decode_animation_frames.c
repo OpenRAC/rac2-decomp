@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 /* Advances animation frames and decodes the current and next poses. */
 
 typedef union Frame {
@@ -37,7 +38,6 @@ typedef struct AnimationState {
 } AnimationState;
 extern void level_build_data_block(AnimationState *, int, int, unsigned char *);
 extern void func_002A1130(unsigned char *, unsigned int, unsigned char *, int);
-extern void FlushCache(int);
 extern void func_L00_00314D40(AnimationState *);
 /* Advances a moby's animation by rate times frame scale, stepping to later key frames (event
    flag 1 for a new frame, 2 for a wrap to the first one), then decodes or looks up the current

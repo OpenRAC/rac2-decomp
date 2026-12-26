@@ -1,6 +1,6 @@
-#include "names.h"
-/* func_PAL_L00_003BB200, the PAL copy of func_L00_003B7680: the same C, where expr 0.016666668f becomes 0.020000001f; scale func_002A7820(D_L00_001AFB0C[1], D_L00_001AFB0C[2]). */
 #include "common.h"
+#include "vector_math.h"
+/* func_PAL_L00_003BB200, the PAL copy of func_L00_003B7680: the same C, where expr 0.016666668f becomes 0.020000001f; scale func_002A7820(D_L00_001AFB0C[1], D_L00_001AFB0C[2]). */
 
 typedef struct OBJ2 {
     char pad0[0x28];
@@ -18,10 +18,6 @@ typedef struct OBJ3 {
 
 extern OBJ3 *g_saved_special_mobys[];
 
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern void vec_random_direction(float *, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void *part_spawn_hero_relative(void *, void *, int, int, float, int, int);
 extern int g_explosion_particle_count __attribute__((sda));
 extern float g_explosion_l00_speed_min __attribute__((sda));

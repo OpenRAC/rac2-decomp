@@ -1,7 +1,7 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
-
+#include "game/hero.h"
+#include "game/render.h"
 
 /* The resident state block, and the hero position block the tail works from: both are
    incomplete arrays, so the address stays materialised absolutely. */
@@ -20,15 +20,11 @@ extern void func_2CB3A8(void);
 extern void func_2AE0C8(void);
 extern void func_2B9CA8(void);
 extern void func_2A5368(void);
-extern void hero_update_moby_from_hero(void);
-extern void gfx_fade_screen_effect(void);
-extern void ApplyHeroAxisScales(void);
 extern void func_2A5840(void);
 extern void func_2A5CB0(void);
 extern void func_2A6008(void);
 extern void func_35F3A8(void *a0, void *a1, void *a2);
 extern void func_3080D0(void *a0);
-extern void UpdateHeroMobyProbedHeightBounds(void);
 extern void func_319684(void *a0);
 
 /* One frame of the level's frame update: three openers, a block that runs while the mode

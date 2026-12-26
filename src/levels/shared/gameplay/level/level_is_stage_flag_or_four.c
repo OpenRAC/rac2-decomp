@@ -1,6 +1,5 @@
-#include "names.h"
+#include "common.h"
 /* True when the resident flag word is set or the stage byte is 4. */
-typedef unsigned char u8;
 
 extern int g_hero_frozen_flag;
 extern u8 g_stage_flag_byte[];

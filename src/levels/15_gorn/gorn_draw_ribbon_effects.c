@@ -1,39 +1,28 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/gorn_group.h"
 #include "pvars/gorn_path_mover.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/gorn_ship.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
-extern void AttachManipulator(unsigned char *, int, unsigned char *);
 extern void moby_set_record_callback(int, void *);
 
 /* Measured prefixes with integer/float views of the same game records. */
 typedef union { float f[0x660 / 4]; int i[0x660 / 4]; } GornState;
 typedef union { float f[0x80 / 4]; unsigned short h[0x80 / 2]; unsigned char b[0x80]; } GornOwnerFields;
 
-extern float FastSin(float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void moby_transform_joint_point(void *, int, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern float FastVecLength(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastArcSin(float);
-extern float FastCos(float);
 extern char g_camera_l15_position[];
 
 extern void DrawPath(char *, int, int, int, float, int);
-extern int follower_has_reached_target(char *);
-extern void follower_set_push_vector(char *, char *);
-extern void follower_set_state(char *, int);
-extern void moby_update_movement_state(char *);
-extern int moby_process_collision_hit(char *, int, int, int);
 typedef struct GornPathPoint {
     float position[3];
     float action;
@@ -50,19 +39,11 @@ extern void path_start_following(void);
 
 /* ---- shared declarations ---- */
 
-extern char *moby_get_motion_data(unsigned char *owner);
-extern void moby_init_spawned_sub_object(char *object, int flag);
 extern void level_set_object_state_field(int arg0, int value);
-extern void gfx_add_draw_callback_second(void *, void *);
-extern void gfx_add_draw_callback_first(void *a0, void *a1);
-extern void gfx_add_draw_callback_third(void *, int);
 extern void gfx_draw_scrolling_grid_if_enabled(void);
 extern void backdrop_update_effects(void);
 extern void backdrop_draw_fade_layers(void);
 
-extern void VU1_addGSregister(int, int);
-extern void gfx_draw_colored_rectangle(int, int, int, int, long);
-extern int fast_dec_word_timer(void *);
 extern void DrawGornRibbon(void *, int, int, float, float, float, int, int, int);
 extern short g_screen_adjust_offsets[];
 extern char g_part_channel_points[];
@@ -87,21 +68,12 @@ void gorn_draw_ribbon_effects(Moby *moby) {
 
 /* func_L15_00432A60 is in L15_00432A60-ribbon.c. */
 
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern void *state_get_stored_pointer_value(void);
 extern void level_append_object(void *, void *, int, int);
-extern void moby_reset_action_state(void *);
 extern void gorn_ship_init(Moby *);
 extern void gorn_ship_update_flight(void *, int);
 extern void ResetGroupToPathStart(void);
 extern void gorn_ship_spawn_damage_effects(void *);
 extern char *part_spawn_shockwave_burst(void *, int, int, int, int, int, int, int, float, int, int, int);
-extern int math_random_int_below(int);
-extern void DeleteMoby(void *);
-extern void euler_rotation_basis(void *, void *);
 /* Per-frame update of the Gorn enemy ship moby (class 4625): arms it, runs its route, fades it in and out, and drops it when it falls out of the level. */
 void gorn_ship_update(Moby *moby) {
     float point[4] __attribute__((aligned(16)));
@@ -198,11 +170,7 @@ extern s32 g_ship_damage_effect_count[] __attribute__((sda));
 extern s32 g_gorn_ship_damage_joints[] SDATA(D_L15_001B1780);
 extern s32 g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
 extern u8 g_ship_sound_slots[];
-extern s32 PlayMobySound(s32 a, s32 b, void *c);
-extern s32 math_random_int_below(s32 a);
-extern f32 math_random_float_range(f32 a, f32 b);
 extern void *CreateEnergyStrip(void *a, void *b, s32 c, s32 d, f32 e, f32 f, f32 g, f32 h, s32 i, s32 j, s32 k, s32 l);
-extern s32 FloatToInt(f32 a);
 extern void gorn_part_spawn_puff(char *object, int a1, int joint, float radius);
 /* The particle helper has a different catalogue body in PAL. */
 extern void ref_L15_00434D28_00(char *object, int joint, int unused, float radius);
@@ -251,31 +219,21 @@ void gorn_ship_spawn_damage_effects(void *object)
 }
 
 
-
 typedef struct GornEffectCamera {
     char pad00[0x140];
     float position[4];
 } GornEffectCamera;
 extern GornEffectCamera g_hero_l15_state_floats;
 extern unsigned char *g_particle_l15_byte_ptr;
-extern float fast_arc_tan(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern unsigned char *SpawnSpinningSparkParticle(float, float, float, float,
                                    void *, int, void *, int, int);
-extern int math_random_int_range(int, int);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-
 
 
 /* Spawns one drifting smoke particle near a joint of the object. */
 void gorn_part_spawn_smoke(char *object, int joint, int unused, float radius) {
     float initial[4], point[4], velocity[4];
     float heading, speed, tilt, yaw;
-    unsigned char *particle;
+    Particle *particle;
     unsigned char *data;
 
     moby_transform_joint_to_world(object, joint, initial);
@@ -292,15 +250,15 @@ void gorn_part_spawn_smoke(char *object, int joint, int unused, float radius) {
     particle = SpawnSpinningSparkParticle(0, 1.0f, 1.01f, radius * 210000.0f,
                             point, -1, velocity, 0x307F7F7F, 0);
     if (particle != 0) {
-        particle[3] = 0x48;
-        *(short *)(particle + 0xA) = math_random_int_range(40, 70);
-        particle[9] = FloatToInt(4.0f) + 0x60;
-        data = particle + 0x20;
+        particle->blend = 0x48;
+        particle->timer = math_random_int_range(40, 70);
+        particle->draw_range = FloatToInt(4.0f) + 0x60;
+        data = particle->data;
         *(float *)(data + 0x1C) = IntToFloat(math_random_int_range(1, 10));
         *(int *)(data + 4) = 3;
         data[0xA] = 0x7F;
-        data[0xB] = particle[0xA];
-        particle[2] = *g_particle_l15_byte_ptr;
+        data[0xB] = (*(unsigned char *)((char *)particle + 0xA));
+        particle->texture = *g_particle_l15_byte_ptr;
     }
 }
 
@@ -327,12 +285,12 @@ void gorn_ship_init(Moby *moby)
     moby->scale = 0.675f;
     moby->flags |= 0x100;
     moby->parts_left = 63;
-    (state->sound) = -1;
-    (state->unk_268) = 1;
-    (state->parts_ready) = 0;
+    state->sound = -1;
+    state->unk_268 = 1;
+    state->parts_ready = 0;
     (*(int *)&state->fall_speed) = 0;
-    (state->is_silent) = 0;
-    (state->has_crashed) = 0;
+    state->is_silent = 0;
+    state->has_crashed = 0;
     moby_transform_joint_point(moby, 14, state->joint14_matrix);
     moby_transform_joint_point(moby, 16, state->joint16_matrix);
     moby_transform_joint_point(moby, 18, state->joint18_matrix);
@@ -401,8 +359,8 @@ void gorn_ship_init(Moby *moby)
     (state->joint18_part.offset[3]) = 1.0f;
     (state->joint19_part.blend) = 1.0f;
     (state->joint19_part.offset[3]) = 1.0f;
-    (state->timer_444) = 300;
-    (state->gun_side) = 0;
+    state->timer_444 = 300;
+    state->gun_side = 0;
     level_set_object_state_field((int)moby, 0xFFFF);
     moby_set_record_callback((int)moby, (void *)1);
 }
@@ -507,7 +465,6 @@ void gorn_ship_start_falling(Moby *moby) {
 
 /* func_L15_004360D8 is in L15_004360D8.c. */
 
-extern int PlayMobySound(int, int, void *);
 extern void SpawnSpaceProjectile(void *, int, int, float, int, float, float, float,
                               int, int, int);
 
@@ -641,9 +598,7 @@ void gorn_register_grid_draw_callbacks(void *moby) {
 /* func_L15_00438518 is in L15_00438518-g8.c. */
 
 extern int g_tether_l15_active[] __attribute__((sda));
-extern int math_random_int_below(int);
 extern int func_001163B0(void);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern unsigned char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 /* Spawns a burst of spinning spark particles at a position. */
 void gorn_part_spawn_spark_burst(char *pos, int count, int mode) {
@@ -654,7 +609,7 @@ void gorn_part_spawn_spark_burst(char *pos, int count, int mode) {
     float extra[4] __attribute__((aligned(16)));
     int i, sign;
     float size, angle, speed;
-    u8 *particle;
+    Particle *particle;
 
     FastVecSub(direction, g_camera_l15_position, (float *)pos);
     if (g_tether_l15_active[0] == 0) {
@@ -685,7 +640,7 @@ void gorn_part_spawn_spark_burst(char *pos, int count, int mode) {
                 FastVecScale(velocity, velocity, 1.5f);
                 particle = part_spawn_ground_effect(point, 60, size * 0.35f, size, 0x7F800000, 0, sign, velocity, 0, 0.002f);
                 if (particle)
-                    particle[9] = FloatToInt(4.0f) + 0x70;
+                    particle->draw_range = FloatToInt(4.0f) + 0x70;
                 particle = part_spawn_ground_effect(point, 60, size * 0.245f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
             } else {
                 FastVecSub(extra, g_camera_l15_position, point);
@@ -693,7 +648,7 @@ void gorn_part_spawn_spark_burst(char *pos, int count, int mode) {
                 FastVecAdd((char *)velocity, (char *)velocity, (char *)extra);
                 particle = part_spawn_ground_effect(point, 40, size * 2.05f, size, 0x7F800000, 0, sign, velocity, 0, 0.002f);
                 if (particle)
-                    particle[9] = FloatToInt(4.0f) + 0x70;
+                    particle->draw_range = FloatToInt(4.0f) + 0x70;
                 particle = part_spawn_ground_effect(point, 40, size * 1.43500006f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
             }
         } else {
@@ -701,7 +656,7 @@ void gorn_part_spawn_spark_burst(char *pos, int count, int mode) {
                 FastVecScale(velocity, velocity, 1.5f);
                 particle = part_spawn_ground_effect(point, 60, size * 0.3f, size, 0x7F800000, 0, sign, velocity, 0, 0.002f);
                 if (particle)
-                    particle[9] = FloatToInt(4.0f) + 0x70;
+                    particle->draw_range = FloatToInt(4.0f) + 0x70;
                 particle = part_spawn_ground_effect(point, 60, size * 0.21000000834465027f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
             } else {
                 FastVecSub(extra, g_camera_l15_position, point);
@@ -709,12 +664,12 @@ void gorn_part_spawn_spark_burst(char *pos, int count, int mode) {
                 FastVecAdd((char *)velocity, (char *)velocity, (char *)extra);
                 particle = part_spawn_ground_effect(point, 40, size * 0.25f, size, 0x7F800000, 0, sign, velocity, 0, 0.002f);
                 if (particle)
-                    particle[9] = FloatToInt(4.0f) + 0x70;
+                    particle->draw_range = FloatToInt(4.0f) + 0x70;
                 particle = part_spawn_ground_effect(point, 40, size * 0.175f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, 0.002f);
             }
         }
         if (particle)
-            particle[9] = FloatToInt(4.0f) + 0x70;
+            particle->draw_range = FloatToInt(4.0f) + 0x70;
     }
 }
 
@@ -729,15 +684,7 @@ extern unsigned char *g_gorn_group_record_base[] __attribute__((sda));
 extern unsigned char *g_gorn_aim_record_base[] __attribute__((sda));
 extern short g_gorn_group_class_table[];
 
-extern float vec_distance_xy(void *, void *);
-extern float math_random_angle(void);
-extern float FastSin(float);
-extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
-extern void BuildObjectAttachmentTransforms(void *, void *, int, int, int, int, int, int);
 extern void level_set_record_payload_by_key(void *, int, int, void *);
-extern void moby_update_attached_transforms(void *, void *);
-extern void DeleteMoby(void *);
-extern void euler_rotation_basis(void *, void *);
 
 /* State 0 looks for the group of the level's id lists that holds the 64-byte record closest to
    the object (first walk, distances below 9999.0; the group index goes to the state's first word
@@ -793,7 +740,7 @@ void gorn_group_aim_update(Moby *moby)
         vars->wobble_width = math_random_float_range(30.0f, 37.0f);
         vars->angle = math_random_angle();
         vars->wobble = FastSin(vars->angle) * vars->amplitude;
-        math_update_wrapped_angle_offset(moby, &vars->angle, &vars->wobble, vars->amplitude,
+        moby_bob(moby, &vars->angle, &vars->wobble, vars->amplitude,
                       vars->wobble_width * 0.000290888245f, -1.0f);
         moby->update_dist = 0xFF;
         BuildObjectAttachmentTransforms(moby, vars->record, 20, vars->moby_group, vars->best_group,
@@ -825,7 +772,7 @@ void gorn_group_aim_update(Moby *moby)
         moby->state = 1;
         break;
     case 1:
-        math_update_wrapped_angle_offset(moby, &vars->angle, &vars->wobble, vars->amplitude,
+        moby_bob(moby, &vars->angle, &vars->wobble, vars->amplitude,
                       vars->wobble_width * 0.000290888245f, -1.0f);
         vars->spin = FastAddRotations(vars->spin, vars->spin_speed);
         vars->spin_2 = FastAddRotations(vars->spin_2, vars->turn_b);

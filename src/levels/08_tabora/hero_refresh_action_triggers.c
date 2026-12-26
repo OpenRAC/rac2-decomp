@@ -1,4 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/hero.h"
 /* func_L08_002BE8E8: the level 8 copy of the hero trigger reset (func_L18_002CA350 in
  * src/levels/18_damosel/hero_reset_mode_flags.c is the level 18 copy). As there, the two arms on
  * the busy field at +0x340 are one in retail: jump2 cross-jumps them, the branch goes and its
@@ -6,14 +9,10 @@
  * hero address (docs/contributing/matching-blockers.md, "jump2 cross-jumps two arms that end the same").
  * The rebase of `h` before the 0x1494 store is retail's address rebuild there.
  */
-#include "common.h"
 #include "structs/hero.h"
 
 extern u8 g_hero_input_enabled __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
-extern void FastMemZero16(void *, s32);
-extern float math_fabs(float);
-extern s32 hero_l08_set_move_state(s32, s32);
 
 /* Clears the hero's 16-byte trigger block at +0x1490 but keeps the current action code and the
    byte at +0x149D, sets the flags that action calls for, then switches the hero to the matching

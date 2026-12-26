@@ -1,6 +1,13 @@
-#include "names.h"
-/* func_US2_L05_0042DB38, the USA v2.00 copy of func_L05_0042BDB0: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/save.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/camera.h"
+/* func_US2_L05_0042DB38, the USA v2.00 copy of func_L05_0042BDB0: the same C, where rename func_002B0A18 becomes func_US2_002B1880. */
 #include "pvars/spinning_collectible.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -21,25 +28,12 @@ extern u8 *g_pickup_first_moby __attribute__((sda));
 extern int g_collectible_spin_timer __attribute__((sda));
 extern int g_collectible_state_word __attribute__((sda));
 extern int g_collectible_flags[] __attribute__((sda));
-extern float math_random_angle(void);
 extern void moby_init_randomized_vars(void *);
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
 extern void part_draw_bolt_glow_rings(void *);
-extern int math_random_int_below(int);
 extern void part_spawn_sparkle_drift(void *);
-extern float fast_vec_dist(void *, void *);
 extern void value_set_entry_by_index_us2(int, int);
-extern int MemcardSave(int, int);
-extern int PlayMobySound(int, int, void *);
-extern void DeleteMoby(void *);
 extern void cam_blend_moby_update(void *);
 extern void bobbing_l01_moby_update(void *);
-extern void anim_start_blended(void *, int, int, int);
-extern void set_hero_animation(int, int, float);
-extern int fast_dec_word_timer(void *);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
-extern void cam_set_mode_state(int);
 
 typedef union { float f[0x40]; int i[0x40]; s16 h[0x80]; u16 uh[0x80]; } Fields;
 

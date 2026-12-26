@@ -1,17 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern char g_active_camera[];
 extern char g_camera_mode_state[];
-extern void vec_scale_to_length(float *, float *, float);
 extern void cam_compute_aim_angles(float *, float *, float *, float *, float *, float *);
-extern void mat_transform_via_copy(void *, void *);
 extern void cam_rebuild_look_at_from_hero(void);
 extern void moby_save_vectors(void);
 extern void moby_restore_vectors(void);
-extern float IntToFloat(int);
 
 /* Applies a new camera matrix to the active camera for its current mode and starts the mode change
    (PAL copy of cam_begin_mode_change). */

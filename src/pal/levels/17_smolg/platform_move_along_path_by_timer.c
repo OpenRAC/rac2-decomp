@@ -1,6 +1,5 @@
-#include "names.h"
-/* func_PAL_L17_003CB570, the PAL copy of func_L17_003C7498: the same C, where the 60 Hz duration becomes (d * 300 + 2) / 6. */
 #include "common.h"
+/* func_PAL_L17_003CB570, the PAL copy of func_L17_003C7498: the same C, where the 60 Hz duration becomes (d * 300 + 2) / 6. */
 #include "pvars/two_trigger_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -23,7 +22,7 @@ void platform_move_along_path_by_timer_pal(Moby *self, int *path, float duration
     int index;
     float delta[4];
     if (data->cuboid != -1 && data->needs_hero == 1 &&
-        func_003221C8(&g_hero.motion, data->cuboid) &&
+        func_003221C8(g_hero.motion.pos, data->cuboid) &&
         g_hero.motion.pos[2] <= self->position[2] + 0.05f &&
         func_002EF0B0(self->position, g_linked_moby_base + data->cuboid * 128 + 0x30) <= g_platform_path_reach_dist) {
         data->phase -= 1.0f;

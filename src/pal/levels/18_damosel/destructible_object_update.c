@@ -1,35 +1,26 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/impact.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+
 #include "pvars/destructible_object.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern void FastVecSub(float *, const float *, const float *);
-extern void vec_scale_to_length(char *, char *, float);
 extern s32 snd_is_voice_playing_for_owner(void *, s32);
 extern s32 PlayMobySound(s32, s32, void *);
-extern void *moby_get_hit(void *, s32, s32);
 extern float moby_update_aim_target_strength_pal(void *, void *);
-extern void moby_set_state(void *, int, int);
-extern int FloatToInt(float);
-extern int flag_set_first_pending(void *);
 extern void snd_stop_voice(int);
-extern void DeleteMoby(void *);
 extern void cam_mode_noop(void *);
 extern void part_spawn_masked_debris_pal(void *, int, void *, float, float, float, float, int);
 extern void SetDeathBits_pal(void *, int, int);
-extern SoundVoices g_sound_state;
-extern void FastVecSub(float *, const float *, const float *);
-extern void vec_scale_to_length(char *, char *, float);
 extern int snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
 extern void snd_stop_voice(int);
 extern s32 snd_is_voice_playing_for_owner(void *, s32);
 extern s32 PlayMobySound(s32, s32, void *);
-extern void *moby_get_hit(void *, s32, s32);
 extern float moby_update_aim_target_strength_pal(void *, void *);
-extern int flag_set_first_pending(void *);
 extern void snd_stop_voice(int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
@@ -42,7 +33,7 @@ extern void cam_mode_noop(void *);
 void destructible_object_update_pal(Moby *object)
 {
     DestructibleObjectVars *state = object->pvars;
-    char *hit;
+    Impact *hit;
     Moby *owner;
     int excluded;
     float zero, damage;
@@ -63,7 +54,7 @@ void destructible_object_update_pal(Moby *object)
         }
         hit = moby_get_hit(object, 0x10000, 0);
         if (hit) {
-            owner = *(char **)(hit + 0x20);
+            owner = hit->source;
             excluded = 0;
             if (owner && (owner->oclass == MOBY_CLASS_PROTOPET || owner->oclass == 0xf9e)) excluded = 1;
             if (excluded) break;

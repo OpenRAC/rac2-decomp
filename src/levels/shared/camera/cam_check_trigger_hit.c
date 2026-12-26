@@ -2,16 +2,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern float FastVecDot(char *, char *);
-extern float FastVecLength(char *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastArcSin(float);
-extern void FastVecScale(char *, char *, float);
-extern void FastVecSub(char *, char *, char *);
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/math.h"
 extern char *FindIntersectingGridPrimitive(char *, float);
-extern void follow_camera_turn_to_direction_at(char *, float, float);
-extern void cam_reset_default(void);
 extern int FastDecTimer(char *);
 typedef struct { char *table; } Table_b0898;
 extern Table_b0898 g_camera_def_table[] __attribute__((section(".sdata")));

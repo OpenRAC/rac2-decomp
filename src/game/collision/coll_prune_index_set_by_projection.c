@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* Partial layouts shared with the point-index append operation. */
 typedef struct {
@@ -13,11 +14,8 @@ typedef struct {
 } OozlaAppendDescriptor164;
 
 
-extern void matrix_mul_vec3(float *, const float *, const float *);
 extern void func_00282F20_16(void *, void *, float);
 extern float func_00282DB0_3(void *, void *);
-extern void FastVecSub(float *, const float *, const float *);
-extern void FastVecCross(void *, void *, void *);
 
 /* Compares the held touch point in slot `slot` with the other held points, with `direction`
    projected out, and drops the ones lying on the same side. With three points left it also drops

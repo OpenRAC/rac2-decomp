@@ -4,6 +4,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosPrisonGuardVars {
@@ -53,35 +56,14 @@ extern float g_guard_random_range[] __attribute__((sda));
 extern float D_L14_001B18B8_gp[] SDATA(D_L14_001B18B8);
 extern int g_frame_tick_counter[] __attribute__((sda));
 extern void guard_update_common_pal(void *);
-extern int flag_set_second_pending(void *);
-extern int flag_set_first_pending(void *);
-extern void moby_set_controller_speed_limits(void *,float,float,float,float);
-extern int math_random_int_range(int,int);
-extern int math_random_int_below(int);
 extern int FastDecTimer(void *);
-extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern int moby_dispatch_action_by_kind(void *,void *);
 extern void moby_l02_explode_and_remove_pal(void *);
-extern float FastVecDot(void *,void *);
-extern float fast_vec_dist(void *,void *);
-extern float vec_distance_xy(void *,void *);
-extern float math_random_angle(void);
-extern float math_random_float_range(float,float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *,void *,void *);
-extern void path_clamp_move_to_area(void *,void *,void *,int,float);
 extern int moby_run_entry_hook_by_mode_pal(void *,void *,int);
-extern int moby_check_target_point_from_offset(void *,void *);
-extern int moby_count_group_side_from_object(void *,int,int);
 extern void turret_clamp_aim_yaw_pitch(void *);
-extern float fast_arc_tan(float,float);
-extern int moby_start_effect_from_entry(void *,float);
 extern int math_is_value_within_step_pal(void *,float);
 extern int coll_test_hit_at_bone(void *,int,float,float,int,float,int,int,int);
 extern int coll_sweep_from_object(void *,void *,float,float,int,float,int,int,int);
-extern void vec_scale_to_length(void *,void *,float);
 extern void part_spawn_falling_puff_pal(void *);
 extern void moby_reset_turn_place_pal(void *);
 extern void group_marker_update_pulse_pal(void *);

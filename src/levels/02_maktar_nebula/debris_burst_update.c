@@ -1,12 +1,13 @@
-#include "names.h"
-/* Runs the timed effect state machine and emits the initial and debris bursts. The debris helper's float parameters interleave with the pointers: this caller's argument setup is the evidence. */
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+/* Runs the timed effect state machine and emits the initial and debris bursts. The debris helper's float parameters interleave with the pointers: this caller's argument setup is the evidence. */
 #include "pvars/debris_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-
-extern void moby_set_state(u8 *,s32,s32);
 extern u8 *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float,
                            int, int, int, void *);
 
@@ -18,11 +19,6 @@ typedef struct Pair {
 extern const Pair g_debris_burst_params_a;
 extern const Pair g_debris_burst_params_b;
 extern const VecQuad g_debris_burst_colors[2];
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32, s32, s32, s32, s32, unsigned char, s32);
-extern void vec_local_offset_to_world(char *, char *, float, float, float);
-extern int fast_dec_word_timer(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern int math_random_int_range(int, int);
 extern void part_l00_spawn_spark_burst(void *,void *,float,void *,float,int,unsigned char,float,float,float);
 /* Runs a short timed effect: it starts with a big burst, then a smaller one, then keeps throwing out debris at random times. */
 void debris_burst_update(Moby *moby) {

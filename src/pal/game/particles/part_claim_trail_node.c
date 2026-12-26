@@ -3,13 +3,9 @@
 #include "pvars/hero_lightning_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 extern unsigned char g_trail_nodes[];
-extern void vec_clear_128(void *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern float math_random_angle(void);
-extern float math_random_signed_float_range(float, float);
 
 /* func_PAL_0032C620, the PAL copy of func_0032AE30: the same C, where the lifetime is scaled to 50 Hz
  * and the angle factor 0.00029088824f becomes 0.0003490659f. */

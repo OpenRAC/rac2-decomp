@@ -1,28 +1,18 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
 /* func_L18_003F6CA8 from L18_002C4000.c: dispatches on the object's byte at +0x42.
  * Its own unit: the velocity snapshot needs -frac2-qcopy -frac2-qcopy-barrier, and the
  * selector switch's jump table is this unit's only .rodata.
  */
-#include "common.h"
 #include "pvars/protopet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern float moby_get_anim_value(char *);
-extern int hero_set_control_motion_and_step(char *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float fast_arc_tan(float, float);
 extern float math_approach_target_with_direction_mode(float *, float *, int, float, float, float, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int moby_l01_turn_toward_target(char *, char *);
-extern int moby_step_at_own_position_factor(unsigned char *, float);
-extern int moby_step_at_own_position(char *);
-extern int moby_turn_toward_target_and_step(char *, float *, float);
-extern void moby_set_state(unsigned char *, int, int);
 extern float func_L00_002EE290(void *);
-extern void reflect_vector(void *, void *, void *);
 extern VecQuad g_normalize_scratch_vec;
 
 /* Moves an enemy depending on its current move type, such as walking, turning or being knocked back. */

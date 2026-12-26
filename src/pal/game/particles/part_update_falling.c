@@ -1,15 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/collision.h"
+
 #include "structs/vector.h"
-extern void part_kill(char *);
-extern void FastVecAdd(char *, char *, char *);
-extern float coll_get_heightmap_height(VecQuad *pos);
 extern int g_current_map_index MACRO_ADDR;
 extern float g_particle_ground_vector[] MACRO_ADDR;
 
 /* Moves a falling particle with gravity and drag, and removes it when it leaves the map or sinks below the ground. */
-void part_update_falling_pal(char *part)
+void part_update_falling_pal(Particle *part)
 {
     float *f = (float *)part;
     float *vel = f + 0xC;
@@ -33,7 +32,7 @@ void part_update_falling_pal(char *part)
     FastVecAdd((char *)step, (char *)vel, (char *)g_particle_ground_vector);
     FastVecAdd((char *)(f + 8), (char *)(f + 8), (char *)step);
     FastVecAdd((char *)(f + 4), (char *)(f + 4), (char *)step);
-    if (*(short *)(part + 0xA) != 2 && (cell_x != (int)f[8] || cell_y != (int)f[9])) {
+    if (part->timer != 2 && (cell_x != (int)f[8] || cell_y != (int)f[9])) {
         pos_a = *(VecQuad *)(f + 8);
         height = coll_get_heightmap_height(&pos_a);
         if (height >= g_particle_ground_vector[4]) {
@@ -52,7 +51,6 @@ void part_update_falling_pal(char *part)
 }
 
 
-extern char *part_alloc(int size);
 extern int ref_002BA8A0_01(float f);
 extern unsigned char *g_part_tex_glow;
 
@@ -60,29 +58,28 @@ extern unsigned char *g_part_tex_glow;
  * first 16 bytes into the record and fills the record's header. */
 void part_spawn_glow_pal(void *source, int alpha)
 {
-    char *part = (char *)part_alloc(1);
+    Particle *part = (char *)part_alloc(1);
     unsigned char texture;
     int jitter;
 
     if (part == 0)
         return;
     *(float *)((char *)source + 8) = *(float *)((char *)source + 8) + 0.2f;
-    qcopy(part + 0x10, source);
-    *(int *)(part + 4) = (alpha << 24) | 0x00907070;
+    qcopy(part->position, source);
+    part->color = (alpha << 24) | 0x00907070;
     jitter = ref_002BA8A0_01(2.0f);
-    *(char *)(part + 9) = (char)(jitter + 0x40);
-    *(char *)(part + 3) = 0x44;
-    *(char *)(part + 1) = 0;
+    part->draw_range = (char)(jitter + 0x40);
+    part->blend = 0x44;
+    part->shape = 0;
     texture = *g_part_tex_glow;
-    *(int *)(part + 0x20) = alpha;
-    *(float *)(part + 0xC) = 63000.00390625f;
-    *(unsigned char *)(part + 8) = 0xA0;
-    *(short *)(part + 0xA) = 0x16;
-    *(char *)(part + 2) = texture;
+    *(int *)((char *)part + 0x20) = alpha;
+    part->size = 63000.00390625f;
+    part->spin = 0xA0;
+    part->timer = 0x16;
+    part->texture = texture;
 }
 
 
-extern int FastDecTimer(char *);
 extern unsigned char *g_fading_texture_indices;
 
 /* func_PAL_002BB530, the PAL copy of func_002BA978: the same C, with a lifetime of 22 frames for

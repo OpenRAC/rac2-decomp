@@ -4,6 +4,11 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/render.h"
 
 /* func_L23_00428CF8 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -22,31 +27,17 @@ extern float g_fast_shot_spin_degrees __attribute__((sda));
 
 extern u8 g_last_ray_hit[];
 
-extern void moby_set_state(u8 *, s32, s32);
-
-extern void FastVecAdd(void *, void *, void *);
 
 extern void make_hit_descriptor(void *, u8 *, s32, void *, float);
 
 extern s32 CollLine(void *, void *, s32, u8 *, s32);
 
-extern s32 coll_test_point(void *, s32, u8 *, float);
 
 extern s32 coll_process_hit(float, void *, s32, u8 *, void *);
 
-extern void FastVecScale(void *, void *, float);
-
-extern void vec_clear_128(void *);
-
-extern s32 snd_start_in_slot(s32, s32, s32);
 
 extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, float, float, s32, s32, s32, s32);
 
-extern void DeleteMoby(u8 *);
-
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-
-extern void gfx_add_draw_callback_third(void *, u8 *);
 
 extern void part_draw_sign_band_sparkles(u8 *);
 

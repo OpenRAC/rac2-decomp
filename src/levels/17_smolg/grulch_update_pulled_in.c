@@ -1,8 +1,10 @@
 #include "common.h"
 #include "pvars/grulch.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/math.h"
 
-extern void FastVecSub(char *, char *, char *);
 
 extern u8 g_grulch_anim_index;
 extern u8 *g_grulch_target_hero;
@@ -11,16 +13,6 @@ extern f32 g_grulch_pull_drift_speed __attribute__((sda));
 extern f32 g_grulch_pull_min_scale __attribute__((sda));
 extern int g_grulch_pull_decay __attribute__((sda));
 extern f32 g_grulch_pull_minimum __attribute__((sda));
-extern void anim_start_blended(void *, int, int, int);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float FastAddRotations(float, float);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float IntToFloat(int);
 
 /* Pulls the creature toward a nearby object while it shrinks and turns. Returns 1 when it
    is done and can be removed. */

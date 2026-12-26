@@ -2,6 +2,8 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_L06_00403130 updates the level's water sheet; RAC1's ocean_pokitaru_update
  * (homing_missile_and_water_sheet.c) is its counterpart. Its draw callback is
@@ -24,7 +26,6 @@ typedef struct {
 } OceanVars;
 
 
-
 typedef struct {
     char pad000[0x140];
     Vec4 pos;       /* 0x140 */
@@ -35,12 +36,6 @@ typedef struct {
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void gfx_add_draw_callback_second(void (*)(void *), void *);
 extern void DrawOceanWaterSheet(void *);
-extern int IsPointInCuboid(void *, int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern float FastSin(float);
 
 extern OceanCamera g_camera_state;
 extern int g_water_state_word;
@@ -92,17 +87,17 @@ void UpdateOceanWaterSheet(Moby *moby)
         g_water_l06_base_height = vars->level;
         return;
     }
-    if (IsPointInCuboid(&g_hero.motion, vars->outerArea)) {
+    if (IsPointInCuboid(g_hero.motion.pos, vars->outerArea)) {
         g_hero.dive_lockout = 0;
         return;
     }
-    if (IsPointInCuboid(&g_hero.motion, vars->innerArea) && g_current_map_index != 13 &&
+    if (IsPointInCuboid(g_hero.motion.pos, vars->innerArea) && g_current_map_index != 13 &&
         (vars->water_id != 0 || g_camera_state.angle > 0.031f || g_camera_state.angle < -1.62f ||
          (unsigned int)(g_hero.state.control_mode - 17) < 2)) {
         g_hero.dive_lockout = 0;
         return;
     }
-    if (IsPointInCuboid(&g_hero.motion, vars->innerArea)) {
+    if (IsPointInCuboid(g_hero.motion.pos, vars->innerArea)) {
         g_hero.dive_lockout = 0;
         return;
     }

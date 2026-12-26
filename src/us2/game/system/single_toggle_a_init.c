@@ -1,13 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
+#include "game/text.h"
 
-extern void prompt_bar_set_spacing(void *, float);
-extern void *pool_alloc_cell(void *);
-extern int *ui_use_cell(int, int);
-extern void prompt_bar_init(void *, void *, void *);
-extern char *GetLocalizedString(int);
-extern void prompt_bar_set_texts(void *, int, int, int);
-extern void prompt_bar_set_text_offsets(void *, float, float, float, float, float, float);
 extern int subtitles_screen_update(void *, int);
 extern int g_subtitles_screen_prompt_ids[2] __attribute__((sda));
 

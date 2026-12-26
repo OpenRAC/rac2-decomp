@@ -2,6 +2,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
 
 /* func_US2_L01_002F3140, the USA v2.00 copy of func_L01_002F2570: the same C, where the 0xFA0
  * test also requires D_001A79F0 != 0x33. kind holds 0xFA0 ahead of its compare: its longer life
@@ -31,16 +35,9 @@ typedef struct SceneManager {
 extern SceneManager g_ship_trail_state;
 extern TrailCamera g_trail_camera;
 
-extern void anim_start_startup_animations(void);
 extern void UpdateEquipmentPieces_us2(char *);
-extern void math_store_angle_update_result(char *, float *, int, int, float);
-extern void FastMemSet(void *, unsigned int, int);
-extern void euler_rotation_basis(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void InitializeBoltPointChain(char *);
 extern void beam_update_chain_points(char *);
-extern void beam_draw_ribbons_level(void *);
 extern void ship_build_trail_mesh(void *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);

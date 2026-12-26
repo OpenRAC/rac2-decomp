@@ -10,6 +10,10 @@
  */
 #include "common.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
 
 typedef union {
     struct { float origin[4]; float difference[4]; } aim;
@@ -56,29 +60,12 @@ typedef struct TurretState {
 extern TurretObject *g_moby_l02_pool __attribute__((sda));
 extern int g_frame_l02_counter __attribute__((sda));
 extern float g_zero_l02_vector[4] __attribute__((sda));
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern void moby_transform_joint_point(char *, int, char *);
 extern void func_002A05A8(char *);
 extern void func_002A0F48(char *);
 extern void func_002A10E8(char *);
-extern unsigned int math_lerp_int_fraction(unsigned int, unsigned int, float);
-extern float FastSin(float);
 extern float math_approach_target_with_direction_mode(float *, float *, int, float, float, float, float);
-extern void euler_rotation_basis(void *, void *);
-extern void mat_get_euler_angles(float *, float *);
 extern void moby_transform_joint_to_world(char *, int, char *);
-extern void FastVecSub(void *, void *, void *);
-extern float fast_subtract_rotations(float, float);
-extern float FastNormalizeAngle(float);
-extern void mat_build_rotation_from_angles(void *, float *);
-extern float vec_step_toward_target_limited(void *, void *, float);
 extern int FastDecTimer(short *);
-extern void anim_start_blended(char *, int, int, int);
-extern int FloatToInt(float);
-extern float moby_get_anim_value(char *);
-extern void vec_scale_to_length(void *, void *, float);
 extern unsigned char *projectile_l02_spawn(unsigned char *, int, unsigned char *, float);
 
 #define OBJ (D_L02_001B359C[self->vars->proxyIndex])

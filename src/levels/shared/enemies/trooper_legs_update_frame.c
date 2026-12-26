@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
+#include "vector_math.h"
 typedef struct __attribute__((packed)) { u64 fields[6]; } AnimationParameters;
 typedef struct { char prefix[0x38]; u8 *owner; char suffix[4]; } TargetSlot;
 extern TargetSlot g_target_slot_table[];
@@ -8,7 +9,6 @@ extern char g_camera_l09_position[];
 extern int g_current_map_index MACRO_ADDR;
 extern u8 *g_moby_record_table __attribute__((sda));
 extern int g_release_busy_flag __attribute__((sda));
-extern float fast_vec_dist(void *,void *);
 extern int moby_apply_damage_to_object(void *,void *,int),part_spawn_damage_debris(void *,void *,void *);
 extern int math_random_int_below(int),weapon_select_aim_target(void *,int,void *,int,float,float);
 extern int moby_is_hero_or_special(void *);

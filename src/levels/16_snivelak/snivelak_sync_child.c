@@ -1,9 +1,9 @@
 #include "common.h"
 #include "pvars/snivelak_aiming_and_debris.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/animation.h"
 
-extern void moby_init_child_from_parent(void *, void *);
-extern void anim_start_blended(void *, s32, s32, s32);
 
 /* Creates the attached record on demand, or updates both full aligned vectors
  * and propagates the owner's enable bit with the inverse state byte. */

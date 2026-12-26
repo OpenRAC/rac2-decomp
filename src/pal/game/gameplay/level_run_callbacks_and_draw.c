@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 
 /* func_PAL_0029C8A0, the PAL copy of func_0029BF08: the same C, where the callback tables move
    up by 0x738 and the camera scale moves. */
@@ -6,11 +8,9 @@ extern int ref_L00_0030CFE0_00[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
 extern char *g_ui[] __attribute__((sda));
 extern unsigned int menu_get_saved_state(void);
-extern unsigned int menu_get_mode(void);
 extern void hud_update_letterbox_bars(void);
 extern void resident_circle_menu_draw(void);
 extern void resident_hud_update_subobject_alt(void);
-extern void UpdateViewContext(void);
 
 typedef unsigned int (*Cb)(void);
 
@@ -83,8 +83,8 @@ void level_run_callbacks_and_draw_pal(void)
 
     g = g_ui[0];
     if (g != 0) {
-        char *b = g + 0x38000;
-        g = (char *)((SubBf *)b)->update;
+        SubBf *b = g + 0x38000;
+        g = (char *)b->update;
         ((Cb)g)();
         saved = ref_L00_0030CFE0_01.scale;
         ref_L00_0030CFE0_01.scale = 0.62f;

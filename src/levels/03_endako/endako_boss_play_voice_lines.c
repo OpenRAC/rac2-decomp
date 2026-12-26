@@ -10,7 +10,6 @@ extern float func_31BA88(float, float);
 extern void func_31B640(int, int, int, int);
 extern void func_32ECF8(void);
 extern void func_2EEBF0(void *);
-extern MusicStreamState g_music_state;
 extern float g_endako_boss_health_ratio __attribute__((sda));
 /* Picks boss voice lines to play based on its health, its state and what the hero is doing. */
 void endako_boss_play_voice_lines(Moby *entity) {

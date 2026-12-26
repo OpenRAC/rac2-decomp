@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
+#include "game/text.h"
 
-extern void *pool_alloc_cell(void *);
-extern void *ui_use_cell(int, int);
-extern void label_init(void *, void *, void *);
 extern char g_list_menu_attach_widget_defaults[];
 
 /* Resets a list menu: clears the selection and count, stores the pool, allocates its position and sets default colors. (PAL) */

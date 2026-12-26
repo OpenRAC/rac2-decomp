@@ -1,13 +1,18 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/particles.h"
+#include "game/audio.h"
 /* func_PAL_L17_003E79D8, the PAL copy of func_L17_003E31E8: the same C with the 50 Hz values. Tick counts
    and timer ranges scaled by (x * 5 + 2) / 6, per-tick rates by 6/5 and 1/60 becomes 0.02; the wander timer
    is scaled in floats, (t * 60 * 5 + 2) / 6. In its own unit because its declarations differ from
    L17_003E7938.c's and for its jump tables. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/grulch.h"
-
 
 extern int g_grulch_disabled_flag[];
 extern int g_spark_effect_state MACRO_ADDR;
@@ -24,37 +29,15 @@ extern void grulch_activate_group_members_pal(char *);
 extern void grulch_turn_and_fall_pal(char *);
 extern void grulch_update_animation(char *);
 extern int grulch_update_pulled_in_pal(char *);
-extern int fast_dec_word_timer(int *);
 extern int FastDecTimer(short *);
-extern void moby_set_state(char *,int,int);
 extern void anim_start_blended_pal(char *,int,int,int);
-extern void anim_start_immediate(char *,int,int);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int,int);
-extern float math_random_float_range(float,float);
-extern int FloatToInt(float);
-extern int flag_set_second_pending(char *);
-extern int moby_dispatch_action_by_kind(char *,void *);
 extern void SetDeathBits_pal(char *,int,int);
-extern void part_queue_moby_for_glow(char *,int,int);
-extern void DeleteMoby(char *);
-extern f32 ApproachValue(float *,float,float);
 extern void moby_wander_around_home_point_pal(char *,void *,float,float);
-extern float fast_arc_tan(float,float);
 extern void StepAngleTowardTarget(float *,int,float,float);
-extern int flag_set_first_pending(char *);
-extern float vec_distance_xy(void *,void *);
 extern int math_is_value_within_step_pal(char *,float);
-extern int PlayMobySound(int,int,char *);
 extern int coll_sweep_from_object(char *,float,void *,int,float,float,int,int,int);
-extern void moby_set_controller_speed_limits(char *,float,float,float,float);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
 extern int moby_move_to_target_temp_limits_pal(char *,void *,int,float,float,float);
 extern float FastCos(float),FastSin(float);
-extern void add_vectors(void *,void *,void *);
-extern float FastAddRotations(float,float);
 extern float MobySpringTurn(char *,float,float *,float,float,float);
 
 /* Main update of the Grulch enemy (PAL: 50 Hz timings): reacts to the player, wanders, chases, attacks and handles its states. */

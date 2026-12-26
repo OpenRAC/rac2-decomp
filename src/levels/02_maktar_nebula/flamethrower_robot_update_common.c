@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "pvars/maktar_beam_emitter.h"
 #include "pvars/message_sequence.h"
 #include "pvars/spark_pod.h"
@@ -7,25 +8,25 @@
 #include "pvars/blade_ball.h"
 #include "pvars/flamethrower_robot.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/camera.h"
 
 extern void object_reset_type_and_free(void);
-extern void moby_set_state();
 extern char g_mob_list[];
 extern void boss_draw_joint_glow_facing_cam(void *, int);
 extern void boss_draw_joint_glow(void *, int);
 extern void boss_draw_joint_four_glow(void *);
 extern void boss_draw_joint_four_glow_facing_cam(void *);
-extern void gfx_update_color_fade(void *, void *);
-extern void set_moby_color(void *, void *, void *, void *);
-extern void value_set_and_smooth(void *, void *, int, int, float);
+extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
 extern int coll_sweep_from_object(void *, void *, int, float, float, float, int, int, int);
 extern void gfx_draw_two_layer_glow_sprite(void *, void *, float, int, int, int);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-extern void anim_start_blended(void *, int, int, int);
-extern float math_random_float_range(float, float);
-extern float fast_arc_tan(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
 extern void func_31E6A0(void *, int, int);
 extern char g_sound_l02_record_table[];
 extern void func_41F230(void *, int, int, int, int, int, int, int, int, int,
@@ -40,26 +41,12 @@ extern void func_366830(int);
 extern void func_3FC1B0(int, int);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float,
                           int, int, int, int);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern void vec_random_direction(void *, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
-extern void anim_start_blended(void *, int, int, int);
 extern void func_002A05A8(void *);
-extern void snd_stop_voice(int);
 extern void IncrementMaktarTypeCounter(void *, int);
 extern int arena_take_enemy_quota(void *, int);
 extern int weapon_select_aim_target(void *, u32, float, float, int, int);
 
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern void moby_transform_joint_point(void *, int, void *);
-extern void vec_clear_128(void *);
-extern void transform_vector(void *, void *, void *);
-extern void *moby_get_hit(void *, int, int);
-extern int moby_apply_damage_to_object(void *, void *, int);
 extern char g_camera_l02_position[];
 extern void flamethrower_robot_knock_out(Moby *);
 extern void func_002B60B0_1(void *, float, float, float, float);
@@ -154,7 +141,7 @@ void flamethrower_robot_update_hit_effects(Moby *moby) {
 
     if (moby->state_time <= 0xFFFE)
         moby->state_time = moby->state_time + 1;
-    value_set_and_smooth(moby, &vars->joint5_turn, 5, 1, 2.5f);
+    joint_turn_set_cheat_scale(moby, &vars->joint5_turn, 5, 1, 2.5f);
     coll_sweep_from_object(moby, moby->position, 0x4000000, 1.3f, 1.0f, 1.0f, 0, 1, 0);
 }
 
@@ -358,13 +345,6 @@ void blade_ball_explode(Moby *moby) {
 extern u8 g_unlock_flag_c __attribute__((sda));
 extern u8 g_message_sequence_flags[];
 extern u8 g_message_queue[];
-extern int IsPointInCuboid(void *, int);
-extern s32 req_push_queue(u8 *, s32);
-extern s32 req_launch_queued(u8 *);
-extern int game_is_either_mode_two(void);
-extern void moby_mark_flag_and_append_to_list(int);
-extern void snd_play_indexed(int);
-extern void DeleteMoby(u8 *);
 
 /* Steps the actor by its kind byte (+0x20). Kind 0 hands it to func_0029F338 when it holds no
    record at +0x68 and calls func_002A7750 with 1 otherwise. Kind 1 waits for D_001A7BCB and the
@@ -385,7 +365,7 @@ void message_sequence_update(Moby *moby) {
         break;
     case 1:
         if (g_unlock_flag_c == 0 && g_message_sequence_flags[4] == 0 &&
-            IsPointInCuboid(&g_hero.motion, state->cuboid_index) != 0 &&
+            IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0 &&
             req_push_queue(g_message_queue, 0x2D) != 0) {
             req_push_queue(g_message_queue, 3);
             req_push_queue(g_message_queue, 0x2E);
@@ -411,15 +391,6 @@ void message_sequence_update(Moby *moby) {
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u16 g_beam_emitter_id;
-extern int math_random_int_below(int);
-extern float math_random_angle(void);
-extern float ApproachValue(float *, float, float);
-extern float vec_distance_xy(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern float FastAddRotations(float, float);
-extern void *moby_get_hit(void *, int, int);
-extern int PlayMobySound(int, int, void *);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void part_throw_front_sparks(Moby *);
 extern void DrawWavyBeamToTarget(u8 *);
 
@@ -438,7 +409,7 @@ extern void DrawWavyBeamToTarget(u8 *);
 /* A floating object that bobs up and down and draws a wavy beam to another object. It stops when something of a certain kind touches it. */
 void beam_emitter_update(Moby *moby) {
     MaktarBeamEmitterVars *vars = moby->pvars;
-    u8 *hitRecord;
+    Impact *hitRecord;
     u8 *hitOwner;
     s32 slot;
     float value;
@@ -477,7 +448,7 @@ void beam_emitter_update(Moby *moby) {
             gfx_add_draw_callback_first((void *)DrawWavyBeamToTarget, moby);
         hitRecord = moby_get_hit(moby, 0x10000, 0);
         if (hitRecord != 0) {
-            hitOwner = *(u8 **)(hitRecord + 0x20);
+            hitOwner = hitRecord->source;
             if (hitOwner != 0 && *(s16 *)(hitOwner + 0xAA) == 0x9C8 /* moby class 2504 */ &&
                 fast_vec_dist(moby->position, hitOwner + 0x10) < 5.0f) {
                 g_beam_emitter_id = 0xFFFF;
@@ -520,11 +491,7 @@ extern SparkRange g_spark_l02_range_2;
 extern SparkSizes g_spark_sizes;
 extern SparkColours g_spark_colours;
 extern SparkKinds g_spark_kinds;
-extern void matrix_mul_vec3(void *, void *, void *);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
-extern void vec_clear_128(void *);
 
 /* Throws two sparks from a point 1.5 in front of the actor (carried by the matrix at +0xC0, then
    moved to the position at +0x10): the first with a velocity drawn between the first two range
@@ -563,10 +530,6 @@ void part_throw_front_sparks(Moby *moby) {
 
 /* func_L02_00423520 is matched in L02_00423520-g8.c (built with -frac2-zero-ti-por). */
 
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern int FastTweenColor(int, int, float);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 extern int g_spark_burst_colors_a[2] __attribute__((sda));
 extern int g_spark_burst_colors_b[2] __attribute__((sda));
 
@@ -624,10 +587,7 @@ extern const Pair g_spark_pod_sizes_a;
 extern const Pair g_spark_pod_sizes_b;
 extern const VecQuad g_spark_pod_colors[2];
 extern s32 g_hovering_object_count __attribute__((sda));
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32, s32, s32, s32, s32, unsigned char, s32);
 extern void *part_spawn_object_following_effect(void *, void *, int, int, int, int, int, int, float, float);
-extern void part_spawn_scaled_bolts(void *, int, float);
-extern void *cam_moby_create(void *, int, int, int, void *, void *, void *, int, float, float);
 extern void SpawnTintedEffects(void *,void *,int,int,void *,u32,void *,float,float,float,float);
 extern void part_throw_spark_fan(u8 *, float, float);
 
@@ -707,8 +667,6 @@ extern int g_arena_state_words __attribute__((sda));
 extern char *g_moby_l02_pool __attribute__((sda));
 extern char g_stage_draw_callback[];
 extern int g_stage_controller_data[];
-extern void vec_scale_to_length(void *, void *, float);
-extern void gfx_add_draw_callback_first(void *, void *);
 
 typedef struct { u8 pad00[0x78]; int w78; u8 pad7C[0xB8 - 0x7C]; int wB8; } L02_Part;
 typedef struct { u8 pad00[0x30]; int mode; u8 pad34[0x198 - 0x34]; L02_Part *part; int w19C; } L02_Level;
@@ -813,8 +771,6 @@ extern int g_current_map_index __attribute__((sda));
 /* sda in this -G0 unit keeps the address of the ring table one `la`, retail's adjacent `lui`/`addiu`
    in the last call's setup (a plain declaration splits it and the scheduler lifts the `lui`). */
 extern char g_zero_l02_vector[] __attribute__((sda));
-extern void moby_init_child_from_parent(void *, u8 *);
-extern int PlayMobySound(int, int, void *);
 
 /* A breakable placed in the world, numbered by the halfword at +0xB2. Whether it was broken before
    is kept in D_0019B4A8 (one 1 KB table per planet, a 3-bit count in each nibble, the low bit of
@@ -824,7 +780,7 @@ extern int PlayMobySound(int, int, void *);
    count raised up to 7, the object released); with nothing there it only sets byte +0xA8 to 0xFF. */
 /* A breakable object. A player attack destroys it, and the game remembers how many times it has been broken. */
 void breakable_l02_update(Moby *moby) {
-    u8 *hitRecord;
+    Impact *hitRecord;
     u8 *hitOwner;
     void *breakEffect;
     int id;
@@ -849,7 +805,7 @@ void breakable_l02_update(Moby *moby) {
         break;
     case 1:
         hitRecord = moby_get_hit(moby, 0x10000, 0);
-        if (hitRecord != 0 && (hitOwner = *(u8 **)(hitRecord + 0x20)) != 0 && *(s16 *)(hitOwner + 0xAA) == 0x9C8 /* moby class 2504 */) {
+        if (hitRecord != 0 && (hitOwner = hitRecord->source) != 0 && *(s16 *)(hitOwner + 0xAA) == 0x9C8 /* moby class 2504 */) {
             breakEffect = CreateMoby(0xE43 /* moby class 3651 */);
             if (breakEffect != 0)
                 moby_init_child_from_parent(breakEffect, moby);

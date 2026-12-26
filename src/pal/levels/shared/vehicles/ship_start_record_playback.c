@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+
 #include "structs/vector.h"
 extern int g_ship_state __attribute__((sda));
 extern int g_ship_crash_recovery_time __attribute__((sda));
@@ -14,9 +15,7 @@ extern ModelRecord *g_feltzin_target_mobys MACRO_ADDR;
 extern char g_ship_record_position[] __attribute__((aligned(16))) MACRO_ADDR;
 extern char g_ship_saved_euler[] __attribute__((aligned(16))) MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
-extern unsigned char *space_explosion_allocate_slot(void *,int,int);
 extern void ship_update_record_transform(void *,float);
-extern void mat_get_euler_angles(void *,void *);
 
 /* Starts the recorded-path transition for the ship: saves its position and orientation and sets the timer (PAL: 50 Hz). */
 void ship_start_record_playback_pal(char *obj)

@@ -1,6 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 typedef struct {
     Vec4 point[4];
@@ -9,13 +10,6 @@ typedef struct {
     unsigned long tag, tex, alpha, test;
 } Beam;
 
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
 extern void quad_record_init_default(void *);
 extern Vec4 g_camera_l05_position;
 

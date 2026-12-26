@@ -2,15 +2,15 @@
 #include "pvars/hover_tank.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
 
-extern void moby_transform_joint_point(void *,int,void *);
 extern float fast_vec_dist(void *,void *),vec_distance_xy(void *,void *),vec_length_xy(void *);
 extern float fast_arc_tan(float,float),fast_subtract_rotations(float,float),math_random_float_range(float,float);
 extern float IntToFloat(int),math_wrap_angle_to_pi(float),FastSin(float);
 extern void FastVecScale(void *,void *,float),vec_scale_to_length(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
 extern void vec_add_random_offset(void *,float),anim_start_blended(void *,int,int,int);
-extern void moby_update_eased_node(void *,void *,int,float,float);
+extern void joint_turn_update(void *,void *,int,float,float);
 extern void *projectile_l09_spawn(void *,void *,void *,int,int,float,float,float,float);
 extern int g_frame_l09_counter MACRO_ADDR;
 extern int D_L09_001B2388_gp SDATA(D_L09_001B2388);
@@ -91,6 +91,6 @@ void enemy_face_hero_sway(Moby *object)
         state->joint0_turn.goal[2] = FastSin(math_wrap_angle_to_pi(
             IntToFloat(g_frame_l09_counter) * 0.014285714365541935f)) * 0.349065899848938f;
     }
-    moby_update_eased_node(object, &state->joint0_turn, 0, g_enemy_sway_ease_rate * blend, g_enemy_sway_ease_limit);
-    moby_update_eased_node(object, &state->joint1_turn, 1, g_enemy_sway_ease_rate * blend, g_enemy_sway_ease_limit);
+    joint_turn_update(object, &state->joint0_turn, 0, g_enemy_sway_ease_rate * blend, g_enemy_sway_ease_limit);
+    joint_turn_update(object, &state->joint1_turn, 1, g_enemy_sway_ease_rate * blend, g_enemy_sway_ease_limit);
 }

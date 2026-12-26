@@ -1,13 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern char *g_path_l17_table[];
 extern float g_platform_move_speed __attribute__((sda));
-extern int IsPointInCuboid(void *, int);
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
 typedef struct {
     char pad[0x90];
     float cooldown;
@@ -28,7 +26,7 @@ void ride_platform_select_entry_pal(Moby *self) {
     int i;
     for (i = 0; i < 5; i++) {
         if ((data->triggers[i] != -1 || data->current == i) &&
-            (IsPointInCuboid(&g_hero.motion, data->triggers[i]) || data->current == i)) {
+            (IsPointInCuboid(g_hero.motion.pos, data->triggers[i]) || data->current == i)) {
             moby->collision = moby->pclass->collision;
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
             moby->collision = moby->pclass->collision;

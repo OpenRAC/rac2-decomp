@@ -1,6 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/audio.h"
+#include "game/text.h"
+#include "game/math.h"
+#include "game/save.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MissionOneVars {
@@ -20,22 +27,10 @@ extern int g_feltzin_mission_index;
 extern char *g_feltzin_target_mobys;
 extern char g_str_feltzin_transition_src[] SDATA(D_L05_001B1380);
 extern char g_str_feltzin_transition_dest[] SDATA(D_L05_001B1370);
-extern void music_Unpause(void);
-extern void entry_init_all_registered(void);
-extern void hero_set_state_value_a(int);
-extern char **level_get_object_list(void);
-extern int level_get_saved_value(void);
 extern void entry_spawn_list_objects_with_flag_pal(char *, int);
-extern void moby_scatter_group_on_radius(char *, void *, float);
-extern void moby_set_group_random_push(char *, void *, float);
-extern int fast_dec_word_timer(void *);
 extern void ship_start_transition_pal(void *, void *, int);
 extern void ship_point_camera_at_target(void *, void *);
 extern void feltzin_mission_clamp_save_counts(void);
-extern int MemcardSave(int, int);
-extern void moby_set_flag_bit(char *, int);
-extern void hero_set_state_value_c(int);
-extern void moby_mark_flag_and_append_to_list(int);
 extern void feltzin_mission_reward_update_pal(char *, int);
 
 /* func_PAL_L05_004262B0, the PAL copy of func_L05_00420A88: the same C, where the 25 frame timer

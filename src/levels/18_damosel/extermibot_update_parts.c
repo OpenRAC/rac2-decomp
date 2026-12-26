@@ -1,23 +1,20 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/extermibot.h"
-extern void moby_copy_joint_transform_to_object(void *,void *,int,int);
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 extern void func_002A05A8(void *);
 extern void func_002A0F48(void *);
-extern void euler_rotation_basis(void *,void *);
 extern void func_002A10E8(void *);
 extern void extermibot_beam_update(void *);
 extern void DrawPairedBranchingRibbonEffects(void *);
 extern void extermibot_update_linked_parts(void *);
 extern void part_spawn_glow_flash(void *);
 extern void gfx_add_draw_callback_third(void (*)(void *),void *);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int,int);
 extern void part_spawn_small_spark_smoke(void *,int);
-extern float fast_vec_dist(void *,void *);
 extern float g_camera_l18_position[];
-extern void moby_update_ground_check(void *);
-extern void value_set_and_smooth(void *,float *,float,int,int);
+extern void joint_turn_set_cheat_scale(void *,float *,float,int,int);
 
 /* Updates the Extermibot every frame: counts time, keeps the torso and beam parts attached to the body, draws its electric beam, and puffs smoke when the torso is gone. */
 void extermibot_update_parts(Moby *object)
@@ -76,6 +73,6 @@ void extermibot_update_parts(Moby *object)
         void *child=(void *)state->child_7C4;
         state->walk_mode=0;
         if(child)
-            value_set_and_smooth(child,(float *)(&state->child_turn),2.5f,5,1);
+            joint_turn_set_cheat_scale(child,(float *)(&state->child_turn),2.5f,5,1);
     }
 }

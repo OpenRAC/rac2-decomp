@@ -1,6 +1,9 @@
-#include "names.h"
-/* func_PAL_L00_003B16B8, the PAL copy of func_L00_003ADEA0: the same C, where rename func_L00_003ADCD8 becomes func_PAL_L00_003B14C8; rename func_002A7470 becomes func_PAL_002A7E68; lit 7 becomes 6; swap locals i n. */
 #include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/render.h"
+/* func_PAL_L00_003B16B8, the PAL copy of func_L00_003ADEA0: the same C, where rename func_L00_003ADCD8 becomes func_PAL_L00_003B14C8; rename func_002A7470 becomes func_PAL_002A7E68; lit 7 becomes 6; swap locals i n. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
@@ -25,13 +28,9 @@ extern int g_moby_link_frame MACRO_ADDR;
 /* Per-row links drawn by func_L00_003ADA30: up to eight mobys and a null terminator. */
 extern char *g_moby_link_table[10][9];
 extern CollisionHit g_moby_link_line_hit;
-extern void raise_kernel_trap(void);
-extern float fast_vec_dist(void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern void part_spawn_sparks_between_mobys_pal(void *, void *);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int PlayMobySound(int, int, void *);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void DrawMobyLinkQuads(char *);
 
 /* Once per frame, links each listed active moby to every other active moby of class 0x81F within

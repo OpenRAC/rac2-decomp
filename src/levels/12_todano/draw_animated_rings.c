@@ -2,6 +2,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawAnimatedRingsVars {
@@ -12,14 +16,7 @@ typedef struct DrawAnimatedRingsVars {
 
 typedef struct { Vec4 vertex[4]; unsigned int color[4]; float uv[4][2]; u64 tag[4]; } RingPacket;
 typedef struct { Vec4 column[4]; } RingMatrix;
-extern void copy_matrix_rotation(RingMatrix *, void *);
-extern void euler_to_matrix(RingMatrix *, Vec4 *);
-extern void multiply_matrix3x3(RingMatrix *, RingMatrix *, RingMatrix *);
-extern void draw_world_quad(RingPacket *, RingMatrix *, int);
-extern int FloatToInt(float);
-extern u64 GetEffectTextureDescriptor(int);
 extern float FastAddRotations(float, float), FastCos(float), FastSin(float);
-extern int FastTweenColor(unsigned int, unsigned int, float);
 extern float g_ring_blast_max_radius __attribute__((sda));
 extern unsigned int g_ring_blast_color_a __attribute__((sda)), g_ring_blast_color_b __attribute__((sda));
 extern int g_ring_l12_texture_id __attribute__((sda));

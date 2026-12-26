@@ -3,8 +3,13 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
-extern int PlayMobySound(int, int, u8 *);
 
 extern void DeleteMoby(u8 *object);
 
@@ -42,39 +47,9 @@ typedef struct {
     s32 f20;
 } L22Rec;
 
-extern void gravity_get_up_direction(void *, void *, s32);
-
-extern float ApproachValue(float *, float, float);
-
-extern void vec_scale_to_length(void *, void *, float);
-
-extern void FastVecCross(void *, void *, void *);
-
-extern void FastVecScale(void *, void *, float);
-
-extern float FastVecLength(void *);
-
-extern float square_root(float);
-
-extern void quaternion_to_rotation_basis(void *, void *);
-
-extern void multiply_matrix3x3(void *, void *, void *);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern float FastVecDot(void *, void *);
-
-extern float math_random_float_range(float, float);
-
-extern s32 math_random_int_below(s32);
-
-extern void vec_random_direction(void *, float, float);
 
 extern s32 CollLine(void *, void *, s32, s32, void *);
 
-extern s32 fast_dec_word_timer(void *);
 
 extern void SpawnExplosionEffects(u8 *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                           float, float, float, float, float, float, float);
@@ -84,7 +59,6 @@ extern int coll_process_hit(void *, s32, s32, void *, float);
 extern void vec_turn_toward_target(void *, void *, void *, void *, void *, void *, float, float, float, float);
 
 /* EE ABI: retain integer and float argument order within their register banks. */
-extern void *part_spawn_gravity_fade(void *, void *, s32, s32, s32, s32, s32, float, float, float, s32);
 
 /* Updates a homing shot: steers it toward its target moby or point and leaves a trail. It
    explodes and damages when it hits something, and is removed without that when its timer runs

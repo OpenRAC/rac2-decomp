@@ -1,8 +1,17 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/collision.h"
+#include "game/render.h"
+#include "game/ui.h"
 /* func_PAL_L04_0041E49C, the PAL copy of func_L04_00419918: the same C, where rename func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; rename func_L04_002E7C08 becomes func_PAL_L04_002E7DA8; rename func_L00_00303530 becomes func_PAL_L00_00305110; rename func_0029B758 becomes func_PAL_0029C0F0; rename func_002E4AC8 becomes func_PAL_002E5898; rename func_L04_0040A958 becomes func_PAL_L04_0040EEE0; rename func_L04_00418A58 becomes func_PAL_L04_0041D5F0; rename func_002A05A8 becomes func_PAL_002A0F68; rename func_00288E18 becomes func_PAL_00289730; rename func_L04_00412308 becomes func_PAL_L04_004169C0; rename func_L04_00418BF0 becomes func_PAL_L04_0041D788; rename func_L00_002B30E8 becomes func_PAL_L00_002B3000. */
 /* func_PAL_L04_0041E49C, the hoverbike race controller of Barlow and Joba. Its own -G8 unit,
  * built with -g (config/cflags.txt): the line notes give retail's nop pair before case 2's div.s. */
-#include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,7 +20,6 @@
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef int Quad __attribute__((mode(TI)));
 
-extern SoundVoices g_sound_state;
 extern int g_pad_pressed_flags NOT_SDA;
 extern int g_pad_held_flags NOT_SDA;
 extern int g_current_map_index MACRO_ADDR;
@@ -63,47 +71,13 @@ extern float g_projection_scale_float NOT_SDA;
 extern void hero_record_play_counters_pal(void);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern int hero_l04_set_move_state_pal(int, int);
-extern void cam_set_transition_frames(float);
-extern int coll_test_point(void *, int, void *, float);
-extern void UpdateViewContext(void);
-extern void gfx_add_draw_callback_third(void *, void *);
-extern void FadeToBlack(int);
-extern int fast_dec_word_timer(void *);
-extern float fast_vec_dist(void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void set_identity_rotation_rows(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void help_unlock_entry(int);
 extern int subtitle_request_voice_line_pal(int, int);
 extern void load_scene_chunk_pal(int, int);
 extern void level_store_value_pair_pal(int, void *);
-extern void DeleteMoby(void *);
-extern void AttachManipulator(void *, int, void *);
 extern void func_PAL_002A0F68(void *);
 extern void func_002A0F48(void *);
-extern void anim_start_immediate(void *, int, int);
-extern float math_random_float_range(float, float);
-extern void mat_build_rotation_from_angles(void *, float *);
-extern void moby_update_ground_check(void *);
-extern void moby_mark_flag_and_append_to_list(int);
-extern int TryClaimNotice(int, int, int);
 extern int level_release_matching_resource(int);
-extern int flag_is_third_pending_set(void *);
-extern void script_queue_keyed_request(int, int);
-extern void anim_sample_key_track(float, float, void *, void *, void *, void *);
-extern void level_capture_checkpoint_state(void *, void *);
 extern int UpdateSoundVoices_pal(void);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
-extern int snd_play_from_global_bank(int, int, void *);
-extern int snd_start_in_slot(int, int, void *);
-extern int snd_set_slot_field(int, int);
-extern void state_set_flag_one(void);
-extern int FindNearestRoutePointIndex(void *, void *, int);
-extern int race_get_course_win_count(int);
 extern int race_get_course_finish_count(int);
 extern void part_refresh_active_records(void *);
 extern void racer_reset_state(void *, int);
@@ -111,7 +85,6 @@ extern void racer_activate_linked(void *);
 extern void race_reset_controller_pal(void *, int);
 extern void racer_release_link_state(void *, void *);
 extern void UpdateRaceSelectionMenu(void *, void *);
-extern void racer_release_sound_handles(void *, void *);
 extern void race_recompute_branch_route_links(void *);
 extern void FindNearestRoutePoint(void *, void *, void *, void *, void *, int);
 extern int racer_is_in_jump_window(int, int, float);
@@ -130,8 +103,6 @@ extern void race_set_state_flags_c(void);
 extern int race_draw_results_panel(void);
 extern void racer_draw_glow_effects(void);
 extern s32 DrawRaceStandingsHud(void);
-extern void snd_ContinueAllSoundsInGroup(int);
-extern int snd_Pump(void);
 
 #define M_(p, t, o) (((struct { u8 pad[o]; t v; } *)(p))->v)
 #define I(p, o) M_(p, int, o)

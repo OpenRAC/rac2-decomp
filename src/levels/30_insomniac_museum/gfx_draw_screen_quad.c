@@ -1,7 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* func_L00_003F8280: a 16-byte vector with a quadword view, the 4-row basis the vertex
    transform reads (three axes and a position) and the 144-byte packet with a quad's vertices,
@@ -15,22 +17,9 @@ typedef struct {
 } RenderPacket;
 
 extern Vec4 g_museum_screen_quad_corners[4];
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void gfx_world_to_screen_unit(int, float *, float *);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
 
 extern Vec4 g_museum_screen_quad_camera_position;
-extern void FastVecSub(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecCross(char *, char *, char *);
-extern void draw_world_quad(char *, float *, int);
 /* Draws a camera-facing textured quad of the given size at a position, optionally rolled and
    moved along the camera direction, then redraws it with texture -1 and UVs projected to the
    screen (from points pulled 20% towards the quad's centre when mode is set), jittered and

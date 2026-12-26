@@ -4,11 +4,9 @@
 #include "pvars/swinging_linked.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
-
-extern void moby_update_ground_check(u8 *arg0);
-
-extern f32 fast_vec_dist(u8 *arg0, u8 *arg1);
 
 extern void joba_enemy_init();
 

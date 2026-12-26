@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/render.h"
 
 extern char *g_movie_player_state[] __attribute__((sda));
 extern int g_widescreen_flag __attribute__((sda));
@@ -6,7 +7,6 @@ extern int g_movie_buffer_base[] __attribute__((sda));
 /* The observed packet-builder interface includes its mode argument. */
 extern void BuildFrameDmaChain(void *, int);
 extern int sceDmaGetChan(int);
-extern int gfx_wait_paths_idle(int, int);
 /* The catalogue retains the legacy name; its measured entry is 00127220. */
 extern void func_00127218(int *, int) __asm__("func_00127220");
 extern int mpeg_get_ring_buffer_position(volatile int *);

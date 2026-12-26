@@ -1,14 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern u8 *level_get_slot_body(int,int);
-extern void table_clear_entry_flag(int);
-extern void DeleteMoby(void *);
-extern void vec_transform_or_copy(void *,void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 extern void DrawFadingTwoPassRibbon(VecQuad *,int,int,int,unsigned int,unsigned int,float,float,float);
 extern float g_glowing_trail_scroll __attribute__((sda));
 
@@ -22,7 +20,7 @@ void glowing_trail_update_pal(void *self)
     unsigned int color,edge;
     float fraction;
     table=(VecQuad **)level_get_slot_body(*(int *)(state+0x18),*(int *)(state+0x14));
-    if(!table) { table_clear_entry_flag(*(int *)(state+0x34)); DeleteMoby(object); return; }
+    if(!table) { effect_slot_free(*(int *)(state+0x34)); DeleteMoby(object); return; }
     for(index=0;index<*(int *)(state+0x10);index++) vec_transform_or_copy(table[bank]+index,table[bank]+index);
     if(object->state==0) {
         *(int *)(state+0x10)+=1;

@@ -1,9 +1,9 @@
 #include "common.h"
 #include "pvars/trail2318.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
-extern void FastVecSub(void *out, void *first, void *second);
-extern void mat_combine_and_store(void *out, void *position, void *rotation, void *direction);
 
 /* Keeps a trail effect attached to the object by feeding it how far the object moved since last frame. */
 void trail_follow_update(Moby *moby)
@@ -20,6 +20,6 @@ void trail_follow_update(Moby *moby)
         moby->flags |= MOBY_HAS_BLOCKS;
     }
     FastVecSub(movement, moby->position, vars->last_position);
-    mat_combine_and_store(&vars->ride, movement, moby->rot, moby->rot);
+    moby_ride_from_poses(&vars->ride, movement, moby->rot, moby->rot);
     qcopy(vars->last_position, moby->position);
 }

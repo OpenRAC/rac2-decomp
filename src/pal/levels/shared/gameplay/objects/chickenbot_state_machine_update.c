@@ -5,7 +5,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 
 extern int g_frame_l02_counter;
@@ -21,32 +23,11 @@ extern void moby_reset_turn_place_pal(void *);
 extern void chickenbot_update_group_pulse_color_pal(void *);
 extern void turret_clamp_aim_yaw_pitch(void *);
 extern void part_spawn_two_puffs_pal(void *);
-extern int flag_set_second_pending(void *);
-extern int flag_set_first_pending(void *);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern int FastDecTimer(void *);
-extern int moby_dispatch_action_by_kind(void *, void *);
 extern int moby_run_entry_hook_by_mode_pal(void *, void *, int);
-extern int moby_count_group_side_from_object(void *, int, int);
 extern int math_is_value_within_step_pal(void *, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastVecDot(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void FastVecAdd(void *, void *, void *);
-extern void path_clamp_move_to_area(void *, void *, void *, int, float);
-extern int moby_start_effect_from_entry(void *, float);
-extern void vec_scale_to_length(void *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, int, int, int, int, float, float, float);
-extern int moby_check_target_point_from_offset(char *, void *);
 /* The integer and floating argument banks retain their independent order. */
 extern int coll_sweep_from_object(void *, float, float *, int, float, float, int, int, int);
 

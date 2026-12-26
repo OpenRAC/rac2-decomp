@@ -1,6 +1,9 @@
-#include "names.h"
-/* func_PAL_L12_0042DB94, the PAL copy of func_L12_004285A8: the same C, where rename func_002A96A0 becomes func_PAL_002AA108; rename func_002AB800 becomes func_PAL_002AC290; rename func_002B0A18 becomes func_PAL_002B1588; rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_L12_00429610 becomes func_PAL_L12_0042EC00; rename func_L12_004293A0 becomes func_PAL_L12_0042E990; rename func_L00_0032A258 becomes func_PAL_L00_0032C328; rename func_L00_00326110 becomes func_PAL_L00_003281C0; rename func_002B0A68 becomes func_PAL_002B15D8; rename func_002AB8C0 becomes func_PAL_002AC3C0. */
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "vector_math.h"
+/* func_PAL_L12_0042DB94, the PAL copy of func_L12_004285A8: the same C, where rename func_002A96A0 becomes func_PAL_002AA108; rename func_002AB800 becomes func_PAL_002AC290; rename func_002B0A18 becomes func_PAL_002B1588; rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_L12_00429610 becomes func_PAL_L12_0042EC00; rename func_L12_004293A0 becomes func_PAL_L12_0042E990; rename func_L00_0032A258 becomes func_PAL_L00_0032C328; rename func_L00_00326110 becomes func_PAL_L00_003281C0; rename func_002B0A68 becomes func_PAL_002B15D8; rename func_002AB8C0 becomes func_PAL_002AC3C0. */
 #include "pvars/flying_boss.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -8,26 +11,16 @@
 
 extern void timed_explosion_debris_update(void *);
 extern void part_spawn_masked_debris_pal(void *,s32,void *,f32,f32,f32,f32,s32);
-extern f32 coll_probe_ground_height_below(void *, s32, f32);
-extern void *moby_get_hit(void *, u32, s32);
 extern f32 moby_update_aim_target_strength_pal(void *, void *);
 extern void gfx_start_color_fade_pal(void *, void *), gfx_update_color_fade_pal(void *, void *);
-extern void moby_set_state(void *, s32, s32);
-extern s32 PlayMobySound(s32, s32, void *);
-extern s32 snd_play_from_global_bank(s32, u32, void *);
-extern void snd_stop_voice(s32);
 extern void value_set_entry_by_index_pal(s32, s32);
 extern s32 flag_set_first_pending(void *), fast_dec_word_timer(void *);
 extern void *SpawnExplosion_pal(void *,s32,s32,s32,s32,s32,s32,s32,f32,f32,s32,s32,s32,s32);
-extern void moby_compute_local_point(void *,void *,f32,f32,f32);
 extern s32 coll_sweep_from_object(void *,f32,void *,s32,f32,f32,s32,s32,s32);
 extern void part_spawn_three_sparks_pal(void *), part_l12_spawn_spark_spray_pal(void *,s32);
-extern f32 vec_distance_xy(void *,void *);
-extern void moby_set_flag_bit(void *,s32);
 extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,s32,s32,s32,s32,s32,s32,void *);
 extern void part_spawn_scaled_bolts_pal(void *,s32,f32);
 extern void FastVecAdd(void *,void *,void *), FastVecScale(void *,void *,f32), euler_rotation_basis(void *,void *);
-extern void DeleteMoby(void *);
 extern u8 g_sound_state[], g_hero_position[];
 extern u8 g_item_enabled_flags[] __attribute__((sda));
 typedef struct {

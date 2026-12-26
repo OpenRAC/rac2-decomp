@@ -1,11 +1,15 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 /* func_PAL_L01_00414828, the PAL copy of func_L01_0040F5A8: the same C, where func_L00_0032A258
    becomes func_PAL_L00_0032C328; 0.016666668f becomes 0.020000001f; 0.083333336f becomes
    0.10000001f; func_00273730 becomes func_PAL_002735D0; 0.015000000596046448f becomes
    0.018000001f; func_L01_002E1680 becomes func_PAL_L01_002E2968; 0.0066666672937572f becomes
    0.008f; func_002B0A68 becomes func_PAL_002B15D8; func_L00_00326110 becomes
    func_PAL_L00_003281C0; 0x78 becomes 0x64. */
-#include "common.h"
 #include "pvars/breakable_debris3890.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -25,17 +29,8 @@ extern float g_breakable_effect_offset_y NOT_SDA;
 extern float g_breakable_effect_offset_z NOT_SDA;
 extern char g_zero_l01_vector[] NOT_SDA;
 
-extern s32 fast_dec_word_timer(char *);
-extern void DeleteMoby(char *);
-extern void moby_set_state(char *, s32, s32);
-extern void *moby_get_hit(char *, s32, s32);
-extern float math_random_float_range(float, float);
 extern void *cam_moby_create_pal(char *, s32, s32, s32, char *, char *, void *, s32, float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void part_spawn_masked_debris_pal(char *, s32, char *, s32, float, float, float, float);
-extern s32 flag_set_first_pending(char *);
-extern int PlayMobySound(s32, s32, char *);
-extern void vec_local_offset_to_world(char *, void *, float, float, float);
 extern void part_spawn_scaled_bolts_pal(char *, s32, float);
 extern void part_explode_object_into_pieces_pal(char *, void *, void *, void *, s32, s32, s32, s32, s32, u8, void *);
 extern void part_l01_spawn_spark_burst_pal(float, float, float, void *, void *, s32, u32, s32);

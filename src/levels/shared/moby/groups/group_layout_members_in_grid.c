@@ -1,25 +1,26 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
 extern char *func_379CA0(char *);
 extern int func_001163B0(void);
-extern int moby_is_in_use(char *);
 extern int moby_get_link_value(char *);
 extern unsigned short *g_spawn_list_table[];
 extern char *g_feltzin_target_mobys MACRO_ADDR;
 extern signed char g_group_grid_layout[];
-extern float IntToFloat(int);
 /* Spreads the listed child objects out in a grid pattern around the parent, picking one of two layouts at random. */
-void group_layout_members_in_grid(char *obj)
+void group_layout_members_in_grid(Moby *obj)
 {
     unsigned short *entry;
     char *child, *parent;
     int off, choice, ordinal, i, count, row;
 
     short entry_word;
-    if (g_spawn_list_table[*(unsigned char *)(obj + 0x21)] == 0) return;
+    if (g_spawn_list_table[obj->group] == 0) return;
     parent = func_379CA0(obj);
     ordinal = 1;
     choice = func_001163B0() % 2;
-    entry = g_spawn_list_table[*(unsigned char *)(obj + 0x21)];
+    entry = g_spawn_list_table[obj->group];
     do {
         off = (*entry & 0x7fff) << 8;
         child = func_379CA0(g_feltzin_target_mobys + off);

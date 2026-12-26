@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* func_US2_0027CED8, the USA v2.00 copy of func_0027C878: the same C, where the entry has u8 width and
  * height at 0xC/0xD and an s16 format at 0xE, and the allocator stops past 0x3FF000. Measured notes:
  * - base is reused as the second upload pointer. That makes it global, so local-alloc serves height_bits
@@ -8,7 +8,6 @@
  * - alpha_bit and sign_bit are set before the test: update_equiv_regs sinks them to their single uses.
  * - final is a fresh local live out of the block, so its `or` issues before the lui of the limit. */
 
-#include "include_asm.h"
 
 typedef unsigned long TextureBits;
 typedef struct {

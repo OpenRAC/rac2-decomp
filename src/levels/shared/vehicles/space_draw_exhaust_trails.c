@@ -1,13 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_add_random_offset(void *, float);
-extern float math_random_float_range(float, float);
-extern void *part_spawn_object_relative_particle(void *, void *, void *, void *, int);
 extern float g_particle_params_first[] SDATA(D_L05_001AFC60);
 extern float g_particle_params_second[] SDATA(D_L05_001AFC70);
 extern float g_particle_params_third[] SDATA(D_L05_001AFC80);

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 /* Starts state 6, scales the object, and builds the affine basis used by the
  * level effect. The two tables use 32-byte slots and 256-byte model records. */
 extern int g_ship_state __attribute__((sda));
@@ -14,9 +16,7 @@ extern ModelRecord *g_feltzin_target_mobys MACRO_ADDR;
 extern char g_ship_record_position[] __attribute__((aligned(16))) MACRO_ADDR;
 extern char g_ship_saved_euler[] __attribute__((aligned(16))) MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
-extern unsigned char *space_explosion_allocate_slot(void *,int,int);
 extern void ship_update_record_transform(void *,float);
-extern void mat_get_euler_angles(void *,void *);
 /* Starts the ship's crash recovery. It remembers where the ship was and sets up the countdown before the ship is reset. */
 void ship_start_crash_recovery(char *obj)
 {

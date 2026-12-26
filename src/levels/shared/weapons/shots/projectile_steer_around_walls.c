@@ -1,10 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-extern void FastVecScale(void *, const void *, float);
-extern void FastVecAdd(void *, const void *, const void *);
-extern void FastVecSub(void *, const void *, const void *);
-extern void FastVecCross(void *, const void *, const void *);
-extern float FastVecLength(const void *);
+#include "vector_math.h"
 /* Optional final argument is a 40-byte hit packet; both probes pass null. */
 extern int CollLine(const void *, const void *, int, void *, const void *);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);

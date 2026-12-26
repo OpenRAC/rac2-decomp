@@ -2,11 +2,11 @@
 #include "pvars/bouncing_blast_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 /* func_PAL_L00_0040E0B0, the PAL copy of func_L00_00409558: the same C, with the spin range
    scaled by 6/5, the random delay and the duration scaled by 5/6 at 50 Hz, and the duration
    read as a word. Creates object 3790 with copied position/velocity and randomized rotation. */
 
-extern int math_random_int_range(int,int);
 extern float math_random_angle(void),math_random_float_range(float,float);
 extern void euler_rotation_basis(void *,void *),math_build_axis_angle_quat(void *,void *,float),func_002A0F48(void *);
 extern int part_alloc_effect_slot(void *,int,float,float,float);

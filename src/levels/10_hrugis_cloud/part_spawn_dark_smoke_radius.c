@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -26,7 +27,7 @@ extern float func_00309C80(int);
 void part_spawn_dark_smoke_radius(Moby *object, int joint, float radius) {
     float initial[4], point[4], velocity[4];
     float heading, speed, tilt, yaw;
-    unsigned char *particle;
+    Particle *particle;
     unsigned char *data;
 
     *(VecQuad *)initial = *(VecQuad *)object->position;
@@ -43,14 +44,14 @@ void part_spawn_dark_smoke_radius(Moby *object, int joint, float radius) {
     particle = func_00348DA0(0, 1.0f, 1.01f, radius * 210000.0f,
                              point, -1, velocity, 0x307F7F7F, 0);
     if (particle != 0) {
-        particle[3] = 0x48;
-        *(short *)(particle + 0xA) = func_00335200(40, 70);
-        particle[9] = func_00309C90(4.0f) + 0x60;
-        data = particle + 0x20;
+        particle->blend = 0x48;
+        particle->timer = func_00335200(40, 70);
+        particle->draw_range = func_00309C90(4.0f) + 0x60;
+        data = particle->data;
         *(float *)(data + 0x1C) = func_00309C80(func_00335200(1, 10));
         *(int *)(data + 4) = 3;
         data[0xA] = 0x7F;
-        data[0xB] = particle[0xA];
-        particle[2] = g_smoke_particle_colors[1];
+        data[0xB] = (*(unsigned char *)((char *)particle + 0xA));
+        particle->texture = g_smoke_particle_colors[1];
     }
 }

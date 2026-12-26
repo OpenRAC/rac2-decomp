@@ -1,16 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_PAL_002ABCB8, the PAL copy of func_002AB250: 0.03f and 0.015f become 0.036f and 0.018f (x6/5), the
    first delay is scaled to 50 Hz, and the loop is the plain count-up index loop, whose array base is set
    after the hoisted constants. */
-#include "include_asm.h"
 
-typedef int s32;
 
-extern void FastVecAdd(float *, float *, void *);
 extern int coll_scatter_points_in_shapes(void *, int, void *, void *, float);
-extern float math_random_angle(void);
-extern int math_random_int_range(int, int);
-extern void vec_build_spherical_offset(float *, float, float, float);
 extern char *part_spawn_scaling(void *, void *, unsigned int, int, int, int, int, int);
 
 /* Scatters sparks at random points inside the given shapes (PAL: 50 Hz timings). */

@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -21,12 +21,6 @@ typedef struct SetupBlendView {
     float value8;
     unsigned int wordC;
 } SetupBlendView;
-extern void vec_clear_128(void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern float fast_arc_tan(float,float);
 
 /* Starts the swing shot camera: sets the default offsets and spring settings, copies the start
    transform and aims it at the current swing node or the hero's facing. */

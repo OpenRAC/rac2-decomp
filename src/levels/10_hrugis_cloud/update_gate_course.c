@@ -1,5 +1,11 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 /* Needs -frac2-zero-ti-por for the quadword clear of the up vector (config/cflags.txt). */
 
@@ -57,21 +63,11 @@ extern unsigned char g_level_progress_flags[];
 
 extern void music_Unpause(void), cloud_destroy_leftover_objects(void), entry_init_all_registered(void);
 extern void hero_set_state_value_b(int), hero_set_state_value_a(int);
-extern GateObject **level_get_object_list(void);
-extern int level_get_saved_value(void);
-extern GateObject *level_find_object_by_class_id(int);
 extern int level_get_saved_value_b(void *);
-extern void entry_spawn_list_objects_with_flag(void *, int);
-extern GateObject *CreateMoby(int);
-extern void DeleteMoby(void *);
 extern void FastVecSub(void *, void *, void *), FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern float FastVecDot(void *, void *), fast_vec_dist(void *, void *);
 extern void hrugis_finish_mission_reward(void *, int), hrugis_reset_mission_state(void *);
-extern int fast_dec_word_timer(int *);
-extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9(void *, int);
-extern int snd_play_from_class_bank(int, int, void *, int);
 extern void hero_add_clamped_stat(float);
 extern void effect_set_enabled(void *, int), effect_set_color(void *, int);
 extern char *pickup_spawn_if_not_taken(void *, int, int, int);

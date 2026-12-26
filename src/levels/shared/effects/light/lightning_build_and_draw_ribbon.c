@@ -4,16 +4,14 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers. */
 
-extern float IntToFloat(int a);
-
-extern void FastVecAdd(void *out, void *in1, void *in2);
 
 extern void ref_L00_003BCE28_00(void *out, void *a, void *b, void *c, void *d, float f);
 
-extern unsigned int math_random_int_range(int a, int b);
 
 extern void DrawTaperedTwoLayerRibbon(void *a0, unsigned int a1, void *a2, int a3);
 
@@ -86,8 +84,6 @@ typedef struct {
     char pad_78[0xE0 - 0x78];
 } Class;
 
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 
 extern void func_00282D30_6(void *out, void *in, float scale);
 extern void func_00282CC0_6(void *out, void *in1, void *in2);
@@ -97,7 +93,6 @@ extern float func_00283B98_8(float angle, float step);
 extern float func_00283180_8(float angle);
 extern float func_00283198_8(float angle);
 extern char *func_002AB1F0_8(char *object);
-extern void moby_forward_position_call(char *object, void *out, int mode);
 extern void func_00282D08_8(void *out, void *from, void *to, float t);
 extern float func_00283CE0_8(int ticks);
 extern int func_00282948_8(void *timer);

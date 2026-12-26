@@ -2,20 +2,15 @@
 #include "structs/moby.h"
 #include "pvars/banner.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* Every 60th frame draws two new table indices into the state; then combines each table vector with the object matrix and stores the two results in the state. */
-
 
 
 extern s32 g_frame_l18_counter;
 
 extern u8 g_emitter_offset_vectors[];
 
-extern s32 math_random_int_below(s32);
-
-extern void matrix_mul_vec3(void *, const void *, const void *);
-
-extern void FastVecAdd(void *, void *, void *);
 
 extern void spinning_part_update_angles(u8 *);
 

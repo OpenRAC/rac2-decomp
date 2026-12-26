@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* libgcc frame.o: end_fde_sort (with frame_heapsort inlined), from GCC's frame.c,
    carried from rac3-decomp's src/boot_elf/core/libgcc/frame.c (func_00129BF0), the
    same instructions there. abort is func_00115E28, free func_00115F78, fde_split

@@ -1,12 +1,11 @@
 #include "common.h"
 #include "pvars/linked_door.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern u8 *g_moby_record_base __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_game_flag_table[];
-extern void moby_set_state(u8 *, s32, s32);
-extern void moby_set_flag_bit(u8 *, s32);
 extern void moby_draw_marker_sprite(u8 *);
 
 /* Waits until the objects linked to this one are gone, then frees its helpers, records progress for the level and finishes. */

@@ -1,12 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 typedef int Quad __attribute__((mode(TI)));
-extern void euler_to_matrix(void *, void *);
-extern void copy_matrix_rotation(void *, void *);
-extern void multiply_matrix(void *, void *, void *);
-extern void copy_matrix3x4(void *, void *);
 extern void transform_vector(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void func_002A10E8(void *);
@@ -38,7 +35,6 @@ void tether_attach_to_parent_pal(char *parent, char *context)
 }
 
 
-#include "common.h"
 typedef struct { int color[6]; } EffectPalette;
 extern EffectPalette g_tether_impact_palette_a, g_tether_impact_palette_b;
 extern char g_camera_l00_position[];
@@ -91,6 +87,5 @@ void tether_spawn_impact_effects_pal(char *actor, int fragments) {
     part_spawn_shockwave_ring_pal(actor, actor + 0x10, velocity, 22, 0x60, 0x10, 0, 0x40, 2.0f);
     part_spawn_shockwave_ring_pal(actor, actor + 0x10, velocity, 24, 0x20, 0, 0, 0x20, 1.0f);
 }
-
 
 

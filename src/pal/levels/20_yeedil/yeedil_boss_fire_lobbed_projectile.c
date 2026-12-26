@@ -1,23 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_PAL_L20_00449870 (1 place), the PAL copy of func_L20_00443DF0 with 50 Hz values: the
    per-frame scale 1/6 becomes 1/5 (0x3E4CCCCE, one ulp above 0.2f, written 0.20000002f), the
    drop -1/30 becomes -1/25, the spread 90/180 becomes 75/150 and the projectile's 180 and 600
    frames become 150 and 500. -O2 -G0 -ffunction-sections -frac2-hazard-labels, as v1.01's. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/yeedil_boss.h"
 
 extern void yeedil_boss_compute_shot_launch_pal(char *, char *, char *, float *);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_below(int);
-extern void FastVecScale(void *, void *, float);
-extern float math_random_float_range(float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern char *part_create_interpolated_emitter(int, int, void *, void *, void *, int, int, int);
 
 /* Clamps the aim angle's magnitude into [pi/6, pi/4], keeping its sign, then

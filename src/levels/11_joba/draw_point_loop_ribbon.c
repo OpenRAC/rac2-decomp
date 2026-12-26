@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawPointLoopRibbonVars {
@@ -16,13 +19,6 @@ typedef struct DrawPointLoopRibbonVars {
 } DrawPointLoopRibbonVars;
 
 typedef float Vec[4] __attribute__((aligned(16)));
-extern u64 GetEffectTextureDescriptor(int);
-extern float FastNormalizeAngle(float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int FloatToInt(float);
-extern u32 FastTweenColor(u32, u32, float);
-extern void draw_world_quad(WorldQuad *, int, int);
 extern char *g_path_l11_table[] NOT_SDA;
 extern s32 g_quad_gs_lo_bits_b[] __attribute__((sda));
 extern s32 g_quad_gs_lo_bits_c[] __attribute__((sda));

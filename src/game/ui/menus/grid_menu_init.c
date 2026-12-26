@@ -1,23 +1,18 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/particles.h"
 
 /* Constructs a menu grid: initializes its sprites, text, anchor and four-by-six selection. */
-extern void sprite_init(void *, void *, void *);
 extern unsigned int *widget_get_colors(void *);
-extern void sprite_set_image(void *, void *, int);
 extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
 extern void label_init(void *, void *, void *);
 extern void widget_set_visible(void *, int);
-extern void icon_init(void *, void *, void *);
 extern void widget_set_scale(void *, float, float, float, float);
 extern void label_set_text(void *, void *);
-extern void bar_init(void *, int, int, void *, void *);
 extern void bar_set_height(void *, int);
 extern void bar_set_max(void *, int);
 extern void bar_set_value(void *, int);
-extern void bar_set_fill_colors(void *, unsigned int, unsigned int);
-extern void bar_set_other_colors(void *, unsigned int, unsigned int);
 extern void bar_set_back_color(void *, unsigned int);
 extern void bar_set_unk_38(void *, int);
 extern char g_menu_backdrop_desc[], g_menu_frame_desc[], g_menu_panel_desc[], g_menu_hud_label_desc_alt[], g_menu_icon_desc[], g_menu_bar_desc[];

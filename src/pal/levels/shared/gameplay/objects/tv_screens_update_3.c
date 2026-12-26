@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 /* func_PAL_L12_0041DF18, the PAL copy of func_L01_004110E0 in levels 12, 14, 17 and 19: the same C,
  * where both float arguments are scaled by 6/5 and case 1 first leaves when D_001A79F0 is 0x33.
@@ -8,7 +9,6 @@
 extern s32 g_current_map_index MACRO_ADDR;
 extern s32 g_hero_l01_control_mode __attribute__((sda));
 
-extern void moby_set_state(s8 *, s32, s32);
 extern void math_store_angle_update_result(s8 *, s8 *, f32, s32, s32);
 
 /* Updates a TV screens moby: starts it, then keeps its screen effect running (PAL: 50 Hz rates). */

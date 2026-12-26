@@ -1,9 +1,10 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "structs/particle.h"
 #include "structs/hero.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 #define PUFF_COUNT 20
 
@@ -14,9 +15,6 @@ extern Moby *flare_spawn(float *position, float size, int shake_camera, int puff
 extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float size_factor_min,
                                             float size_factor_max, float size, int spin_speed, void *velocity,
                                             unsigned int color, int carry);
-extern Particle *part_spawn_cloud(void *position, void *velocity, int life, int alpha, unsigned int rgb,
-                                  int spin_speed, float size, float size_step, float velocity_scale,
-                                  float up_speed, float carry);
 /* The angle of a direction. */
 
 extern char g_camera_l00_position[];

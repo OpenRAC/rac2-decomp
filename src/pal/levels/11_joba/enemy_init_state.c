@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -26,15 +27,11 @@ typedef struct JobaEnemyInitVars {
     /* 0x286 */ s16 active;
 } JobaEnemyInitVars;
 
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
 extern void func_PAL_002A0F68(char *);
-extern void set_moby_color(char *, int, int, int);
 extern int moby_spawn_linked(char *, int, float, float);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void func_PAL_002A0F68(char *);
-extern void moby_set_state(void *, int, int);
 
 /* Sets up an enemy when it appears: clears its lock, picks its look (active or resting) and starts
    its animation (PAL: 50 Hz speed limits). */

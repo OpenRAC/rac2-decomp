@@ -1,25 +1,16 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/aranos_prison_swing.h"
 #include "structs/moby.h"
 
-extern void matrix_from_basis_rows(void *dst, void *src);
-extern void FastVecSub(void *dst, void *a, void *b);
 extern void vec_transform_by_object_or_given(void *a, void *b, void *c, void *d);
-extern float math_fabs(float a);
-extern void matrix_mul_vec3(void *dst, void *a, void *mtx);
-extern void FastVecAdd(void *dst, void *a, void *b);
 extern void entity_apply_corrected_pos(char *e, void *v);
 extern unsigned short *g_group_entity_lists[];
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
 extern int g_group_link_limit __attribute__((sda));
-extern float math_fabs(float a);
-extern void matrix_from_basis_rows(void *dst, void *src);
-extern void FastVecSub(void *dst, void *a, void *b);
 extern void vec_transform_by_object_or_given(void *a, void *b, void *c, void *d);
-extern void matrix_mul_vec3(void *dst, void *a, void *mtx);
-extern void FastVecAdd(void *dst, void *a, void *b);
 extern void entity_apply_corrected_pos(char *e, void *v);
 extern unsigned short *g_group_entity_lists[];
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
@@ -35,7 +26,7 @@ void lift_clamp_group_riders_wide_pal(Moby *self) {
     float off[4];
     AranosPrisonSwingVars *state = self->pvars;
     unsigned short *list;
-    unsigned char *rider;
+    Moby *rider;
     int clamped;
 
     matrix_from_basis_rows(mtx, self->rot_rows);
@@ -46,11 +37,11 @@ void lift_clamp_group_riders_wide_pal(Moby *self) {
         rider = g_moby_l14_pool + ((*list & 0x7FFF) << 8);
         if (rider == 0)
             break;
-        if (rider[0x20] != 0xFE) {
-            if (rider[0x20] != 0xFD) {
-                if (*(short *)(rider + 0xAA) != 0xA59) {
+        if ((rider->state) != 0xFE) {
+            if ((rider->state) != 0xFD) {
+                if (rider->oclass != 0xA59) {
                     if (entity_is_flag_set((char *)rider) != 0) {
-                        FastVecSub(off, rider + 0x10, self->position);
+                        FastVecSub(off, rider->position, self->position);
                         clamped = 0;
                         vec_transform_by_object_or_given(self, off, off, mtx);
                         if (math_fabs(off[0] + 2.0f) > 0.8f) {

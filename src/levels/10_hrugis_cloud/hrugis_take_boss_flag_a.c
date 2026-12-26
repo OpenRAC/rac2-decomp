@@ -1,6 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/text.h"
 
 extern s32 g_boss_flag_a __attribute__((sda));
 extern s32 g_boss_flag_b __attribute__((sda));
@@ -121,11 +124,6 @@ extern s32 g_kind_choosing_flag __attribute__((sda));  /* set while a kind is be
 extern MissionState g_mission_state;
 extern RewardSlot g_reward_slot_table[];
 
-extern s32 table_find_last_used_entry(s32 kind);
-extern void entry_init_all_registered(void);
-extern void hero_set_state_value_b(s32 value);
-extern void table_reset_working_values(void);
-extern void level_clear_object_records(void);
 
 /* Resets the mission state and refills the reward slot of kind 6. */
 void hrugis_reset_mission_state(void *object) {

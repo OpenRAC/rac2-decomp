@@ -1,13 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern int D_L05_00231E40_1[][4];
 
-typedef unsigned char u8;
 
-typedef int s32;
 
-typedef unsigned int u32;
 
 typedef struct {
     u32 field00,field04;

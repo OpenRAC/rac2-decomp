@@ -14,6 +14,13 @@
 #include "structs/particles/growing_fading.h"
 #include "structs/particles/falling_smoke.h"
 #include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "game/save.h"
 
 /* ---- Particles ---- */
 
@@ -42,10 +49,6 @@ extern float Fbdd4a4aa_FUN_002A89A8(void *position, int arg, float height); /* c
 extern void Fbdd4a4aa_FUN_002FE8D8(void *position, void *out); /* moby_get_facing_direction */
 extern void Fbdd4a4aa_FUN_00300190(void *out, void *position); /* vec_transform_or_copy */
 
-extern float FastDiffRots(float a, float b);
-extern float math_square(float value);
-extern void vec_transform_or_copy(void *out, void *position);
-extern void shop_trigger_current_state_effect(void *out, void *vector);
 
 extern int g_game_time __attribute__((sda));
 extern char g_active_camera[];
@@ -343,7 +346,6 @@ typedef struct {
 
 #define PATH_ONLY_POSITION 1
 
-extern void lerp_vector(void *out, void *from, void *to, float amount);
 
 /* Finds the point at place t of a path: the whole part is the number of a point, the rest is how far it is to the
    next one. Unless flags has PATH_ONLY_POSITION it also gives the direction there as angles (pitch in 1, yaw in 2)
@@ -440,8 +442,6 @@ typedef struct {
 extern UiState *g_ui[] __attribute__((sda));
 extern void popup_set_box_value(void *popup, int value);
 extern char *func_00288FB8_1(int text); /* GetLocalizedString. KEPT: another linker name for it. */
-extern void text_draw_medium(int x, int y, long color, char *text, int length);
-extern void text_draw_right_aligned_medium(int x, int y, long color, char *text, int length);
 
 /* Returns a saved value that other menu code reads. */
 int menu_get_saved_value(void)
@@ -562,12 +562,7 @@ extern int g_current_game_mode __attribute__((sda));
 extern int g_challenge_score_words __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern int g_pause_state_word;
-extern void snd_PauseAllSoundsInGroup(int group);
-extern void music_Pause(int arg);
-extern int snd_Pump(void);
 extern void ConfigureMenuChoiceList(void);
-extern void map_set_current_and_refresh(int map);
-extern int menu_update_entry_states(void);
 extern void menu_update_unlock_entries(void);
 
 /* Opens the pause menu in the given mode: stops the sound and sets its starting values. The third list of the first
@@ -613,13 +608,10 @@ typedef struct {
 extern int g_frame_counter_3 MACRO_ADDR __attribute__((sda));
 extern int g_screen_height MACRO_ADDR __attribute__((sda));
 extern int g_vram_frame_base __attribute__((sda));
-extern void gfx_wait_for_dma_status_bits(int bits);
-extern void FlushCache(int operation);
 extern int sceGsSyncV(int mode);
 extern int func_00126288(GsLoadImage *image, short address, short width, short format, short x, short y, short w,
                          short h); /* makes the packet */
 extern int sceGsExecLoadImage(GsLoadImage *image, void *data);
-extern int gfx_wait_paths_idle(int mode, int timeout);
 
 #define STRIP_SIZE 0x4000 /* 64 * 64 points of 32 bits */
 #define SCREEN_LINE_SIZE 1536 /* bytes */
@@ -660,19 +652,16 @@ void menu_restore_saved_screen_image(int from_end)
 
 #define COUNT_MAX 32000 /* where update_count stops */
 
-extern MemoryCardState g_memcard_state;
 extern int g_save_menu_flags __attribute__((sda));
 extern int g_load_progress_counter __attribute__((sda));
 extern s32 g_weapon_wheel_slot_seven[] __attribute__((sda));
 extern int request_begin_slot(int index, int mode, int arg_a, int arg_b, void *flag);
-extern int request_end_slot(int value, int index);
 extern void process_unlock_code_input(void);
 extern void menu_enter_pause_mode_two(void);
 extern void menu_enter_pause_mode_three(void);
 extern void menu_enter_pause_mode_four(void);
 extern void menu_update_pause_widgets(void);
 extern void menu_handle_pause_fade_timer(void);
-extern int UpdateSoundVoices(void);
 extern void moby_update_visible_objects(void);
 extern void menu_close_and_save_choices(void);
 
@@ -724,7 +713,6 @@ void menu_update_pause(void)
 }
 
 extern void menu_enter_pause_state(void);
-extern void gfx_set_clear_color_packet(int red, int green, int blue, int alpha);
 
 /* The first step of the opening: sets up the page, the camera and the memory. */
 void menu_enter_pause_mode_two(void)
@@ -767,10 +755,6 @@ typedef struct {
 
 extern s16 g_sequence_active_flag;
 extern int g_selected_map_index;
-extern WeaponRow g_weapon_table[];
-extern u8 g_item_slot_to_record[];
-extern s16 snd_pump_music_and_disc_read(int arg);
-extern void LoadClassIntoFreeCacheSlot(int moby_class);
 
 /* While the menu closes, counts its timer down and then starts what comes after it: the game, a journey, a movie or a
    scene. If the hero took another item in the hand, that item is loaded. */
@@ -816,7 +800,6 @@ void menu_handle_pause_fade_timer(void)
 /* ---- Pause menu: input ---- */
 
 extern char g_page_options[];
-extern int menu_send_request(int request, char *screen);
 extern void level_set_dependent_value(void);
 
 /* Says whether a menu item number is in the allowed range. Returns 1 if so, else 0. */
@@ -982,7 +965,6 @@ extern unsigned int stub_empty_28(void);
 extern int menu_handle_command(int choice);
 extern int menu_handle_mode_action(int choice);
 extern int menu_run_action_by_index(int choice);
-extern int snd_play_from_global_bank(int sound, unsigned int flags, void *moby);
 
 /* Handles menu button input and picks the right handler for the current screen. Plays a sound if input was used. */
 int start_page_update(void)
@@ -1020,7 +1002,6 @@ int start_page_update(void)
 }
 
 extern void SetupGifPaging(long arg);
-extern void DoGifPaging(void);
 extern void resident_choice_list_draw(void);
 
 /* Draws the centred rows of the resident list menu. Returns 0. */

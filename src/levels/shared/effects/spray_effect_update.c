@@ -1,20 +1,17 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/spray_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/math.h"
 extern s32 g_spray_piece_table_a __attribute__((sda));
 extern s32 g_spray_piece_table_b __attribute__((sda));
 extern s32 g_spray_piece_table_c __attribute__((sda));
 extern s32 g_spray_piece_param __attribute__((sda));
-extern void moby_set_state(char *, s32, s32);
-extern void *moby_get_hit(char *, s32, s32);
 extern void vec_local_to_world(char *, void *, float, float, float);
 extern void *part_spawn_object_following_effect(void *, char *, s32, s32, float, float, s32, s32, s32, s32);
-extern void part_explode_object_into_pieces(char *, s32 *, s32 *, s32 *, s32, s32, s32, s32, s32, s32, s32);
-extern void vec_local_offset_to_world(char *, void *, float, float, float);
 extern char *SpawnExplosion(void *, s32, s32, s32, float, float, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void DeleteMoby(char *);
 
 /* The func_L20_00449178 three-state effect for level 17: the start point is taken from the
    object (func_L17_00326F38) and the closing spray is sized by the object's scale.

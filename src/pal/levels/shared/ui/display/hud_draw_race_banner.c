@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -41,14 +44,10 @@ static __inline__ int hud_coord(float value, float scale, float half, int active
         scaled = 1.0f;
     return result;
 }
-extern int FastTweenColor(int,int,float);
 extern float FastSin(float),FastCos(float);
-extern void UpdateViewContext(void);
-extern void *image_table_find(char *,int);
 /* Typed interleaving (docs/build/compiler-notes.md, "Source methods shared with RAC1"): the same two
    integer and five float arguments, in the same order within each register bank. */
 extern void gfx_draw_scaled_object_two_axes(int,float,int,float,float,float,float);
-extern void VU1_addGSregister(int,unsigned long long);
 /* A 60 Hz frame count as PAL's 50 Hz one, rounded to nearest. */
 static __inline__ int pal_frames(int n)
 {

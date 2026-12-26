@@ -2,13 +2,11 @@
 #include "structs/moby.h"
 #include "pvars/museum_explosion_tester.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 
-
-extern int IsPointInCuboid(void *, int);
-extern int ForceClaimNotice(int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int flag_set_first_pending(void *);
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
 extern long g_pad_pressed_flags;
@@ -34,7 +32,7 @@ char *museum_explosion_spawn(void *, float, int, int, int, int, int, int, int, i
 /* Updates the explosion tester: opens the tuning menu on a button press and spawns a test explosion every 45 frames. */
 void UpdateMuseumExplosionTester_us2(Moby *obj) {
     MuseumExplosionTesterVars *st = obj->pvars;
-    char *menu;
+    Moby *menu;
     long buttons;
     switch (obj->state) {
     case 0:
@@ -42,7 +40,7 @@ void UpdateMuseumExplosionTester_us2(Moby *obj) {
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (st->cuboid_index != -1 && IsPointInCuboid(&g_hero.motion, st->cuboid_index)) {
+        if (st->cuboid_index != -1 && IsPointInCuboid(g_hero.motion.pos, st->cuboid_index)) {
             ForceClaimNotice(1, 0x1338, 1);
             buttons = g_pad_pressed_flags;
             buttons &= 3;
@@ -68,7 +66,7 @@ void UpdateMuseumExplosionTester_us2(Moby *obj) {
         }
         ForceClaimNotice(1, 0, 1);
         menu = (char *)st->child_2C;
-        if (!menu || *(short *)(menu + 0xAA) != 0x118A || *(unsigned char *)(menu + 0x20) == 0xFE || *(unsigned char *)(menu + 0x20) == 0xFD) {
+        if (!menu || menu->oclass != 0x118A || menu->state == 0xFE || menu->state == 0xFD) {
             moby_set_state(obj, 1, -1);
         }
         break;

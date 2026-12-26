@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 
 /* The spawner record of func_L04_00362768: flag bytes, a colour word, a halfword, a
@@ -30,9 +31,6 @@ typedef struct {
 } L06RecordTail;
 
 extern void *part_alloc(s32 kind);
-extern s32 FloatToInt(f32 value);
-extern f32 IntToFloat(s32 value);
-extern s32 math_random_int_below(s32 limit);
 
 /* the level's pointer to the byte the record carries in its second flag byte */
 extern u8 *g_particle_record_byte_ptr;

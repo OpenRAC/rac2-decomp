@@ -1,4 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 /* Level 23 encounter HUD: three backing sprites, two EAA4 icons, the two ratio bars, the
  * EAA5 icon with its counter text and up to two counter icons, a pending prompt message and the
  * optional prompt panel. It is the one-sided counterpart of func_L22_003A5018 (levels 22 and
@@ -12,7 +17,6 @@
  * instruction, but retail allocates and schedules those sites as if a block ended there. The
  * plain conversion and a one-pass group were measured at each site and do not match.
  */
-#include "common.h"
 #include "structs/hero.h"
 
 typedef unsigned long long U64;
@@ -74,21 +78,11 @@ extern int g_hud_icon_d_height __attribute__((sda));
 extern int g_hud_icon_d_offset_x __attribute__((sda));
 extern int g_hud_draw_counter __attribute__((sda));
 
-extern void *image_table_find(unsigned char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern int GetIconFrame(int, int);
-extern void hud_draw_sprite_gradient(int, int, int, int, int, int *);
-extern void gfx_draw_screen_rectangle(int, int, int, int, int, void *);
 extern int sprintf(char *, char *, ...);
 extern int func_001157AC(char *);
-extern int text_draw_centered_medium(int, int, U64, unsigned char *, int);
-extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9(int, int);
-extern void resident_msg_box_init_localized(int, int, int);
-extern int fast_dec_word_timer(void *);
-extern void FontSetWindow(unsigned short *, int, int, int, int, int, int, int, int);
 extern void level_forward_draw_args(int, int, int, int, int, int, int, int, int, int);
-extern void module_l00_call_handler_2(void);
 
 /* Screen-space y coordinates take an extra offset in display mode 1. */
 static __inline__ int Y3(float y) {

@@ -1,11 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void FastVecCross(void *, void *, void *);
-extern void vec_set_direction_with_complement(float *, float *, float);
-extern void moby_set_state(u8 *, int, int);
 
 /* Starts a projectile with its velocity, gravity and perpendicular turn vector. */
 void snivelak_launch_projectile_pal(Moby *moby, float *velocity, float gravity)

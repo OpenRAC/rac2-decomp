@@ -1,4 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/hero.h"
 /* func_L20_004451C0: the launch platform's update (the Yeedil twin of func_L18_0042FBC8).
    Own unit, flags -O2 -G16 -ffunction-sections -Wa,-G16 (the -g16 precedent rows in
    config/cflags.txt): the two 16-byte vectors D_L20_001B2290/D_L20_001B22A0 are reached
@@ -6,35 +13,12 @@
    D_L20_001A8F20 is MACRO_ADDR, so its address is one `la` macro that the assembler
    expands to an adjacent lui/addiu, after the other argument moves as in retail (with a
    split address the lui is scheduled first). */
-#include "common.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 
-extern void *moby_get_hit(void *, int, int);
-extern float moby_update_aim_target_strength(void *, void *);
-extern void gfx_start_color_fade(void *, void *);
-extern void gfx_update_color_fade(void *, void *);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_below(int);
-extern int IsPointInCuboid(void *, int);
-extern void snd_stop_voice(int);
-extern int flag_set_first_pending(void *);
-extern float math_random_float_range(float, float);
-extern int PlayMobySound(int, int, void *);
-extern float FastAddRotations(float, float);
-extern u8 *protopet_count_group(int, int *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_add_random_offset(void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void add_vectors(void *, void *, void *);
-extern void protopet_launch_shot(void *, void *, void *);
-extern int math_random_int_range(int, int);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
-extern void SetDeathBits(void *, int, int);
-extern void DeleteMoby(void *);
 
 extern float g_launch_platform_lift_max __attribute__((sda));
 extern float g_launch_platform_spin_x_max __attribute__((sda));
@@ -70,7 +54,6 @@ typedef struct {
 
 
 /* The sound slots: 0x70 bytes apart, the owner at +0x88 and the active byte at +0x74. */
-extern SoundVoices g_sound_state;
 
 /* Runs the launch platform (moby class 4588). It shakes and bounces while the hero is on it, then fires out its cargo and blows up. */
 void launch_platform_update(Moby *self) {
@@ -78,7 +61,7 @@ void launch_platform_update(Moby *self) {
     float dt;
     float zero;
     int count;
-    u8 *p;
+    Moby *p;
     float velocity[4];
     float position[4];
     float offset[4];
@@ -109,15 +92,15 @@ void launch_platform_update(Moby *self) {
         break;
     case 1:
         if (math_random_int_below(2) == 0 && s->startId != -1) {
-            if (IsPointInCuboid(&g_hero.motion, s->stopId)) {
+            if (IsPointInCuboid(g_hero.motion.pos, s->stopId)) {
                 moby_set_state(self, 3, -1);
-            } else if (IsPointInCuboid(&g_hero.motion, s->startId)) {
+            } else if (IsPointInCuboid(g_hero.motion.pos, s->startId)) {
                 moby_set_state(self, 2, -1);
             }
         }
         break;
     case 2:
-        if (math_random_int_below(2) == 0 && IsPointInCuboid(&g_hero.motion, s->stopId)) {
+        if (math_random_int_below(2) == 0 && IsPointInCuboid(g_hero.motion.pos, s->stopId)) {
             moby_set_state(self, 3, -1);
             if (s->sound != -1) {
                 VoicePoolRow *slot = VOICE_ROW(s->sound);
@@ -170,7 +153,7 @@ void launch_platform_update(Moby *self) {
             vec_scale_to_length(offset, velocity, 0.3f);
             add_vectors(tip, position, offset);
             protopet_launch_shot(p, position, velocity);
-            *(Moby **)(p + 0xB8) = self;
+            p->parent = self;
             s->spawnTimer = math_random_int_range(g_launch_platform_spawn_min, g_launch_platform_spawn_max);
         }
         SpawnExplosion(self->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);

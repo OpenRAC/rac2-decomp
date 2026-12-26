@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 extern int g_trail_particle_count_max __attribute__((sda));
 extern float g_trail_position_jitter __attribute__((sda));
 extern float g_trail_l18_speed_min __attribute__((sda));
@@ -14,11 +14,6 @@ typedef struct ParticleSettings {
     f32 speed;
 } ParticleSettings;
 extern ParticleSettings g_trail_particle_settings __attribute__((sda));
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern void vec_add_random_offset(void *, float);
-extern void vec_scale_to_length(void *, void *, float);
 extern void *enemy_spawn_record(void *, void *, void *, int, int);
 
 /* Spawns a random number of particles (one more than a draw bounded by D_L18_001B05D4)

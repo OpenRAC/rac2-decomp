@@ -3,8 +3,11 @@
  * accept test also passes while D_001A7424 & 0x600 and func_US2_00299960() hold, as in the
  * release's func_00287018 copy. Same unit flags as the v1.01 copy (config/cflags.txt).
  */
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 
 /* Near miss: func_002859C8 (boot 0x2859C8, 3436 bytes, in every level too).
 
@@ -117,28 +120,19 @@ extern float g_hud_scale;
 extern void gfx_set_clear_color_packet(int, int, int, int);
 extern void SetupGifPaging(int);
 extern void VU1_addGSregister(unsigned int, unsigned long);
-extern char *GetLocalizedString(int);
 extern char *strncpy(unsigned char *, char *, int);
-extern void text_draw_window_small(MenuBox *, unsigned long, unsigned char *, int);
 extern int func_001157AC(unsigned char *);
 extern void level_forward_draw_args(MenuBox *, int, void *, int, int, int, int, char *, char *, char *);
-extern int GetIconFrame(int, int);
-extern void hud_draw_sprite(int, int, int, int, int, int);
 extern unsigned long long GetFrameTexture(int);
 extern void DrawRotatedSprite(float, float, float, float, float, int, int, long long);
-extern void *memset(void *, int, int);
 extern int flag_get_word(void);
 extern int pending_request_get_us2(void);
 extern int g_save_menu_flags;
 extern int menu_is_confirm_pending(void);
 extern int sprintf(char *, const char *, ...);
 extern void gfx_draw_rounded_box(int, int, int, int, int, int);
-extern int FastTweenColor(int, int, float);
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
 extern int GetEffectTextureDescriptor(int);
 extern void FontPrintWindow(MenuBox *, unsigned long, char *, int, int, void *);
-extern void FontSetWindow(MenuBox *, int, int, int, int, int, int, int, int);
-extern void DoGifPaging(void);
 
 #define SPR ((unsigned char *)0x70000000)
 

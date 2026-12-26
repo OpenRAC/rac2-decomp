@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/math.h"
+
 #include "structs/moby.h"
 typedef struct State {
     u8 pad000[0x20];
@@ -98,17 +102,9 @@ extern s32 g_enemy_relocate_count;
 extern s32 g_enemy_effect_param;
 extern u8 g_camera_l23_position[];
 extern Moby *CreateMoby(s32);
-extern void set_identity_rotation_rows(void *);
 extern void moby_reset_idle_clear_links(Moby *);
-extern s32 FloatToInt(f32);
 extern void enemy_relocate_near_hero_pal(Moby *);
-extern void moby_set_controller_speed_limits(Moby *, f32, f32, f32, f32);
-extern f32 fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(Moby *);
-extern Found *moby_get_hit(Moby *, s32, s32);
 extern int moby_apply_damage_to_object_pal(Moby *, void *, s32);
-extern void gravity_get_up_direction(void *, void *, s32);
-extern void vec_negate_and_forward(void *, void *, s32);
 
 /* Sets up a flying enemy on its first frame, then keeps its size, child moby and facing up to date. (PAL) */
 void flying_enemy_init_and_update_pal(Moby *moby)

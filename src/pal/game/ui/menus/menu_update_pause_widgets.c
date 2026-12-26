@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/menu.h"
+#include "game/audio.h"
 
 extern MenuSystem g_menu_system;
 extern int g_pause_widgets_active __attribute__((sda));
@@ -8,7 +9,6 @@ extern MenuList g_menu_widget_b;
 extern int planets_map_enter(int, int);
 extern int menu_update_page_input_pal(void);
 extern void menu_refresh_unlock_icon_states(void);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 
 /* Updates the widgets of the current pause page, opens or closes them when the page changes, and plays the page change sound (PAL). */
 void menu_update_pause_widgets_pal(void)

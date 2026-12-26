@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+
 #include "pvars/security_robot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -34,10 +36,7 @@ typedef struct SecurityRobot3Vars {
     /* 0x36E */ s16 active;
 } SecurityRobot3Vars;
 
-extern void vec_random_direction(char *, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern char *part_spawn_flying_fragment_pal(char *, int, char *, char *, int, int, float *, void *, void *, float);
-extern void DeleteMoby(char *);
 extern char g_zero_l02_vector[] __attribute__((sda));
 
 /* Drops the item the robot holds: spawns a debris effect at it (when visible), marks it spawned
@@ -58,14 +57,10 @@ void security_robot_destroy_held_item_pal(Moby *self, VecQuad *pos) {
     *(void **)&state->child = 0;
 }
 
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern void moby_set_state(char *, int, int);
 extern void func_PAL_002A0F68(char *);
-extern void set_moby_color(char *, int, int, int);
 extern int part_spawn_damage_debris_pal(char *, char *, char *);
 extern int moby_spawn_linked(char *, int, float, float);
-extern void get_moby_color(char *, int *, int *, int *);
 extern u16 *g_group_id_lists[];
 extern u8 *g_moby_l11_table __attribute__((sda));
 

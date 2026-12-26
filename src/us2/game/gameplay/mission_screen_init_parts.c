@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/particles.h"
+#include "game/ui.h"
 
-extern void *sprite_construct(void *p);
-extern char *label_construct(void *p);
 
 /* func_00338F58 is matched in 00338F58.c. */
 

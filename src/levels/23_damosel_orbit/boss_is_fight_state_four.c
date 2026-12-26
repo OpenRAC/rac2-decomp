@@ -5,6 +5,10 @@
 #include "structs/hero.h"
 #include "pvars/damosel_orbit_boss_part.h"
 #include "structs/vector.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselTrailDrawVars {
@@ -33,9 +37,6 @@ extern s16 g_effect_sound_handle_a __attribute__((sda));
 
 extern s16 g_effect_sound_handle_b __attribute__((sda));
 
-extern void gfx_free_point_light(s32);
-
-extern void gfx_add_draw_callback_first(void *, void *);
 
 extern void counter_effect_init_position(void *);
 
@@ -81,9 +82,6 @@ extern s32 g_charged_shot_flag[4] __attribute__((sda));
 
 extern s32 g_screen_effect[4] __attribute__((sda));
 
-extern void snd_stop_voice(s32 handle);
-
-extern void DeleteMoby(u8 *object);
 
 /* releases the handle of the slot chosen by the key, then the object the slot holds */
 /* Cleans up a charged shot: stops its charging sound, stops its glow and removes the shot
@@ -213,7 +211,6 @@ extern s32 g_boss_fight_timer;
 
 extern s32 g_boss_fight_start_value __attribute__((sda));
 
-extern int PlayMobySound(int, int, u8 *);
 
 /* publishes the boot stamp once, seeding the shared state first */
 /* Starts the boss fight state once and remembers the starting time. */
@@ -243,9 +240,6 @@ typedef struct {
 
 extern L23Block1F90 g_hud_counters;
 
-
-
-extern s32 math_random_int_below(s32);
 
 /* collects the timing entries that apply and returns one of them at random (-1 when none does) */
 /* Picks a random attack that is ready to be used. Returns -1 when none is ready. */
@@ -336,7 +330,6 @@ u8 *charged_shot_create(u8 *owner, VecQuad *position) {
     return obj;
 }
 
-extern s32 snd_start_in_slot(s32, s32, s32);
 
 /* makes sure the word chosen by the flag holds an object, then moves it to the given position */
 /* Makes sure a charged shot exists for one side, then moves it to the given spot. */
@@ -378,7 +371,6 @@ void charged_shot_spawn_or_move(u8 *owner, VecQuad *position, s32 isHero) {
     *(s16 *)(payload + 0x2E) = 1;
 }
 
-extern void moby_set_state(void *, s32, s32);
 
 extern void boss_part_handle_hit(u8 *);
 

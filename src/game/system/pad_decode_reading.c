@@ -1,5 +1,6 @@
 #include "common.h"
-extern float IntToFloat(int);
+#include "vector_math.h"
+#include "game/math.h"
 /* Adapted from RAC1 pad.c, GPL-3.0, func_002181F0. */
 struct PadState {
     u8 pad_0[0x100] __attribute__((aligned(16)));
@@ -44,10 +45,7 @@ struct PadState {
 
 typedef struct PadState PadState;
 
-extern struct { s32 word; u8 mirror; u8 rest[7]; } g_unlocked_item_flags MACRO_ADDR;
-extern float vec_length_xy(float *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
+extern struct { s32 word; u8 mirror; u8 rest[7]; } g_cheats MACRO_ADDR;
 
 /* Turns one raw controller reading into held, pressed and released buttons, stick values, a stick flick check and key repeat. */
 void pad_decode_reading(PadState *pad_state, u8 *reading, s32 length) {
@@ -82,7 +80,7 @@ void pad_decode_reading(PadState *pad_state, u8 *reading, s32 length) {
             pad_state->analog[i] = IntToFloat(reading[i + 2]) * 0.003921569f;
         }
     }
-    if (g_unlocked_item_flags.mirror) {
+    if (g_cheats.mirror) {
         pad_state->analog[2] = -pad_state->analog[2];
         pad_state->analog[0] = -pad_state->analog[0];
         if (pad_state->held & 0x8000) {
@@ -118,7 +116,7 @@ void pad_decode_reading(PadState *pad_state, u8 *reading, s32 length) {
     pad_state->released_unmasked = pad_state->released;
     pad_state->held_unmasked = pad_state->held;
     pad_state->unk348 = pad_state->held;
-    if (g_unlocked_item_flags.mirror) {
+    if (g_cheats.mirror) {
         pad_state->analog_prev[2] = -pad_state->analog_prev[2];
         pad_state->analog_prev[0] = -pad_state->analog_prev[0];
         if (((s32)pad_state->held_unmasked) & 0x8000) {

@@ -1,14 +1,13 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/large_spark_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void gravity_get_up_direction(char *, char *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int fast_dec_word_timer(int *);
-extern void DeleteMoby(void *);
-extern int math_random_int_below(int);
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/moby.h"
+#include "game/particles.h"
 extern void ref_L00_003FCB70_00(void *, void *);
 extern char g_default_vector[] MACRO_ADDR;
 extern unsigned char *g_effect_param_pointer_b;
@@ -23,7 +22,7 @@ void large_spark_trail_update(Moby *object) {
     VecQuad after;
     LargeSparkTrailVars *state = object->pvars;
     char *position = object->position;
-    unsigned char *particle;
+    Particle *particle;
     int phase;
     qcopy(&before, position);
     gravity_get_up_direction(position, (char *)&scratch, 1);
@@ -41,10 +40,10 @@ void large_spark_trail_update(Moby *object) {
         phase = math_random_int_below(255);
         particle = part_spawn_gravity_fade(position, g_default_vector, 2, 0x00802020,
                                phase, 64, 16, 630000.0f, 630000.0f, 0.0f, 0);
-        if (particle != 0) particle[2] = *g_effect_param_pointer_b;
+        if (particle != 0) particle->texture = *g_effect_param_pointer_b;
         particle = part_spawn_gravity_fade(position, g_default_vector, 2, 0x00802020,
                                (phase + 128) % 255, 64, 16, 630000.0f, 630000.0f, 0.0f, 0);
-        if (particle != 0) particle[2] = *g_effect_param_pointer_b;
+        if (particle != 0) particle->texture = *g_effect_param_pointer_b;
         ref_L00_003FCB70_00(large_spark_trail_draw_ribbon, object);
     }
     if (object->position[0] < 2.0f || object->position[0] > 1021.0f ||

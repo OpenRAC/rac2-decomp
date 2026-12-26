@@ -2,12 +2,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 extern char *g_launch_path_table[];
 typedef struct { int paths[20]; float velocity[4]; float speed, radius; int initialized, pad6C, count; } RailState;
-extern float fast_vec_dist(void *, void *);
 extern int find_nearest_path_point(void *, void *, void *, int *, float *, int, float, float, float);
 extern int Spline_AdvanceByDistance(void *, void *, int *, float *, int, float);
-extern void FastVecSub(void *, void *, void *);
 extern float vec_length_xy(void *), fast_arc_tan(float, float), ApproachValue(float *, float, float), FastVecLength(void *);
 extern void vec_scale_to_length(void *, void *, float), FastVecScale(void *, void *, float);
 /* Precomputes path segment lengths and steers the hero along the nearest active path. */
@@ -47,8 +46,8 @@ void hero_steer_along_rail_paths_pal(Moby *actor) {
     best_distance = 9999.0f;
     for (i = 0; i < state->count; i++) {
         curve = g_launch_path_table[state->paths[i]];
-        find_nearest_path_point(curve, (&g_hero.motion), point, &segment, &t, 0, 999.0f, 5.0f, 0.0f);
-        distance = fast_vec_dist((&g_hero.motion), point);
+        find_nearest_path_point(curve, (g_hero.motion.pos), point, &segment, &t, 0, 999.0f, 5.0f, 0.0f);
+        distance = fast_vec_dist((g_hero.motion.pos), point);
         if (distance < best_distance) {
             best_curve = curve;
             qcopy(previous, point);
@@ -65,7 +64,7 @@ void hero_steer_along_rail_paths_pal(Moby *actor) {
         if (state->radius < best_distance) return;
         if (!result) {
             FastVecSub(step, point, previous);
-            FastVecSub(delta, point, (&g_hero.motion));
+            FastVecSub(delta, point, (g_hero.motion.pos));
             g_hero.slide_pitch = fast_arc_tan(vec_length_xy(step), step[2]);
             g_hero.slide_yaw = fast_arc_tan(delta[0], delta[1]);
             delta[2] = 0;

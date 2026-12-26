@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 extern int g_museum_water_front_buffer __attribute__((sda));
 extern float g_museum_water_ratio_numerator __attribute__((sda)), g_museum_water_ratio_denominator __attribute__((sda)), g_museum_water_depth_offset __attribute__((sda)), g_museum_water_vector_length __attribute__((sda));
@@ -10,15 +12,6 @@ extern float g_museum_water_refract_uv[24][24][2];
 extern float g_museum_water_reflect_uv[24][24][2];
 extern unsigned char g_museum_water_brightness[24][24];
 extern Vec4f g_camera_l30_position;
-extern void FastVecCross(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern float FastVecDot(void *,void *);
-extern float square_root(float);
-extern void FastVecScale(void *,void *,float);
-extern void reflect_vector(void *,void *,void *);
-extern float FastVecLength(void *);
 
 /* Recomputes the 24-by-24 water grid's per-point rendering data: a surface normal from
    neighboring heights, then refraction and reflection texture coordinates and a brightness byte

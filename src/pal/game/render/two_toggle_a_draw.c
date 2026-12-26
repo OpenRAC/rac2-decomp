@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/moby.h"
 
 typedef struct { int ids[2]; } SolTextPair2;
 extern SolTextPair2 g_toggle_menu_text_pair;
@@ -7,9 +10,7 @@ extern char g_str_toggle_menu_format[];
 extern unsigned char g_subtitles_option __attribute__((sda));
 extern unsigned char g_toggle_option_a __attribute__((sda));
 extern void prompt_bar_draw_pal(void *);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
 
 /* Draws the two-toggle option page: the prompt bar and one centred line per option, the selected one brighter. */
 void helpdesk_screen_draw_pal(UiToggleScreen *object)
@@ -41,8 +42,6 @@ void helpdesk_screen_draw_pal(UiToggleScreen *object)
 extern void prompt_bar_draw_pal();
 extern int map_page_frame_draw();
 extern void label_draw_pal();
-extern void icon_draw();
-extern void sprite_draw();
 extern void planet_screen_draw_counters_pal();
 
 /* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */

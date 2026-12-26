@@ -1,15 +1,14 @@
 #include "common.h"
+#include "game/text.h"
+#include "vector_math.h"
 extern int g_spider_bot_moby __attribute__((sda));
 extern int g_hud_timer_table_base[] __attribute__((sda));
 extern float g_hud_timer_scale[] __attribute__((sda));
 extern int g_spider_bot_timer[] __attribute__((sda));
 extern char g_str_l00_timer_format[];
-extern void *image_table_find(int, int);
 extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
 extern int math_split_time_into_parts(int, int *, int *, int *);
 extern int sprintf(char *, char *, ...);
-extern int FloatToInt(float);
-extern void text_draw_medium(int, int, unsigned long, char *, int);
 
 /* The display mode word beside the HUD scale. */
 extern int g_hud_coord_active[] __attribute__((sda));

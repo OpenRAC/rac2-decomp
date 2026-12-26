@@ -3,12 +3,16 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/hero.h"
+#include "game/save.h"
+#include "game/math.h"
 
 
 extern u8 g_item_seller_busy MACRO_ADDR, g_item_seller_flags[] MACRO_ADDR, g_item_seller_done_flag MACRO_ADDR;
 #define D_001A7B29 D_001A7B28[1]
-extern u8 g_shop_flags[] MACRO_ADDR, g_unlocked_item_flags MACRO_ADDR;
+extern u8 g_shop_flags[] MACRO_ADDR, g_cheats MACRO_ADDR;
 #define D_L14_001A7C8F D_L14_001A7C88[7]
 extern s32 g_seller_state_words[] MACRO_ADDR;
 #define BUSY D_L14_001B22E4[1]
@@ -25,34 +29,26 @@ extern s32 g_item_price_low NOT_SDA, g_item_price_high NOT_SDA;
 #define PRICE_LT(m) (D_L14_001A7C8F ? (m) < D_L14_0029187C : (m) < D_L14_00291878)
 
 
-extern void part_spawn_effect_on_matching_things(s32, s32, s32, float);
+extern void cutscene_scale_joint_of_class(s32, s32, s32, float);
 extern s8 *moby_get_or_create_linked(s32);
 extern void moby_set_state(s32, s32, s32);
 extern void moby_reset_vars_defaults(s32);
-extern int req_push_queue(void *, s32);
 extern void level_apply_index_for_key(s32);
-extern s32 req_launch_queued(void *);
-extern int game_is_either_mode_two(void);
-extern int hero_is_reachable_for_count(s32, s32, float);
 extern void module_call_table_handler(s32), text_print_localized_formatted(s32, s32, s32);
 extern void DeleteMoby(s32), moby_set_byte_on_group(s32, s32);
-extern int MemcardSave(s32, s32);
-extern int fast_dec_word_timer(s32);
 extern float math_random_float_range(float, float);
 extern int FloatToInt(float);
-extern void anim_start_blended(s32, s32, s32, s32);
 extern float vec_distance_xy(s32, void *), fast_arc_tan(float, float), FastDiffRots(float, float);
 extern float FastVecLength(void *), FastAddRotations(float, float);
 extern void vec_build_spherical_offset(s32, float, float, float), FastVecAdd(s32, s32, s32);
 extern void FastVecSub(void *, void *, void *);
 extern float fast_subtract_rotations(float, float), vec_length_xy(void *);
-extern void moby_update_eased_node(s32, s32, s32, float, float);
 extern void moby_copy_joint_transform_to_object(s32, s32, s32, s32);
 
 /* Eases one of the moby's joint nodes, identified by its data block and index, with the given
    speed and rate. */
 static inline void update_joint(s32 moby, s32 joint_data, s32 joint_index, float speed, float rate) {
-    moby_update_eased_node(moby, joint_data, joint_index, speed, rate);
+    joint_turn_update(moby, joint_data, joint_index, speed, rate);
 }
 
 /* Updates the prison item seller: offers an item for bolts, takes the payment, hands the item over and turns to look at the player. */
@@ -61,7 +57,7 @@ void item_seller_update(Moby *obj) {
     s32 data = (s32)obj->pvars, request_flags;
     float speed, yaw, pitch, ang;
 
-    part_spawn_effect_on_matching_things(obj, 0, 0x11D3, 2.5f);
+    cutscene_scale_joint_of_class(obj, 0, 0x11D3, 2.5f);
     switch (obj->state) {
     case 0:
         ((ItemSellerVars *)data)->existing = 0;
@@ -184,7 +180,7 @@ void item_seller_update(Moby *obj) {
     }
 
     speed = .02f;
-    if (vec_distance_xy((int)obj->position, (&g_hero.motion)) < 8.f
+    if (vec_distance_xy((int)obj->position, (g_hero.motion.pos)) < 8.f
         && FastDiffRots(obj->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0],
                                                      g_hero.motion.body_center[1] - obj->position[1])) < 1.5707964897155762f) {
         if (FastVecLength(g_hero.motion.displacement) > .01f) ((ItemSellerVars *)data)->look_frames = 120;
@@ -219,7 +215,7 @@ void item_seller_update(Moby *obj) {
     ((ItemSellerVars *)data)->head_yaw = yaw * .5f;
     ((ItemSellerVars *)data)->neck_yaw = yaw * .3f;
     if (((ItemSellerVars *)data)->existing) moby_copy_joint_transform_to_object(obj, ((ItemSellerVars *)data)->existing, 2, 0);
-    if (g_unlocked_item_flags) ((ItemSellerVars *)data)->talk_distance = 2.75f;
+    if (g_cheats) ((ItemSellerVars *)data)->talk_distance = 2.75f;
     update_joint(obj, data, 0, speed, .3f);
     update_joint(obj, data + 0x80, 1, speed, .3f);
 }

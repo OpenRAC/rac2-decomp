@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* Qwen draft (branch qwen/autonomy, 9650d156), checked by tools/check.py */
 // Helper function declarations, using exact symbol names from externals

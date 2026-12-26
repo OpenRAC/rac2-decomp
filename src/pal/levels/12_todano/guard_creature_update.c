@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/mutant_squirrel.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,11 +11,7 @@ extern u16 *g_moby_l12_group_lists[];
 extern u16 g_slot_timer_reset_value __attribute__((sda));
 extern u8 *g_tracked_object_ptr __attribute__((sda));
 extern u8 *g_second_tracked_object __attribute__((sda));
-extern int FloatToInt(float);
-extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(void *);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
 extern void squirrel_alert_group(void *);
 extern int weapon_select_aim_target(void *,int,int,int,float,float);

@@ -7,6 +7,12 @@
 #include "pvars/linked_groups_toggle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/audio.h"
 
 extern u8 g_barlow_trigger_started;
 extern u8 g_barlow_start_trigger_data;
@@ -31,14 +37,7 @@ extern u8 *g_linked_record_table[] __attribute__((sda));
 extern void func_2DFC18(void *a0, void *a1, s32 a2, s32 a3);
 extern s32 func_342228(void *a0, void *a1);
 
-extern void DeleteMoby(void *a0);
-extern int flag_is_third_pending_set(u8 *a0);
-extern void moby_mark_table_entry_flagged(u32 a0);
-extern s32 req_push_queue(u8 *a0, s32 a1);
-extern s32 req_launch_queued(void *a0);
-extern void game_set_slowdown_factor(void);
 extern float math_spring_float_to_goal(float *a0, float *a1, float f12, float f13, float f14, float f15);
-extern int PlayMobySound(s32 a0, s32 a1, char *a2);
 
 extern u8 g_moby_group_flags[];
 extern int g_current_map_index __attribute__((sda));
@@ -58,14 +57,6 @@ extern LensFlare g_lens_flare;
 extern u8 g_camera_l04_position[];
 extern int g_lens_l04_flare_base_size;
 extern ScreenExtent g_screen_width __attribute__((sda));
-extern f32 fast_vec_dist(void *, void *);
-extern f32 IntToFloat(int);
-extern void gfx_project_world_point_to_screen(f32 *, void *);
-extern long long GetEffectTextureDescriptor(int);
-extern f32 math_fabs(f32);
-extern int FloatToInt(f32);
-extern void VU1_addGSregister(int, long long);
-extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, long long, long long);
 
 /* Defined in L04_00422D40-qcopy.c. */
 /* Projects the flare object to the screen and draws its 14 sprites along the line
@@ -157,8 +148,6 @@ typedef struct BarlowEntry { u8 bytes[256]; } BarlowEntry;
 extern u16 *g_moby_l04_group_lists[];
 extern u8 g_str_linked_groups_debug_a[];
 extern u8 g_str_linked_groups_debug_b[];
-extern int IsPointInCuboid(void *, int);
-extern int moby_count_group_not_in_state(int, int);
 extern void STUB_printf(const char *, ...);
 
 /* Waits for a trigger, then switches on the linked groups of objects, and switches them back off when the trigger ends. */
@@ -166,7 +155,7 @@ void linked_groups_toggle(Moby *object) {
     LinkedGroupsToggleVars *data = object->pvars;
     int i;
     if (object->state == 0) {
-        if (IsPointInCuboid(&g_hero.motion, data->cuboid_index))
+        if (IsPointInCuboid(g_hero.motion.pos, data->cuboid_index))
             object->state = 1;
     }
     if (object->state == 1) {
@@ -188,7 +177,7 @@ void linked_groups_toggle(Moby *object) {
         object->state = 2;
     }
     if (object->state == 2) {
-        if (!IsPointInCuboid(&g_hero.motion, data->cuboid_index))
+        if (!IsPointInCuboid(g_hero.motion.pos, data->cuboid_index))
             object->state = 3;
     }
     if (object->state == 3) {
@@ -366,16 +355,7 @@ void linked_children_free(Moby *object) {
     }
 }
 /* Defined in L04_004502D0-g8.c. */
-extern float FastVecLength(void *);
-extern void FastVecSub(void *, void *, void *);
-extern int ComputeRegionRouteHeading(void *, void *, void *, void *, int, void *, void *, f32, f32);
 extern f32 math_approach_target_with_direction_mode(void *, f32, f32, f32, f32, void *, int);
-extern f32 FastDiffRots(f32, f32);
-extern float math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
-extern f32 ApproachValue(f32 *, f32, f32);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern int moby_move_over_ground(void *, void *, void *, f32, f32, f32, f32, int);
 
 /* Walks the object toward a target while turning to face it. Returns 1 when it has arrived and finished turning, or when it has been stuck for too long. */
 int enemy_walk_toward_target(Moby *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin) {
@@ -478,7 +458,7 @@ void barlow_item_pickup_trigger_update(Moby *object) {
         object->update_dist = 0xFF;
     }
     if (object->state == 1) {
-        if (func_342228(&g_hero.motion, vars->volume) != 0) {
+        if (func_342228(g_hero.motion.pos, vars->volume) != 0) {
             if (g_inventory_have_flags[0x1F] != 0) {
                 g_game_flag_table[0x12] = 1;
                 func_3317E8(object);

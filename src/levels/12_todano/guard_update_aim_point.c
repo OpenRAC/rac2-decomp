@@ -2,11 +2,8 @@
 #include "pvars/guard.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float vec_distance_xy(void *, void *);
 extern float g_guard_aim_distance __attribute__((sda));
 
 /* Picks the point the guard aims at. It uses a spot above the object the guard is holding, or

@@ -3,12 +3,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
 extern void moby_rebuild_frame_from_transform(u8 *);
 extern float g_spark_create_speed __attribute__((sda));
 extern float g_spark_frame_time_scale __attribute__((sda));

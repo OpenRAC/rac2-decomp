@@ -2,6 +2,9 @@
 #include "pvars/effect_spawner4769.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/particles.h"
 
 
 /* Moby.state of the moby below. */
@@ -11,13 +14,7 @@ enum BreakableState {
     BREAKABLE_BREAKS = 2
 };
 
-extern void moby_set_state(Moby *moby, u8 state, s32 behavior);
 /* The hit that waits for a moby, when it has one of the flags; else 0. */
-extern void *moby_get_hit(Moby *moby, int flag_mask, int keep_hit);
-extern int PlayMobySound(int sound, int flags, Moby *moby);
-extern void part_explode_object_into_pieces(void *moby, void *speeds, void *sizes, void *lifetimes, int kinds,
-                                            int sound, int skip, int flags, int mask, u8 alpha, int callback);
-extern void DeleteMoby(void *moby);
 
 extern f32 g_l07_spawner_piece_lifetime_range[2] __attribute__((sda));
 extern f32 g_l07_spawner_piece_size_range[2] __attribute__((sda));

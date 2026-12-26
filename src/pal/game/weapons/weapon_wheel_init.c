@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern int g_radial_slot_counts_data[2] __attribute__((sda));
 extern int g_radial_menu_page_index __attribute__((sda));

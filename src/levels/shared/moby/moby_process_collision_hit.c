@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/collision.h"
+#include "vector_math.h"
+#include "game/collision.h"
 
 extern char *moby_get_motion_data(u8 *);
-extern int coll_test_point(void *, int, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
 extern CollisionHit g_collision_l05_result;
 extern int (*g_collision_hit_callback)(u8 *, void *);
 

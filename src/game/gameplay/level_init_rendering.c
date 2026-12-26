@@ -1,11 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
 
-extern void gfx_resident_table_reset(void);
 extern void gfx_update_sky_shell_heights(void);
 extern void gfx_update_all_view_transforms(void);
-extern void gfx_link_packet_chain(void);
-extern void VU1_addGSregister(unsigned int, unsigned long);
 extern float g_sky_shell_heights_2[];
 extern float *g_sky_shell_heights __attribute__((sda));
 extern int g_current_map_index;

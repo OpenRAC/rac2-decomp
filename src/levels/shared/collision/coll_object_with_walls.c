@@ -1,16 +1,12 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 extern VecQuad g_collision_position[2];
 extern int g_hero_locked_flag[] __attribute__((sda));
 extern int coll_test_point(void *,int,float,void *);
-extern void FastVecSub(float *,void *,void *);
-extern void vec_scale_to_length(float *,float *,float);
-extern float FastVecDot(float *,float *);
-extern void FastVecScale(float *,float *,float);
-extern void reflect_vector(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
 
 typedef struct { char pad[0x10]; VecQuad position; char pad20[0x48]; char *data; } CollisionObject;
 

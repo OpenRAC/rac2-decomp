@@ -1,6 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/save.h"
+#include "game/collision.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/particles.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -43,7 +49,6 @@ typedef struct {
 } PlaybackScene;
 extern PlaybackState g_hero_moby_default;
 extern PlaybackScene g_scene_playback_state;
-extern PadState g_pad_state;
 typedef struct {
     char pad00[0x24];
     int requested_frame, request_flags;
@@ -80,9 +85,7 @@ extern void stub_empty_2(void), part_update_all(void), gfx_select_packet_buffer_
 extern void load_select_segment_update_world(int), FadeToBlack(int), UpdateViewContext(void);
 extern void DeleteMoby(void *), update_moby_animation_state(void *), func_002A0F48(void *);
 extern int request_begin_slot(int,int,int,int,int);
-extern int request_end_slot(int,int);
 extern void mat_get_euler_angles(void *,void *), euler_to_matrix(void *,void *);
-extern float coll_probe_ground_height_below(void *,int,float);
 extern void transform_vector(void *,void *,void *), FastVecAdd(void *,void *,void *);
 extern float FastAddRotations(float,float), IntToFloat(int), fast_subtract_rotations(float,float);
 extern void func_00129178(void *), pad_vib_routine_f(void *,void *,float);
@@ -91,25 +94,16 @@ extern void FastVecScale(void *,void *,float), moby_run_ground_check(void *);
 extern void stub_empty_17(void *), stub_empty_16(void *,int), UpdateEquipmentPieces_us2(void *);
 extern void gfx_register_overlay_draw_callback(void *,void *), gfx_register_world_draw_callback(void *,void *);
 extern void render_environment_mapped_object(void), gfx_draw_ground_shadow(void), part_draw_glow_quads(void);
-extern float FastCos(float);
-extern void music_Pause(int);
-extern s32 UpdateSoundVoices(void);
-extern short snd_pump_music_and_disc_read(int);
 extern int sceGsSyncV(int);
-extern s32 snd_resume_music_stream(void);
-extern void SetCamera5Pose(void *,void *,int,int,int);
 extern float fast_arc_tan(float,float), math_fabs(float);
 extern float fast_vec_dist(void *,void *), vec_distance_xy(void *,void *);
-extern float math_step_value_toward_target(void *,void *,float,float,float,float);
 extern void lerp_vector(void *,void *,void *,float), vec_clear_128(void *);
 extern void object_copy_vector_to_selected(void *), cam_set_state_rotation(void *);
 extern void copy_matrix3x4(void *,void *), func_002A10E8(void *);
 extern void part_spawn_object_sparks(void *,float), ship_spawn_exhaust_puffs(void *);
-extern void path_sample_position(void *,int,void *,void *,int,float);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void func_002A1130(void *,int,void *,int);
 extern void ship_draw_engine_flames(void *), cam_update_state_us2(void), UpdateLightingEnvironment(void);
-extern void gfx_compute_light_direction(void), game_update_idle_frame_counters(void);
+extern void shadow_update_direction(void), game_update_idle_frame_counters(void);
 extern int transition_update_scene_us2(void);
 
 extern void ref_US2_002EA0C0_00(void), part_update_all(void), gfx_select_packet_buffer_setup(void);
@@ -337,7 +331,7 @@ int UpdatePlaybackScene_us2(void)
             }
             UpdateSoundVoices();
             UpdateLightingEnvironment();
-            gfx_compute_light_direction();
+            shadow_update_direction();
             game_update_idle_frame_counters();
         }
         break;
@@ -527,7 +521,7 @@ int UpdatePlaybackScene_us2(void)
         cam_update_state_us2();
         UpdateSoundVoices();
         UpdateLightingEnvironment();
-        gfx_compute_light_direction();
+        shadow_update_direction();
         game_update_idle_frame_counters();
         break;
     case 2:

@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/fuse.h"
 #include "structs/moby.h"
 typedef float Vector[4];
@@ -9,9 +9,6 @@ extern void moby_set_state(u8 *, u8, s32);
 extern s32 flag_set_first_pending(u8 *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void swing_update_yaw(s8 *, f32);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
 extern int PlayMobySound(int, int, char *);
 extern u8 *spark_shot_spawn_pal(void *, void *, void *, s32);
 extern f32 g_turret_yaw_rate __attribute__((sda));

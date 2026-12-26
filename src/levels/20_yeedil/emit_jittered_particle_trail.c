@@ -1,15 +1,11 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
-extern int math_random_int_below(int);
 /* The integer bank keeps its original order; the final integer occupies t3. */
-extern unsigned char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern void FastVecSub(void *, const void *, const void *);
-extern void FastVecScale(void *, const void *, float);
-extern void FastVecAdd(void *, const void *, const void *);
 extern Vec4 g_effect_color_table __attribute__((sda));
 extern unsigned char *g_particle_color_ptr_b;
 extern unsigned char *g_particle_color_ptr_a;
@@ -19,19 +15,19 @@ extern int g_frame_l20_counter[] __attribute__((sda));
 void EmitJitteredParticleTrail(Moby *object) {
     Vec4 delta, position, jitter;
     unsigned char *state = object->pvars;
-    unsigned char *particle;
+    Particle *particle;
     int shade = math_random_int_below(255);
     int count;
     float size;
     particle = part_spawn_gravity_fade(object->position, &g_effect_color_table, 2, 0x202080, shade, 64, 16,
                             420000.0f, 420000.0f, 0.0f, 0);
     if (particle) {
-        particle[2] = *g_particle_color_ptr_b;
+        particle->texture = *g_particle_color_ptr_b;
     }
     particle = part_spawn_gravity_fade(object->position, &g_effect_color_table, 2, 0x202080, (shade + 128) % 255, 64, 16,
                             420000.0f, 420000.0f, 0.0f, 0);
     if (particle) {
-        particle[2] = *g_particle_color_ptr_b;
+        particle->texture = *g_particle_color_ptr_b;
     }
     FastVecSub(&delta, object->position, state);
     FastVecScale(&delta, &delta, 0.1f);
@@ -52,7 +48,7 @@ void EmitJitteredParticleTrail(Moby *object) {
         particle = part_spawn_gravity_fade(object->position, &g_effect_color_table, 30, 0x202080, 0, 32, 0,
                                 2100.0f, 420000.0f, 0.0f, 0);
         if (particle) {
-            particle[2] = *g_particle_color_ptr_a;
+            particle->texture = *g_particle_color_ptr_a;
         }
     }
 }

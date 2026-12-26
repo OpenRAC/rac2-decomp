@@ -1,15 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
 extern int FastDecTimer(short *);
-extern void FastVecAdd(char *, char *, char *);
 extern void part_kill(void *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
 extern int g_bounce_split_chance __attribute__((sda));
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
 extern void *part_spawn_spark_pal(char *, char *, int, int, int, int, int, int, int, float);
 
 /* Bouncing spark: falls with its timer, and when it reaches its floor it bounces and splits

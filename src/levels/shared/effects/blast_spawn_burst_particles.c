@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/render.h"
 
 typedef struct { unsigned int values[6]; } BurstColors;
 extern Vec4 g_camera_l00_position __attribute__((nosda));
@@ -8,22 +12,8 @@ extern BurstColors g_blast_burst_colors_a __attribute__((nosda));
 extern BurstColors g_blast_burst_colors_b __attribute__((nosda));
 typedef struct { char pad[0x20]; float x, y, z; } BurstLight;
 extern BurstLight g_blast_burst_light __attribute__((nosda));
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float math_random_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void clamp_vector_length(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern int math_random_int_range(int, int);
-extern char *part_spawn_spinning_debris(void *, void *, int, int, int);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern void vec_clear_128(VecQuad *);
-extern int math_random_int_below(int);
 extern char *part_spawn_firework_spark(void *, void *, unsigned int, unsigned int, int, int, int, int, float, float);
 extern char *moby_spawn_template_effect(void *, void *, int, int);
-extern int gfx_swap_packed_color_channels(unsigned int, int);
 extern char *part_spawn_spark(void *, void *, int, int, int, int, int, int, int, float);
 
 /* Starts a big burst at the position: it throws out sparks, trails and smoke with random

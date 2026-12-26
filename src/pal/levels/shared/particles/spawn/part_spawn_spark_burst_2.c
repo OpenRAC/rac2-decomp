@@ -1,18 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/math.h"
 /* func_PAL_L00_003C11A0, the PAL copy of func_L00_003BD510: the same C, where the lifetime 60
    becomes 50, the rise 0.05 becomes 0.06 and the drag 0.002 becomes 0.00288. The alpha word sits
    in a local set before saved: loop.c then hoists it in pass 1, ahead of saved, which is the order
    of the two in PAL's preheader. */
-#include "common.h"
 
-extern void euler_rotation_basis(void *out, void *in);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_below(int);
 extern int func_001163B0(void);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int FloatToInt(float);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 
 /* Emits count pairs of sparks at position, moving along direction turned by a random rotation;
@@ -28,7 +23,7 @@ void part_l00_spawn_spark_burst_2_pal(float *position, float *direction, int cou
     float scale;
     int alpha;
     int spin;
-    char *particle;
+    Particle *particle;
     int i;
 
     for (i = 0; i < count; i++) {
@@ -56,20 +51,20 @@ void part_l00_spawn_spark_burst_2_pal(float *position, float *direction, int cou
             particle = part_spawn_ground_effect(position, 50, scale * 0.1f, scale, color | alpha, 0,
                                      spin, velocity, 1, 0.0028800003f);
             if (particle)
-                particle[9] = FloatToInt(4.0f) + 112;
+                particle->draw_range = FloatToInt(4.0f) + 112;
             particle = part_spawn_ground_effect(position, 50, scale * 0.07f, scale * 0.7f, 0x7FFFFFFF, 1,
                                      -spin, velocity, 1, 0.0028800003f);
             if (particle)
-                particle[9] = FloatToInt(4.0f) + 112;
+                particle->draw_range = FloatToInt(4.0f) + 112;
         } else {
             particle = part_spawn_ground_effect(position, 50, scale * 0.1f, scale, color | alpha, 0,
                                      spin, velocity, 1, 0.0028800003f);
             if (particle)
-                particle[9] = FloatToInt(4.0f) + 112;
+                particle->draw_range = FloatToInt(4.0f) + 112;
             particle = part_spawn_ground_effect(position, 50, scale * 0.07f, scale * 0.7f, 0x7FFFFFFF, 1,
                                      -spin, velocity, 1, 0.0028800003f);
             if (particle)
-                particle[9] = FloatToInt(4.0f) + 112;
+                particle->draw_range = FloatToInt(4.0f) + 112;
         }
     }
 }

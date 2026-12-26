@@ -1,19 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 extern f32 g_barlow_enemy_move_time __attribute__((sda));
 extern u8 g_probe_hit[];
 extern VecQuad g_scratch_direction_quad;
-extern f32 fast_arc_tan(f32, f32);
-extern f32 FastAddRotations(f32, f32);
 extern void MobySpringTurn(void *, float *, f32, f32, f32, f32);
-extern int FloatToInt(f32);
 extern void coll_probe_ahead_of_moby_pal(void *, void *);
-extern int path_push_point_away(int, void *, void *, f32);
-extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
-extern f32 coll_probe_ground_height_below(void *, int, f32);
-extern char *moby_get_private_value_2(void *);
 extern void mat_build_axis_angle_rotation(void *, void *, f32);
 typedef struct {
     u8 pad0[0x140]; int steps; f32 time;
@@ -63,7 +59,7 @@ void barlow_enemy_update_movement_pal(D428Object *moby) {
         moby->position[2] -= 2.0f;
         if (moby->position[2] < floor) {
             u8 *controller = g_probe_hit;
-            if (*(void **)(controller + 0x18) && moby_get_private_value_2(*(void **)(controller + 0x18))) {
+            if (*(void **)(controller + 0x18) && moby_get_ride(*(void **)(controller + 0x18))) {
                 vars->ground = *(void **)(controller + 0x18);
             } else if (vars->ground) {
                 vars->ground = 0;

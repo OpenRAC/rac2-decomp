@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "pvars/chainblade.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_L02_003D4E00 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
@@ -10,7 +11,6 @@
 
 extern int g_chainblade_landing_point __attribute__((sda));
 
-extern float vec_distance_xy(char *, void *);
 
 /* (out, source vector, 13.0f, 45.0f, 0.2f, 0.2f): its own draft is nonmatching/levels/func_L02_003D5E40.c. */
 extern void PlacePointWithPolarJitter(char *, float *, float, float, float, float);

@@ -1,26 +1,19 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/save.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
 /* Spawns a bolt effect moby (class 0xCF7) from a position and velocity: the state block holds its
    frame count and rate, its fade, and a slot from a three-way counter; mode 1 aims it at the camera,
    mode 2 first steps it once and flags a hit. Needs -g (pre-div.s nop pair). */
-#include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern int save_is_record_value(int,int);
-extern void vec_add_transformed_or_copy(void *,void *,void *);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern char *level_get_slot_body(int,int);
-extern void gravity_get_up_direction(void *,void *,int);
-extern void FastVecScale(void *,void *,float);
 extern void moby_build_axes(char *,char *);
 extern void vaporizer_bolt_start_trail_sample(char *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
 extern int vaporizer_bolt_test_hit(char *,char *);
 extern unsigned char g_beam_weapon_index[];
-extern WeaponRow g_weapon_l00_table[];
 extern unsigned short g_vaporizer_bolt_fade_frames __attribute__((sda));
 extern unsigned int g_vaporizer_bolt_slot_counter __attribute__((sda));
 extern char g_camera_l00_position[];

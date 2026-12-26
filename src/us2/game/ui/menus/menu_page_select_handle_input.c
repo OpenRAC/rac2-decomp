@@ -2,6 +2,8 @@
 #include "structs/menu.h"
 #include "structs/ui_us2.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -16,7 +18,6 @@
  */
 extern void SetupGifPaging(long);
 
-extern void DoGifPaging(void);
 
 void SetupGifPaging(long);
 
@@ -58,12 +59,9 @@ extern int g_current_map_index __attribute__((sda));
 extern volatile unsigned char g_mission_active_flag __attribute__((sda));
 extern int g_selected_map_index;
 extern int g_map_overlay_state[];
-extern void FadeToBlack(int);
 extern void menu_set_pause_scale_inverse(float);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern int ref_US2_002D65D8_00(void);
 extern int ref_US2_002D65D8_01(void);
-extern void data_set_small_value_and_refresh(int, int);
 extern int request_begin_slot(int, int, int, int, int);
 extern int info_panel_update_call_us2(int);
 

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern unsigned char *g_moby_l05_list_head;
-extern void DeleteMoby(void *);
 
 /* Retire each active object belonging to this effect family. */
 void effect_remove_family_mobys(void) {

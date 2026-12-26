@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/render.h"
 /* func_PAL_L04_0041B850 (PAL, levels 04 and 11): the timer box, the PAL copy of v2.00's
    func_US2_L04_004185D8 (src/us2/levels/shared/vehicles/race_timer_hud_draw.c). It formats the elapsed time from
    the 50 Hz frame counter (hours / 180000, minutes / 3000, seconds / 50, tenths / 5), then draws the
@@ -10,12 +12,9 @@
    a two-word load, which keeps it out of the delay slot of the format branch's jump, as retail. */
 
 extern int g_current_lap __attribute__((sda));
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
 extern int func_001157AC(char *);
-extern void gfx_draw_rounded_box(int, int, int, int, int, int);
 extern void hud_draw_box_frame_pal(float, float, float, float, int, int);
-extern int text_draw_centered_large(int, int, unsigned long long, char *, int);
 extern int D_L04_001B0920_gp __asm__("D_L04_001B0920__gp") __attribute__((section(".sdata")));
 extern char g_str_race_time_label_format[];
 extern char g_str_race_time_label_format_alt[];

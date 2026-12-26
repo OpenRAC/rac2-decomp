@@ -1,19 +1,16 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
 /* func_PAL_L01_003C00F0, the PAL copy of func_L01_003BC540: the same C, where func_L01_003BCA38
    becomes func_PAL_L01_003C05E8; func_002A6C58 becomes func_PAL_002A7650; func_002A7470 becomes
    func_PAL_002A7E68. */
-#include "common.h"
 #include "pvars/breakable_debris.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 extern float math_random_float_range(float, float), math_random_angle(void), FastAddRotations(float, float);
-extern void DeleteMoby(void *);
-extern char *moby_l00_spawn_child(void *, int, int);
 extern void vec_scale_to_length(void *, void *, float), FastVecAdd(void *, void *, void *);
 extern void *breakable_spawn_copy(void *, void *);
-extern int PlayMobySound(int, int, void *);
-extern char *moby_get_hit(void *, int, int);
 extern void SetDeathBits_pal(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern char *debris_l01_spawn_piece_pal(char *, int, void *, void *, int, int, void *, void *, void *, float);
@@ -31,7 +28,8 @@ void breakable_l01_debris_update_pal(Moby *moby)
     float rotation[4] __attribute__((aligned(16)));
     float dimensions[4] __attribute__((aligned(16)));
     BreakableDebrisVars *state=moby->pvars;
-    char *hit,*piece;
+    Moby *piece;
+    Moby *hit;
     float step,scale,t,size;
     int i,j,nibble,index;
     float distance;
@@ -65,7 +63,7 @@ initial_path:
     }
     else {
     hit=moby_get_hit(moby,0x4010000,0);
-    if(hit && *(float *)(hit+0x2C)>0.0f) {
+    if(hit && hit->scale>0.0f) {
         size=moby->scale/ moby->pclass->scale;
         scale=size;
         qcopy(position,moby->rot);
@@ -77,7 +75,7 @@ initial_path:
             position[2]=math_random_angle();
             for(j=2;j>=0;j--) {
                 piece=debris_l01_spawn_piece_pal(moby,0xA28,delta,position,0,1,g_zero_l01_vector,g_zero_l01_vector,rotation,0.0f);
-                *(float *)(piece+0x2C)*=scale;
+                piece->scale*=scale;
                 position[2]=FastAddRotations(position[2],2.0943954f);
             }
             scale*=0.85f;
@@ -88,7 +86,7 @@ initial_path:
         qcopy(position,moby->rot);
         for(j=2;j>=0;j--) {
             piece=debris_l01_spawn_piece_pal(moby,0xA27,delta,position,0,1,g_zero_l01_vector,g_zero_l01_vector,dimensions,0.0f);
-            *(float *)(piece+0x2C)*=size;
+            piece->scale*=size;
             position[2]=FastAddRotations(position[2],2.0943954f);
         }
         moby_l00_spawn_child(moby,0xA29,0);

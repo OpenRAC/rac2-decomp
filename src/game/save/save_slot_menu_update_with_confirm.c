@@ -2,6 +2,9 @@
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/memcard.h"
+#include "game/ui.h"
+#include "game/save.h"
+#include "game/audio.h"
 
 /* func_002DD400 in its own unit, a sibling of func_002DCB58 (002DCB58-g32.c): the save-slot
    menu's handler. -O2 -G32 -Wa,-G32 like its siblings (config/cflags.txt). The screen for the
@@ -15,7 +18,6 @@ typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; int f44; 
 typedef struct { char p00[0x12C]; int f12c; } SaveScreen;
 
 extern PadState g_pad_state;
-extern MemoryCardState g_memcard_state;
 extern SaveScreen g_page_title_save_question;
 extern SaveScreen g_page_save_at_end_question;
 extern int g_save_menu_cursor[];
@@ -38,12 +40,7 @@ extern void popup_set_row(char *, int);
 extern void level_restart_keep_progress(int);
 extern void save_clear_slot_and_start(int, int);
 extern void load_data_and_setup_callback(void);
-extern void save_load_game_data_reset_menu(void);
-extern int menu_send_request(int, char *);
 extern int request_begin_slot(int, int, int, int, int);
-extern int menu_get_counter(void);
-extern int menu_get_mode(void);
-extern void snd_play_menu_sound_if_enabled(int, int);
 
 /* Handles the slot menu with a cancel button and confirmation screens: moves the cursor, starts a save into the chosen slot, and finishes or reports the result. */
 int save_slot_menu_update_with_confirm(SaveMenu *menu)

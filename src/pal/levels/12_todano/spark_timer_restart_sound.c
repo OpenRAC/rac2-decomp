@@ -1,6 +1,8 @@
-#include "names.h"
-/* func_PAL_L12_0042A8E0, the PAL copy of func_L12_00425448: the same C, where scale func_002A7820(D_L12_001B20C0, (s32)D_L12_001B20C4). */
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/audio.h"
+/* func_PAL_L12_0042A8E0, the PAL copy of func_L12_00425448: the same C, where scale func_002A7820(D_L12_001B20C0, (s32)D_L12_001B20C4). */
 #include "pvars/todano_path_wandering.h"
 #include "structs/moby.h"
 
@@ -10,9 +12,6 @@
    high-part register of its own; the flag would change the other bodies of the old unit. */
 
 extern u8 *g_spark_timer_max;
-extern int fast_dec_word_timer(void *);
-extern s32 math_random_int_range(s32, s32);
-extern s32 PlayMobySound(s32, s32, void *);
 extern s32 g_spark_timer_min __attribute__((sda));
 
 /* Starts the sub-object's timer when it has finished, then tells the engine to

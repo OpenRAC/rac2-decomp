@@ -1,12 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef unsigned char u8;
-typedef unsigned int u32;
+#include "common.h"
+#include "vector_math.h"
 
 extern u8 g_hero[];
 
-extern float vec_distance_xy(void *, void *);
 extern float ApproachValue(float *, float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 

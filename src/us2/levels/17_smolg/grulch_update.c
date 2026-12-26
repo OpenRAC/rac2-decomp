@@ -8,6 +8,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/grulch.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/particles.h"
+#include "game/audio.h"
 
 
 extern int g_grulch_disabled_flag[];
@@ -25,37 +32,10 @@ extern void grulch_activate_group_members(char *);
 extern void grulch_turn_and_fall(char *);
 extern void grulch_update_animation(char *);
 extern int grulch_update_pulled_in(char *);
-extern int fast_dec_word_timer(int *);
 extern int FastDecTimer(short *);
-extern void moby_set_state(char *,int,int);
-extern void anim_start_blended(char *,int,int,int);
-extern void anim_start_immediate(char *,int,int);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int,int);
-extern float math_random_float_range(float,float);
-extern int FloatToInt(float);
-extern int flag_set_second_pending(char *);
-extern int moby_dispatch_action_by_kind(char *,void *);
-extern void SetDeathBits(char *,int,int);
-extern void part_queue_moby_for_glow(char *,int,int);
-extern void DeleteMoby(char *);
-extern f32 ApproachValue(float *,float,float);
-extern void moby_wander_around_home_point(char *,void *,float,float);
-extern float fast_arc_tan(float,float);
 extern void StepAngleTowardTarget(float *,int,float,float);
-extern int flag_set_first_pending(char *);
-extern float vec_distance_xy(void *,void *);
-extern int math_is_value_within_step(char *,float);
-extern int PlayMobySound(int,int,char *);
 extern int coll_sweep_from_object(char *,float,void *,int,float,float,int,int,int);
-extern void moby_set_controller_speed_limits(char *,float,float,float,float);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern int moby_move_to_target_temp_limits(char *,void *,int,float,float,float);
 extern float FastCos(float),FastSin(float);
-extern void add_vectors(void *,void *,void *);
-extern float FastAddRotations(float,float);
 extern float MobySpringTurn(char *,float,float *,float,float,float);
 
 /* Updates a Grulch (moby class 2952): it wanders, notices the player, walks up, attacks and

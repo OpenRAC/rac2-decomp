@@ -1,9 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 extern int g_spark_slot_pool;
 extern void gfx_draw_lightning_bolt_ribbon(char *, char *);
-extern int math_random_int_range(int, int);
-extern float math_random_angle(void);
 extern void gfx_draw_glow_sprite(char *, unsigned int, float, char *, float, int, int);
 
 /* Updates every spark slot owned by this object and adds small glow sprites while they fly. */

@@ -1,7 +1,14 @@
 /* func_PAL_L12_0041E358, the PAL copy of func_L12_004190A8: the same C, where rename func_L12_00418D20 becomes func_PAL_L12_0041DFD0; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L12_003E0858 becomes func_PAL_L12_003E4AC8; rename func_002ABBB8 becomes func_PAL_002AC718; rename func_002A6C58 becomes func_PAL_002A7650. */
 /* Path driver with child coordination, sound phases and pose oscillation. */
 #include "common.h"
+#include "structs/impact.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 typedef struct {
     u8 pad[0x50];
@@ -36,31 +43,15 @@ extern float g_driver_tilt_x_amplitude __attribute__((sda));
 extern float g_driver_tilt_x_speed __attribute__((sda));
 extern float g_driver_turn_speed __attribute__((sda));
 extern float g_driver_move_speed __attribute__((sda));
-extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,void *,int);
-extern float math_random_angle(void);
-extern int flag_set_first_pending(void *);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int,int,void *);
-extern float fast_vec_dist(void *,void *);
-extern int fast_dec_word_timer(int *);
-extern float math_step_value_toward_target(float *,float *,float,float,float,float);
-extern void path_sample_position(void *,int,void *,void *,int,float);
 extern void part_spawn_driver_spark_bursts_pal(void *);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
 extern float coll_probe_ground_height_below(float,void *,int);
 extern int space_tourist_launch_pal(int,void *,void *);
 extern int space_tourist_all_idle(int);
 extern void moby_reset_to_saved_position(void *);
-extern int moby_is_first_state(void *);
 extern int path_is_at_last_point(void *);
-extern u8 *moby_get_hit(void *,int,int);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void SetDeathBits_pal(void *,int,int);
-extern void DeleteMoby(void *);
-extern float FastAddRotations(float,float);
-extern float FastSin(float);
 
 #define SOUND_ENTRY(index) ((DriverSound *)((s32)D_00188660 + (index) * 0x70))
 #define SOUND_LIVE(index) (SOUND_ENTRY(index)->owner == self && SOUND_ENTRY(index)->active)
@@ -82,7 +73,7 @@ void UpdateTodanoPathDriver_pal(Moby *self)
     u8 *path;
     float sight_start[4] __attribute__((aligned(16)));
     float sight_end[4] __attribute__((aligned(16)));
-    u8 *effect_slot;
+    Impact *effect_slot;
     int accepted;
     switch (self->state) {
     case 0: {
@@ -211,7 +202,7 @@ void UpdateTodanoPathDriver_pal(Moby *self)
         if (flag_set_first_pending(self)) CLEAR_SOUND();
         effect_slot = moby_get_hit(self,0x10000,0);
         if (effect_slot) {
-            Moby *owner = *(u8 **)(effect_slot+0x20);
+            Moby *owner = effect_slot->source;
             accepted = 0;
             if (owner && (owner->oclass == MOBY_CLASS_PROTOPET || owner->oclass == 0xF9E /* moby class 3998 */))
                 accepted = 1;

@@ -36,6 +36,7 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 | [weapons.md](game/weapons.md) | The table of weapons and items: prices, ammo, levels, damage, and where each one is in the code |
 | [camera.md](game/camera.md) | The cameras: who takes over, the one behind the hero, requests, blends |
 | [ui.md](game/ui.md) | The HUD and the menus: widgets, movement, screens, and how a level adds its own |
+| [original_bugs.md](game/original_bugs.md) | Mistakes in the original code that a port has to keep |
 | [shared-enemies.md](game/shared-enemies.md) | The enemies that levels share, and how they behave |
 | [engine-symbol-names.md](game/engine-symbol-names.md) | Engine symbol names from the August 8 prototype |
 | [assert-message-names.md](game/assert-message-names.md) | Names from assert messages ([table](game/assert-message-names.tsv)) |

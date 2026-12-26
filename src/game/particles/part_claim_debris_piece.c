@@ -4,10 +4,8 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
-
-
-extern void moby_get_facing_direction(void *position, void *out);
 
 /* Takes the first free debris piece for an owner and starts it beside the hero, with a random angle, turn and
    distance. */

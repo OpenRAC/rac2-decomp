@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 
 extern char *g_moby_l02_pool __attribute__((sda));
@@ -13,10 +15,6 @@ typedef struct L02PairWordB {
 
 extern L02PairWordB g_chickenbot_spark_params;
 
-extern void FastVecScale(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern int FastTweenColor(int, int, float);
-extern void gfx_l00_draw_billboard_quad(void *, int, float, float);
 
 typedef struct L02Vec4 {
     float x, y, z, w;

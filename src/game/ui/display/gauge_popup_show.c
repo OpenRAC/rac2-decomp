@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/math.h"
 
 /* A unit of its own so that the call to func_00290628 goes through its symbol: PAL and USA v2.00 have has
    that function as assembly at an address of its own, and a call within one object can only
@@ -12,7 +13,6 @@ extern int g_gauge_popup_color_b __attribute__((sda));
 extern int gauge_popup_poll_input(void);
 extern int gauge_popup_draw(void);
 extern int level_set_table_entry(int (*)(void), int (*)(void), int);
-extern float math_step_int_toward_target(int *, int, int);
 
 /* Shows the gauge pop-up in the given mode with two bar colours and a fill amount. */
 void gauge_popup_show(int mode, int first, int second, float amount)

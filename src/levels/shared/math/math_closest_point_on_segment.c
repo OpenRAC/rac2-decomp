@@ -1,11 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float math_fabs(float);
 
 /* Finds the point on a line segment that is closest to a given point and writes it out. Returns how far along the line the point falls. */
 float math_closest_point_on_segment(Vec4 *out, Vec4 *start,

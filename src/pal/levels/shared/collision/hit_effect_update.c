@@ -1,20 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "pvars/hit_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void DeleteMoby(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern void *SpawnDirectedEffectObject_pal(void *, void *, void *, int);
-extern float math_random_float_range(float, float);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int math_random_int_range(int, int);
-extern u8 *part_spawn_velocity_particle(void *, void *, int, int, float);
-extern u8 g_unlocked_item_flags[] __attribute__((sda));
+extern u8 g_cheats[] __attribute__((sda));
 extern u8 g_mystic_manipulator_data[] __attribute__((sda));
 extern u8 g_player_stats[] __attribute__((sda));
 extern u8 g_mystic_state[] __attribute__((sda));

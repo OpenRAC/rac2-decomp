@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -23,7 +24,6 @@ typedef struct {
 extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern u8 g_moby_nibble_table[];
 extern u8 g_line_end_point[];
-extern SoundVoices g_sound_state;
 extern BeamVolume *g_path_waypoint_table MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern u8 *g_tracked_object_ptr MACRO_ADDR;
@@ -36,12 +36,9 @@ extern void helper_clear_states(u8 *), beam_restore_child_collision(u8 *), helpe
 extern void DeleteMoby(void *);
 extern float math_random_float_range(float, float), FastVecLength(void *), math_fabs(float);
 extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern void moby_init_child_from_parent(void *, void *), euler_rotation_basis(void *, void *), matrix_from_basis_rows(void *, void *);
 extern void func_002A0F48(void *), matrix_mul_vec3(void *, void *, void *);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
 extern int IsPointInCuboid(void *, int), tracked_object_is_open(void), tracked_moby_is_active(void), second_tracked_object_is_open(void);
 extern void make_hit_descriptor(void *, void *, int, void *, float), QueueMobyImpact(void *, void *);
 extern void tracked_moby_set_state_pal(int, int), global_object_start_pal(int, int), gfx_add_draw_callback_first(void *, void *);

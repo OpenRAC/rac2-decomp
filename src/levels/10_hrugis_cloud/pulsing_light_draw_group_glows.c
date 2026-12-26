@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/moby.h"
 
 typedef struct {
     u8 pad00[0x268];
@@ -9,13 +12,6 @@ typedef struct {
 
 extern u16 *g_group_moby_id_lists[];
 extern char *g_moby_base_table[] __attribute__((sda));
-extern void gfx_draw_billboard_quad(void *, s32, u32, s32, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastCos(float);
-extern int FloatToInt(float);
-extern float math_random_angle(void);
-extern char *moby_get_motion_data(void *);
 
 /* Draw a pulsing glow at every live moby of this moby's group. */
 void pulsing_light_draw_group_glows(Moby *moby)

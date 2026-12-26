@@ -1,6 +1,6 @@
-#include "names.h"
-/* Adapted from RAC1 src/game/loaders.c, initialize_tfrag_render_data. */
 #include "common.h"
+#include "game/gameplay.h"
+/* Adapted from RAC1 src/game/loaders.c, initialize_tfrag_render_data. */
 
 extern int g_tfrag_count __attribute__((section(".sdata")));
 extern float g_tfrag_scale __attribute__((section(".sdata")));
@@ -9,7 +9,6 @@ extern int g_tfrag_header_word __attribute__((nosda));
 extern unsigned char *g_tfrag_render_data __attribute__((section(".sdata")));
 extern int g_vram_clut_third __attribute__((section(".sdata")));
 extern void SetTfragDists(void);
-extern int log2dim(int);
 typedef struct { int x0; int x4; float scale; int extra; } TfragRenderHeader;
 typedef struct {
     char pad0[0x10];

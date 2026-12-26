@@ -1,24 +1,23 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "vector_math.h"
+#include "game/hero.h"
+
 #include "structs/hero.h"
 #include "structs/moby.h"
 typedef struct {
     u8 pad0[0x10]; u8 count; u8 sound; u8 triggers;
 } AnimEntry;
 typedef struct { u8 pad[0x48]; AnimEntry *seqs[1]; } AnimModel;
-extern u8 g_state_flag_c[] __attribute__((sda));
+extern u8 g_cheat_mirrored_hero[] __attribute__((sda));
 extern u8 g_hero_current_anim_buffer[];
 extern u8 g_hero_next_anim_buffer[];
 extern u8 g_hero_l00_animation_table[];
 extern s32 g_hero_anim_speed_table[2] __attribute__((sda));
 extern s32 moby_alloc_object_slot(void *);
 extern void func_PAL_002A2E30(void *, s32);
-extern void FlushCache(s32);
-extern void update_moby_animation_state(void *);
 extern s32 anim_copy_entry_data(char *, s32, s32, s32);
-extern s32 FloatToInt(float);
-extern void hero_clear_queued_anim(void);
 extern void hero_sync_linked_object_anims_pal(s32, s32, float);
 extern void hero_clear_anim_flags(void);
 extern void hero_start_linked_object_anim_pal(s32, s32, float);
@@ -34,7 +33,7 @@ void set_hero_animation_pal(s32 seq, s32 frame, float speed)
     if (g_hero.anim_flags & 2)
         obj->anim_time = 0.0f;
 
-    if (g_state_flag_c[0] != 0) {
+    if (g_cheat_mirrored_hero[0] != 0) {
         if (seq == 0x31)
             seq = 0x32;
         else if (seq == 0x32)

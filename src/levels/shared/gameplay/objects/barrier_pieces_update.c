@@ -1,8 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/barrier_pieces.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 /* The list counts and heads are ordinary externs: they take $gp in a single-word load
  * and lui/lw elsewhere. The first scan's end is recomputed but the second scan keeps
@@ -24,15 +25,12 @@ extern int g_current_map_index;
 extern float vec_distance_xy(void *,void *), fast_vec_dist(void *,void *);
 extern int FloatToInt(float), fast_dec_word_timer(void *);
 extern void DeleteMoby(void *),euler_rotation_basis(void *,void *);
-extern void vec_add_transformed_point(void *,void *,float,float,float);
 extern void FastVecScale(void *,void *,float),func_002A0F48(void *);
 extern void BuildObjectAttachmentTransforms(void *,void *,int,int,int,int,int,int);
 extern void moby_init_child_from_parent(void *,void *);
-extern float ApproachValue(float *,float,float);
 extern void sway_start(void *),sway_update_decaying(void *),moby_toggle_linked_by_distance(void *);
 extern void multiply_matrix3x3(void *,void *,void *),moby_update_attached_transforms(void *,void *);
 extern void part_spray_height(void *), part_emit_column(void *,int);
-extern int snd_start_in_slot(int,int,int);
 extern void SpawnRandomKindAt(void *,int),ref_L22_003F45D8_13(void *,int);
 
 typedef struct {
@@ -143,14 +141,15 @@ void barrier_pieces_update(Moby *obj) {
             u16 *list;
             u8 *entity,*inst;
             Moby *created;
-            u8 *hit,*scan,*rec,*found,*end;
+            u8 *scan, *rec, *found, *end;
+            Moby *hit;
             hit=0;
             for(i=0;i<ctl->piece_count;i++) {
                 if(!((ControllerPrefix *)ctl)->children[i]) continue;
                 found=moby_get_hit(((ControllerPrefix *)ctl)->children[i],0x80000,0);
                 if(!found) continue;
                 hit=found;
-                if(ctl->timer || !(*(float *)((u8 *)hit + 0x2c)<ctl->hits_left)) continue;
+                if(ctl->timer || !(hit->scale<ctl->hits_left)) continue;
                 for(list=g_barrier_tie_group_table[ctl->nearest];list && ((s16)list[-1]>=0 || list==g_barrier_tie_group_table[ctl->nearest]);list++) {
                     index=*list&0x7fff;
                     entity=g_barrier_tie_matrix_table+index*64;
@@ -255,7 +254,7 @@ void barrier_pieces_update(Moby *obj) {
                 }
             }
             if(fast_dec_word_timer(&ctl->timer) && hit) {
-                ApproachValue(&ctl->hits_left,0.0f,*(float *)((u8 *)hit + 0x2c));
+                ApproachValue(&ctl->hits_left,0.0f,hit->scale);
                 if(ctl->hits_left==0.0f) {
                     obj->state=2;
                     break;

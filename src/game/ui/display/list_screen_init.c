@@ -1,14 +1,14 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/text.h"
+#include "game/particles.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
-extern void sprite_init(void *, void *, void *);
 extern void label_init(void *, void *, void *);
 extern void label_set_alignment(void *, int);
 extern int *widget_get_colors(void *);
-extern void sprite_set_image(void *, void *, int);
-extern char *GetLocalizedString(int);
 extern void label_set_text(void *, int);
 extern int list_screen_layout(void *, int);
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[], g_menu_widget_desc_third[], g_menu_widget_desc_fourth[], g_menu_hud_label_desc[];
@@ -153,14 +153,10 @@ void circle_menu_init_entries(UiCircleMenu *obj, int *iconIds, char *table)
     }
 }
 
-extern float FastCos(float);
-extern float FastSin(float);
 extern void widget_set_scale(char *, float, float, float, float);
 extern int *widget_get_colors(void *);
 extern void icon_draw(char *);
 extern void icon_set(char *, int, int);
-extern char *GetLocalizedString(int);
-extern void label_draw(char *);
 extern float g_circle_menu_second_value_x __attribute__((sda));
 extern float g_circle_menu_second_value_y;
 extern int g_circle_menu_icon_offset_x __attribute__((sda));
@@ -240,13 +236,9 @@ void circle_menu_draw(UiCircleMenu *self)
     }
 }
 
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
-extern void sprite_init(void *, void *, void *);
 extern void label_init(void *, void *, void *);
 extern int *widget_get_colors(void *);
-extern void sprite_set_image(void *, void *, int);
-extern void *memset(void *, int, int);
 extern char g_circle_menu_header_data[], g_circle_menu_icon_data[];
 extern int g_prompt_bar_slot_colors[2] __attribute__((sda));
 

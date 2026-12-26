@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,7 +22,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -40,7 +39,7 @@ void barlow_proximity_trigger_update(Moby *object) {
     if (object->state == 0) {
         links = object->pvars;
         linked_id = *links;
-        if (linked_id != -1 && ref_L04_00441100_01(&g_hero.motion, linked_id) != 0) {
+        if (linked_id != -1 && ref_L04_00441100_01(g_hero.motion.pos, linked_id) != 0) {
             ref_L04_00441100_02(ref_L04_00441100_00);
             g_barlow_trigger_flag = 1;
             ref_L04_00441100_03(object, 1, -1);

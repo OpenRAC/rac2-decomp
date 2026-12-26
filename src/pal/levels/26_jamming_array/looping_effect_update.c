@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+
 #include "pvars/looping_effect.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,7 +12,6 @@ typedef struct {
 } Quad;
 extern void moby_init_controller_params_pal(char *, char *, char *, char *, char *, char *, char *, char *,
                           char *, char *, char *);
-extern void moby_set_state(char *, int, int);
 extern void moby_update_sway_pal(char *, char *, int);
 extern int subtitle_request_voice_line_pal(int, int);
 extern int g_hero_tether_enabled[] __attribute__((sda));

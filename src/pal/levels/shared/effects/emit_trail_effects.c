@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef struct { int values[5]; } TrailParticleTypes;
@@ -8,13 +8,6 @@ typedef struct { float values[10]; } TrailParticleSizes;
 extern TrailParticleTypes g_trail_particle_types;
 extern TrailParticleSizes g_trail_particle_sizes;
 extern int g_trail_size_index __attribute__((sda));
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern char *part_l04_spawn_spinning_pal(void *, void *, void *, int, int, float, float, float);
 extern void racer_start_trail_pal(void *, void *, void *, void *);
 

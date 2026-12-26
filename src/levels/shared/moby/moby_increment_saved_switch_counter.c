@@ -1,18 +1,19 @@
 #include "common.h"
+#include "structs/impact.h"
+#include "structs/particle.h"
 #include "pvars/activation_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/particles.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/save.h"
 
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int FloatToInt(float);
-extern char *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 extern int func_001163B0(void);
 
 extern int g_current_map_index __attribute__((sda));
@@ -21,7 +22,6 @@ extern char g_moby_nibble_table[];
 
 extern void moby_set_state_in_list(int, int);
 
-extern void moby_set_state(char *, int, int);
 
 /* Counts one more press on the saved switch counter for this moby, then moves it to its next state. */
 void moby_increment_saved_switch_counter(Moby *moby)
@@ -74,7 +74,7 @@ void part_spawn_radial_dust_puffs(Moby *moby, void *position, int count,
 {
     float offset[4], velocity[4], accel[4];
     int life1, life2, life3;
-    char *particle;
+    Particle *particle;
 
     {
         int i;
@@ -101,7 +101,7 @@ void part_spawn_radial_dust_puffs(Moby *moby, void *position, int count,
             life3 = FloatToInt(math_random_float_range(30.0f, 60.0f));
             particle = part_spawn_trail(offset, velocity, accel, 0x50204050, 0x7F7F7F, life1, life2, life3, -1);
             if (particle && (func_001163B0() & 1))
-                particle[3] = 0x48;
+                particle->blend = 0x48;
         }
     }
 }
@@ -129,17 +129,14 @@ void part_l01_spawn_ring_of_sparks(Moby *object, int count, float low, float hig
     }
 }
 
-extern void *moby_get_hit(char *, int, int);
-
-extern void moby_set_byte_on_group(int, int);
 
 /* revives the round a moby belongs to and drops what it was carrying */
 void moby_release_and_reset_impact_slot(Moby *moby)
 {
-    char *owner = (char *)moby_get_hit(moby, 0x10000, 0);
+    Impact *owner = (char *)moby_get_hit(moby, 0x10000, 0);
 
     if (owner != 0) {
-        char *owner_target = *(char **)(owner + 0x20);
+        char *owner_target = owner->source;
 
         if (owner_target != 0) {
             if (*(short *)(owner_target + 0xAA) == MOBY_CLASS_DYNAMO) {
@@ -153,23 +150,6 @@ void moby_release_and_reset_impact_slot(Moby *moby)
 }
 
 extern void STUB_printf(void *, int);
-extern void DeleteMoby(void *);
-extern int coll_point_inside_region(void *, int);
-extern void FadeToBlack(int);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
-extern void load_scene_chunk(int, int);
-extern int req_push_queue(void *, int);
-extern s32 req_launch_queued(void *);
-extern void game_set_slowdown_factor(void);
-extern int game_is_either_mode_two(void);
-extern void moby_mark_flag_and_append_to_list(int);
-extern void snd_play_indexed(int);
-extern void moby_mark_table_entry_flagged(int);
-extern void level_capture_checkpoint_state(void *, void *);
-extern void hero_start_move_state_walk_or_run(int);
-extern s32 SetHeroMoveState(int, int);
-extern void script_queue_keyed_request(int, int);
-extern int MemcardSave(int, int);
 extern unsigned char g_moby_group_flags[];
 
 /* Level data, at another address in each level that has this function. The trigger flag is
@@ -209,7 +189,7 @@ void activation_trigger_update(Moby *moby)
     case 1:
         active = 0;
         if (moby->command ||
-            (vars->cuboid != -1 && coll_point_inside_region(&g_hero.motion, vars->cuboid) &&
+            (vars->cuboid != -1 && coll_point_inside_region(g_hero.motion.pos, vars->cuboid) &&
              (vars->works_in_air || g_hero.grounded_frames)))
             active = 1;
         if (active) {
@@ -268,7 +248,6 @@ void activation_trigger_update(Moby *moby)
     }
 }
 
-extern void moby_set_state(char *, int, int);
 
 extern void math_store_angle_update_result(char *, char *, float, int, int);
 
@@ -300,21 +279,12 @@ void tv_l01_screens_update(Moby *moby)
 extern void tracked_target_offsets_update(void *);
 extern void ref_L01_004132D8_00(void (*)(void *), void *);
 extern void tumbling_pieces_update(void *);
-extern void set_moby_color(void *, int, int, int);
-extern int FastTweenColor(int, int, float);
-extern float FastCos(float);
 extern void target_apply_slot_color(void *);
-extern void vec_clear_128(void *);
 extern void tumbling_piece_spawn(void *, void *, void *, void *, void *, int, int, int, void *, float);
-extern int math_random_int_range(int, int);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
 extern int func_001163B0(void);
 extern int coll_process_hit(void *, int, void *, int, float);
 extern int fast_dec_float_timer(void *);
 extern int fast_dec_word_timer(void *);
-extern float FastAddRotations(float, float);
 typedef struct {
     char data[0x18];
     char *target;
@@ -324,11 +294,11 @@ extern ParticleEffectSlot g_particle_l01_effect_slots[];
 extern char *g_contact_moby_list[];
 
 /* Updates up to 30 glow effects attached to other mobys: pulses their colour, throws sparks near them and frees them when the target is gone. */
-void part_update_attached_glow_effects(char *moby) {
+void part_update_attached_glow_effects(Moby *moby) {
     float spark_a[4], spark_b[4];
     int i;
 
-    qcopy_nc(moby + 0x10, &g_hero);
+    qcopy_nc(moby->position, &g_hero);
     for (i = 0; i < 30; i++) {
         char *slot;
         Moby *other;

@@ -1,15 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
-extern void DeleteMoby(void *);
-extern int snd_is_voice_playing_for_owner(u8 *, int);
-extern int PlayMobySound(int, int, u8 *);
-extern void snd_stop_voice(int);
-extern SoundVoices g_sound_state;
-extern void *moby_get_hit(u8 *, int, int);
 extern float moby_update_aim_target_strength_pal(u8 *, int);
 extern int part_spawn_damage_debris_pal(void *, void *, void *);
 extern char *SpawnExplosion_pal(void *, int, int, int, float, float, int, int, int, int, int, int, int, void *);
@@ -20,16 +19,8 @@ extern void extermibot_advance_piece_to_state(u8 *);
 extern void leader_start_moving(u8 *);
 extern void leader_steer_pal(u8 *, int, int);
 extern int path_step_along_point(u8 *, void *, int, void *, int, float);
-extern void vec_random_direction(void *, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void part_spawn_masked_debris(u8 *, int, void *, int, float, float, float, float);
-extern void anim_start_blended(u8 *, int, int, int);
-extern void moby_set_state(u8 *, int, int);
-extern int IsPointInCuboid(u8 *, int);
-extern float moby_get_anim_value(u8 *);
-extern int flag_set_first_pending(u8 *);
 extern int *g_path_l18_table[];
-extern int path_measure_moby_against_entry(void *, int, float);
 typedef struct {
     u8 pad00[0x20];
     float health;
@@ -129,7 +120,7 @@ void leader_update_pal(Moby *moby) {
         break;
     }
     case 1:
-        if (vars->trigger != -1 && IsPointInCuboid(&g_hero.motion, vars->trigger))
+        if (vars->trigger != -1 && IsPointInCuboid(g_hero.motion.pos, vars->trigger))
             leader_start_moving(moby);
         break;
     case 2: {

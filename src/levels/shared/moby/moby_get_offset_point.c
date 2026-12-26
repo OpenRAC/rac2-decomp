@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 
 extern float g_moby_offset_x __attribute__((sda));
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Same body as func_L00_003ACC88, with this function's own callees. */
 extern float g_moby_point_offset_x __attribute__((sda));

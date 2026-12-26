@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern int ref_L00_002F4398_00 __attribute__((sda));
 

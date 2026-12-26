@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -6,7 +5,9 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 /* The lock-on tether: a chain of twenty points that hangs from the player's hand to up to two
    locked targets, its glow spots and sparks. Only the fields this function touches are named. */
@@ -39,9 +40,7 @@ typedef struct Hit {
 } Hit;
 
 
-
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_item_l17_material_table[];
+extern WeaponRow g_weapon_l17_table[];
 extern int g_tether_l17_active_flag;
 extern float g_effect_color_params[] MACRO_ADDR;
 extern int g_tether_l17_timer;
@@ -94,46 +93,16 @@ extern int g_tether_flare_color __attribute__((sda));
 
 extern int CollLine(void *, void *, int, void *, void *);
 extern int coll_process_hit(void *, int, char *, void *, float);
-extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(void *);
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float vec_length_xy(void *);
-extern float fast_vec_dist(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastArcSin(float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float FastDiffRots(float, float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void QueueMobyImpact(void *, void *);
-extern float *moby_get_private_value_0(void *);
-extern float math_wrap_angle_to_pi(float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
-extern void vec_transform_or_copy(void *, void *);
 
 /* Updates the lock-on tether. It picks up to two nearby targets in front of the player and
    hangs a wobbling chain of twenty points from the player's hand to them. The chain stops where
    it hits something. It also spawns the glow spots and sparks along the way. */
 void gadget_l17_update_lock_on_tether(Moby *self)
 {
-    int dual_lock = (&g_item_l17_material_table[g_item_slot_to_record[ITEM_TESLA_CLAW]])->level != 0;
+    int dual_lock = (&g_weapon_l17_table[g_item_slot_to_record[ITEM_TESLA_CLAW]])->level != 0;
     float link_length = g_tether_max_range * 0.05f;
     Rope *rope = self->pvars;
     float aim_point_a[4] __attribute__((aligned(16)));
@@ -205,7 +174,7 @@ void gadget_l17_update_lock_on_tether(Moby *self)
                     if (target != 0 && target->pclass != 0 && target->pclass->type == 5) {
                         if (target->state != 0xFE) {
                         if (target->state != 0xFD) {
-                            if (moby_get_private_value_0(target) != 0) {
+                            if (moby_get_target_info(target) != 0) {
                                 FastVecSub(aim_point_a, target->position, rope);
                                 if (g_tether_l17_active_flag != 0) {
                                     proj = FastVecDot(aim_point_a, g_hero.moby->rot_rows[2]);
@@ -278,7 +247,7 @@ void gadget_l17_update_lock_on_tether(Moby *self)
     }
     first_leg_length = 0.0f;
     if (rope->lock_a != 0) {
-        lock_info_a = moby_get_private_value_0(rope->lock_a);
+        lock_info_a = moby_get_target_info(rope->lock_a);
         locked_a = rope->lock_a;
         qcopy(aim_point_a, locked_a->position);
         FastVecScale(aim_point_b, locked_a->rot_rows[2], lock_info_a[4]);
@@ -287,7 +256,7 @@ void gadget_l17_update_lock_on_tether(Moby *self)
         link_length = first_leg_length * 0.05f;
     }
     if (rope->lock_b != 0) {
-        lock_info_b = moby_get_private_value_0(rope->lock_b);
+        lock_info_b = moby_get_target_info(rope->lock_b);
         locked_b = rope->lock_b;
         qcopy(aim_point_b, locked_b->position);
         FastVecScale(work_vec, locked_b->rot_rows[2], lock_info_b[4]);
@@ -299,7 +268,7 @@ void gadget_l17_update_lock_on_tether(Moby *self)
     else
         g_tether_flare_color = 0x7F2020;
     vec_clear_128(work_vec);
-    make_hit_descriptor(&hit_desc, self, 0x210000, work_vec, (&g_item_l17_material_table[g_item_slot_to_record[ITEM_TESLA_CLAW]])->damage);
+    make_hit_descriptor(&hit_desc, self, 0x210000, work_vec, (&g_weapon_l17_table[g_item_slot_to_record[ITEM_TESLA_CLAW]])->damage);
     hit_desc.kind = 5;
     hit_desc.flag = 1;
     hit_desc.tag = (unsigned short)self->oclass;
@@ -443,7 +412,7 @@ void gadget_l17_update_lock_on_tether(Moby *self)
             if (hit_found != 0) {
                 hit_target = g_aim_hit_result.hit;
                 if (hit_target != 0) {
-                    hit_info = moby_get_private_value_0(hit_target);
+                    hit_info = moby_get_target_info(hit_target);
                     if (hit_info == 0) {
                         QueueMobyImpact(hit_target, &hit_desc);
                     } else if (hit_target->pclass == 0 || hit_target->pclass->type != 5) {
@@ -487,13 +456,13 @@ void gadget_l17_update_lock_on_tether(Moby *self)
         }
         vec_scale_to_length(scratch, scratch, 1.0f);
         scratch[3] = HIT_PUSH_MARK;
-        make_hit_descriptor(&lock_hit.a.r, self, 0x210000, scratch, (&g_item_l17_material_table[g_item_slot_to_record[ITEM_TESLA_CLAW]])->damage);
+        make_hit_descriptor(&lock_hit.a.r, self, 0x210000, scratch, (&g_weapon_l17_table[g_item_slot_to_record[ITEM_TESLA_CLAW]])->damage);
         lock_hit.a.r.kind = 5;
         lock_hit.a.r.flag = 3;
         lock_hit.a.r.tag = (unsigned short)self->oclass;
         hit_kind_a = 5;
         QueueMobyImpact(rope->lock_a, &lock_hit.a.r);
-        hit_info_a = moby_get_private_value_0(rope->lock_a);
+        hit_info_a = moby_get_target_info(rope->lock_a);
         if (hit_info_a != 0) {
             if (((short *)hit_info_a)[2] == 1)
                 hit_kind_a = 1;
@@ -514,13 +483,13 @@ void gadget_l17_update_lock_on_tether(Moby *self)
         }
         vec_scale_to_length(scratch, scratch, 1.0f);
         scratch[3] = HIT_PUSH_MARK;
-        make_hit_descriptor(&lock_hit.b.r, self, 0x210000, scratch, (&g_item_l17_material_table[g_item_slot_to_record[ITEM_TESLA_CLAW]])->damage);
+        make_hit_descriptor(&lock_hit.b.r, self, 0x210000, scratch, (&g_weapon_l17_table[g_item_slot_to_record[ITEM_TESLA_CLAW]])->damage);
         lock_hit.b.r.kind = 5;
         lock_hit.b.r.flag = 3;
         lock_hit.b.r.tag = (unsigned short)self->oclass;
         hit_kind_b = 5;
         QueueMobyImpact(rope->lock_b, &lock_hit.b.r);
-        hit_info_b = moby_get_private_value_0(rope->lock_b);
+        hit_info_b = moby_get_target_info(rope->lock_b);
         if (hit_info_b != 0) {
             if (((short *)hit_info_b)[2] == 1)
                 hit_kind_b = 1;

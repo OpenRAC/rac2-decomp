@@ -1,10 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
+#include "vector_math.h"
 
 /* Picks a random spot around the object. The farthest distance depends on the object's size. The result is written to the second argument. */
 void moby_pick_random_point_around(Moby *moby, float *out_pos)

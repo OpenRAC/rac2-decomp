@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "pvars/mining_vehicle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -16,14 +19,9 @@ typedef union L08Scratch {
 } L08Scratch;
 extern float g_hero_l08_matrix[];
 extern Vec4 g_collision_l08_hit_point;
-extern void script_queue_keyed_request(void *, void *);
 extern int level_set_game_state_pair_pal(int, int, unsigned int);
 extern void ref_L08_0041EA88_00(void *, int);
-extern void DeleteMoby(void *);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
 extern int CollLine(void *, void *, int, void *, int);
-extern int coll_test_point(void *, int, void *, float);
 
 /* Ends the hero's ride on a vehicle: frees the vehicle's effects, resets the hero's state and places the hero on the ground in front of the vehicle. */
 void vehicle_end_ride_pal(Moby *vehicle)

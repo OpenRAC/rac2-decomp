@@ -1,28 +1,19 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/moby.h"
 /* func_PAL_L22_004010B8, the PAL copy of func_L22_003FC870: the same C at 50 Hz, where the 45-frame
    spin becomes 37 frames (46 becomes 38, 1/45 becomes 1/37), the rotation rates scale by 6/5 and
    ref_L22_003FC870_01 by 1.2. */
-#include "common.h"
 #include "pvars/spin_shrink.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern f32 fast_vec_dist(void *, void *);
-extern void gravity_get_up_direction(void *, void *, int);
-extern int flag_set_first_pending(void *);
-extern int snd_start_in_slot(int, int, int);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void vec_negate_and_forward(void *, void *, int);
-extern void FastVecScale(void *, void *, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern void set_identity_rotation_rows(void *);
 extern void part_kill(void *);
-extern void DeleteMoby(void *);
-extern void vec_scale_to_length(void *, void *, f32);
 extern int CollLine(void *, void *, int, int, int);
-extern void arena_push_point_out(void *, f32);
-extern int math_random_int_below(int);
 extern f32 g_spin_shrink_spray_offset __attribute__((sda));
 extern f32 g_spin_shrink_spray_speed __attribute__((sda));
 extern int g_spin_shrink_spray_count __attribute__((sda));

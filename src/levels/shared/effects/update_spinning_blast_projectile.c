@@ -2,6 +2,9 @@
 #include "pvars/spinning_blast_projectile.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
 /* func_L12_00429A50 is a unit of its own: -G8 reads the turn rate through $gp, and
    func_L12_00429D60 (L12_003E1CB0-g8.c) is only referenced here. */
@@ -18,16 +21,10 @@ typedef struct {
 typedef struct { Quad16 next; CollisionRequest move; Quad16 direction; CollisionRequest area; } ProjectileWorkspace;
 extern int coll_sweep_from_object(void *, float, float *, int, float, float, int, int, int);
 extern void func_L12_0031E1D0(void *, int, int);
-extern void FastVecAdd(void *, void *, void *);
 extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int coll_test_point(void *, int, void *, float);
-extern void FastVecScale(void *, void *, float);
 extern int coll_process_hit(void *, int, void *, void *, float);
-extern void vec_clear_128(void *);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern void DeleteMoby(void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void part_spawn_two_flare_effects(void *);
 extern char g_hit_l12_result[];   /* collision result; +0x0 the object hit */

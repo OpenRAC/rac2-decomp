@@ -1,11 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/collision.h"
+
 #include "structs/moby.h"
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void vec_negate_and_forward(void *, void *, int);
 
 /* Turns the object's frame (a three-row rotation) by a small fixed angle about z, then places it from the
    state's +0x10 block. */

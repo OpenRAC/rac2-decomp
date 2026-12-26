@@ -1,9 +1,8 @@
-#include "names.h"
-extern void gfx_wait_for_dma_status_bits(int);
+#include "common.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 extern int func_00126288(void *, short, short, short, short, short, short, short);
 extern int sceGsExecLoadImage(void *, void *);
-extern int gfx_wait_paths_idle(int, int);
-extern void FlushCache(int);
 
 typedef struct {
     short value;

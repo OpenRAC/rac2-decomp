@@ -1,10 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
-
-
-
-
-
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 
 typedef struct LightControllerState {
@@ -44,26 +43,11 @@ typedef struct Mtx {
     f32 pos[4];         /* 0x30 */
 } Mtx;
 
-extern void DeleteMoby(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void moby_set_state(void *, int, int);
-extern int IsPointInCuboid(void *, int);
 extern void vec_subtract_vec4(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float FastVecDot(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern float SplitFloatFraction(float *, float);
 extern f32 ComputePeriodicLightBlend(void *, f32);
-extern float FastSin(float);
-extern float FastCos(float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastArcSin(float);
 extern f32 math_smooth_step(f32);
 extern void func_L00_0036EF68(void *, int, int, int);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
 extern void *part_spawn_effect_record(void *, int, float);
-extern int FastTweenColor(int, int, float);
 
 extern s32 g_light_group_count __attribute__((sda));
 extern u16 **g_light_id_lists __attribute__((sda));

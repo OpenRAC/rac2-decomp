@@ -2,6 +2,8 @@
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* Resolve up to eight movement/collision steps, preserving the input position.
  * Shared quadword helpers express the real position snapshot and controller clear;
@@ -9,13 +11,6 @@
  */
 
 
-
-
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float vec_length_xy(void *);
-extern void vec_set_length_xy(void *, void *, float);
-extern int fast_dec_word_timer(void *);
 extern int coll_resolve_wall_floor(void *, void *);
 extern int coll_resolve_object(void *, void *);
 

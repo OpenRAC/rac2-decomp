@@ -4,22 +4,16 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/save.h"
+#include "game/math.h"
 
 
-extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
-extern char *moby_get_private_value_0(char *);
-extern void gravity_get_up_direction(void *, void *, int);
-extern int save_is_record_value(int, int);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 /* The floats are declared between the integer arguments, which keeps a1's late setup. */
 extern int part_alloc_effect_slot(void *, float, float, float, void *);
-extern void math_compute_aim_direction(void *, void *, float, float, float);
 extern void ref_L00_0041EB38_00(void (*)(void *), void *);
 extern void shot_update_and_draw_trail(void *);
 
@@ -41,7 +35,6 @@ typedef struct {
     float fade;                   /* 0x40 */
 } ShotState;
 
-extern WeaponRow g_weapon_l00_table[];
 extern char g_projectile_weapon_info[];
 extern float g_shot_l00_speed_scale __attribute__((sda));
 extern float g_shot_trail_scroll_offset __attribute__((sda));
@@ -77,7 +70,7 @@ char *SpawnAimedShot(VecQuad *origin, Moby *owner, Moby *target)
                 char *point = target->position;
 
                 qcopy(&position, point);
-                collision = moby_get_private_value_0(target);
+                collision = moby_get_target_info(target);
                 if (collision) {
                     gravity_get_up_direction(point, &normal, 1);
                     FastVecScale(&normal, &normal, *(float *)(collision + 0x10));
@@ -100,7 +93,7 @@ char *SpawnAimedShot(VecQuad *origin, Moby *owner, Moby *target)
         object->state = 0;
         state->target = target;
         if (target) {
-            collision = moby_get_private_value_0(target);
+            collision = moby_get_target_info(target);
             if (collision)
                 *(unsigned short *)(collision + 0x1E) |= 0x80;
         }

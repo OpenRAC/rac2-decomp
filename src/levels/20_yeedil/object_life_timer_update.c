@@ -1,13 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/yeedil_enemy.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern void moby_change_class_from_tables(void *, int);
-extern void moby_set_state(void *, int, int);
 extern s32 weapon_select_aim_target(void *, s32, s32, float, float, s32);
-extern void *moby_get_hit(void *, int, int);
-extern float moby_update_aim_target_strength(void *, int);
 
 extern const float g_object_life_timer_scale __attribute__((sda));
 extern int g_pHeroMoby[];

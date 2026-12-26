@@ -1,4 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 /* -frac2-qcopy for the 128-bit position copy into +0x710.
  * The field-store order is the source order sched1 needs: its register-weight
  * tie-break emits the stores that are a constant's last use first, so the
@@ -6,15 +9,8 @@
  * The tail is one call with the type, or 1 when there is no type
  * (type 3 needs i730 set).
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
-extern int path_build_route_nodes(char *, int, void *, int);
-extern int math_random_int_below(int);
-extern void moby_set_state(char *, int, int);
 
 typedef struct {
     unsigned char pad00[0x20];

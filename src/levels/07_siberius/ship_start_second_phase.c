@@ -4,9 +4,13 @@
 #include "structs/hero.h"
 #include "pvars/siberius_ship.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/animation.h"
 
 
-extern void moby_set_state(u8 *a, s32 b, s32 c);
 extern f32 g_ship_second_phase_pos __attribute__((sda));
 extern f32 g_ship_second_phase_hero_pos __attribute__((sda));
 extern f32 g_ship_second_phase_hero_rot __attribute__((sda));
@@ -18,13 +22,7 @@ extern f32 g_ship_approach_minutes_param __attribute__((sda));
 extern u16 **g_group_l07_id_lists;
 extern u8 *g_joint_record_table;
 extern s32 g_ship_phase_state;
-extern MusicStreamState g_music_state;
 extern void func_002A0F48(u8 *a);
-extern void math_approach_target_with_braking(void *a, f32 b, f32 c, f32 d, f32 e);
-extern void hero_reset_position_and_direction(void *obj, void *pos, s32 a2, s32 a3);
-extern f32 fast_arc_tan(f32 a, f32 b);
-extern f32 vec_distance_xy(void *a, void *b);
-extern void SetCamera5Pose(void *a, void *b, s32 c, s32 d, s32 e);
 extern void moby_build_matrix(u8 *a);
 
 /* Starts the second phase of the object: its two position vectors, the shared timer record, the

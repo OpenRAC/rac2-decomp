@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/collision.h"
+#include "game/audio.h"
 
 #define B(p,o) (*((u8 *)(p)+(o)))
 /* A rotation component written through its int/float union: such a store may alias any later load. */
@@ -16,7 +18,6 @@ extern Transform *g_linked_object_table MACRO_ADDR;
 extern u8 *g_moby_l19_array;
 extern int g_hero_l19_attached_flag NOT_SDA;
 extern void moby_set_state(void *,int,int);
-extern int coll_point_inside_region(void *,int);
 extern void DeleteMoby(void *);
 extern int flag_is_third_pending_set(void *),flag_set_first_pending(void *);
 extern void moby_mark_table_entry_flagged(int);
@@ -25,9 +26,8 @@ extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float);
 extern void SpawnExplosionEffects(void *,void *,void *,float,float,float,float,float,int,int,int,int,int,int,int,int,int,float,float);
 extern void part_spawn_masked_debris(void *,int,float,float,float,float,void *,int);
-extern int PlayMobySound(int,int,void *);
 extern float FastCos(float),math_move_angle_toward_target(float,float,float);
-extern void hero_detach_from_object(int),mat_combine_and_store(void *,void *,void *,void *);
+extern void hero_detach_from_object(int),moby_ride_from_poses(void *,void *,void *,void *);
 /* Waits for a trigger or a hit, then smoothly moves and turns the object to a target spot, and removes it or leaves it there. */
 void triggered_move_to_target_update(Moby *moby)
 {
@@ -52,7 +52,7 @@ void triggered_move_to_target_update(Moby *moby)
         *(VecQuad *)vars->start_rotation = *(VecQuad *)moby->rot;
         if (g_trigger_active_table.flags[vars->linked_moby] ||
             (B(moby,0xB0)!=255 && B((u8 *)vars,0x92) && (g_moby_group_flags[B(moby,0xB0)+g_current_map_index*16]&128)) ||
-            (vars->cuboid!=-1 && coll_point_inside_region(&g_hero.motion,vars->cuboid))) {
+            (vars->cuboid!=-1 && coll_point_inside_region(g_hero.motion.pos,vars->cuboid))) {
             qcopy_nc(moby->position,g_linked_object_table[vars->target_index].position);
             qcopy_nc(moby->rot,g_linked_object_table[vars->target_index].rotation);
             moby->flags|=2;
@@ -65,7 +65,7 @@ void triggered_move_to_target_update(Moby *moby)
             B(g_moby_l19_array+vars->linked_moby*256,0x20)!=254 &&
             B(g_moby_l19_array+vars->linked_moby*256,0x20)!=253 &&
             !(B(moby,0xB0)!=255 && B((u8 *)vars,0x92) && (g_moby_group_flags[B(moby,0xB0)+g_current_map_index*16]&128)) &&
-            (vars->cuboid==-1 || !coll_point_inside_region(&g_hero.motion,vars->cuboid))) goto effects;
+            (vars->cuboid==-1 || !coll_point_inside_region(g_hero.motion.pos,vars->cuboid))) goto effects;
         if (vars->linked_moby_2!=-1) B(g_moby_l19_array+vars->linked_moby_2*256,0xBC)=1;
         if (B((u8 *)vars,0x93)) moby_mark_table_entry_flagged(B(moby,0xB0));
         moby_set_state(moby,2,-1);
@@ -108,6 +108,6 @@ void triggered_move_to_target_update(Moby *moby)
     }
     if (B(moby,0x20)<3) {
         FastVecSub(delta,moby->position,oldpos);
-        mat_combine_and_store(&vars->ride,delta,oldrot,moby->rot);
+        moby_ride_from_poses(&vars->ride,delta,oldrot,moby->rot);
     }
 }

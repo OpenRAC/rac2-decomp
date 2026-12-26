@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/snivelak.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -10,19 +12,7 @@ extern float g_camera_l16_position[4];
 extern float g_snivelak_rock_spawn_radius __attribute__((sda));
 extern float g_snivelak_rock_spawn_height __attribute__((sda));
 extern float g_snivelak_rock_flight_time __attribute__((sda));
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern void moby_init_child_from_parent(u8 *, u8 *);
-extern void moby_set_state(u8 *, int, int);
-extern void vec_store_helper(void *);
-extern int fast_bsphere_check(void *, float);
-extern void transform_vector(void *, void *, void *);
 extern float FastAddRotations(float, float), FastCos(float), FastSin(float);
-extern int FloatToInt(float);
 extern void DeleteMoby(void *), func_002A0F48(void *);
 extern void debris_l16_piece_update_pal(u8 *);
 

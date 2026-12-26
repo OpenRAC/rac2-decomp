@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -55,19 +56,14 @@ typedef struct {
     int mesh;
     Vec4 position, unknown30, normal, edgeStart, edgeEnd, tail;
 } CollisionResult;
-extern PadState g_pad_state;
-extern SoundVoices g_sound_state;
-extern u8 g_item_slot_to_record[];
 extern int g_visibomb_phase_flag, g_cinematic_phase_flag, g_active_tether_object, g_hero_locked_flag;
 extern int g_visibomb_missile_active __attribute__((sda)), g_pad_device_idle_flag __attribute__((sda));
 extern float g_visibomb_pitch_scale __attribute__((sda)), g_visibomb_min_speed __attribute__((sda)), g_visibomb_max_speed __attribute__((sda));
 extern float g_visibomb_target_speed_blend __attribute__((sda)), g_visibomb_speed_blend __attribute__((sda));
 extern CollisionResult g_collision_result;
 extern Vec4 g_cam_follow_matrix;
-extern WeaponRow g_weapon_l00_table[];
 extern int g_area_hit_targets[];
 extern void level_start_timed_object_once_pal(void);
-extern int ForceClaimNotice(int, void *, int);
 extern void tether_release(Moby *, TetherState *), level_restore_lighting(Moby *, int), tether_attach_to_parent_pal(Moby *, TetherState *);
 extern int cam_follow_update_target_pal(Moby *, Moby *);
 extern int FloatToInt(float), snd_set_voice_pitch_bend(int, int);
@@ -80,7 +76,6 @@ extern void FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
 extern int coll_process_hit(float, void *, int, Moby *, int);
-extern void moby_queue_knockback_for_nodes(void *, Vec4 *, int *, int, int, int, int, int, float, float, float);
 extern void vec_add_random_offset(float *, float), tether_spawn_impact_effects_pal(Moby *, int), gravity_get_up_direction(Vec4 *, Vec4 *, int), FastVecCross(void *, void *, void *);
 extern float PH_DF3;
 

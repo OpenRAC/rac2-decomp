@@ -1,22 +1,18 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
+
 #include "pvars/swinging_arm.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 extern char *g_group_l20_member_table __attribute__((sda));
-extern void moby_set_state(char *, int, int);
-extern float fast_subtract_rotations(float, float);
-extern void FastVecAdd(char *, char *, char *);
 extern unsigned char g_moby_group_flags[];
-extern float math_step_value_toward_target(char *, char *, float, float, float, float);
 extern int g_current_map_index __attribute__((sda));
 extern void moby_destroy_with_explosion_pal(char *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int flag_is_third_pending_set(char *);
-extern int flag_set_first_pending(char *);
-extern int PlayMobySound(int, int, char *);
 extern void yeedil_wake_group_troopers(char *);
 extern void *jtbl_002B5940[];
 
@@ -29,7 +25,7 @@ void swinging_l20_arm_update_pal(Moby *obj) {
     Vec4 forward, side;
     unsigned int sel;
     SwingingArmVars *state = obj->pvars;
-    char *target = g_group_l20_member_table + (state->linked_index << 8);
+    Moby *target = g_group_l20_member_table + (state->linked_index << 8);
 
     sel = obj->state;
     if (sel >= 8) goto c7;
@@ -76,7 +72,7 @@ void swinging_l20_arm_update_pal(Moby *obj) {
         goto c7;
     c7:
     {
-        char *pos = target + 0x10;
+        char *pos = target->position;
 
         qcopy(pos, obj->position);
         vec_scale_to_length(&forward, obj->rot_rows[2], 5.7f);

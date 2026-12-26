@@ -2,11 +2,11 @@
 #include "pvars/snivelak_missile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/animation.h"
+#include "game/moby.h"
 typedef struct { VecQuad row[4]; } SnivelakMatrix;
-extern void anim_start_blended(void *, s32, s32, s32);
 extern float math_interpolate_between_limits(s32, s32, float, float);
 extern void vec_store_transformed_entry(void *, s32, float, float, void *);
-extern void moby_init_child_from_parent(void *, void *);
 extern void math_approach_target_with_braking(void *, float, float, float, float);
 extern u8 *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, float, float,
                           s32, s32, s32, void *);

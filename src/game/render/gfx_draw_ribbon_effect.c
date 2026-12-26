@@ -1,7 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 typedef struct {
     u8 pad[0x70];
     long f70;
@@ -21,16 +22,6 @@ typedef union {
 #define VERTEX(p, i) (&(p).fields.vertex[i])
 #define COLORS(p) ((p).fields.color)
 #define UV(p) ((p).fields.uv)
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float FastSin(float);
-extern void gfx_init_quad_packet_state(QuadPacket *, int, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void draw_world_quad(void *, void *, int);
 extern char g_camera_l00_position[];
 
 typedef struct {

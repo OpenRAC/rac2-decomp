@@ -2,12 +2,12 @@
 #include "pvars/effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
 /* func_L23_00429DC8 is a unit of its own: retail clears its start vector as plain C, with the
    zero materialised (`por $v0,$zero,$zero` ... `sq $v0,0($sp)`), which -frac2-zero-ti-por keeps,
    and copies it with the grouped quadword copy and its scheduling barrier (-frac2-qcopy
    -frac2-qcopy-barrier; config/cflags.txt). */
-
 
 
 /* the globals it arms, and the list it fills */
@@ -23,7 +23,6 @@ extern s32 g_effect_link_active_flags[];
 typedef struct { s16 a; s16 b; s32 c; } Edge; /* 8 bytes; the array is walked through an s16 cast */
 extern Edge g_effect_link_edges[];
 extern s32 g_effect_link_table[];
-extern void moby_set_state(void *, s32, s32);
 
 /* arms the object once: clears the list, builds the 500/500/575 start position and the 16 slots
    (the count, spread over the list of used edges, scaled by sixteenths) */

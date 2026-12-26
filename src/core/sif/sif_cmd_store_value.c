@@ -1,9 +1,4 @@
-#include "names.h"
-
-
-typedef int s32;
-
-typedef unsigned char u8;
+#include "common.h"
 
 /* Third lot: nine further bodies shared with RAC1 and measured identical in
    RAC2's boot. Each was located by exact byte search, compiled with the

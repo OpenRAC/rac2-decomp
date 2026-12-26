@@ -1,14 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
-extern int math_random_int_below(int x);
-extern float math_random_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern void vec_random_direction(char *, float, float);
 extern char *part_spawn_spinning_spark_pal(float, float, float, float, char *, int, char *,
                      unsigned int, int);
-extern void vec_scale_to_length(void *, void *, float);
 extern char *moby_spawn_template_effect(void *, void *, void *, void *);
 extern char g_muzzle_spark_burst_template[];
 

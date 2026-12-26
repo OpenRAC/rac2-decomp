@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,16 +11,9 @@ extern s32 g_boss_counter __attribute__((sda));
 extern s32 g_boss_active_flag __attribute__((sda));
 extern f32 g_boss_default_param __attribute__((sda));
 extern s32 g_boss_hit_counters[] NOT_SDA;
-extern void moby_set_state(void *, s32, s32);
-extern void DeleteMoby(void *);
-extern void moby_init_child_from_parent(void *, void *);
-extern s32 FloatToInt(f32);
-extern f32 math_interpolate_between_limits(s32, s32, f32, f32);
 extern void boss_reset_with_children(void *);
-extern void *moby_get_hit(void *, u32, s32);
 extern f32 moby_update_aim_target_strength_pal(void *, void *);
 extern void gfx_start_color_fade_pal(void *, void *, s32);
-extern f32 ApproachValue(f32 *, f32, f32);
 extern s32 weapon_select_aim_target(void *, s32, void *, s32, f32, f32);
 
 /* Updates a Siberius enemy that has several health stages. It spawns two attached parts when it starts, takes damage, and switches animation each time a stage is lost. */
@@ -107,7 +102,7 @@ void UpdatePhasedDamageState_pal(Moby *moby)
     moby->hit_slot = 255;
     vars->info.morph = 1;
     if (moby->behavior == 0)
-        weapon_select_aim_target(moby, -1, &g_hero.motion, 0, 16.0f, 4.0f);
+        weapon_select_aim_target(moby, -1, g_hero.motion.pos, 0, 16.0f, 4.0f);
     else
         weapon_select_aim_target(moby, vars->aim_target, 0, 0, 0.0f, 0.0f);
 }

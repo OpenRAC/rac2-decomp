@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
 
 
 extern int g_heightmap_data[] __attribute__((sda));
@@ -10,11 +12,9 @@ extern float g_camera_eye_state[4] NOT_SDA;
 extern float g_ground_impact_height_offset __attribute__((sda));
 extern void *g_particle_drift_target __attribute__((sda));
 
-extern float coll_get_heightmap_height(void *position);
 extern int CollLine(void *from, void *to, int flags, int ignored_moby, int hit);
-extern int GetCollHitMaterial(void);
 extern void *part_spawn_ripple(void *position, float, void *, float, int);
-extern void part_spawn_glow(void *position, int alpha, int unused);
+extern void part_spawn_ground_splash(void *position, int alpha, int unused);
 
 #define MAP_SIZE 1024.0f
 
@@ -56,7 +56,7 @@ void part_spawn_ground_impact_effect(float *position)
                 part_spawn_ripple(place, size, g_particle_drift_target, 5250.0f, -1);
             } else {
                 FastVecSub(&from_camera, &g_coll_hit_position, &g_camera_eye_state);
-                part_spawn_glow(&g_coll_hit_position,
+                part_spawn_ground_splash(&g_coll_hit_position,
                                 (u8)(int)(vec_length_xy(&from_camera) * 3.1833334f + 64.0f), 0);
             }
         }

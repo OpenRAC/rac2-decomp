@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/mothership.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern s32 mothership_is_value_not_in_slots(s32 boss);
 extern s32 math_get_mask_bit(u64, s32);
-extern float math_fabs(float);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern s32 g_effect_pool_total __attribute__((sda));
 extern s32 g_effect_pool_counts[3] __attribute__((sda));
 extern s32 g_effect_pools[3][60];

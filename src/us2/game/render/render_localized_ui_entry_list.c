@@ -1,5 +1,9 @@
 /* func_US2_002D6E98, the USA v2.00 copy of func_002D6230: the same C, where rename func_0027C878 becomes func_US2_0027CED8. */
 #include "common.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* A row of a text list: its label, its state (0 disabled, 2 shows the "unavailable" text),
  * the action's value, a second line and the timer of its highlight fade. */
@@ -42,18 +46,11 @@ extern unsigned char g_font_glyphs_small[], g_font_glyphs_medium[], g_font_glyph
 extern int g_menu_text_id_table[];
 extern char g_menu_text_buffer[], g_str_render_text_fmt[];
 extern int g_text_shadow_offset_x __attribute__((sda)), g_text_shadow_offset_y __attribute__((sda));
-extern void VU1_addGSregister(unsigned int, unsigned long);
 extern void SetupGifPaging(int);
-extern void gfx_disable_screen_flag(void);
-extern void gfx_enable_screen_flag(void);
-extern void DoGifPaging(void);
-extern void FastMemSet(void *, int, int);
 extern unsigned long tex_get_effect_descriptor_us2(int);
 extern int measure_text_width(char *, int, unsigned char *);
 extern int menu_blend_highlight_color(int, int, int);
 extern int sprintf(char *, char *, ...);
-extern char *GetLocalizedString(int);
-extern void text_draw_line(int, int, unsigned long, char *, int, unsigned long, unsigned char *);
 
 /* RAC1 pause.c render_localized_ui_entry_list, with RaC2's formatted-text rows. */
 int RenderLocalizedUiEntryList_us2(MenuDescriptor *menu) {

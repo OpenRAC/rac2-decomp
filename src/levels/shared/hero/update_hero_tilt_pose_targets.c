@@ -2,6 +2,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/camera.h"
 typedef struct {
     unsigned char pad110[272];
     float f110;
@@ -35,9 +37,6 @@ typedef struct {
 extern Pose g_hero_item_attach_records;
 extern int g_hero_tilt_spot_check_enabled __attribute__((sda));
 extern int g_hero_action_blocked_flag;
-extern void transform_vector(void *, void *, void *);
-extern void cam_set_limits_second(float, float);
-extern float fast_vec_dist(void *, void *);
 
 /* Tilts the hero's head, spine and arms toward where the stick or aim points, with limits that depend on what the hero is doing. */
 void UpdateHeroTiltPoseTargets(void)

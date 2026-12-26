@@ -1,9 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+
 extern void part_kill(char *);
-extern s32 fast_dec_word_timer(void *);
-extern void vec_transform_or_copy(char *, char *);
 
 /* Frees the particle record when it is finished, otherwise moves it and fades it (PAL: fade over 5 frames). */
 void part_update_fade_record_pal(u8 *object)

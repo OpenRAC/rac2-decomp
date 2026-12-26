@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 /* func_00132028, 488 bytes, boot: 989snd's snd_Pump (RAC1's snd_FlushSoundCommands).
    Once the pending RPC completes it runs the return callback or the callbacks
    queued with the other command buffer; it finishes a CD read (cache flush, then
@@ -10,7 +12,6 @@
    and folds it into the indexed load. D_001A7080[1] is the first return word of the
    reply buffer: read as an element it stays out of the delay slot, which retail fills
    from the branch's target; a scalar at that address is moved into the slot. */
-#include "common.h"
 
 typedef void (*SndCallback)(int, long);
 typedef struct {
@@ -45,9 +46,7 @@ extern unsigned int g_bank_rpc_result MACRO_ADDR;
 extern int g_sound_rpc_reply[] MACRO_ADDR;                         /* reply buffer */
 
 extern int snd_GotReturns(void);
-extern void FlushCache(int);
 extern void snd_SendCurrentBatch(void);
-extern int snd_CheckLoadInProgress(int);
 
 /* Moves everything on. When the answers of the last batch are there, runs its callbacks;
    finishes a load of a bank; sends the next batch unless they are held back; and looks whether a disc read has ended.

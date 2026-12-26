@@ -1,27 +1,17 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 typedef float TaboraVec[4] __attribute__((aligned(16)));
 
-extern u64 GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float IntToFloat(int);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float cubic_hermite_scalar(float, float, float, float, float);
 extern int func_001163B0(void);
-extern int level_is_resident_flag_clear(void);
-extern char *part_spawn_short_lived(void *, void *, int, void *);
 extern float g_beam_phases[] MACRO_ADDR;
 extern char *g_beam_slot_key[] MACRO_ADDR;
 
@@ -42,7 +32,8 @@ void DrawRibbonStrips(int texture0, int texture1, TaboraVec *points,
     float width, segments, scroll, randomRadius, randomAngle, taper;
     u32 color0, color1, saved0, saved1;
     int i, corner, corner2;
-    char *spark, *settings, *settings2, *visual, *base;
+    char *settings, *settings2, *visual, *base;
+    Particle *spark;
     char **owner;
     int entry = slot, row = slot;
     float base_width;
@@ -154,21 +145,21 @@ void DrawRibbonStrips(int texture0, int texture1, TaboraVec *points,
             spark = part_spawn_short_lived(quad.corners[corner], particle, sparkCount, *owner);
             if (spark) {
                 base = g_ribbon_base_data;
-                visual = spark + 0x20;
+                visual = spark->data;
                 settings = *(char **)(base + 0xD4);
-                spark[2] = settings[0];
-                *(float *)(visual + 0x10) = 1 / IntToFloat(*(s16 *)(spark + 0xA));
+                spark->texture = settings[0];
+                *(float *)(visual + 0x10) = 1 / IntToFloat(spark->timer);
                 *(u32 *)(visual + 0x18) = 0x7F207F;
-                *(float *)(spark + 0xC) = 150000;
+                spark->size = 150000;
                 corner2 = func_001163B0() & mask;
                 spark = part_spawn_short_lived(quad.corners[corner2], particle, flashCount, *owner);
                 if (spark) {
-                    visual = spark + 0x20;
+                    visual = spark->data;
                     settings2 = *(char **)(base + 0xD4);
-                    spark[2] = settings2[0];
-                    *(float *)(visual + 0x10) = 1 / IntToFloat(*(s16 *)(spark + 0xA));
+                    spark->texture = settings2[0];
+                    *(float *)(visual + 0x10) = 1 / IntToFloat(spark->timer);
                     *(u32 *)(visual + 0x18) = 0xFFFFFF;
-                    *(float *)(spark + 0xC) = 30000;
+                    spark->size = 30000;
                 }
             }
         }

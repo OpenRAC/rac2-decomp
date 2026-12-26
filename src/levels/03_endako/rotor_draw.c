@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 typedef struct { float u, v; } UV;
 typedef struct {
@@ -13,15 +17,7 @@ typedef struct {
     u64 mode;
 } Packet;
 
-extern void copy_matrix_rotation(void *, void *);
 extern void func_L03_002EFB60(void *, void *, float);
-extern float FastSin(float);
-extern u64 GetEffectTextureDescriptor(int);
-extern int FastTweenColor(int, int, float);
-extern void euler_rotation_basis(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void draw_world_quad(void *, void *, int);
 extern int g_rotor_texture_a __attribute__((sda));
 extern int g_rotor_texture_b __attribute__((sda));
 extern int g_rotor_texture_c __attribute__((sda));

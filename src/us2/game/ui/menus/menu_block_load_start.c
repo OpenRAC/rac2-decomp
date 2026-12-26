@@ -1,5 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/text.h"
 
 /* func_US2_002D8E60, the v2.00 copy of func_002D81B0: the stream halving and the read are gone. */
 typedef struct { char pad0[0x36C]; int offset; char pad370[0x16B0 - 0x370]; int start; int length; } Stream;
@@ -33,9 +35,7 @@ int help_log_text_enter_us2(char *menu)
     *(int *)(menu + 0x10) |= 4;
     return 0;
 }
-extern void load_request_disc_read_break(void);
 extern short g_sequence_active_flag;
-extern void load_request_disc_read_break(void);
 extern int g_subtitle_entries __attribute__((sda));
 extern int g_block_load_object_word;
 
@@ -59,8 +59,6 @@ int help_log_text_leave_us2(char *menu)
 extern unsigned char g_language MACRO_ADDR;
 extern int g_subtitle_state[];
 extern int g_data_header_offset SDATA(D_US2_001ABB38);
-extern int load_start_disc_read(int, int, int);
-extern void mem_copy_aligned(void *, void *, int);
 
 /* The loader object of func_US2_002D8E60: its flags, the entry table it replaced and its state. */
 typedef struct {
@@ -145,11 +143,8 @@ extern char *g_active_menu_object;
 extern char g_font_glyphs_small[], g_font_glyphs_large[], g_font_glyphs_medium[];
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
 extern int g_initial_field_value SDATA(D_US2_001ABB3C);
-extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void SetupGifPaging(int);
-extern void *memset(void *, int, int);
 extern unsigned long tex_get_effect_descriptor_us2(int);
-extern char *GetLocalizedString(int);
 extern void gfx_disable_screen_flag(void), gfx_enable_screen_flag(void), DoGifPaging(void);
 extern void FontPrintWindow_us2(short *, unsigned long, int, int, unsigned long, char *, float);
 extern void DrawMenuCheckBox(int, int, int);

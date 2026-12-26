@@ -1,20 +1,27 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/hero.h"
+#include "game/save.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "vector_math.h"
+
 #include "pvars/barlow_item_vendor.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern u8 g_skill_point_zone_flag, g_level_event_flag NOT_SDA, g_level_event_byte, g_unlocked_item_flags;
+extern u8 g_skill_point_zone_flag, g_level_event_flag NOT_SDA, g_level_event_byte, g_cheats;
 extern unsigned g_pad_held_flags NOT_SDA;
 extern u32 g_request_flag_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern int g_player_bolts[] __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-extern WeaponRow g_item_l04_record_table[];
-extern u8 g_item_slot_to_record[];
+extern WeaponRow g_weapon_l04_table[];
 extern char *g_moby_l04_pool[] __attribute__((sda));
 extern int g_game_tick_counter, g_game_l04_mode;
 extern int g_cutscene_flags[] __attribute__((sda));
@@ -23,42 +30,10 @@ typedef struct { u8 pad[0x464]; u8 active[0]; } SlotFlagView;
 typedef struct { u8 pad[0x9c]; int x9c; } OtherVars;
 extern SlotFlagView g_slot_flag_view_a, g_slot_flag_view_b;
 extern void moby_reset_matching_effects_alt(char *);
-extern void DeleteMoby(char *);
-extern void anim_start_blended(void *,int,int,int);
-extern void moby_set_state(void *,int,int);
-extern void moby_reset_vars_defaults(char *);
 extern void func_002A0F48(void *);
-extern void hero_copy_field_to_moby(u8 *);
-extern int hero_is_reachable_for_count(u8 *,int,float);
 extern void level_apply_index_for_key(int);
-extern int req_push_queue(u8 *,int);
-extern int req_launch_queued(void *);
-extern int game_is_either_mode_two(void);
-extern float FastAddRotations(float,float);
-extern void hero_reset_position_and_direction(void *,void *,int,int);
-extern void moby_set_byte_on_group(int,int);
 extern int subtitle_request_voice_line_us2(int,int);
-extern int IsPointInCuboid(void *,int);
-extern void module_call_table_handler(int);
 extern void value_set_entry_by_index_us2(int,int);
-extern int MemcardSave(int,int);
-extern void text_print_localized_formatted(int,int,int);
-extern void moby_update_eased_node(void *,void *,int,float,float);
-extern float vec_distance_xy(void *,void *);
-extern float fast_arc_tan(float,float);
-extern float FastDiffRots(float,float);
-extern float vec_length_xy(void *);
-extern int fast_dec_word_timer(int *);
-extern float math_random_float_range(float,float);
-extern int FloatToInt(float);
-extern void moby_copy_joint_transform_to_object(void *,void *,int,int);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern float FastVecLength(void *);
-extern void help_unlock_entry(int);
-extern float fast_subtract_rotations(float,float);
-extern void vec_build_spherical_offset(float *,float,float,float);
-extern int moby_handle_request_slot_state(int);
 
 /* Offers the item in slot 0x27 of D_00139568 for sale: compares the currency with
    its cost, and on purchase plays a cutscene, charges the cost and clears the
@@ -110,7 +85,7 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
             vars->child->draw_dist = moby->draw_dist;
             (((char *)(void *)vars->child))[0x31] = 1;
             func_002A0F48((void *)vars->child);
-            hero_copy_field_to_moby((u8 *)(void *)vars->child);
+            moby_copy_hero_light((u8 *)(void *)vars->child);
         }
         moby_set_state(moby,1,-1);
         if (g_request_flag_table[0x38 / sizeof(u32)] & 0x8000000) {
@@ -151,25 +126,25 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
             moby->in_view = 1;
             moby->flags &= 0xfffe;
             if (((u8 *)moby)[0x43] != 1) anim_start_blended(moby,1,0,10);
-            if (g_player_bolts[0] < (&g_item_l04_record_table[g_item_slot_to_record[0x27]])->price) moby_set_state(moby,3,-1);
+            if (g_player_bolts[0] < (&g_weapon_l04_table[g_item_slot_to_record[0x27]])->price) moby_set_state(moby,3,-1);
             else moby_set_state(moby,4,-1);
         }
         break;
     case 3:
-        if ((&g_item_l04_record_table[g_item_slot_to_record[0x27]])->price < g_player_bolts[0]) moby_set_state(moby,4,-1);
+        if ((&g_weapon_l04_table[g_item_slot_to_record[0x27]])->price < g_player_bolts[0]) moby_set_state(moby,4,-1);
         else if (hero_is_reachable_for_count((u8 *)moby,10,2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x12F2,(&g_item_l04_record_table[g_item_slot_to_record[0x27]])->price,-1);
+            text_print_localized_formatted(0x12F2,(&g_weapon_l04_table[g_item_slot_to_record[0x27]])->price,-1);
             level_apply_index_for_key((int)moby);
         }
         break;
     case 4:
-        if (g_player_bolts[0] < (&g_item_l04_record_table[g_item_slot_to_record[0x27]])->price) {
+        if (g_player_bolts[0] < (&g_weapon_l04_table[g_item_slot_to_record[0x27]])->price) {
             module_call_table_handler(180);
             moby_set_state(moby,3,-1);
-        } else if (hero_is_reachable_for_count((u8 *)moby,10,2.5f) && IsPointInCuboid((&g_hero.motion),vars->cuboid_index)) {
+        } else if (hero_is_reachable_for_count((u8 *)moby,10,2.5f) && IsPointInCuboid((g_hero.motion.pos),vars->cuboid_index)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x12F1,(&g_item_l04_record_table[g_item_slot_to_record[0x27]])->price,-1);
+            text_print_localized_formatted(0x12F1,(&g_weapon_l04_table[g_item_slot_to_record[0x27]])->price,-1);
             level_apply_index_for_key((int)moby);
             if (g_pad_held_flags & 16) {
                 req_push_queue((u8 *)g_request_l04_queue,60);
@@ -199,7 +174,7 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
             moby->flags &= 0xfffe;
             if (((u8 *)moby)[0x21] != 255) moby_set_byte_on_group(((u8 *)moby)[0x21],1);
             if (!g_skill_point_zone_flag) {
-                g_player_bolts[0] = g_player_bolts[0] - (&g_item_l04_record_table[g_item_slot_to_record[0x27]])->price;
+                g_player_bolts[0] = g_player_bolts[0] - (&g_weapon_l04_table[g_item_slot_to_record[0x27]])->price;
                 module_call_table_handler(180);
                 help_unlock_entry(39);
                 moby_handle_request_slot_state(39);
@@ -235,7 +210,7 @@ void UpdateBarlowItemVendor_us2(Moby *moby)
         if (((u8 *)moby)[0x43] == 1) {
             float distance, angle;
             facing = 1;
-            distance = vec_distance_xy(moby->position,(&g_hero.motion));
+            distance = vec_distance_xy(moby->position,(g_hero.motion.pos));
             if (distance < 8.0f) {
                 angle = fast_arc_tan(g_hero.motion.body_center[0]-moby->position[0],g_hero.motion.body_center[1]-moby->position[1]);
                 if (FastDiffRots(moby->rot[2],angle) < 1.5707964897155762f) {
@@ -280,8 +255,8 @@ stopTracking:
         vars->head_yaw = yaw*0.6f;
         vars->head_turn.goal[2] = yaw*0.4f;
     }
-    if (g_unlocked_item_flags) vars->talk_distance = 2.75f;
-    moby_update_eased_node(moby,vars,0,smoothing,blend);
-    moby_update_eased_node(moby,&vars->head_turn,1,smoothing,blend);
+    if (g_cheats) vars->talk_distance = 2.75f;
+    joint_turn_update(moby,vars,0,smoothing,blend);
+    joint_turn_update(moby,&vars->head_turn,1,smoothing,blend);
     if ((int)(void *)vars->child) moby_copy_joint_transform_to_object(moby,(void *)vars->child,2,0);
 }

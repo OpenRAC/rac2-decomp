@@ -1,7 +1,14 @@
+#include "common.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "vector_math.h"
 /* Update the vertical platform, its motion sound, and its pulsing tint.
  * State 1 checks the automatic height transitions after handling its trigger.
  */
-#include "common.h"
 #include "pvars/boldan_vertical_platform.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -10,16 +17,6 @@
 extern SoundVoices g_sound_state NOT_SDA;
 extern u8 *g_hit_l13_result;
 extern int g_game_l13_frame_counter MACRO_ADDR;
-extern void snd_stop_voice(int);
-extern int hero_is_current_selected_id(void *);
-extern u8 *cam_alloc_override_slot(int);
-extern void cam_end_override(void *);
-extern void moby_set_state(void *,int,int);
-extern int coll_test_point(void *,int,void *,float);
-extern int PlayMobySound(int,int,void *);
-extern float math_step_value_toward_target(float *,float *,float,float,float,float);
-extern void FastVecSub(void *,void *,void *);
-extern void mat_combine_and_store(void *,void *,void *,void *);
 /* Moves a platform between its starting height and a point one travel distance below, toward the
    player or when ridden, with a looping sound and an optional camera override. It also pulses
    the platform's tint on a one-second cycle. */
@@ -120,5 +117,5 @@ void UpdateBoldanVerticalPlatform(Moby *moby) {
     color=(intensity<<8)|0x7F000000;
     moby->glow_color=(intensity<<16)|color|intensity;
     FastVecSub(movement,moby->position,old_position);
-    mat_combine_and_store(&vars->ride,movement,old_rotation,moby->rot);
+    moby_ride_from_poses(&vars->ride,movement,old_rotation,moby->rot);
 }

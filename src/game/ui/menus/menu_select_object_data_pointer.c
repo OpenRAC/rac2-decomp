@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* func_002CC528: stores &D_001AB628 at object+0x34 when D_001A7318 is nonzero,
  * otherwise &D_001AB658, and returns 0. Retail reaches it through data pointers.
  *
@@ -9,7 +9,6 @@
  * `lw $3,D_001A7318` using $3 as the address temporary). Under that profile the
  * if-converted `movn` allocates exactly as retail.
  */
-#include "common.h"
 
 extern int g_menu_object_flag __attribute__((nosda));
 extern char g_menu_object_data_b __attribute__((sda));

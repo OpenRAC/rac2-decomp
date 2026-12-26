@@ -1,7 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/thrown_burst.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* One of the 300 0x50-byte particles at D_0022C9A0 (see func_00329328). */
 typedef struct {
@@ -22,7 +22,6 @@ typedef struct {
 } Particle290;
 
 extern Particle290 g_object_particles[300];
-extern int math_random_int_range(int, int);
 extern float math_random_signed_float_range(float, float), math_random_angle(void), math_random_float_range(float, float);
 extern void vec_clear_128(void *), matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *);
 

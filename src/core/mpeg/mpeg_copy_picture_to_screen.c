@@ -1,12 +1,4 @@
-#include "ps2_hw.h"
-#include "names.h"
-
-
-typedef int s32;
-
-typedef unsigned char u8;
-
-typedef unsigned int u32;
+#include "common.h"
 
 /* Mechanical source-first reuse of Lombyte SDK/library/cpr8.c and its
  * project-owned type header. Current upstream2c4452dd/source snapshot/object

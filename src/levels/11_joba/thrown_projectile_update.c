@@ -1,4 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 /* GPT-6.1 Sol high, task v0887; USA v1.01.
  * Best: 1144/1144 bytes, 0/1 places. Profile: -O2 -G8 -ffunction-sections -g.
  * Frame and saved-register set agree; object is s4 instead of s2, with the
@@ -21,7 +25,6 @@
  * in the slot (reorg's simple pass, fall-through), and two mov.s/t2 orders.
  * Writing func_L11_00434F48 per arm makes the a0 load right but keeps bnel.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/thrown_projectile.h"
 #include "structs/vector.h"
@@ -35,19 +38,10 @@
    which is why the object keeps $s2 and each arm loads the impact pointer before the shared
    burst call. The particle call's last two arguments are declared float-then-int (the same
    $t2/$f14 registers) so the $t2 zero lands in the call's delay slot as in retail. */
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern float vec_distance_xy(void *,void *);
 extern void make_hit_descriptor(void *,void *,int,void *,float);
 extern int CollLine(void *,void *,int,void *,void *);
-extern int flag_is_third_pending_set(void *);
 extern void part_l11_spawn_impact_burst(float *,int);
-extern void moby_set_flag_bit(void *,int);
-extern void DeleteMoby(void *);
-extern float math_random_float_range(float,float);
-extern int math_random_int_range(int,int);
 extern void *part_spawn_ground_effect(void *,int,float,float,unsigned int,int,int,void *,float,int);
-extern void gfx_add_draw_callback_third(void *,void *);
 extern char g_aim_position[];
 extern char g_identity_l11_matrix[16] MACRO_ADDR;
 extern unsigned int g_thrown_projectile_spark_color_a __attribute__((sda));

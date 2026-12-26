@@ -1,12 +1,13 @@
 #include "common.h"
 #include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/hero.h"
+#include "game/moby.h"
 
 extern char *g_path_l01_table[];
-extern float math_random_float_range(float, float);
 extern int func_001163B0(void);
-extern void anim_start_blended(void *, int, int, int);
-extern void FastVecAdd(void *, void *, void *);
 extern int g_oozla_intro_stage;
 typedef struct {
     char pad[0x2C];
@@ -15,9 +16,6 @@ typedef struct {
 extern L01RadiusRecord *g_firefly_radius_record;
 extern char g_str_firefly_default[] SDATA(D_L01_001AFE38);
 extern void moby_update_floor_and_ceiling_heights(void *);
-extern int FloatToInt(float);
-extern float path_l01_compute_segment_lengths(void *);
-extern void moby_set_state(void *, int, int);
 
 /* Sets up a Mutant Firefly when it first appears: size, starting height, random spin, timers and its first animation. */
 void mutant_firefly_init(Moby *moby)

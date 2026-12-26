@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -36,12 +36,6 @@ extern float g_beam_height2_end __attribute__((sda));
 extern float g_beam_length2_end __attribute__((sda));
 extern float g_beam_extent2_end __attribute__((sda));
 extern int g_beam_count2_end __attribute__((sda));
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int FastTweenColor(int, int, float);
 extern void part_spawn_sprite_line(void *, void *, int, float, float, float, int);
 extern void UpdateBeamTrailParticles_pal(char *);
 extern int hero_get_shield_value(void);

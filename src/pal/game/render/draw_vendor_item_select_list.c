@@ -1,6 +1,10 @@
 /* func_PAL_002FACD0, the PAL copy of func_002F9C80: the same C, where rename func_002F97A0 becomes func_PAL_002FA720. */
 #include "common.h"
 #include "structs/weapon_row.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/text.h"
 
 typedef struct { int id, kind, spare[3], owned; } ItemRow;
 typedef struct {
@@ -14,18 +18,10 @@ typedef struct {
     int count;
 } ListState;
 extern ListState g_vendor_menu_state;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern float g_pal_aspect_scale[] MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR, g_screen_height MACRO_ADDR;
-extern void gfx_set_scissor_clamped(int,int,int,int);
-extern int subtract_integer_with_clamp(int);
-extern void DrawFramebufferRect(int,int,int,int,int,int,unsigned int);
-extern int GetIconFrame(int,int);
 extern unsigned int ui_get_item_color(int);
-extern void hud_draw_sprite_gradient(int,int,int,int,int,unsigned int *);
-extern char *GetLocalizedString(int);
 extern int text_measure_width_small_scaled(char *,int,float);
 extern void draw_large_text_edge_faded_pal(float,float,unsigned long,float,char *,int);
 

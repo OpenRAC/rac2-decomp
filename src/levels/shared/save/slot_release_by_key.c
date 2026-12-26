@@ -1,6 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-typedef signed int s32;
+#include "common.h"
 
 extern s32 g_beam_slot_state[];
 extern s32 g_beam_start_light_ids[];

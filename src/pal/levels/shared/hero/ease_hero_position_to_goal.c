@@ -1,11 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern float math_fabs(float);
 extern float cam_get_view_space_height(Vec4f *);
-extern float vec_distance_xy(Vec4f *, Vec4f *);
 extern float vec_spring_to_target(Vec4f *, Vec4f *, float *, float, float, float);
 extern float math_spring_float_to_goal(float *, float, float *, float, float, float);
 

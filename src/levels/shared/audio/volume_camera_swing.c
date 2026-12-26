@@ -3,6 +3,9 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "game/camera.h"
+#include "vector_math.h"
+#include "game/math.h"
 typedef struct {
     f32 swing; u8 pad04[4]; s32 volume_25faf0; s32 clip_volume; s32 volume_25fa38; s32 path; u8 pad18[8];
     f32 pitch; f32 distance; f32 height; s16 type; s16 timer; f32 offset_scale; s16 keep_unk10; s16 check_yaw;
@@ -35,29 +38,8 @@ extern char g_swing_camera_state_block[];
 extern float g_swing_camera_yaw, ref_L06_0047A408_04;
 extern char g_hero_state_block[];
 extern s32 g_pad_pressed_flags[];
-extern PadState g_pad_state;
-extern int cam_claim_request_slot(void *);
-extern int cam_release_request_slot(void *);
-extern f32 FastDiffRots(f32, f32);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecScale(void *, void *, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern f32 FastVecLength(void *);
-extern f32 IntToFloat(int);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
-extern void follow_camera_turn_to_direction_at(void *, f32, f32);
 extern void follow_camera_lock_stick(void);
-extern void follow_camera_no_pull_back(void);
-extern void follow_camera_start_slide(void);
-extern void follow_camera_set_distance(s32, f32, f32);
 extern void cam_set_follow_distance(f32);
-extern void follow_camera_set_height(f32, f32);
-extern void follow_camera_set_look_height(s32, f32, f32);
-extern void follow_camera_set_auto_pitch(f32);
-extern void set_follow_camera_orbit_clamp_mode(int);
-extern void follow_camera_set_lateral_spring(f32, f32);
-extern void follow_camera_set_up_spring(f32, f32);
 
 extern int cam_is_hero_in_volume(void *);
 /* Swings the follow camera while the hero is inside a camera volume, easing its distance, height and sideways settings. */

@@ -1,47 +1,40 @@
 #include "common.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/save.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/ui.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 typedef struct { char prefix[0x3C]; int abort; } SequencePlayback;
 extern SequencePlayback g_request_l00_queue;
 extern float g_hero_scalar_transition_value __attribute__((sda));
 extern int g_player_stats[] __attribute__((sda));
 extern int g_loader_state_word __attribute__((sda)), g_current_map_index __attribute__((sda)), g_is_pal_video __attribute__((sda));
-extern PadState g_pad_state;
 extern short g_sequence_active_flag;
 extern void req_flush_queue(void *);
-extern int request_end_slot(int, int);
 extern void tutorial_probe_points_update(void);
 extern void moby_update_visible_objects(void);
 extern void snd_run_callbacks(void);
-extern void hero_l00_update_frame_2(void);
-extern float ApproachValue(float *, float, float);
-extern int snd_resume_music_stream(void);
-extern int req_launch_queued(void *);
 
 extern void load_relocate_world_object_parts(void);
 extern int cutscene_apply_camera_key(void);
-extern void update_moby_animation_state(unsigned char *);
-extern float IntToFloat(int);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void func_002A0F48(unsigned char *);
 extern void gfx_register_overlay_draw_callback(void (*)(void *), void *);
 extern void render_environment_mapped_object(void *);
-extern void moby_update_ground_check(void *);
 extern void level_setup_glow_effects(void *, int);
 extern void update_moby_pulsing_glow_effects(void *);
 extern void tutorial_scene_objects_update(void);
 extern void UpdateLightingEnvironment(void);
-extern void gfx_compute_light_direction(void);
+extern void shadow_update_direction(void);
 
 extern int g_tutorial_probe_context[];
-extern s16 snd_pump_music_and_disc_read(int);
-extern void game_reset_frame_counters(void);
-extern void part_update_all(void);
 extern int load_queue_level_data_chunk(int);
-extern s32 UpdateSoundVoices(void);
-extern void game_update_idle_frame_counters(void);
 
 typedef struct {
     char prefix[0x34];
@@ -134,6 +127,6 @@ void cutscene_update_frame(void) {
     tutorial_scene_objects_update();
     UpdateSoundVoices();
     UpdateLightingEnvironment();
-    gfx_compute_light_direction();
+    shadow_update_direction();
     game_update_idle_frame_counters();
 }

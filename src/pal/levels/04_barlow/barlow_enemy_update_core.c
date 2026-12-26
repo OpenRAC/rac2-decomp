@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "pvars/barlow_creature.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -10,21 +13,10 @@ typedef struct {
     VecQuad position;
     char tail[0x40];
 } PositionRecord;
-extern float coll_probe_ground_height_below(void *, int, float);
-extern int FloatToInt(float);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern int math_random_int_range(int, int);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern char *moby_get_hit(void *, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
-extern void gfx_free_point_light(int);
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void object_set_linked_states(unsigned char *, int, int, int, int);
+extern void barlow_creature_start_paired_anims(unsigned char *, int, int, int, int);
 extern void find_point_across_line(void *, void *);
 extern void object_release_linked_pal(unsigned char *);
 extern void moby_l04_set_group_alert_flag(void *);
@@ -35,7 +27,7 @@ extern char g_camera_l04_position[];
 int barlow_enemy_update_core_pal(Moby *moby)
 {
     BarlowCreatureVars *vars = moby->pvars;
-    char *hit;
+    Moby *hit;
     int result;
     float scale;
 
@@ -96,7 +88,7 @@ int barlow_enemy_update_core_pal(Moby *moby)
             vars->unk_306 = 0;
             *(VecQuad *)vars->aim_direction = *(VecQuad *)moby->position =
                 ((PositionRecord *)g_linked_record_table)[vars->home_slot].position;
-            object_set_linked_states(moby, 1, 1,
+            barlow_creature_start_paired_anims(moby, 1, 1,
                 math_random_int_below(*(unsigned char *)(((char *)moby->pclass->seqs[1]) + 0x10)), 8);
             vars->timer_300 = ((s32)(math_random_int_range(1200, 3000)) * 5 + 2) / 6;
             moby_set_state(moby, 5, 0);
@@ -104,7 +96,7 @@ int barlow_enemy_update_core_pal(Moby *moby)
             vars->unk_307 = 0;
             vars->move.clearance = vars->move.radius + 0.01f;
         } else {
-            object_set_linked_states(moby, 4, 1,
+            barlow_creature_start_paired_anims(moby, 4, 1,
                 math_random_int_below(*(unsigned char *)(((char *)moby->pclass->seqs[4]) + 0x10)), 0);
             moby->anim_speed = math_random_float_range(0.5f, scale);
         }
@@ -123,7 +115,7 @@ int barlow_enemy_update_core_pal(Moby *moby)
             moby->hit_slot = MOBY_NO_HIT;
         } else if (hit) {
             find_point_across_line(moby, vars->aim_direction);
-            *(float *)(hit + 0x2C) = vars->info.max_health * 0.3f;
+            hit->scale = vars->info.max_health * 0.3f;
         }
         if (vars->unk_307) {
             vars->unk_307--;
@@ -160,11 +152,11 @@ int barlow_enemy_update_core_pal(Moby *moby)
         if (!moby->behavior) {
             if (vars->previous_path != -1) {
                 moby_set_state(moby, 9, 1);
-                object_set_linked_states(moby, 4, 3, 0, 10);
+                barlow_creature_start_paired_anims(moby, 4, 3, 0, 10);
             } else {
                 moby_set_state(moby, 8, 1);
                 vars->attack_delay = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
-                object_set_linked_states(moby, 6, 5, 0, 8);
+                barlow_creature_start_paired_anims(moby, 6, 5, 0, 8);
             }
         }
     }

@@ -4,6 +4,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw13Vars {
@@ -37,13 +39,6 @@ typedef struct {
 
 extern Aimvec_F0b10 g_camera_l00_state;
 
-extern int fast_bsphere_check(char *local, float value);
-extern void matrix_mul_vec3(char *, char *, char *);
-extern void FastVecAdd(char *, char *, char *);
-extern void FastVecSub(char *off, char *v, char *pos);
-extern void vec_scale_to_length(char *dst, char *src, float angle);
-extern float FastVecDot(char *, char *);
-extern int math_lerp_int_fraction(int, int, float);
 extern void gfx_append_point_and_color(char *, int *, char *, int *, int *);
 extern void DrawOffsetBillboardBatch(int, void *, void *, float, float);
 

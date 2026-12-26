@@ -1,6 +1,11 @@
-#include "names.h"
-/* State update: advances the spin and two wobble angles, fades out on its trigger and keeps the sound slot. */
 #include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+/* State update: advances the spin and two wobble angles, fades out on its trigger and keeps the sound slot. */
 #include "structs/moby.h"
 
 extern f32 g_rotor_spin_speed __attribute__((sda));
@@ -8,14 +13,7 @@ extern f32 g_rotor_roll_speed __attribute__((sda));
 extern f32 g_rotor_speed_table[2] __attribute__((sda));
 extern char g_sound_l03_slot_table[];
 typedef struct { f32 scale; f32 spin; f32 wobble[2]; f32 roll; f32 fade; s32 slot; } SpinState;
-extern void moby_set_state(char *moby, s32 a1, s32 a2);
-extern f32  FastAddRotations(f32 moby, f32 a1);
-extern void gfx_add_draw_callback_first(void *moby, void *a1);
 extern void rotor_draw(void);
-extern s32  flag_is_third_pending_set(char *moby);
-extern f32  ApproachValue(f32 *moby, f32 a1, f32 a2);
-extern void snd_stop_voice(s32 moby);
-extern s32  PlayMobySound(s32 moby, s32 a1, char *a2);
 
 /* Updates the spinning, wobbling rotor object. It keeps turning, fades out when its trigger is on, and looks after its looping sound. */
 void rotor_update(char *moby)

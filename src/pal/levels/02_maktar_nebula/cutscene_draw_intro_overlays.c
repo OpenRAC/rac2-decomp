@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 typedef struct {
     float v[10];
 } L02_Table10;
@@ -10,9 +10,6 @@ typedef struct {
 } L02_Clock;
 extern int g_current_map_index;
 extern void DrawQuadWithRotatedUVs(void *, int, int, unsigned int, int);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int math_random_int_range(int, int);
 extern L02_Table10 g_intro_frame_table;
 extern float g_intro_overlay_value;
 extern L02_Clock g_mob_list;

@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+
 #include "pvars/yeti_group_spawner.h"
 #include "structs/moby.h"
 extern u16 *g_group_ptr_table[];
@@ -8,18 +12,11 @@ extern u8 *g_moby_l19_array[] __attribute__((sda));
 extern s32 g_max_l19_group_index[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
-extern void DeleteMoby(u8 *);
 extern struct { u8 header[0x464]; u8 entries[0]; } g_trigger_active_table;
 extern s32 g_active_yeti_count __attribute__((sda));
 extern s32 g_max_active_yetis __attribute__((sda));
-extern s32 moby_is_in_selected_zone(void *);
-extern float coll_probe_ground_height_below(void *, s32, f32);
-extern float math_random_float_range(f32, f32);
 extern s32 weapon_select_aim_target(u8 *, s32, f32, f32, s32, s32);
 extern void part_spawn_masked_debris_pal(u8 *, s32, void *, s32, f32, f32, f32, f32);
-extern s32 PlayMobySound(s32, s32, u8 *);
-extern void moby_set_state(u8 *, s32, s32);
-extern s32 fast_dec_word_timer(void *);
 #define GROUP(off) (*(s32 *)(state + (off)))
 #define FOR_EACH_ID(p, off) \
     for (p = D_L19_001FB5A0[GROUP(off)]; \

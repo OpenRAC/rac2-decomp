@@ -1,16 +1,16 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/camera.h"
 
-extern char *moby_find_record_by_handle_id(int);
-extern void cam_switch_active(void *);
 extern int cam_compute_direction_angles(void *, void *, void *);
 extern char g_camera_eye_state[];
 
 /* Moves the camera to a new place and turning, then starts a blend or hold that lasts the given time. */
 void SetCamera5Pose(VecQuad *position, VecQuad *rotation, int mode, int duration, int flags) {
     VecQuad pos, rot, oldpos, oldrot;
-    char *camera = moby_find_record_by_handle_id(5);
+    char *camera = cam_find_record(5);
     char *state, *transition, *statepos, *staterot;
     qcopy(&pos, position);
     qcopy(&rot, rotation);
@@ -35,8 +35,8 @@ void SetCamera5Pose(VecQuad *position, VecQuad *rotation, int mode, int duration
         *(int *)(transition + 0x48) = 0;
         qcopy(camera + 0x30, &oldpos);
         qcopy(camera + 0x40, &oldrot);
-        qcopy(state + 0x110, (&g_hero.motion));
-        cam_compute_direction_angles(state + 0xFC, &oldpos, (&g_hero.motion));
+        qcopy(state + 0x110, (g_hero.motion.pos));
+        cam_compute_direction_angles(state + 0xFC, &oldpos, (g_hero.motion.pos));
         /* fall through */
     case 2:
         *(int *)(transition + 4) = duration;

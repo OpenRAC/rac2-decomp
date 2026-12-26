@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/hero.h"
 
 typedef struct { f32 stiffness, damping; u8 pad[8]; Vec4 value; } PathSpring;
 typedef struct { s32 a, b; f32 distance, angleDistance; s32 c; s16 d, duration; } PathMotion;
@@ -19,12 +21,6 @@ extern PathGlobals g_render_scales;
 extern PathTransformGlobal g_camera_l01_state;
 extern PathRecord *g_path_l01_table[];
 extern u8 *g_swamp_patrol_positions __attribute__((sda));
-extern f32 fast_arc_tan(f32,f32);
-extern f32 fast_vec_dist(void *,void *);
-extern f32 IntToFloat(s32);
-extern void vec_clear_128(void *);
-extern s32 SetHeroMoveState(s32,s32);
-extern void hero_reset_position_and_direction(void *,void *,s32,s32);
 /* Starts a camera path: resets its motion and mark records, measures both
  * paths' segment lengths, primes both springs and copies the template transform. */
 void ActivateSplinePathCamera(void *arg) {

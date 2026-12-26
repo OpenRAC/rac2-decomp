@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/collision.h"
 
 
 /* A 0x90-byte packet: four corners, then their colours, UVs and the GS header. */
@@ -31,15 +34,7 @@ typedef struct {
 
 extern char *g_lava_gun_beam_slots __attribute__((sda));
 extern char g_camera_l00_position[];
-extern int FloatToInt(float);
 extern void gfx_draw_directional_glow_sprite(void *, VecQuad *, EffectSlot *, int, float);
-extern long long GetEffectTextureDescriptor(int);
-extern void FastVecSub(void *, void *, void *);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void draw_world_quad(void *, void *, int);
 
 /* The slot's alpha: 64, or an integer from func_00283CF0 of 128 times its scale while fading. */
 static inline int BeamAlpha(EffectSlot *slot)

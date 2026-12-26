@@ -2,17 +2,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/crawler.h"
-extern float vec_distance_xy(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
+#include "vector_math.h"
+#include "game/moby.h"
 extern char *g_moby_array[] __attribute__((sda));
-extern int math_random_int_below(int);
-extern int GetFirstMobyInGroup(void *, int, int, int);
-extern int GetNextMobyInGroup(void *, void *, int, int);
 extern void crawler_pick_walk_target(char *);
 
 /* Picks a new walking goal for the Spitting Dune Crawler, steers it away from nearby creatures and its mount, then refines the goal. */

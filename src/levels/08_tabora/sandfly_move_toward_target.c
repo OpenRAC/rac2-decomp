@@ -2,20 +2,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/sandfly.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 typedef struct { float f0, f4, f8, fC; } Quad;
-extern float vec_distance_xy(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
 extern f32 coll_find_ground_height(Quad *, f32, f32, f32, f32);
-extern void FastVecSub(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float vec_length_xy(void *);
 /* The EE ABI assigns integer and FP argument registers independently. */
 extern float MobySpringTurn(void *, float, float, float, float, void *);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern int moby_move_and_collide(void *, void *, int, float, float, float);
-extern float math_turn_angle_toward_target(void *, float, float, float, float, float);
 
 /* Steer toward the selected target, adjust elevation, and apply movement. */
 /* Moves the sandfly toward its target: it turns, speeds up and slows down, follows the ground height and reports if it arrived. */

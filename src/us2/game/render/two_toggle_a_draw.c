@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/moby.h"
 
 typedef struct { int ids[2]; } SolTextPair2;
 extern SolTextPair2 g_toggle_menu_text_pair;
@@ -7,9 +11,7 @@ extern char g_str_toggle_menu_format[];
 extern unsigned char g_subtitles_option __attribute__((sda));
 extern unsigned char g_toggle_option_a __attribute__((sda));
 extern void prompt_bar_draw_us2(void *);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
 
 /* Draws the two toggle option menu: two lines, the selected one highlighted. */
 void helpdesk_screen_draw_us2(UiToggleScreen *object)
@@ -40,8 +42,6 @@ void helpdesk_screen_draw_us2(UiToggleScreen *object)
 
 extern unsigned char g_weapon_wheel_enabled __attribute__((sda));
 extern unsigned char g_option_toggle_b __attribute__((sda));
-extern void gfx_enable_screen_flag(void);
-extern void gfx_disable_screen_flag(void);
 
 /* func_US2_0033E9B8, the v2.00 copy of func_0033D970: the same C with func_0027F120 before the text and
  * func_0027F110 after it. func_0027FAA8 must be declared int here (as in this unit), not void: the ignored
@@ -77,8 +77,6 @@ void controls_screen_draw_us2(UiToggleScreen *object)
 extern void prompt_bar_draw_us2();
 extern int map_page_frame_draw();
 extern void label_draw_us2();
-extern void icon_draw();
-extern void sprite_draw();
 extern void planet_screen_draw_counters_us2();
 
 /* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */

@@ -1,6 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/music.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 /*
  * func_PAL_00289AA8, the PAL copy of func_00289178: the same C, where the
@@ -36,7 +38,6 @@ typedef struct {
 extern SubtitleStateUpdate g_subtitle_state;
 extern SubtitleEntryUpdate *g_subtitle_entries[] __attribute__((sda));
 extern SubtitleHistory g_subtitle_history[];
-extern MusicStreamState g_music_state;
 extern SubtitleDiscToc g_copy_setup_data;
 /* The settings block func_00298E08 copies. Retail reads its subtitle halfword and byte at +4
  * at an offset from the block (lui and a tied %lo load, never moved into a delay slot). */
@@ -47,11 +48,8 @@ extern unsigned int g_pad_pressed_flags;
 extern unsigned int g_pad_held_flags;
 extern unsigned int g_frame_counter[] __attribute__((sda));
 
-extern int fast_dec_word_timer(int *);
 extern void subtitle_init_state(void);
 extern void text_mark_entry_recent(int);
-extern int ForceClaimNotice(int, int, int);
-extern s32 snd_resume_music_stream(void);
 extern int Help_FindIndex(int);
 
 #define RECORD_SUBTITLE_TIME() { \

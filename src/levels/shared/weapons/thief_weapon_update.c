@@ -2,6 +2,11 @@
 #include "pvars/charge_boots_pickup.h"
 #include "pvars/trigger_linked_records.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ThiefWeaponVars {
@@ -50,31 +55,14 @@ void thief_weapon_update(Moby *self)
 }
 
 
-
-
-
-
-
-
 /* Does nothing (an empty handler). */
 void moby_l00_update_empty_4(void)
 {
 }
 
 
-
-
 extern char g_camera_l00_position[];
 
-extern void FastVecSub(char *, char *, char *);
-extern float fast_arc_tan(float, float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern float FastAddRotations(float, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern void *part_spawn_cloud(float *, float *, int, int, unsigned int, int,
-                          float, float, float, float, float);
 
 /* Fifteen times over: take the angle of the constant vector at D_L00_001B8DC0 and the point,
    build a direction from a random step and a random magnitude, jitter the point by a random
@@ -114,8 +102,6 @@ void part_l00_spawn_spark_spray_2(float *pos)
 }
 
 
-
-
 extern int func_2EDD48(void *);
 extern void func_310440(void *);
 extern void func_2E6EF8(void *, void *);
@@ -131,10 +117,6 @@ void timed_draw_object_update(Moby *self)
     }
 }
 
-
-extern void DeleteMoby(void *);
-extern int IsPointInCuboid(void *, int);
-extern int coll_point_inside_region(void *, int);
 
 /* The table of id lists (halfwords whose low 15 bits index the 32-byte records at the second
    pointer, the last one with its sign bit set) and the base of those records; both are read
@@ -221,12 +203,8 @@ int bouncer_spawn_debris(Moby *owner, int position, int velocity)
     return debris;
 }
 
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern void vec_random_direction(char *, float, float);
 extern char *SpawnSpinningSparkParticle(float, float, float, float, char *, int, char *,
                      unsigned int, int);
-extern void vec_scale_to_length(void *, void *, float);
 extern char *moby_spawn_template_effect(void *, void *, void *, void *);
 extern char g_muzzle_spark_burst_template[];
 
@@ -279,15 +257,6 @@ void moby_draw_attached_effect(AnalysisOwner *owner)
         func_002FDBD8_6(1.0f, context, context->vector_10, 0);
     }
 }
-
-
-
-
-
-
-
-
-
 
 
 /* takes the float array at +104 and writes four values returned by a call with argument 255, then four float constants (-1.0, -2.25, 1.25, 2.5) at +16..+28, a descending count 255/191/127/63 into the ints at +44..+32 and 2.5/3.0 pairs at +48..+60 */

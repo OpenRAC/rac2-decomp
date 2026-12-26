@@ -1,7 +1,5 @@
-#include "names.h"
+#include "common.h"
 /* func_L00_00368F58 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -g). */
-#include "include_asm.h"
-#include "names.h"
 
 extern float g_frame_time_divisor;
 

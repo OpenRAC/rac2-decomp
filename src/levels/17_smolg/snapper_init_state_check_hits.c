@@ -3,8 +3,12 @@
  * state->f30, which local-alloc ties into one quantity that keeps $f2 busy as in retail. It
  * builds with tools/compiler/transformers/l17_rules.py and -frac2-keep-user-copies. */
 #include "common.h"
+#include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 typedef struct FighterState {
     u8 pad0[0x26];
     u16 f26;
@@ -92,21 +96,13 @@ typedef struct FighterState {
 extern char *g_moby_l17_pool;
 extern float g_snapper_init_value __attribute__((sda)),g_snapper_float_param_c __attribute__((sda)),g_snapper_init_value_b __attribute__((sda));
 extern char g_tether_origin_pos[];
-extern int FloatToInt(float);
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *,int,int);
-extern int path_build_route_nodes(void *,int,void *,int);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(void *);
-extern char *moby_get_hit(void *,u32,int);
-extern int moby_apply_damage_to_object(void *,void *,int);
 extern int weapon_select_aim_target(void *,int,void *,int,float,float);
 /* Sets up the snapper's pvars and starting state on its first run. On every run it then updates
    the ground check when near the tether, applies incoming damage and picks an aim target. */
 void snapper_init_state_check_hits(Moby *moby)
 {
     FighterState *pvars=(FighterState *)moby->pvars;
-    char *hit_record;
+    Impact *hit_record;
     int platform_index;
     float vf80;
     float vf84;
@@ -203,7 +199,7 @@ pvars->f98=0;
     }
     if(moby->in_view && fast_vec_dist(moby->position,g_tether_origin_pos)<24.0f) {moby_update_ground_check(moby);moby->shadow_range=22;}
     hit_record=moby_get_hit(moby,0x10000,1);
-    if (!(hit_record && *(char **)((u8 *)hit_record + 0x20) && (*(short *)((u8 *)*(char **)((u8 *)hit_record + 0x20) + 0xaa)==0x31a /* moby class 794 */ || *(short *)((u8 *)*(char **)((u8 *)hit_record + 0x20) + 0xaa)==0x1256 /* moby class 4694 */ || *(short *)((u8 *)*(char **)((u8 *)hit_record + 0x20) + 0xaa)==0x1305 /* moby class 4869 */))) {
+    if (!(hit_record && hit_record->source && (hit_record->source->oclass==0x31a /* moby class 794 */ || hit_record->source->oclass==0x1256 /* moby class 4694 */ || hit_record->source->oclass==0x1305 /* moby class 4869 */))) {
         if(moby->state!=1) moby_apply_damage_to_object(moby,(char *)pvars+0x60,0);
     } else if(hit_record) moby->hit_slot=255;
     pvars->f69E=weapon_select_aim_target(moby,pvars->f680,0,0,0.0f,0.0f);

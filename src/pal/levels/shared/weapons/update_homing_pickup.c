@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/text.h"
+#include "vector_math.h"
+
 #include "pvars/homing_pickup.h"
 #include "structs/moby.h"
 typedef struct { int bolts; int counter; u8 suffix[0x38]; } PlayerStatBlock;
@@ -8,14 +11,9 @@ extern PlayerStatBlock g_player_bolts __attribute__((sda));
 extern int g_homing_pickup_target __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern unsigned short g_map_flag_word __attribute__((nosda));
-extern float fast_vec_dist(void *, void *);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern float FastAddRotations(float, float);
-extern int snd_play_from_class_bank(int, int, char *, int);
-extern void DeleteMoby(void *);
 extern void glow_ring_draw_pulsing_sprites_pal(char *);
 extern int subtitle_request_voice_line_pal(int, int);
-extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9_pal(int, int);
 
 /* Flies the object at the cached class-0xFBF moby. On arrival it plays a sound, bumps the

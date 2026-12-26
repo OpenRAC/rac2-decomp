@@ -1,22 +1,17 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
 /* func_PAL_L20_00448428, the PAL copy of func_L20_004429F0: the same C, where the
  * delay scale 60.0f becomes 50.0f, its base 1200 becomes 1000, and the spawn call
  * is PAL's own. */
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
 
 extern int g_yeedil_no_minions_flag __attribute__((sda));
 extern char *g_path_point_tables[];
 extern int group_count_live_members(int);
-extern int fast_dec_word_timer(char *);
 extern float level_interpolate_by_counter(int, int, float, float);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
-extern void lerp_vector(float *, const void *, const void *, float);
-extern float coll_probe_ground_height_below(char *, int, float);
-extern int coll_test_point(void *, int, void *, float);
 extern u8 *trooper_spawn_from_free_slot_pal(void *, int, const float *);
 
 /* Every so often tries to place new helper enemies at random spots along the edge of the arena, four at a time or six when the boss is angry. (PAL: 50 Hz timings) */

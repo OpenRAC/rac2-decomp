@@ -1,11 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
-extern void moby_set_state(unsigned char *, int, int);
-extern float FastAddRotations(float, float);
-extern float FastVecLength(void *);
-extern void euler_rotation_basis(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void gfx_setup_scale_record(int, int);
 
 extern int g_cutscene_l07_active_flag __attribute__((nosda));

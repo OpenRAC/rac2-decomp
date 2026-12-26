@@ -1,7 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 /* func_PAL_L19_0041A8A4, the PAL copy of func_L19_00415598: the same C at 50 Hz, where per-frame
  * rates become 6/5 larger, the spring constants 1.44 or 1.2 times larger and the duration 5/6. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -20,26 +23,8 @@ extern float g_platform_vec_a_z __attribute__((sda));
 extern float g_platform_vec_b_x __attribute__((sda));
 extern float g_platform_vec_b_y __attribute__((sda));
 extern float g_platform_vec_b_z __attribute__((sda));
-extern float math_random_angle(void);
-extern void moby_set_state(void *, u8, int);
-extern int flag_is_third_pending_set(void *);
-extern void moby_mark_table_entry_flagged(unsigned int);
-extern void *moby_get_hit(void *, u32, int);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
-extern float math_move_angle_toward_target(float, float, float);
 extern float math_approach_with_velocity(float *, float *, int, float, float, float, float);
-extern void moby_scale_owner_words_by_angles(float *, float *, float *, float, float, float);
-extern void mat_transform_offset_two_matrices(void *, void *, void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 extern void hero_detach_from_object_pal(int);
-extern void level_capture_checkpoint_state(void *, void *);
 extern void part_spawn_masked_debris_pal(char *, int, void *, float, float, float, float, u8);
 /* Seven FP inputs and twelve GPR/stack inputs are live at this call. */
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
@@ -208,7 +193,7 @@ finish_transition:
                     g_hero.vehicle_mode = saved_mode;
                     g_hero.moby = saved_player;
                 } else
-                    level_capture_checkpoint_state((Vec4 *)&g_hero.motion, (Vec4 *)g_hero.motion.rot);
+                    level_capture_checkpoint_state((Vec4 *)g_hero.motion.pos, (Vec4 *)g_hero.motion.rot);
             }
             moby_set_state(actor, 4, -1);
         }
@@ -251,11 +236,11 @@ finish_transition:
             math_approach_with_velocity((float *)(&state->tilt.f[1]), (float *)(&state->tilt_velocity.f[1]), 0, 0.0f,
                 g_platform_vec_b_x * 1.44f, g_platform_vec_b_y * 1.44f, g_platform_vec_b_z * 1.2f);
         }
-        moby_scale_owner_words_by_angles((float *)actor, (float *)(&state->yaw), (float *)(&state->yaw_velocity),
+        moby_wobble((float *)actor, (float *)(&state->yaw), (float *)(&state->yaw_velocity),
             0.020071289f, 0.008726647f, 0.010821043f);
         actor->rotation.f[0] = FastAddRotations(state->tilt.f[0], actor->rotation.f[0]);
         actor->rotation.f[1] = FastAddRotations(state->tilt.f[1], actor->rotation.f[1]);
     }
     FastVecSub(&temp, &actor->position, &old_position);
-    mat_combine_and_store(&state->transform_delta, &temp, &old_rotation, &actor->rotation);
+    moby_ride_from_poses(&state->transform_delta, &temp, &old_rotation, &actor->rotation);
 }

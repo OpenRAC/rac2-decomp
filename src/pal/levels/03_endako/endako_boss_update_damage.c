@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef struct {
@@ -45,19 +48,11 @@ typedef struct {
     int target;
 } DamageState;
 typedef struct { int count; u8 pad[0xC]; float point[1][4]; } EntityPath;
-extern int FloatToInt(float);
-extern void moby_set_flag_bit(void *, int);
-extern void DeleteMoby(void *);
 extern int level_get_difficulty_scaled(int);
-extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void endako_boss_process_group(void *);
-extern void *moby_get_hit(void *, int, int);
 extern float moby_update_aim_target_strength_pal(void *, void *);
-extern int PlayMobySound(int, int, void *);
 extern void gfx_start_color_fade_pal(void *, void *);
-extern f32 ApproachValue(void *, float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern u8 *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
 extern void moby_fade_out_update_pal(void);
 extern int weapon_select_aim_target(void *, int, int, int, float, float);

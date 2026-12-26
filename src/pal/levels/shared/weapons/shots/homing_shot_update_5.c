@@ -1,43 +1,23 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/homing_shot2748.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int math_random_int_below(int);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void vec_scale_to_length(char *, char *, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern int fast_dec_word_timer(void *);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float, float);
-extern void vec_set_length_xy(void *, void *, float);
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 extern int CollLine(void *, void *, int, void *, void *);
 extern char g_spark_origin_quad[];
 extern char g_scratch_direction_quad[];
 extern char g_effect_default_params[];
-extern void reflect_vector(void *, void *, void *);
-extern float FastVecLength(void *);
-extern int math_random_int_range(int, int);
-extern u8 *part_spawn_velocity_particle(void *, void *, unsigned int, int, float);
-extern void *SpawnJointFollowParticle(void *, unsigned int, int, int, float);
 extern unsigned char *part_spawn_random_effect_record(void *, void *, int, float);
 extern void moby_destroy_effects_with_burst(void *, int);
-extern void DeleteMoby(void *);
-extern float cubic_hermite_scalar(float, float, float, float, float);
 extern char g_homing_turn_record[];
 extern char g_camera_l04_position[];
 extern char g_homing_cross_vec[];
-extern float vec_distance_xy(void *, void *);
-extern int GetCollHitMaterial(void);
-extern float FastAddRotations(float, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
 typedef struct __attribute__((packed, aligned(4))) { long a; int b; } TurnRecord;
 
 /* Moves a homing shot with its trail of followers; breaks up on contact, on timeout or out of bounds. */
@@ -48,7 +28,7 @@ void homing_l04_shot_update_pal(Moby *moby)
     HitInfo probe;
     float delta[4], random[4], spark[4], velocity[4];
     HomingShot2748Vars *vars = moby->pvars;
-    unsigned char *particle;
+    Particle *particle;
     int i, count, age;
     unsigned char **trail;
     float scale, length;
@@ -110,11 +90,11 @@ void homing_l04_shot_update_pal(Moby *moby)
     for (count = 0; count < 16; count++) {
         particle = ((unsigned char **)((u8 *)vars + 0x20))[count];
         if (particle) {
-            FastVecAdd(particle + 0x10, random, delta);
-            qcopy(random, (particle + 0x10));
-            *(float *)(particle + 0x10) += math_random_signed_float_range(0, 0.075f);
-            *(float *)(particle + 0x14) += math_random_signed_float_range(0, 0.075f);
-            *(float *)(particle + 0x18) += math_random_signed_float_range(0, 0.075f);
+            FastVecAdd(particle->position, random, delta);
+            qcopy(random, (particle->position));
+            particle->position[0] += math_random_signed_float_range(0, 0.075f);
+            particle->position[1] += math_random_signed_float_range(0, 0.075f);
+            particle->position[2] += math_random_signed_float_range(0, 0.075f);
             FastVecScale(delta, delta, 0.85f);
         }
     }

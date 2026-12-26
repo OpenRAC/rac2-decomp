@@ -1,13 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 extern int FastDecTimer(void *timer);
 extern void part_kill(void *particle);
-extern int FloatToInt(float f);
 extern void moby_transform_joint_to_world(void *object, int joint, void *out);
-extern void FastVecSub(void *out, void *a, void *b);
-extern void vec_scale_to_length(void *out, void *a, float scale);
-extern void FastVecAdd(void *out, void *a, void *b);
 extern char g_camera_eye_state[];
 extern unsigned char *g_part_tex_joint_glow_table;
 #define SIZE   (*(float *)(p + 0xC))

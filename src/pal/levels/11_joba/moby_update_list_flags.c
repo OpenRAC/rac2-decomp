@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/render.h"
 
 
 typedef struct {
@@ -13,10 +16,7 @@ typedef struct {
 
 extern MobList ref_L11_0030F060_00;
 extern int g_current_map_index __attribute__((sda));
-extern void anim_start_startup_animations(void);
 extern void update_equipment_pieces_pal(void *);
-extern void math_store_angle_update_result(void *, void *, int, int, float);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void level_start_progress_cue(void *);
 
 /* func_PAL_L11_00310B38, the PAL copy of func_L11_0030F060: the same C, where the 0xFA0 mob's call

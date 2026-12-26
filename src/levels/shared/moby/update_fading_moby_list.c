@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 
 typedef struct {
     char *object;
@@ -17,8 +19,6 @@ extern char *g_fade_color_table[] __attribute__((sda));
 extern void ref_L00_003E7C88_00(float *, float, float);
 extern void part_spawn_model_trails(char *, void *, float);
 extern void moby_set_fading_alpha_color(int, char *);
-extern void set_moby_color(char *, int, int, int);
-extern void DeleteMoby(char *);
 
 /* Fades each object in the list. When a fade ends, it restores the object and runs its finish function, or deletes it, and drops it from the list. */
 void UpdateFadingMobyList(void) {

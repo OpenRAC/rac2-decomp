@@ -1,5 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/camera.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
 
 #include "common.h"
@@ -49,7 +54,6 @@ typedef struct MobyView {
 } MobyView;
 
 
-
 typedef struct CamSub {
     u8 pad000[0x250];
     s32 f250; /* 0x250 */
@@ -70,8 +74,6 @@ extern s32 g_hero_tether_enabled;
 extern s32 g_current_map_index;
 
 
-
-extern PadState g_pad_state;
 
 extern CameraSystem g_hero_l26_state;
 
@@ -105,45 +107,8 @@ extern f32 g_cam_zone_angle_degrees __attribute__((sda));
 
 extern f32 g_cam_zone_gravity_distance __attribute__((sda));
 
-extern f32 fast_vec_dist(void *, void *);
-
-extern f32 gravity_get_center_distance(void *);
-
-extern s32 cam_release_request_slot(void *);
-
-extern s32 cam_claim_request_slot(void *);
-
-extern s32 IsPointInCuboid(void *, s32);
-
-extern f32 math_fabs(f32);
-
-extern void follow_camera_no_pull_back(void);
-
-extern void set_follow_camera_orbit_clamp_mode(s32);
-
-extern void follow_camera_start_slide(void);
-
-extern void follow_camera_set_lateral_spring(f32, f32);
-
-extern s32 fast_dec_word_timer(void *);
-
-extern void follow_camera_turn_to_direction_at(void *, f32, f32);
 
 extern f32 hero_find_collision_time(f32, f32, f32);
-
-extern s32 FloatToInt(f32);
-
-extern void follow_camera_set_up_spring(f32, f32);
-
-extern void moby_push_axis_to_linked_node(f32, f32);
-
-extern void follow_camera_set_look_height(s32, f32, f32);
-
-extern void follow_camera_set_distance(s32, f32, f32);
-
-extern void follow_camera_set_height(f32, f32);
-
-extern void follow_camera_set_auto_pitch(f32);
 
 
 /* Same body as func_L23_004402D8, with this function's own callees. */
@@ -186,7 +151,7 @@ void cam_update_hero_zone(MobyView *moby)
         if (vars->cuboids[i] < 0) {
             break;
         }
-        if (IsPointInCuboid(&g_hero.motion, vars->cuboids[i]) != 0) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboids[i]) != 0) {
             follow_camera_set_up_spring(0.04f, 0.2f);
             follow_camera_set_distance(0, vars->near_distance, 0.003f);
             follow_camera_set_height(vars->near_height, 0.003f);

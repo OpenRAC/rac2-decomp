@@ -2,6 +2,11 @@
 #include "pvars/barlow_creature.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/render.h"
+#include "game/animation.h"
 
 typedef struct {
     char pad[0x30];
@@ -9,23 +14,10 @@ typedef struct {
     char tail[0x40];
 } PositionRecord;
 
-extern float coll_probe_ground_height_below(void *, int, float);
-extern int FloatToInt(float);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern int math_random_int_range(int, int);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
-extern char *moby_get_hit(void *, int, int);
-extern int moby_apply_damage_to_object(void *, void *, int);
-extern void gfx_free_point_light(int);
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
-extern void anim_start_blended(void *, int, int, int);
-extern void object_set_linked_states(unsigned char *, int, int, int, int);
+extern void barlow_creature_start_paired_anims(unsigned char *, int, int, int, int);
 extern void find_point_across_line(void *, void *);
-extern void object_release_linked(unsigned char *);
+extern void barlow_creature_release_target(unsigned char *);
 extern void moby_l04_set_group_alert_flag(void *);
 extern char *g_linked_record_table __attribute__((sda));
 extern char g_camera_l04_position[];
@@ -34,7 +26,7 @@ extern char g_camera_l04_position[];
 int barlow_enemy_update_core(Moby *moby)
 {
     BarlowCreatureVars *vars = moby->pvars;
-    char *target;
+    Moby *target;
     int result;
     float scale;
 
@@ -95,7 +87,7 @@ int barlow_enemy_update_core(Moby *moby)
             vars->unk_306 = 0;
             *(VecQuad *)vars->aim_direction = *(VecQuad *)moby->position =
                 ((PositionRecord *)g_linked_record_table)[vars->home_slot].position;
-            object_set_linked_states(moby, 1, 1,
+            barlow_creature_start_paired_anims(moby, 1, 1,
                 math_random_int_below(*(unsigned char *)(((char *)moby->pclass->seqs[1]) + 0x10)), 10);
             vars->timer_300 = math_random_int_range(1200, 3000);
             moby_set_state(moby, 5, 0);
@@ -103,7 +95,7 @@ int barlow_enemy_update_core(Moby *moby)
             vars->unk_307 = 0;
             vars->move.clearance = vars->move.radius + 0.01f;
         } else {
-            object_set_linked_states(moby, 4, 1,
+            barlow_creature_start_paired_anims(moby, 4, 1,
                 math_random_int_below(*(unsigned char *)(((char *)moby->pclass->seqs[4]) + 0x10)), 0);
             moby->anim_speed = math_random_float_range(0.5f, scale);
         }
@@ -113,7 +105,7 @@ int barlow_enemy_update_core(Moby *moby)
         moby->shadow_range = 22;
     }
     if (vars->info.morph == 2) {
-        object_release_linked(moby);
+        barlow_creature_release_target(moby);
         return 1;
     }
     if (vars->home_slot != -1) {
@@ -122,7 +114,7 @@ int barlow_enemy_update_core(Moby *moby)
             moby->hit_slot = MOBY_NO_HIT;
         } else if (target) {
             find_point_across_line(moby, vars->aim_direction);
-            *(float *)(target + 0x2C) = vars->info.max_health * 0.3f;
+            target->scale = vars->info.max_health * 0.3f;
         }
         if (vars->unk_307) {
             vars->unk_307--;
@@ -159,11 +151,11 @@ int barlow_enemy_update_core(Moby *moby)
         if (!moby->behavior) {
             if (vars->previous_path != -1) {
                 moby_set_state(moby, 9, 1);
-                object_set_linked_states(moby, 4, 3, 0, 12);
+                barlow_creature_start_paired_anims(moby, 4, 3, 0, 12);
             } else {
                 moby_set_state(moby, 8, 1);
                 vars->attack_delay = math_random_int_range(580, 600);
-                object_set_linked_states(moby, 6, 5, 0, 10);
+                barlow_creature_start_paired_anims(moby, 6, 5, 0, 10);
             }
         }
     }

@@ -1,9 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* -G8 sibling of src/game/text/measure_text_width.c. */
 
-typedef unsigned char u8;
 typedef struct { u8 pad[0x1c]; int flags; short x, y, w, h; u8 tail[8]; } CopyRegion;
 extern CopyRegion g_screen_copy_regions[];
 extern int g_screen_copy_countdown;

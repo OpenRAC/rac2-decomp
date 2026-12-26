@@ -1,21 +1,22 @@
 #include "common.h"
+#include "enums/cheat.h"
 #include "pvars/hit_effect.h"
 #include "pvars/item_trader_npc.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/save.h"
+#include "game/audio.h"
 
-extern void DeleteMoby(void *);
-extern void anim_start_blended(void *, int, int, int);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern void *SpawnDirectedEffectObject(void *, void *, void *, int);
-extern float math_random_float_range(float, float);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int math_random_int_range(int, int);
-extern u8 *part_spawn_velocity_particle(void *, void *, int, int, float);
 
 /* family c459a266b43242d6 - 352 bytes, 2 placements
    levels/19_grelbin @0x00412F70, levels/8_tabora @0x0041E630
@@ -23,7 +24,6 @@ extern u8 *part_spawn_velocity_particle(void *, void *, int, int, float);
    Fills five output floats from two pinned tables and a resident flag word,
    then clamps the three still free outputs to [-1, 1]. */
 
-extern PadState g_pad_state;
 
 /* 128-bit copies reach lq/sq only through TImode. */
 
@@ -34,9 +34,7 @@ extern PadState g_pad_state;
 extern s32 g_current_map_index __attribute__((sda));
 
 /* shared callee, named by its catalogue row (08:003289D0, 19:00319288) */
-extern void math_store_angle_update_result(void *, s32, s32, s32, float);
 
-extern float vec_distance_xy(char *, void *);
 
 /* Two 0x30-byte target records: [0] the tracked owner, [1] the nearest one seen. */
 typedef struct {
@@ -67,30 +65,21 @@ typedef struct L08Group {
 
 extern L08Group g_tabora_scene;
 extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
-extern u8 g_unlocked_item_flags[] __attribute__((sda));
+extern u8 g_cheats[] __attribute__((sda));
 extern u8 g_mystic_manipulator_data[] __attribute__((sda));
 extern f32 g_mystic_scale_vec[] __attribute__((sda));
 
-extern void AttachManipulator(u8 *, u32, u8 *);
 
 /* For func_L08_00435A78. */
-extern void moby_set_state(void *, int, int);
 extern s32 level_get_saved_count(void);
 extern void moby_disable_object_list_flags(void), moby_reset_vars_defaults(void *);
-extern int hero_is_reachable_for_count(void *, int, float);
 extern void level_apply_index_for_key(void *), text_print_localized_formatted(int, ...);
 extern int req_push_queue(void *, int), game_is_either_mode_two(void);
 extern void moby_set_byte_on_group(int, int), moby_restore_object_list_flags(void);
-extern s32 req_launch_queued(void *);
 extern void STUB_printf(const char *, ...);
-extern int MemcardSave(int, int);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern void module_call_table_handler(int);
 extern int FastDecTimer(void *), fast_dec_word_timer(void *), FloatToInt(float);
 extern float fast_arc_tan(float, float), FastDiffRots(float, float);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float), vec_length_xy(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void moby_update_eased_node(void *, void *, int, float, float);
 
 /* One 0x100-byte entity of the table at D_L08_001B29DC. */
 extern Moby *g_moby_array MACRO_ADDR;
@@ -257,7 +246,7 @@ void vehicle_read_controls(float *stick_x, float *lift_axis, float *stick_y, flo
 
 /* Copies a position value into the object's private data. */
 /* Stores one 16-byte block through the pointer at 0x68 of the argument. */
-void moby_store_position_private(Moby *moby, void *source)
+void moby_store_position_in_pvars(Moby *moby, void *source)
 {
     *(volatile VecQuad *)*(u32 *)&moby->pvars = *(VecQuad *)source;
 }
@@ -275,7 +264,7 @@ void mystic_handle_entity_list(L08Thing *sample)
 
     if (g_cutscene_l08_active_flag[0] != 2)
         return;
-    if (g_unlocked_item_flags[0] == 0)
+    if (g_cheats[CHEAT_BIG_HEAD_NPCS] == 0)
         return;
     for (i = 0; i < g_tabora_scene.count; i++) {
         other = g_tabora_scene.items[i];
@@ -527,10 +516,10 @@ void UpdateItemTraderNpc(Moby *mystic)
         vars->head_yaw = yaw * 0.6f;
         vars->head_turn.goal[2] = yaw * 0.4f;
     }
-    if (g_unlocked_item_flags[0])
+    if (g_cheats[CHEAT_BIG_HEAD_NPCS])
         vars->unk_070 = 2.75f;
-    moby_update_eased_node(mystic, vars, 0, blend_speed, blend_weight);
-    moby_update_eased_node(mystic, &vars->head_turn, 1, blend_speed, blend_weight);
+    joint_turn_update(mystic, vars, 0, blend_speed, blend_weight);
+    joint_turn_update(mystic, &vars->head_turn, 1, blend_speed, blend_weight);
 }
 
 #undef PRICE

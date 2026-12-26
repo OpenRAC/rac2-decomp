@@ -3,6 +3,7 @@
 #include "structs/hero.h"
 #include "structs/collision.h"
 #include "structs/pad.h"
+#include "vector_math.h"
 
 /* Frozen Batch A A18-void-store-16; acknowledged claim 4cf4f8b91176606a7af1fd853f7ccd89fa63964199d0883686e46fb6a47255a8. */
 typedef unsigned char BatchA_A18_u8;
@@ -16,14 +17,11 @@ typedef int BatchA_A09_s32;
 
 
 /* func_L18_002D0C00 */
-extern PadState g_pad_state;
 /* func_L18_002D1998 */
 /* Partial probe-collision record: only the hit object, hit count and surface normal are modeled. */
 extern CollisionHit g_hero_ground_hit;
 /* func_L00_002D36E0(float *out, s32 flag, float x, float y, float z) elsewhere: this typed
    interleaving keeps both EE argument banks unchanged and gives retail's argument setup order. */
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 /* func_L18_002C4000 is defined in L18_002C4000-hero.c. */
 
 /* func_L18_002C41F0 is defined in L18_002C4000-g8.c (this unit has $gp access for it). */
@@ -76,18 +74,15 @@ f32 path_find_best_point(void *out, void *origin, void *direction, char *path, f
 extern void protopet_end_action(void *a0, void *a1);
 /* Advances the object's step counter, refreshes the emitter and asks the particle
    system for the new position; the distance test only runs when the flag is set. */
-extern float fast_arc_tan(float a, float b);
 
 extern BatchA_A18_s32 protopet_is_in_either_active_state(BatchA_A18_u8 *s);
 
 BatchA_A18_s32 protopet_is_near_pickup_ready(BatchA_A18_u8 *a0, BatchA_A18_u8 *a1);
 
 /* func_L18_003F73B8 */
-extern float fast_arc_tan(float, float);
 /* The 1.5707964 spelling is load-bearing: this assembler under-rounds by an ulp
    (1.5707964f, 1.57079637f and even 1.5707963705062866f all encode 0x3FC90FDB,
    retail holds 0x3FC90FDC).  Measured by sweeping spellings, COMPILER-NOTES. */
-extern BatchA_A18_s32 math_random_int_below(BatchA_A18_s32 a0);
 
 extern u8 *protopet_count_group(BatchA_A18_s32 a0, BatchA_A18_u8 *a1);
 
@@ -115,8 +110,6 @@ u8 *protopet_count_group(BatchA_A18_s32 a0, BatchA_A18_u8 *a1);
 
 /* func_L18_003F76F0 lives in L18_003F76F0-copy.c. */
 
-extern void vec_scale_to_length(void *a0, void *a1, float f12);
-extern void FastVecAdd(void *a0, void *a1, void *a2);
 
 /* the object's state flags and aim angle are set, then the target is handed
    over to the object's controller */
@@ -127,8 +120,6 @@ void protopet_choose_anim_by_target(BatchA_A18_u8 *a0);
 extern void protopet_choose_anim_by_target(BatchA_A18_u8 *a0);
 /* func_L18_003F7AB8 is defined in L18_002C4000-g8.c (this unit has $gp access for it). */
 
-extern void vec_scale_to_length(void *a0, void *a1, float f12);
-extern void FastVecAdd(void *a0, void *a1, void *a2);
 /* Moves the object's state word, refreshes the two transform matrices through the
    shared helpers and writes the measured distance back into the object. */
 /* A18-void-store-16 freshly exact-verified under family reservation */

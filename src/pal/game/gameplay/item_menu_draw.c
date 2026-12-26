@@ -1,15 +1,12 @@
 #include "common.h"
 #include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
+#include "game/text.h"
+#include "game/moby.h"
+#include "game/hero.h"
 
-extern void sprite_draw(void *a0);
-extern void label_draw(void *a0);
 extern void item_list_draw(void *a0);
-extern int item_list_get_selected(void *a0);
-extern char *GetLocalizedString(int);
 extern void label_set_text(void *a0, int a1);
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 
 /* Draws the item menu's parts, list and the name of the selected item when the menu is shown (PAL). */
 void item_list_screen_draw_pal(UiItemListScreen *self)

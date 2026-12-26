@@ -3,21 +3,20 @@
 #include "pvars/rotating_object.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/moby.h"
 
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers,
    and the copy as the scheduling barrier the retail's inline-asm macro was. */
 
-extern void FastVecAdd(char *, char *, char *);
 
 extern void make_hit_descriptor(char *, int, int, void *, float);
 
 extern int CollLine(void *, void *, int, int, void *);
 
-extern int fast_dec_word_timer(void *);
-
-extern int snd_play_from_class_bank(int, int, void *, int);
-
-extern void gfx_add_draw_callback_third(void *, int);
 
 extern void EmitJitteredParticleTrail(char *);
 
@@ -25,7 +24,6 @@ extern void part_l20_spawn_spark_burst(char *, int, int);
 
 extern void gfx_draw_projectile_trail(void);
 
-extern void DeleteMoby(int);
 
 extern char g_spark_position[];
 

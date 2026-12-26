@@ -1,17 +1,10 @@
-#include "names.h"
-/* func_PAL_L04_004125C8, the PAL copy of func_L04_0040DF90: the same C. */
 #include "common.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/math.h"
+/* func_PAL_L04_004125C8, the PAL copy of func_L04_0040DF90: the same C. */
 #include "structs/voice.h"
 #include "structs/moby.h"
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern SoundVoices g_sound_state;
-extern void snd_stop_voice(int);
-extern int fast_dec_word_timer(void *);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int PlayMobySound(int, int, void *);
-extern int snd_set_slot_field(int, int);
-extern int snd_set_voice_pitch_bend(int, int);
 
 /* Updates the bike engine sounds: starts the two engine loops if they are not playing and bends
    their volume and pitch with the bike speed (PAL). */

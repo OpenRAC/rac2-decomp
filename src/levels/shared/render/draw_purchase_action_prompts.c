@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/text.h"
+#include "game/gameplay.h"
 
 /* Purchase action prompts, selected by item kind, upgrade cap and price. */
 typedef struct { int id, kind; int rest[4]; } ActionItem;
@@ -12,9 +14,6 @@ extern ActionClass g_weapon_l00_table[];
 extern int g_player_bolts;
 extern int g_is_pal_video;
 extern float g_menu_slide_scale;
-extern char *GetLocalizedString(int id);
-extern int GetSelectedShopItemPrice(void);
-extern int text_draw_centered_medium(int x, int y, unsigned long style, u8 *text, int length);
 
 #define SELECTED (MODEL + D_L00_0022F7C0.index * 24)
 #define KIND (*(int *)(SELECTED+0x144))

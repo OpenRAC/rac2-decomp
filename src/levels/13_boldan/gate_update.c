@@ -2,13 +2,12 @@
 #include "pvars/gate.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/math.h"
 
-extern void DeleteMoby(void *);
-extern int hero_is_current_selected_id(void *);
-extern int IsPointInCuboid(void *,int);
 extern int hero_l13_set_move_state(int,int);
-extern void math_apply_axis_rotation_to_quat(void *,void *,void *,float);
-extern float vec_distance_xy(void *,void *);
 /* Gate that swings open when the player triggers it, stays open while the player is near, and closes again when the player leaves. */
 void gate_l13_update(Moby *moby) {
     GateVars *vars=moby->pvars;
@@ -23,7 +22,7 @@ void gate_l13_update(Moby *moby) {
         break;
     case 1:
         if (hero_is_current_selected_id(moby)) {
-            if (g_hero.magnet_mode==1 && IsPointInCuboid(&g_hero.motion,vars->cuboid_index)) {
+            if (g_hero.magnet_mode==1 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
                 moby->state_time=0;
                 hero_l13_set_move_state(HERO_STATE_STAND_STILL,1);
                 moby->state=2;

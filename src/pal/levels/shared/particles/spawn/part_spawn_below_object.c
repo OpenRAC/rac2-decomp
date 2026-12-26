@@ -1,12 +1,7 @@
-#include "include_asm.h"
-
-
-
-
 #include "common.h"
-extern s32 math_random_int_below(s32);
+#include "vector_math.h"
+
 extern u8 *part_spawn_spinning_spark_pal(void *, f32, f32, f32, s32, void *, f32, u32, s32);
-extern s32 FloatToInt(f32);
 
 /* Spawn two colored particles and one white particle below the object. */
 void part_spawn_below_object_pal(u8 *moby)

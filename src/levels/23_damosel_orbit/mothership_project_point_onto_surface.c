@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_L23_00418650 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
@@ -9,9 +10,6 @@
 
 
 extern float g_mothership_surface_radius __attribute__((sda));
-extern void FastVecSub(char *dst, char *src, char *arg);
-extern void vec_scale_to_length(char *dst, char *src, float arg);
-extern void FastVecAdd(char *dst, char *src, char *arg);
 
 /* Moves a point onto the round planet surface, at the given height above it. */
 void mothership_project_point_onto_surface(char *pos, float heightOffset) {

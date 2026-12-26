@@ -1,12 +1,9 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
+#include "game/text.h"
+#include "game/render.h"
 
-extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern void VU1_addGSregister(int, unsigned long);
-extern char *GetLocalizedString(int);
-extern int text_draw_centered_large(int, int, u64, char *, int);
 extern char *g_arena_menu_base;
 extern float g_hud_label_scale;
 extern int g_hud_l02_mode;

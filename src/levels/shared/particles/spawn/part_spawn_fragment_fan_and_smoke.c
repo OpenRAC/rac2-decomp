@@ -3,6 +3,8 @@
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 #define STREAK_COUNT 20
 #define SMOKE_COUNT 20
@@ -42,11 +44,7 @@ extern float g_fragment_size_max __attribute__((sda));
 extern float g_fragment_spawn_param_a __attribute__((sda)); /* added to the size each frame (assumed) */
 
 /* Turns vector around axis. */
-extern void math_build_axis_angle_quat(void *quaternion, void *axis, float angle);
 extern Particle *part_spawn_streak_effect(void *position, void *velocity);
-extern Particle *part_spawn_cloud(void *position, void *velocity, unsigned int life, int alpha, int rgb,
-                                  int spin_speed, float size, float size_step, float velocity_scale,
-                                  float up_speed, float carry);
 
 /* Throws out 20 streaks and then 20 puffs of smoke from a place just beside the moby, both in a cone around where the
    hero aims. */

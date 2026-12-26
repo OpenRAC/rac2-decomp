@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* func_PAL_0030E850, the PAL copy of func_0030D430: the same C, where wrap D_001AF000 (({e}) * 1.2f). */
 
 /* Scrolls the sky layer's texture offset (wrapping it by 8) and draws its two layers

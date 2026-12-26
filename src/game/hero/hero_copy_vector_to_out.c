@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,11 +22,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-
 
 /* Copies a fixed vector from the hero data into the output. */
 VecQuad hero_copy_vector_to_out(s32 moby, VecQuad *out) {

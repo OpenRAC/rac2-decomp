@@ -1,12 +1,11 @@
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/collision.h"
+#include "game/particles.h"
 
 extern int g_frame_l00_counter MACRO_ADDR;
 /* out = velocity with gravity at the position added for an amount. */
-extern void gravity_offset_position(void *position, float *out, float *velocity, float amount);
-extern void *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color, int end_color,
-                              int in_frames, int mid_frames, int out_frames, int texture);
 
 /* Every eighth frame, throws an orange spark that flies with half the moby's velocity and then falls. */
 void part_emit_sparkle(Moby *moby)

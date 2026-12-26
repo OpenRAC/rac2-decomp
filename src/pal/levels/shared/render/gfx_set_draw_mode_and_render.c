@@ -1,6 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-extern void RenderFrame(void);
+#include "common.h"
+#include "game/render.h"
 extern unsigned int g_screen_overlay_color;
 
 /* Sets the screen overlay color and renders a frame. */
@@ -9,8 +8,6 @@ void gfx_set_draw_mode_and_render_pal(void) {
  RenderFrame();
 }
 
-extern void gfx_append_draw_list_buffer_tag(int);
-extern void gfx_set_clear_color_packet(int, int, int, int);
 
 /* Clears the screen to a color and renders a frame. */
 void gfx_clear_screen_and_render_pal(void) {

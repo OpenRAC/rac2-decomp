@@ -1,16 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+
 #include "pvars/lamp.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void FastVecScale(void *,void *,float);
-extern void DeleteMoby(void *);
 extern char *part_spawn_object_following_effect(void *,void *,unsigned int,int,int,int,int,int,float,float);
-extern void moby_set_state(unsigned char *,int,int);
-extern void *moby_get_hit(void *,unsigned int,int);
 extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,int,int,int,int,int,unsigned char,int);
-extern void vec_local_offset_to_world(char *,char *,float,float,float);
 extern void part_l00_spawn_spark_burst_pal(void *,void *,void *,int,int,float,float,float,float,float);
 extern Vec4 g_lamp_piece_vectors[2] __attribute__((sda));
 extern float g_lamp_piece_params_b[2] __attribute__((sda));

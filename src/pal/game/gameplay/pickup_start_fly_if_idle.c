@@ -1,14 +1,16 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
 /* func_PAL_00303548, the PAL copy of func_00302440: the same C, where rename func_003022A0 becomes func_PAL_003033A8. */
 
 #define RAC2_T_V4_F213135AA
 #define RAC2_T_WORKER_F9E2CD219
 #define RAC2_T_OWNER_F9E2CD219
-
-
-
 
 
 typedef struct {
@@ -30,23 +32,19 @@ typedef struct {
 
     extern int g_hit_break_count;
 
-extern void FastVecScale(void *, void *, float);
 extern Vec4f g_surface_grid_built_points[];
 extern void moby_sort_entries_by_distance(void *);
 
-extern int fast_dec_word_timer(void *);
 
 extern void projectile_move_owner_entries(void *);
 
 extern void moby_transform_joint_to_world(void *, int, void *);
 
-extern int coll_test_point(void *, int, void *, float);
 
 extern int g_hit_break_count;
 
 extern void moby_sort_entries_by_distance(void *);
 
-extern int fast_dec_word_timer(void *p);
 
 typedef struct {
     u8 pad000[0x140]; float position[4];
@@ -78,9 +76,9 @@ NativeCompactHeader *data_relocate_header_and_pack_rows(NativeCompactHeader *hea
 int pickup_start_fly_to_target_pal(char *obj, char *obj2, float x, float y);
 
 /* Starts the pickup flying toward its target, but only if it is in the idle state. */
-int pickup_start_fly_if_idle_pal(char *obj, char *obj2)
+int pickup_start_fly_if_idle_pal(Moby *obj, char *obj2)
 {
-    if (*(u8 *)(obj + 0x20) != 3)
+    if (obj->state != 3)
         return 3;
     return pickup_start_fly_to_target_pal(obj, obj2, 0.0f, 0.0f);
 }
@@ -91,8 +89,6 @@ int pickup_start_fly_if_idle_pal(char *obj, char *obj2)
 
 /* Resolve the player onto the surface grid and blend their height into it. */
 
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
 
 /* Regenerate the 8 by 8 mesh from four surface control points. */
 /* func_00303568 is defined in 00303568.c. */
@@ -119,9 +115,6 @@ void projectile_move_owner_entries(void *owner);
 
 typedef struct { float x, y, z, w; } EffectVector __attribute__((aligned(16)));
 typedef struct { u8 prefix[0x140]; EffectVector position; } EffectCameraView;
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void FastVecScale(void *, void *, float);
-extern void draw_world_quad(void *, void *, int);
 
 extern EffectCameraView g_facing_glow_camera;
 

@@ -1,7 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobySlideVars {
@@ -13,7 +16,6 @@ typedef struct MobySlideVars {
     /* 0x4C */ f32 unk_4C;
 } MobySlideVars;
 
-extern float IntToFloat(int);
 /* Partial view of the shared screen/render state. */
 typedef struct {
     char pad[0xA0];
@@ -29,7 +31,6 @@ typedef struct {
     int fog_color[3];
 } ScreenState;
 extern ScreenState g_view_params;
-extern void UpdateViewContext(void);
 
 extern void F4778f810_FUN_002B00D8(char *a, char *b, char *c, f32 d);
 
@@ -82,13 +83,9 @@ typedef struct {
 
 extern void coll_prune_index_set_by_projection(Moby *, int, const float *);
 
-extern void FastVecSub(float *, const float *, const float *);
-
-extern void matrix_mul_vec3(float *, const float *, const float *);
 
 extern void vec_scale_by_direction(Moby *, float *, const float *);
 
-extern void reflect_vector(void *a, void *b, void *c);
 
 extern float func_00282DF0_5(void *a);
 
@@ -109,12 +106,7 @@ extern char Fd8e166aa_D_001B7F80[];
 
 extern int Fcdb4d905_FUN_0027A0F8(int a, int b, int c);
 
-extern void lerp_vector(float *out, float *a, float *b, float t);
-extern void vec_scale_to_length(float *out, float *in, float s);
-extern void FastVecCross(float *out, float *a, float *b);
 extern void gravity_get_up_direction(float *a, float *b, int c);
-extern void quaternion_to_rotation_basis(float *a, float *b);
-extern void multiply_matrix3x3(float *a, float *b, float *c);
 extern void coll_clamp_movement_vector(char *o, float *p, float *v);
 
 /* Hit-index descriptor: a vector at 0x20 (its w is the scale), the point array at 0x30,
@@ -148,18 +140,10 @@ typedef struct {
 
 extern float g_coll_hit_point[];
 
-extern void vec_set_direction_with_complement(float *, float *, float);
 
-extern void FastVecScale(void *, void *, float);
-
-extern void gfx_wait_for_dma_status_bits(int);
-extern void gfx_select_packet_buffer_setup(void);
-extern void gfx_reset_packet_buffer(void);
-extern void FadeToBlack(int);
 extern int g_saved_draw_position;
 extern int g_vram_frame_base __attribute__((sda));
 
-extern int fast_dec_word_timer(void *);
 extern char g_shared_data_block[];
 
 /* Index holder at 0x1B7F80: the current item index and the key that goes with it. */
@@ -200,7 +184,6 @@ extern int g_level_sequence_state __attribute__((sda));
 
 extern int g_vis_update_mode __attribute__((sda));
 extern char g_visibility_bitmap[];
-extern void FastMemSet(void *, int, int);
 extern void UpdateVisibilityBitmap(void);
 
 /* Occlusion state read by func_0027A288: the camera position, the current and
@@ -215,12 +198,7 @@ extern float *g_vis_directional_data __attribute__((sda));
 extern int g_vis_fallback_mode __attribute__((sda));
 extern int g_vis_cell_found_flag __attribute__((sda));
 extern unsigned char *g_vis_previous_bitmap __attribute__((sda));
-extern int FloatToInt(float);
-extern void FastMemCopy(void *, const void *, int);
-extern void FastMemZero16(void *, int);
 extern void fast_mem_or16(void *, const void *, const void *, int);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(const void *, const void *);
 
 /* The screen extent record: size, half size and the four <<4 edges around 0x800. Its
    fields are stored as symbol+offset, which this cc1 counts as two-instruction macro
@@ -879,11 +857,7 @@ extern int g_vram_texture_base_copy __attribute__((sda));
 extern int g_vram_clut_first __attribute__((sda));
 extern int g_vram_clut_second __attribute__((sda));
 extern int g_vram_clut_third __attribute__((sda));
-extern void FlushCache(int);
-extern int gfx_wait_paths_idle(int, int);
 extern void SetupFS_AA_buffer(int, int, int, int, int, int);
-extern void gfx_append_draw_list_header(void);
-extern void gfx_append_draw_list_buffer_tag(int);
 extern void gfx_query_display_buffer(void);
 extern int func_00126288(GsLoadImage *, s16, s16, s16, s16, s16, s16, s16);
 extern int sceGsExecLoadImage(GsLoadImage *, unsigned char *);

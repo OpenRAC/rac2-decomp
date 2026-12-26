@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/timed_path_puzzle.h"
 #include "structs/moby.h"
 
@@ -12,7 +12,6 @@ extern u32 g_path_puzzle_glow_color_e NOT_SDA;
 extern u32 g_path_puzzle_glow_color_f NOT_SDA;
 extern f32 g_path_puzzle_glow_ease_rate_a __attribute__((sda));
 extern f32 g_path_puzzle_glow_ease_rate_b NOT_SDA;
-extern f32 FastAddRotations(f32, f32);
 extern int ref_L01_0031BC68_00(int, int, f32);
 
 /* Eases the record's own rate by the shared factor and hands the state the

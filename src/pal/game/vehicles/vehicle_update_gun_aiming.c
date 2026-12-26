@@ -12,14 +12,12 @@
    The effect's 0x3C store is written last so the scheduler emits retail's store order. */
 typedef struct __attribute__((packed, aligned(4))) { u64 glow_left; u32 glow_right; } P598;
 extern P598 g_vehicle_gun_aim_params;
-extern PadState g_pad_state;
-extern SoundVoices g_sound_state;
 extern char g_default_effect_vector[] MACRO_ADDR;
 extern int g_vehicle_gun_sound_voice __attribute__((sda));
 extern float g_vehicle_gun_aim_phase_a __attribute__((sda)),g_vehicle_gun_aim_phase_b __attribute__((sda));
 extern void moby_transform_joint_point(void *,int,void *);
 extern char *SelectBestTargetInCone(void *,void *,float,float,void *,int,int,int,float,float,float,int,void *);
-extern char *moby_get_private_value_0(void *),*slot_get_by_index(int);
+extern char *moby_get_target_info(void *),*manipulator_get(int);
 extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *),vec_scale_to_length(void *,void *,float),invert_rotation_matrix(void *,void *),matrix_mul_vec3(void *,void *,void *),vec_clear_128(void *),FastVecCross(void *,void *,void *),mat_get_euler_angles(void *,void *),vec_build_spherical_offset(void *,float,float,float),mat_build_rotation_toward_vector(void *,void *,void *,int,float),mat_transform_via_copy(void *,void *);
 extern int func_001163B0(void),PlayMobySound(int,int,void *),coll_trace_projectile_to_impact_pal(void *,void *,void *,void *,void *,int,int,float);
 extern float math_random_signed_float_range(float,float),FastAddRotations(float,float),math_random_float_range(float,float),FastCos(float),math_square(float);
@@ -35,18 +33,19 @@ void vehicle_update_gun_aiming_pal(Moby *obj)
     Vec4 angles, matrix[3], work[8];
     int output;
     TimedGroundActorVars *rec=obj->pvars;
-    char *target,*effect,*other;
+    char *effect, *other;
+    Moby *target;
     float glow_left,glow_right,old_phase_a,old_phase_b;
     moby_transform_joint_to_world(obj,0,&pts[1]);
     params=g_vehicle_gun_aim_params;
     target=SelectBestTargetInCone(&pts[1],obj->rot_rows,6.2831855f,6.2831855f,&output,0,0,0,10.0f,0.0f,0.0f,0,&params);
     if (!((unsigned int)g_pad_state.held&PAD_CROSS)) {
         if (target) {
-            qcopy(pts,target+0x10);
-            other=moby_get_private_value_0(target);
+            qcopy(pts,target->position);
+            other=moby_get_target_info(target);
             if (other) {
-                FastVecScale(&angles,target+0xE0,*(float *)(other + 0x10));
-                FastVecAdd(pts,&angles,target+0x10);
+                FastVecScale(&angles,target->rot_rows[2],*(float *)(other + 0x10));
+                FastVecAdd(pts,&angles,target->position);
             }
             FastVecSub(rec->goal_up,pts,&pts[1]);
             vec_scale_to_length(rec->goal_up,rec->goal_up,1.0f);
@@ -76,7 +75,7 @@ void vehicle_update_gun_aiming_pal(Moby *obj)
     FastVecCross(&matrix[1],matrix,&angles);
     vec_scale_to_length(&matrix[1],&matrix[1],1.0f);
     FastVecCross(&matrix[2],&matrix[1],matrix);
-    effect=slot_get_by_index(rec->first_light);
+    effect=manipulator_get(rec->first_light);
     mat_transform_via_copy(effect+0x10,matrix);
     *(unsigned char *)(effect + 3)=1;
     *(float *)(effect + 0x30)=-7.83249f;
@@ -88,8 +87,8 @@ void vehicle_update_gun_aiming_pal(Moby *obj)
     if ((unsigned int)g_pad_state.held&PAD_SQUARE) {
         glow_left=1.0f-math_square((FastCos(g_vehicle_gun_aim_phase_a)+1.0f)*0.5f)*0.5f;
         glow_right=1.0f-math_square((FastCos(g_vehicle_gun_aim_phase_b)+1.0f)*0.5f)*0.5f;
-        effect=slot_get_by_index(rec->second_light);
-        other=slot_get_by_index(rec->third_light);
+        effect=manipulator_get(rec->second_light);
+        other=manipulator_get(rec->third_light);
         old_phase_a=g_vehicle_gun_aim_phase_a; old_phase_b=g_vehicle_gun_aim_phase_b;
         *(float *)(effect + 0x20)=glow_left; *(float *)(other + 0x20)=glow_right;
         g_vehicle_gun_aim_phase_a=FastAddRotations(old_phase_a,0.43982303f);

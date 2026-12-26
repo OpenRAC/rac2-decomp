@@ -4,13 +4,12 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 
-extern void gravity_get_up_direction(float *position, void *out, int unk_mode);
 /* Whether a sphere is in view, not further than a distance. */
-extern int fast_bsphere_check(void *sphere, float distance);
 /* An angle from a sine (assumed). */
-extern float FastArcSin(float value);
 extern void part_l16_spawn_explosion_burst(Moby *moby, void *unused);
 
 extern CameraView g_camera_l16_state;
@@ -61,12 +60,12 @@ Moby *part_create_flash(float size, void *position, int shake_camera, int puff_c
             vars->flash_frames = 10;
             vars->flash_step = 0.1f;
             if ((fast_vec_dist(position, camera) < 48.0f) && (shake_camera != 0)) {
-                char *manager = camera - 0x140; /* back to the start of the camera */
+                CameraView *manager = camera - 0x140; /* back to the start of the camera */
 
-                ((CameraView *)manager)->shake_timer = 0;
+                manager->shake_timer = 0;
                 /* KEPT: volatile holds these two stores in this order. */
-                *(volatile float *)&((CameraView *)manager)->shake = 0.075f;
-                *(volatile int *)&((CameraView *)manager)->shake_duration = 40;
+                *(volatile float *)&manager->shake = 0.075f;
+                *(volatile int *)&manager->shake_duration = 40;
             }
             if (vars->has_flash != 0) {
                 /* Only within 26 degrees of where the camera looks. */

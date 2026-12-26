@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -29,18 +30,16 @@
 #define PIECE_OF_TIP(tip) ((LightningBolt *)((s8 *)(tip) - 0x30))
 
 extern void gfx_draw_lightning_bolt_variant(s32 owner, s32 piece);
-extern void gfx_draw_billboard_quad(void *position, s32 texture, s32 color, s32 blend, f32 size, f32 to_camera,
-                                    f32 angle);
 
 /* Draws the lightning bolts of an owner. One whose tip has arrived gets three flickering glows there. */
 void part_draw_lightning_bolts(s32 owner) {
     s32 i;
     s32 piece_address;
     f32 *tip;
-    s8 *pieces;
+    LightningBolt *pieces;
 
     pieces = (s8 *)g_lightning_bolts;
-    tip = ((LightningBolt *)pieces)->tip;
+    tip = pieces->tip;
     piece_address = (s32)pieces;
     for (i = 0; i < LIGHTNING_BOLT_COUNT; i++) {
         if (PIECE_OF_TIP(tip)->owner == (char *)owner) {

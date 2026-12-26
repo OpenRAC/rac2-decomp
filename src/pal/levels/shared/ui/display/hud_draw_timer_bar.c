@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/text.h"
+#include "game/render.h"
 
 /* func_PAL_L18_0042B5F8, the PAL copy of func_L18_00426AB0: the same C, with the bar maximum scaled to
    50 Hz, the blink cut-off 250 instead of 300 and the seconds divided by 50 instead of 60. */
@@ -18,11 +21,7 @@ extern s32 g_timer_bar_half_gap __attribute__((sda)), g_timer_bar_y __attribute_
 extern s32 g_timer_bar_width __attribute__((sda)), g_timer_bar_height __attribute__((sda));
 extern s32 g_timer_text_y __attribute__((sda)), g_timer_bar_y_offset __attribute__((sda));
 extern char g_str_l18_timer_format[];
-extern void *image_table_find(u8 *, s32);
 extern void gfx_draw_scaled_object_two_axes(char *, s32, float, float, float, float, float);
-extern float IntToFloat(s32);
-extern s32 FastTweenColor(s32, s32, float);
-extern void gfx_draw_screen_rectangle(s32, s32, s32, s32, s32, void *);
 extern s32 sprintf(char *, char *, ...);
 extern void FontPrintCenterScaled_pal(s32, s32, s64, char *, s32, float);
 /* Draws the timer bar and the remaining seconds while the hero is on the timed vehicle; returns 1 if drawn (PAL: 50 Hz timings). */

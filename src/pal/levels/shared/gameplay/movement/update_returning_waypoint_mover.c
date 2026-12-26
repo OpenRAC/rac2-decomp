@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "pvars/returning_waypoint_mover.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,18 +16,8 @@ extern char *g_dobbo_point_table;
 extern int g_collision_hit_object NOT_SDA;
 extern float g_hit_test_radius __attribute__((sda));
 extern void STUB_printf(void *, int, int);
-extern void moby_set_state(void *, int, int);
-extern int flag_set_first_pending(void *);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
-extern void FastVecSub(void *, const void *, const void *);
-extern void vec_scale_to_length(void *, const void *, float);
-extern void FastVecAdd(void *, const void *, const void *);
-extern float fast_vec_dist(const void *, const void *);
-extern int coll_test_point(void *, int, void *, float);
 extern void parts_turn_to_target_angles_pal(void *);
 extern void part_spawn_below_object_pal(void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 typedef struct { char pad[0x74]; u8 active; char gap[0x13]; char *owner; } SoundSlot;
 #define SLOT(i) (D_00188660 + (i)*0x70)
 #define SOUND_SLOT(i) ((SoundSlot *)SLOT(i))
@@ -119,5 +113,5 @@ void UpdateReturningWaypointMover_pal(Moby *object)
     parts_turn_to_target_angles_pal(object);
     part_spawn_below_object_pal(object);
     FastVecSub(delta,object->position,old_position);
-    mat_combine_and_store(&state->ride,delta,old_rotation,object->rot);
+    moby_ride_from_poses(&state->ride,delta,old_rotation,object->rot);
 }

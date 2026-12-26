@@ -1,4 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
 /* func_L00_00384678: built with -G8 (gp-relative vectors) and the qcopy/zero-TI
  * profile in config/cflags.txt.  The `scan = 0` declaration init sizes gcse's
  * expression table (167 buckets), which numbers the gp-vector PRE copy before
@@ -6,10 +9,8 @@
  * loop.c hoists 1.0 and 0.5 in its first pass and the clamp zero in its second
  * (retail f20/f22/f21).
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
 
 typedef struct {
     char pad00[0x24];
@@ -41,19 +42,10 @@ extern float g_sheep_board_scale __attribute__((sda));
 extern float g_sheep_board_velocity_length __attribute__((sda));
 extern char g_camera_l00_position[];
 
-extern float ApproachValue(float *, float, float);
-extern int PlayMobySound(int, int, char *);
-extern int fast_dec_word_timer(void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void *moby_get_hit(void *, s32, s32);
-extern int math_random_int_below(int);
-extern void vec_scale_to_length(void *, void *, float);
 extern void part_spawn_goal_score(char *, void *);
 extern void func_002A05A8(char *);
 extern void func_002A0F48(char *);
-extern s32 math_lerp_int(s32, s32, f32);
 extern char *hoverbomb_create_projectile(char *, void *, void *);
 
 /* Runs the board of 24 sheep: sways the grid, lifts hit sheep up and, when some are still standing, launches a Hoverbomb Projectile. */

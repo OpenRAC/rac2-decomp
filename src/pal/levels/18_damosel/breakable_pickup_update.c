@@ -1,19 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/breakable_pickup.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
-extern float math_random_float_range(float, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,int,int,int,int,int,unsigned char,int);
 extern void *SpawnExplosion_pal(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
-extern void DeleteMoby(void *);
 extern int g_pickup_piece_lifetime __attribute__((sda));
 extern int g_pickup_piece_spread_range __attribute__((sda));
 extern int g_pickup_piece_speed_range __attribute__((sda));
@@ -24,7 +18,7 @@ extern struct { char pad[0xA0]; unsigned char bits; } g_game_flag_table;
 /* Breakable pickup: when its effect slot is hit, breaks into pieces and explodes, remembering the pickup in the game flags (PAL: 50 Hz speeds). */
 void breakable_pickup_update_pal(Moby *moby) {
     BreakablePickupVars *vars=moby->pvars;
-    u8 *hit;
+    Moby *hit;
     float lower[4] __attribute__((aligned(16))), upper[4] __attribute__((aligned(16)));
     float spread[4] __attribute__((aligned(16)));
     switch(moby->state) {
@@ -35,8 +29,8 @@ void breakable_pickup_update_pal(Moby *moby) {
             *(VecQuad *)spread=0;
             spread[0]=3.0f;
             spread[1]=3.0f;
-            *(float *)(hit+0x18)=1.0f;
-            FastVecScale(lower,hit+0x10,math_random_float_range(6.0f,8.0f));
+            hit->position[2]=1.0f;
+            FastVecScale(lower,hit->position,math_random_float_range(6.0f,8.0f));
             qcopy(upper,lower);
             FastVecSub(lower,lower,spread);
             FastVecAdd(upper,upper,spread);

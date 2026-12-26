@@ -4,6 +4,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/collision.h"
 
 #ifndef RAC2_T_VEC16_FC936841D
 #define RAC2_T_VEC16_FC936841D
@@ -43,21 +47,12 @@ typedef struct {
     Vec4 normal;
 } ProjectileCollision;
 
-extern float math_random_angle(void);
-extern float math_random_signed_float_range(float, float);
-extern void vec_scale_to_length(void *, void *, float);
 extern void func_002A0F48(void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern void reflect_vector(void *, void *, void *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float,
                           float, int, float, int, int, int, int, int);
 extern void projectile_damage_nearby_on_hit_pal(void *, void *, void *, int);
-extern void DeleteMoby(void *);
 extern int part_alloc_effect_slot(void *, void *, float, float, float);
-extern void gravity_get_up_direction(void *, void *, int);
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
 extern ProjectileCollision ref_L00_003A98E8_0;
 extern int ref_L00_003A98E8_1 MACRO_ADDR;
 
@@ -75,7 +70,7 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
     ProjectilePoint forward;
     ProjectilePoint projected;
     Moby *moby = CreateMoby(0x5D8);
-    char *hit;
+    Moby *hit;
     ProjectileVars *vars;
     float along;
 
@@ -116,7 +111,7 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
         if (CollLine(near, position, 0, g_hero.moby, 0)) {
             hit = ref_L00_003A98E8_0.moby;
             if (hit == 0
-                || (*(short *)(hit + 0xAA) != 0xC87 && *(short *)(hit + 0xAA) != 0xECC)) {
+                || (hit->oclass != 0xC87 && hit->oclass != 0xECC)) {
                 qcopy(moby->position, &ref_L00_003A98E8_0.point);
                 reflect_vector(step, from, &ref_L00_003A98E8_0.normal);
                 vec_scale_to_length(step, step, 0.040000003f);
@@ -161,19 +156,13 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
 /* Per-row lists of linked mobys (eight entries and a null terminator), filled by func_L00_003ADEA0. */
 /* The quad's four (u, v) pairs. With sda cc1 costs each address as one instruction, so the u and v
    streams keep separate bases (the assembler still expands each to lui/addiu at -G0). */
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 /* Draws an effect quad (texture 14) from this moby to every active moby of its class linked in its row. */
 /* func_L00_003ADEA0 is defined in L00_003A8E28-g8.c. */
 
 typedef float ArcVector[4] __attribute__((aligned(16)));
 extern int g_game_l00_mode MACRO_ADDR;
 extern CollisionHit g_collision_result;
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
 
 /* Steps a thrown object's arc until it lands and records the impact point;
    RAC1's predict_mine_impact (overlays/shared/bolts_and_wrench.c) is the same routine. */

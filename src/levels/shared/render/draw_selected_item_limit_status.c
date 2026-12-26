@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/save.h"
 
 /* The model ends in a variable-length table of 16-byte records. */
 typedef struct {
@@ -15,11 +16,6 @@ extern int g_menu_title_x __attribute__((sda));
 
 extern int g_menu_title_y;
 
-extern int save_count_items_above_baseline(void);
-
-extern char *GetLocalizedString(int);
-
-extern int text_draw_centered_medium(int, int, long, unsigned char *, int);
 
 /* Shows one of two messages depending on whether the player has reached the limit for the selected item. */
 void DrawSelectedItemLimitStatus(void)

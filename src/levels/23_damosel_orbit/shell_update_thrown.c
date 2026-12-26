@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/weapon_row.h"
@@ -6,6 +5,12 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShellVars {
@@ -23,11 +28,6 @@ extern int *g_path_piece_table __attribute__((sda));
 
 extern int *g_path_lists[];
 
-extern void FastVecSub(void *, void *, void *);
-
-extern void vec_scale_to_length(void *, void *, float);
-
-extern float fast_vec_dist(void *, void *);
 
 extern void path_push_piece_history(Moby *arg0, int arg1);
 
@@ -47,31 +47,10 @@ extern int g_shell_model_pointer __attribute__((sda));
 
 extern Collision g_last_ray_hit;
 
-extern WeaponRow g_item_l23_material_table[];
+extern WeaponRow g_weapon_l23_table[];
 
 extern int CollLine(void *, void *, int, void *, void *);
 
-extern int fast_dec_word_timer(char *);
-
-extern void FastVecAdd(char *, char *, char *);
-
-extern void FastVecScale(void *, void *, float);
-
-extern void vec_scale_to_length(void *, void *, float);
-
-extern void vec_set_length_xy(void *, void *, float);
-
-extern void reflect_vector(void *, void *, void *);
-
-extern void gravity_get_up_direction(void *, void *, int);
-
-extern void table_clear_entry_flag(int);
-
-extern void part_spawn_big_explosion(void *, void *, void *);
-
-extern void part_l00_spawn_impact_burst(void *, void *, void *);
-
-extern void part_spawn_random_bubble(void *);
 
 /* Moves a thrown shell one step, checks what it hits, and on impact makes it bounce or burst. */
 void shell_update_thrown(Moby *shell) {
@@ -81,7 +60,7 @@ void shell_update_thrown(Moby *shell) {
     } frame;
     ShellVars *pvars = shell->pvars;
     char *position = shell->position;
-    char *hit;
+    Moby *hit;
     Collision *collision;
 
     frame.velocity.q = 0;
@@ -100,7 +79,7 @@ void shell_update_thrown(Moby *shell) {
     if (pvars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_item_l23_material_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_weapon_l23_table[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, pvars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -114,11 +93,11 @@ void shell_update_thrown(Moby *shell) {
         hit = collision->hit;
         if (hit) {
             Collision *reread;
-            char *model;
-            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || pvars->timer < 0x122) {
+            Moby *model;
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || pvars->timer < 0x122) {
                 reread = &g_last_ray_hit;
                 model = reread->hit;
-                if (*(int *)(model + 0x64) != g_shell_model_pointer || *(short *)(model + 0xAA) == 0x336) {
+                if (((int)model->update) != g_shell_model_pointer || model->oclass == 0x336) {
                     shell->command = 1;
                     {
                         void *source = &reread->point;
@@ -145,7 +124,7 @@ void shell_update_thrown(Moby *shell) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, pvars);
     }
     if (shell->command) {
-        table_clear_entry_flag(pvars->unk_1C);
+        effect_slot_free(pvars->unk_1C);
         if (pvars->unk_14 < 20)
             part_spawn_big_explosion(shell, &frame.velocity, &frame.normal);
         else
@@ -332,15 +311,9 @@ extern int path_get_piece_end(int arg0, int index, char *arg);
 
 extern void path_push_piece_history(Moby *arg0, int arg1);
 
-extern int math_random_int_below(int);
 
 extern int mothership_is_single_rejected_bit(long long);
 
-extern float fast_vec_dist(void *, void *);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern float FastVecDot(void *, void *);
 
 /* Chooses the next path piece among the set bits of mask: at random (mode 0), with its exit
    nearest the point at pvars+0x320 (mode 1), with its exit most toward the hero (mode 3) or most

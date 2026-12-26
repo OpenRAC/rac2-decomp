@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern s32 func_00342228(u8 *a0, s32 a1);
 extern f32 func_0030FE40(f32 x, f32 y);
@@ -46,9 +48,6 @@ typedef struct {
     u8 *owner;
     u8 pad14C[0x150 - 0x14C];
 } L04_5EE8Bolt;
-extern void FastVecAdd(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void matrix_from_basis_rows(void *, void *);
 
 /* Starts a trail: takes the first free entry of the trail pool and fills it from the owner and the given points (PAL). */
 void racer_start_trail_pal(u8 *owner, f32 *pos, f32 *to, f32 *from)
@@ -81,12 +80,8 @@ void racer_start_trail_pal(u8 *owner, f32 *pos, f32 *to, f32 *from)
 }
 
 
-
-
-
 /* func_PAL_L04_0041B5C0 lives in L04_0041B5C0-box.c. */
 
 /* func_PAL_L04_0041B850 lives in L04_0041B850-cc.c. */
-
 
 

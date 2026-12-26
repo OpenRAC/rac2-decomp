@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/moby.h"
 
 /* func_PAL_L13_003F0F10, the PAL copy of func_L13_003ECD48: the same C with the callees are PAL's
    func_PAL_002B1A50 and func_PAL_L00_003FB330. */
@@ -13,11 +16,7 @@ typedef struct {
 
 
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
-extern int PlayMobySound(int, int, char *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void DeleteMoby(void *);
 
 typedef struct {
     unsigned char pad0[0x20];

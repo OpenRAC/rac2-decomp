@@ -1,49 +1,37 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/audio.h"
+#include "game/text.h"
+#include "game/math.h"
 /* func_US2_L10_00425CD8 and func_US2_L10_00425F48, the v2.00 copies of func_L10_00424028 and
  * func_L10_00424290: the same C, plus destroying the two path markers func_US2_L10_00426260 may
  * have left behind (as func_US2_L10_00426130 does). func_US2_L10_00425CD8 also drops the
  * D_L10_001B1390 / func_L10_00425888 / func_0029B3E0 block and calls func_002AD7B8 first.
  * Their own unit for -G8. */
-#include "common.h"
 #include "pvars/hrugis_finish_mission_reward.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 extern int g_mission_progress_flag __attribute__((section(".data")));
 extern int g_mission_initialized __attribute__((sda));
-extern void music_Unpause(void);
-extern void entry_init_all_registered(void);
-extern void hero_set_state_value_a(int);
-extern void *level_get_object_list(void);
-extern int level_get_saved_value(void);
 extern void cloud_destroy_leftover_objects(void);
 extern void cloud_spawn_objects(int, int);
-extern void hero_set_state_value_c(int);
 extern int g_hud_blink_timer_first __attribute__((sda));
 extern int g_hud_blink_timer_second __attribute__((sda));
 extern int g_no_first_completion_flag __attribute__((sda));
 extern int g_state_frame_count __attribute__((sda));
 extern char *g_moby_base_table;
 extern void *CreateEnergyStrip(void *, void *, int, int, int, int, int, int, float, float, float, float);
-extern int fast_dec_word_timer(void *);
-extern void moby_set_flag_bit(void *, int);
-extern void moby_mark_flag_and_append_to_list(int);
 
 typedef struct { int idx; u8 pad[0x28]; int f2C; } G221CD0;
 extern G221CD0 g_mission_state;
 extern u8 *g_spot_record_table;
-extern void entry_spawn_list_objects_with_flag(void *, int);
-extern void moby_scatter_group_on_radius(void *, void *, f32);
-extern void moby_set_group_random_push(void *, void *, f32);
 extern void hrugis_set_group_states(void *);
-extern void *level_find_object_by_class_id(int);
-extern int group_count_alive(void *);
 extern void hrugis_finish_mission_reward_us2(void *, int);
-extern int list_count_ready_objects(void *);
-extern void FadeToBlack(int);
 extern void hrugis_reset_mission_state(void *);
 extern void *g_gate_first __attribute__((sda)), *g_gate_second __attribute__((sda));
-extern void DeleteMoby(void *);
 
 void mission_first_update_us2(Moby *object)
 {

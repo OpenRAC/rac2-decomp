@@ -1,14 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
-extern int FloatToInt(float);
 extern unsigned char *g_burst_particle_color_table;
-extern float math_random_float_range(float f12, float f13);
 typedef struct { unsigned char b0, b1, b2, b3; int color; unsigned char seed, alpha; unsigned short size; float life; union { VecQuad q; float f[4]; } position; float payload[8]; } Particle;
 extern Particle *part_alloc(int kind);
-extern float math_random_float_range(float low, float high);
-extern int FloatToInt(float value);
 extern unsigned char *g_burst_particle_color_table;
 
 /* Spawns the burst particle of the given kind at position, carrying the velocity and the size scale in its payload. */

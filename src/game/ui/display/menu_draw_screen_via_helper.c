@@ -2,12 +2,13 @@
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/hero.h"
-
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
 
 
 extern void SetupGifPaging(long);
 
-extern void DoGifPaging(void);
 
 extern void resident_item_screen_draw(void);
 
@@ -49,11 +50,6 @@ extern int g_menu_input_flags;
 
 extern int g_menu_toggle_option __attribute__((sda));
 
-
-
-extern int snd_play_from_global_bank(int, unsigned int, void *);
-
-extern void vec_scale_to_length(void *, void *, float);
 
 extern int g_menu_input_flags;
 
@@ -189,8 +185,6 @@ int skill_points_page_enter(void) {
 /* func_002D0568 is built from 002D0568-rc2.c. */
 
 
-
-
 /* func_002D0B98 is built from 002D0B98-g8.c. */
 
 
@@ -243,12 +237,10 @@ int short_cuts_page_enter(void)
 /* func_002D1CB0 is built from 002CD8C0-g8.c for small-data accesses. */
 
 
-
 /* Menu callback that does nothing. */
 int clanks_day_page_enter(void) {
     return 0;
 }
-
 
 
 /* Sets the menu scroll timer back to its start value. */
@@ -256,8 +248,6 @@ int paintings_page_enter(void) {
     if (g_ui[0] != 0) g_menu_scroll_timer = -300;
     return 0;
 }
-
-
 
 
 /* Menu callback that does nothing. */

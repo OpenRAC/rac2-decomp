@@ -1,17 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 
 /* Incomplete sda arrays at -G0: the status table's address is rebuilt on each pass. */
 extern float g_beam_phases[] __attribute__((sda));
 extern int g_beam_slot_key[] __attribute__((sda));
 extern int g_beam_slot_state[] __attribute__((sda));
 extern char g_slot_pane_points[];
-extern void VU1_addGSregister(int, u64);
-extern int level_is_resident_flag_clear(void);
 extern void DrawGlowBillboardPair(int, int);
 extern void DrawRibbonStrips(int, int, void *, int, int, int, int);
-extern int math_random_int_range(int, int);
-extern void gfx_append_vectors_to_packet(int, int, u64, int, u64);
 
 /* The spawner's per-frame draw callback: each live slot past state 1 scrolls its phase
    (wrapping at -8) and has its two 0x140-byte strips drawn. */

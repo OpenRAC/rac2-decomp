@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 typedef struct {
     float vel[4];
@@ -11,12 +12,8 @@ typedef struct {
     char pad20[8];
     int index;
 } CloudWork;
-extern int math_random_int_below(int);
 extern Moby *CreateMoby(int);
-extern void set_moby_color(Moby *, int, int, int);
 extern char g_cloud_start_points[];
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
 extern Moby *g_cloud_boss_actor __attribute__((sda));
 extern Moby *g_cloud_object_list;
 

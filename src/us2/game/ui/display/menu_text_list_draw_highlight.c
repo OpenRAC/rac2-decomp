@@ -1,14 +1,13 @@
 #include "common.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/text.h"
 
 typedef struct { short fields[12]; } MenuTextRectangle;
 extern char *g_active_menu_object;
 extern char g_font_glyphs_small[], g_font_glyphs_large[], g_font_glyphs_medium[];
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR, g_language MACRO_ADDR;
-extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void SetupGifPaging(int);
-extern void *memset(void *, int, int);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern char *GetLocalizedString(int);
 extern void gfx_disable_screen_flag(void), gfx_enable_screen_flag(void), DoGifPaging(void);
 extern void FontPrintWindow(short *, unsigned long, int, int, unsigned long, char *);
 extern void DrawMenuCheckBox(int, int, int);

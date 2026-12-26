@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 extern u8 *g_group_l06_id_lists[];
 extern unsigned char *D_L06_001B281C_base[3] __asm__("D_L06_001B281C") __attribute__((sda));
@@ -21,11 +23,6 @@ typedef struct {
 } L06ColorPair;
 extern void marker_draw_group(Moby *);
 extern L06ColorPair g_marker_color_pairs[];
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern int FastTweenColor(int, int, float);
-extern void moby_transform_joint_point(void *moby, int joint, void *out);
-extern void gfx_add_draw_callback_first(void *, void *);
 
 /* Advances the owner's pulse (the angle, then the blend it gives), tints the owner with the
    colour pair and, when its stamp is not the current one, refreshes every live class-0xDB0

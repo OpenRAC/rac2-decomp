@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/pad.h"
+#include "game/audio.h"
+#include "game/text.h"
+#include "game/ui.h"
 
 typedef struct {
     char pad00[0x28];
@@ -11,15 +14,11 @@ typedef struct {
     struct { int price; int value; int third; } cells[0];  
 } PurchaseModel;
 extern PurchaseModel g_purchase_menu_model;
-extern PadState g_pad_state;
 extern int g_player_bolts;
 extern unsigned int g_previous_pad_pressed __attribute__((sda));
 extern int g_shop_purchase_state __attribute__((sda));
 extern int g_shop_flag __attribute__((sda));
 extern int g_shop_selected_value __attribute__((sda));
-extern int PlayMobySound(int, int, char *);
-extern char *GetLocalizedString(int);
-extern void shop_set_message_text(void *);
 extern void shop_close_sub_menu_pal(void);
 extern void PrepareVendorSelectionPreview_pal(void);
 

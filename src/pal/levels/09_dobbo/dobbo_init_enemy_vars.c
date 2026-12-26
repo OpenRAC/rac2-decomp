@@ -1,14 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/math.h"
+
 #include "pvars/patrol_drone.h"
 #include "structs/moby.h"
 
-extern float coll_probe_ground_height_below(void *, int, float);
 extern float math_random_signed_float_range(float, float);
 extern int FloatToInt(float);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern float g_dobbo_height_base_offset __attribute__((sda));
 extern char *g_path_l09_table[];
@@ -162,11 +162,8 @@ extern s32 g_dobbo_shot_cooldown __attribute__((sda));
 extern s32 g_dobbo_burst_count __attribute__((sda));
 extern s32 g_dobbo_shot_delay __attribute__((sda));
 extern float vec_distance_xy(char *moby, char *a1);
-extern void moby_transform_joint_point(char *moby, s32 a1, void *a2);
 extern void FastVecSub(float *moby, char *a1, float *a2);
 extern char *projectile_l09_spawn(float *moby, char *a1, float *a2, s32 a3, s32 t0, float f12, float f13, float f14, float f15);
-extern s32 PlayMobySound(s32 moby, s32 a1, char *a2);
-extern s32 fast_dec_byte_timer(char *moby);
 
 /* Shoots at the hero when he is close: picks a muzzle, fires a shot, plays a sound and then waits to reload (PAL: 50 Hz timings). */
 void dobbo_fire_shots_at_hero_pal(Moby *moby) {

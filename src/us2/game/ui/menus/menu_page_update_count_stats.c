@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 
 extern unsigned int g_menu_input_flags;
 extern unsigned int g_frame_counter __attribute__((sda));
@@ -51,7 +51,6 @@ finish:
 }
 
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
 void SetupGifPaging(long);
 void DoGifPaging(void);
 void resident_camera_screen_draw(void);

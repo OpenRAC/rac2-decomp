@@ -4,6 +4,12 @@
 #include "pvars/trigger2647.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/render.h"
+#include "game/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct WidgetVars {
@@ -109,10 +115,6 @@ extern char *D_L02_001B359C_gp;
 extern unsigned short *g_entity_group_lists[];
 
 
-extern char *moby_get_private_value_2(char *);
-
-extern void mat_combine_and_store(void *, void *, void *, void *);
-
 /* For every entity of the object's group, copies the word at +0x10 of its +0x24 record into
    its word at +0x98. */
 void group_reset_moby_hit_points(Moby *moby) {
@@ -163,9 +165,9 @@ int group_update_effect_mobys(Moby *moby, void *effectArg) {
                 if (heroBlock->grounded_frames != 0)
                     result = 1;
             }
-            effect = (void *)moby_get_private_value_2(entity);
+            effect = (void *)moby_get_ride(entity);
             if (effect != 0)
-                mat_combine_and_store(effect, effectArg, moby->rot, moby->rot);
+                moby_ride_from_poses(effect, effectArg, moby->rot, moby->rot);
         }
     }
     return result;
@@ -185,9 +187,6 @@ extern char g_str_slot_mode[];
 
 extern void STUB_printf(const char *, ...);
 
-extern int math_random_int_below(int);
-
-extern int math_random_int_range(int, int);
 
 /* Rolls the state's mode (+0x5C) against the six weights, turns mode 4 into 1 when the two
    reference words agree and mode 5 into 1 while the counter at D_001395B8[0x8F] is under 4,
@@ -236,9 +235,7 @@ void slot_machine_roll_result(Moby *moby) {
 }
 
 extern unsigned char g_barlow_hint_inside_flag;
-extern int IsPointInCuboid(void *, int);
 extern void hero_trigger_spawn_effect(void);
-extern void moby_set_state(char *, int, int);
 
 /* Per-frame update for moby class 2647. It sets itself up once, then keeps checking the hero for a special trigger. */
 void trigger_l02_update(Moby *moby) {
@@ -253,7 +250,7 @@ void trigger_l02_update(Moby *moby) {
         break;
     case 1:
         hero_trigger_spawn_effect();
-        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index))
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index))
             g_hero.ledge_camera_timer = 5;
         break;
     }
@@ -278,17 +275,9 @@ extern float g_piece_explode_param_b __attribute__((sda));
 
 extern float g_piece_explode_param_a __attribute__((sda));
 
-extern void moby_set_state();
-
-extern void *moby_get_hit(void *, int, int);
-
-extern void gfx_add_draw_callback_first(void *, void *);
 
 extern void DrawRotatingObjectGroupEffects();
 
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int, int, int, int);
-
-extern void part_spawn_scaled_bolts(void *, int, float);
 
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
@@ -335,15 +324,6 @@ void effect_l02_spawner_update(Moby *moby) {
     }
 }
 
-extern int math_is_below_plane_within_depth(float);
-
-extern float FastCos(float);
-
-extern float FastSin(float);
-
-extern float coll_probe_ground_height_below(void *, int, float);
-
-extern float math_random_float_range(float, float);
 
 extern void *part_spawn_puff(void *, int, float, float);
 

@@ -1,14 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+
 #include "pvars/extermibot.h"
 #include "structs/moby.h"
-extern float FastDiffRots(float, float);
 extern int moby_step_at_own_position_factor_pal(u8 *, float);
 extern int moby_step_at_own_position_pal(u8 *);
 extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
-extern int ComputeRegionRouteHeading(void *, void *, void *, void *, int, void *, void *,
-                              float, float);
 extern int moby_step_controller_pal(u8 *, void *, float);
 extern int moby_turn_toward_target_and_step_pal(u8 *, void *, float);
 

@@ -1,7 +1,5 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/vector.h"
-
 
 extern int g_current_map_index MACRO_ADDR;
 

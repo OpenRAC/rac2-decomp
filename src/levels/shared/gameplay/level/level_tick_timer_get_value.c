@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern int g_hero_l01_control_mode;
 extern char g_hud_overlay_timer __attribute__((sda));
@@ -32,9 +31,6 @@ int level_get_table_entry_short(int index)
 
 /* func_L01_002F1F70 is defined in L01_002A7248.c (this unit has no $gp access for it). */
 
-typedef unsigned char u8;
-typedef signed short s16;
-typedef float f32;
 
 extern u8 g_hero_l01_state_block[];
 

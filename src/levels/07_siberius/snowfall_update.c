@@ -1,9 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
-
 
 /* Mixed address forms are deliberate: retail loads these with lui+lw (MACRO_ADDR),
  * a split %sideMax/%sideMin pair (nosda) or $gp (sda/SDATA). */
@@ -19,16 +22,6 @@ extern float g_hero_l07_state_block[]; /* hero */
 extern Vec4f g_snow_velocity_vec MACRO_ADDR;
 
 extern void part_scatter_around_camera(void *);
-extern void moby_set_state(void *, int, int);
-extern void math_random_planar_offset(void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecLength(void *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int flag_set_first_pending(void *);
-extern int coll_point_inside_region(void *, int);
 extern char *part_spawn_snow(void *, void *, int, int);
 
 

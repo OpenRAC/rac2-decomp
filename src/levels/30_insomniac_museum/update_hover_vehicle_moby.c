@@ -1,9 +1,15 @@
-#include "names.h"
+#include "common.h"
+#include "structs/impact.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
 /* func_L30_003B3F70 updates a rideable hover moby: the prompt and boarding, turning, leaning,
  * thrust, ground height and collision, then the bobbing that runs in every state.
  * It needs -G8 for its small data, -ffast-math for min.s, and -g for the line label before
  * the first div.s, whose nop pair therefore depends on which statements share a source line. */
-#include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -43,40 +49,12 @@ extern float g_vehicle_pickup_distance __attribute__((sda));
 extern float g_vehicle_reverse_scale __attribute__((sda));
 extern int g_vehicle_idle_anim __attribute__((sda));
 extern int g_vehicle_current_anim __attribute__((sda));
-extern char * moby_get_hit(void *,int,int);
 extern float func_002A0558(void *,void *);
-extern int TryClaimNotice(int,int,int);
-extern s32 hero_l00_set_move_state(int,int);
-extern void set_hero_animation(int,int,float);
-extern float FastVecLength(void *);
-extern float FastAddRotations(float,float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float math_fabs(float);
-extern float IntegerPower(int,float);
-extern void FastVecAdd(void *,void *,void *);
-extern float coll_probe_ground_height_below(void *,int,float);
-extern float fast_subtract_rotations(float,float);
-extern void FastVecScale(void *,void *,float);
 extern void part_spawn_spark_effect(void *,void *,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecCross(void *,void *,void *);
-extern void mat_get_euler_angles(void *,void *);
-extern void matrix_from_basis_rows(void *,void *);
-extern void transform_vector(void *,void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void make_hit_descriptor(void *,void *,int,void *,float);
 extern void moby_transform_joint_to_world(void *,int,void *);
-extern void FastVecSub(void *,void *,void *);
-extern int coll_test_point(void *,int,void *,float);
-extern float FastVecDot(void *,void *);
 extern int coll_process_hit(void *,int,void *,void *,float);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern void DeleteMoby(void *);
-extern void moby_scale_owner_words_by_angles(void *,void *,void *,float,float,float);
 extern void gfx_add_draw_callback_first(void (*)(char *),void *);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(void *);
 extern void hover_read_inputs_basic(float *,float *,float *,float *);
 extern void hud_draw_vehicle_gauges(char *);
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 vector, point, normal; } Collision;
@@ -113,12 +91,12 @@ void UpdateHoverVehicleMoby(HoverMoby *moby) {
     struct { float x,y,z,w; int active; } input;
     float turn_speed_cap, speed, max_speed, steer_sign, thrust, ground_height, hover_z;
     HoverState *hover=moby->data;
-    char *hit_slot;
+    Impact *hit_slot;
     if (moby->state) {
         moby->position.f[2]=hover->baseHeight;
         hit_slot=moby_get_hit(moby,0x30001,0);
-        if (hit_slot && *(char **)((u8 *)hit_slot + 0x20) && *(short *)(*(char **)((u8 *)hit_slot + 0x20)+0xAA)!=0x853 /* moby class 2131 */) {
-            hover->health-=*(float *)((u8 *)hit_slot + 0x2c);
+        if (hit_slot && hit_slot->source && *(short *)(*(char **)((u8 *)hit_slot + 0x20)+0xAA)!=0x853 /* moby class 2131 */) {
+            hover->health-=hit_slot->damage;
             if(hover->health<=0) moby->state=5;
         }
         moby->damageFlag=255;
@@ -274,12 +252,12 @@ physics:
     hover->phase=FastAddRotations(hover->phase,g_vehicle_bob_speed*0.0002908882452175021f);
     hover->bob=FastSin(hover->phase)*g_vehicle_l30_bob_amplitude;
     moby->position.f[2]+=hover->bob;
-    moby_scale_owner_words_by_angles(moby,&hover->tiltX,&hover->tiltY,g_vehicle_tilt_x_degrees*0.01745329424738884f,g_vehicle_tilt_y_rate*0.0002908882452175021f,g_vehicle_tilt_z_rate*0.0002908882452175021f);
+    moby_wobble(moby,&hover->tiltX,&hover->tiltY,g_vehicle_tilt_x_degrees*0.01745329424738884f,g_vehicle_tilt_y_rate*0.0002908882452175021f,g_vehicle_tilt_z_rate*0.0002908882452175021f);
     moby->rotation.f[2]=hover->heading;
     moby->rotation.f[0]=FastAddRotations(moby->rotation.f[0],hover->lean);
     moby->rotation.f[1]=FastAddRotations(moby->rotation.f[1],hover->pitch);
     if(moby->state==3) {
-        moby_transform_joint_to_world(moby,1,(Vec4 *)&g_hero.motion);
+        moby_transform_joint_to_world(moby,1,(Vec4 *)g_hero.motion.pos);
         qcopy_nc((Vec4 *)g_hero.motion.rot,&moby->rotation);
         gfx_add_draw_callback_first(hud_draw_vehicle_gauges,moby);
     }

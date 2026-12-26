@@ -1,10 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
 
-
-extern void gfx_append_draw_list_buffer_tag(int);
 extern int g_render_layer_flags __attribute__((sda));
-extern void RenderFrame(void);
 
 void gfx_render_frame_all_layers_pal(void) {
     extern void gfx_append_draw_list_buffer_tag(int);

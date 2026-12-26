@@ -1,10 +1,9 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "structs/particles/fading_effect.h"
 #include "vector_math.h"
+#include "game/math.h"
 
-extern void vec_pack_to_word(float *vector, s32 *out);
-extern void vec_unpack_from_word(void *out, void *packed);
 extern u8 *g_particle_texture_table[];
 extern u8 *g_part_tex_trail;
 

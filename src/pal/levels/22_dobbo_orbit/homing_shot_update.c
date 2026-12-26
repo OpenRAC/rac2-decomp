@@ -1,13 +1,17 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "pvars/dobbo_orbit_homing_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
 
-extern int PlayMobySound(int, int, u8 *);
-extern void DeleteMoby(u8 *object);
 extern float g_homing_shot_turn_a __attribute__((sda));
 extern float g_homing_shot_turn_b __attribute__((sda));
 extern float g_homing_shot_limit_a __attribute__((sda));
@@ -27,28 +31,11 @@ typedef struct {
     float f1C;
     s32 f20;
 } L22Rec;
-extern void gravity_get_up_direction(void *, void *, s32);
-extern float ApproachValue(float *, float, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecLength(void *);
-extern float square_root(float);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float math_random_float_range(float, float);
-extern s32 math_random_int_below(s32);
-extern void vec_random_direction(void *, float, float);
 extern s32 CollLine(void *, void *, s32, s32, void *);
-extern s32 fast_dec_word_timer(void *);
 extern void SpawnExplosionEffects_pal(u8 *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                           float, float, float, float, float, float, float);
 extern int coll_process_hit(void *, s32, s32, void *, float);
 extern void vec_turn_toward_target(void *, void *, void *, void *, void *, void *, float, float, float, float);
-extern void *part_spawn_gravity_fade(void *, void *, s32, s32, s32, s32, s32, float, float, float, s32);
 
 /* Updates a homing shot: speeds up, steers toward its target, trails particles and explodes on a hit or when its timer ends. (PAL) */
 void homing_l22_shot_update_pal(Moby *moby) {
@@ -63,7 +50,7 @@ void homing_l22_shot_update_pal(Moby *moby) {
     L22Rec rec;
     DobboOrbitHomingShotVars *vars;
     u8 *hit;
-    u8 *hit_moby;
+    Moby *hit_moby;
     float length;
     float size_rand;
     s32 color_rand;
@@ -141,7 +128,7 @@ void homing_l22_shot_update_pal(Moby *moby) {
         flag = 0;
         hit_moby = (u8 *)g_collision_l22_result.moby;
         if (hit_moby != 0) {
-            hit_class = *(u16 *)(hit_moby + 0xAA);
+            hit_class = hit_moby->oclass;
             if (hit_class == 0xF7E || hit_class == MOBY_CLASS_MOTHERSHIP_BOSS_PART || (s16)hit_class == 0x120F) {
                 PlayMobySound(2, 0, moby);
                 flag = 1;

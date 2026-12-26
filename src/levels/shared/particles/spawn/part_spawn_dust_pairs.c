@@ -1,5 +1,5 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 
 /* KEPT: not from vector_math.h, because the angle comes first here: retail works it out before the other arguments. */
 extern void math_apply_axis_rotation_to_quat(float angle, void *out, void *vector, void *axis);

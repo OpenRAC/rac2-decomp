@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 typedef struct {
     u8 pad000[0x264];
@@ -8,14 +9,7 @@ typedef struct {
     u8 pad268[0x334 - 0x268];
     float f334;
 } ResidentState_A220;
-extern void vec_build_spherical_offset(char *, float, float, float);
 extern int g_current_map_index __attribute__((sda));
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern int FloatToInt(float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern char *part_spawn_scaling(void *, void *, unsigned, int, int, int, int, int);
 
 /* Emit ten particles radially around the hero, using the saved height outside level 6. */
 void part_emit_hero_radial_particles_pal(void)

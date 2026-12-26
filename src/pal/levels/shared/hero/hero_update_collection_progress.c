@@ -1,4 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "game/ui.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 /* func_PAL_L00_002D6408: the PAL copy of func_L00_002D5EB8 (src/levels/shared/hero/update_hero_held_object.c).
  * The same C with the 50 Hz duration 0x12C (300 frames) where v1.01 passes 0x168 (360), and
  * the callees that are the release's own functions:
@@ -6,15 +9,12 @@
  * func_L00_0030C7F8 is func_PAL_L00_0030E648,
  * func_002B0A18 is func_PAL_002B1588.
  */
-#include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
-
 
 extern int g_frame_l00_counter[] __attribute__((sda));
 extern unsigned char g_player_stats[] __attribute__((sda));
 extern unsigned char g_collection_progress_flags[] MACRO_ADDR;
-extern u8 g_item_slot_to_record[];
 extern int g_collection_progress_flag;
 extern unsigned short g_subtitle_history __attribute__((section(".data")));
 extern int g_help_entry_state[];
@@ -34,14 +34,10 @@ typedef struct {
     char pad70[0x70];
 } Entry1269;
 
-extern WeaponRow g_weapon_l00_table[];
 extern int math_sum_table_entries_under_limit(int *, int *, int *);
-extern void hud_queue_hint_message(int, int);
 extern void effect_controller_spawn(void);
 extern void module_l00_call_handler_with_arg_4_pal(int);
 extern void value_set_entry_by_index_pal(int, int);
-extern int snd_play_from_global_bank(int, int, void *);
-extern int flag_is_byte_set(void);
 extern int menu_count_chain_entries_after_head(int);
 extern void gfx_set_screen_pair_run_effect(int, int);
 extern void menu_advance_chain_entry(int);

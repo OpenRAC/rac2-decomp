@@ -1,18 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "pvars/part_l16_spawn_explosion_burst.h"
 #include "structs/moby.h"
 extern char g_camera_l05_position[];
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecCross(void *, void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern float fast_vec_dist(void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastArcSin(float);
 extern void part_spawn_large_explosion_pal(void *, void *);
-extern void FastVecSub(float *, void *, float *);
-extern void vec_scale_to_length(float *, float *, float);
 
 /* Creates a camera-facing burst, sets its lifetime and colors, and shakes
    the camera when a visible burst is nearby. */

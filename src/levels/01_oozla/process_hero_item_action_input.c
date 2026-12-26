@@ -1,10 +1,16 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/camera.h"
 
 /* A measured resident view, not a claim about the full allocation size. */
 typedef struct ActionView {
@@ -82,27 +88,13 @@ typedef struct InputView {
     ButtonPair buttons;
 } InputView;
 extern InputView g_pad_state;
-extern u8 g_item_slot_to_record[];
 extern unsigned char g_action_flag;
 /* Four per-slot item ids (also read in src/game/particles/part_update_falling_drift.c); 0x001A739C is element 1. */
 extern int g_menu_choice_table[] __attribute__((sda));
 extern int g_hero_action_timer __attribute__((sda));
 extern char g_hero_anim_timing_table[][44];
-extern WeaponRow g_action_table[];
-extern unsigned int PadPressedWithin(unsigned int, int, int *);
-extern int moby_is_class_71(unsigned char *);
-extern void hero_setup_attached_object_transform(void);
-extern int SetHeroMoveState(long, int);
-extern int get_ammo(int);
-extern int snd_play_from_class_bank(int, int, char *, int);
-extern int PlayMobySound(int, int, char *);
-extern char *SelectBestEligibleTarget(char *, int, int, float, float, float, float);
+extern WeaponRow g_weapon_l01_table[];
 extern int CollLine(void *, void *, int, char *, void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern int FloatToInt(float);
-extern int fast_dec_word_timer(int *);
-extern void start_equipped_item_animation(void);
 
 /* Field views retain the measured resident layout without asserting its extent. */
 
@@ -218,7 +210,7 @@ clearPending:
         }
         if (g_pad_state.buttons.word.pressed & 0x20)
             snd_play_from_class_bank(0, 0, g_hero.moby,
-                         (&g_action_table[g_item_slot_to_record[request]])->moby_class[0]);
+                         (&g_weapon_l01_table[g_item_slot_to_record[request]])->moby_class[0]);
         break;
 
     case 46: {

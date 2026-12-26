@@ -1,13 +1,11 @@
 #include "common.h"
 #include "pvars/rise_slam.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
-extern float math_random_float_range(float, float);
 extern u8 g_particle_effect_template[] MACRO_ADDR;
 extern void moby_pick_random_point_around(void *, void *);
-extern int math_random_int_range(int, int);
-extern int FastTweenColor(int, int, float);
-extern char *part_spawn_size_changing(void *, void *, int, int, int, int, int, float, float, float, int);
 
 /* Makes puffs of dust around the object as its dust counter fills up. */
 void part_spawn_dust_puffs(Moby *moby)

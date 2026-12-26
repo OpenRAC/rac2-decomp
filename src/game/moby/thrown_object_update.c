@@ -2,6 +2,11 @@
 #include "structs/ui.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/animation.h"
+#include "game/audio.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ThrownObject2Vars {
@@ -31,32 +36,21 @@ extern char g_coll_hit_normal[], g_collision_hit[];
 extern float g_random_angle_pairs[][2];
 extern void gravity_get_dir_at_object(char *, char *, int);
 extern void moby_get_facing_direction(char *, char *);
-extern void FastVecScale(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
 extern int CollLine(char *, char *, int, char *, int);
-extern int GetCollHitMaterial(void);
-extern int ForceClaimNotice(int, int, int);
 extern float math_random_angle(void), math_random_signed_float_range(float, float);
 extern void level_store_value_pair(int, void (*)(void));
-extern void cam_call_helper(void), moby_set_linked_flag(void);
+extern void cam_clear_moby_in_view(void), moby_set_linked_flag(void);
 extern int hud_draw_timer_a(void);
 extern void part_steer_effect_direction(char *, char *, int);
 extern void vec_transform_or_copy(char *, char *), shop_trigger_current_state_effect(char *, char *);
 extern void vec_add_object_direction_scaled(char *, char *, float);
-extern void vec_clear_128(char *);
-extern unsigned int stub_empty_8(int, int);
 extern void cam_switch_to_camera_27(char *, char *, char *);
-extern void anim_start_blended(char *, int, int, int);
-extern int PlayMobySound(int, int, char *);
 extern void pad_clamp_stick_to_vars(char *), moby_steer_heading_to_target(char *), moby_move_with_friction(char *), moby_notify_nearby_of_kind(char *);
 extern void snd_play_on_threshold_cross(void);
 extern int fast_dec_word_timer(char *), CollideSweptSphere(char *), weapon_get_group(int);
-extern float FastVecLength(char *);
 extern char *part_spawn_blast_effect_moby(char *, char *, char *, float);
-extern void DamageNearbyMobys(char *), table_clear_entry_flag(int), DeleteMoby(char *);
+extern void DamageNearbyMobys(char *), effect_slot_free(int), DeleteMoby(char *);
 extern void gfx_register_final_draw_callback(void (*)(char *), char *), ring_update_if_below_threshold(char *);
-extern void copy_matrix_rotation(char *, char *);
 extern void mat_get_euler_angles(char *, char *);
 extern int moby_transform_point_and_rotation_by_parent(char *, char *, char *, char *, char *, char *);
 extern void euler_rotation_basis(char *, char *), part_queue_ground_shadow(char *, float);
@@ -118,7 +112,7 @@ void thrown_object_update(Moby *object)
         player = &g_hero;
         if (player->state.current == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode == 2 || player->state.current == HERO_STATE_STAND_STILL || player->state.current == HERO_STATE_AT_TARGET_POSE || player->state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
             player->state.current == HERO_STATE_LEDGE_HANG_ENTRY || player->state.current == HERO_STATE_LEDGE_HANG || player->state.current == HERO_STATE_BOUNCE_JUMP || player->state.current == HERO_STATE_GRIND) {
-            cam_call_helper();
+            cam_clear_moby_in_view();
             object->state = 7;
             moby_set_linked_flag();
             data->timer = 0;
@@ -135,8 +129,8 @@ void thrown_object_update(Moby *object)
         vec_add_object_direction_scaled(object->position, data, 0.003055555745959282f);
         if (CollLine(oldpos, object->position, 2, object, 0)) {
             char *hitinfo = g_collision_hit;
-            char *hit = *(char **)(hitinfo + 0x18);
-            if (hit && (hit == player->moby || *(short *)(hit + 0xAA) == MOBY_CLASS_SPIDERBOT_GLOVE)) break;
+            Moby *hit = *(char **)(hitinfo + 0x18);
+            if (hit && (hit == player->moby || hit->oclass == MOBY_CLASS_SPIDERBOT_GLOVE)) break;
             qcopy(object->position, hitinfo + 0x20);
             vec_clear_128(data);
             ForceClaimNotice(6, 0, 1);
@@ -153,7 +147,7 @@ void thrown_object_update(Moby *object)
         object->state = 3;
         PlayMobySound(2, 0, object);
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
-            cam_call_helper();
+            cam_clear_moby_in_view();
             object->state = 9;
             data->timer = 0;
         }
@@ -174,7 +168,7 @@ void thrown_object_update(Moby *object)
             data->timer = 10;
         }
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
-            cam_call_helper();
+            cam_clear_moby_in_view();
             object->state = 9;
             data->timer = 0;
         }
@@ -237,7 +231,7 @@ void thrown_object_update(Moby *object)
             object->state = 6;
             object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
-                cam_call_helper();
+                cam_clear_moby_in_view();
                 data->timer = 0;
             } else data->timer = g_thrown_object_timer_init;
             data->unk_24 = 0;
@@ -256,10 +250,10 @@ void thrown_object_update(Moby *object)
     }
     case 8: {
         if (g_hero.state.current == HERO_STATE_VISIBOMB) stub_empty_8(0, 1);
-        if (*(short *)(g_camera_state_ptr[0] + 0x86) == 27) cam_call_helper();
+        if (*(short *)(g_camera_state_ptr[0] + 0x86) == 27) cam_clear_moby_in_view();
         g_hud_timer_a_state = 0;
         level_store_value_pair(0, 0);
-        table_clear_entry_flag((int)D_001B27CC_gp);
+        effect_slot_free((int)D_001B27CC_gp);
         DeleteMoby(object);
         return;
     }

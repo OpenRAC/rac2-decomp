@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/render.h"
+#include "vector_math.h"
 
 /* func_US2_002FA630, the USA v2.00 copy of func_002F97A0: the same C, where characters 0x80..0xa7
    draw their entry 0x40 later first, in addition to the normal glyph that follows, instead of
@@ -11,8 +13,6 @@ extern Shop g_vendor_menu_state;
 typedef struct { u8 u, v; signed char top, adv; } Glyph;
 
 extern Glyph g_font_glyphs_medium[];
-extern u64 GetEffectTextureDescriptor(int);
-extern float IntToFloat(int);
 extern void EmitTexturedRectangle(float, float, float, float, int, int, int, int, u32 *, u64);
 
 /* Prints up to `limit` characters of `text` at (x, y) in the large font, fading each glyph out near the screen edges (USA v2.00). */

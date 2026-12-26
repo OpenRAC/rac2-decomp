@@ -1,32 +1,12 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/moby.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "game/moby.h"
 
 extern u8 g_hero_state_byte_view[];
-typedef struct {
-    u8 pad0[0x98];
-    f32 f98;
-    u8 pad1[0x1A0 - 0x9C];
-    f32 f1A0;
-    f32 f1A4;
-    f32 f1A8;
-    u8 pad2[0x1B0 - 0x1AC];
-    f32 f1B0;
-    f32 f1B4;
-    u8 pad3[0x1FC - 0x1B8];
-    short a;
-    u8 pad4[0xA70 - 0x1FE];
-    f32 fA70;
-    f32 fA74;
-    f32 fA78;
-    u8 pad4b[0x1FB0 - 0xA7C];
-    f32 f1FB0;
-    f32 f1FB4;
-    u8 pad5[0x22C3 - 0x1FB8];
-    u8 flag;
-    u8 pad6[0x24F4 - 0x22C4];
-    short b;
-} D00189E20_Overlay;
-extern D00189E20_Overlay g_hero;
 extern void *D_L00_002A00A0[31];
 
 /* Dispatches on the argument through the level's table: the five listed cases write
@@ -48,13 +28,12 @@ void hero_start_timed_state_for_mode_pal(int mode)
         goto ret;
     }
 arm:
-    g_hero.b = 3;
-    g_hero.a = 0x3A;
+    g_hero.condition_item = 3;
+    g_hero.condition_anim_timer = 0x3A;
 ret:
     return;
 }
 
-extern void UpdateHeroSlotCallbacks(void);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int g_ring_animation_counter[] __attribute__((sda)), g_frame_l00_counter[] __attribute__((sda));
 extern void ApplyHeroEquipmentRequest_pal(int);
@@ -111,16 +90,9 @@ void UpdateHeroSlotCallbacks_pal(void)
 
 extern void cancel_hero_item_animation_pal(void);
 extern void UpdateHeroSlotCallbacks_pal(void);
-extern int hud_set_slot_contents(int, int, char *, char *, char *, int, int);
-extern void level_release_slot_list(char *);
-extern void hero_set_objects_flag_bit(void);
-extern void hero_clear_tracked_slots(void);
-extern void attachment_reset_all(void);
 extern void hero_update_collision_capsule_pal(void);
-extern void hero_clear_queued_anim(void);
 extern void func_002A677C(char *);
 extern int hero_l00_set_move_state_pal(int, int);
-extern int level_run_slot_callback(int);
 extern int g_pad_pressed_flags[];
 extern char g_str_timed_state_text_a[];
 extern char g_str_timed_state_text_b[];
@@ -139,8 +111,8 @@ void SetHeroMode_pal(int mode, int value, char *object)
     p[0x22B6] = 1;
     UpdateHeroSlotCallbacks_pal();
     *(int *)(p + 0x2290) = *(int *)(p + 0xC18);
-    level_release_slot_list(p + 0x18E0);
-    level_release_slot_list(p + 0x1A30);
+    moby_trail_end(p + 0x18E0);
+    moby_trail_end(p + 0x1A30);
     current = *(char **)(p + 0x2290);
     *(int *)(current + 0x9C) = -1;
     if (mode != 4 || (unsigned char)p[0x22B4] != mode)

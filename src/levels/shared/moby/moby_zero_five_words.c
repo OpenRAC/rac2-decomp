@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/text.h"
+#include "game/collision.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 
 extern float func_00283180_13(float x);
@@ -8,9 +12,6 @@ extern float func_00283198_14(float x);
 
 extern void func_00282CC0_42(float *out, float *in, void *q);
 
-
-
-extern void gravity_offset_position(char *a, char *b, char *c, f32 d);
 
 extern void func_00282CC0_5(char *a, char *b, char *c);
 
@@ -53,7 +54,6 @@ void moby_zero_five_words(s32 *object) {
     object[0]=0; object[1]=0; object[2]=0; object[3]=0; object[4]=0;
 }
 
-extern float FastAddRotations(float, float);
 
 /* Copies five floats from src to dst, adding the given angle to the first one with wrap-around. */
 void vec_copy5_blend_first(f32 *dst, f32 *src, f32 angle) {
@@ -107,7 +107,6 @@ int cam_find_entry_index(int key) {
     }
     return i;
 }
-
 
 
 /* func_L00_002D9E80 is in L00_002D7940-setup-g8.c. */
@@ -220,9 +219,6 @@ extern char g_fading_text_style[];
 extern int g_screen_width MACRO_ADDR;
 extern int AdvanceGroupedTableOffset(int, int *, int *);
 extern int text_find_level_by_key(int);
-extern void gfx_draw_colored_rectangle(int, int, int, int, unsigned long long);
-extern void FontSetWindow(unsigned short *, int, int, int, int, int, int, int, int);
-extern void text_draw_window_small(unsigned short *, unsigned long, unsigned char *, int);
 
 /* The layout constructor initializes all twelve halfwords consumed by FontPrint. */
 /* Draws one line of caption text with a dark bar and a shadow behind it. */

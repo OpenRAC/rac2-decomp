@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BeamDrawVars {
@@ -31,19 +34,8 @@ extern float g_beam_ring_first_angle_deg __attribute__((sda));
 extern float g_beam_ring_step_angle_deg __attribute__((sda));
 extern float g_beam_ring_quad_length __attribute__((sda));
 extern float g_beam_l00_ring_alpha_scale __attribute__((sda));
-extern void gravity_get_up_direction(char *, char *, int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float IntToFloat(int);
 extern void gfx_init_quad_packet_state(QuadPacket *, int, int, int);
-extern int FloatToInt(float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
 extern void draw_world_quad(void *, int, int);
-extern float FastAddRotations(float, float);
 extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void gfx_draw_colored_rectangle(int, int, int, int, int);
 

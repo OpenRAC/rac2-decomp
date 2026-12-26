@@ -1,7 +1,7 @@
-#include "include_asm.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_PAL_0030F460, the PAL copy of func_0030E030: the same C, where 0.0030555557f becomes 0.0044f,
  * both func_002ACB48 0.5f become 0.6f, 0.02f becomes 0.024f and the func_002A7470 blend 10 becomes 8. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -35,11 +35,9 @@ extern void FastVecScale(void *, void *, float), quaternion_to_rotation_basis(vo
 extern void FastVecAdd(void *, void *, void *), part_steer_effect_direction(int, void *, void *), vec_add_object_direction_scaled(void *, float *, float);
 extern void vec_transform_or_copy(void *, void *), shop_trigger_current_state_effect(int, int);
 extern int CollideSweptSphere(CollisionQuery *), weapon_get_group(int);
-extern void vec_add_random_offset(float *, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
-extern float math_random_float_range(float, float);
-extern void moby_spring_away_from_player_game_pal(char *), moby_apply_hit_damage_game_pal(char *), table_clear_entry_flag(int), RemoveMobyFromIndexList(int, u16 *), DeleteMoby(void *);
+extern void moby_spring_away_from_player_game_pal(char *), moby_apply_hit_damage_game_pal(char *), effect_slot_free(int), RemoveMobyFromIndexList(int, u16 *), DeleteMoby(void *);
 extern void copy_matrix_rotation(void *, void *), mat_get_euler_angles(float *, float *), euler_rotation_basis(void *, void *);
 /* Retail returns a boolean, despite a legacy caller declaring this helper void. */
 extern int moby_transform_point_and_rotation_by_parent(int, int, void *, void *, void *, void *);
@@ -67,7 +65,7 @@ void projectile_update_pal(Moby *moby) {
         /* fall through */
     case 1: {
         int collision;
-        char *hit;
+        Moby *hit;
         float half_angle;
         short type;
         moby_get_facing_direction(moby->position, scratch.desired.f);
@@ -103,7 +101,7 @@ void projectile_update_pal(Moby *moby) {
         if (collision != 2) break;
         hit = scratch.phase.query.owner;
         if (hit) {
-            type = *(short *)(hit + 0xAA);
+            type = hit->oclass;
             if (type == 0xCB || type == 0x1366 || type == 0x1367) goto accelerate;
             state->unk_38 = hit;
         }
@@ -147,7 +145,7 @@ response_done:
         if (moby->scale < moby->pclass->scale * 0.1f) moby->state = 6;
         break;
     case 6:
-        table_clear_entry_flag(state->unk_20);
+        effect_slot_free(state->unk_20);
         if (!state->unk_40) RemoveMobyFromIndexList((int)moby, g_projectile_moby_index_list);
         DeleteMoby(moby);
         return;

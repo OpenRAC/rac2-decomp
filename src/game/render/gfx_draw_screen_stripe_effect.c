@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/render.h"
 
 /* Manual retail reconstruction, 2026-10-24.
  * Reference: lombyte-project/Lombyte, GPL-3.0,
@@ -28,8 +29,6 @@ typedef struct {
 } ScreenEffectSettingsView;
 extern short g_screen_adjust_offsets[];
 extern ScreenEffectSettingsView *g_screen_stripe_settings __attribute__((sda));
-extern void VU1_addGSregister(u32, u64);
-extern void gfx_draw_colored_rectangle(int, int, int, int, unsigned long);
 /* Draws the striped screen effect, with alternating lines of two colours over a background. */
 void gfx_draw_screen_stripe_effect(void)
 {

@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/yeedil_boss.h"
@@ -9,12 +10,8 @@
 extern char *g_path_point_tables[];
 extern CameraSystem g_hero_l20_extra_state;
 extern int g_yeedil_force_minion_spawn __attribute__((sda));
-extern float vec_distance_xy(void *,void *);
-extern float fast_arc_tan(float,float);
-extern float FastDiffRots(float,float);
 extern float coll_probe_ground_height_below(void *,int,float);
 extern int coll_test_point(void *,float,int,int);
-extern int math_random_int_below(int);
 extern char *moby_activate_linked_child_pal(char *,void *);
 extern char *yeedil_boss_place_group_member_pal(char *,void *);
 

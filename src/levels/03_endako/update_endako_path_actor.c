@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/particles.h"
+#include "game/audio.h"
 
 extern f32 ApproachValue(void *, float, float);
 extern void rivet_bot_init_check_hit(void *), rivet_bot_move_along_path(void *), part_fire_blend_particles(void *);
@@ -12,9 +14,7 @@ extern void moby_set_state(void *, int, int), anim_start_blended(void *, int, in
 extern float vec_distance_xy(void *, void *), fast_arc_tan(float, float), math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern int moby_dispatch_action_by_kind(void *, void *), math_is_value_within_step(void *, float);
 extern void matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float);
-extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
 extern void part_spawn_effect_burst(void *, int, int, int, int, int, int, void *);
-extern int PlayMobySound(int, int, void *);
 extern void snd_stop_voice(int), SetDeathBits(void *, int, int), DeleteMoby(void *);
 /* Integer and FP arguments retain their independent EE register-bank order. */
 extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);

@@ -1,11 +1,11 @@
 #include "common.h"
+#include "game/math.h"
 
 extern s32 g_beam_slot_state[] MACRO_ADDR;
 extern s32 g_beam_slot_key[] MACRO_ADDR;
 extern char g_beam_targets[] MACRO_ADDR;
 extern char g_slot_pane_matrices[];
 
-extern void FastMemCopy(void *a, void *b, s32 c);
 
 /* Transitions the slot matching the key (1 -> 2, 4 -> 3), copying the caller's
    transform and target vector into its per-slot storage. */

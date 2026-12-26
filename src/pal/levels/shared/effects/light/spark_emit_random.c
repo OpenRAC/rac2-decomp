@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "pvars/spark_lane.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -20,14 +20,6 @@ extern float g_spark_radius_max[];
 extern s32 g_spark_color_max[];
 extern float g_spark_life_max[];
 extern s32 g_spark_particle_type_max[];
-extern float math_random_float_range(float, float);
-extern s32 math_random_int_below(s32);
-extern void matrix_mul_vec3(void *, void *, char *);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, char *);
-extern s32 math_random_int_range(s32, s32);
 extern void *part_spawn_hero_relative(void *, void *, s32, float, u8, u8, s32);
 
 /* Advance four spark timers, reroll expired ones, and randomly emit a particle. */

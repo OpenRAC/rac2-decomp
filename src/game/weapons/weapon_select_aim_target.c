@@ -1,8 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
 /* Picks the aim target: the indexed one, or the nearest candidate of four kinds (player,
  * two moby lists and a table) within range, and records it in the aim block. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "structs/hero.h"
@@ -13,8 +13,6 @@ extern int weapon_is_target_in_range(char *p, char *q, float f12, float f13);
 extern float weapon_rate_aim_target(char *object, char *target);
 
 
-
-
 extern int g_current_game_mode __attribute__((sda));
 extern short g_projectile_moby_index_list[2] __attribute__((sda));
 extern short g_explosion_moby_index_list[2] __attribute__((sda));
@@ -22,8 +20,6 @@ extern char *g_moby_pool_start __attribute__((sda));
 extern int g_aim_target_count __attribute__((sda));
 extern char *g_weapon_target_candidates_2[];
 extern char *weapon_pick_best_linked_target(char *, int, int *);
-extern float *moby_get_private_value_0(char *);
-extern void vec_add_transformed_point(char *, char *, float, float, float);
 
 /* Picks what the object should aim at: a chosen target, or the best-rated one among the player, decoys, other objects in a table and a fourth group, and records it. */
 int weapon_select_aim_target(Moby *self, int index, VecQuad *point, int force, float range, float height)
@@ -63,7 +59,7 @@ int weapon_select_aim_target(Moby *self, int index, VecQuad *point, int force, f
             if (mob != g_hero.moby) {
                 float *info;
                 qcopy(aim->position, mob->position);
-                info = moby_get_private_value_0(mob);
+                info = moby_get_target_info(mob);
                 if (info != 0) {
                     if (g_ground_check_inhibit == 0)
                         aim->position[2] += info[4];
@@ -135,7 +131,7 @@ int weapon_select_aim_target(Moby *self, int index, VecQuad *point, int force, f
             } else {
                 float *info;
                 qcopy(aim->position, best->position);
-                info = moby_get_private_value_0(best);
+                info = moby_get_target_info(best);
                 if (info != 0) {
                     if (g_ground_check_inhibit != 0)
                         vec_add_transformed_point(best, (char *)aim, 0.0f, 0.0f, info[4]);

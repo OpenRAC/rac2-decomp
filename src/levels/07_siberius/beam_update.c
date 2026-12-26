@@ -1,6 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/camera.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/hero.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "pvars/homing_bomb.h"
 #include "pvars/siberius_beam.h"
 #include "pvars/siberius_ship.h"
@@ -46,15 +54,6 @@ extern f32 g_beam_fade_out_rate __attribute__((sda));
 
 extern f32 g_beam_spin_rate __attribute__((sda));
 
-extern f32 ApproachValue(f32 *value, f32 target, f32 step);
-
-extern void moby_set_state(u8 *a, u8 b, s32 c);
-
-extern void DeleteMoby(void *a);
-
-extern f32 FastAddRotations(f32 a, f32 b);
-
-extern void gfx_add_draw_callback_first(void *a, void *b);
 
 extern void beam_get_end_points(void *a, void *b, void *c);
 
@@ -125,7 +124,6 @@ extern u8 *g_matrix_l07_record_table;
 
 extern s32 g_ship_phase_state;
 
-extern void hero_reset_position_and_direction(void *obj, void *pos, s32 a2, s32 a3);
 
 extern void gfx_setup_scale_record(s32 id, s32 a1);
 
@@ -169,9 +167,6 @@ void boss_enter_second_phase(Moby *moby)
 }
 
 /* Seeds the two shared field defaults, then fills the 0x450 record once. */
-extern void follow_camera_set_distance(s32, f32, f32);
-extern void follow_camera_set_height(f32, f32);
-extern u8 *cam_alloc_override_slot(s32);
 
 typedef struct { f32 x, y; u8 pad08[0x2C]; u32 color; } Effect;
 typedef struct { u8 pad[0x450]; Effect *effect; } EffectState;
@@ -266,26 +261,24 @@ void moby_steer_aim_yaw(Moby *moby)
 }
 
 extern u32 g_frame_l07_counter MACRO_ADDR;
-extern int coll_apply_push_to_object(u8 *a, u8 *b, u8 *c, u8 *d, u8 *e, u8 *f);
 extern void func_002A0F48(u8 *a);
-extern f32 fast_vec_dist(u8 *a, u8 *b);
 
 typedef struct { u8 pad[0xA8]; s32 ids[4]; } Rec;
 
 /* Updates the four attached parts of the object: places each one, and lets the player grab a Swingshot Node part or shows and hides it. */
 void swingshot_nodes_update_attached(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    Rec *vars = moby->pvars;
     u32 frame_slot = ((s32)moby >> 8) & 7;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        s32 id = ((Rec *)vars)->ids[i];
+        s32 id = vars->ids[i];
         Moby *part;
         if (id == -1)
             continue;
         part = g_moby_l07_array + (id << 8);
-        coll_apply_push_to_object(part, moby, vars + 0x120 + i * 0x10, vars + 0x160 + i * 0x10, part->position, part->rot);
+        coll_apply_push_to_object(part, moby, (u8 *)vars + 0x120 + i * 0x10, (u8 *)vars + 0x160 + i * 0x10, part->position, part->rot);
         func_002A0F48(part);
         if (part->oclass == MOBY_CLASS_SWINGSHOT_NODE) {
             Hero *hero = &g_hero;
@@ -311,11 +304,7 @@ extern f32 g_bomb_scale __attribute__((sda));
 extern char g_hero_position_block[];
 extern u8 *g_hit_object_list[];
 extern int coll_process_hit(void *, float, int, char *, void *);
-extern int snd_play_from_class_bank(int, int, char *, int);
 extern int coll_sweep_from_object(char *, char *, int, float, float, float, int, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern char *part_spawn_blast_effect_moby(char *, char *, char *, float);
 extern void homing_bomb_tick_fuse(u8 *a);
 extern void homing_bomb_move_to_target(u8 *self, float *target);
 extern void part_spawn_falling_puff(u8 *a0);
@@ -336,7 +325,7 @@ void homing_bomb_update(Moby *moby)
     switch (moby->state) {
     case 2:
         moby->scale = moby->pclass->scale * g_bomb_scale;
-        homing_bomb_move_to_target(moby, &g_hero.motion);
+        homing_bomb_move_to_target(moby, g_hero.motion.pos);
         part_spawn_falling_puff(moby);
         hit_count = coll_process_hit(moby->position, 0.333f, 0, (char *)moby, 0);
         if (hit_count > 0) {

@@ -1,18 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/particles.h"
 
 
-extern int math_random_int_below(int);
-extern void anim_start_immediate(void *, int, int);
-extern void moby_set_state(void *, int, int);
-extern void *moby_get_hit(void *, int, int);
-extern int PlayMobySound(int, int, void *);
-extern u8 *moby_l00_spawn_child(void *, int, int);
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int, int, int, int);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void SpawnTintedEffects(void *, void *, int, int, void *, unsigned int, void *, float, float, float, float);
-extern void DeleteMoby(void *);
 /* Required component/range reads do not establish the complete owning allocations. */
 extern float g_death_piece_params_a[] SDATA(D_L09_001AF9E0);
 extern float g_death_piece_params_b[] SDATA(D_L09_001AF9D8);

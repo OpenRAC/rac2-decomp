@@ -6,14 +6,17 @@
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
-extern PadState g_pad_state;
-extern u8 g_item_slot_to_record[];
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/audio.h"
 extern unsigned char g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_focus_lock_flag;
 typedef struct MuseumCompletion { char pad[0x464]; unsigned char complete[0]; } MuseumCompletion;
 extern char g_trigger_l03_flags[];
-extern WeaponRow g_item_l03_record_table[];
+extern WeaponRow g_weapon_l03_table[];
 extern int g_infiltrator_lock_timer;
 extern char *g_moby_record_base;
 extern char D_L03_001B0C70_gp[] SDATA(D_L03_001B0C70), D_L03_001B0C80_gp[] SDATA(D_L03_001B0C80), D_L03_001B0C90_gp[] SDATA(D_L03_001B0C90);
@@ -23,27 +26,17 @@ extern int g_hero_l03_mode;
 extern int g_path_puzzle_step_count MACRO_ADDR, g_path_puzzle_timer_max MACRO_ADDR, g_path_puzzle_duration MACRO_ADDR, g_path_puzzle_limit MACRO_ADDR;
 extern int g_path_entries[][4];
 extern void moby_set_state(char *,int,int), moby_set_flag_bit(char *,int);
-extern int flag_set_first_pending(char *);
 extern void infiltrator_ball_spawn_for_moby(char *),moby_update_attached_child(char *),gadget_reset_state(char *);
-extern int ForceClaimNotice(int,int,int);
-extern int load_is_class_cached(int);
 extern void LoadClassIntoFreeCacheSlot(int),hero_start_loader_state(int);
 extern int hero_l03_set_move_state_us2(int,int);
 extern void matrix_mul_vec3(void *,void *,void *),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
 extern float FastAddRotations(float,float),fast_arc_tan(float,float),vec_distance_xy(void *,void *);
-extern void hero_start_target_state(void *,int,float);
-extern int hero_get_target_state_kind(void);
 extern void set_hero_animation(int,int,float),cam_set_value_target(int,int,float,float,float,float);
 extern void SetCamera5Pose(void *,void *,int,int,int),object_copy_vector_to_selected(void *),cam_set_state_rotation(void *);
-extern void vec_clamp_length(void *,float);
 extern void StepAngleTowardTarget(void *,int,float,float);
-extern float ApproachValue(float *,float,float);
 extern int request_begin_slot(int,int,char *,int,int);
 extern void set_identity_rotation_rows(void *),vec_clear_128(void *),euler_rotation_basis(void *,void *),cam_reset_entry(int);
-extern int PlayMobySound(int,int,char *);
-extern void script_queue_keyed_request(int,int);
 extern void object_copy_vector_to_selected(void *),cam_set_state_rotation(void *),SetCamera5Pose(void *,void *,int,int,int);
-extern MusicStreamState g_music_state;
 static __inline__ unsigned int AdvanceMuseumTimer(Moby *moby) {
     unsigned int value = moby->state_time;
     unsigned int old = value++;
@@ -98,8 +91,8 @@ void infiltrator_lock_update_us2(Moby *moby) {
     case 1:
         if (g_hero.ground_moby!=moby || g_infiltrator_lock_timer<16 || !g_focus_lock_flag) break;
         ForceClaimNotice(12,0x1342,1);
-        if (!load_is_class_cached((&g_item_l03_record_table[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0])) {
-            LoadClassIntoFreeCacheSlot((&g_item_l03_record_table[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0]);
+        if (!load_is_class_cached((&g_weapon_l03_table[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0])) {
+            LoadClassIntoFreeCacheSlot((&g_weapon_l03_table[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0]);
             break;
         }
         if ((unsigned int)g_pad_state.pressed&PAD_TRIANGLE) {
@@ -125,14 +118,14 @@ void infiltrator_lock_update_us2(Moby *moby) {
         if (flag_set_first_pending(moby)) {
             PlayMobySound(0,0,moby);
             hero_l03_set_move_state_us2(HERO_STATE_STAND_STILL,0);set_hero_animation(0x54,0,20.0f);
-            FastVecSub(vec,g_camera_pose_buffer,(&g_hero.motion));
+            FastVecSub(vec,g_camera_pose_buffer,(g_hero.motion.pos));
             matrix_mul_vec3(vec,vec,(g_hero.inv_rot_matrix));
             SetCamera5Pose(g_camera_pose_buffer,g_camera_pose_buffer,3,120,0);
             exhibit->fade=0;
         }
         matrix_mul_vec3(vec,D_L03_001B0C70_gp,moby->rot_rows);
         FastVecAdd(vec,vec,moby->position);
-        FastVecSub((g_hero.motion.platform_delta),vec,(&g_hero.motion));
+        FastVecSub((g_hero.motion.platform_delta),vec,(g_hero.motion.pos));
         g_hero.motion.platform_delta[2]=0;
         vec_clamp_length((g_hero.motion.platform_delta),0.012500001f);
         StepAngleTowardTarget((&g_hero.motion.rot[2]),0,FastAddRotations(moby->rot[2],3.1415927f),0.017453296f);
@@ -140,10 +133,10 @@ void infiltrator_lock_update_us2(Moby *moby) {
         if ((g_hero.anim_flags&2) && g_hero.moby->next_seq==0x54) set_hero_animation(0x55,0,7.0f);
         if (g_hero.state.current!=HERO_STATE_STAND_STILL) {gadget_reset_state(moby);moby_set_state(moby,1,-1);}
         matrix_mul_vec3(pos,D_L03_001B0C80_gp,((Hero *)&g_hero));
-        FastVecAdd(pos,pos,(&g_hero.motion));
+        FastVecAdd(pos,pos,(g_hero.motion.pos));
         qzero_nc(rot);
         matrix_mul_vec3(target,D_L03_001B0C90_gp,((Hero *)&g_hero));
-        FastVecAdd(target,target,(&g_hero.motion));
+        FastVecAdd(target,target,(g_hero.motion.pos));
         rot[2]=fast_arc_tan(target[0]-pos[0],target[1]-pos[1]);
         rot[1]=-fast_arc_tan(vec_distance_xy(pos,target),target[2]-pos[2]);
         object_copy_vector_to_selected(pos);cam_set_state_rotation(rot);

@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* A unit of its own for -frac2-gcse-unsplit-edges (config/cflags.txt): PRE then hoists the high
    half of each re-read address into the block above the first test, as func_0029DDC0 does with
    its bytes. Read both values at every test: the retail rebuilds the low half at each one. */

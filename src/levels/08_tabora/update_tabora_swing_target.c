@@ -2,13 +2,10 @@
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/collision.h"
 
-extern s32 coll_test_point_against_shapes(void *, s32, s32, s32, s32);
 extern s32 func_001163B0(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
 extern char *g_moby_array[] MACRO_ADDR;
 
 /* A swinging camera target: unless it is still easing in, it either holds its rest

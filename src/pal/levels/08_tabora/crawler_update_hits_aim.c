@@ -1,20 +1,23 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/animation.h"
 /* func_PAL_L08_003DD458, the PAL copy of func_L08_003D92D8: the same C, where 240 becomes 200;
    0.0017453294713050127f becomes 0.0025132746f; 0.10471977293491364f becomes 0.12566373f; 0.02f
    becomes 0.028800001f; 0.4f becomes 0.57600003f. */
-#include "common.h"
 #include "pvars/crawler.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
 extern u8 g_hero_position_vec[];
-extern f32 fast_vec_dist(void *, void *);
 
 extern s32 func_3357E8(Moby *, void *, s32);
 extern void func_2FA0B8(void *, void *, f32);
 
-extern float vec_distance_xy(void *, void *);
 
 typedef struct {
     int mode;
@@ -27,17 +30,8 @@ typedef struct {
 } HeightGate;
 extern HeightGate g_init_context;
 extern char g_collision_aim_vector[];
-extern int GetCollHitMaterial(void);
-extern void moby_update_ground_check(void *);
 extern void moby_store_ground_height(void *);
-extern void euler_to_matrix(void *, void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern float fast_arc_tan(float, float);
 extern float math_approach_target_with_direction_mode(void *, void *, float, float, float, float, int);
-extern float fast_subtract_rotations(float, float);
-extern void moby_update_eased_node(void *, void *, int, float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
 
 extern void crawler_release_sounds(Moby *a0);
 /* Handles hits on the Spitting Dune Crawler and turns its body and three joints to face the hero (PAL: 50 Hz timings). */
@@ -127,6 +121,6 @@ void crawler_update_hits_aim_pal(Moby *object)
     }
     {
         int i;
-        for (i = 0; i < 3; i++) moby_update_eased_node(object, (char *)state + 0x260 + i * 0x80, 3, 0.028800001f, 0.57600003f);
+        for (i = 0; i < 3; i++) joint_turn_update(object, (char *)state + 0x260 + i * 0x80, 3, 0.028800001f, 0.57600003f);
     }
 }

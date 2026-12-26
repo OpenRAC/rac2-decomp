@@ -1,9 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 /* func_PAL_L12_003E4E5C, the PAL copy of func_L12_003E0BF0: the same C, where every blend time 10
  * becomes 8 and 20 becomes 17, the float pacing values take their 50 Hz forms, and the four timers from
  * func_002A7820 (three at +0x360, one at +0x362) are scaled by ((s32)(x) * 5 + 2) / 6 with their
  * arguments unchanged. */
-#include "common.h"
 #include "pvars/mutant_squirrel.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -15,33 +18,15 @@ extern float g_squirrel_speed_limit_b __attribute__((sda));
 extern float g_squirrel_vec[4] __attribute__((sda));
 extern void guard_creature_update_pal(u8 *);
 extern void joint_slots_reset_advance_pal(u8 *);
-extern int flag_set_second_pending(u8 *);
-extern void moby_set_state(u8 *,int,int);
 extern void anim_start_blended_pal(u8 *,int,int,int);
-extern void moby_set_controller_speed_limits(u8 *,float,float,float,float);
-extern int math_random_int_range(int,int);
-extern int moby_dispatch_action_by_kind(u8 *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
 extern void moby_queue_hit(u8 *,u8 *,int,void *,void *,float);
 extern void SetDeathBits_pal(u8 *,int,int);
-extern void part_queue_moby_for_glow(u8 *,int,int);
-extern void DeleteMoby(u8 *);
-extern float math_random_angle(void);
-extern float math_random_float_range(float,float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *,void *,void *);
 extern int moby_l01_turn_toward_target_pal(u8 *,void *);
-extern int math_random_int_below(int);
-extern float fast_arc_tan(float,float);
 extern int moby_step_controller_pal(u8 *,void *,float);
 extern void squirrel_alert_group(u8 *);
 extern void StepAngleTowardTarget(void *,int,float,float);
-extern float moby_get_anim_value(u8 *);
 extern int coll_test_hit_at_bone(u8 *,int,int,int,int,int,float,float,float);
 extern int moby_step_at_own_position_pal(u8 *);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void sub_object_start_move_pal(void *,void *,void *,int);
 /* Per-frame update of a mutant squirrel: switches between idle, wandering, chasing the hero, clawing at it and carrying a sub-object, driven by its aim-target check (PAL: 50 Hz timings). */
 void mutant_squirrel_update_pal(Moby *moby) {

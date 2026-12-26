@@ -1,6 +1,7 @@
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 typedef struct {
     f32 offset[3]; /* from the moby, turned with it */
@@ -26,8 +27,6 @@ extern Corner corner_template[4] SDATA(D_001AC050);
 extern TexCoord uv_gp[4] SDATA(D_001ABFF0);
 extern TexCoord uv_absolute[] __asm__("D_001ABFF0") MACRO_ADDR;
 
-extern unsigned long GetEffectTextureDescriptor(int texture);
-extern void draw_world_quad(void *quad, int matrix, int unk_mode);
 
 /* Draws a list of flickering glows on a moby. How bright and big they are comes from the moby. */
 void part_draw_glow_quads(Moby *moby)

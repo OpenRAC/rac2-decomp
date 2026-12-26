@@ -1,23 +1,15 @@
-#include "names.h"
-/* func_PAL_L08_00428528, the PAL copy of func_L08_00423010: the same C, where lit 0.0008726647356525064f becomes 0.0010471977f. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+/* func_PAL_L08_00428528, the PAL copy of func_L08_00423010: the same C, where lit 0.0008726647356525064f becomes 0.0010471977f. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/sandfly.h"
 typedef struct { float unk_0, unk_4, unk_8, unk_C; } Quad;
-extern float vec_distance_xy(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
 extern f32 coll_find_ground_height(Quad *, f32, f32, f32, f32);
-extern void FastVecSub(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float vec_length_xy(void *);
 /* The EE ABI assigns integer and FP argument registers independently. */
 extern float MobySpringTurn(void *, float, float, float, float, void *);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern int moby_move_and_collide(void *, void *, int, float, float, float);
-extern float math_turn_angle_toward_target(void *, float, float, float, float, float);
 
 /* Steer toward the selected target, adjust elevation, and apply movement. */
 int sandfly_move_toward_target_pal(Moby *object, float turn, float turn_accel, float turn_damp,

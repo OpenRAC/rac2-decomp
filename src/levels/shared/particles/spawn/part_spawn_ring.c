@@ -1,16 +1,15 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
 
 #define HALF_TURN 3.1415927f
 #define PER_FRAME 0.016666668f /* 1 / 60: the speeds are in units a second */
 #define COLL_WATER 0 /* (rac1-decomp's meaning, assumed) */
 
-extern Particle *part_spawn_trail(void *position, void *start_velocity, void *end_velocity, int start_color,
-                                  int end_color, int in_frames, int mid_frames, int out_frames, int texture);
 extern int func_001163B0(void); /* rand */
-extern int GetCollHitMaterial(void);
 extern int g_ring_l08_color_start SDATA(D_L08_001B1ADC);
 extern int g_ring_l08_color_end SDATA(D_L08_001B1AE0);
 extern int g_ring_l08_color_start_2 SDATA(D_L08_001B1B74);

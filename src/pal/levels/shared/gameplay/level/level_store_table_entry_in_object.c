@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/pad.h"
+#include "game/ui.h"
 
 extern int D_L00_001A904C_3 __attribute__((sda));
 extern int item_screen_get_selected_text(int x);
@@ -33,10 +34,8 @@ typedef struct {
     int fallback;
 } CallbackState;
 extern CallbackState g_pause_input_state;
-extern PadState g_pad_state;
 extern int module_l00_call_handler_with_arg_12(int);
 extern char *tab_screen_get_selected_entry(int);
-extern void menu_start_action(int);
 
 /* Handles menu input like the other level callbacks, and when the select bit is set starts a menu action built from the selected entry's id and value. */
 int pad_update_input_callback_with_request_pal(void)

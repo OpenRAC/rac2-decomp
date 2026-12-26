@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 typedef struct {
     s16 id;
     u8 pad02[0xE];

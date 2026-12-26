@@ -1,10 +1,10 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 extern int g_vram_clut_third MACRO_ADDR, g_vram_frame_base MACRO_ADDR, g_vram_pixel_base MACRO_ADDR;
 extern int g_vram_cursor MACRO_ADDR;
-extern void FlushCache(int);
 extern int func_00126288(void *, short, short, short, short, short, short, short);
 extern int sceGsExecLoadImage(void *, void *);
-extern int gfx_wait_paths_idle(int, unsigned short);
 typedef struct { int type, packed, offset, size; } UploadChunk;
 typedef struct { long w[12]; } UploadImage __attribute__((aligned(16)));
 /* RAC1 loaders.c upload_texture_images provides the first upload loop;

@@ -2,6 +2,9 @@
 #include "pvars/breakable_item.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 
 extern u16 g_fireball_lifetime_frames __attribute__((sda));
@@ -9,18 +12,8 @@ extern u16 g_fireball_lifetime_frames __attribute__((sda));
 extern float g_fireball_size_factor __attribute__((sda));
 
 
-extern float fast_arc_tan(float a, float b);
-
 extern void func_002A0F48(void *a);
 
-extern void moby_set_state(void *, int, int);
-
-extern void *moby_get_hit(void *, s32, s32);
-
-extern void DeleteMoby(void *);
-
-extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32, s32, s32, s32,
-                              s32, s32, s32);
 
 extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, float, float,
                           s32, s32, s32, s32);

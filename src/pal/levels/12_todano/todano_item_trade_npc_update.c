@@ -1,18 +1,18 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/hero.h"
+#include "game/ui.h"
+#include "game/save.h"
 /* func_PAL_L12_003B8918, the PAL copy of func_L12_003B5240: the same C, where the timers run at 50 Hz,
    the turn rates are multiplied by 1.44f (6/5 squared) and the 0.3f becomes a variable set beside rate. */
 
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-extern void moby_update_eased_node(void *,void *,int,float,float);
-extern void FastVecSub(void *,void *,void *);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float,float);
-extern float fast_subtract_rotations(float,float);
-extern float math_random_float_range(float,float);
-extern int math_random_int_below(int);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 typedef struct UpdateVars {
     u8 pad[0x100];
@@ -24,39 +24,19 @@ typedef struct UpdateVars {
     u8 *partner;
 } UpdateVars;
 extern u8 g_item_owned_flags[] __attribute__((sda));
-extern u8 g_unlocked_item_flags MACRO_ADDR;
+extern u8 g_cheats MACRO_ADDR;
 extern u32 g_object_state_flags_f, g_pad_held_flags;
 extern int g_partner_mode_words[] __attribute__((sda));
 extern int g_glow_resize_flags[] __attribute__((sda));
 extern u8 g_requirement_queue[];
-extern void moby_reset_matching_effects(u8 *);
 extern void func_002A0F48(u8 *);
-extern void moby_set_state(void *, s32, s32);
-extern void moby_reset_vars_defaults(u8 *);
-extern int hero_is_reachable_for_count(u8 *, int, float);
 extern void level_apply_index_for_key(u8 *);
-extern int req_push_queue(void *, int);
-extern s32 req_launch_queued(void *);
 extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9_pal(void *,int);
 extern void text_print_localized_formatted(int,int);
-extern int game_is_either_mode_two(void);
-extern void DeleteMoby(u8 *);
-extern void moby_set_byte_on_group(int,int);
-extern void help_unlock_entry(int);
 extern void value_set_entry_by_index_pal(int,int);
-extern int MemcardSave(int,int);
-extern int fast_dec_word_timer(int *);
-extern int FloatToInt(float);
-extern float vec_distance_xy(void *,void *);
-extern float FastDiffRots(float,float);
-extern float FastVecLength(void *);
-extern float FastAddRotations(float,float);
-extern void vec_build_spherical_offset(void *,float,float,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void moby_copy_joint_transform_to_object(u8 *,u8 *,int,int);
 static __inline__ void TurnJoint(void *self, void *joint, int index, float rate, float damping) {
-    moby_update_eased_node(self,joint,index,rate*1.44f,damping*1.44f);
+    joint_turn_update(self,joint,index,rate*1.44f,damping*1.44f);
 }
 
 /* Updates the item trade NPC: creates its partner object, offers the trade and hands over the item, and turns its head and joints toward the hero or random directions (PAL: 50 Hz timers). */
@@ -188,7 +168,7 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
     active = 0;
     if (moby->next_seq == 0 || moby->next_seq == 2) {
         active = 1;
-        if (vec_distance_xy(moby->position,(&g_hero.motion)) < 8.0f &&
+        if (vec_distance_xy(moby->position,(g_hero.motion.pos)) < 8.0f &&
             FastDiffRots(moby->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-moby->position[0],g_hero.motion.body_center[1]-moby->position[1])) < 1.5707964897155762f) {
                 if (FastVecLength((g_hero.motion.displacement)) > 0.01f) vars->timer114 = 100;
                 else fast_dec_word_timer(&vars->timer114);
@@ -224,7 +204,7 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
         *(float *)((u8 *)vars+0x68) = turn*0.6f;
         *(float *)((u8 *)vars+0xE8) = turn*0.4f;
     }
-    if (g_unlocked_item_flags) *(float *)((u8 *)vars+0x70) = 2.75f;
+    if (g_cheats) *(float *)((u8 *)vars+0x70) = 2.75f;
     TurnJoint(moby,vars,0,rate,damping);
     TurnJoint(moby,(u8 *)vars+0x80,1,rate,damping);
     if (vars->partner) moby_copy_joint_transform_to_object(moby,vars->partner,2,0);

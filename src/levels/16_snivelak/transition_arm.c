@@ -1,9 +1,6 @@
-#include "names.h"
+#include "common.h"
 /* Arms the shared transition once: stores the two reciprocal steps. Retail is built with -g
    (the nops before each div.s). */
-typedef unsigned char u8;
-typedef signed int s32;
-typedef float f32;
 
 typedef struct {
     u8 pad[0x274];

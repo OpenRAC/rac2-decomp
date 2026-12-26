@@ -1,7 +1,6 @@
-#include "names.h"
+#include "common.h"
 /* func_US2_002D5C08, the USA v2.00 copy of func_002D4FF0: the same C, without the store of -0x2BC
  * at 0x3C. */
-#include "common.h"
 
 extern s32 g_choice_slide_choice __attribute__((sda));
 extern s32 g_choice_slide_values __attribute__((sda));

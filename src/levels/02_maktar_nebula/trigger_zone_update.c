@@ -3,6 +3,12 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/save.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/hero.h"
 
 typedef struct {
     int msg;          /* 0x0 */
@@ -16,21 +22,6 @@ typedef struct {
 
 
 extern void STUB_printf(const char *, ...);
-extern int req_push_queue(void *, int);
-extern int req_launch_queued(void *);  /* its result is tested elsewhere */
-extern void data_set_small_value_and_refresh(int, int);
-extern int MemcardSave(int, int);
-extern void DeleteMoby(void *);
-extern void moby_mark_table_entry_flagged(int);
-extern void moby_set_state(void *, int, int);
-extern int IsPointInCuboid(void *, int);
-extern void moby_mark_flag_and_append_to_list(int);
-extern void snd_play_indexed(int);
-extern int flag_is_third_pending_set(void *);
-extern void level_capture_checkpoint_state(void *, void *);
-extern void game_set_slowdown_factor(void);
-extern int game_is_either_mode_two(void);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
 
 extern unsigned int g_request_flag_table[];
 extern unsigned char g_moby_group_flags[];
@@ -76,7 +67,7 @@ void trigger_l02_zone_update(Moby *moby)
             break;
         if (g_arena_state_words != 0)
             break;
-        if (trigger->msg != -1 && IsPointInCuboid(&g_hero.motion, trigger->msg) == 0)
+        if (trigger->msg != -1 && IsPointInCuboid(g_hero.motion.pos, trigger->msg) == 0)
             break;
         fail = 1;
         missing = 1;
@@ -170,7 +161,7 @@ void trigger_l02_zone_update(Moby *moby)
                 char *linked_moby = g_matrix_l02_record_table + (trigger->link << 7);
                 level_capture_checkpoint_state(linked_moby + 0x30, linked_moby + 0x70);
             } else
-                level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+                level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         }
         if (trigger->tail.low != -1)
             data_set_small_value_and_refresh(trigger->tail.low, 1);

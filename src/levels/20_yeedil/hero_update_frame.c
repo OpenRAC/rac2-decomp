@@ -1,6 +1,12 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "game/hero.h"
+#include "game/text.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/collision.h"
 
 /* This unit is built with -G8: every body here reaches a global through $gp.
    The small-data symbols are declared with the sda attribute, which makes the
@@ -33,28 +39,14 @@ extern char g_subtitle_history[];
 extern float g_hero_frame_time __attribute__((nosda));
 
 /* The calls func_L20_002B93E0 makes. */
-extern void AdvanceHeroAnimation(void);
 extern void hero_update_frame_input(void);
 extern void hero_process_action_command(void);
 extern int hero_find_ledge_grab(char *, char *, char *);
-extern void UpdateHeroMotionResponseParameters(void);
 extern s32 FastDecTimer(s32);
-extern s32 hero_l20_set_move_state(s32, s32);
-extern s32 subtitle_request_voice_line(s32, s32);
 extern void hero_l20_decide_state_transition(void);
-extern void RebuildRegionObjectMembership(void);
-extern void UpdateDelayedSounds(void);
-extern void attachment_update_all(void);
-extern void hero_update_moby_from_hero(void);
-extern void gfx_fade_screen_effect(void);
-extern void ApplyHeroAxisScales(void);
-extern void UpdateHeroGlowAndExtraManipulators(void);
 extern void UpdateHeroJointEffect(void);
 extern void hero_update_held_object(void);
-extern int PlayMobySound(void *, void *, void *);
-extern void coll_clear_map_bits_around_pos(void *);
 extern s32 receiver_bot_start_sequence(s32);
-extern void UpdateHeroMobyProbedHeightBounds(void);
 extern void func_002A677C(s32);
 
 /* The hero's per-frame update: the state-1 fixups, then in state 4 (outside cutscenes, not

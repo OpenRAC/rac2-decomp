@@ -1,12 +1,11 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "game/hero.h"
 
 
 extern s32 g_current_map_index[] __attribute__((sda));
 extern s32 g_hero_aim_speed_start[] __attribute__((sda));
 extern char g_pickup_entry_table[];
-extern void hero_clear_queued_anim(void);
-extern s32 hero_l22_set_move_state(s32, s32);
 extern void trail_reset_slots(void);
 
 /* Install this level's player parameters and start the shared subsystems. */

@@ -1,17 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 typedef struct { VecQuad vertices[4]; unsigned int colors[4]; float uv[4][2]; unsigned long long header[4]; } BeamPacket;
 typedef struct { BeamPacket packet; VecQuad firstSide,secondSide,direction,end,scratch; } BeamWorkspace;
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecCross(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern unsigned long long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *,void *,int);
 extern char g_camera_l16_position[];
 extern float g_quad_uv_x_table[] __attribute__((sda));
 extern float g_quad_uv_y_table[] __attribute__((sda));

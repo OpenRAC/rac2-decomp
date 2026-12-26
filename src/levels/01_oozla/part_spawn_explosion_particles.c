@@ -1,6 +1,8 @@
 #include "common.h"
 #include "pvars/falling_object2852.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 extern int g_explosion_outer_count __attribute__((sda));
 extern int g_explosion_inner_count __attribute__((sda));
@@ -23,14 +25,7 @@ extern float g_explosion_vel_scale __attribute__((sda));
 extern float g_explosion_accel_scale __attribute__((sda));
 extern float g_explosion_spread_max __attribute__((sda));
 extern float g_explosion_particle_size __attribute__((sda));
-extern void vec_add_random_offset(void *, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern void FastVecScale(void *,void *, float);
 extern float FastCos(float), FastSin(float);
-extern int FastTweenColor(int, int, float);
-extern int FloatToInt(float);
-extern void *part_spawn_trail(void *,void *,void *,int,int,int,int,int,int);
 extern void SpawnExplosionEffects(void *,void *,int,int,int,int,int,int,int,int,int, int, float, float,float, float,float, float,float);
 /* Emits randomized particle trails, then the owner's explosion effect. */
 /* Sprays random trails of particles, then starts the explosion effect. */

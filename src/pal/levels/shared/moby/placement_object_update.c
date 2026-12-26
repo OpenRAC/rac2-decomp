@@ -1,24 +1,22 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/hero.h"
 #include "structs/moby.h"
 #include "pvars/placement_object.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 extern int *g_placement_object_current __attribute__((sda));
-extern char g_hero[];
 extern int g_pad_held_flags __attribute__((nosda));
 extern int g_game_l00_mode;
 extern int g_input_lock_state;
 extern int g_hero_action_blocked_flag;
 extern void CalculateAimedLaunchVelocity(void *out, void *pos, int a, int b, float c, float d, float e, float f);
 extern int coll_trace_projectile_to_impact_pal(void *a, void *b, void *c, void *d, void *e, void *f, void *g, float h);
-extern int weapon_get_group(int surface);
-extern void moby_get_facing_direction(void *a, void *b);
-extern float FastVecDot(void *a, void *b);
-extern int fast_dec_word_timer(void *timer);
-extern int weapon_spend_ammo(int a, int b);
-extern int ForceClaimNotice(int a, int b, int c);
 extern void start_equipped_item_animation_pal(void);
-extern int PlayMobySound(int a, int b, void *obj);
 extern void cancel_hero_item_animation_pal(void);
 extern char *spider_bot_create(void *pos, void *offset);
 extern void ref_L00_004029E8_00(void (*f)(char *), char *arg);
@@ -37,7 +35,7 @@ void placement_object_update_pal(Moby *obj)
     PlacementObjectVars *ctx = obj->pvars;
 
     {
-        char *player = g_hero;
+        char *player = ((u8 *)&g_hero);
 
         if (*(int *)(player + 0x1244) == 3)
             g_placement_object_current = 0;
@@ -55,7 +53,7 @@ void placement_object_update_pal(Moby *obj)
     if (blocked || ctx->has_hit == 0 || ctx->is_valid == 0) {
         ctx->is_shown = 1;
     } else {
-        char *player = g_hero;
+        char *player = ((u8 *)&g_hero);
         int state = *(int *)(player + 0x2294);
         char *attached;
 
@@ -73,7 +71,7 @@ void placement_object_update_pal(Moby *obj)
         }
     }
     {
-        char *player = g_hero;
+        char *player = ((u8 *)&g_hero);
 
         ready = 1;
         if (*(int *)(player + 0x2294) == 29) {
@@ -90,7 +88,7 @@ void placement_object_update_pal(Moby *obj)
         ctx->is_valid = 1;
         ctx->has_hit = 0;
     case 1: {
-        char *player = g_hero;
+        char *player = ((u8 *)&g_hero);
 
         if ((g_pad_held_flags & *(int *)(player + 0x1230)) && ready && !*(unsigned char *)(player + 0x22BC)
             && !ctx->is_shown) {
@@ -125,7 +123,6 @@ void placement_object_update_pal(Moby *obj)
     ref_L00_004029E8_00(object_run_effect_if_active_pal, obj);
 }
 
-#include "common.h"
 extern int g_spider_bot_moby __attribute__((sda));
 extern void linked_object_activate_data(void);
 extern int g_level_data_pointer __attribute__((sda));

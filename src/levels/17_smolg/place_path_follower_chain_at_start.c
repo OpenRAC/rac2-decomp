@@ -2,30 +2,20 @@
 #include "pvars/path_hazard.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/math.h"
 
 extern char *g_path_l17_table[];
 /* One storage identity supplies the absolute loop entry and GP backedge load. */
 extern int g_flash_frame_counter[] __attribute__((sda));
-extern void anim_sample_key_track(float, float, void *, int *, float *, void *);
-extern float IntToFloat(int);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float vec_distance_xy(void *, void *);
-extern float FastVecLength(void *);
 extern float math_approach_target_with_direction_mode(void *, float, void *, int, float, float, float);
 /* Both declarations preserve the EE interface: a0/a1/a2 and f12/f13/f14/f15,
    with no stack arguments. The pitch call interleaves the two register banks. */
 extern float func_002AAA00_pitch(void *, float, void *, float, float, float, int)
     __asm__("func_002AAA00");
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_set_length_xy(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
 extern void func_002A05A8(void *);
 extern void func_002A0F48(void *);
-extern float FastSin(float);
-extern float FastCos(float);
 
 /* A path of D_L17_001FE880. */
 typedef struct {

@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -15,11 +16,6 @@ extern u8 *g_group_l06_id_lists[];
 extern float g_ring_spin_speed_x __attribute__((sda));
 extern float g_ring_spin_speed_y;
 extern float g_ring_spin_speed_z;
-extern float FastAddRotations(float, float);
-extern void euler_rotation_basis(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecScale(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
 extern void moby_init_between_points(u8 *, void *, void *);
 
 /* Turns the owner's three angles by the level's step, then walks the owner's eight records:

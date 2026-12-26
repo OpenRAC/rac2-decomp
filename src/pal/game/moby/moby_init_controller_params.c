@@ -1,11 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern void FastVecAdd(void *, void *, void *);
 extern const Vec3f g_controller_param_vec_a, g_controller_param_vec_b, g_controller_param_vec_c, g_controller_param_vec_d, g_controller_param_vec_e, g_controller_param_vec_f;
-extern float math_random_angle(void);
-extern void matrix_mul_vec3(void *, void *, void *);
 
 /* Fills in a movement controller block, using the given values or built-in defaults for each setting (PAL). */
 void moby_init_controller_params_pal(Moby *moby, char *controller, char *origin, char *rotation, float *setting_4, float *setting_5, float *setting_6, float *setting_7,

@@ -1,13 +1,10 @@
-#include "names.h"
+#include "common.h"
 /* func_US2_00348E50, the USA v2.00 copy of func_00348118: the same C. */
 
 extern unsigned long long option_list_construct(unsigned long long);
 
-typedef int s32;
 
-typedef unsigned char u8;
 
-typedef float f32;
 
 extern void option_list_set_rows(unsigned char *owner, float *records);
 

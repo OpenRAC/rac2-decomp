@@ -1,11 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
-extern float coll_probe_ground_height_below(void *, int, float);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern void moby_set_state(void *, int, int);
-extern void anim_start_blended(void *, int, int, int);
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/animation.h"
 extern float g_dobbo_height_base_offset __attribute__((sda));
 extern char *g_path_l09_table[];
 typedef struct {

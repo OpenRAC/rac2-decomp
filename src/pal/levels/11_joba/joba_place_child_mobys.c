@@ -1,25 +1,19 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/sliding_gate.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern s32 math_random_int_below(s32 arg0);
 extern s32 arena_get_fighter_count(s32 arg0);
 extern s32 g_joba_max_fighter_count __attribute__((sda));
 extern s32 g_joba_attack_random_range __attribute__((sda));
 extern f32 g_l11_unused_float;
-extern u8 *moby_get_hit(s32 arg0, s32 arg1, s32 arg2);
-extern f32 moby_update_aim_target_strength(u8 *arg0, u8 *arg1);
-extern s32 part_spawn_damage_debris(u8 *arg0, u8 *arg1, u8 *arg2);
 extern s32 weapon_select_aim_target(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5);
 extern f32 g_joba_damage_threshold __attribute__((sda));
 extern s32 g_enemy_damage_accum[];
-extern void matrix_mul_vec3(void *out, void *in, void *matrix);
-extern void FastVecAdd(void *out, void *in, void *matrix);
-extern f32 fast_arc_tan(f32 a0, f32 a1);
-extern void euler_rotation_basis(void *a0, void *a1);
-extern s32 FloatToInt(f32 a0);
 extern void enemy_init_state_pal(u8 *a0, s32 a1, s32 a2);
 extern void security_robot_init_pal(u8 *a0, s32 a1, s32 a2);
 extern void smasher_robot_init_pal(u8 *a0, s32 a1, s32 a2);

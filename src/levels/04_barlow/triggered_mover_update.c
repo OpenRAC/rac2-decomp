@@ -3,7 +3,6 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 
-extern SoundVoices g_sound_state;
 extern void func_00382AF8(int);
 extern float func_0030EFA8(void *,void *);
 typedef struct { char data[256]; } L04MoverTrigger;

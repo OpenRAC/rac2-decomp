@@ -1,10 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef signed short s16;
-typedef signed int s32;
+#include "common.h"
 
 typedef struct {
     u8 pad0[0x14];

@@ -1,8 +1,13 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/text.h"
+#include "vector_math.h"
+#include "game/ui.h"
+#include "game/render.h"
+#include "game/collision.h"
+#include "game/particles.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PickupVars {
@@ -20,14 +25,11 @@ typedef struct {
     char padding[0xB8];
     ShopEntry entries[0];
 } PurchaseModel;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern int g_menu_call_number __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
 extern char g_str_menu_value_format[7];
 extern char g_str_number_plain_format[3];
 extern void *memset(void *, int, unsigned int);
-extern void text_draw_window_medium(TextLayout *, unsigned long long, unsigned char *, int);
 extern int sprintf(char *, char *, ...);
 extern int GetSelectedShopItemPrice(void);
 
@@ -41,14 +43,6 @@ extern float g_menu_slide_scale __attribute__((sda));
 extern int g_menu_call_state_words[] __attribute__((sda));
 extern int g_screen_width __attribute__((sda));
 extern int g_bolt_count __attribute__((sda));
-extern int GetIconFrame(int, int);
-extern void hud_draw_sprite_gradient(int, int, int, int, int, unsigned int *);
-extern char *GetLocalizedString(int);
-extern void text_draw_right_aligned_medium(int, int, unsigned long long, unsigned char *, int);
-extern void text_format_number_with_separators(char *, int);
-extern void text_draw_medium(int, int, unsigned long long, unsigned char *, int);
-extern int text_draw_centered_medium(int, int, unsigned long long, unsigned char *, int);
-extern void text_draw_right_aligned_small(int, int, unsigned long long, unsigned char *, int);
 
 
 extern char *record_find_by_id(int a0, int a1);
@@ -116,7 +110,6 @@ void level_apply_data_blocks(void)
 {
     level_copy_data_blocks_to_objects(g_level_data_blocks);
 }
-
 
 
 extern int g_sound_table_count __attribute__((sda));
@@ -260,18 +253,8 @@ extern int g_pickup_request_pending __attribute__((sda));
 extern void UpdateEquipmentPieces(void *);
 /* func_L00_002E6EF8 in level 0; its address differs in levels 8, 9, 19 and 30. */
 extern void ref_L00_003603C0_00(DrawCallback, void *);
-extern void gfx_add_draw_callback_first(DrawCallback, void *);
-extern void render_environment_mapped_object(void *);
 extern void gfx_draw_ground_shadow(void *);
-extern float vec_distance_xy(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern float IntToFloat(int);
-extern float FastCos(float);
 extern int TryClaimNotice(int, int, int);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern float FastAddRotations(float, float);
 extern int level_release_matching_resource(int);
 
 /* The hero's current vehicle (+0x2BC) is class 0xD54 and not in state 253 or 254. An inline
@@ -397,9 +380,6 @@ void *state_get_stored_pointer_value(void) {
 }
 
 
-
-
-
 /* Original assembly: $at as a working register (lw $at,off($a0)) and lui $ra in the return delay slot. */
 ASM_FUNC("asm/levels", func_L00_0036BE28);
 
@@ -442,7 +422,6 @@ typedef struct Object {
 
 extern Object *g_level_update_object __attribute__((sda));
 
-extern void SetBackgroundColor(int a, int b, int c);
 
 extern int request_begin_slot(int a, int b, int c, int d, int e);
 
@@ -450,7 +429,6 @@ extern void game_reset_frame_counters(void);
 
 extern s32 UpdateSoundVoices(void);
 
-extern void part_update_all(void);
 
 extern void level_count_active_records(void);
 
@@ -529,9 +507,7 @@ void menu_call_update(void) {
 /* func_L00_00374C18 is defined in L00_00374C18-g8.c. */
 
 
-
 /* func_L00_003769C0 is defined in L00_003769C0.c. */
-
 
 
 /* Draws the selected-item panel, its value and label, and the top counter. */

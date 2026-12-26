@@ -4,10 +4,11 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/render.h"
 
-extern float math_random_angle(void);
 extern void FastVecAdd(void *,void *,void *),vec_transform_or_copy(char *,char *);
-extern void part_steer_effect_direction(int,int *,int),table_clear_entry_flag(int),DeleteMoby(char *);
+extern void part_steer_effect_direction(int,int *,int),effect_slot_free(int),DeleteMoby(char *);
 /* The callback dispatcher differs in levels 08, 09, 19 and 30. */
 extern void ref_L00_004045E8_00(void (*)(char *),char *);
 extern void shop_trigger_current_state_effect(void *,void *),vec_add_object_direction_scaled(void *,void *,float);
@@ -18,7 +19,6 @@ extern char *g_area_hit_targets[];
 extern char g_item_slot_to_record[],g_weapon_l00_table[],g_light_table[];
 extern void FastVecSub(void *,void *,void *),vec_scale_to_length(void *,void *,float);
 extern void make_hit_descriptor(void *,void *,float,int,void *),QueueMobyImpact(void *,void *);
-extern void gfx_free_point_light(int);
 extern int StartAttachedEffect(void *,int,int);
 extern int part_l00_alloc_effect_slot_2(void *,float,float,float,float,float);
 
@@ -52,7 +52,7 @@ void UpdateExplodingTrailProjectile(Moby *arg)
         if (arg->position[0]<2.0f || arg->position[0]>1021.0f ||
             arg->position[1]<2.0f || arg->position[1]>1021.0f ||
             arg->position[2]<2.0f || arg->position[2]>1021.0f) {
-            table_clear_entry_flag(ctx->effect_slot);
+            effect_slot_free(ctx->effect_slot);
             DeleteMoby(arg);
             return;
         }
@@ -88,7 +88,7 @@ void UpdateExplodingTrailProjectile(Moby *arg)
         ctx->light=-1;
         /* Fall through to the shared teardown. */
     case 3:
-        table_clear_entry_flag(ctx->effect_slot);
+        effect_slot_free(ctx->effect_slot);
         DeleteMoby(arg);
         return;
     }

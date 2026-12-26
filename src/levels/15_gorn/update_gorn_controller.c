@@ -1,5 +1,13 @@
 #include "common.h"
+#include "structs/hero.h"
 #include "structs/moby.h"
+#include "game/hero.h"
+#include "game/save.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/math.h"
+#include "game/camera.h"
 
 /* A moby: one 0x100-byte entry of the moby table. */
 
@@ -48,13 +56,8 @@ typedef struct {
     u8 completions[4];          /* 0x6B */
 } SaveGame;
 
-typedef struct {
-    u8 pad0000[0x2290];
-    Moby *moby;                 /* 0x2290 */
-} Hero;
-
 extern MissionState g_gorn_challenge_vars;
-extern MissionSlot g_weapon_l15_table[];
+extern MissionSlot g_item_l15_record_table[];
 extern SaveGame g_game_flag_table;
 extern Hero g_hero;
 extern Moby *g_moby_base;
@@ -89,25 +92,15 @@ extern s32 g_gorn_challenge_count __attribute__((sda));
 extern s32 g_challenge_menu_data MACRO_ADDR;
 extern s32 g_gorn_stage_finished_flag __attribute__((sda));
 
-extern void hero_set_state_value_a(s32 value);
-extern void hero_set_state_value_b(s32 value);
-extern s32 slot_find_active_in_chain(s32 index);
 extern void level_select_random_object(void);
 extern void level_store_pair_with_increment(s32 a0, s32 a1);
-extern void moby_set_flag_bit(Moby *moby, s32 enabled);
-extern s32 hero_l00_set_move_state(s32 action, s32 animate);
-extern void hero_set_state_value_c(s32 value);
 extern s32 LockedEntryMenuInput(void);
-extern void ship_save_transform_state(void);
-extern s32 subtitle_request_voice_line(s32 key, s32 selection);
 extern s32 status_any_record_nonzero(void);
-extern s32 fast_dec_word_timer(s32 *timer);
 extern void gorn_cutscene_update(Moby *moby);
 extern void ApplyGornStageMaterials(Moby *moby);
 extern void scene_trigger_update(Moby *moby);
 extern void gorn_path_marker_course_update(Moby *moby);
 extern void level_store_value_pair(s32 a0, void (*callback)(void));
-extern s32 cam_is_mode_active(void);
 extern s32 DrawGornStageHud(void);
 extern void func_L15_0042FDD8(void);
 extern void func_L15_0042FED0(void);
@@ -164,8 +157,8 @@ void UpdateGornController(Moby *moby)
         g_gorn_challenge_vars.controller = moby;
         hero_set_state_value_a(1);
         hero_set_state_value_b(0);
-        while (!g_weapon_l15_table[slot_find_active_in_chain(g_gorn_weapon_slot_index)].f00
-               || !g_weapon_l15_table[slot_find_active_in_chain(g_gorn_weapon_slot_index)].f1E)
+        while (!g_item_l15_record_table[slot_find_active_in_chain(g_gorn_weapon_slot_index)].f00
+               || !g_item_l15_record_table[slot_find_active_in_chain(g_gorn_weapon_slot_index)].f1E)
             ++g_gorn_weapon_slot_index;
         completed0 = g_game_flag_table.completions[0];
         completed1 = g_game_flag_table.completions[1];

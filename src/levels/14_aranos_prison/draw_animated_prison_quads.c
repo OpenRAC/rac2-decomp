@@ -1,22 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 typedef struct { char pad[0x20]; float rate[4]; unsigned int start[4]; unsigned int end[4]; int timer[4]; float angle[4]; } PrisonVisualState;
 extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, float);
 extern float math_wrap_angle_full_turn(float);
 extern void part_draw_spark_quads(void *);
-extern int fast_dec_word_timer(void *);
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
-extern float FastAddRotations(float, float);
 
 extern char g_tether_l14_origin_vec[];
-extern void VU1_addGSregister(unsigned int, unsigned long);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void draw_world_quad(void *, int, int);
 typedef struct {
     float pos[4][4];
     int color[4];
@@ -25,8 +18,6 @@ typedef struct {
     char pad[24];
 } PrisonQuad;
 extern float g_spark_quad_progress[32], g_spark_quad_angles[32];
-extern float math_random_float_range(float, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 
 /* Draws the pulse effect: a glowing center quad, two fading rotating quads and the sparks. */
 void DrawAnimatedPrisonQuads(Moby *self)

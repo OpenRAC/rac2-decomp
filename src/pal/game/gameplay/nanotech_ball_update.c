@@ -1,7 +1,12 @@
 #include "common.h"
+#include "enums/cheat.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "game/audio.h"
 
 /*
  * func_PAL_00314B5C, the PAL copy of func_003136D0, the nanotech ball update (RAC1
@@ -62,7 +67,7 @@ extern float D_001AF180_gp[] SDATA(D_001AF180);
 extern char g_camera_l00_position[];
 extern Moby *g_nanotech_ball_moby;
 extern int g_player_stats;
-extern unsigned char g_cheat_flags[] MACRO_ADDR;
+extern unsigned char g_cheat_mirrored_levels[] MACRO_ADDR;
 extern unsigned char g_extras_unlocked_flag;
 extern int g_turret_target_moby, g_game_time;
 extern int g_nanotech_special_phase __attribute__((sda)), g_nanotech_amount_alt __attribute__((sda));
@@ -87,8 +92,6 @@ extern float math_random_float_range(float, float);
 extern int math_random_int_below(int);
 
 extern float g_nanotech_pulse_amp __attribute__((sda));
-extern void gravity_offset_position(void *, void *, void *, float);
-extern void euler_rotation_basis(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecCross(void *, void *, void *);
@@ -103,19 +106,16 @@ extern void FastVecScale(void *, void *, float);
 extern void math_apply_axis_rotation_to_quat(void *, void *, float, void *);
 extern int math_random_int_range(int, int);
 extern void update_nanotech_ball_slot_offsets(void);
-extern int fast_bsphere_check(void *, float);
 extern void gfx_register_world_draw_callback(void (*)(unsigned char *), Moby *);
 extern void draw_nanotech_ball(unsigned char *);
 extern float vec_distance_xy(void *, void *);
 extern void emitter_get_slot_position(void *, void *, int);
-extern Part *part_spawn_bluish_fade(void *, int, int, int);
 extern void part_spawn_sparkles_pal(void *);
 extern int emit_four_timed_particle_pairs_pal(void *);
 extern void moby_ground_snapped_update_pal(void *);
 extern int FastDecTimer(void *);
 extern void part_kill(void *);
 extern void DeleteMoby(void *);
-extern int snd_play_from_class_bank(int, int, void *, int);
 extern float IntToFloat(int);
 extern float cubic_hermite_scalar(float, float, float, float, float);
 
@@ -209,14 +209,14 @@ void nanotech_ball_update_pal(Moby *moby) {
             int lim = g_player_stats;
             if (g->vehicle_mode == HERO_AS_CLANK) lim = 4;
             if (moby->state != 1 && g_nanotech_ball_moby != 0 && (D_2D9EA0 *)g_nanotech_ball_moby->pvars != 0 && g->health.hp != 0
-                && (g->health.hp + ((D_2D9EA0 *)g_nanotech_ball_moby->pvars)->pending < lim || (g_cheat_flags[2] != 0 && g->invulnerable_frames == 0))
+                && (g->health.hp + ((D_2D9EA0 *)g_nanotech_ball_moby->pvars)->pending < lim || (g_cheat_mirrored_levels[CHEAT_HEALTH_INVINCIBLE - CHEAT_MIRRORED_LEVELS] != 0 && g->invulnerable_frames == 0))
                 && (data->slots[0] || data->slots[1] || data->slots[2] || data->slots[3] || data->slots[4] || data->slots[5] || data->slots[6] || data->slots[7])
                 && fast_vec_dist((Vec *)moby->position, g_hero.motion.pos) < 10.0f
                 && is_nanotech_ball_target_line_clear(moby)) {
                 int i;
                 moby->state = 3;
                 ((D_2D9EA0 *)g_nanotech_ball_moby->pvars)->pending++;
-                if (g_cheat_flags[2] != 0) g_hero.invulnerable_frames = 0x1f4;
+                if (g_cheat_mirrored_levels[CHEAT_HEALTH_INVINCIBLE - CHEAT_MIRRORED_LEVELS] != 0) g_hero.invulnerable_frames = 0x1f4;
                 data->h54 = ((s32)(g_nanotech_timer_init) * 5 + 2) / 6;
                 FastVecScale(&v30, g_hero.gravity_dir, -g_nanotech_hero_offset);
                 FastVecAdd(&v30, g_hero.motion.pos, &v30);
@@ -320,7 +320,7 @@ void nanotech_ball_update_pal(Moby *moby) {
             Hero *g = &g_hero;
             int lim = g_player_stats;
             if (g->vehicle_mode == HERO_AS_CLANK) lim = 4;
-            if (g->health.hp == lim && g->invulnerable_frames != 0 && g_cheat_flags[2] != 0) {
+            if (g->health.hp == lim && g->invulnerable_frames != 0 && g_cheat_mirrored_levels[CHEAT_HEALTH_INVINCIBLE - CHEAT_MIRRORED_LEVELS] != 0) {
                 int r = ((s32)(g_nanotech_random_value) * 5 + 2) / 6;
                 if (data->h54 < r) {
                     int i;

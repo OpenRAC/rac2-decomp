@@ -1,14 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 /* func_PAL_L09_003FB0D8, the PAL copy of func_L09_003F6820: the same C, where the duration is scaled
    to 50 Hz before both of its uses and func_002A7470 becomes the release's own func_PAL_002A7E68. */
 
 extern unsigned char *CreateMoby(int);
-extern float IntToFloat(int);
-extern void moby_set_state(unsigned char *, int, int);
 extern void anim_start_blended_pal(unsigned char *, int, int, int);
-extern float math_random_angle(void);
 
 typedef struct DobboMoby DobboMoby;
 

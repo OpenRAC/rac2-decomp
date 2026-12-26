@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/audio.h"
 
 typedef char *ptr;
 
 extern void part_spawn_effect_burst(void *, s32, s32, s32, s32, s32, s32, void *);
-extern s32 PlayMobySound(s32, s32, void *);
 extern char g_effect_color_params[];
 
 /* Wakes up the object when it is still idle: starts its effect and sound, turns off its

@@ -1,9 +1,10 @@
 #include "common.h"
 #include "pvars/grulch.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_PAL_L17_003E90E8, the PAL copy of func_L17_003E48E0: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; scale D_L17_001B0CE4. */
-extern void FastVecSub(char *, char *, char *);
 
 extern u8 g_grulch_anim_index;
 extern u8 *g_grulch_target_hero;
@@ -13,15 +14,6 @@ extern f32 g_grulch_pull_min_scale __attribute__((sda));
 extern int g_grulch_pull_decay __attribute__((sda));
 extern f32 g_grulch_pull_minimum __attribute__((sda));
 extern void anim_start_blended_pal(void *, int, int, int);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float FastAddRotations(float, float);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float IntToFloat(int);
 
 /* Grulch while it is being pulled toward the target hero (PAL: 50 Hz values): moves it in, shrinks it, and returns 1 when the pull is over. */
 int grulch_update_pulled_in_pal(Moby *object) {

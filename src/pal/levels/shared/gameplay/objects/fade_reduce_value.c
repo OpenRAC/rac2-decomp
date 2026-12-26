@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 extern s32 ref_L00_0037E5F0_literal_0;
 extern s32 ref_L00_0037E5F0_00;
 extern s32 g_001B26B4 __attribute__((sda));

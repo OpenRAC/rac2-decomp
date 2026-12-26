@@ -5,7 +5,6 @@
 
 typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 extern UiState *g_ui;
-extern PadState g_pad_state;
 extern int level_l00_call_module_handler_with_arg_5_pal(int);
 extern char *list_menu_get_selected_record_pal(void *);
 extern void menu_start_action_pal(int);

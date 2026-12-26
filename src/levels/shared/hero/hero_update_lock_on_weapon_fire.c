@@ -1,8 +1,14 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/hero.h"
 
 
 typedef struct {
@@ -24,11 +30,7 @@ typedef struct {
 } Obj2318;
 
 extern unsigned char g_inventory_have_flags[] __attribute__((sda));
-extern int fast_dec_word_timer(void *);
 extern Obj2318 *g_target_l00_list[];
-extern char *moby_get_private_value_0(void *);
-extern float vec_length_xy(void *);
-extern u8 g_item_slot_to_record[];
 extern unsigned char g_weapon_misc_byte;
 typedef struct {
     char pad0[4];
@@ -37,25 +39,15 @@ typedef struct {
     int count;
     char pad2[224 - 0x5c];
 } Record2318;
-extern WeaponRow g_weapon_l00_table[];
 extern void *clank_zapper_spawn(void *, int, void *, int);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
 typedef struct {
     char pad[0x64];
     unsigned char *owner;
 } Owner2318;
 extern Owner2318 g_part_tex_l00_by_type;
 extern char g_default_vector[] MACRO_ADDR;
-extern char *part_spawn_cloud(void *, void *, int, int, int, int, float, float, float, float, float);
 
-extern int hero_slot_item_id(int);
-extern void FastVecSub(void *, void *, void *);
 extern int CollLine(void *, void *, int, int, int);
 
 /* Lets the hero lock onto a close enemy and fire the current weapon at it, with a burst of sparks. Counts down the weapon ammo and reloads when empty. */
@@ -69,7 +61,7 @@ void hero_update_lock_on_weapon_fire(void) {
     int i;
     int j;
     int object_index;
-    char *effect;
+    Particle *effect;
     Record2318 *record;
 
     if (g_hero.beam_hit && !g_hero.vehicle_mode && (g_inventory_have_flags[1] || g_inventory_have_flags[0x41])) {
@@ -77,14 +69,14 @@ void hero_update_lock_on_weapon_fire(void) {
             if (fast_dec_word_timer((int *)&g_hero.beam_timer)) {
                 Obj2318 *object;
                 for (object_index = 0; (object = g_target_l00_list[object_index]) != 0; object_index++) {
-                    if (object->type && object->type->kind == 5 && object && object->state != 254 && object->state != 253 && moby_get_private_value_0(object)) {
-                        FastVecSub(scratch_vec, object->pos, (&g_hero.motion));
+                    if (object->type && object->type->kind == 5 && object && object->state != 254 && object->state != 253 && moby_get_target_info(object)) {
+                        FastVecSub(scratch_vec, object->pos, (g_hero.motion.pos));
                         if (!(16.0f < vec_length_xy(scratch_vec))) g_hero.beam_target = object;
                     }
                 }
                 if (g_hero.beam_target && (((Obj2318 *)g_hero.beam_target))->type->kind == 5 && (((Obj2318 *)g_hero.beam_target))->state != 254 && (((Obj2318 *)g_hero.beam_target))->state != 253
                     && CollLine((g_hero.glow_pos[3]), (((Obj2318 *)g_hero.beam_target))->pos, 0, (int)g_hero.moby, 0)) {
-                    FastVecSub(scratch_vec, (((Obj2318 *)g_hero.beam_target))->pos, (&g_hero.motion));
+                    FastVecSub(scratch_vec, (((Obj2318 *)g_hero.beam_target))->pos, (g_hero.motion.pos));
                     if (vec_length_xy(scratch_vec) < 16.0f) {
                         record = (Record2318 *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
                         if (record->count > 0) {
@@ -124,9 +116,9 @@ void hero_update_lock_on_weapon_fire(void) {
                         spark_b[1] += math_random_signed_float_range(0.0f, 0.004f);
                         spark_b[2] += math_random_signed_float_range(0.0f, 0.004f);
                         effect = part_spawn_cloud(spark_a, g_default_vector, 2, 127, 0x2020ff, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), 25200.0f, 500.0f, 1.0f, 0.0f, 0.0f);
-                        if (effect) effect[2] = *g_part_tex_l00_by_type.owner;
+                        if (effect) effect->texture = *g_part_tex_l00_by_type.owner;
                         effect = part_spawn_cloud(spark_b, g_default_vector, 2, 127, 0x2020ff, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), 25200.0f, 500.0f, 1.0f, 0.0f, 0.0f);
-                        if (effect) effect[2] = *g_part_tex_l00_by_type.owner;
+                        if (effect) effect->texture = *g_part_tex_l00_by_type.owner;
                     }
                 }
                 qcopy(scratch_vec, (g_hero.glow_pos[3]));
@@ -140,10 +132,10 @@ void hero_update_lock_on_weapon_fire(void) {
                            dead load jump2's cross-jump leaves. One arm is 36 bytes short of retail. */
                         if (record->flag) {
                             effect = part_spawn_cloud(spark_a, g_default_vector, 2, 127, 0x20ff20, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), 31500.002f, 500.0f, 1.0f, 0.0f, 0.0f);
-                            if (effect) effect[2] = *g_part_tex_l00_by_type.owner;
+                            if (effect) effect->texture = *g_part_tex_l00_by_type.owner;
                         } else {
                             effect = part_spawn_cloud(spark_a, g_default_vector, 2, 127, 0x20ff20, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), 31500.002f, 500.0f, 1.0f, 0.0f, 0.0f);
-                            if (effect) effect[2] = *g_part_tex_l00_by_type.owner;
+                            if (effect) effect->texture = *g_part_tex_l00_by_type.owner;
                         }
                     }
                 }

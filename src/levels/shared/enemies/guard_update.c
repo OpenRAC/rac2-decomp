@@ -3,6 +3,12 @@
 #include "pvars/guard.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/particles.h"
 
 
 /* A 0x80-byte record of the level table at D_L13_001B2A0C; its point is at +0x30. */
@@ -19,30 +25,7 @@ extern char g_str_guard_msg_d[];
 extern char g_str_guard_msg_e[];
 
 extern void STUB_printf(void *);
-extern void moby_transform_joint_point(void *, int, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float vec_distance_xy(void *, void *);
-extern int fast_dec_word_timer(void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern void SetDeathBits(void *, int, int);
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern int CollLine(void *, void *, int, void *, int);
-extern int math_is_value_within_step(void *, float);
-extern int moby_dispatch_action_by_kind(void *, void *);
-extern int flag_set_first_pending(void *);
-extern int moby_turn_toward_target_and_step(void *, void *, float);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern int path_follow_nodes(void *, void *);
-extern int path_set_follower_nodes(void *, void *, int, int);
-extern int moby_l01_turn_toward_target(void *, void *);
-extern int moby_start_effect_from_entry(void *, float);
-extern void part_queue_moby_for_glow(void *, int, void *);
-extern int moby_fuse_linked_objects(void *, void *, void *, void *, int);
 extern int path_check_entry_for_moby(void *, int);
 extern int rps_judge(void *);
 extern int guard_init_check(void *);
@@ -50,7 +33,6 @@ extern int creature_move_along_ground(char *, char *);
 extern int AdvancePathWaypoint(void *, void *);
 extern void moby_turn_toward_hero(void *);
 extern void guard_update_hit_timer(void *);
-extern u8 *SpawnEA7Moby(void *, void *, void *, int, float);
 
 /* The per-frame update of the level-13 guard: the action states (+0x95) first, then the
    animation states (+0x20), then the shared timer update. */

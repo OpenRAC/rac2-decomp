@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* func_00297F98 needs the small-data profile: it materialises the address of
    the pair of 16-byte records through $gp.  Its other globals stay absolute. */

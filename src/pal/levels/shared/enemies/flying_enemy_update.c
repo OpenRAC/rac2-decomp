@@ -3,27 +3,22 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
-extern SoundVoices g_sound_state;
 extern u8 *g_moby_base_table __attribute__((sda));
 extern u8 *g_flying_enemy_targets[];
 extern char ref_L10_00418D88_00[];
-extern char *moby_get_motion_data(u8 *);
-extern void *state_get_stored_pointer_value(void);
 extern void flying_object_restore_state_pal(u8 *);
 extern void level_append_object(int, int, int, int);
 extern void follower_l05_update_pal(u8 *);
-extern int moby_process_collision_hit(u8 *, int, int, int);
-extern void snd_stop_voice(s32);
-extern int PlayMobySound(int, int, char *);
-extern void moby_check_player_in_view_and_range(u8 *, int, float);
 extern void lightning_object_update_state_pal(void *);
 extern int moby_can_take_next_step(char *);
 extern void follower_start_wander_pal(char *);
-extern int fast_dec_word_timer(void *);
 extern void part_l10_spawn_tail_trail_marks_pal(u8 *);
 extern int coll_process_hit(void *, int, void *, int, float);
-extern int snd_play_from_class_bank(int, int, char *, int);
 typedef struct { char pad0[0x104]; int f104; int f108; int pad10c; int f110; int pad114[2]; int f11C; u8 *f120; } Motion;
 
 /* Updates the two attack modes, chooses a live target and maintains its sound. */

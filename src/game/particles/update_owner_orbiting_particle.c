@@ -5,6 +5,7 @@
 #include "structs/hero.h"
 #include "structs/particles/owner_orbiting.h"
 #include "vector_math.h"
+#include "game/math.h"
 
 /* Copy the xyz components and clear the fourth word. Adapted from RAC1. */
 static __inline__ void particle_copy_xyz(float *dst, float *src)
@@ -21,7 +22,6 @@ typedef struct {
 
 #define FIRST_FRAMES 5 /* in which it goes to its middle size and half its alpha */
 
-extern void vec_transform_or_copy(void *out, void *vector);
 extern float g_particle_side_length __attribute__((sda));
 
 /* Updates a particle that circles its owner: near the owner it moves sideways and towards it. Its size goes from one

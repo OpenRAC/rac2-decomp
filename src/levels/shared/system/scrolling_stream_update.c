@@ -2,6 +2,9 @@
 #include "pvars/scrolling_stream.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 extern int g_stream_scroll_flags[];
 extern int g_current_map_index MACRO_ADDR;
@@ -28,13 +31,7 @@ extern float g_stream_scroll_w_a __attribute__((sda));
 extern float g_stream_scroll_x_a __attribute__((sda));
 extern float g_stream_scroll_y_a __attribute__((sda));
 extern void *g_scrolling_stream_actor __attribute__((sda));
-extern void DeleteMoby(void *);
-extern void euler_rotation_basis(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void mat_transform_via_copy(void *, void *);
 extern char *stream_spawn_piece(void *, void *, float, float);
-extern float math_step_spring_damper_clamped(float *, float, float, float, float, float);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 /* The registered entry includes its measured pre-prologue F1 load. */
 extern void gfx_draw_scrolling_stream_layers(void *);

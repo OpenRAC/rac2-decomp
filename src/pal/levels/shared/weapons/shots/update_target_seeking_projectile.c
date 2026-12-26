@@ -4,6 +4,13 @@
 
 #include "common.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/render.h"
+#include "game/particles.h"
+#include "game/ui.h"
 
 typedef struct Vec4 {
     f32 x, y, z, w;
@@ -112,34 +119,13 @@ extern struct Pair g_seeker_info_pair;
 
 extern int func_001163B0(void);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int coll_test_point(void *, int, void *, float);
 extern int coll_process_hit(float, void *, int, void *, int);
-extern int fast_dec_word_timer(int *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void DeleteMoby(void *);
-extern float math_random_float_range(float, float);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
-extern void QueueMobyImpact(void *, void *);
-extern char *moby_get_private_value_0(void *);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, float, float, int);
-extern void table_clear_entry_flag(int);
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void shop_trigger_current_state_effect(void *, void *);
 extern int weapon_start_health_drain_pal(void *, int, int);
 extern void ref_L00_003C9978_00(void (*)(MobyView *), void *);
 extern void effect_update_in_state_one(MobyView *);
 extern void vec_turn_toward_target(void *, void *, void *, void *, void *, int, float, float, float, float);
-extern void moby_forward_position_call(void *, void *, int);
 extern void moby_call_handler_on_inner_data(void *, void *);
 extern void * part_spawn_owner_forward_pal(void *, void *, void *, int, int, float);
 
@@ -288,7 +274,7 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
         vars->speed = vars->speed + ((vars->accel) * 1.44f);
 
         if (vars->target != 0) {
-            float *health = ((float *)moby_get_private_value_0(vars->target));
+            float *health = ((float *)moby_get_target_info(vars->target));
             int n;
 
             moby_forward_position_call(vars->target, &info, 1);
@@ -355,7 +341,7 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
         break;
     }
     case 2:
-        table_clear_entry_flag(vars->effect);
+        effect_slot_free(vars->effect);
         DeleteMoby(self);
         return;
     }

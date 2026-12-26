@@ -2,19 +2,15 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 
 typedef struct {char pad[0x158];float angle;char gap[0x370-0x15c];char matrix[64];} InputCamera;
 extern InputCamera g_camera_l00_state;
-extern unsigned char g_cheat_flags[] __attribute__((sda));
-extern float math_fabs(float);
-extern float vec_length_xy(void *);
-extern void divide_vector_xyz(void *,void *,float);
+extern unsigned char g_cheat_mirrored_levels[] __attribute__((sda));
 extern float hero_compute_aim_angle(void);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern float fast_arc_tan(float,float);
-extern float FastDiffRots(float,float);
-extern float FastAddRotations(float,float);
 
 /* Resolve stick input into a camera-relative movement direction and target speed. */
 void hero_resolve_stick_direction(int mode,float scale) {
@@ -45,7 +41,7 @@ void hero_resolve_stick_direction(int mode,float scale) {
             if(dir==3 && g_hero.stick_magnitude>0.15f) g_hero.lock_no_strafe=1;else g_hero.lock_no_strafe=0;
         }
         g_hero.motion.move_yaw=FastAddRotations(g_hero.motion.move_yaw,g_camera_l00_state.angle);
-        {float x=stick.x,y=stick.y;stick.y=-x;stick.x=-y;stick.z=stick.w=0.0f;if(g_cheat_flags[0]) stick.y=x;}
+        {float x=stick.x,y=stick.y;stick.y=-x;stick.x=-y;stick.z=stick.w=0.0f;if(g_cheat_mirrored_levels[0]) stick.y=x;}
         matrix_mul_vec3(g_hero.motion.move_dir,&stick,g_camera_l00_state.matrix);
         g_hero.target_speed=scale*vec_length_xy(&stick);
     }

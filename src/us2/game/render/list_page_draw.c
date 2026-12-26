@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/audio.h"
 
 extern void prompt_bar_draw_us2(char *);
 extern void menu_set_word_cc_us2(char *, int);
@@ -17,10 +20,7 @@ void list_page_draw_us2(UiListPage *object)
     option_list_draw_rows_us2(widget);
 }
 
-extern void *pool_alloc_cell(void *);
-extern int *ui_use_cell(int, int);
 extern void prompt_bar_init_us2(void *, void *, void *);
-extern char *GetLocalizedString(int);
 extern void prompt_bar_set_texts_us2(void *, int, int, int);
 extern void prompt_bar_set_text_offsets_us2(void *, float, float, float, float, float, float);
 extern int help_log_screen_update_us2(void *, int);
@@ -125,7 +125,6 @@ void controls_screen_init_us2(UiToggleScreen *object, UiPool *argument)
 }
 
 
-
 extern int vibration_screen_update_us2(void *, int);
 
 extern int g_child_param_pair_b[2] __attribute__((sda));
@@ -157,7 +156,6 @@ void vibration_screen_init_us2(UiToggleScreen *object, UiPool *argument)
     object->selected = 0;
     vibration_screen_update_us2(object, 0);
 }
-
 
 
 extern int single_toggle_d_update_us2(void *, int);
@@ -193,7 +191,6 @@ void single_toggle_d_init_us2(UiToggleScreen *object, UiPool *argument)
 }
 
 
-
 extern int single_toggle_e_update_us2(void *, int);
 
 extern int g_child_param_pair_d[2] __attribute__((sda));
@@ -227,14 +224,7 @@ void single_toggle_e_init_us2(UiToggleScreen *object, UiPool *argument)
 }
 
 
-
 extern void prompt_bar_update_us2(void *);
-extern void prompt_bar_set_position(void *, float, float);
-extern void widget_set_position(void *, float, float, float, float);
-extern int snd_play_from_global_bank(int, int, void *);
-extern void snd_SetPlaybackMode(int);
-extern void bar_set_value(void *, int);
-extern void snd_set_default_group_volumes(void);
 extern unsigned char g_subtitles_option[] __attribute__((sda));
 extern struct { int w0, w1, w2; } g_pad_menu_flags;
 extern float g_sound_screen_offset_a __attribute__((sda));

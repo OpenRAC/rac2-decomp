@@ -1,6 +1,8 @@
-#include "names.h"
-/* func_PAL_003192E0, the PAL copy of func_00317D78: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_003181E0 becomes func_PAL_00319748. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+/* func_PAL_003192E0, the PAL copy of func_00317D78: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_003181E0 becomes func_PAL_00319748. */
 #include "pvars/path_walker.h"
 #include "structs/moby.h"
 
@@ -19,19 +21,10 @@ extern State g_active_camera;
 extern short *g_moby_group_lists[];
 extern u8 *g_moby_pool_start MACRO_ADDR;
 extern int g_moby_group_count MACRO_ADDR;
-extern int FloatToInt(float);
-extern float math_random_signed_float_range(float, float);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern int math_random_int_below(int);
-extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern float fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
-extern int moby_count_group_not_in_state(int, int);
 extern int weapon_select_aim_target(void *, int, void *, float, float, int);
 extern void flyer_alert_group_on_death_pal(void *);
-extern void flyer_alert_group(void *);
 
 /* Sets up a flying enemy on its first frame, then checks its health: on death it alerts its group, hands its role to a group mate and returns 1 (PAL: 50 Hz timings). */
 int flyer_init_check_death_pal(Moby *self)

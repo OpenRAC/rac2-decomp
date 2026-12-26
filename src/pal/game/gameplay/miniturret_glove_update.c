@@ -1,6 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "game/particles.h"
+#include "game/collision.h"
+#include "game/hero.h"
+#include "game/audio.h"
+#include "game/animation.h"
+#include "vector_math.h"
+
 #include "pvars/miniturret.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -26,43 +32,26 @@ extern unsigned char *g_miniturret_l03_owner_table_2[] __attribute__((nosda));
 extern Vec3f g_miniturret_projectile_offsets[] __attribute__((nosda));
 extern unsigned char g_hero_l03_state_block[] __attribute__((nosda));
 extern void moby_get_facing_direction(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastSin(float);
-extern void FastVecScale(void *, void *, float);
-extern float FastCos(float);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void part_steer_effect_direction(int, void *, int);
 extern void vec_add_object_direction_scaled(float, void *, void *);
 extern void vec_transform_or_copy(void *, void *);
-extern int CollideSweptSphere(ProjectileQuery *);
-extern int weapon_get_group(int);
 extern void RippleDisturb(void *, int, int, float, float, float, float);
 extern unsigned char *moby_spawn_scaled_effect(float, void *);
 extern signed char slot_list_add(void *, void *);
 extern void projectile_cleanup_table(void);
-extern int PlayMobySound(int, int, void *);
-extern void anim_start_blended_with_flags(void *, int, int, int, int);
-extern void table_clear_entry_flag(int);
-extern void FastVecSub(void *, void *, void *);
 extern void matrix_from_basis_rows(void *, void *);
-extern void transform_vector(void *, void *, void *);
 extern float moby_get_anim_value(void *);
 extern void projectile_launch_at_target(void *);
 extern void miniturret_aim_at_target(void *);
 extern void miniturret_fire_shot_pal(void *);
 extern signed char part_alloc_effect_slot(float, float, float, void *, int);
-extern int slot_alloc_for_object(void *, int);
 extern void projectile_move_check_hit_pal(void *);
 extern void projectile_apply_random_push_pal(void *);
 extern void part_spawn_explosion_with_sparks_pal(float, float, void *, void *, int);
-extern void slot_free(int);
+extern void manipulator_free(int);
 extern void slot_list_remove(void *, int);
 extern void DeleteMoby(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void part_advance_grow_effect(void *);
 extern int fast_dec_float_timer(void *);
 extern int fast_dec_word_timer(void *);
@@ -70,7 +59,6 @@ extern void UpdateOwnedParticleTrails(void *);
 extern void projectile_check_hit_break(void *);
 extern void moby_follow_attached_motion(void *);
 typedef void (*ProjectileDrawCallback)(void *);
-extern void gfx_register_overlay_draw_callback(ProjectileDrawCallback, void *);
 extern void projectile_draw_effects(void *);
 
 /* Updates the Miniturret Glove projectile: flies it, sticks it to what it hits, then arms and finally pops it (PAL copy). */
@@ -127,15 +115,15 @@ void miniturret_glove_update_pal(Moby *object) {
         qcopy(object->position, &query.position);
         qcopy(state, &query.velocity);
         if (collision == 2) {
-            unsigned char *hit = query.hit_object;
-            if (!hit || (*(short *)(hit + 0xAA) != 0xCB &&
-                *(short *)(hit + 0xAA) != 0x1366 && *(short *)(hit + 0xAA) != 0x1367)) {
+            Moby *hit = query.hit_object;
+            if (!hit || (hit->oclass != 0xCB &&
+                hit->oclass != 0x1366 && hit->oclass != 0x1367)) {
                 qzero_nc(state);
                 state->attached = hit;
                 if (hit) {
-                    state->last_x = *(float *)(hit + 0x10);
-                    state->last_y = *(float *)(hit + 0x14);
-                    state->last_z = *(float *)(hit + 0x18);
+                    state->last_x = hit->position[0];
+                    state->last_y = hit->position[1];
+                    state->last_z = hit->position[2];
                 }
                 response = weapon_get_group(query.surface);
                 if (response == 2) {
@@ -160,7 +148,7 @@ void miniturret_glove_update_pal(Moby *object) {
                         object->state = 6;
                     }
                 }
-                table_clear_entry_flag((signed char)state->effect_slot);
+                effect_slot_free((signed char)state->effect_slot);
                 { unsigned char *owner = g_miniturret_l03_owner_table[0];
                 g_miniturret_l03_owner_table_2[state->counter] = owner;
                 if (owner) {
@@ -232,7 +220,7 @@ check_attached:
     case 9:
         if (!state->shots) {
             if (state->slot != -1)
-                slot_free(state->slot);
+                manipulator_free(state->slot);
             if ((signed char)state->list_slot != -1)
                 slot_list_remove(&g_miniturret_projectile_pool, (signed char)state->list_slot);
             DeleteMoby(object);
@@ -263,7 +251,7 @@ check_attached:
             anim_start_blended_with_flags(object, 1, 9, 0, 0);
             object->state = 5;
             object->anim_speed = -1.0f;
-            slot_free(state->slot);
+            manipulator_free(state->slot);
             state->slot = -1;
             state->unk_4C = 1;
             state->recoil_frames = 0;

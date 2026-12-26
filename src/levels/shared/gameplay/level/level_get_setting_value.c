@@ -1,6 +1,11 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
 
 extern int ref_L00_002A3B80_00;
 
@@ -10,26 +15,6 @@ int level_get_setting_value(void)
     return ref_L00_002A3B80_00;
 }
 
-/* func_L00_002A3B88 is defined in L00_002A3B88-g8.c: its declarations of g_hero and
-   D_001A7398 conflict with this file's. */
-
-typedef struct {
-    char pad0[0x10];
-    Vec4 pos;             /* 0x10 */
-    char pad20[0x14];
-    unsigned short flags;   /* 0x34 */
-    char pad36[0x2C];
-    unsigned char b62;      /* 0x62 */
-    char pad63[0x1B];
-    unsigned char b7E;      /* 0x7E */
-    char pad7F[0x2B];
-    short oclass;           /* 0xAA */
-    char padAC[0x14];
-    Vec4 basis;           /* 0xC0 */
-    char padD0[0x10];
-    Vec4 fwd;             /* 0xE0 */
-    Vec4 axis;            /* 0xF0 */
-} Moby;
 typedef union {
     unsigned char b[0x2540];
     unsigned short h[0x12A0];
@@ -64,17 +49,10 @@ extern VecQuad g_camera_offset_vector[] __attribute__((sda));
 extern char g_hero_placement[];
 extern Record g_hero_item_attach_records[];
 
-extern void FastMemSet(void *, int, int);
-extern void euler_rotation_basis(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern void vec_clear_128(void *);
 extern void hero_l00_update_ground_contact(void);
 extern void update_hero_moby(void);
 extern void anim_start_object_at_frame(int, int);
-extern void hero_update_collection_progress(void);
-extern int math_random_int_range(int, int);
 
 
 /* Sets up the hero at level start: clears its state, finds the hero object and resets its aim, health and timers. */
@@ -95,17 +73,17 @@ void InitializeHero(void)
         actor = &g_moby_array_base[0][i];
         if (actor->oclass == 0) {
             ((Moby *)g_hero.moby) = actor;
-            euler_rotation_basis(&actor->basis, &actor->axis);
-            vec_scale_to_length(&far, &((Moby *)g_hero.moby)->fwd, -3.0f);
-            vec_scale_to_length(&near, &((Moby *)g_hero.moby)->fwd, 1.0f);
+            euler_rotation_basis(actor->rot_rows, actor->rot);
+            vec_scale_to_length(&far, &((Moby *)g_hero.moby)->rot_rows[2], -3.0f);
+            vec_scale_to_length(&near, &((Moby *)g_hero.moby)->rot_rows[2], 1.0f);
             FastVecAdd(&near, &near, g_hero.motion.pos);
             FastVecAdd(&far, &far, g_hero.motion.pos);
             if (CollLine(&near, &far, 2, ((Moby *)g_hero.moby), 0) != 0)
                 qcopy(g_hero.motion.pos, &g_hero_l00_position);
             ((Moby *)g_hero.moby)->flags |= 2;
             g_hero.own_moby = ((Moby *)g_hero.moby);
-            g_hero.motion.rot[2] = ((Moby *)g_hero.moby)->axis.f[2];
-            qcopy(g_hero.motion.pos, &((Moby *)g_hero.moby)->pos);
+            g_hero.motion.rot[2] = ((Moby *)g_hero.moby)->rot[2];
+            qcopy(g_hero.motion.pos, &((Moby *)g_hero.moby)->position);
             hero_l00_update_ground_contact();
             update_hero_moby();
             anim_start_object_at_frame(0, 0);
@@ -115,8 +93,8 @@ void InitializeHero(void)
         }
     }
     if (g_current_map_index_word[0] == 1 || g_current_map_index_word[0] == 8)
-        ((Moby *)g_hero.moby)->b7E |= 1;
-    ((Moby *)g_hero.moby)->b62 = 0xFF;
+        (*(unsigned char *)((char *)((Moby *)g_hero.moby) + 0x7E)) |= 1;
+    ((Moby *)g_hero.moby)->lod_dist = 0xFF;
     if (g_menu_choice_table[0] == 0)
         g_menu_choice_table[0] = 30;
 
@@ -150,14 +128,12 @@ void InitializeHero(void)
 }
 
 extern int g_current_map_index;
-extern void hero_clear_queued_anim(void);
-extern int hero_l00_set_move_state(int, int);
 extern void trail_reset_slots(void);
 /* Incomplete sda array: retail clears this word as `lui $at; sw` (compiler-notes.md). */
 extern int g_hero_aim_speed_start[] __attribute__((sda));
 
 /* Sets the hero's starting aim, speed and camera values when a level begins. */
-void hero_reset_start_aim_speed(void)
+void hero_reset_to_idle(void)
 {
     Hero *base = &g_hero;
 
@@ -177,16 +153,13 @@ void hero_reset_start_aim_speed(void)
 
 extern void func_002A1130(void *a0, int a1, int a2, int a3);
 
-extern void FastMemCopy(int a0, int a1, int a2);
-
-extern void FlushCache(int a0);
 
 /* walks one loaded entry of an owner's list and hands it to the vector routine when the
    tag bits are set, else to the count-driven copy, then polls and returns the caller's
    handle */
-int anim_copy_entry_data(char *source, int row_index, int entry_index, int dest)
+int anim_copy_entry_data(Moby *source, int row_index, int entry_index, int dest)
 {
-    char *owner = *(char **)(source + 0x24);
+    char *owner = source->pclass;
     char **rows = (char **)(owner + 0x48);
     char *row = rows[row_index];
     int *words = (int *)(row + 0x1C);

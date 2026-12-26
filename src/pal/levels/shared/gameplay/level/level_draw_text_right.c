@@ -1,13 +1,12 @@
 #include "common.h"
+#include "game/text.h"
+#include "game/gameplay.h"
 
 extern void SetupGifPaging(int);
-extern void DoGifPaging(void);
-extern char *GetLocalizedString(s32);
 extern void module_l00_call_handler_12_pal(void);
 extern int g_text_right_x_e __attribute__((sda));
 extern int g_text_right_y_e[] __attribute__((sda));
 
-extern void text_draw_right_aligned_small(int, int, u64, char *, int);
 
 /* func_PAL_L00_00349574, the PAL copy of func_002CDA20: the same shape, where the
  * text position comes from two PAL words in place of 0x1A5 and the scaled 293,

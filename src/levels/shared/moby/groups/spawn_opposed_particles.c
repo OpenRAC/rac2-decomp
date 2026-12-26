@@ -1,9 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
 extern void *part_spawn_ground_effect(void *, u32, u32, f32, f32, u32, s32, void *, f32, s32);
 extern char g_zero_l02_vector[] __attribute__((sda));
 

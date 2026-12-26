@@ -2,9 +2,9 @@
 #include "pvars/blast_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
 
-extern void euler_rotation_basis(void *, void *);
-extern float math_random_float_range(float, float);
 extern u8 *part_spawn_ground_effect(void *, s32, s32, s32, s32, void *, float, float, float, s32);
 extern float g_blast_projectile_scale __attribute__((sda));
 extern s32 g_blast_ground_effect_type_a __attribute__((sda));

@@ -2,6 +2,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/hero.h"
 typedef float RouteVector[4] __attribute__((aligned(16)));
 typedef struct { short idx[8]; float angle[8]; float roll; } PathKeys;
 typedef struct { char pad0[0x20]; int path; int look; int target; float offset[3]; char pad38; unsigned char finished; char pad3a[2]; float speed; char pad40[0x18]; int lock; } CameraPath;
@@ -13,18 +17,6 @@ extern unsigned char g_water_view_matrix[];
 extern int g_camera_lock_flag;
 extern int D_L01_001B1FA8_gp SDATA(D_L01_001B1FA8);
 extern int Spline_AdvanceByDistance(void *, void *, void *, void *, int, float);
-extern int FastDecTimer(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern void cam_set_value_target(int, int, float, float, float, float);
-extern void cam_set_transition_frames(float);
-extern float math_cosine_blend(float, float, float);
-extern s32 SetHeroMoveState(int, int);
 
 /* Moves a scripted camera along its spline path, looking at a target moby or at a point that
    advances along a second spline, with an angle (probably roll) blended between keyed segments.

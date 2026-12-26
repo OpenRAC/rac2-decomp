@@ -1,14 +1,14 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/render.h"
 
 extern int label_get_width(void *);
 
 extern int func_0027C878_2(int);
 
 extern void FontPrintScaled(float, float, float, int, int, int, int, int);
-
-
-
 
 
 extern void g_assert_fail(char *assertion, int line, char *file);
@@ -41,7 +41,6 @@ extern int g_screen_width[] __attribute__((sda)); /* screen size: [1] = height *
 extern void text_draw_window_small(unsigned short *layout, unsigned long style, unsigned char *text, int length);
 extern void text_draw_window_medium(unsigned short *layout, unsigned long style, unsigned char *text, int length);
 extern void text_draw_window_large(unsigned short *layout, unsigned long style, unsigned char *text, int length);
-extern void gfx_draw_rounded_box(int top, int bottom, int left, int right, int alpha, int color);
 extern void text_box_draw_frame(char *, unsigned int, unsigned int, float, float, float, float);
 
 /* Reads a float through a pointer field; returns when it is zero or when a word field is zero, otherwise calls a helper, adjusts a float loaded from another pointer field by half or all of the helper's result depending on a small mode word, and finally calls a second helper with three pointers and three floats taken from the object and from two further pointer fields. */
@@ -209,10 +208,6 @@ int menu_get_setting_value(void) {
 }
 
 
-
-
-extern void *sprite_construct(void *);
-
 /* Shuts down the two border pieces of a text panel and returns the panel. */
 void *text_panel_shutdown(UiTextBox *panel) {
     sprite_construct(&panel->corner);
@@ -222,10 +217,6 @@ void *text_panel_shutdown(UiTextBox *panel) {
 
 extern int *widget_get_colors(void *);
 extern void widget_set_visible(void *, int);
-extern void sprite_init(void *, void *, void *);
-extern void sprite_set_image(void *, int, int);
-extern void sprite_set_frame(void *, float);
-extern void *memset(void *, int, unsigned int); /* memset */
 extern char g_str_text_bracket_name[]; /* "aTxBrack" */
 extern char g_str_text_top_name[]; /* "aTxTop" */
 extern UiState *g_ui[] __attribute__((sda));
@@ -449,7 +440,6 @@ typedef struct {
     float fB0;
 } ViewState;
 extern ViewState g_view_params;
-extern void UpdateViewContext(void);
 extern int widget_get_id(void);
 extern void gfx_draw_scaled_object_two_axes(int, float, float, unsigned int, float, float, float);
 

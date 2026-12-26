@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* The published pair lives in small data, so this file is built with -G8. */
 extern int g_packet_buffer_index;

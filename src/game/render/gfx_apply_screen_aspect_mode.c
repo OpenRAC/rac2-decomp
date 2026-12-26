@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/render.h"
 
 /* A -G8 unit (the profile from the file's name): a plain extern of at most eight bytes is then
    one assembler operand, and with its .extern only at the end of the file the assembler
@@ -6,7 +7,6 @@
    splits the address into a high-part register of its own. */
 
 extern s32 g_widescreen_flag;
-extern void gfx_wait_for_dma_status_bits(int);
 extern void func_00284000_1(void);
 extern void SetupFS_AA_buffer(int, int, int, int, int, int);
 

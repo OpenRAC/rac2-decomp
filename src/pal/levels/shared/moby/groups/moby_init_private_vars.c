@@ -2,8 +2,9 @@
 #include "pvars/space_pickup_home_and_heal.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern int math_random_int_below(int);
 
 /* func_PAL_L05_003D1160, the PAL copy of func_L05_003CD4C0: the same C, where the alpha steps take PAL's 50 Hz scale. */
 void moby_init_private_vars_pal(Moby *object)
@@ -31,14 +32,6 @@ void moby_init_private_vars_pal(Moby *object)
 }
 
 extern unsigned char g_pickup_glow_away_point[];
-extern void FastVecSub(float *, void *, float *);
-extern void vec_scale_to_length(float *, float *, float);
-extern void FastVecAdd(float *, float *, float *);
-extern int fast_dec_word_timer(void *);
-extern float IntToFloat(int);
-extern float math_fabs(float);
-extern int FastTweenColor(unsigned int, unsigned int, float);
-extern int FloatToInt(float);
 typedef struct { unsigned char pad[9]; unsigned char fade; } Sprite;
 extern Sprite *part_spawn_fading(void *, void *, int, int, int, int, int, float);
 typedef struct { float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;

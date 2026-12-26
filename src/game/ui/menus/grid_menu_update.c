@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "structs/weapon_row.h"
+#include "game/math.h"
 
 typedef struct vec2 {
     float x;
@@ -18,8 +19,6 @@ extern int g_selected_item_material __attribute__((sda));
    comes out $gp-relative in the call's delay slot */
 extern short g_player_state_shorts[4];
 extern unsigned char g_item_owned_flags[];
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 /* incomplete arrays and a 16-byte struct are not small data: D_00138344 stays a lui/lw pair on two registers and
    the copy sources D_001AE270/D_001AE2A8 are reached through a lui/addiu address, as in retail */
 extern int g_menu_input_flags[];
@@ -45,7 +44,6 @@ extern void item_screen_move_single(char *, unsigned int);
 extern void item_screen_move_main_grid(char *, unsigned int);
 extern void item_screen_move_small_group(char *, unsigned int);
 extern void widget_set_position(char *, float, float, float, float);
-extern int math_ping_pong_blend_values(int, int, int, int, int);
 extern int *widget_get_colors(char *);
 extern void item_screen_place_widgets(char *);
 

@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/hero.h"
+
 #include "pvars/path_follower_ai.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -21,7 +21,6 @@ extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern void path_enemy_pick_patrol_point(char *, void *), path_enemy_refresh_timer_pal(char *);
 extern void pushable_moby_update_pal(char *, void *, float, float, float, int);
 extern void FastVecAdd(void *, void *, void *), vec_clear_128(VecQuad *), vec_set_length_xy(void *, void *, float), vec_scale_to_length(void *, void *, float), reflect_vector(void *, void *, void *), FastVecScale(void *, void *, float);
-extern int PulseColor(int, int, float);
 typedef struct { int id; u8 gap[0xC]; Vec4 position; } L02_PathRef;
 typedef struct {
     u8 pad0[0x20]; float f20; u16 f24; u8 pad26[0xA]; float f30;
@@ -67,7 +66,7 @@ void UpdatePathFollowerAI_pal(Moby *self) {
             if (((u8 *)self)[0x43] != 5) anim_start_blended_pal(self, 5, 0, 17);
             moby_set_controller_speed_limits((u8 *)self, 0.0032000002f, g_controller_speed_limit_b * 0.020000001f, 0.005026549f, 0.25132746f);
         }
-        enemy_follow_path_toward_point_pal(self, (int)((Vec4 *)&g_hero.motion));
+        enemy_follow_path_toward_point_pal(self, (int)((Vec4 *)g_hero.motion.pos));
         if (state->move.target_distance < 6) moby_set_state((u8 *)self, 1, -1);
         break;
     case 2:
@@ -142,7 +141,7 @@ void UpdatePathFollowerAI_pal(Moby *self) {
     if ((g_frame_l02_counter[0] & 31) == (((int)self >> 8) & 31)) {
         step = state->route_step;
         path_count = state->route_length;
-        path_find_route_node_containing_point((Vec4 *)&g_hero.motion, state->route_nodes, path_count, &step);
+        path_find_route_node_containing_point((Vec4 *)g_hero.motion.pos, state->route_nodes, path_count, &step);
         if (state->route_step < step) {
             path = g_route_polygons[((L02_PathState *)state)->refs[step].id];
             if (fast_vec_dist(path + 0x10, path + ((*(int *)path >> 1) * 16 + 0x10)) > 8) state->route_step = step;

@@ -1,14 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/path_follower.h"
 #include "structs/moby.h"
-extern void moby_set_state(u8 *, s32, s32);
-extern s32 FloatToInt(f32);
-extern float math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
 extern u8 *g_path_l11_table[];
-extern s32 fast_dec_word_timer(void *);
-extern void lerp_vector(void *, void *, void *, f32);
 
 /* Moves a moby along a level 11 path back and forth. It waits at each end, then eases along the
    path points and flips direction when it arrives (PAL: 50 Hz timings). */

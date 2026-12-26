@@ -2,6 +2,8 @@
 #include "pvars/hoverbike_racer.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 typedef struct {
     int v[9];
@@ -19,9 +21,6 @@ extern int g_current_race_index __attribute__((sda));
 extern char *g_moby_l04_pool[] __attribute__((sda));
 extern void racer_reset_state(void *, int);
 extern void InitRaceParticipants(void *);
-extern void FastVecScale(void *, void *, float);
-extern int GetFirstMobyInGroup(char **, int, int, int);
-extern int GetNextMobyInGroup(char **, char *, int, int);
 
 /* Reset the controller state, snapshot the object's position and matrix,
  * seed the nine-entry value table, then enable or disable the mobys of two

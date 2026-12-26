@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EndakoEntityPrepareVars {
@@ -25,9 +26,7 @@ extern u8 *SpawnSpinningSparkParticle(void *p, float f0, float f1, float f2, int
                          float f3, int v, int t);
 extern f32 g_robot_speed_scale __attribute__((sda));
 extern f32 g_robot_turn_scale __attribute__((sda));
-extern void hero_copy_field_to_moby(u8 *a0);
 extern s32 flag_is_third_pending_set();
-extern void moby_set_flag_bit(unsigned char *entity, int enabled);
 extern u8 *g_entity_id_lists[];
 extern s32 g_hero_l03_mode __attribute__((sda));
 extern s32 func_3240F0(u8 *a0);
@@ -56,7 +55,7 @@ s32 entity_prepare_shot_pal(Moby *moby) {
         state->unk_20 = (f32)frame;
         moby->hit_slot = MOBY_NO_HIT;
         moby->collision = moby->pclass->collision;
-        hero_copy_field_to_moby(moby);
+        moby_copy_hero_light(moby);
         moby_set_flag_bit(moby, 1);
         return 1;
     }

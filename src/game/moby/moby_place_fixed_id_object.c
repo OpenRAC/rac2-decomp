@@ -2,7 +2,6 @@
 #include "pvars/miniturret.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-#include "include_asm.h"
 
 extern void func_002A0F48(char *object);
 

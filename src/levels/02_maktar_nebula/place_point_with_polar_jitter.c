@@ -1,14 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-
-extern float fast_arc_tan(float, float);
-
-extern float math_random_float_range(float, float);
-
-extern float FastCos(float);
-
-extern float FastSin(float);
 
 /* Places the output point at a given distance from a source point, with a small random change in direction, distance and height. */
 void PlacePointWithPolarJitter(float *out, VecQuad *src, float dist, float ang_jit, float dist_jit, float z_jit) {

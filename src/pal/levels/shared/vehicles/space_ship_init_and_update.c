@@ -1,10 +1,11 @@
-#include "names.h"
-/* func_PAL_L22_003A4910, the PAL copy of func_L22_003A15D0: the same C, where rename func_L22_003A6230 becomes func_PAL_L22_003A95C8; rename func_0029B758 becomes func_PAL_0029C0F0; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_L00_002AF7D0 becomes func_PAL_L00_002AF6C0; rename func_L22_002C9898 becomes func_PAL_L22_002C99C8; expr 0.06666667f becomes 0.080000006f; expr 0.083333336f becomes 0.120000005f; expr 0.016666668f becomes 0.024f; expr 0.041666668f becomes 0.060000002f. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+/* func_PAL_L22_003A4910, the PAL copy of func_L22_003A15D0: the same C, where rename func_L22_003A6230 becomes func_PAL_L22_003A95C8; rename func_0029B758 becomes func_PAL_0029C0F0; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_L00_002AF7D0 becomes func_PAL_L00_002AF6C0; rename func_L22_002C9898 becomes func_PAL_L22_002C99C8; expr 0.06666667f becomes 0.080000006f; expr 0.083333336f becomes 0.120000005f; expr 0.016666668f becomes 0.024f; expr 0.041666668f becomes 0.060000002f. */
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
-extern PadState g_pad_state;
 typedef struct Sub_15D0 {
     char pad0[0x8];
     signed char f8;
@@ -159,18 +160,12 @@ extern char g_ship_pickup_table[], g_camera_l22_position[];
 extern char g_ship_init_params_template[] MACRO_ADDR;
 extern char *g_ship_slot_array_start, *g_ship_slot_array_end;
 extern void anim_choose_next_pal(void *);
-extern void cam_reset_entry(void *);
 extern void func_001163A0(unsigned int);
-extern void FastVecSub(void *,void *,void *);
-extern float FastVecLength(void *);
-extern int math_random_int_below(int);
 extern void lane_build_connection_masks(void *),pickup_spawn_initial(char *);
 extern char *CreateMoby(int);
-extern void set_identity_rotation_rows(void *);
 extern void level_store_value_pair_pal(void *,void *);
 extern int level_call_helper_return_true(void);
 extern int DrawSpaceCombatHud(void);
-extern float fast_vec_dist(void *,void *);
 extern void moby_update_ground_check(void *),func_002A0F48(void *);
 extern void gravity_get_up_direction(void *,void *,int), vec_negate_and_forward(void *,void *,int);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);

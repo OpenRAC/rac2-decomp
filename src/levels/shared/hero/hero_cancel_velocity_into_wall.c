@@ -1,10 +1,7 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 /* Projects the horizontal velocity onto a copied direction before reducing its Z component. */
-extern float vec_length_xy(char *);
-extern float fast_arc_tan(float, float);
-extern void FastVecScale(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
 extern void func_001290E0(int *, int *);
 
 /* When the hero runs into a wall, takes away the part of the hero speed that goes into it and slows the hero down a little. */

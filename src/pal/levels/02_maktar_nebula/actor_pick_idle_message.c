@@ -4,6 +4,8 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_PAL_L02_00405040, the PAL copy of func_L02_00400720: the same C, where scale D_L02_001B1530 + func_002A77E0(D_L02_001B1530). */
 
@@ -22,7 +24,6 @@ extern char *g_arena_challenge_table_2[] __attribute__((sda));
 /* func_L02_003FCBF0 is defined in L02_003FCBF0-g8.c. */
 
 extern char *g_arena_challenge_table_2[2] __attribute__((sda));
-extern s32 math_random_int_below(s32);
 /* Leaves the function when the group is 0xFF or empty; the braces it opens close in END_IDS. */
 /* One half: collect the entities of group OFF for which func_00312B58 holds (counting the
    others in m), then, up to 1000 passes over group 0xCC while m is below the record's limit,
@@ -63,7 +64,7 @@ extern s32 arena_start_announcer_message(char *, s32);
    unless the half-word at 0x1F6 (0x202) is set.  A positive pick is handed to func_L02_00400650. */
 extern u8 g_game_flag_table[];
 
-extern WeaponRow g_material_l02_table[];
+extern WeaponRow g_weapon_l02_table[];
 
 extern s32 arena_get_challenge_save_index(s32);
 /* Calls func_L00_002C42E0(0x6F, 1) unless g_hero_current_state already is 0x6F.  When the input test
@@ -80,8 +81,6 @@ extern float g_actor_message_threshold __attribute__((sda));
 extern float g_actor_message_hero_scale __attribute__((sda));
 extern s32 g_actor_message_delay_base __attribute__((sda));
 extern s32 g_player_stats;
-extern MusicStreamState g_music_state;
-extern s32 fast_dec_word_timer(void *);
 
 /* Picks an idle message for the object. Nothing happens while the message system at D_001A63A8
    is busy (+0x68 set, +0x24 not -1) or while the countdown at +0xE4 of the state runs. A float

@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/siberius_boss.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 /* -G32 (with the assembler's -G32): the 32-byte table D_L07_001B1020 and the 16-byte vector
    D_L07_001B1060 are addressed through $gp, and so is D_L07_001B24B0 where its load fills a
@@ -12,13 +15,7 @@ extern u8 g_hero_position_block[];
    expands absolute outside a delay slot, as retail has it. */
 extern u8 *g_boss_move_object_slots[] __attribute__((sda));
 extern u8 g_boss_hit_counters[];
-extern void moby_set_state(void *, s32, s32);
-extern void FastMemSet(void *, s32, s32);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void func_002A0F48(void *);
-extern f32 math_interpolate_between_limits(s32, s32, f32, f32);
-extern s32 FloatToInt(f32);
 
 /* Clears flags 0x41 and 0x80 and sets 0x1000 on the object and its two children, enters state 3
    with or without a target (with one, the tier clamped to 0..1 picks the quadword copied to

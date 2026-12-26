@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+
 #include "structs/hero.h"
 #include "structs/moby.h"
 typedef struct {
@@ -36,16 +38,13 @@ extern void DrawAnimatedRings(void *);
 extern s32 tracked_object_is_open(void);
 extern void tracked_moby_set_state_pal(s32, s32);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
-extern void FastVecAdd(void *, void *, void *);
 extern s32 CollLine(void *, void *, s32, void *, void *);
 extern void make_hit_descriptor(void *, void *, s32, f32, void *);
 extern s32 second_tracked_object_is_open(void), flag_set_first_pending(void *), fast_dec_word_timer(s32 *);
-extern void *moby_get_hit(void *, s32, s32);
 extern f32 fast_vec_dist(void *, void *), vec_distance_xy(void *, void *), FastAddRotations(f32, f32);
 extern f32 math_random_float_range(f32, f32), FastSin(f32), FastCos(f32), math_random_angle(void);
 extern s32 FloatToInt(f32), FastTweenColor(s32, s32, f32), math_random_int_below(s32);
 extern f32 ApproachValue(f32 *, f32, f32);
-extern int PlayMobySound(s32, s32, void *);
 extern float math_step_value_toward_target(f32 *, f32 *, f32, f32, f32, f32);
 extern void vec_scale_to_length(void *, void *, f32), vec_random_direction(void *, f32, f32);
 extern void *part_spawn_hero_relative(void *, void *, s32, f32, u8, u8, s32);
@@ -72,7 +71,7 @@ void expanding_ring_blast_update_pal(Moby *self)
             distance = fast_vec_dist((V *)self->position, g_tracked_object_ptr + 0x10);
         else if (second_tracked_object_is_open())
             distance = fast_vec_dist((V *)self->position, g_second_tracked_object + 0x10);
-        if (vec_distance_xy((V *)self->position, ((V *)&g_hero.motion)) < g_ring_blast_hero_range ||
+        if (vec_distance_xy((V *)self->position, ((V *)g_hero.motion.pos)) < g_ring_blast_hero_range ||
            moby_get_hit(self, 0x30000, 0) || distance < g_ring_blast_hero_range * 0.5f) {
             self->state = 2;
             vars->timer = ((s32)(FloatToInt(g_ring_blast_duration_seconds * 60)) * 5 + 2) / 6;

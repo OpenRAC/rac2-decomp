@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 void part_kill(void *);
 int FastDecTimer(short *);
 
@@ -16,21 +16,9 @@ void part_free_when_expired_pal(void *param_1)
   return;
 }
 
-extern int math_random_int_below(int);
-extern void FastVecAdd(char *, char *, char *);
-extern float vec_length_xy(void *);
 extern void vec_set_length_xy(char *, char *, float);
 extern void ApproachValue(float *, float, float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
 extern float g_camera_yaw;
-extern int math_random_int_below(int);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(char *, char *, char *);
-extern void FastVecAdd(char *, char *, char *);
-extern float FastSin(float);
 
 /* Advances one object: the halfword at offset 10 is capped at 12 and, when the
    sub-object's float at 0x30 is below the object's float at 0x18, the word at
@@ -123,8 +111,6 @@ typedef struct {
 } Effect;
 extern u8 *g_part_tex_spark_table[];
 extern Effect *part_alloc(int);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
 
 /* Spawns a spark particle at pos moving along dir, with a random size and rate. */
 Effect *part_spawn_water_drop_pal(void *pos, void *dir, s32 kind, s32 life) {

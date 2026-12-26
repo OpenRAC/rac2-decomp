@@ -1,14 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 typedef struct { short field[12]; } TextLayout;
 extern char g_purchase_menu_model[];
 extern float g_menu_slide_scale __attribute__((sda));
 extern int g_bolt_count __attribute__((sda));
-extern void gfx_set_scissor_clamped(int, int, int, int);
-extern void *memset(void *, int, unsigned int);
-extern char *GetLocalizedString(int);
-extern void text_draw_window_medium(TextLayout *, unsigned long long, unsigned char *, int);
 
 /* Draws a text box telling the player whether the selected item is at its limit. */
 void shop_draw_item_limit_text_box_us2(void) {

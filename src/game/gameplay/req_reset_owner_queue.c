@@ -1,15 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern void req_reset_queue(unsigned char *);
 
 void req_reset_owner_queue(void*);
 
-typedef unsigned char u8;
 
-typedef int s32;
 
-typedef unsigned int u32;
 
 /* The queue the caller passes to func_00288BB8: five slots of eight bytes from offset 8,
    the index the ring ends at at 0x30 and the index it is walked from at 0x34. */

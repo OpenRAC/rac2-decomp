@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/text.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 extern int g_menu_prompt_flag_a __attribute__((sda));
 
@@ -9,7 +13,6 @@ extern void prompt_bar_set_extras_enabled(int *p, int flag);
 
 extern void func_0033AF48_1(int *p);
 
-extern void sprite_draw(int *p);
 
 extern char *func_L00_0042BAD0_1(char *object);
 
@@ -30,8 +33,6 @@ extern char *func_L00_0042BAD0_5(void *);
 extern char *func_L00_0042BFF8_4(void *);
 
 extern char *func_L00_0042C290_5(void *);
-
-
 
 
 extern int prompt_bar_construct(int);
@@ -82,11 +83,8 @@ typedef struct {
     float x, y;
 } Point2;
 
-extern void *memset(void *, int, int);
 extern void widget_set_scale(void *, float, float, float, float);
 extern void widget_set_position(void *, float, float, float, float);
-extern char *text_format_location_name(void *, int);
-extern char *GetLocalizedString(int);
 extern void label_set_text(void *, int);
 extern Point2 g_list_screen_title_pos, g_list_screen_list_pos, g_list_screen_prev_pos, g_list_screen_next_pos, g_list_screen_scale;
 extern char g_map_overlay_state[];
@@ -200,11 +198,9 @@ void *circle_menu_construct(UiCircleMenu *screen)
 
 
 typedef struct { float x, y, width, height; } TitlePosition;
-extern void icon_init(void *, void *, void *);
 extern int *widget_get_colors(void *);
 extern void label_init(void *, void *, void *);
 extern int *ui_use_cell(int, int);
-extern void *pool_alloc_cell(void *);
 extern float g_hud_scale __attribute__((sda));
 /* Allocate the title position (scaled y, rounded) and set up its two labels.
  * The scale is read after the x store: retail issues 300.0 before it. */

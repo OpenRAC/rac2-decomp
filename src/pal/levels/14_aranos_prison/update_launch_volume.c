@@ -1,16 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern void matrix_from_basis_rows(void *dst, void *src);
-extern void FastVecSub(void *dst, void *a, void *b);
 extern void vec_transform_by_object_or_given(char *a, char *b, char *c, char *d);
-extern float math_fabs(float a);
-extern void transform_vector(void *dst, void *a, void *b);
-extern float math_random_float_range(float a, float b);
-extern float square_root(float a);
-extern void FastVecScale(void *dst, void *src, float s);
 extern void entity_start_launch_to_target(char *e, void *v, float a, float b, float c);
 extern s32 hero_l00_set_move_state_pal(int a0, int a1);
 extern unsigned short *g_group_entity_lists[];
@@ -28,7 +23,7 @@ void UpdateLaunchVolume_pal(Moby *self) {
     float vec[4] __attribute__((aligned(16)));
     OwnerPrefix *state = self->pvars;
     unsigned short *list;
-    unsigned char *rider;
+    Moby *rider;
     Hero *hero;
     Hero *hero2;
     int inside;
@@ -45,9 +40,9 @@ void UpdateLaunchVolume_pal(Moby *self) {
         rider = ((*list & 0x7FFF) << 8) + g_moby_l14_pool;
         if (rider == 0)
             break;
-        if (rider[0x20] != 0xFE) {
-            if (rider[0x20] != 0xFD) {
-                FastVecSub(off, rider + 0x10, self->position);
+        if ((rider->state) != 0xFE) {
+            if ((rider->state) != 0xFD) {
+                FastVecSub(off, rider->position, self->position);
                 vec_transform_by_object_or_given(self, (char *)off, (char *)off, (char *)mtx);
                 off[3] = 1.0f;
                 off[0] = off[0] + 2.0f;

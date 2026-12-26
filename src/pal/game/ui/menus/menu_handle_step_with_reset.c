@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/hero.h"
 extern int menu_send_request_pal(int, char *);
 extern char g_page_options[];

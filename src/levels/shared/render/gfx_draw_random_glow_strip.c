@@ -1,7 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw14Vars {
@@ -22,10 +22,6 @@ extern f32 g_glow_strip_height_max __attribute__((sda));
 extern f32 g_glow_strip_offset_scale __attribute__((sda));
 extern s32 g_glow_strip_color_inner __attribute__((sda));
 extern s32 g_glow_strip_color_outer __attribute__((sda));
-extern void vec_add_random_offset(f32 *, f32);
-extern void vec_random_direction(float *, float, float);
-extern s32 math_random_int_range(s32, s32);
-extern f32 math_random_float_range(f32, f32);
 extern void curve_build_jittered_points(void *, s32, void *, f32);
 extern void ribbon_draw_two_layer(void *, s32, s32, s32, s32, f32, f32);
 

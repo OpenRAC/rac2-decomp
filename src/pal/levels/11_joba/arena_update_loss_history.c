@@ -1,15 +1,14 @@
 /* func_PAL_L11_00445BB8, the PAL copy of func_L11_00440360: the same C with the 600-frame timer
    becomes 500; the callee is PAL's func_PAL_L11_0044B820. */
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
+#include "game/audio.h"
 
 extern u8 *g_group_id_lists[];
 extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
 extern void joba_boss_start_random_action_pal(u8 *, int, float, float);
-extern int snd_start_in_slot(int, int, int);
 extern int FastDecTimer(short *);
 /* Tallies the group's living members and their health, records the losses in
  * the four-slot history and stores their weighted sum at 0x14C. Built with -g:

@@ -1,14 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 /* func_L08_00389B68: variadic, built with -mastra-quad-saves and -frac2-narrow-saves-below.
    register_precision keeps $ra's save at 64 bits; the narrower save takes the lower slot.
    The packet pointer is reloaded at every store in retail: it is a struct member, and this
    cc1 lets a store through a pointer alias a global only when that global is not a plain
    scalar (alias.c, fixed_scalar_and_varying_struct_p), so no volatile is needed. */
-#include "common.h"
 typedef struct { u32 *cur; } PacketCursor;
 extern PacketCursor g_vif_packet_cursor __attribute__((sda));
 extern u32 *g_vif_packet_cursor_address MACRO_ADDR;
-extern void mem_copy_aligned(void *, void *, int);
 void gfx_append_vectors_to_packet(int count, ...) __attribute__((register_precision(ra, 64)));
 /* Adds a block of vector values passed as arguments to the graphics packet and moves the packet write position on. */
 void gfx_append_vectors_to_packet(int count, ...) {

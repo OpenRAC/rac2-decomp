@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 extern int g_purchase_menu_model[];
 extern int g_purchase_dialog_selection __attribute__((sda));
 extern int g_purchase_dialog_result __attribute__((sda));

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_L23_0041C6B0 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. It reads $gp data, hence -G8. */
@@ -7,7 +8,6 @@
 
 extern char *g_mothership_boss_moby __attribute__((sda));
 
-extern float fast_vec_dist(char *, char *);
 
 extern int *g_path_lists[];
 

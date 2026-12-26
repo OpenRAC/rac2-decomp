@@ -2,31 +2,20 @@
 #include "pvars/sway_path.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/collision.h"
+#include "game/audio.h"
 
-extern void moby_set_state(char *,int,int);
-extern float ApproachValue(float *,float,float);
-extern int fast_dec_word_timer(void *);
 extern char *g_route_polygons[];
 extern char g_zero_l02_vector[] MACRO_ADDR, g_camera_l02_position[];
-extern float fast_vec_dist(void *, void *);
-extern int FloatToInt(float);
 extern float fast_arc_tan(float,float), FastDiffRots(float,float);
-extern int IsPointInCuboid(void *,int);
 extern void *group_find_entity_in_state(int);
-extern float math_step_value_toward_target(float *,float *,float,float,float,float);
-extern void path_sample_position(void *,int,void *,void *,int,float);
-extern float coll_probe_ground_height_below(void *,int,float);
-extern int PlayMobySound(int,int,void *);
 extern void actor_reset_pose_register_child(void *,void *);
-extern int moby_count_group_not_in_state(int,int);
-extern void DeleteMoby(char *);
 extern void sway_apply_wobble(char *),part_spawn_spark_bursts(char *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void *moby_get_hit(void *,u32,s32);
-extern float moby_update_aim_target_strength(void *,void *);
 extern void part_spawn_masked_debris(char *,int,void *,u8,float,float,float,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern char *part_spawn_blast_effect_moby(void *,void *,void *,float);
 /* Moves a swaying object along a preset path, drops a spawned item at the end, then lets the object fall apart and disappear. Update handler of moby class 2934. */
 void sway_path_update(Moby *moby) {
     float old_pos[4] __attribute__((aligned(16))), scratch[4] __attribute__((aligned(16)));
@@ -55,7 +44,7 @@ void sway_path_update(Moby *moby) {
         moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
         break; }
     case 1:
-        if (IsPointInCuboid(&g_hero.motion,vars->cuboid_index)) {
+        if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
             if (!group_find_entity_in_state(vars->group)) {DeleteMoby(moby);return;}
             math_step_value_toward_target(&vars->path_amount,&vars->path_speed,(float)*((int *)vars->path)-1.0f,vars->braking,vars->acceleration,vars->braking);
             vars->path_amount=0; moby_set_state(moby,2,-1);

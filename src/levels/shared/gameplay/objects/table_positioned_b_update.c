@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern char *g_route_polygons[];
-extern void moby_set_state(u8 *, s32, s32);
 
 struct TableState {
     s32 index;

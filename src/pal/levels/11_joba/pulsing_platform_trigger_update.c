@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/pulsing_platform_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,16 +16,9 @@ typedef struct JobaSubtitleTriggersUpdateVars {
     /* 0x10 */ s32 timer_10;
 } JobaSubtitleTriggersUpdateVars;
 
-extern s32 FloatToInt(f32 a0);
 extern u8 *g_moby_l11_table;
 extern u8 g_sound_l11_slot_table[];
 extern void *g_group_id_lists[];
-extern f32 FastAddRotations(f32, f32);
-extern f32 FastCos(f32);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern s32 PlayMobySound(s32, s32, u8 *);
-extern void snd_stop_voice(s32);
 extern s32 g_pulsing_platform_trigger_counter __attribute__((sda));
 
 /* Once the linked object is in state 2 and the shared step counter is in phase, moves the object
@@ -37,7 +32,7 @@ void pulsing_platform_trigger_update_pal(u8 *moby) {
     u8 *base = g_moby_l11_table;
     Moby *self = moby;
     PulsingPlatformTriggerVars *vars = self->pvars;
-    u8 *target = base + vars->target_index*256;
+    Moby *target = base + vars->target_index*256;
     u8 *sound_slot;
     s16 *member_id;
     s16 *group_list;
@@ -52,7 +47,7 @@ void pulsing_platform_trigger_update_pal(u8 *moby) {
         vars->was_triggered = 0;
         /* fall through */
     case 1:
-        if (vars->has_target && *(u8 *)(target+0x20) == 2 &&
+        if (vars->has_target && target->state == 2 &&
             g_pulsing_platform_trigger_counter == FloatToInt(vars->start_delay*15.0f)) {
             self->state = 2;
             vars->wave_phase = 3.1415927410125732f;
@@ -68,7 +63,7 @@ void pulsing_platform_trigger_update_pal(u8 *moby) {
         if (*(u8 **)(sound_slot+0x88) != self || !*(u8 *)(sound_slot+0x74))
             vars->handle = PlayMobySound(0,4,self);
         if (*(f32 *)&vars->phase >= 6.2831854820251465f) {
-            if (*(u8 *)(target+0x20) != 2) {
+            if (target->state != 2) {
                 self->state = 1;
                 if (vars->handle != -1) {
                     u8 *sound = g_sound_l11_slot_table + vars->handle*0x70;
@@ -88,7 +83,7 @@ void pulsing_platform_trigger_update_pal(u8 *moby) {
     }
     }
     if (vars->start_delay == 1337.0f) {
-        if (*(u8 *)(target+0x20) == 2) {
+        if (target->state == 2) {
             if (vars->was_triggered == 0) {
                 vars->was_triggered = 1;
                 if (vars->first_group == 255 || (group_list = g_group_id_lists[vars->first_group]) == 0) {
@@ -127,8 +122,6 @@ void pulsing_platform_trigger_update_pal(u8 *moby) {
 }
 
 extern void trigger_subtitle_in_cuboid_pal(s32, s32, s32, s32, s32);
-extern s32 IsPointInCuboid(void *, s32);
-extern s32 fast_dec_word_timer(void *);
 extern s32 subtitle_request_voice_line_pal(s32, s32);
 extern u16 g_level_id_word NOT_SDA;
 extern u16 g_level_flag_word NOT_SDA;
@@ -156,7 +149,7 @@ void joba_subtitle_triggers_update_pal(Moby *object) {
     if (g_arena_l11_active_flag[0] != 0 && g_arena_progress_level >= 3) {
         g_level_id_word = 0xFFFF;
     }
-    if (IsPointInCuboid(&g_hero.motion, state->cuboid_index) != 0) {
+    if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0) {
         if (fast_dec_word_timer(&state->timer_08) != 0) {
             if (g_level_flag_word == 0) {
                 subtitle_request_voice_line_pal(0xA00, 0x57);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RaceSortRacersByFinishTimeVars {
@@ -16,8 +17,6 @@ extern u8 *g_moby_l04_pool;
 extern u8 *g_route_path_table[];
 extern int g_current_lap[] __attribute__((sda));
 extern int g_race_time_ticks[] __attribute__((sda));
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
 
 /* Collects the racers, sorts their recorded times, and records each rank and
    the next racer in the ordered list. */

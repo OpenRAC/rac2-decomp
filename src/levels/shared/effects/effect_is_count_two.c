@@ -3,8 +3,11 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "include_asm.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 extern int g_effect_moby_count __attribute__((sda));
 
@@ -61,8 +64,6 @@ void trail_effect_clear_pointer(void)
 }
 
 
-extern float fade_get_value(void);
-
 extern int weapon_can_use_held(float f12);
 
 
@@ -92,22 +93,16 @@ void trail_effect_update_draw(Moby *moby)
 }
 
 
-extern u8 g_item_slot_to_record[];
 
 
-extern WeaponRow g_weapon_l00_table[];
 
 /* A float in the boot's small data: the sda attribute and this unit's -G8 make the
    reference to it $gp-relative, the way retail has it. */
 extern float g_moby_fire_shot_extra __attribute__((sda));
 
-extern void vec_scale_to_length(void *a0, void *a1, float f);
 
 extern void part_l00_spawn_spark_shower(char *a0, char *a1, void *a2);
 
-extern void vec_compute_object_to_target(int a0, char *a1, void *a2, float f);
-
-extern float FastVecLength(void *a0);
 
 extern void *SpawnProjectile(char *a0, void *a1, char *a2, int a3, float f12, float f13, float f14);
 
@@ -168,13 +163,7 @@ extern int g_trail_color_tail __attribute__((sda));
 extern float g_trail_size_scale __attribute__((sda));
 extern float g_trail_param __attribute__((sda));
 extern char g_part_tex_l00_by_type[] __attribute__((nosda));
-extern void FastVecAdd(void *, void *, void *);
 /* The second integer-bank input is forwarded as the axis vector pointer. */
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern void vec_add_random_offset(float *, float);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *, void *, float);
 typedef struct {
     char prefix[8];
     int flags;
@@ -189,7 +178,6 @@ typedef struct {
     int unused;
     float size;
 } UiTrailParticle;
-extern UiTrailParticle *part_spawn_bluish_fade(void *, int, int, int);
 extern void ref_L00_003C4F78_00(void *, int, int, int, int, int, int, int,
                               int, int, int, float, float, float);
 

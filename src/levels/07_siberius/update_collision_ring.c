@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -35,25 +39,8 @@ typedef struct {
     Vector points[33];
     union { Query query; struct { Vector point, direction; } particle; } work;
 } Frame;
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void make_hit_descriptor(void *, void *, s32, void *, f32);
 extern s32 CollLine(void *, void *, s32, void *, void *);
-extern u32 FastTweenColor(u32, u32, f32);
-extern void DrawTwoLayerPolylineRibbon(void *, s32, s32, s32, u32, u32, f32, f32, f32);
-extern s32 level_is_resident_flag_clear(void);
-extern s32 math_random_int_range(s32, s32);
-extern f32 math_random_signed_float_range(f32, f32);
-extern s32 FloatToInt(f32);
-extern f32 math_random_float_range(f32, f32);
-extern f32 ApproachValue(f32 *, f32, f32);
-extern s32 math_random_int_below(s32);
-extern void lerp_vector(void *, void *, void *, f32);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void *part_spawn_cloud(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern u8 g_default_hit_direction[] MACRO_ADDR;
 extern s32 g_ring_particle_density __attribute__((sda));
 extern u32 g_trail_particle_color __attribute__((sda));

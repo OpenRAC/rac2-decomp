@@ -1,8 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/animation.h"
 /* func_PAL_L09_00408690, the PAL copy of func_L09_00403798: the same C, where D_L09_001B13C0 is read as
    a word and scaled to 50 Hz, the func_002A7470 blend times 5 and (in state 8 only) 20 scale, and the
    floats passed to func_002B60B0 and func_00282F20 change. */
-#include "common.h"
 #include "pvars/dobbo_path_enemy.h"
 #include "structs/moby.h"
 
@@ -28,27 +32,12 @@ extern int *g_path_l09_table[];
 extern void dobbo_update_large_release_record(char *);
 extern void dobbo_restore_saved_height(char *);
 extern void dobbo_alert_path_enemies(char *);
-extern void anim_start_blended(char *, int, int, int);
-extern void moby_set_state(char *, int, int);
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
-extern void enemy_update_wander_heading(char *, char *, char *);
-extern float IntToFloat(int);
 /* The wrapper replaces the path index with its pointer and forwards the other
    arguments to func_002C9828, then returns a status. */
 extern int table_run_entry_by_index(int, int, char *, char *, int, float);
-extern int flag_set_first_pending(char *);
-extern int PlayMobySound(int, int, char *);
-extern int moby_turn_toward_target_and_step(char *, char *, float);
-extern float vec_distance_xy(char *, char *);
-extern int moby_dispatch_action_by_kind(char *, char *);
 extern void STUB_printf(char *, ...);
-extern void snd_stop_voice(int);
-extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_and_set_height(char *, void *, void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
 extern void part_spawn_masked_debris(char *, int, void *, u8, float, float, float, float);
-extern void SetDeathBits(char *, int, int);
-extern void DeleteMoby(char *);
 extern void dobbo_tick_timers_age_pal(char *);
 extern void dobbo_update_height_separation_pal(char *);
 extern void part_spawn_bone_sparks(char *);

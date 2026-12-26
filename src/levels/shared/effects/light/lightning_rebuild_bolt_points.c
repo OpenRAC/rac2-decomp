@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) Vector;
 
@@ -36,18 +38,6 @@ extern float g_lightning_vertical_angle_step __attribute__((sda));
 extern float g_lightning_l11_noise_min __attribute__((sda));
 extern float g_lightning_l11_noise_max __attribute__((sda));
 extern char g_identity_l11_matrix[] __attribute__((sda));
-extern float math_random_angle(void);
-extern float FastAddRotations(float, float);
-extern void vec_clear_128(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_wrap_angle_to_pi(float);
-extern float FastSin(float);
-extern float FastCos(float);
-extern float fast_arc_tan(float, float);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
 extern int CollLine(void *, void *, int, void *, void *);
 

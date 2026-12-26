@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 extern int g_path_puzzle_adjacency[14][6];
 extern int g_path_puzzle_step_count __attribute__((sda));
-extern int math_random_int_below(int);
 
 typedef struct {
     u8 pad[0x20];

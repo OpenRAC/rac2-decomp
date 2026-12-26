@@ -1,8 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "game/camera.h"
+#include "vector_math.h"
+#include "game/math.h"
 /* func_L20_00442890: own unit (-O2 -G8). The parent state block is read into its own block
  * local (st) and p is formed from it before the hero distance call: that extra pseudo copy
  * gives sched1 the retail order (the parent load before the hero-pos loads, base still live). */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -15,12 +17,6 @@ extern float g_yeedil_camera_distance __attribute__((sda));
 extern float g_yeedil_camera_height __attribute__((sda));
 extern float g_yeedil_camera_aim_offset __attribute__((sda));
 
-extern void follow_camera_set_distance(int, float, float);
-extern void follow_camera_set_height(float, float);
-extern void follow_camera_set_look_height(int, float, float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
 extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
 
 /* Turns the fight camera a little each frame so it keeps the enemy in view relative to the hero. */

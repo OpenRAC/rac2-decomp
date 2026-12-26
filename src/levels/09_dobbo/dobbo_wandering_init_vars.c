@@ -1,13 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/animation.h"
 
 extern float g_dobbo_slow_move_speed __attribute__((sda));
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_angle(void);
-extern void moby_set_state(char *, int, int);
-extern void anim_start_blended(char *, int, int, int);
 
 typedef struct DobboEmitter {
     u8 pad_0[0x28];

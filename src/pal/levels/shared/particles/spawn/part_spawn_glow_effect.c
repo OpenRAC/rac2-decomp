@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 typedef struct {
     u8 b0;
@@ -14,7 +15,6 @@ typedef struct {
     VecQuad v10;
 } ObjectView;
 extern void *part_alloc(s32 kind);
-extern s32 FloatToInt(f32 value);
 extern int *g_part_tex_glow_effect_table;
 
 /* Allocates the 0x46 record, copies the caller's sixteen-byte block into it and

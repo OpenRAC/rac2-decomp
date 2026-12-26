@@ -18,10 +18,10 @@ void group_try_claim_attack_slot_pal(s32 moby_addr) {
 
     if (owner_index != -1) {
         s32 moby_base = g_moby_list_start;
-        u8 *owner = (u8 *)((u32)moby_base + (owner_index << 8));
+        Moby *owner = (u8 *)((u32)moby_base + (owner_index << 8));
 
         if (owner != 0) {
-            u8 state = *(u8 *)(owner + 0x20);
+            u8 state = owner->state;
 
             if (state != 0xFE) {
                 if (state != 0xFD) {

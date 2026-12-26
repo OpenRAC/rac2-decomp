@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/ui.h"
+#include "game/text.h"
+
 #include "structs/vector.h"
 #include "structs/camera.h"
 typedef struct {
@@ -56,28 +60,18 @@ extern int g_screen_overlay_color MACRO_ADDR;
 extern int g_ring_animation_counter MACRO_ADDR;
 extern int g_shop_scene_param __attribute__((sda));
 extern int sceGsSyncV(int);
-extern void level_init_record_from_object();
-extern void gfx_build_view_matrices();
-extern void UpdateViewContext(void);
-extern void gfx_write_clear_color_packets();
+extern void cutscene_put_moby_on_head();
 extern void RenderFrame_pal();
 extern void SetupGifPaging();
-extern void DoGifPaging();
 extern void gfx_draw_item_with_pass();
-extern void FastMemZero16();
-extern void copy_matrix3x4();
-extern void gfx_append_draw_list_buffer_tag();
 extern void hud_update_record_handlers_pal();
 extern void level_run_callbacks_and_draw();
 extern void mat_transform_array();
-extern void PatchMobyGifs();
 extern void mem_fill_scratch_area();
 extern void mem_save_scratch_area();
 extern void mem_restore_scratch_area();
 extern void DrawMobysSetup();
 extern void tex_upload_object_textures();
-extern int tex_run_upload_and_setup();
-extern void gfx_pack_render_command_fields();
 extern void func_002A0F48();
 extern void func_002A10E8();
 extern int math_ping_pong_blend_values_pal();
@@ -101,14 +95,8 @@ extern void shop_draw_item_limit_text_box();
 extern void shop_l00_step_message_states_pal();
 extern void PrepareVendorSelectionPreview_pal();
 extern void ref_L00_0037A610_00();
-extern void gfx_swap_packet_buffer();
-extern void SubmitBufferedDmaChain(void);
-extern void gfx_wait_for_dma_status_bits();
-extern void VU1_addGSregister(int, unsigned long long);
-extern void gfx_set_scissor_clamped();
 extern void gfx_upload_image_to_gs_packets();
 extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
-extern void *image_table_find();
 
 /* Initialize the selected menu view, draw its layered background, then render its models. */
 void shop_draw_purchase_menu_scene_pal(void)
@@ -257,7 +245,7 @@ void shop_draw_purchase_menu_scene_pal(void)
                 text_draw_scrolling_help();
                 if (menu->draw) {
                     gfx_set_scissor_clamped(0, g_screen_width[0] - 1, 0, g_screen_height[0] - 1);
-                    level_init_record_from_object(menu->models, menu->models + 0x100);
+                    cutscene_put_moby_on_head(menu->models, menu->models + 0x100);
                     pair = g_shop_pair_table[0];
                     mat_transform_array(menu->models, 2, &pair, matrices);
                     {

@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+
 #include "structs/vector.h"
 extern int g_blast_burst_first_indices[6] __attribute__((sda));
 extern int g_blast_burst_last_indices[6] __attribute__((sda));
@@ -15,14 +18,9 @@ typedef struct {
     float scale[3];
 } BurstSphere;
 extern BurstSphere g_blast_burst_template;
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, int, int, float);
 extern char *part_spawn_shockwave_ring_pal(char *, char *, char *, int, float, u8, u8, u8, u8);
-extern int fast_bsphere_check(void *, float);
 extern char *moby_spawn_template_effect(void *, void *, int, int);
-extern int snd_play_from_class_bank(int, int, char *, int);
 /* Called with a constant radius: each ring loads it afresh instead of sharing one register. */
 static __inline__ void spawn_ring(char *obj, char *pos, char *velocity, float radius, int type,
                                   u8 r, u8 g, u8 b, u8 a)
@@ -38,7 +36,7 @@ void part_spawn_blast_burst_pal(char *obj, char *pos)
     float size, scale, damage;
     float speed;
     int i, index, first, last, life;
-    char *spark;
+    Particle *spark;
 
     *(VecQuad *)velocity = 0;
     velocity[2] = 0.16000001f;
@@ -54,7 +52,7 @@ void part_spawn_blast_burst_pal(char *obj, char *pos)
         spark = part_spawn_firework_spark(pos, velocity, first, last, scale * 400000.0f, life,
                               math_random_int_range(25, 37), 0, 0, speed * scale);
         if (spark)
-            spark[3] = 0x44;
+            spark->blend = 0x44;
     }
     spawn_ring(obj, pos, (char *)velocity, 8.0f, 13, g_blast_burst_ring_param_a,
                D_L11_001B12F0_4[1], D_L11_001B12F0_4[2], D_L11_001B12F0_4[3]);

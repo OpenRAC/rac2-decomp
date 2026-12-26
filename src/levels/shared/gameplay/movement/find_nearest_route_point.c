@@ -2,6 +2,8 @@
 #include "pvars/hoverbike_racer.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RacerFindVars {
@@ -35,7 +37,6 @@ typedef struct {
 } L04_RouteState;
 
 extern L04_Route *g_route_path_table[];
-extern void FastVecSub(void *, void *, void *);
 extern float func_L00_002EE290(void *);
 extern float ProjectLinkedRouteDistance(void *, void *, int, int, int, int);
 
@@ -88,7 +89,6 @@ void FindNearestRoutePoint(Moby *object, L04_RouteState *state, int *link, int *
     *result = ProjectLinkedRouteDistance(object, state, *link, *point, mode, object->oclass == 0xBBC /* moby class 3004 */);
 }
 
-extern s32 FloatToInt(f32);
 
 /* Finds the nearest point around the last known position: on the current link and its
    neighbours, or on the base route and the links that leave it near that position. */
@@ -370,8 +370,6 @@ void UpdateRacerRanks(Moby *object) {
 }
 
 
-
-
 float FastCos(float);
 float FastSin(float);
 float FastAddRotations(float, float);
@@ -421,9 +419,6 @@ typedef struct {
     u8 pad14C[0x150 - 0x14C];
 } L04_5EE8Bolt;
 
-extern void FastVecAdd(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void matrix_from_basis_rows(void *, void *);
 
 /* Starts a new trail in the first free one of the 140 trail slots and ties it to the owner. */
 void racer_start_trail(Moby *owner, f32 *pos, f32 *to, f32 *from)

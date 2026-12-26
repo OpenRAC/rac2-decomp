@@ -5,6 +5,7 @@
 #include "structs/vector.h"
 #include "structs/particles/owner_following_spark.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 
 extern float g_twin_puff_height_offset_b __attribute__((sda));
@@ -18,7 +19,6 @@ extern float g_twin_puff_speed_a_max __attribute__((sda));
 extern SparkDef g_twin_puff_params_b __attribute__((sda));
 extern SparkDef g_twin_puff_params_a __attribute__((sda));
 extern char g_camera_l02_position[];
-extern void *part_spawn_object_relative_particle(Moby *owner, void *position, void *velocity, void *def, int adds);
 
 /* Spawns two small puffs near the moby that drift slowly upwards, the first one a little towards the camera. */
 void part_spawn_twin_puffs(Moby *moby)

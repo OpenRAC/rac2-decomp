@@ -4,14 +4,13 @@
 #include "common.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
+#include "game/audio.h"
 
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
 typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;
 typedef struct { short f0; short text; short f4; } TextEntry;
 
 extern MenuSystem g_menu_system;
-extern PadState g_pad_state;
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern int g_skill_points_cursor __attribute__((sda));
 extern short g_sequence_active_flag[];
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;

@@ -2,16 +2,17 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "include_asm.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 
 extern u8 g_attachment_records[];
 
-extern void attachment_update_record(u8 *);
+extern void hero_ease_update(u8 *);
 
 /* Measured partial layouts; original type and game roles are unknown. */
-
-
-
 
 
 extern void func_L00_002A61C8_1(u64, s64, s64, s32);
@@ -20,15 +21,12 @@ extern void hero_queue_delayed_event(short, short, short);
 
 extern void *attachment_get_owner_by_kind(short);
 
-extern void moby_detach_manipulator(void *, void *);
-
-extern void vec_clear_128(void *);
 
 /* calls the measured element helper over a 0x1b80-byte array in 0xb0-byte steps */
 void attachment_update_all(void) {
  u8 *p=g_attachment_records;
  u8 *end=p+0x1b80;
- do {attachment_update_record(p);p+=0xb0;}while((s32)p<(s32)end);
+ do {hero_ease_update(p);p+=0xb0;}while((s32)p<(s32)end);
 }
 
 /* walks the 0x1b80-byte array in 0xb0-byte steps: a per-element callback, three
@@ -57,12 +55,7 @@ typedef struct {
 } HeroView;
 
 
-extern void moby_transform_joint_point(void *, s32, void *);
 extern void func_002A0F48(u8 *);
-extern void copy_matrix3x4(u8 *, void *);
-extern void anim_start_blended(u8 *, s32, s32, s32);
-extern void euler_to_matrix(void *, void *);
-extern void multiply_matrix(void *, void *, void *);
 
 typedef struct {
     float matrix[4][4];

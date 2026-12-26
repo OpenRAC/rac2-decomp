@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/hero.h"
+#include "game/animation.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 typedef struct {
     u8 pad_0[0x28], field_28, field_29, field_2a, pad_2b[3], field_2e, pad_2f;
@@ -20,10 +23,6 @@ typedef struct {
     u8 pad_ec[4];
     int field_f0;
 } OozlaSpawnState;
-extern s32 FloatToInt(f32);
-extern float path_l01_compute_segment_lengths(u32);
-extern void anim_start_immediate(u8 *, s32, s32);
-extern void moby_set_state(u8 *, s32, s32);
 extern int g_oozla_intro_stage[] __attribute__((sda));
 extern u32 g_path_l01_table[];
 extern u8 *g_moby_l01_table MACRO_ADDR;

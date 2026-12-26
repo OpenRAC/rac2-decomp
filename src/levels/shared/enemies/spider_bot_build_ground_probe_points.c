@@ -1,5 +1,5 @@
-#include "include_asm.h"
 #include "common.h"
+#include "vector_math.h"
 
 /* Own unit: -G8 for the small-data scale factors, -fno-sched-spec for the loop. */
 
@@ -7,9 +7,6 @@ extern char g_spider_ground_probe_offsets[];
 extern char g_global_object_vector[] __attribute__((section(".sdata")));
 extern float g_spider_bot_shadow_size __attribute__((sda));
 extern float g_spider_bot_probe_distance __attribute__((sda));
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* Fills the eight-vector table D_L00_00254960 from the object's two axis rows
    (+0xC0, +0xD0): entries 4-7 are row0, -row0, -row1, row1, entries 0-3 the

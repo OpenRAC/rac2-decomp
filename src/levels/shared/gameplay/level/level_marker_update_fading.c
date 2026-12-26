@@ -2,12 +2,16 @@
 #include "pvars/level_marker.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/render.h"
 
 /* Fading level marker: spawn, link/visibility check, fade out, and slot
  * bookkeeping on removal. -O2 -G0 -g (levels 19 and 20). */
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
-extern SoundVoices g_sound_state;
 extern u8 g_moby_group_flags[];
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
@@ -16,15 +20,6 @@ extern u8 g_level_marker_flags[] MACRO_ADDR;
 typedef struct { u8 pad[0x464]; u8 slot[1]; } SlotTable;
 extern SlotTable g_marker_slot_table;
 extern SlotTable g_trigger_active_table;
-extern void vec_scale_to_length(void *, void *, float);
-extern void set_moby_color(void *, int, int, int);
-extern void moby_set_state(u8 *, u8, s32);
-extern int PlayMobySound(int, int, char *);
-extern void snd_stop_voice(s32);
-extern s32 flag_is_third_pending_set(u8 *);
-extern s32 FloatToInt(float);
-extern void gfx_free_point_light(s32);
-extern void DeleteMoby(void *);
 extern void offset_moby_class_point_pairs(unsigned char *, int, int);
 
 /* Shows a glowing level marker that fades out when its linked object is activated, then removes itself. */

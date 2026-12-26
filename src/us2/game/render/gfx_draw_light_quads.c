@@ -1,4 +1,6 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
 /* func_US2_0027D7D0, the v2.00 copy of func_0027D160: the same C, with an early return when
    D_001B163C is 0 and func_0027C878 becoming func_US2_0027CED8. */
 /* Adapted from RAC1 draw_light_quads (src/game/draw.c). */
@@ -9,8 +11,6 @@ extern float g_quad_uv_rows __attribute__((sda));
 extern LightRec g_ground_shadows[];
 extern int g_ground_shadow_count;
 extern unsigned long tex_get_effect_descriptor_us2(int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void draw_world_quad(void *, int, int);
 /* Draws the ground shadow quads: each light record projects a flat quad onto the ground along its direction (USA v2.00: returns early when there are none). */
 void gfx_draw_light_quads_us2(void) {
     FRow quad[4];

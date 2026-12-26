@@ -2,18 +2,15 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 extern int g_prompt_angle_a __attribute__((sda));
 extern int g_prompt_angle_b __attribute__((sda));
 extern int g_prompt_hidden_flag;
 extern unsigned int g_pad_held_flags __attribute__((nosda));
-extern void moby_set_state(unsigned char *, unsigned char, int);
-extern void math_store_angle_update_result(char *, float *, int, int, float);
-extern float vec_distance_xy(void *, void *);
-extern float math_fabs(float);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern int TryClaimNotice(int, int, int);
 extern int request_begin_slot(int, int, int, int, unsigned char *);
 
 /* Interaction prompt moby: when the player stands close and faces it, a button press starts the action. */

@@ -1,8 +1,7 @@
-#include "names.h"
+#include "common.h"
 /* func_L08_0036F030 (116 bytes; levels 08, 19): clears the low two flag bits of the
    current object and, when there is one, of every object in the null-terminated list,
    and copies each one's class word into it. */
-#include "common.h"
 
 extern u8 *g_object_list_head;
 extern u8 *g_disabled_object_list[];

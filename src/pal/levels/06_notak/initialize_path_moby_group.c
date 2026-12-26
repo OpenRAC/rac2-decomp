@@ -1,9 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_PAL_L06_00401AA0, the PAL copy of func_L06_003FDEB8: the same C, where expr 0.016666668f becomes 0.020000001f; wrap state (((int)({e}) * 5 + 2) / 6); rewrap func_002A7820(D_L06_001AFC58, D_L06_001AFC5C). */
 /* Path group setup, motion and spacing update. This unit needs -g for division padding. */
-#include "common.h"
 #include "structs/moby.h"
-extern float math_random_float_range(float, float);
 extern unsigned short *g_group_l06_id_lists[];
 typedef struct { char prefix[0x68]; char *state; char tail[0x94]; } PathMoby;
 extern PathMoby *g_moby_l06_table;
@@ -15,12 +14,6 @@ extern int g_spawn_timer_min;
 extern const int g_spawn_timer_max;
 extern float g_spawn_spin_min;
 extern const float g_spawn_spin_max;
-extern float fast_vec_dist(void *, void *);
-extern float math_random_signed_float_range(float, float);
-extern float IntToFloat(int);
-extern void vec_clear_128(void *);
-extern int math_random_int_range(int, int);
-extern float math_random_angle(void);
 
 /* Space the group's objects around a path and initialize their movement. */
 void initialize_path_moby_group_pal(int group)

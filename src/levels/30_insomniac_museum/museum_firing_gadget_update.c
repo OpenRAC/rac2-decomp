@@ -1,10 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "game/camera.h"
 /* func_L30_003E1BA0 has a unit of its own (-O2 -G8 -ffunction-sections -Wa,-G32 in
  * config/cflags.txt): the assembler's -G32 makes the two 16-byte sda vectors $gp-relative.
  * The saved home position/rotation and the vector zeroed in state 0 are sda incomplete arrays: cc1
  * keeps their addresses whole and the assembler builds them absolute (lui/addiu, lui $at for
  * the store of its z), while the boot vector D_00189EA0 is split into %hi/%lo. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern char g_gadget_position[] __attribute__((sda));
@@ -20,9 +21,6 @@ extern float g_museum_gadget_fx_fade __attribute__((sda));
 extern int g_museum_gadget_fx_count __attribute__((sda));
 extern int g_museum_gadget_fx_life __attribute__((sda));
 extern char g_museum_gadget_muzzle_offset[16] __attribute__((sda)), g_museum_gadget_effect_vec[16] __attribute__((sda));
-extern void moby_set_state(void *,int,int);
-extern int cam_moby_update(void *);
-extern void *moby_get_hit(void *,int,int);
 extern void vec_clear_128(void *),set_vector_unit_z(void *),FastVecSub(void *,void *,void *),FastVecCross(void *,void *,void *),matrix_mul_vec3(void *,void *,void *),FastVecAdd(void *,void *,void *),euler_rotation_basis(void *,void *);
 extern void vec_set_length_xy(void *,void *,float),vec_scale_to_length(void *,void *,float);
 extern float FastSin(float),FastCos(float);

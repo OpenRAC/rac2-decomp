@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/impact.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/animation.h"
+
 #include "pvars/slot.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -11,31 +15,22 @@ typedef union { u8 b[0x200]; u32 w[0x80]; } GameFlags;
 extern u8 g_game_flag_table[];
 extern int g_slot_machine_prize_weights[] __attribute__((sda));
 extern char g_str_slot_debug_a[], g_str_slot_debug_b[];
-extern SoundVoices g_sound_state;
 extern char g_zero_l02_vector[] __attribute__((sda));
 extern int g_hovering_object_count, g_player_bolts;
 extern void gfx_add_draw_callback_first(void (*)(char *), void *);
 extern void DrawScrollingTileBands(char *);
-extern void moby_set_state(void *, int, int);
-extern float math_random_float_range(float, float);
 extern int math_random_int_below(int), flag_set_first_pending(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void module_call_table_handler(int);
 extern void STUB_printf(char *, ...);
 extern int math_is_value_within_step_pal(char *, float);
-extern int PlayMobySound(int, int, void *);
 extern void slot_machine_update_reels_pal(void *), slot_machine_award_prize_pal(void *), snd_stop_voice(int);
-extern void anim_start_immediate(void *, int, int);
 extern void part_spawn_slot_machine_debris_pal(void *);
-extern void moby_compute_local_point(void *, void *, float, float, float);
 extern void part_init_effect_record(void *, void *, int, float);
 extern int coll_process_hit(void *, int, void *, void *, float);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern char *moby_find_group_in_state_13(int);
 extern void moby_teleport_to_new_pose(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern void DeleteMoby(void *);
-extern char *moby_get_hit(void *, int, int);
 extern void slot_machine_roll_result(void *);
 typedef struct { char pad[0x18]; u8 kind; u8 flags; short source_class; char tail[0x14]; } Hit;
 typedef struct { char pad[0xAA]; short class_id; } SlotActor;
@@ -55,7 +50,7 @@ void UpdateSlotMachine_pal(Moby *moby) {
     float point[4];
     Hit hit;
     float prize_point[4];
-    char *contact;
+    Impact *contact;
     Moby *other;
     int i, voice_index;
     float *rate;
@@ -159,8 +154,8 @@ void UpdateSlotMachine_pal(Moby *moby) {
     }
     contact = moby_get_hit(moby, 0x10000, 0);
     if (!contact) return;
-    other = *(char **)(contact + 0x20);
-    if (other && other->oclass != 0 && other->oclass != 0x47 && *(float *)(contact + 0x2C) > 2.0f) {
+    other = contact->source;
+    if (other && other->oclass != 0 && other->oclass != 0x47 && contact->damage > 2.0f) {
         g_hovering_object_count--;
         moby_set_state(moby, 5, -1);
     } else if (moby->state == 1 && other && other->oclass == 0x47 && g_player_bolts > 9) {

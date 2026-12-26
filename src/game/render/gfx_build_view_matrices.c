@@ -1,10 +1,10 @@
 #include "common.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 /* Adapted from RAC1 gfx_build_view_matrices (GPL-3.0). */
 typedef struct { float f[0x50]; } SceneG;
 extern char g_camera_basis_vectors[],g_view_state_buffer[],g_view_matrix_buffer[];
-extern void multiply_matrix(void *,void *,void *);
-extern void scale_vector(void *,void *,float);
-extern void FastVecScale(void *,void *,float);
 /* Builds the camera view matrices and the clip data from the current camera. */
 void gfx_build_view_matrices(void) {
     float m[4][4];

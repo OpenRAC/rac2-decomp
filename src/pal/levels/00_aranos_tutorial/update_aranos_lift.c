@@ -2,6 +2,11 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/math.h"
 
 
 typedef struct LiftContext LiftContext;
@@ -42,27 +47,10 @@ struct LiftContext {
 };
 
 extern unsigned char g_sound_state[];
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern float math_fabs(float);
-extern float math_random_angle(void);
-extern float vec_distance_xy(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern int FloatToInt(float);
-extern int hero_is_current_selected_id(int);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int PlayMobySound(int, int, void *);
-extern int IsPointInCuboid(void *, int);
-extern void moby_set_state(void *, int, int);
-extern void snd_stop_voice(int);
-extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern LiftObject *CreateMoby(int);
-extern void FastVecSub(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 extern float math_spring_float_to_goal(void *, void *, float, float, float, float);
-extern int snd_play_from_class_bank(int, int, void *, int);
 
 typedef struct {
     unsigned char pad00[0x74];
@@ -196,7 +184,7 @@ void UpdateAranosLift_pal(LiftObject *obj) {
 
         if (ctx->lowerHeight < height) {
             if (height - g_hero.motion.pos[2] < 1.8f && g_hero.motion.pos[2] < height) {
-                if (IsPointInCuboid((Vec4 *)&g_hero.motion, ctx->blockFlag)) break;
+                if (IsPointInCuboid((Vec4 *)g_hero.motion.pos, ctx->blockFlag)) break;
                 math_spring_float_to_goal(&obj->position.f[2], &ctx->rate, ctx->lowerHeight,
                               0.02f, 0.3f, 0.120000005f);
                 ++ctx->frames;
@@ -226,7 +214,7 @@ void UpdateAranosLift_pal(LiftObject *obj) {
     }
     }
     FastVecSub(&frame.delta, &obj->position, &frame.old);
-    mat_combine_and_store((char *)ctx + 0x20, &frame.delta, &frame.rotation, &obj->rotation);
+    moby_ride_from_poses((char *)ctx + 0x20, &frame.delta, &frame.rotation, &obj->rotation);
     child = ctx->child;
     qcopy(&child->position, &obj->position);
     child->position.f[2] += 0.2f;

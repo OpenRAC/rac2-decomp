@@ -1,16 +1,13 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "game/hero.h"
 
 /* Built with -frac2-keep-block-order: the two mode cases stay separate
    switch arms, so cse does not carry the dispatch's base address into
    the default arm and each block re-adds %lo(g_hero), as in retail. */
 
-extern u8 g_item_slot_to_record[];
 extern WeaponRow g_weapon_l22_table[];
-extern int hero_slot_item_id(int index);
-
-
 
 
 /* Picks the shop entry the level's table names for the current progress state. */

@@ -1,37 +1,27 @@
-#include "names.h"
-/* func_PAL_L01_00404E70, the PAL copy of func_L01_003FFFE8: the same C, where rename func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; rename func_L00_00303530 becomes func_PAL_L00_00305110; rename func_002F5CC8 becomes func_PAL_002F6C18; rename func_002AF0A8 becomes func_PAL_002AFC10; rename func_L01_002BEB90 becomes func_PAL_L01_002BEC60. */
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/hero.h"
+#include "game/save.h"
+/* func_PAL_L01_00404E70, the PAL copy of func_L01_003FFFE8: the same C, where rename func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; rename func_L00_00303530 becomes func_PAL_L00_00305110; rename func_002F5CC8 becomes func_PAL_002F6C18; rename func_002AF0A8 becomes func_PAL_002AFC10; rename func_L01_002BEB90 becomes func_PAL_L01_002BEC60. */
 #include "pvars/activation_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
 extern int func_001163B0(void);
 
 extern int g_current_map_index __attribute__((sda));
 
-extern void moby_set_state(char *, int, int);
 
 /* revives the round a moby belongs to and drops what it was carrying */
 extern void STUB_printf(void *, int);
-extern void DeleteMoby(void *);
-extern int coll_point_inside_region(void *, int);
-extern void FadeToBlack(int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern void load_scene_chunk_pal(int, int);
-extern int req_push_queue(void *, int);
-extern s32 req_launch_queued(void *);
 extern void game_set_slowdown_factor_pal(void);
-extern int game_is_either_mode_two(void);
-extern void moby_mark_flag_and_append_to_list(int);
 extern void snd_play_indexed_pal(int);
-extern void moby_mark_table_entry_flagged(int);
-extern void level_capture_checkpoint_state(void *, void *);
-extern void hero_start_move_state_walk_or_run(int);
 extern s32 SetHeroMoveState_pal(int, int);
-extern void script_queue_keyed_request(int, int);
-extern int MemcardSave(int, int);
 extern unsigned char g_moby_group_flags[];
 
 /* Level data, at another address in each level that has this function. The trigger flag is
@@ -71,7 +61,7 @@ void activation_trigger_update_pal(Moby *moby)
     case 1:
         active = 0;
         if (moby->command ||
-            (vars->cuboid != -1 && coll_point_inside_region(&g_hero.motion, vars->cuboid) &&
+            (vars->cuboid != -1 && coll_point_inside_region(g_hero.motion.pos, vars->cuboid) &&
              (vars->works_in_air || g_hero.grounded_frames)))
             active = 1;
         if (active) {
@@ -130,10 +120,7 @@ void activation_trigger_update_pal(Moby *moby)
     }
 }
 
-extern void moby_set_state(char *, int, int);
 
-extern float FastCos(float);
-extern float math_random_float_range(float, float);
 extern int func_001163B0(void);
 typedef struct {
     char data[0x18];

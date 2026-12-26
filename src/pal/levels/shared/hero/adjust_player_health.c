@@ -1,14 +1,12 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "vector_math.h"
 
 extern s32 g_player_stats[] __attribute__((sda));
 typedef struct {
     f32 scale[5];
 } PlayerDamageScale;
 extern PlayerDamageScale g_player_damage_scale;
-extern f32 IntToFloat(int value);
-extern int FloatToInt(f32 value);
 extern void module_l00_call_handler_with_arg_4_pal(int argument);
 
 /* Subtract scaled damage, clamp health to zero, and notify the registered handler. */

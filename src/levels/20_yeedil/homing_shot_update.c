@@ -1,6 +1,10 @@
 #include "common.h"
 #include "pvars/yeedil_homing_shot.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 /* func_L20_0044AE58: mode 0 steers the velocity (0xF0..0xF8), moves by an interpolated
  * step with a contact test and emits particles; mode 1 calls func_002A8C28 and
@@ -21,25 +25,6 @@ extern float g_homing_shot_radius __attribute__((sda));
 
 extern int g_homing_shot_trail_param __attribute__((sda));
 
-extern void DeleteMoby(void *object);
-
-extern float FastAddRotations(float, float);
-
-extern void lerp_vector(float *out, char *a, char *b, float k);
-
-extern float ApproachValue(float *p, float v, float w);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern int coll_test_point(void *, int, void *, float);
-
-extern void moby_set_state(char *object, int a1, int a2);
-
-extern void FastVecScale(void *dst, void *src, float value);
-
-extern void vec_clear_128(void *target);
-
-extern float math_random_float_range(float lo, float hi);
 
 extern void *part_spawn_gravity_fade(void *, void *, float, float, float, int, int, int, int, int,
                            int);

@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/water_wave.h"
 #include "structs/weapon_row.h"
@@ -7,6 +6,13 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/ui.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct FallingSparkVars {
@@ -38,46 +44,18 @@ extern float g_water_wave_speed_max SDATA(D_L12_001AEF50);
 extern void gfx_draw_water_wave_strips(void *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern float vec_distance_xy(void *, void *);
 
 extern unsigned char g_bouncing_weapon_index;
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecScale(void *, void *, float);
-extern void part_spawn_random_bubble(void *);
-extern void part_l00_spawn_impact_burst(void *, void *, void *);
 
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
-extern u8 g_item_slot_to_record[];
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_shard_model_id __attribute__((sda));
 extern int g_water_l12_ripple_state __attribute__((sda)), g_water_l12_ripple_param __attribute__((sda));
 extern Collision g_collision_l12_result;
-extern WeaponRow g_item_l12_material_table[];
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void shop_trigger_current_state_effect(void *, void *);
-extern void vec_add_object_direction_scaled(void *, void *, float);
-extern void part_emit_sparkle(void *);
-extern void vec_set_length_xy(void *, void *, float);
+extern WeaponRow g_weapon_l12_table[];
 extern int CollLine(void *, void *, int, void *, void *);
-extern int GetCollHitMaterial(void);
 extern void RippleDisturb(int, int, int, float, float, float, float);
-extern void vec_clear_128(void *);
-extern char *moby_spawn_scaled_effect(void *, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern void *part_spawn_water_drop(void *, void *, int, int);
-extern void reflect_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int fast_dec_word_timer(char *);
-extern void table_clear_entry_flag(int);
-extern void part_spawn_big_explosion(void *, void *, void *);
-
-extern void FastVecAdd(char *, char *, char *);
+extern void effect_slot_free(int);
 
 
 extern char *g_trail_slice_state;
@@ -202,7 +180,7 @@ void falling_spark_update(Moby *obj) {
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
-        (&g_item_l12_material_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+        (&g_weapon_l12_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
@@ -242,14 +220,15 @@ void falling_spark_update(Moby *obj) {
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Collision *collision = &g_collision_l12_result;
-            char *hit, *model;
+            Moby *model;
+            Moby *hit;
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
+                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     reread = &g_collision_l12_result;
                     model = reread->hit;
-                    if (*(int *)(model + 0x64) != g_shard_model_id || *(short *)(model + 0xAA) == 0x336) {
+                    if (((int)model->update) != g_shard_model_id || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &reread->point);
                         reflect_vector(&frame.velocity, vars, &reread->normal);
@@ -272,11 +251,10 @@ void falling_spark_update(Moby *obj) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
     if (obj->command) {
-        table_clear_entry_flag(vars->unk_1C);
+        effect_slot_free(vars->unk_1C);
         part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
     }
 }
-
 
 
 /* Moves a thrown shard one step and blows it up or bounces it when it hits something. */
@@ -287,7 +265,7 @@ void thrown_shard_update(Moby *obj) {
     } frame;
     ThrownShardVars *vars = obj->pvars;
     char *position = obj->position;
-    char *hit_moby;
+    Moby *hit_moby;
     Collision *hit_info;
 
     frame.velocity.q = 0;
@@ -304,7 +282,7 @@ void thrown_shard_update(Moby *obj) {
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_item_l12_material_table[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_weapon_l12_table[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -318,11 +296,11 @@ void thrown_shard_update(Moby *obj) {
         hit_moby = hit_info->hit;
         if (hit_moby) {
             Collision *reread;
-            char *model;
-            if ((hit_moby != g_hero.moby && *(short *)(hit_moby + 0xAA) != 0xC0) || vars->timer < 0x122) {
+            Moby *model;
+            if ((hit_moby != g_hero.moby && hit_moby->oclass != 0xC0) || vars->timer < 0x122) {
                 reread = &g_collision_l12_result;
                 model = reread->hit;
-                if (*(int *)(model + 0x64) != g_shard_model_id || *(short *)(model + 0xAA) == 0x336) {
+                if (((int)model->update) != g_shard_model_id || model->oclass == 0x336) {
                     obj->command = 1;
                     {
                         void *source = &reread->point;
@@ -349,7 +327,7 @@ void thrown_shard_update(Moby *obj) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
     if (obj->command) {
-        table_clear_entry_flag(vars->unk_1C);
+        effect_slot_free(vars->unk_1C);
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else

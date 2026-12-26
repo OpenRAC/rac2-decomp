@@ -6,8 +6,12 @@
  * and USA v2.00 releases on 14 November 2026; config/fakematch.tsv), built with the same
  * flags (config/cflags.txt). */
 #include "common.h"
+#include "structs/impact.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 typedef struct FighterState {
     u8 pad0[0x26];
     u16 f26;
@@ -95,20 +99,12 @@ typedef struct FighterState {
 extern char *g_moby_l17_pool;
 extern float g_snapper_init_value __attribute__((sda)),g_snapper_float_param_c __attribute__((sda)),g_snapper_init_value_b __attribute__((sda));
 extern char g_tether_origin_pos[];
-extern int FloatToInt(float);
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *,int,int);
-extern int path_build_route_nodes(void *,int,void *,int);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(void *);
-extern char *moby_get_hit(void *,u32,int);
-extern int moby_apply_damage_to_object(void *,void *,int);
 extern int weapon_select_aim_target(void *,int,void *,int,float,float);
 /* Initializes the fighter's complete parameter groups, then handles proximity and damage. */
 void snapper_init_state_check_hits_pal(Moby *object)
 {
     FighterState *state=(FighterState *)object->pvars;
-    char *hit;
+    Impact *hit;
     int index;
     float vf80;
     float vf84;
@@ -205,7 +201,7 @@ state->f98=0;
     }
     if(object->in_view && fast_vec_dist(object->position,g_tether_origin_pos)<24.0f) {moby_update_ground_check(object);object->shadow_range=22;}
     hit=moby_get_hit(object,0x10000,1);
-    if (!(hit && *(char **)((u8 *)hit + 0x20) && (*(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa)==0x31a || *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa)==0x1256 || *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa)==0x1305))) {
+    if (!(hit && hit->source && (hit->source->oclass==0x31a || hit->source->oclass==0x1256 || hit->source->oclass==0x1305))) {
         if(object->state!=1) moby_apply_damage_to_object(object,(char *)state+0x60,0);
     } else if(hit) object->hit_slot=255;
     state->f69E=weapon_select_aim_target(object,state->f680,0,0,0.0f,0.0f);

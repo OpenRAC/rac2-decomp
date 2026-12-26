@@ -1,26 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 typedef struct { float v[4][4]; int color[4]; float uv[4][2]; unsigned long gs[4]; } QuadD2618;
 typedef struct { int index; float scale; int mode; } StateD2618;
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void VU1_addGSregister(u32, u64);
-extern float fast_arc_tan(float, float);
-extern float vec_distance_xy(void *, void *);
-extern int fast_dec_word_timer(int *);
-extern void euler_to_matrix(void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void add_vectors(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern void draw_world_quad(void *, void *, int);
-extern float FastSin(float);
-extern float FastCos(float);
-extern float math_fabs(float);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void DeleteMoby(void *);
 extern int g_quad_init_arg __attribute__((sda));
 extern int g_blend_mode_c __attribute__((sda));
 extern int g_blend_mode_d __attribute__((sda));
@@ -65,17 +52,17 @@ static inline float PositionAxisD2618(char *object, int axis)
     return ((float *)object)[4 + axis];
 }
 /* Turns rotation to face the camera from the object's position. */
-static inline void FaceCameraD2618(float *rotation, char *object)
+static inline void FaceCameraD2618(float *rotation, Moby *object)
 {
     float x, y;
-    x = g_camera_l05_state.pos[0] - *(float *)(object + 0x10);
+    x = g_camera_l05_state.pos[0] - object->position[0];
     y = g_camera_l05_state.pos[1] - PositionAxisD2618(object, 1);
     rotation[0] = RotationAxisD2618(object, 0);
     rotation[1] = RotationAxisD2618(object, 1);
     rotation[2] = RotationAxisD2618(object, 2);
     rotation[3] = 0;
     rotation[2] = fast_arc_tan(x, y);
-    x = vec_distance_xy(object + 0x10, g_camera_l05_state.pos);
+    x = vec_distance_xy(object->position, g_camera_l05_state.pos);
     rotation[1] = -fast_arc_tan(x, g_camera_l05_state.pos[2] - PositionAxisD2618(object, 2));
 }
 

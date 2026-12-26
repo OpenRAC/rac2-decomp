@@ -1,11 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float math_random_float_range(float low, float high);
-extern void matrix_mul_vec3(float *out, float *in, char *matrix);
 extern char *part_spawn_spark_moby(char *moby, float *position, float *velocity,
                              int flags, float size, float life);
 

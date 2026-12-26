@@ -1,13 +1,10 @@
-#include "names.h"
+#include "common.h"
 /* Carried from rac1-decomp (src/game/pause.c, reset_active_camera_position_and_basis,
    func_00219C08): the same instructions; rac2's camera block is larger, so the matrix sits
    at +0x370 instead of +0x350. Puts the active camera at (256, 256, 64) with an identity
    basis. */
 
-#include "common.h"
 #include "structs/camera.h"
-
-
 
 extern CameraSystem g_active_camera;
 extern s32 g_sway_vector;

@@ -1,8 +1,7 @@
-#include "names.h"
+#include "common.h"
 /* func_L07_002E2090 (112 bytes): spawns a record through func_L04_0030C4C0 (here
    ref_L07_002E2090_00) with two zeroed vectors whose z is +-0.4 of the z distance
    between the two points, and returns what the spawner returns. */
-#include "common.h"
 
 extern void *ref_L07_002E2090_00(void *, void *, void *, void *, void *, void *, int, void *, unsigned int);
 

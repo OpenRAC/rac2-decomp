@@ -2,7 +2,12 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 
 typedef struct {
@@ -17,37 +22,23 @@ typedef struct {
 } ContactView;
 extern unsigned char g_collision_contact[];
 #define CONTACT ((ContactView *)D_L20_001C0400)
-extern float cam_get_view_space_vector_length(char *);
 /* EE integer and FP argument banks retain their original order. */
 extern void hero_build_relative_point(float *, float, float, int, float);
-extern float vec_length_xy(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void cam_set_view_space_height(VecQuad *, VecQuad *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int GetCollHitMaterial(void);
-extern float cam_get_view_space_angle(char *);
-extern float FastVecDot(void *, void *);
 
 
-extern u8 g_item_slot_to_record[];
 
-extern WeaponRow g_item_l20_record_table[];
+extern WeaponRow g_weapon_l20_table[];
 
 extern s32 hero_slot_item_id(s32 index);
 
 extern void weapon_wheel_init(void);
 extern void UpdateRadialMenuSelection(void);
 extern int DrawRadialSelectorPanel(void);
-extern s32 hud_set_slot_contents(s32, s32, void *, void *, void *, s32, s32);
 extern void cancel_hero_item_animation(void);
 extern void UpdateHeroSlotCallbacks(void);
-extern void level_release_slot_list(char *);
 extern void hero_set_objects_flag_bit(void);
 extern void hero_clear_tracked_slots(void);
-extern void attachment_reset_all(void);
-extern int level_run_slot_callback(s32);
 extern void hero_clear_queued_anim(void);
 extern void func_002A677C(s32);
 extern s32 hero_l20_set_move_state(s32, s32);
@@ -55,8 +46,6 @@ extern void set_hero_animation(f32, s32, s32);
 extern s32 g_pad_pressed_flags[];
 extern void UpdateYeedilHeroCollisionCapsule(void);
 
-extern float ApproachValue(float *, float, float);
-extern float vec_distance_xy(char *, char *);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 
@@ -79,8 +68,8 @@ void SetYeedilHeroVehicleMode(s32 new_mode, s32 move_state, char *attach_object)
     hero->force_wrench = 1;
     UpdateHeroSlotCallbacks();
     *(s32 *)&hero->moby = (s32)hero->own_moby;
-    level_release_slot_list(&hero->trail);
-    level_release_slot_list(&hero->wrench_trail);
+    moby_trail_end(&hero->trail);
+    moby_trail_end(&hero->wrench_trail);
     *(s32 *)((s32)hero->moby + 0x9C) = -1;
     if (mode != 4 || hero->vehicle_mode != mode)
         hero_set_objects_flag_bit();

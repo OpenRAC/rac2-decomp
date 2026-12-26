@@ -2,12 +2,12 @@
 #include "structs/menu.h"
 #include "structs/ui_us2.h"
 #include "structs/pad.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 
-extern PadState g_pad_state;
 extern UiState *g_ui __attribute__((sda));
 extern int resident_list_page_update(int);
 extern int list_page_get_selected_record(int);
-extern void menu_start_action(int);
 
 /* Handles button input for a menu page and, if the preview button is pressed, sends the selected entry as a menu message. (USA v2.00) */
 int old_options_page_update_us2(void)
@@ -34,7 +34,6 @@ int old_options_page_update_us2(void)
 }
 
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
 void SetupGifPaging(long);
 void DoGifPaging(void);
 extern void SetupGifPaging(long arg0);

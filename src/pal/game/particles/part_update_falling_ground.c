@@ -1,11 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/render.h"
+
 #include "structs/vector.h"
 typedef struct { unsigned char header[16]; Vec4 position, velocity_floor; } FallingParticle_C4B50;
-extern void FastVecAdd(void *, void *, void *);
 extern void part_kill(void *);
-extern float coll_get_heightmap_height(float *);
 extern float g_particle_ground_vector[];
 extern float g_particle_floor_offset;
 extern float g_particle_min_floor_height;
@@ -55,10 +56,6 @@ typedef struct {
     float ox, oy, oz;    
     int *rec;            
 } SparkMotion_C4D18;
-extern float IntToFloat(int);
-extern void FastVecScale(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern int color_tween(int, int, float);
 extern int FastDecTimer(short *);
 
 /* The velocity decays by 0.98 per frame. While D_001A8BB0 is clear the spark
@@ -69,7 +66,7 @@ void part_update_owner_following_spark_pal(char *self)
     float v[4], w[4], m[4];
     SparkMotion_C4D18 *p = (SparkMotion_C4D18 *)(self + 0x20);
     int *rec = p->rec;
-    char *owner;
+    Moby *owner;
 
     *(float *)(self + 0xC) =
         IntToFloat(*(short *)((char *)rec + 8) * (rec[3] - *(short *)(self + 0xA)) / rec[3]
@@ -83,7 +80,7 @@ void part_update_owner_following_spark_pal(char *self)
     p->vz = v[2];
     if (g_current_game_mode == 0) {
         owner = p->owner;
-        if (owner != 0 && *(unsigned char *)(owner + 0x20) != 0xFE && *(unsigned char *)(owner + 0x20) != 0xFD) {
+        if (owner != 0 && owner->state != 0xFE && owner->state != 0xFD) {
             w[0] = p->ox;
             w[1] = p->oy;
             w[2] = p->oz;

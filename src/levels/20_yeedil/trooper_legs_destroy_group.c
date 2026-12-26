@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 /* This unit is built with -G8: func_L20_00409480 needs the -G8 profile. Its register
    allocation differs from the -G0 one this cc1 makes (in a -G0 unit the address of
@@ -14,9 +15,6 @@ extern char *g_group_l20_member_table;
 
 extern void shared_counter_release(char *);
 
-extern void moby_destroy_linked(char *);
-
-extern void DeleteMoby(void *);
 
 /* Destroys every Megacorp Trooper Legs object in the given group. */
 void trooper_legs_destroy_group(s32 group) {

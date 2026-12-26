@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/particles.h"
+#include "game/text.h"
 
-extern void *sprite_construct(u8 *);
 extern char *label_construct(u8 *);
 extern char *label_construct(u8 *);
 extern unsigned long item_list_construct(u8 *);
@@ -21,18 +22,13 @@ u8 *item_list_screen_construct_us2(UiItemListScreen *menu) {
 }
 
 
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[], g_menu_widget_desc_third[], g_menu_hud_label_desc[], g_circle_menu_icon_data[], g_menu_small_icon_desc[];
 extern UiState *g_ui[] __attribute__((sda));
-extern void sprite_init(void *, void *, void *);
 extern void label_init(void *, void *, void *);
-extern void icon_init(void *, void *, void *);
 extern int *widget_get_colors(void *);
-extern void sprite_set_image(void *, void *, int);
 extern void label_set_alignment(void *, int);
 extern void label_set_text(void *, void *);
-extern char *GetLocalizedString(int);
 extern void widget_set_scale(void *, float, float, float, float);
 extern void item_list_init(void *, void *);
 extern void item_list_set_spacing(void *, float, float);
@@ -87,10 +83,6 @@ void item_list_screen_init_us2(UiItemListScreen *self, UiPool *argument)
 }
 
 
-
-
-
-
 extern void item_list_screen_set_title_mode(u8 *, u32);
 
 /* Sets the menu's title mode (0 to 3) and clears its flag at +0x1A0. */
@@ -98,7 +90,5 @@ void item_list_screen_set_title_mode_us2(u8 *menu, u32 mode) {
     if (mode < 4) ((UiItemListScreen *)menu)->title_mode = mode;
     ((UiItemListScreen *)menu)->unk_1A0 = 0;
 }
-
-
 
 

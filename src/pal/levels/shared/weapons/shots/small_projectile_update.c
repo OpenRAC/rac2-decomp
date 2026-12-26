@@ -1,32 +1,23 @@
 /* func_PAL_L00_003E3968, the PAL copy of func_L00_003DF710: the same C, where func_002ABBB8
    becomes func_PAL_002AC718. */
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/small_projectile.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "game/render.h"
 
 extern struct BFPlayer { char pad[0xbf8]; char *target; } g_hero NOT_SDA;
 
-extern float FastAddRotations(float, float);
-extern void vec_clear_128(void *);
-extern void euler_rotation_basis(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
 extern void make_hit_descriptor(void *, int, int, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int coll_test_point(void *, int, void *, float);
 extern int coll_sweep_from_object(int, float, void *, int, float, float, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int moby_transform_point_by_attachment(void *, int, void *, void *);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
-extern int moby_transform_point_and_rotation_by_parent(void *, int, void *, void *, void *, void *);
 extern int moby_get_parent_transformed_point(void *, int, void *, void *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int,
                           float, int, int, int, int, int);
-extern void DeleteMoby(void *);
-extern void gfx_add_draw_callback_third(void *, void *);
 extern void part_spawn_bursts_at_moby(void *);
 extern int g_hit_l00_result NOT_SDA;
 extern int g_small_projectile_particle_color __attribute__((sda));

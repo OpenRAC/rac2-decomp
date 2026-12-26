@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 typedef struct {
     VecQuad pos;
@@ -31,8 +31,6 @@ extern float g_trail_rotation_rate __attribute__((sda));
 extern char *level_get_slot_body(int, int);
 extern int *level_get_slot_header(int, int);
 extern int ref_L00_003A9000_00(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 extern float g_slot_t_increment __attribute__((sda));
 extern float g_slot_u_increment __attribute__((sda));

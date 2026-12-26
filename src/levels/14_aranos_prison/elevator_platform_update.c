@@ -4,29 +4,25 @@
 #include "structs/hero.h"
 #include "pvars/elevator_platform.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 typedef struct { char pad[0x38]; float height; char tail[0x44]; } Projection;
 
-extern SoundVoices g_sound_state;
 extern void func_321F58();
 extern void func_328DA8(void *, void *, void *, void *);
-extern float math_fabs(float);
-extern int IsPointInCuboid(void *, int);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
-extern void DeleteMoby(void *);
 extern void gfx_draw_moby_edge_lines(char *, int);
 extern void lift_clamp_group_riders(char *);
 extern int group_is_linked_to_owner(char *), group_is_misaligned(char *);
-extern int TryClaimNotice(int, int, int);
 extern unsigned int g_pad_held_flags NOT_SDA;
 /* Retail reads the same projection-table pointer absolutely in state 1 and
  * through $gp in state 2. Both declarations bind the same storage. */
 extern Projection *g_platform_projection_table __attribute__((sda));
 extern Projection *D_L14_001B268C_gp SDATA(D_L14_001B268C);
 extern char g_identity_l14_matrix[] __attribute__((sda));
-extern float vec_distance_xy(void *, void *);
 
 /* Move between the initial height and the projection-table height, updating
  * the collision displacement and keeping the movement sound active. */
@@ -67,7 +63,7 @@ void elevator_platform_update(Moby *self) {
              * compiler share the floating-point branch, as retail does. */
             if (vars->goes_up) {
                 if (g_hero.motion.pos[2] - vars->original_height > -0.25f) {
-                    if (vec_distance_xy((&g_hero.motion), self->position) < 24.0f)
+                    if (vec_distance_xy((g_hero.motion.pos), self->position) < 24.0f)
                         active = 1;
                 }
             } else {
@@ -92,7 +88,7 @@ void elevator_platform_update(Moby *self) {
         speed = 0.00111111114f;
         blocked = 0;
         if (vars->goes_up && g_hero.motion.pos[2] < self->position[2] - 1.0f &&
-            IsPointInCuboid((&g_hero.motion), vars->cuboid_index)) {
+            IsPointInCuboid((g_hero.motion.pos), vars->cuboid_index)) {
             blocked = 1;
             target += 1.5f;
             speed = 0.00222222228f;

@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,14 +22,13 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "pvars/tetrabomb_gun.h"
 #include "structs/moby.h"
 
 extern s32 g_tetrabomb_bomb_slot_count __attribute__((sda));
 
 /* First-frame setup: clears the object's private data and moves it to the running state. */
-void moby_init_private_data(Moby *object) {
+void tetrabomb_gun_init(Moby *object) {
     TetrabombGunVars *vars ;
     s32 count ;
     s8 *slot;

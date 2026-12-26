@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/collision.h"
 
 
 /* The camera's state, up to the end of its rotation. */
@@ -48,14 +51,10 @@ extern float g_breakable_alpha_check_b[] __attribute__((sda));
 extern float g_breakable_alpha_check_a[] __attribute__((sda));
 extern char g_camera_l01_position[];
 extern CameraStep g_weather_l01_camera_step __attribute__((sda)); /* how the camera moved in this frame */
-extern int moby_is_in_selected_zone(void *position);
 extern void part_pick_random_wind_and_count(int weather_type);
-extern int fast_dec_float_timer(void *timer); /* counts a float timer down: whether it has run out (assumed) */
-extern void vec_add_offset(void *out, void *position, float length, float yaw, float pitch);
-extern float coll_get_heightmap_height(void *position);
 extern void part_spawn_ground_impact_effect(void *position);
 extern void SpawnSpanParticle(void *position, int kind, float ground, void *velocity);
-extern void part_l01_spawn_burst_2(void *position, int kind, void *velocity, float ground);
+extern void part_spawn_weather(void *position, int kind, void *velocity, float ground);
 
 /* Makes the drops of rain or snow that fall around the camera in each frame, and splashes on the ground for rain. */
 void UpdateWeatherParticles(Moby *moby)
@@ -177,7 +176,7 @@ void UpdateWeatherParticles(Moby *moby)
                     SpawnSpanParticle(position, kind, floor, drop_velocity);
                 }
                 if (weather_type == WEATHER_LIGHT) {
-                    part_l01_spawn_burst_2(position, kind, drop_velocity, floor);
+                    part_spawn_weather(position, kind, drop_velocity, floor);
                 }
             }
         }
@@ -209,7 +208,7 @@ void UpdateWeatherParticles(Moby *moby)
                     SpawnSpanParticle(position, 0, floor, velocity);
                 }
                 if (weather_type == WEATHER_LIGHT) {
-                    part_l01_spawn_burst_2(position, 0, velocity, floor);
+                    part_spawn_weather(position, 0, velocity, floor);
                 }
             }
         }

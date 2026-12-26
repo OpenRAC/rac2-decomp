@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_enemy.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 /* Built with -mno-split-addresses (config/cflags.txt): retail reaches D_L20_001B308C
    with an absolute lui/lw pair each time it is read, so it is declared nosda here
@@ -12,14 +15,7 @@ extern float g_swing_turn_speed __attribute__((sda));
 extern float g_swing_spin_speed __attribute__((sda));
 extern char *g_linked_moby_table __attribute__((nosda));
 
-extern float FastAddRotations(float, float);
-extern float FastDiffRots(float, float);
 extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
-extern float math_step_value_toward_target(char *, char *, float, float, float, float);
-extern float math_fabs(float);
-extern int subtract_integer_with_clamp(int);
-extern void vec_store_helper(char *);
-extern void transform_vector(char *, char *, char *);
 
 /* Swings the object back and forth along an arc around its anchor, reversing at each end. */
 void object_swing_along_arc(Moby *obj) {

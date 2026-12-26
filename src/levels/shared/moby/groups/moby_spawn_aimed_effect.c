@@ -2,12 +2,8 @@
 #include "pvars/projectile_trail_impact.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-
-
-extern float fast_arc_tan(float x, float y);
-
-extern float vec_length_xy(char *a);
 
 extern void func_002A0F48(char *a);
 

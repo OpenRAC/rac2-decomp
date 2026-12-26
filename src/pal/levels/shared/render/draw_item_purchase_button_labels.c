@@ -1,12 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
 
 extern int g_purchase_menu_model[];
 extern float g_menu_slide_scale __attribute__((sda));
 extern int g_player_bolts __attribute__((sda));
-extern char *GetLocalizedString(int id);
-extern void text_draw_medium(int sprite, int x, unsigned long color, int id, int y);
-extern void text_draw_right_aligned_medium(int sprite, int x, unsigned long color, int id, int y);
 typedef struct {
     int first;
     int second;

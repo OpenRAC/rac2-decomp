@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/particles.h"
+
 #include "pvars/scrolling_ribbon.h"
 #include "structs/moby.h"
 
@@ -8,18 +11,10 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern float FastCos(float);
-extern int fast_dec_word_timer(void *);
-extern void moby_set_byte_on_group(int, int);
-extern void gfx_free_point_light(int);
 typedef struct { char pad[0x30]; float position[4]; char rest[0x40]; } Path;
 extern Path *g_swamp_patrol_positions;
 extern char g_dynamic_light_table[];
 extern float fast_vec_dist(void *);
-extern void moby_set_state(void *, int, int);
-extern int fast_bsphere_check(void *, float);
-extern int part_l00_alloc_effect_slot_2(void *, float, float, float, float, float);
-extern void gfx_add_draw_callback_first(void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 extern void DrawFiveLayerScrollingRibbons(void *);
 
 /* Updates the scrolling ribbon moby. It fades in, stays for a while, fades out, and lights up its surroundings while it is visible (PAL). */
@@ -92,7 +87,7 @@ void scrolling_ribbon_update_pal(Moby *moby)
     if ((unsigned int)(moby->state - 2) < 3) {
         gfx_add_draw_callback_first(DrawFiveLayerScrollingRibbons, moby);
         vec_scale_to_length(vec, moby->rot_rows, vars->speed * ((float)vars->frames * 0.020000001f));
-        mat_combine_and_store(&vars->ride, vec, moby->rot, moby->rot);
+        moby_ride_from_poses(&vars->ride, vec, moby->rot, moby->rot);
     }
     qcopy(vec, moby->position);
     vec[3] = 10.0f;

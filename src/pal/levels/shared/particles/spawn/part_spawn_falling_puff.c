@@ -1,23 +1,13 @@
-#include "names.h"
-/* func_PAL_L07_003FB6B0, the PAL copy of func_L07_003F6F00: the same C, where scale func_002A7820(D_L07_001B1000, D_L07_001B1004); scale func_002A7820(D_L07_001B1008, D_L07_001B100C). */
 #include "common.h"
+#include "vector_math.h"
+/* func_PAL_L07_003FB6B0, the PAL copy of func_L07_003F6F00: the same C, where scale func_002A7820(D_L07_001B1000, D_L07_001B1004); scale func_002A7820(D_L07_001B1008, D_L07_001B100C). */
 
-extern int math_random_int_range(int min, int max);
-
-extern int math_random_int_below(int mode);
 
 /* It returns the particle it spawns. Declared so, its call sets $v0, which ends the read of the
    random byte there: the argument moves then keep retail's order, and the loop's count comes
    back in $v1. */
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 
-extern void vec_clear_128(void *);
-
-extern void vec_random_direction(void *, float, float);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern float math_random_float_range(float, float);
 
 /* The burst's tuning words, one declaration per word: a word retail reads through $gp is `sda`
    (its .extern comes before this function); a word it reads bare (`lui`/`lw` in the destination,

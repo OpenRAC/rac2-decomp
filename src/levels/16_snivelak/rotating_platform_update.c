@@ -4,17 +4,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/moby.h"
 
 typedef struct { VecQuad position,angles,delta,step; } RotatingMoverWorkspace;
 extern char *g_moby_instance_table MACRO_ADDR;
-extern SoundVoices g_sound_state;
-extern float fast_subtract_rotations(float,float);
-extern float FastAddRotations(float,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern int PlayMobySound(int,int,char *);
-extern void FastVecSub(void *,void *,void *);
-extern void mat_combine_and_store(void *,void *,void *,void *);
 /* Moves and turns a platform when its switch is on, and carries a linked object along with it. */
 void rotating_platform_update(Moby *object)
 {
@@ -77,5 +73,5 @@ void rotating_platform_update(Moby *object)
         }
     }
     FastVecSub(&local.delta,object->position,&local.position);
-    mat_combine_and_store(&state->ride,&local.delta,&local.angles,object->rot);
+    moby_ride_from_poses(&state->ride,&local.delta,&local.angles,object->rot);
 }

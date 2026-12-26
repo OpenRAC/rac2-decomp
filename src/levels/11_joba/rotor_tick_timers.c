@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/chain_creature.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -51,11 +55,6 @@ void rotor_tick_timers(Moby *obj)
 
 extern float g_rotor_random_spin_rate __attribute__((sda));
 
-extern void anim_start_blended(void *, int, int, int);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern void FastMemSet(unsigned int *, unsigned int, int);
-extern void AttachManipulator(unsigned char *, unsigned int, unsigned char *);
 
 /* Re-aims the object: resets the measured state, draws a random angle and
    clears the two rotation slots of the state. */
@@ -96,13 +95,6 @@ extern float g_rotor_aim_motion_speed __attribute__((sda));
 
 extern int g_moby_l11_table;
 
-extern void FastVecSub(void *dst, void *a, void *b);
-
-extern void vec_scale_to_length(void *dst, void *src, float scale);
-
-extern void vec_add_random_offset(float *p, float f);
-
-extern int math_random_int_below(int n);
 
 extern char *arena_get_center_point(char *object);
 
@@ -178,10 +170,6 @@ typedef struct {
     VecQuad corner;
 } EffectQuadFrame;
 
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *, void *, int);
 extern char g_camera_l11_position[];
 extern int g_joba_beam_first_stage_registers __attribute__((sda));
 extern int g_joba_beam_first_stage_color __attribute__((sda));
@@ -195,14 +183,14 @@ extern float g_joba_beam_stage_uv_v[] __attribute__((sda));
 void joba_draw_beam_first_stage(Moby *obj, void *q)
 {
     EffectQuadFrame quad_frame;
-    char *vars;
+    ChainCreatureVars *vars;
     int i;
 
     quad_frame.saved = *(VecQuad *)q;
     vars = obj->pvars;
-    FastVecSub(quad_frame.c, vars, vars + 0x10);
+    FastVecSub(quad_frame.c, vars, &vars->blocks.reaction);
     FastVecSub(quad_frame.a, vars, g_camera_l11_position);
-    FastVecSub(quad_frame.b, vars + 0x10, g_camera_l11_position);
+    FastVecSub(quad_frame.b, &vars->blocks.reaction, g_camera_l11_position);
     FastVecCross(quad_frame.a, quad_frame.a, quad_frame.c);
     vec_scale_to_length(quad_frame.a, quad_frame.a, 0.1f);
     FastVecCross(quad_frame.b, quad_frame.b, quad_frame.c);
@@ -220,9 +208,9 @@ void joba_draw_beam_first_stage(Moby *obj, void *q)
     quad_frame.quad.position[0] = quad_frame.corner;
     FastVecAdd(&quad_frame.corner, vars, quad_frame.a);
     quad_frame.quad.position[1] = quad_frame.corner;
-    FastVecSub(&quad_frame.corner, vars + 0x10, quad_frame.b);
+    FastVecSub(&quad_frame.corner, &vars->blocks.reaction, quad_frame.b);
     quad_frame.quad.position[2] = quad_frame.corner;
-    FastVecAdd(&quad_frame.corner, vars + 0x10, quad_frame.b);
+    FastVecAdd(&quad_frame.corner, &vars->blocks.reaction, quad_frame.b);
     quad_frame.quad.position[3] = quad_frame.corner;
     draw_world_quad(&quad_frame.quad, 0, 0);
 }
@@ -235,14 +223,14 @@ extern int g_joba_beam_second_stage_color __attribute__((sda));
 void joba_draw_beam_second_stage(Moby *obj, void *q)
 {
     EffectQuadFrame quad_frame;
-    char *vars;
+    ChainCreatureVars *vars;
     int i;
 
     quad_frame.saved = *(VecQuad *)q;
     vars = obj->pvars;
-    FastVecSub(quad_frame.c, vars, vars + 0x10);
+    FastVecSub(quad_frame.c, vars, &vars->blocks.reaction);
     FastVecSub(quad_frame.a, vars, g_camera_l11_position);
-    FastVecSub(quad_frame.b, vars + 0x10, g_camera_l11_position);
+    FastVecSub(quad_frame.b, &vars->blocks.reaction, g_camera_l11_position);
     FastVecCross(quad_frame.a, quad_frame.a, quad_frame.c);
     vec_scale_to_length(quad_frame.a, quad_frame.a, 0.05f);
     FastVecCross(quad_frame.b, quad_frame.b, quad_frame.c);
@@ -260,9 +248,9 @@ void joba_draw_beam_second_stage(Moby *obj, void *q)
     quad_frame.quad.position[0] = quad_frame.corner;
     FastVecAdd(&quad_frame.corner, vars, quad_frame.a);
     quad_frame.quad.position[1] = quad_frame.corner;
-    FastVecSub(&quad_frame.corner, vars + 0x10, quad_frame.b);
+    FastVecSub(&quad_frame.corner, &vars->blocks.reaction, quad_frame.b);
     quad_frame.quad.position[2] = quad_frame.corner;
-    FastVecAdd(&quad_frame.corner, vars + 0x10, quad_frame.b);
+    FastVecAdd(&quad_frame.corner, &vars->blocks.reaction, quad_frame.b);
     quad_frame.quad.position[3] = quad_frame.corner;
     draw_world_quad(&quad_frame.quad, 0, 0);
     quad_frame.quad.texture = GetEffectTextureDescriptor(0x10);

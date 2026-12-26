@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BoltPickupVars {
@@ -20,16 +24,6 @@ typedef struct BoltPickupVars {
 /* -frac2-qcopy -frac2-qcopy-barrier: the grouped lq/sq copies with their barrier.
    `slot` holds the parent link address, then the final add's origin. */
 
-extern void FastVecAdd(void *, void *, void *);
-extern int coll_test_point(void *, int, void *, float);
-extern int coll_apply_push_to_object(void *, void *, void *, void *, void *, void *);
-extern char *moby_get_private_value_2(u8 *);
-extern void vec_clear_128(VecQuad *);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
 
 /* Update the pickup's anchor, turn it, and compose the visible orientation. */
 /* Keeps a bolt pickup attached to what it sits on, spins it and works out its drawn position and angle. */
@@ -38,7 +32,7 @@ void bolt_pickup_update_anchor(Moby *object, void *outPosition, void *outAngles)
     BoltPickupVars *state=object->pvars;
     Vec4 spinMatrix[3], anchorMatrix[3];
     Vec4 rotation, offset, position, angles;
-    char *parent;
+    Moby *parent;
     float step, tilt, radius, lift;
     int detach;
     u8 *origin; char *slot;
@@ -53,17 +47,17 @@ void bolt_pickup_update_anchor(Moby *object, void *outPosition, void *outAngles)
     if (object->state==3 && state->parent) {
         parent=state->parent;
         detach=0;
-        if (*(u8 *)(parent+0x20)==254) detach=1;
-        else if (*(u8 *)(parent+0x20)==253) detach=1;
+        if (parent->state==254) detach=1;
+        else if (parent->state==253) detach=1;
         else if (!coll_test_point(object->position,0x22,object,0.25f)) detach=1;
         if (detach) {
             object->state=1;
             vec_clear_128((VecQuad *)state->unk_30);
             state->unk_30[3]=1.0f;
-            parent=(char *)moby_get_private_value_2((u8 *)state->parent);
+            parent=(char *)moby_get_ride((u8 *)state->parent);
             slot = &state->parent;
             if (parent) {
-                qcopy(state->unk_20, parent+0x10);
+                qcopy(state->unk_20, parent->position);
                 *(char **)slot=0;
             } else {
                 vec_clear_128((VecQuad *)state->unk_20);

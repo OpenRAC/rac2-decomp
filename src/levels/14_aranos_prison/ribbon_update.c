@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 /* Adapted from RAC1 draw_scrolling_ribbon_colored (OpenRAC, GPL-3.0). */
 extern int g_ribbon_l14_core_texture __attribute__((sda));
 extern int g_ribbon_l14_halo_texture __attribute__((sda));
@@ -9,11 +10,6 @@ extern int g_ribbon_l14_halo_color __attribute__((sda));
 extern float g_ribbon_l14_uv_scroll __attribute__((sda));
 extern char g_tether_l14_origin_vec[];
 extern long GetEffectTextureDescriptor(int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void draw_world_quad(void *, void *, int);
 extern void VU1_addGSregister(int, long);
 typedef float RibbonVector[4] __attribute__((aligned(16)));

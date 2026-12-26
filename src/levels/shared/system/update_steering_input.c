@@ -1,6 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* The steering input reader. The controller block's analog stick and button words are read
    through the plain symbol (lui/addiu), its small tunables through $gp, so the unit is -G8.
@@ -48,7 +49,7 @@ typedef struct {
 
 extern ShipPad g_pad_state;
 extern int g_current_map_index;
-extern unsigned char g_cheat_flags;
+extern unsigned char g_cheat_mirrored_levels;
 extern float g_ship_stick_deadzone __attribute__((sda));
 extern float g_ship_roll_vec_x __attribute__((sda));
 extern float g_ship_roll_vec_y __attribute__((sda));
@@ -63,14 +64,10 @@ extern short g_ship_combo_delay __attribute__((sda));
 extern int g_ship_state __attribute__((sda));
 extern int g_ship_combo_enabled __attribute__((nosda));
 extern void cam_load_parameter_set(char *);
-extern float math_fabs(float);
 extern int hero_get_state_value_b(void);
 extern int path_is_touching_linked_point(char *);
-extern float FastVecDot(void *, char *);
 extern int ship_update_turn_animation(char *);
-extern float math_step_spring_damper_clamped(float *, float, float, float, float, float);
 extern int FastDecTimer(short *);
-extern float IntToFloat(int);
 
 /* Reads the controller and turns the stick and buttons into ship turning, tilting and barrel rolls. */
 void UpdateSteeringInput(char *obj, float *yawRate, float *pitchRate)
@@ -169,7 +166,7 @@ void UpdateSteeringInput(char *obj, float *yawRate, float *pitchRate)
             }
             if (g_pad_state.input.words.held & 4) roll->rollDirection = -1;
             else roll->rollDirection = 1;
-            if (g_cheat_flags) roll->rollDirection = roll->rollDirection == -1 ? 1 : -1;
+            if (g_cheat_mirrored_levels) roll->rollDirection = roll->rollDirection == -1 ? 1 : -1;
         }
     } else {
         FastDecTimer(&roll->rollDelay);

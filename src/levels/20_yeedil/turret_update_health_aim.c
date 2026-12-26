@@ -1,31 +1,25 @@
-#include "names.h"
+#include "common.h"
+#include "structs/impact.h"
+#include "game/moby.h"
+#include "game/math.h"
 /* Updates contact state, retaining the separate attached-owner pointer lifetime.
  * Position and fallback vectors are complete sixteen-byte transfers. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/yeedil_turret.h"
 #include "structs/vector.h"
 
-
 extern float g_turret_health_aim_scale __attribute__((sda));
 
 
-extern void moby_set_state(char *, int, int);
-
-extern void *moby_get_hit(char *, int, int);
-
-extern float moby_update_aim_target_strength(char *, char *);
-
 extern int weapon_select_aim_target(char *, int, void *, int, float, float);
-extern float ApproachValue(float *, float, float);
 
 extern void turret_death_burst(char *);
 
 /* Handles the turret's health and aim target: sets it up on the first frame, takes damage from hits, and blows up when its health reaches zero. */
 void turret_update_health_aim(Moby *moby) {
     YeedilTurretVars *state;
-    char *hit;
+    Impact *hit;
     u32 *hitter;
     short hit_class;
     float damage;
@@ -45,7 +39,7 @@ void turret_update_health_aim(Moby *moby) {
     }
     hit = moby_get_hit(moby, 0x10000, 0);
     if (hit != 0) {
-        hitter = *(u32 **)(hit + 0x20);
+        hitter = hit->source;
         if (hitter != 0) {
             hit_class = *(short *)((char *)hitter + 0xAA);
             if (hit_class == 0x12F2 /* moby class 4850 */ || hit_class == 0x12EF /* moby class 4847 */) {

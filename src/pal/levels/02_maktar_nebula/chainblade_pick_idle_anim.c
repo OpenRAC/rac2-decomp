@@ -1,14 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/chainblade.h"
 extern void anim_start_blended_pal(char *, int, int, int);
-extern void moby_set_state(char *, int, int);
-extern int math_random_int_below(int);
 extern int g_player_stats MACRO_ADDR;
-extern float math_random_float_range(float, float);
 
 /* Picks a random idle animation for the current phase, avoiding the one already playing, and records the state. */
 void chainblade_pick_idle_anim_pal(Moby *self, int previous) {

@@ -1,6 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
+#include "game/render.h"
+#include "game/moby.h"
 
 /* func_PAL_0033A9B0, the PAL copy of func_00338AD8: the same panel, where the text lines are drawn
    in every mode (USA only in mode 1), at the offsets of the panel's mode, with the scaled text call
@@ -15,10 +17,6 @@ extern BorderOffset g_text_panel_corner_offset;
 extern BorderOffset g_text_panel_edge_offset;
 extern TextOffset g_text_panel_text_offsets[] __attribute__((sda));
 extern TextOffset ref_00338AD8_02_gp[] SDATA(ref_00338AD8_02);
-extern void gfx_draw_screen_rectangle(int, int, int, int, int, void *);
-extern void widget_set_position(void *, float, float, float, float);
-extern void widget_set_scale(void *, float, float, float, float);
-extern void sprite_draw(void *);
 extern float text_panel_mode_scale_pal(void *, int);
 extern void text_draw_small_scaled(float, float, long, signed char *, int, float);
 

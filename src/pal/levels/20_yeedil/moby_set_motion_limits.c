@@ -1,12 +1,12 @@
 #include "common.h"
 #include "pvars/yeedil_boss.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern float g_motion_limit_speed __attribute__((sda));
 extern float g_motion_limit_accel __attribute__((sda));
 extern float g_motion_limit_small_angle __attribute__((sda));
 extern float g_motion_limit_angle __attribute__((sda));
-extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 
 /* Sets the motion limits of a moby from four stored settings, converting them to game units. (PAL: 50 Hz scale) */
 void moby_set_motion_limits_pal(char *moby) {

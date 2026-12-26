@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 typedef float BlastShellVec[4] __attribute__((aligned(16)));
 typedef struct {
@@ -24,19 +26,8 @@ extern short g_blast_shell_quad_indices[][4][2];
 extern BlastShellVec g_blast_shell_vertices[];
 extern float g_blast_shell_uvs[][2];
 extern BlastShellVec g_camera_l00_position;
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void vec_clear_128(void *);
-extern void FastVecScale(void *,void *,float);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern float vec_length_xy(void *);
 extern float ref_L00_003E5BD8_00(float);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecCross(void *,void *,void *);
-extern float FastVecDot(void *,void *);
 extern char * AllocateOwnedEffectParticle(char *,int,float,float,void *);
-extern void draw_world_quad(void *,int,int);
 
 /* Draws the large blast shell around the object as 215 quads, skipping the ones that face away from the camera. */
 void blast_draw_shell_mesh(char *moby_arg)

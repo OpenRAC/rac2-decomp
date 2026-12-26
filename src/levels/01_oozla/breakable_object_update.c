@@ -1,5 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 typedef struct {
     int active;
@@ -11,15 +16,7 @@ extern int g_oozla_intro_timer MACRO_ADDR;
 extern float g_breakable_alpha_check_a, g_breakable_alpha_check_b;
 extern int g_breakable_count MACRO_ADDR;
 extern int g_breakable_active_limit MACRO_ADDR;
-extern void *moby_get_hit(void *, int, int);
-extern void moby_set_state(void *, int, int);
 extern void part_l01_spawn_ring_of_sparks(void *, int, float, float, float, float);
-extern int PlayMobySound(int, int, void *);
-extern void part_spawn_scaled_bolts(void *, int, float);
-extern char *moby_l00_spawn_child(void *, int, int);
-extern int flag_set_first_pending(void *);
-extern int fast_dec_word_timer(void *);
-extern void DeleteMoby(void *);
 
 /* Breakable object. When something hits it, it breaks into pieces, hides, and removes itself after a short wait. */
 void breakable_l01_object_update(Moby *moby)

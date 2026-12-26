@@ -1,4 +1,7 @@
 #include "common.h"
+#include "game/ui.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 /* func_US2_00349C00, the v2.00 copy of func_00348EC0 (src/game/gameplay/item_grid_build_descriptor_second_mode.c): the same C, where the
    menu's fields lie 0x70 bytes further in and each label slot is 88 bytes, not 72.
@@ -6,10 +9,6 @@
    label_y after the row count is read; that block end is what gives retail's count, spacing and
    0.5 registers. Standalone declarations, the boot's addresses. */
 
-extern int math_ping_pong_blend_values(int, int, int, int, int);
-extern void sprite_draw(char *);
-extern float *widget_get_position(char *);
-extern int *widget_get_colors(char *);
 extern float g_list_menu_label_y __attribute__((sda));
 extern float g_hud_scale[] MACRO_ADDR;
 extern int g_screen_height[] MACRO_ADDR;

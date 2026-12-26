@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern char *g_trail_owner __attribute__((sda));
@@ -14,16 +18,9 @@ extern VecQuad g_trail_up_vectors MACRO_ADDR, g_trail_forward_vectors MACRO_ADDR
 extern float g_trail_effect_length __attribute__((sda));
 extern float g_electric_ribbon_alpha_scale __attribute__((sda));
 extern char g_effect_trail_histories[];
-extern int weapon_spend_ammo(int, int);
 extern int AllocateSoundVoice(void *, int, int, void *, int);
 extern unsigned char *CreateMoby(int);
-extern void euler_rotation_basis(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
 extern void fade_set_level(int);
-extern float fade_get_value(void);
-extern int PlayMobySound(int, int, void *);
 typedef struct {
     float f00;
     char pad04[0xC - 0x4];
@@ -63,12 +60,12 @@ unsigned char *CreateTrailOwnerMoby_pal(int mode)
 
     if (g_trail_owner != 0) {
         AllocateSoundVoice(*(char **)(g_sound_bank_table[g_voice_bank_index[0]] + 0x28) + 0x80,
-                      0, 0, ((VecQuad *)&g_hero.motion), 0x400);
+                      0, 0, ((VecQuad *)g_hero.motion.pos), 0x400);
         return 0;
     }
     if (weapon_spend_ammo(45, 1) == 0) {
         AllocateSoundVoice(*(char **)(g_sound_bank_table[g_voice_bank_index[0]] + 0x28),
-                      0, 0, ((VecQuad *)&g_hero.motion), 0x400);
+                      0, 0, ((VecQuad *)g_hero.motion.pos), 0x400);
         return 0;
     }
 
@@ -118,7 +115,7 @@ unsigned char *CreateTrailOwnerMoby_pal(int mode)
 
         fade_set_level(mode);
         state->f00 = fade_get_value();
-        qcopy(position, ((VecQuad *)&g_hero.motion));
+        qcopy(position, ((VecQuad *)g_hero.motion.pos));
         state->f0C = -1;
         state->f10 = 0;
         state->countdown = 25;

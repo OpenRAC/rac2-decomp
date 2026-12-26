@@ -1,6 +1,7 @@
-#include "names.h"
-/* func_PAL_L00_0042EA98, the PAL copy of func_L00_00429568: the same C, where rename func_L00_002C42E0 becomes func_PAL_L00_002C4480; scale func_00283CF0(20.0f); rename func_L00_002D99A0 becomes func_00272198. */
 #include "common.h"
+#include "game/camera.h"
+#include "vector_math.h"
+/* func_PAL_L00_0042EA98, the PAL copy of func_L00_00429568: the same C, where rename func_L00_002C42E0 becomes func_PAL_L00_002C4480; scale func_00283CF0(20.0f); rename func_L00_002D99A0 becomes func_00272198. */
 #include "structs/hero.h"
 
 typedef struct CamK_72D8 { int unused[4]; float vals[9]; } CamK_72D8;
@@ -14,8 +15,6 @@ extern int g_cinematic_phase_flag MACRO_ADDR;
 extern float g_fast_math_ratio;
 extern char g_hud_float_params[];
 extern char g_cam_follow_matrix[];
-extern void cam_set_transition_frames(float);
-extern int FloatToInt(float);
 void matrix_mul_vec3(void *,void *,void *);
 void FastVecAdd(void *,void *,void *);
 void FastVecSub(void *,void *,void *);

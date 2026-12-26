@@ -1,12 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern void vec_transform_or_copy(void *, void *);
+#include "game/math.h"
+
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern int FastTweenColor(float, int, int);
-extern float math_ease_out_quad(float);
-extern float math_square(float);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int FastDecTimer(void *);

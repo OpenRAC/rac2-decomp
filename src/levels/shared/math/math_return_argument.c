@@ -1,10 +1,9 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 /* Select one of three measured pointer slots for the requested kind. */
-
-
 
 
 /* The scaling index is a signed halfword at player-stats offset 0x18. */
@@ -15,9 +14,6 @@ typedef struct {
 } PlayerDamageScale;
 extern PlayerDamageScale g_player_damage_scale;
 
-extern f32 IntToFloat(int value);
-extern int FloatToInt(f32 value);
-extern void module_l00_call_handler_with_arg_4(int argument);
 
 /* Return the complete supplied unsigned-long 64-bit value unchanged. */
 /* Target: FUN_003427B0 — identity function returning its first argument */

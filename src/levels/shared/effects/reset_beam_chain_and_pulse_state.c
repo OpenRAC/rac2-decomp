@@ -1,10 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* Beam-chain and pulse reset, following the corresponding
  * reset_beam_chain_and_pulse_state in OpenRAC/rac1-decomp (GPL-3.0).
  * Incomplete small-data arrays retain the measured absolute macro accesses;
  * scalar floats use GP addressing. The scrolling phases are cleared by bits.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -20,9 +20,6 @@ extern int g_lightning_spark_active[] MACRO_ADDR;
 extern VecQuad g_lightning_spark_directions[] MACRO_ADDR;
 extern VecQuad g_lightning_beam_points[];
 extern VecQuad g_lightning_beam_offsets[];
-extern float IntToFloat(int);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Resets the beam chain and its pulse timers the first time it is needed. Each chain point is moved back along the beam direction. */
 void ResetBeamChainAndPulseState(Moby *owner)

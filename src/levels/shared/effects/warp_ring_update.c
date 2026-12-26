@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 typedef struct { float acceleration, deceleration, speed; } MotionSettings_L13;
 typedef struct {
@@ -29,16 +33,9 @@ extern int g_warp_ring_state;
 extern Ring_L13 *g_object_table_base;
 extern MotionSettings_L13 g_warp_ring_motion_settings __attribute__((sda));
 extern void warp_ring_show_help(Ring_L13 *);
-extern int PlayMobySound(int, int, Ring_L13 *);
-extern void hero_start_target_state(float *, int, float);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
-extern int hero_get_target_state_kind(void);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
-extern void data_set_small_value_and_refresh(int, int);
 extern void DrawMobyRadiusRing(void *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
-extern float ApproachValue(float *, float, float);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 
 /* Updates the warp ring moby of class 3921: waits for the player to use it, plays the warp effect, then sends the player to the linked ring. */
 void warp_ring_update(Ring_L13 *object)

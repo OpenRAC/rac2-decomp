@@ -3,6 +3,7 @@
 #include "pvars/blitz_cannon.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 extern short g_lightning_arc_timers[] MACRO_ADDR;
 extern short g_lightning_arc_alphas[] MACRO_ADDR;
@@ -15,7 +16,6 @@ extern Vec4 g_arc_axis_table[];
 extern float g_lightning_arc_scale __attribute__((sda));
 extern int FastDecTimer(short *);
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float), IntToFloat(int);
-extern int FloatToInt(float);
 extern void FastVecScale(void *, void *, float), math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 /* Updates six lightning arcs: restarts finished ones with new random points, jitters the rest and fades them. */

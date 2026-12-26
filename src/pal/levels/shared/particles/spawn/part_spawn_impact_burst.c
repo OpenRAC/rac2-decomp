@@ -1,4 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/moby.h"
 /* func_PAL_L00_00391958: the PAL copy of func_L00_0038E880 (L00_0038E880-g8.c), the impact
  * burst (shards, splash, ring and sparks), with its frame counts and per-frame rates for 50 Hz.
  * The v1.01 notes:
@@ -8,7 +14,6 @@
  * normal, velocity, scale, height and the colour channels each add one insn at
  * gcse and leave the final code unchanged (cprop folds them).
  */
-#include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -19,34 +24,12 @@ typedef struct { char pad[0x160]; float shake; int unused; int duration, timer; 
 typedef struct { char pad[0x2C]; unsigned char *texture; } BurstParticles;
 
 extern BurstTemplate g_particle_packet_template;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern char g_camera_l00_position[];
 extern BurstCamera g_camera_l00_state;
 extern BurstParticles g_part_tex_l00_by_type;
-extern float IntToFloat(int);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float FastVecDot(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern void *part_spawn_spinning_debris(void *, void *, int, int, int);
-extern float coll_get_ground_height_at_position(char *, char *);
-extern void *part_spawn_bubble(char *, char *, float, float);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern float coll_get_ground_height_under_object(void *);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
 extern void *SpawnDistanceFadedParticle(void *, void *, unsigned int, float, float, int, float, int, int);
-extern int math_lerp_int_fraction(int, int, float);
 extern void *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
 extern void *moby_spawn_template_effect(void *, void *, int, void *);
-extern void DeleteMoby(void *);
 
 /* Makes the big burst when a shot lands: flying shards, splash, glowing sparks, sound and camera shake. Then removes the object (PAL: 50 Hz timings). */
 void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)

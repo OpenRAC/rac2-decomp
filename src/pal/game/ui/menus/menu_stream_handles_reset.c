@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 typedef unsigned int undefined4;
 extern undefined4 release_menu_stream_buffer(undefined4);
@@ -9,7 +10,6 @@ typedef struct {
     unsigned int first, second;
     int index, pending;
 } Handles;
-extern short snd_pump_music_and_disc_read(int);
 
 /* Resets the object stream handles and selection to -1 and starts a stream step. */
 int menu_picture_leave_pal(Handles *object) {
@@ -21,7 +21,6 @@ int menu_picture_leave_pal(Handles *object) {
     snd_pump_music_and_disc_read(1);
     return 0;
 }
-
 
 
 /* func_PAL_002DBA38, the PAL copy of func_002DAD18: the same C, where the D_001A7BB4 % 5 index
@@ -38,7 +37,6 @@ typedef struct {
 extern short g_sequence_active_flag;
 extern int g_menu_selection_input_state;
 extern StreamReads g_copy_setup_data;
-extern int load_start_disc_read(int, int, int);
 
 int controls_help_pictures_update_pal(Handles *object)
 {

@@ -1,4 +1,7 @@
 #include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* Draws the screen wipe: per-strip fade (mode 0) or staggered strips (modes 1, 2). */
 typedef struct { int key, base, a08, a0c, width, top, mode, count, step, duration; } DrawRec_2958;
@@ -13,9 +16,6 @@ extern float g_screen_black_fade_level __attribute__((section(".sdata")));
 extern void text_draw_fading_line(int,float);
 extern void text_draw_caption_line(int,float);
 extern void text_draw_caption_bars(void);
-extern void DoGifPaging(void);
-extern int FloatToInt(float);
-extern void gfx_set_clear_color_packet(int,int,int,int);
 /* Draws the whole text screen wipe for one frame. */
 void text_draw_screen_wipe(void) {
  int i; float alpha;

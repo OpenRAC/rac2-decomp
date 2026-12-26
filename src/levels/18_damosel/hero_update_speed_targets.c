@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern float vec_distance_xy(void *, void *);
-extern float ApproachValue(float *, float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Sets the hero's movement speed targets for the current state and eases the current speeds toward them. */

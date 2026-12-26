@@ -1,12 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "pvars/debris_shrinking_spinning.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern float math_random_float_range(float low, float high);
-extern void set_moby_color(void *moby, u8 r, u8 g, u8 b);
-extern float IntToFloat(s32 value);
 extern void func_002A0F48(void *moby);
 
 /* Creates a ring-shaped shockwave effect at a position. The ring starts with a random spin and grows in size (PAL copy). */

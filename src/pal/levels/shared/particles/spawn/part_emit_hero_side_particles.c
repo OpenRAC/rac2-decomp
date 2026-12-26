@@ -1,13 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
 extern void *part_spawn_random_tinted_effect(float, float, float *, float *, float *);
 
 /* Every so often, puffs out two small particles to the sides of the hero (PAL). */
@@ -53,8 +48,6 @@ typedef struct {
     f32 fC, pos[4];
     Spark s;
 } Effect;
-extern float math_random_angle(void);
-extern int math_random_int_range(int, int);
 extern Effect *part_spawn_water_drop_pal(void *, void *, int, int);
 
 /* Every so often, sprinkles a small spark particle near the hero that drifts the way the hero moves (PAL). */
@@ -84,7 +77,5 @@ void part_emit_hero_trail_spark_pal(int period, int threshold)
         g_hero.spray_count = math_random_int_below(period);
     }
 }
-
-
 
 

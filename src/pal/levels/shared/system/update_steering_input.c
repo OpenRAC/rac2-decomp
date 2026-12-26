@@ -1,8 +1,9 @@
 /* func_PAL_L05_00448CA8, the PAL copy of func_L05_00442A58: the same C, where the roll and combo
    timers scale to 50 Hz (the tunables are read as ints) and roll_inverse is stored before roll_delay. */
-#include "include_asm.h"
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* The steering input reader. The controller block's analog stick and button words are read
    through the plain symbol (lui/addiu), its small tunables through $gp, so the unit is -G8.
@@ -50,7 +51,7 @@ typedef struct {
 
 extern ShipPad g_pad_state;
 extern int g_current_map_index;
-extern unsigned char g_cheat_flags;
+extern unsigned char g_cheat_mirrored_levels;
 extern float g_ship_stick_deadzone __attribute__((sda));
 extern float g_ship_roll_vec_x __attribute__((sda));
 extern float g_ship_roll_vec_y __attribute__((sda));
@@ -65,14 +66,10 @@ extern int g_ship_combo_delay __attribute__((sda));
 extern int g_ship_state __attribute__((sda));
 extern int g_ship_combo_enabled __attribute__((nosda));
 extern void cam_load_parameter_set(char *);
-extern float math_fabs(float);
 extern int hero_get_state_value_b(void);
 extern int path_is_touching_linked_point(char *);
-extern float FastVecDot(void *, char *);
 extern int ship_update_turn_animation_pal(char *);
-extern float math_step_spring_damper_clamped(float *, float, float, float, float, float);
 extern int FastDecTimer(short *);
-extern float IntToFloat(int);
 
 /* Reads the stick and buttons into pitch and yaw rates for the ship, and handles the barrel roll and double-tap combo timers (PAL: 50 Hz). */
 void UpdateSteeringInput_pal(char *obj, float *yaw_rate, float *pitch_rate)
@@ -168,7 +165,7 @@ void UpdateSteeringInput_pal(char *obj, float *yaw_rate, float *pitch_rate)
             roll->roll_delay = roll->roll_timer + ((s32)(g_ship_roll_delay_offset) * 5 + 2) / 6;
             if (g_pad_state.input.words.held & 4) roll->roll_direction = -1;
             else roll->roll_direction = 1;
-            if (g_cheat_flags) roll->roll_direction = roll->roll_direction == -1 ? 1 : -1;
+            if (g_cheat_mirrored_levels) roll->roll_direction = roll->roll_direction == -1 ? 1 : -1;
         }
     } else {
         FastDecTimer(&roll->roll_delay);

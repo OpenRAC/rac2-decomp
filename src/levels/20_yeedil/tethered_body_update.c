@@ -2,6 +2,9 @@
 #include "pvars/tethered_body.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/hero.h"
 
 /* 128-bit copies reach lq/sq only through TImode. */
 
@@ -12,16 +15,10 @@ extern float g_tethered_body_param_b __attribute__((sda));
 
 extern float g_tethered_body_param_c __attribute__((sda));
 
-extern void FastVecSub(void *, void *, void *);
-
-extern void moby_set_state(char *, int, int);
-
-extern void mat_combine_and_store(char *, char *, char *, char *);
 
 /* func_L01_0031AB20 takes two pointers, an int ($a2) and three floats ($f12-$f14).
    The floats-then-int spelling follows the level 12 callers; the shared L01 caller
    spells it int-first, and the EE ABI makes the two equivalent. */
-extern void pushable_moby_update(void *, void *, f32, f32, f32, s32);
 
 /* The three floats of case 1 are read through $gp, and the two 128-bit copies are
    qcopy (retail materialises both addresses: addiu; lq 0; sq 0). */
@@ -49,5 +46,5 @@ void tethered_body_update(Moby *moby) {
         break;
     }
     FastVecSub(&out, moby->position, &pos);
-    mat_combine_and_store(&state->ride, (char *)&out, (char *)&rot, moby->rot);
+    moby_ride_from_poses(&state->ride, (char *)&out, (char *)&rot, moby->rot);
 }

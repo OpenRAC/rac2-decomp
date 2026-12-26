@@ -1,18 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 extern int g_current_map_index[3] __attribute__((sda));
 typedef struct { char pad[0x34]; int frame; } DrawState;
 extern DrawState g_glow_context;
 extern float g_glow_rotation __attribute__((sda));
 extern float g_glow_quad_matrix[4][4] MACRO_ADDR;
-extern void euler_rotation_basis(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float IntToFloat(int);
-extern float FastSin(float);
-extern int FloatToInt(float);
 extern void DrawQuadWithRotatedUVs(void *, int, int, int, int);
 
 /* Draws the pulsing quad that marks the object while the level is src state 9: its corners are

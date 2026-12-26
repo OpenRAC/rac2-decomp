@@ -2,6 +2,10 @@
 #include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 extern float fast_arc_tan(float,float),vec_length_xy(void *),vec_distance_xy(void *,void *);
 extern void FastVecSub(void *,void *,void *),FastVecAdd(void *,void *,void *);
@@ -10,10 +14,6 @@ extern float MobySpringTurn(struct family_27f9_object *,float,float *,float,floa
 extern float FastCos(float),FastSin(float);
 extern float coll_get_ground_height_with_limit(void *,float,float,float,float);
 /* Scalar view of g_hero.motion.pos[2] (its z): retail addresses it on its own. */
-extern void vec_build_spherical_offset(float *,float,float,float);
-extern int moby_move_and_collide(void *,void *,int,float,float,float);
-extern float math_turn_angle_toward_target(float *,float,float,float,float,float);
-extern int coll_test_point_against_shapes(void *,int,int,int,int);
 static __inline__ float ScaleAcceleration(float acceleration, float distance)
 {
     return acceleration * distance;
@@ -53,7 +53,7 @@ int moby_l01_steer_toward_target(Moby *moby,float turn_acceleration,float turn_d
     min_height=pvars->min_height;
     if(moby->state==8) min_height = min_height > g_hero.motion.pos[2] ? min_height : g_hero.motion.pos[2];
     next_position[2]=coll_get_ground_height_with_limit(next_position,pvars->ground_point[2]+2.0f,pvars->ground_point[2]-3.0f,min_height,pvars->ground_offset);
-    if(vec_distance_xy(moby->position,(&g_hero.motion))<5.0f && g_hero.motion.pos[2]<next_position[2]) next_position[2]=g_hero.motion.pos[2];
+    if(vec_distance_xy(moby->position,(g_hero.motion.pos))<5.0f && g_hero.motion.pos[2]<next_position[2]) next_position[2]=g_hero.motion.pos[2];
     next_position[2]+=altitude;
     pitch=fast_arc_tan(vec_distance_xy(moby->position,next_position),next_position[2]-moby->position[2]);
     vec_build_spherical_offset(&pvars->movement,pvars->radius,moby->rot[2],pitch);

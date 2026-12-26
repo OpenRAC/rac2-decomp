@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -19,7 +19,6 @@ extern float g_gorn_effect_jitter_small __attribute__((sda)), g_gorn_effect_jitt
 extern int FastDecTimer(short *);
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *), vec_scale_to_length(void *, void *, float);
-extern void math_l00_interpolate_cubic_vector(void *, void *, void *, void *, void *, float);
 
 /* For each of four channels whose timer expired: rearms it and rebuilds its jittered ten-point curves. */
 void gorn_channel_curves_rebuild_pal(Moby *moby)

@@ -1,5 +1,12 @@
 /* func_PAL_L15_004334B0, the PAL copy of func_L15_0042E1B0: the same C, where rename func_L15_00431590 becomes func_PAL_L15_004371B0; rename func_002ED578 becomes func_PAL_002EE490; rename func_L05_003263F8 becomes func_PAL_L05_00328198; rename func_L00_0030CF60 becomes func_PAL_0029C7F0. */
 #include "common.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/moby.h"
+#include "game/math.h"
 
 /* func_PAL_L15_004334B0 (DrawGornStageHud): the Gorn stage HUD, ported from func_L10_00421790
    (L10_00421790-g8.c). The mission text for the current stage, the ship's health and ammo bars,
@@ -60,30 +67,15 @@ extern HudMissionState g_gorn_challenge_vars;
 extern f32 g_label_offset_x, g_label_offset_y;
 extern char g_str_gorn_label_count[], g_str_gorn_label_time[], g_str_gorn_label_value[];
 extern Block g_gorn_hud_color_a, g_gorn_hud_color_b, g_gorn_hud_color_c;
-extern HudWeapon g_weapon_l15_table[];
+extern HudWeapon g_item_l15_record_table[];
 
 extern void gorn_hud_draw_sprites_pal(s32, s32, s32, s32);
-extern void *level_find_object_by_class_id(s32);
-extern s32 group_count_alive(void *);
 extern s32 CountActiveLinkedListObjects(void *);
-extern char *GetLocalizedString(s32);
 extern s32 sprintf(char *, char *, ...);
-extern void text_draw_medium(s32, s32, u64, char *, s32);
-extern s32 fast_dec_word_timer(s32 *);
 extern void math_split_time_into_parts_pal(s32, s32 *, s32 *, s32 *);
-extern void *image_table_find(void *, s32);
-extern f32 IntToFloat(s32);
 /* (sprite, x, y, color, scale, angle): the EE passes the integer and float arguments in their own
    register banks. */
-extern void gfx_draw_scaled_object(void *, f32, f32, s32, f32, f32);
-extern s32 table_find_last_used_entry(s32);
-extern s32 FastTweenColor(u32, u32, f32);
-extern void gfx_draw_screen_rectangle(s32, s32, s32, s32, s32, u32 *);
-extern int GetIconFrame(s32, s32);
-extern void hud_draw_sprite_gradient(void *, s32, s32, s32, s32, Block *);
-extern void text_draw_small(s32, s32, u64, char *, s32);
 extern void level_set_counter_plus_one_pal(s32);
-extern s32 level_lookup_step_table(void);
 extern void menu_draw_top_panel_pal(void), hud_draw_object_markers(void);
 
 /* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
@@ -190,7 +182,7 @@ s32 gorn_stage_hud_draw_pal(void) {
 
         /* The weapon's level gauge, red to green in one, two or three segments. */
         weapon_index = table_find_last_used_entry(6);
-        ratio = IntToFloat(g_weapon_l15_table[weapon_index].value) / IntToFloat(g_weapon_l15_table[weapon_index].maxLevel);
+        ratio = IntToFloat(g_item_l15_record_table[weapon_index].value) / IntToFloat(g_item_l15_record_table[weapon_index].maxLevel);
         switch (weapon_index) {
         case 6:
             if (ratio > 0.0f) {
@@ -244,8 +236,8 @@ s32 gorn_stage_hud_draw_pal(void) {
 
         /* Ammo bar. */
         weapon_index = table_find_last_used_entry(7);
-        ratio = IntToFloat(g_weapon_l15_table[weapon_index].value);
-        fill = ratio / IntToFloat(g_weapon_l15_table[weapon_index].maxAmmo);
+        ratio = IntToFloat(g_item_l15_record_table[weapon_index].value);
+        fill = ratio / IntToFloat(g_item_l15_record_table[weapon_index].maxAmmo);
         color = FastTweenColor(0x800000ff, 0x8000ff00, fill);
         bar_start = IntToFloat(450);
         bar_length = IntToFloat(386);
@@ -263,20 +255,20 @@ s32 gorn_stage_hud_draw_pal(void) {
         color_c = g_gorn_hud_color_c;
         hud_draw_sprite_gradient(GetIconFrame(0xea97, 1), 21, 7, 30, 30, &color_b);
         hud_draw_sprite_gradient(GetIconFrame(0xea97, 0), 21, 7, 30, 30, &color_a);
-        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_weapon_l15_table[table_find_last_used_entry(g_gorn_weapon_slot_index)].icon), 21, 7, 30, 30, &color_c);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_item_l15_record_table[table_find_last_used_entry(g_gorn_weapon_slot_index)].icon), 21, 7, 30, 30, &color_c);
         hud_draw_sprite_gradient(GetIconFrame(0xea97, 1), 462, 9, 30, 30, &color_b);
-        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_weapon_l15_table[table_find_last_used_entry(7)].icon), 462, 9, 30, 30, &color_c);
-        sprintf(text, g_str_gorn_label_value, g_weapon_l15_table[table_find_last_used_entry(g_gorn_weapon_slot_index)].value,
-                      g_weapon_l15_table[table_find_last_used_entry(g_gorn_weapon_slot_index)].maxAmmo);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_item_l15_record_table[table_find_last_used_entry(7)].icon), 462, 9, 30, 30, &color_c);
+        sprintf(text, g_str_gorn_label_value, g_item_l15_record_table[table_find_last_used_entry(g_gorn_weapon_slot_index)].value,
+                      g_item_l15_record_table[table_find_last_used_entry(g_gorn_weapon_slot_index)].maxAmmo);
         text_draw_small(67, 5, 0x80808080, text, 128);
 
         /* Weapon switch. */
         level_set_counter_plus_one_pal(2);
         new_slot = level_lookup_step_table();
         if (new_slot >= 0) {
-            g_weapon_l15_table[table_find_last_used_entry(g_gorn_weapon_slot_index)].active = 0;
+            g_item_l15_record_table[table_find_last_used_entry(g_gorn_weapon_slot_index)].active = 0;
             g_gorn_weapon_slot_index = new_slot;
-            g_weapon_l15_table[table_find_last_used_entry(new_slot)].active = 1;
+            g_item_l15_record_table[table_find_last_used_entry(new_slot)].active = 1;
         }
         gfx_draw_scaled_object(g_label_sprite_c, x, y, 0x80f0f0f0, 1.0f, 0.0f);
     }

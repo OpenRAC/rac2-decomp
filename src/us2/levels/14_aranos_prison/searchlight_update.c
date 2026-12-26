@@ -1,6 +1,13 @@
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/render.h"
 
 /* func_US2_L14_004284F4, the USA v2.00 copy of func_L14_00426F28: the same C, where both messages
  * are looked up by id (func_00288FB8) and func_L00_0030DD70 becomes func_US2_L00_0030EFB8. */
@@ -28,7 +35,6 @@ typedef struct PrisonLightState {
     int sound;           /* 0x8 */
 } PrisonLightState;
 
-extern SoundVoices g_sound_state;
 extern int g_frame_tick_counter;
 extern int g_searchlight_period SDATA(D_L14_001B17C0);
 extern float g_searchlight_level_scale SDATA(D_L14_001B17C4);
@@ -36,18 +42,7 @@ extern float g_searchlight_level_offset SDATA(D_L14_001B17C8);
 extern float g_searchlight_approach_rate SDATA(D_L14_001B17D0);
 extern float g_searchlight_decay_rate MACRO_ADDR;
 
-extern void moby_set_state(void *self, int state, int mode);
-extern void *moby_get_hit(void *a0, int a1, int a2);
-extern int flag_is_third_pending_set(void *);
-extern int PlayMobySound(int a, int b, void *self);
-extern void snd_stop_voice(int);
-extern float IntToFloat(int);
-extern float FastSin(float);
-extern float ApproachValue(float *, float, float);
-extern void DeleteMoby(void *a0);
-extern char *GetLocalizedString(int);
 extern void level_l00_call_module_handler_with_arg_9_us2(void *, int);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void part_spawn_spark_side(void *);
 
 /* Searchlight (USA v2.00): once triggered it plays its sound and pulses the beam level, then

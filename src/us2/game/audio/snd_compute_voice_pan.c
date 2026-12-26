@@ -1,19 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* func_US2_002E5520, the USA v2.00 copy of func_002E4708: the same C, where adding the yaw at
    D_L00_001B8DC0[6] to the angle becomes rotating buf by func_002836E8 of the matrix at +0x230. */
 
 extern float g_camera_l00_position[];
 
-extern void FastVecSub(void *dst, void *src, void *arg);
-extern void invert_rotation_matrix(void *dst, void *src);
-extern void matrix_mul_vec3(void *dst, void *src, void *m);
-extern float fast_arc_tan(float a, float b);
-extern float FastAddRotations(float a, float b);
-extern float vec_length_xy(void *p);
-extern float fast_subtract_rotations(float a, float b);
-extern int FloatToInt(float a);
 
 void snd_compute_voice_pan_us2(void *self, void *other)
 {

@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -14,12 +16,6 @@ typedef struct Gate2Vars {
 } Gate2Vars;
 
 extern char *g_moby_l02_pool;
-extern float vec_distance_xy(const void *, const void *);
-extern void euler_rotation_basis(void *, void *);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern void FastVecSub(float *, const float *, const float *);
-extern void vec_scale_to_length(float *, const float *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Moves a gate along its path points toward the next point. Returns 0 while moving, 1 or 2 when
    it reaches the last point, and 3 when its controller is already finished. */

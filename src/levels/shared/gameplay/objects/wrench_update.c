@@ -1,4 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/hero.h"
+#include "game/animation.h"
+#include "game/collision.h"
 /* func_L00_0038BF18 (27 places), in a unit of its own for its profile:
    -O2 -G8 -ffunction-sections -frac2-keep-block-order -frac2-hazard-labels.
    keep-block-order puts case 0 before the 10/11 body, as retail's `b` to it requires;
@@ -9,7 +17,6 @@
    shares stack slots between block-scope locals. The arm offset `pv + 0x40` is written
    out at each use: gcse then carries it in one register across both arms (retail's s5),
    which is what leaves %hi(g_hero) in s6. */
-#include "common.h"
 #include "pvars/wrench.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -52,9 +59,6 @@ typedef struct {
     s32 i20;
 } CollQuery;
 
-extern u8 g_item_slot_to_record[];
-extern SoundVoices g_sound_state;
-extern WeaponRow g_weapon_l00_table[];
 extern CamMode g_hero_l00_action_table[];
 extern CollisionHit g_collision_result __attribute__((aligned(16)));
 extern char *g_area_hit_targets __attribute__((nosda));
@@ -65,47 +69,20 @@ extern void hud_add_moby_marker(void *, int, int, int, int, int, float, float, f
    19 and 30, so the call carries a name without an address. */
 extern void ref_L00_0038BF18_00(void *, void *);
 extern void UpdateTrailStrips(void *);
-extern void anim_start_blended(void *, int, int, int);
 extern void weapon_sync_anim_to_hero(char *);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float FastDiffRots(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void vec_set_length_xy(void *, void *, float);
-extern float FastVecLength(void *);
 extern void vec_scale_by_angle_limit(char *);
 extern int CollLine(void *, void *, int, void *, void *);
-extern int GetCollHitMaterial(void);
 extern int moby_is_missing_or_class_502(char *);
-extern int PlayMobySound(int, int, void *);
 extern void part_spawn_weapon_impact_sparks(char *);
 extern void moby_queue_hit(void *, void *, int, void *, void *, float);
-extern int math_is_below_plane_within_depth(float);
-extern void hero_apply_mode_transform_reversed(void *, void *, float);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void vec_add_transformed_point(void *, void *, float, float, float);
 extern int coll_sweep_segment_for_hit(char *, char *, char *, char *, void *, void *, int);
 extern int record_is_current_flag_set(void);
 extern int record_is_current_byte_one(void);
 extern int coll_process_hit(float, void *, int, void *, void *);
-extern void moby_update_transform_history_followers(void *, int);
 extern void mat_apply_offset_to_object(void *, float, float, float);
-extern int fast_dec_word_timer(void *);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern float ApproachValue(float *, float, float);
 extern void moby_trigger_nearby_response(char *);
 extern void hero_set_anim_mode(int);
-extern void snd_stop_voice(int);
-extern int hero_play_sound(int, int);
-extern void level_release_slot_list(void *);
-extern int moby_is_in_special_class_range(char *);
-extern float *moby_get_private_value_0(char *);
-extern void LerpVector4(void *, void *, void *, float);
 extern void part_l00_spawn_spark_pairs(void *, int);
 
 /* Updates the hero's wrench object: checks what the swing hits, and handles the throw out and the return to the hero. */
@@ -362,7 +339,7 @@ void wrench_update(Moby *moby)
         break;
     case 10:
     case 11: {
-        moby_update_transform_history_followers((&g_hero.wrench_trail), 0);
+        moby_trail_update((&g_hero.wrench_trail), 0);
         moby->parent = g_hero.moby;
         g_hero.items[0].switch_lock = 2;
         if (moby->state == 10) {
@@ -445,7 +422,7 @@ void wrench_update(Moby *moby)
                     }
                 }
                 g_hero.sound_slots[1] = -1;
-                level_release_slot_list((&g_hero.wrench_trail));
+                moby_trail_end((&g_hero.wrench_trail));
                 g_hero.items[0].thrown = 0;
                 moby->state = 0;
             }
@@ -489,7 +466,7 @@ void wrench_update(Moby *moby)
             && g_hero.wrench_hit_latch == 0 && (char *)g_collision_result.moby != 0) {
             hit_class = *(char **)((char *)g_collision_result.moby + 0x24);
             if (hit_class == 0 || *(s16 *)(hit_class + 0x46) != 0x14) {
-                link = moby_get_private_value_0((char *)g_collision_result.moby);
+                link = moby_get_target_info((char *)g_collision_result.moby);
                 if (link == 0 || *(s16 *)((char *)link + 0x1C) == 0 || *(char **)((char *)link + 0x18) != moby) {
                     *(VecQuad *)vectors[7] = *(VecQuad *)((char *)g_collision_result.moby + 0x10);
                     LerpVector4(vectors[6], vectors[5], vectors[7], 0.5f);

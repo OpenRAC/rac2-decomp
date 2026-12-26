@@ -1,19 +1,18 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
+
 #include "pvars/security_robot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 extern void arena_add_waiting_fighter(s32 a0, int a1);
-extern void FastMemSet(char *a0, int a1, int a2);
 extern void security_robot_destroy_held_item_pal(char *self, VecQuad *pos);
-extern void AttachManipulator(char *a0, int a1, char *a2);
-extern void vec_random_direction(void *a0, float f12, float f13);
 extern void part_spawn_masked_debris_pal(char *a0, int a1, void *a2, float f12, float f13, float f14,
                               float f15, int a3);
 extern void moby_set_anim_type_three_pal(char *a0, int a1, int a2);
-extern void part_queue_moby_for_glow(char *a0, int a1, char *a2);
 void security_robot_deactivate(char *a0);
 
 /* func_PAL_L11_0044F420, the PAL copy of func_L11_00449970: the same C, where 1/60 and 0.05 become

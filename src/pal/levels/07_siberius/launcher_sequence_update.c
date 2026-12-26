@@ -1,28 +1,18 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
-extern void DeleteMoby(int);
-extern float math_random_angle();
-extern void moby_set_state(char *, int, int);
-extern int IsPointInCuboid(char *, int);
 extern void path_reset_follower_to_point(char *);
-extern int flag_set_first_pending(char *);
 extern float SteerTowardTarget_pal(char *);
-extern int moby_count_group_not_in_state(int, int);
-extern int fast_dec_word_timer(void *);
-extern int flag_is_third_pending_set(char *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int PlayMobySound(int, int, char *);
 extern void entity_launch_member_a_pal(char *, void *, void *, char *, int);
 extern void entity_launch_member_b_pal(char *, void *, void *, char *, int);
-extern float ApproachValue(void *, float, float);
-extern void *moby_get_hit(char *, int, int);
 extern float moby_update_aim_target_strength_pal(char *, int);
 extern void part_spawn_masked_debris_pal(char *, int, void *, int, float, float, float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern char *part_spawn_blast_effect_moby_pal(char *, void *, void *, float);
 extern char g_hero_position[];
 extern char g_hero_position_block[];
@@ -114,7 +104,7 @@ c2:
 c3: {
     float dist;
     unsigned short *id_ptr;
-    char *member;
+    Moby *member;
     char buf[16];
 
     dist = SteerTowardTarget_pal(moby);
@@ -130,16 +120,16 @@ c3: {
                 member = g_moby_l07_array[0] + ((*id_ptr & 0x7FFF) << 8);
                 if (member == 0)
                     break;
-                if (*(unsigned char *)(member + 0x20) != 0xFE) {
-                    if (*(unsigned char *)(member + 0x20) != 0xFD) {
-                        switch (*(short *)(member + 0xAA)) {
+                if (member->state != 0xFE) {
+                    if (member->state != 0xFD) {
+                        switch (member->oclass) {
                         case 0xD29:
                             PlayMobySound(0, 0, moby);
-                            entity_launch_member_a_pal(member, buf, member + 0x10, moby, state->f110);
+                            entity_launch_member_a_pal(member, buf, member->position, moby, state->f110);
                             break;
                         case 0xD2A:
                             PlayMobySound(0, 0, moby);
-                            entity_launch_member_b_pal(member, buf, member + 0x10, moby, state->f110);
+                            entity_launch_member_b_pal(member, buf, member->position, moby, state->f110);
                             break;
                         }
                     }

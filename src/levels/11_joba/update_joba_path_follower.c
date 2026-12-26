@@ -4,24 +4,16 @@
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/math.h"
 
-extern SoundVoices g_sound_state;
 extern u8 g_moby_group_flags[][16];
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 *g_path_l11_table[];
-extern s32 PlayMobySound(s32, s32, u8 *);
-extern void snd_stop_voice(s32);
-extern s32 hero_is_current_selected_id(u8 *);
-extern u8 *cam_alloc_override_slot(s32);
-extern void cam_end_override(u8 *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, const void *, const void *);
-extern f32 fast_vec_dist(void *, void *);
-extern f32 vec_distance_xy(void *, void *);
-extern void moby_set_byte_on_group(s32, s32);
-extern s32 IsPointInCuboid(void *, s32);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 extern void glow_flicker_update(u8 *, void *, s32);
 
 /* Moves the entity along its path, managing its effect and sound during state changes. */
@@ -99,7 +91,7 @@ void UpdateJobaPathFollower(Moby *object) {
             FastVecAdd((((u8 *)object->position)), (((u8 *)object->position)), step);
             if (vec_distance_xy((((u8 *)object->position)), point) < 0.05f) ++state->point;
         }
-        if (IsPointInCuboid(&g_hero.motion, state->cuboid_index)) {
+        if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index)) {
             moby_set_byte_on_group(object->group, 0);
             *(VecQuad *)object->position = *(VecQuad *)(path + 0x10);
             object->state = 0;
@@ -116,7 +108,7 @@ void UpdateJobaPathFollower(Moby *object) {
     position = ((u8 *)object->position);
     if (object->state == 2) {
         u8 *path;
-        if (IsPointInCuboid(&g_hero.motion, state->cuboid_index)) {
+        if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index)) {
             path = g_path_l11_table[state->path];
             moby_set_byte_on_group(object->group, 0);
             *(VecQuad *)(position) = *(VecQuad *)(path + 0x10);
@@ -189,6 +181,6 @@ void UpdateJobaPathFollower(Moby *object) {
         }
     }
     FastVecSub(delta, position, previous);
-    mat_combine_and_store((u8 *)state + 0x20, delta, rotation, rotation);
+    moby_ride_from_poses((u8 *)state + 0x20, delta, rotation, rotation);
     glow_flicker_update(object, (u8 *)state + 0x74, object->command);
 }

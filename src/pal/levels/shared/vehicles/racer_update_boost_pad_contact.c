@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "pvars/enemy_hoverbike.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -65,19 +69,7 @@ typedef struct RacerResetForRaceVars {
     /* 0x24C */ s32 unk_24C;
 } RacerResetForRaceVars;
 
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
 typedef struct { Vec4 row[4]; } EffectMatrix4;
-extern int GetFirstMobyInGroup(unsigned char **, int, int, int);
-extern int GetNextMobyInGroup(unsigned char **, unsigned char *, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void set_identity_matrix(void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern float math_fabs(float);
-extern int PlayMobySound(int, int, char *);
-extern float ApproachValue(float *, float, float);
 extern int FastDecTimer(short *);
 
 /* Blend the nearby pressure-surface contact using a full64-byte inverse matrix. */
@@ -124,13 +116,11 @@ void racer_update_boost_pad_contact_pal(unsigned char *object, EnemyHoverbikeVar
    per-50 Hz-frame values (0.3691667f to 0.443f, 0.0116667f to 0.014f, 0.0333333f to 0.04f), the
    timer's 60.0f becomes the scaled (x * 300.0f + 2.0f) * 0.16666667f, and func_002A05A8 becomes
    func_PAL_002A0F68. */
-extern float IntToFloat(int);
 extern char *g_route_path_table[];
 extern void anim_sample_key_track(void *, void *, void *, void *, float, float);
 extern void func_PAL_002A0F68(void *);
 extern void func_002A0F48(void *a0);
 extern float func_002A7878_range(float, float) __asm__("func_002A7878");
-extern int FloatToInt(float);
 extern void *moby_spawn_at_parent_pose(unsigned char *a0, void *a1, float f12);
 
 void racer_reset_for_race_pal(Moby *moby) {

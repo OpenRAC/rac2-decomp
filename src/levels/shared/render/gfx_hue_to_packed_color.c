@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* Turns a hue angle into a fully bright packed colour with the given alpha. */
 unsigned int gfx_hue_to_packed_color(float angle, int alpha)
 {

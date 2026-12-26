@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "game/render.h"
 /* The effect records: a table of small sprites that belong to an owner. */
 #include "structs/effect_record.h"
 #include "vector_math.h"
@@ -22,7 +24,6 @@ void part_init_effect_table(u32 table)
     vec_clear_128(g_part_effect_table);
 }
 
-extern int fast_dec_word_timer(void *timer); /* counts a frame off a 32-bit timer; true when it has run out */
 
 /* Updates the effect records of an owner: they fade, turn and drift more and more slowly, and some grow. */
 void part_update_effect_records(u32 owner)
@@ -66,8 +67,6 @@ void part_update_effect_records(u32 owner)
     }
 }
 
-extern void gfx_draw_billboard_quad(void *position, u32 texture, u32 color, int blend, float size, float to_camera,
-                                    float angle);
 
 /* Draws every effect record that is in use. */
 void part_draw_effect_records(void)

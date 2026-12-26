@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -55,20 +56,15 @@ typedef struct {
     int mesh;
     Vec4 position, unknown30, normal, edgeStart, edgeEnd, tail;
 } CollisionResult;
-extern PadState g_pad_state;
-extern SoundVoices g_sound_state;
-extern u8 g_item_slot_to_record[];
 extern int g_visibomb_phase_flag, g_cinematic_phase_flag, g_active_tether_object, g_hero_locked_flag;
 extern int g_visibomb_missile_active __attribute__((sda)), g_pad_device_idle_flag __attribute__((sda));
 extern float g_visibomb_pitch_scale __attribute__((sda)), g_visibomb_min_speed __attribute__((sda)), g_visibomb_max_speed __attribute__((sda));
 extern float g_visibomb_target_speed_blend __attribute__((sda)), g_visibomb_speed_blend __attribute__((sda));
 extern CollisionResult g_collision_result;
 extern Vec4 g_cam_follow_matrix;
-extern WeaponRow g_weapon_l00_table[];
 extern int g_area_hit_targets[];
 extern void level_start_timed_object_once(void);
-extern int ForceClaimNotice(int, void *, int);
-extern void tether_release(Moby *, TetherState *), level_restore_lighting(Moby *, int), tether_attach_to_parent(Moby *, TetherState *);
+extern void tether_release(Moby *, TetherState *), level_restore_lighting(Moby *, int), visibomb_place_flame(Moby *, TetherState *);
 extern int cam_follow_update_target_us2(Moby *, Moby *);
 extern int FloatToInt(float), snd_set_voice_pitch_bend(int, int);
 extern float math_fabs(float), fast_subtract_rotations(float, float), coll_probe_ground_height_below(void *, int, float), ApproachValue(float *, float, float), fast_arc_tan(float, float);
@@ -77,11 +73,8 @@ extern void FastVecScale(void *, void *, float), vec_build_spherical_offset(floa
 extern void build_axis_rotation_quaternion(void *, int, float), vec_set_length_xy(void *, void *, float);
 extern int moby_find_accepting_table_object(Vec4 *), CollLine(void *, void *, int, Moby *, DamageRecord *);
 extern void FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float), reflect_vector(void *, void *, void *), snd_stop_voice(int);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
-                         float, float, float, float, int, float, int, int, int, int, int);
 extern int coll_process_hit(float, void *, int, Moby *, int);
-extern void moby_queue_knockback_for_nodes(void *, Vec4 *, int *, int, int, int, int, int, float, float, float);
-extern void vec_add_random_offset(float *, float), tether_spawn_impact_effects(Moby *, int), gravity_get_up_direction(Vec4 *, Vec4 *, int), FastVecCross(void *, void *, void *);
+extern void vec_add_random_offset(float *, float), visibomb_spawn_explosion(Moby *, int), gravity_get_up_direction(Vec4 *, Vec4 *, int), FastVecCross(void *, void *, void *);
 extern float ref_US2_L00_00392CE0_01;
 
 /* Moves the Visibomb missile each frame (US2 copy of visibomb_missile_update): steers it from the stick, sweeps for hits, bursts on impact and drives the attached fins. */
@@ -109,7 +102,7 @@ void visibomb_missile_update_us2(Moby *missile) {
     if (timer < 0) {
         if (g_active_tether_object) { tether_release(missile, state); g_hero.move_lock_timer = 12; return; }
         if (state->attached) cam_follow_update_target_us2(state->attached, missile);
-        level_restore_lighting(missile, 0); tether_attach_to_parent(missile, state); return;
+        level_restore_lighting(missile, 0); visibomb_place_flame(missile, state); return;
     }
     desired_speed = g_visibomb_min_speed * 0.016666668f;
     if (g_pad_state.held & PAD_CROSS) desired_speed = g_visibomb_max_speed * 0.016666668f;
@@ -166,7 +159,7 @@ void visibomb_missile_update_us2(Moby *missile) {
         missile->position.f[1] > 1018.5f || missile->position.f[2] < 4.5f || missile->position.f[2] > 1018.5f) {
         tether_release(missile, state); return;
     }
-    tether_attach_to_parent(missile, state);
+    visibomb_place_flame(missile, state);
     build_axis_rotation_quaternion(&state->left_fin->position, 1,
                   -(state->input_y * 0.5f + math_fabs(state->input_x * 0.33333334f) + (state->input_x - missile->pitch) * 1.1f) * 0.7f);
     fin = &state->right_fin->position;
@@ -242,7 +235,7 @@ after_rebound:
         else state->timer = -1;
         qcopy(&temp, &missile->position);
         for (i = 4; i >= 0; --i) {
-            qcopy(&missile->position, &temp); vec_add_random_offset(missile->position.f, 1.5f); tether_spawn_impact_effects(missile, 1);
+            qcopy(&missile->position, &temp); vec_add_random_offset(missile->position.f, 1.5f); visibomb_spawn_explosion(missile, 1);
             qcopy(&missile->position, &temp);
         }
         velocity.f[0] = 0; missile->hit = 0;

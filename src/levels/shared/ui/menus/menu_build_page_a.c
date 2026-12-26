@@ -1,21 +1,11 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/ui.h"
+#include "game/text.h"
 
 /* The level geometry block the model is bound to: the data the model is set up from lives in
    the level's literal pool and is read through $gp. */
-extern void *pool_alloc_cell(int value);
 
-extern int *ui_use_cell(int size, int pool);
-
-extern void prompt_bar_init(void *object, int value, const void *data);
-
-extern char *GetLocalizedString(int text);
-
-extern void prompt_bar_set_texts(void *object, int first, int second, int third);
-
-extern void prompt_bar_set_text_offsets(void *object, float x0, float y0, float z0, float x1, float y1, float z1);
-
-extern void prompt_bar_set_spacing(void *object, float value);
 
 extern int menu_handle_page_input_c(char *object, int value);
 

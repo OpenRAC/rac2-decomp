@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
 typedef struct ResidentRenderTextureDefinition_04340 {
     s32 unk0; /* unused here; a word, so the record is 4-byte aligned */
@@ -86,7 +89,6 @@ extern s32 g_class_slot_counter __attribute__((sda));
 /* Keep the absolute allocation-base loads in their measured form in this G0 unit. */
 extern s32 g_vram_clut_third __attribute__((sda));
 extern u64 g_gs_register_packet[0x30];
-extern s32 FloatToInt(f32);
 extern s32 log2dim(s32);
 extern char g_str_table_entry_format[];
 extern double __extendsfdf2(float);
@@ -132,7 +134,6 @@ typedef struct LvlSlotCtx {
 
 extern int load_start_disc_read(int value, char *target);
 
-extern s16 snd_pump_music_and_disc_read(int value);
 
 extern int g_tutorial_probe_context[];
 
@@ -292,7 +293,6 @@ extern int help_log_screen_update(int, int);
 
 extern int menu_handle_page_input_c(int, int);
 
-extern void FastMemSet(char *, int, int);
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
@@ -1580,6 +1580,7 @@ Slot08 *allocate_moby_animation_slot(Ctx *ctx, int index)
             break;
         }
     }
+    /* BUG: when all six are used this is the memory behind the last one. */
     slot = &g_moby_animation_slots[i];
     slot->f04 = 1;
     slot->f00 = index;
@@ -1618,7 +1619,6 @@ void release_moby_animation_slot(LvlSlotCtx *ctx, LvlSlotNode **handle)
 
 /* func_L00_00310D30 is defined in its own unit. */
 
-extern void FastMemZero16(void *buf, int size);
 
 extern void mem_copy_aligned(void *target, void *base, int len);
 
@@ -1652,7 +1652,6 @@ typedef struct L110E8Src {
     char         *f14;
     char         *f18;
 } L110E8Src;
-
 
 
 /* Builds a new data block from two tables: copies the entry data and rewrites the sizes and offsets in its header. */
@@ -1729,19 +1728,19 @@ void level_build_data_block(L110E8Src *source, int list_index, int entry_index, 
 }
 
 /* scales a float field by 1/1024, fills a 64-byte stack buffer from the object, then applies three per-element helper calls over n 64-byte records. */
-void mat_transform_array(char *object, int count, int extra_arg, char *matrices)
+void mat_transform_array(Moby *object, int count, int extra_arg, char *matrices)
 {
     char buf[64];
     float scale;
     int i;
 
-    scale = *(float *)(object + 0x2C) * 0.0009765625f;
-    func_00283658_1(buf, object + 192);
+    scale = object->scale * 0.0009765625f;
+    func_00283658_1(buf, object->rot_rows);
     func_002A3F10_3(object, count, extra_arg, matrices);
     for (i = 0; i < count; i++) {
         func_00283788_5(matrices + i * 64, buf, matrices + i * 64);
         func_00282D30_21(matrices + i * 64 + 48, matrices + i * 64 + 48, scale);
-        func_00282CC0_24(matrices + i * 64 + 48, matrices + i * 64 + 48, object + 16);
+        func_00282CC0_24(matrices + i * 64 + 48, matrices + i * 64 + 48, object->position);
     }
 }
 

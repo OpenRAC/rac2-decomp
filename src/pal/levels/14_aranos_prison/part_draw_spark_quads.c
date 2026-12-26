@@ -1,19 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
 /* func_PAL_L14_00436790, the PAL copy of func_L14_00430E08: the same C, where the frame count at 0xA8
    is scaled for 50 Hz. The initial value of color takes gcse's expression table from 109 to 111 buckets,
    which gives the three spilled PRE bases retail's stack slots. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
 extern char g_tether_l14_origin_vec[];
-extern void VU1_addGSregister(unsigned int, unsigned long);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void draw_world_quad(void *, int, int);
 typedef struct {
     float pos[4][4];
     int color[4];
@@ -22,8 +15,6 @@ typedef struct {
     char pad[24];
 } PrisonQuad;
 extern float g_spark_quad_progress[32], g_spark_quad_angles[32];
-extern float math_random_float_range(float, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 
 /* Draws 32 spark quads that rise from the effect, fade through their colours and turn about the view axis. */
 void part_draw_spark_quads_pal(void *moby_ptr)

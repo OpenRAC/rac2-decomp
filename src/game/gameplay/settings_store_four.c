@@ -1,5 +1,4 @@
-#include "names.h"
-
+#include "common.h"
 
 extern int g_popup_text_first __attribute__((sda));
 

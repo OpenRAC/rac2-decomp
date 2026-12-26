@@ -2,6 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/hero.h"
 #define F(p,o) (*(float *)((char *)(p)+(o)))
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 #define P(p,o) (*(char **)((char *)(p)+(o)))
@@ -38,11 +39,10 @@ extern char *moby_get_hit(char *,int,int);
 extern void gfx_start_color_fade(char *,void *), gfx_update_color_fade(char *,void *);
 extern float vec_length_xy(void *), func_002A0558(char *,char *), FastAddRotations(float,float), FastSin(float), fast_vec_dist(void *,void *);
 extern int TryClaimNotice(int,int,int), math_random_int_below(int), flag_set_first_pending(char *);
-extern int hero_l00_set_move_state(int,int);
 extern void UpdateHoverVehicleMotion(char *,int), set_hero_animation(int,int,float), moby_mark_in_range(char *);
 extern void moby_set_state(char *,int,int), moby_update_ground_check(char *), gfx_add_draw_callback_third(void (*)(char *),void *);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern void moby_scale_owner_words_by_angles(char *,void *,void *,float,float,float);
+extern void moby_wobble(char *,void *,void *,float,float,float);
 extern void *memcpy(void *,const void *,unsigned int);
 typedef struct {
  float velocity[4]; char pad10[16]; float pitch,yaw,roll,pad2C;
@@ -171,9 +171,9 @@ void MuseumVehicleUpdate(MuseumVehicle *moby) {
     tilt_amplitude=g_vehicle_roll_rate; tilt_x_rate=g_vehicle_yaw_rate; tilt_y_rate=g_vehicle_pitch_rate;
     vars->bob=bob;
     moby->position[2]+=vars->bob*vars->power.throttle;
-    moby_scale_owner_words_by_angles(moby,&vars->yawRate,&vars->pitchRate,tilt_amplitude*0.017453294f,tilt_x_rate*(vars->power.throttle*deg_per_sec_to_rad_per_frame),tilt_y_rate*(vars->power.throttle*deg_per_sec_to_rad_per_frame));
+    moby_wobble(moby,&vars->yawRate,&vars->pitchRate,tilt_amplitude*0.017453294f,tilt_x_rate*(vars->power.throttle*deg_per_sec_to_rad_per_frame),tilt_y_rate*(vars->power.throttle*deg_per_sec_to_rad_per_frame));
     moby->rotation[2]=vars->roll;moby->rotation[0]=FastAddRotations(moby->rotation[0],vars->pitch);moby->rotation[1]=FastAddRotations(moby->rotation[1],vars->yaw);
-    if (moby->state==3) {moby_transform_joint_to_world(moby,(int)g_vehicle_joint_index,&g_hero.motion);{Hero *hero_bytes = &g_hero;hero_bytes->motion.pos[2]+=g_vehicle_hero_height_offset;}qcopy(g_hero.motion.rot,moby->rotation);
+    if (moby->state==3) {moby_transform_joint_to_world(moby,(int)g_vehicle_joint_index,g_hero.motion.pos);{Hero *hero_bytes = &g_hero;hero_bytes->motion.pos[2]+=g_vehicle_hero_height_offset;}qcopy(g_hero.motion.rot,moby->rotation);
         gfx_add_draw_callback_third(DrawMuseumStatusGauge,moby);
     }
     if (moby->visible && fast_vec_dist(moby->position,g_camera_l30_position)<64.0f) {moby_update_ground_check(moby);moby->delay=60;}

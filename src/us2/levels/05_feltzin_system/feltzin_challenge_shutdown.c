@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* func_US2_L05_00421A98, the v2.00 copy of func_L05_0041FE98: the same C, where the store of 1 to
    +0x2C comes after the store of 0 to +0x14, and a test of func_442860 before the two cached

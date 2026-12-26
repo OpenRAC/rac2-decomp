@@ -1,7 +1,6 @@
 #include "common.h"
 #include "structs/ui_pal.h"
-
-
+#include "game/ui.h"
 
 
 void option_list_set_row_places_pal(UiOptionList *a0, s32 a1, s32 a2) { a0->first_y = a1; a0->row_height = a2; }
@@ -28,7 +27,6 @@ void option_list_set_selected_pal(UiOptionList *a0, s32 a1) { a0->selected = a1;
 /* Measured target: byte-identical across all 27 levels. */
 void option_list_set_marked_row_pal(UiOptionList *a0, s32 a1) { a0->marked_row = a1; }
 
-extern int option_list_get_selected(unsigned char *);
 
 /* Measured target: byte-identical across all 27 levels. */
 s32 option_list_get_selected_pal(UiOptionList *a0) { return a0->selected; }

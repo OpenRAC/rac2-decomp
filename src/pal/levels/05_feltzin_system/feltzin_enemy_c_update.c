@@ -1,24 +1,19 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+
 #include "pvars/feltzin_enemy_c.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-extern void vec_clear_128(char *block);
-extern float math_random_float_range(float a, float b);
-extern char *moby_get_motion_data(char *object);
 extern void *state_get_stored_pointer_value(char *object);
 extern void level_append_object(char *object, int a1, int a2, int a3);
 extern void anim_start_blended_pal(char *object, int a1, int a2, int a3);
 extern void follower_l05_update_pal(char *object);
-extern int moby_process_collision_hit(char *object, int a1, int a2, int a3);
-extern void moby_check_player_in_view_and_range(char *object, int a1, float a2);
 extern int moby_can_take_next_step(char *object);
 extern void follower_start_wander_pal(char *object);
-extern int fast_dec_word_timer(char *block);
-extern int fast_bsphere_check(char *buf, float value);
-extern void gfx_add_draw_callback_third(void *fn, char *object);
 extern void blast_call_helper_no_args(void);
 extern char g_beam_owned_records[];
 extern char *g_feltzin_target_mobys __attribute__((sda));

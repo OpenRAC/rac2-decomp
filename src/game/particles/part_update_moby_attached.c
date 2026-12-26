@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/particles/moby_attached.h"
 #include "vector_math.h"
+#include "game/moby.h"
 
 /* The camera block from its eye point on. */
 typedef struct {
@@ -12,7 +13,6 @@ typedef struct {
 
 extern CameraEye g_camera_eye_state;
 
-extern void moby_transform_joint_point(void *moby, int joint, void *out_matrix);
 
 /* Updates a particle that stays at an offset from a moby or one of its joints, a little towards the camera. It can
    fade when it is on the side away from the camera, and is gone when its time is over or the moby is gone. */

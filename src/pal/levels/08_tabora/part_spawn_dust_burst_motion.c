@@ -1,22 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 /* func_PAL_L08_0042A6A0, the PAL copy of func_L08_00424FF8: the same C, where the per-frame 0.0166667f
    becomes 0.02f and the three particle timers are scaled to 50 Hz. */
-#include "common.h"
 #include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastVecLength(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int FloatToInt(float);
 extern int func_001163B0(void);
-extern char *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 static __inline__ void vzero(float *v) {
     qzero(v);
@@ -31,7 +22,7 @@ void part_spawn_dust_burst_motion_pal(Moby *moby, void *position, int count,
 {
     float offset[4], velocity[4], accel[4], motion[4];
     int a, b, c;
-    char *particle;
+    Particle *particle;
     DesertDuneMonsterVars *vars = moby->pvars;
 
     {
@@ -68,7 +59,7 @@ void part_spawn_dust_burst_motion_pal(Moby *moby, void *position, int count,
             c = FloatToInt((math_random_float_range(50.0f, 70.0f) * 5.0f + 2.0f) * 0.16666667f);
             particle = part_spawn_trail(offset, velocity, accel, 0x70204050, 0x7F7F7F, a, b, c, -1);
             if (particle && (func_001163B0() & 1))
-                particle[3] = 0x48;
+                particle->blend = 0x48;
         }
     }
 }

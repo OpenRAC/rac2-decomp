@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pvars/keyed_group.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* func_L14_003E4EA0 is a unit of its own: it reads four float constants through $gp (hence
    -g8), and it is built with -g, whose line label in front of the `mul.s` before the second
@@ -15,7 +16,6 @@ extern float g_keyframe_blend_bias_a __attribute__((sda));
 extern float g_keyframe_blend_bias_b __attribute__((sda));
 extern float g_keyframe_blend_scale_a __attribute__((sda));
 extern float g_keyframe_blend_scale_b __attribute__((sda));
-extern float math_fabs(float);
 
 /* Blends two numbers on a linked object based on how far its position has moved between two key points. */
 void moby_update_keyframe_span_blend(Moby *self)

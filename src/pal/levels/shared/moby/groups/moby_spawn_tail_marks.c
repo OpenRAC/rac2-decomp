@@ -1,18 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+#include "game/particles.h"
+
 #include "structs/vector.h"
 extern s32 g_tail_mark_a1_params __attribute__((sda));
 extern s32 g_tail_mark_a2_params __attribute__((sda));
 extern s32 g_tail_mark_a3_params __attribute__((sda));
-extern void matrix_mul_vec3(void *, void *, char *);
-extern void FastVecAdd(void *, void *, char *);
-extern void vec_add_random_offset(void *, float);
-extern float math_random_float_range(float, float);
-extern void *part_spawn_object_relative_particle(char *, void *, void *, void *, s32);
 
 /* Spawns three trail marks at the object's tail: copies the aimed vector three times, shrinks each and releases it with a random sideways drift. */
-void moby_spawn_tail_marks_pal(char *obj)
+void moby_spawn_tail_marks_pal(Moby *obj)
 {
     Vec4 dir, drift, tail, mark1, mark2, mark3;
     float drift_scale;
@@ -21,8 +18,8 @@ void moby_spawn_tail_marks_pal(char *obj)
     dir.f[0] = -0.503f;
     dir.f[3] = 1.0f;
     drift.q = 0;
-    matrix_mul_vec3(&tail, &dir, obj + 0xC0);
-    FastVecAdd(&tail, &tail, obj + 0x10);
+    matrix_mul_vec3(&tail, &dir, obj->rot_rows);
+    FastVecAdd(&tail, &tail, obj->position);
     drift_scale = 0.4f;
     tail.i[3] = 0;
     qcopy(&mark1, &tail);

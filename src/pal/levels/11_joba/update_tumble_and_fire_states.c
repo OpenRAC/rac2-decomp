@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "pvars/tumbling_fighter.h"
 #include "structs/moby.h"
 extern void drone_setup_and_hits_pal(char *);
@@ -11,27 +15,9 @@ extern u8 *joba_spark_create_pal(void *, void *, void *, float);
 extern void PlacePointWithPolarJitterFlat(float, void *, void *, float, float);
 extern int projectile_compute_flight_time(float, float, float, float);
 extern char *arena_get_center_point(void *);
-extern float vec_distance_xy(void *, void *);
-extern float vec_distance_squared_xy(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float FastAddRotations(float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void euler_rotation_basis(void *, void *);
-extern int flag_set_first_pending(void *);
-extern int math_random_int_below(int);
-extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
 extern int moby_step_at_own_position_pal(void *);
-extern float moby_get_anim_value(void *);
-extern void moby_transform_joint_point(void *, int, void *);
-extern int PlayMobySound(int, int, void *);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern int fast_dec_word_timer(void *);
-extern int moby_dispatch_action_by_kind(void *, void *);
 extern float g_l11_enemy_height_step __attribute__((sda));
 extern float g_l11_enemy_state_value __attribute__((sda));
 extern float g_l11_enemy_aim_jitter_radius __attribute__((sda));

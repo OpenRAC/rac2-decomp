@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/moby.h"
 extern void part_draw_spinning_billboard_pair(void *obj, float f, void *p, void *q);
 typedef struct __attribute__((packed)) { unsigned char b[8]; } Blob8;

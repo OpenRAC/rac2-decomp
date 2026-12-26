@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/hover_enemy.h"
@@ -13,37 +17,21 @@ extern void moby_set_controller_speed_limits(void *, float, float, float, float)
 extern int CollLine(void *, void *, int, void *, int);
 extern void moby_set_state(void *, int, int), anim_start_blended_pal(void *, int, int, int);
 extern float g_coll_ground_height;
-extern SoundVoices g_sound_state;
 extern char g_default_effect_vector[16] MACRO_ADDR;
 extern u8 *g_moby_pool_start MACRO_ADDR;
 
 extern char g_str_hover_enemy_debug[];
 extern void STUB_printf(const char *, ...);
 extern void gfx_register_overlay_draw_callback(void (*)(char *), char *);
-extern int fast_dec_word_timer(void *);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void euler_rotation_basis(void *, void *);
 extern void DeleteMoby(void *);
 extern float moby_get_anim_value(void *);
 extern void SetDeathBits_pal(void *, int, int);
-extern int math_random_int_below(int);
 extern float moby_turn_toward_position(void *, void *, void *, float, float, float);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
-extern int IsPointInCuboid(void *, int);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern int math_is_value_within_step_pal(void *, float);
-extern int flag_set_first_pending(void *);
-extern int flag_is_third_pending_set(void *);
 extern void *part_spawn_gravity_fade(void *, void *, int, u32, int, int, int, int, float, float, float);
 extern void path_sample_position(void *, int, void *, void *, int, float);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
 extern void hover_enemy_update_body_group_pal(char *);
 extern void hover_enemy_draw_effects(char *);
 extern void hover_enemy_tick_timers(char *);
@@ -53,13 +41,9 @@ extern int group_is_moby_member(unsigned char *);
 extern int moby_is_target_outside_turn_limit(char *, float);
 extern void moby_turn_toward_target(char *);
 extern void *part_spawn_spinning_effect_moby_pal(char *, void *, void *, int, int, float);
-extern float vec_distance_xy(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void moby_scale_owner_words_by_angles(float, float, char *, char *, float, char *);
+extern void moby_wobble(float, float, char *, char *, float, char *);
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern char *g_path_table[];
-extern int flag_set_second_pending(char *);
 extern int moby_dispatch_action_by_kind_pal(char *, char *);
 
 /* func_PAL_003198A4, the PAL copy of func_00318340: the same C, with the 50 Hz values and scales. */
@@ -190,7 +174,7 @@ void hover_enemy_update_pal(Moby *obj)
         }
         break;
     case HOVER_ENEMY_AIMS:
-        moby_scale_owner_words_by_angles(0.06981318f, 0.062831864f, obj, &pv->aim_pitch, 0.015707966f, &pv->aim_yaw);
+        moby_wobble(0.06981318f, 0.062831864f, obj, &pv->aim_pitch, 0.015707966f, &pv->aim_yaw);
         break;
     case HOVER_ENEMY_DROPS:
         tgt13 = pv->aim.moby;
@@ -369,7 +353,7 @@ void hover_enemy_update_pal(Moby *obj)
             pv->path_velocity = 0.0f;
         }
         if (pv->launched == 0) {
-            if (IsPointInCuboid(&g_hero.motion, pv->start_area) != 0)
+            if (IsPointInCuboid(g_hero.motion.pos, pv->start_area) != 0)
                 pv->launched = 1;
         } else {
             path = (s32 *)g_path_table[pv->launch_path];

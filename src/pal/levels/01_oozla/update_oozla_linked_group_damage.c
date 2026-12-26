@@ -1,13 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/swamp_monster_arm.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
 extern void swamp_monster_release_attack_slot(u8 *);
-extern s32 FloatToInt(f32);
-extern void moby_set_state(u8 *, s32, s32);
 extern u8 *g_moby_l01_table;
 extern s32 g_swamp_monster_thresholds[] __attribute__((sda));
 extern u8 *D_L01_001B255C_base[] __asm__("D_L01_001B255C") __attribute__((sda));
@@ -15,22 +14,13 @@ extern u16 *g_group_list_table[];
 extern u8 g_camera_l01_position[];
 extern u8 g_water_l01_height[] __attribute__((sda));
 extern f32 g_angle_limit_radians;
-extern u8 *moby_get_hit(void *, s32, s32);
 extern f32 moby_update_aim_target_strength_pal(void *, void *);
-extern u8 *moby_get_private_value_0(void *);
 extern void gfx_start_color_fade_pal(void *, void *);
 extern void gfx_update_color_fade_pal(void *, void *);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern s32 math_random_int_below(s32);
-extern void vec_add_random_offset(void *, f32);
 extern f32 level_get_water_height_pal(void);
-extern f32 math_random_float_range(f32, f32);
 extern void *part_spawn_ripple(void *, void *, u32, f32, f32);
 extern int weapon_select_aim_target(void *, s32, s32, s32, f32, f32);
-extern f32 fast_vec_dist(void *, void *);
-extern void moby_update_ground_check(void *);
 
 /* Applies incoming damage to the linked group or this object's timer, updates its
    animation and effects, and adjusts the nearby-object reaction and height.
@@ -66,7 +56,7 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
                         entity = g_moby_l01_table + ((*group_entry & 0x7FFF) << 8);
                         if (!entity)
                             break;
-                        record = moby_get_private_value_0(entity);
+                        record = moby_get_target_info(entity);
                         if (record) {
                             *(u16 *)(record + 6) = duration;
                             *(f32 *)record -= damage;

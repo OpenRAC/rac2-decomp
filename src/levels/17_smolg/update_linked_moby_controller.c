@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pvars/linked.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* func_L17_0041F478 has a unit of its own: retail's max.s needs -ffast-math, and its jump table
    is this unit's only .rodata. */
@@ -15,7 +16,6 @@ extern unsigned char g_moby_group_flags[],g_moby_nibble_table[];
 extern char g_str_l17_link_debug_a[],g_str_l17_link_debug_b[],g_str_l17_link_debug_c[];
 extern int flag_is_third_pending_set(void *),fast_dec_word_timer(void *),FloatToInt(float);
 extern void moby_set_flag_bit(void *,int),DeleteMoby(void *),coll_hit_mobys_inside_box(void *,void *);
-extern float IntToFloat(int);
 extern void STUB_printf(char *,...);
 /* Tracks up to five linked entities, syncs the target's position/rotation, and steps the
    target's timed state. */

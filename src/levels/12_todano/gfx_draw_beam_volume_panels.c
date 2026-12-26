@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct TodanoGfxDrawVars {
@@ -34,11 +37,6 @@ extern s32 g_beam_panel_gs_state_b SDATA(D_L12_001B1D1C);
 extern s32 g_beam_panel_color SDATA(D_L12_001B1D4C);
 extern s32 g_beam_panel_color_a SDATA(D_L12_001B1D50);
 extern s32 g_beam_panel_color_b SDATA(D_L12_001B1D54);
-extern void euler_to_matrix(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(void *, void *, int);
-extern u64 GetEffectTextureDescriptor(int);
-extern u32 FastTweenColor(u32, u32, float);
 
 /* Draws the beam volume as a stack of glowing panels with side walls. */
 void gfx_draw_beam_volume_panels(Moby *self)

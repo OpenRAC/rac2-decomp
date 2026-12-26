@@ -16,7 +16,7 @@ typedef struct {
 } StartupContext;
 
 extern StartupTable g_startup_table;
-extern unsigned char g_unlocked_item_flags __attribute__((section(".sdata")));
+extern unsigned char g_cheats __attribute__((section(".sdata")));
 extern StartupContext g_tutorial_probe_context;
 extern unsigned char g_startup_anim_slots[];
 extern float g_startup_anim_param __attribute__((section(".sdata")));
@@ -28,7 +28,7 @@ void anim_start_startup_animations(void)
 {
     StartupTable table;
     int i;
-    if (g_unlocked_item_flags) {
+    if (g_cheats) {
         table = g_startup_table;
         for (i = 0; i < g_tutorial_probe_context.count; i++) {
             Moby *object = g_tutorial_probe_context.objects[i];

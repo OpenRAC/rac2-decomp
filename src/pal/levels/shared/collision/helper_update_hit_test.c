@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 typedef struct NODE {
     char pad0[0x8];
     int f08;

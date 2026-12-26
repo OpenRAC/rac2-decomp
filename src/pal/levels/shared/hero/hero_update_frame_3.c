@@ -1,6 +1,10 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/collision.h"
 
 /* func_PAL_L18_002C4000, the PAL copy of func_L18_002C41F0: the same C, where the resident
    counter is scaled to 50 Hz at each use, every read of it goes through $gp, and the 0xB5
@@ -20,15 +24,8 @@ extern int FastDecTimer(int a0);
 extern void ref_L18_002C41F0_01(int a0, int a1);
 extern int subtitle_request_voice_line_pal(int a0, int a1);
 extern void ref_L18_002C41F0_02(void);
-extern void RebuildRegionObjectMembership(void);
 extern void UpdateDelayedSounds_pal(void);
-extern void attachment_update_all(void);
-extern void hero_update_moby_from_hero(void);
-extern void gfx_fade_screen_effect(void);
-extern void ApplyHeroAxisScales(void);
-extern void coll_clear_map_bits_around_pos(void *a0);
 extern s32 receiver_bot_start_sequence(void *a0);
-extern void UpdateHeroMobyProbedHeightBounds(void);
 extern void func_002A677C(int a0);
 
 /* Runs once per frame for the hero: handles the frame input, the held-object timer, sounds, attachments and the collision cleanup (PAL: 50 Hz timings). */

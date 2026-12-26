@@ -1,32 +1,21 @@
-#include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/world_quad.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/hero.h"
 
-
-
-
-extern void get_moby_color(void *, int *, int *, int *);
-extern void set_moby_color(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int flag_set_first_pending(void *);
-extern int fast_dec_word_timer(int *);
-extern int FastTweenColor(int, int, float);
 extern void gfx_add_draw_callback_third(void (*)(char *), char *);
-extern int hero_is_current_selected_id(void *);
 extern void moby_copy_pos_rot(void *, void *, void *);
-extern void moby_pass_pos_rot_to_helper(void *, void *, void *);
+extern void moby_record_ride(void *, void *, void *);
 extern void moby_rebuild_matrix_scaled(void *);
 extern float moby_get_state_progress(void *);
-extern void DrawFadingField(char *self);
+extern void DrawFadingField(Moby *self);
 extern void gfx_calc_wobble_quad_corner(void *, void *, int, void *, void *, void *, int, int);
 extern void part_l14_spawn_flash(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
 extern void draw_world_quad(void *, void *, int);
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void VU1_addGSregister(int, u64);
@@ -48,7 +37,7 @@ extern int g_emitter_emit_timer __attribute__((sda));
    cross-jumps the copies into one tail, as in retail); the on state can pass a request on to
    the linked entity when that is another field (class 0xAFE). */
 /* Draws the field: a quad of four corners scaled by the fade, then an 8 x 8 grid of cells. */
-void DrawFadingField(char *self) {
+void DrawFadingField(Moby *self) {
     WorldQuad packet __attribute__((aligned(16)));
     float forward[4] __attribute__((aligned(16)));
     float side[4] __attribute__((aligned(16)));
@@ -60,7 +49,7 @@ void DrawFadingField(char *self) {
     float depth_offset[4] __attribute__((aligned(16)));
     int i, row, column;
 
-    qcopy(center, self + 0x10);
+    qcopy(center, self->position);
     FastVecSub(forward, g_tether_l14_origin_vec, center);
     vec_scale_to_length(forward, forward, 1.0f);
     FastVecCross(side, forward, g_hero.gravity_dir);

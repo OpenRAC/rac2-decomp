@@ -1,15 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
 extern float g_stick_axis_x NOT_SDA;
 extern float g_cam_follow_distance_margin __attribute__((sda));
 extern float g_cam_follow_min_distance __attribute__((sda));
-extern float FastVecLength(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float math_fabs(float);
-extern void FastVecScale(void *, void *, float);
 
 /* Keeps the camera at a good distance from the hero. It stops the camera from getting too close or jumping farther away. */
 int cam_follow_constrain_distance(char *object, void *input, int constrained, int preserve)

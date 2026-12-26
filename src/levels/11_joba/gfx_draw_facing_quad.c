@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaGfxDraw4Vars {
@@ -12,8 +13,6 @@ typedef struct JobaGfxDraw4Vars {
 extern void FastVecSub(void *,void *,void *),FastVecCross(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *),transform_vector(void *,void *,void *);
-extern u64 GetEffectTextureDescriptor(int);
-extern void draw_world_quad(void *,int,int);
 extern float g_quad_forward_target_length __attribute__((sda)),g_quad_forward_length __attribute__((sda));
 extern float g_quad_side_length MACRO_ADDR,g_quad_up_length MACRO_ADDR;
 extern char g_camera_l11_position[],g_facing_quad_corners[] __attribute__((sda));

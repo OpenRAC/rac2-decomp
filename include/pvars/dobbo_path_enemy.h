@@ -34,8 +34,8 @@ typedef struct DobboPathEnemyVars {
     /* 0x276 */ u8 pad_276[0x2];
     /* 0x278 */ f32 bob_phase;
     /* 0x27C */ f32 bob_offset;
-    /* 0x280 */ f32 roll_phase;
-    /* 0x284 */ f32 pitch_phase;
+    /* 0x280 */ f32 wobble_phase;
+    /* 0x284 */ f32 wobble_turn;
     /* 0x288 */ f32 start_z;
     /* 0x28C */ s32 aim_target;
     /* 0x290 */ f32 length;

@@ -2,6 +2,9 @@
 #include "pvars/cloud_puff.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 extern s32 func_003351C0(s32 mode);
 extern s32 func_003737B8(s32 a, s32 b, u8 *c, s32 d);
@@ -11,18 +14,14 @@ extern s32 func_0037D390(u8 *arg0, s32 a1, s32 a2, s32 a3);
 extern s32 func_00335200(s32 a0, s32 a1);
 extern void cloud_puff_init(u8 *arg0);
 extern void part_spawn_large_tail_trail(u8 *arg0);
-extern void *state_get_stored_pointer_value(void);
 extern void moby_l00_update_empty_4(void);
 extern void level_append_object(s32 a0, s32 a1, s32 a2, s32 a3);
-extern s32 moby_process_collision_hit(u8 *arg0, s32 a1, s32 a2, s32 a3);
-extern s32 snd_play_from_class_bank(s32 index, s32 value, u8 *object, s32 kind);
 extern s32 func_0037D6E0(u8 *a0);
 extern u8 *g_unused_pointer_table[];
 extern u8 *g_moby_pool_base;
 extern u8 g_group_state_buffer[];
 extern u8 g_effect_l10_record_table[];
 extern u8 g_mission_state[];
-extern SoundVoices g_sound_state;
 extern s32 g_unused_sda_word_a __attribute__((sda));
 extern s32 g_unused_sda_word_b __attribute__((sda));
 

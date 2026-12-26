@@ -1,5 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/render.h"
 
 typedef struct RouteNode {
     int path;
@@ -9,8 +16,6 @@ typedef struct RouteNode {
     unsigned char unused[18];
 } RouteNode;
 extern char *g_route_polygons[];
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
 extern int path_find_route_node_containing_point(void *, RouteNode *, int, int *);
 extern float moby_clamp_heading_to_gap(void *, void *, void *, float, float);
 
@@ -41,10 +46,6 @@ float math_random_curved_scale(float scale)
 
 
 extern float math_random_curved_scale(float scale);
-extern float math_random_angle(void);
-extern float FastCos(float x);
-extern float FastSin(float x);
-extern void vec_clear_128(void *target);
 
 /* Makes a flat offset of random length that points in a random direction. */
 void math_random_planar_offset(float *outVec, float radius) {
@@ -74,8 +75,6 @@ void moby_set_group_enabled(int groupId, int enabled) {
 }
 
 
-extern void get_moby_color(char *object, int *out0, int *out4, int *out8);
-
 /* Pack the three words the callee fills in behind a marker bit. */
 /* Packs three numbers describing an object into one handle number. */
 int moby_pack_handle(char *object) {
@@ -104,8 +103,6 @@ void part_start_record_effect_by_index(int index, int param) {
 }
 
 extern unsigned char g_screen_mode_flag;
-extern void hero_reset_position_and_direction(int a0, int a1, int a2, int a3);
-extern void cam_reset_entry(int arg0);
 
 /* Starts an effect whose variant depends on the current setting, then runs an optional follow-up. */
 void part_start_record_effect_by_level_kind(char *first, char *second, int extra) {
@@ -126,8 +123,6 @@ void part_start_record_effect_by_level_kind(char *first, char *second, int extra
 
 /* func_L02_00329410 is matched in its own unit, L02_00329410.c. */
 
-extern void vec_clear_128(void *target);
-extern void matrix_mul_vec3(float *out, const float *a, const float *b);
 
 /* Makes a vector of the given length that points the way the object faces. */
 void moby_build_forward_vector(char *object, float *outVec, float length) {
@@ -142,7 +137,6 @@ void moby_build_forward_vector(char *object, float *outVec, float length) {
 typedef int TI128 __attribute__((mode(TI)));
 
 extern float vec_get_heading_angle(char *arg0, float *arg1, char *transform);
-extern float math_fabs(float t);
 
 /* Copy the incoming 16-byte record to a local, hand both to the two calls. */
 /* Checks how far the object would move from the given position and returns a clamped result. */
@@ -154,7 +148,7 @@ float moby_measure_step_angle(char *object, TI128 *input, char *transform) {
 
 /* func_L02_0032B468 is defined in L02_0032B468.c. */
 
-extern int moby_count_group_side_toward_target(void *a0, float *a1, int a2);
+extern int moby_count_group_side_toward_target(Moby *a0, float *a1, int a2);
 
 /* The shared lookup takes the record index as a third argument; the retail wrapper hands it
    only two, so the call goes through a two-parameter prototype. */
@@ -165,11 +159,9 @@ int moby_count_group_side_from_object(void *object, void *other) {
 
 extern void euler_to_matrix(float *matrix, float *quat);
 extern void matrix_from_basis_rows(void *dst, void *src);
-extern void FastVecSub(float *out, const float *a, const float *b);
-extern float fast_arc_tan(float a, float b);
 
 /* Counts the group members on each side of the line toward the target and returns the difference. */
-int moby_count_group_side_toward_target(void *object, float *target, int index) {
+int moby_count_group_side_toward_target(Moby *object, float *target, int index) {
     float quat[4];
     float vec[4];
     float mat[16];
@@ -179,22 +171,22 @@ int moby_count_group_side_toward_target(void *object, float *target, int index) 
     char *entity;
 
     if (index == -1) {
-        index = (int)(unsigned char)*(char *)((char *)object + 0x21);
+        index = (int)(unsigned char)object->group;
         if (index == -1)
             return 0;
     }
     best = 0.0f;
     count = 0;
     vec_clear_128(quat);
-    quat[2] = fast_arc_tan(target[0] - *(float *)((char *)object + 0x10),
-                                   target[1] - *(float *)((char *)object + 0x14));
+    quat[2] = fast_arc_tan(target[0] - object->position[0],
+                                   target[1] - object->position[1]);
     euler_to_matrix(mat, quat);
     matrix_from_basis_rows(mat, mat);
     p = (short *)g_entity_group_lists[index];
     do {
         entity = g_moby_l02_pool + ((*(unsigned short *)p & 0x7FFF) << 8);
         if (entity[0x20] >= 0 && entity != (char *)object) {
-            FastVecSub(vec, (float *)(entity + 0x10), (float *)((char *)object + 0x10));
+            FastVecSub(vec, (float *)(entity + 0x10), (float *)(object->position));
             matrix_mul_vec3(vec, vec, mat);
             if (best < vec[1])
                 count--;
@@ -273,13 +265,7 @@ int ComputeRegionRouteHeading(float *position, float *target, float *heading, Ro
     return 1;
 }
 
-extern void vec_scale_to_length(float *out, const float *in, float s);
-extern void FastVecAdd(void *a0, void *a1, void *a2);
-extern void FastVecSub(float *out, const float *a, const float *b);
-extern float fast_arc_tan(float a, float b);
-extern float math_fabs(float t);
 extern float fast_subtract_rotations(float a, float b);
-extern float FastAddRotations(float a, float b);
 
 /* Clamps a heading towards the gap between two points as seen from the position: its
    difference from the middle direction is limited by func_00282C48 of half the gap's angle.
@@ -315,7 +301,6 @@ float moby_clamp_heading_to_gap(void *gapStart, void *gapEnd, void *position, fl
 }
 
 extern int point_in_path_xy(float *p, float *v, int n);
-extern float vec_distance_xy(void *a, void *b);
 
 /* Finds the route node whose path polygon holds the point: the cached node *index first, then
    every other node whose position (+0x10) is within its radius (+0x1C) of the point. The
@@ -385,7 +370,6 @@ int moby_move_to_target_temp_limits(void *moby, void *target, int flags, float s
     return status;
 }
 
-extern void FastVecSub(float *out, const float *a, const float *b);
 extern int moby_check_move_target_reachable(char *arg0, char *arg1);
 
 /* Works out the offset from the object to a point and checks it. */
@@ -397,7 +381,6 @@ int moby_check_target_point_from_offset(char *object, void *target) {
 }
 
 extern int g_tether_lock_active __attribute__((sda));
-extern float fast_arc_tan(float a, float b);
 extern int moby_start_effect_from_entry(char *a0, float f12);
 extern void *moby_get_vars_word_18(char *a0);
 extern float moby_aim_at_target(char *a0, void *a1, char *a2, int a3);
@@ -422,29 +405,26 @@ int moby_check_move_target_reachable(char *moby, char *offset) {
 }
 
 
-
-extern void vec_scale_to_length(float *out, const float *in, float s);
 extern void *moby_get_vars_word_18(char *a0);
 extern float weapon_compute_shot_launch_speed(char *a0, char *a1, int a2, float f12, float f13);
 
 /* Launches the moby's movement controller toward a point: stores the gravity value, sets a
    horizontal velocity of the given speed and the vertical launch speed needed to reach the
    point. Returns 0 if the moby has no controller. */
-int moby_aim_move_record_at_target(char *moby, char *target_position, float horizontal_speed, float gravity) {
+int moby_aim_move_record_at_target(Moby *moby, char *target_position, float horizontal_speed, float gravity) {
     char *controller = moby_get_vars_word_18(moby);
 
     if (controller == 0)
         return 0;
     *(float *)(controller + 0x2C) = gravity;
-    FastVecSub((float *)(controller + 0xA0), (const float *)target_position, (const float *)(moby + 0x10));
+    FastVecSub((float *)(controller + 0xA0), (const float *)target_position, (const float *)(moby->position));
     *(int *)(controller + 0xA8) = 0;
     vec_scale_to_length((float *)(controller + 0xA0), (const float *)(controller + 0xA0), horizontal_speed);
-    *(float *)(controller + 0xA8) = weapon_compute_shot_launch_speed(moby + 0x10, target_position, 0, horizontal_speed, -gravity);
+    *(float *)(controller + 0xA8) = weapon_compute_shot_launch_speed(moby->position, target_position, 0, horizontal_speed, -gravity);
     return 1;
 }
 
 
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -478,88 +458,79 @@ typedef struct NanotechCrateVars {
 
 extern float moby_measure_step_angle(char *, TI128 *, char *);
 
-extern float fast_vec_dist(void *, void *);
-extern float square_root(float);
 extern void moby_build_forward_vector(char *, float *, float);
 extern void vec_transform_and_set_height(char *, char *, char *, float, char *);
-extern float FastVecDot(void *, void *);
 extern void vec_clamp_length(float *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern float vec_get_horizontal_offset_length(char *, char *, char *);
-extern float gravity_get_center_distance(char *);
 /* This wrapper forwards its live a1/a2/f12 into func_002B00D8. */
 extern void moby_mix_on_inner_data(u8 *, float *, float *, float);
 extern float vec_get_vertical_offset(char *, char *, char *);
 extern void math_approach_target_with_braking(float *, float, float, float, float);
 
 /* Moves the object toward its target, speeding up and slowing down smoothly, and keeps it at the right height. */
-void moby_l02_steer_toward_target(Moby *object, char *data, void *target, TI128 *input, void *unused0, void *unused1, char *transform) {
+void moby_l02_steer_toward_target(Moby *object, MoveController *data, void *target, TI128 *input, void *unused0, void *unused1, char *transform) {
     Vec4 desired, change;
     float vertical;
     float heading, distance, speed, height, drop;
-    if (!(*(unsigned int *)(data + 0x38) & 0x10))
+    if (!(data->flags & 0x10))
         moby_aim_at_target(object, data, (char *)input, (int)transform);
     heading = 0.0f;
-    if (!(*(unsigned int *)(data + 0x38) & 0x10))
+    if (!(data->flags & 0x10))
         heading = moby_measure_step_angle(object, input, transform);
-    if (*(float *)(data + 0x30) < heading) {
+    if (data->walk_angle < heading) {
         vec_clear_128(&desired.q);
     } else {
         float gap;
         distance = fast_vec_dist(object->position, target);
-        *(float *)(data + 0xCC) = distance;
-        gap = *(float *)(data + 0x34);
+        data->target_distance = distance;
+        gap = data->arrive_distance;
         if (distance <= gap) {
             qzero(&desired);
         } else {
             gap = distance - gap;
-            speed = square_root((gap + gap) * *(float *)(data + 0x24));
-            if (*(float *)(data + 0x28) < speed)
-                speed = *(float *)(data + 0x28);
+            speed = square_root((gap + gap) * data->braking);
+            if (data->max_speed < speed)
+                speed = data->max_speed;
             moby_build_forward_vector(object, desired.f, speed);
         }
     }
-    FastVecSub(change.f, desired.f, (float *)(data + 0xA0));
+    FastVecSub(change.f, desired.f, (float *)(data->velocity));
     vec_transform_and_set_height(object, (char *)&change, (char *)&change, 0.0f, transform);
-    if (FastVecDot(&desired, data + 0xA0) > 0.0f)
-        vec_clamp_length(change.f, *(float *)(data + 0x20));
+    if (FastVecDot(&desired, data->velocity) > 0.0f)
+        vec_clamp_length(change.f, data->accel);
     else
-        vec_clamp_length(change.f, *(float *)(data + 0x24));
-    FastVecAdd(data + 0xA0, data + 0xA0, &change);
-    *(float *)(data + 0xB0) = vec_get_horizontal_offset_length(object, data + 0xA0, transform);
-    if (!(*(unsigned int *)(data + 0x38) & 4)) {
+        vec_clamp_length(change.f, data->braking);
+    FastVecAdd(data->velocity, data->velocity, &change);
+    data->speed = vec_get_horizontal_offset_length(object, data->velocity, transform);
+    if (!(data->flags & 4)) {
         height = gravity_get_center_distance(object->position);
-        if (*(float *)(data + 0x90) < height) {
-            moby_mix_on_inner_data((u8 *)object, (float *)(data + 0xA0), (float *)(data + 0xA0), *(float *)(data + 0x2C));
-            if (*(short *)(data + 0xC0) == 0)
-                *(unsigned int *)(data + 0x94) |= 0x20;
+        if (data->ground_height < height) {
+            moby_mix_on_inner_data((u8 *)object, (float *)(data->velocity), (float *)(data->velocity), data->gravity);
+            if (data->ground_frames == 0)
+                data->result |= 0x20;
         } else {
-            vertical = vec_get_vertical_offset(object, data + 0xA0, transform);
+            vertical = vec_get_vertical_offset(object, data->velocity, transform);
             drop = vertical;
-            if (*(float *)(data + 0x90) - height < drop)
-                vertical = *(float *)(data + 0x90) - height;
+            if (data->ground_height - height < drop)
+                vertical = data->ground_height - height;
             else if (vertical < 0.0f)
                 vertical = 0.0f;
-            math_approach_target_with_braking(&vertical, *(float *)(data + 0x90) - height, 0.011111111380159855f, 0.011111111380159855f, 1.0f);
-            vec_transform_and_set_height(object, data + 0xA0, data + 0xA0, vertical, transform);
+            math_approach_target_with_braking(&vertical, data->ground_height - height, 0.011111111380159855f, 0.011111111380159855f, 1.0f);
+            vec_transform_and_set_height(object, data->velocity, data->velocity, vertical, transform);
         }
     }
 }
 
 
-
 /* func_L02_00333218 is defined in L02_00333218.c. */
 
-extern void gravity_get_up_direction(char *a0, char *a1, int a2);
-extern void FastVecAdd(void *a0, void *a1, void *a2);
 extern int CollLine(char *a0, char *a1, int mode, char *self, int flag);
-extern float gravity_get_center_distance(char *p);
 extern char g_scratch_vec;
 
 /* Casts a line through the moby along the direction at its position, from just above to just
    below it, and stores in the controller the ground height, two words of the hit and the surface
    normal, or zeros on a miss. */
-void coll_probe_ground_ahead(Moby *moby, char *controller) {
+void coll_probe_ground_ahead(Moby *moby, MoveController *controller) {
     float up_direction[4];
     float line_start[4];
     float line_end[4];
@@ -567,26 +538,25 @@ void coll_probe_ground_ahead(Moby *moby, char *controller) {
     char *hit_info;
 
     gravity_get_up_direction(moby->position, (char *)up_direction, 1);
-    vec_scale_to_length(line_start, up_direction, *(float *)(controller + 8) + 0.1f);
-    vec_scale_to_length(line_end, up_direction, -*(float *)(controller + 0xC) - 0.1f);
+    vec_scale_to_length(line_start, up_direction, controller->max_step_up + 0.1f);
+    vec_scale_to_length(line_end, up_direction, -controller->max_step_down - 0.1f);
     FastVecAdd((char *)line_start, (char *)line_start, moby->position);
     FastVecAdd((char *)line_end, (char *)line_end, moby->position);
     if (CollLine((char *)line_start, (char *)line_end, 0, moby, 0)) {
         hit_position = &g_scratch_vec;
-        *(float *)(controller + 0x90) = gravity_get_center_distance(hit_position);
+        controller->ground_height = gravity_get_center_distance(hit_position);
         hit_info = hit_position - 0x20;
-        *(int *)(controller + 0x88) = *(int *)(hit_info + 0x18);
-        *(int *)(controller + 0x8C) = *(int *)(hit_info + 0x1C);
-        vec_scale_to_length((float *)(controller + 0x50), (float *)(hit_position + 0x20), 1.0f);
+        *(int *)((char *)controller + 0x88) = *(int *)(hit_info + 0x18);
+        controller->ground_shape = *(int *)(hit_info + 0x1C);
+        vec_scale_to_length((float *)(controller->ground_normal), (float *)(hit_position + 0x20), 1.0f);
     } else {
-        *(int *)(controller + 0x90) = 0;
-        *(int *)(controller + 0x88) = 0;
-        *(int *)(controller + 0x8C) = 0;
-        vec_clear_128(controller + 0x50);
+        *(int *)((char *)controller + 0x90) = 0;
+        controller->ground_moby = 0;
+        controller->ground_shape = 0;
+        vec_clear_128(controller->ground_normal);
     }
 }
 
-extern int coll_update_controller(char *arg0, char *arg1, void *arg2);
 
 /* Works out the offset from the object to a point and aims at it. */
 int moby_aim_at_target_offset(Moby *object, char *target) {
@@ -598,19 +568,14 @@ int moby_aim_at_target_offset(Moby *object, char *target) {
 
 /* func_L02_00333480 is matched in its own unit, L02_00333480.c. */
 
-extern void *part_alloc(int kind);
-extern int FloatToInt(float f);
-extern float math_random_float_range(float a, float b);
-extern float IntToFloat(int n);
 extern int math_lerp_int_fraction(int a0, int a1, float f12);
-extern void FastVecScale(void *a0, void *a1, float f12);
 extern unsigned char *g_enemy_spawn_id_ptr;
 extern int func_001163B0(void);
 
 /* Build one enemy record: pick its kind, place it, and aim it. */
 void *enemy_spawn_record(void *origin, void *direction, void *config, void *flag, int extra) {
     float offset[4];
-    unsigned char *rec;
+    Particle *rec;
     unsigned char *aim;
     short *range;
     short *values;
@@ -620,28 +585,28 @@ void *enemy_spawn_record(void *origin, void *direction, void *config, void *flag
 
     rec = (unsigned char *)part_alloc(0x56);
     if (rec != 0) {
-        rec[9] = (unsigned char)(FloatToInt(0.04f) - 0x60);
-        rec[3] = (flag != 0) ? 0x48 : 0x44;
-        rec[1] = 0;
-        rec[2] = *g_enemy_spawn_id_ptr;
-        rec[8] = (unsigned char)func_001163B0();
+        rec->draw_range = (unsigned char)(FloatToInt(0.04f) - 0x60);
+        rec->blend = (flag != 0) ? 0x48 : 0x44;
+        rec->shape = 0;
+        rec->texture = *g_enemy_spawn_id_ptr;
+        rec->spin = (unsigned char)func_001163B0();
         roll = math_random_float_range(0.0f, 1.0f);
 
         range = *(short **)((char *)config + 8);
         fraction = roll / IntToFloat(range[1] - range[0]);
 
         pair = *(int **)((char *)config + 0);
-        *(int *)(rec + 4) = math_lerp_int_fraction(pair[0], pair[1], fraction);
+        rec->color = math_lerp_int_fraction(pair[0], pair[1], fraction);
 
         values = *(short **)((char *)config + 4);
-        *(float *)(rec + 0xC) = ((float)values[0] + fraction * (float)(values[1] - values[0])) * 1000.0f;
+        rec->size = ((float)values[0] + fraction * (float)(values[1] - values[0])) * 1000.0f;
 
         FastVecScale(offset, direction, roll);
-        FastVecAdd(rec + 0x10, origin, offset);
+        FastVecAdd(rec->position, origin, offset);
 
-        *(short *)(rec + 0xA) = (short)(*(int *)((char *)config + 0x10) - (roll > 0.5f));
+        rec->timer = (short)(*(int *)((char *)config + 0x10) - (roll > 0.5f));
 
-        aim = rec + 0x20;
+        aim = rec->data;
         FastVecScale(aim, direction, roll * *(float *)((char *)config + 0x14));
         *(int *)(aim + 0x18) = extra;
         *(void **)(aim + 0x10) = config;
@@ -666,10 +631,8 @@ extern int g_current_map_index __attribute__((sda));
 extern int g_arena_l02_active_flag;
 extern char g_camera_l02_position[];
 extern int g_group_max_index __attribute__((sda));
-extern int coll_point_inside_region(void *a0, int a1);
 extern void moby_set_state(void *a0, int a1, int a2);
 extern void InitRailGroupMembers(unsigned char *a0, int a1);
-extern void gfx_add_draw_callback_first(void *a0, void *a1);
 extern void target_update_moving_on_path(unsigned char *a0);
 extern void lamp_draw_all_glows(void *arg0);
 
@@ -749,7 +712,6 @@ void lamp_controller_update(Moby *controller) {
 /* func_L02_0038CDE8 is defined in L02_002B5F50-lamps.c. */
 
 extern int FastDecTimer(void *p);
-extern int FastTweenColor(int a0, int a1, float f12);
 
 /* Toggle the lamp and hand the new state to the colour routine. */
 void blinking_lamp_update(Moby *moby) {
@@ -787,12 +749,10 @@ void lamp_draw_all_glows(void *controller) {
     part_draw_group_glows_c(controller);
 }
 
-extern void scale_vector(void *buf, void *value, float scale);
 extern int fast_bsphere_check(void *buf, float value);
 extern void DrawOrientedQuadsAtPoints(void *a0, void *a1, int a2, unsigned int a3,
                               float f12, float f13, float f14, int t0, int t1);
 extern char *g_level_string_table[];
-extern int level_is_resident_flag_clear(void);
 
 /* Walks the object's group id list: every entity of kind 0x9B0 in state 1 that passes the
    visibility test gets its phase at +0x1C advanced (while the flag word is clear) and one effect
@@ -1178,7 +1138,6 @@ void moby_release_slots_retire(Moby *moby) {
     else
         DeleteMoby(moby);
 }
-
 
 
 /* func_L02_003C0890 is defined in L02_003C0890-helpers.c. */

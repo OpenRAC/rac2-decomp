@@ -2,6 +2,9 @@
 #include "pvars/hover_enemy.h"
 #include "pvars/thrown_shot.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw2Vars {
@@ -18,8 +21,6 @@ typedef struct GfxDraw2Vars {
 extern int g_sheepinator_record_count __attribute__((sda));
 extern int g_sheepinator_slot_table[][4];
 extern void glow_ring_free_entries(void *);
-extern void table_clear_entry_flag(int);
-extern void DeleteMoby(void *);
 
 /* Cleans up when the object is removed: frees its effect slot and its sound, then deletes it. */
 void spark_destroy_moby_free_slot(Moby *object)
@@ -29,7 +30,7 @@ void spark_destroy_moby_free_slot(Moby *object)
     --g_sheepinator_record_count;
     g_sheepinator_slot_table[index][0] = 0;
     glow_ring_free_entries(object);
-    table_clear_entry_flag(data->effect_slot);
+    effect_slot_free(data->effect_slot);
     DeleteMoby(object);
 }
 
@@ -183,8 +184,6 @@ int group_pass_lead_token(Moby *self)
 
 extern int g_spark_slot_pool;
 extern void gfx_draw_lightning_bolt_ribbon(char *, char *);
-extern int math_random_int_range(int, int);
-extern float math_random_angle(void);
 extern void gfx_draw_glow_sprite(char *, unsigned int, float, char *, float, int, int);
 
 /* Updates every spark slot owned by this object and adds small glow sprites while they fly. */

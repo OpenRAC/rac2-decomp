@@ -1,6 +1,6 @@
-#include "names.h"
-/* func_US2_L17_004203E8, the USA v2.00 copy of func_L17_0041ED58: the same C, where rename func_002B0A18 becomes func_US2_002B1880; rename func_00288E18 becomes func_US2_00289840. */
 #include "common.h"
+#include "vector_math.h"
+/* func_US2_L17_004203E8, the USA v2.00 copy of func_L17_0041ED58: the same C, where rename func_002B0A18 becomes func_US2_002B1880; rename func_00288E18 becomes func_US2_00289840. */
 #include "pvars/proximity_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -40,10 +40,7 @@ typedef struct { unsigned char pad[0x20]; unsigned char state; unsigned char res
 extern Entity *entity_base_ptr __asm__("D_L17_001B2C1C") __attribute__((sda));
 extern Entity *entity_base_gp SDATA(D_L17_001B2C1C);
 extern float FastAddRotations(float,float), math_random_float_range(float,float), math_random_angle(void), math_random_signed_float_range(float,float);
-extern int math_random_int_below(int);
-extern void vec_build_spherical_offset(void *,float,float,float);
 extern void *part_spawn_ground_effect(void *,int,unsigned,int,int,void *,float,float,float,int);
-extern float vec_distance_xy(void *,void *);
 extern void moby_set_flag_bit(void *,int),moby_set_state(void *,int,int),DeleteMoby(void *),value_set_entry_by_index_us2(int,int);
 extern int subtitle_request_voice_line_us2(int,int);
 /* Spins and sparkles an uncollected pickup; when the player comes within 1.5 units it bumps the

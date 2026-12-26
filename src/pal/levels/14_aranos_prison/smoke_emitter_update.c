@@ -1,27 +1,18 @@
-#include "names.h"
-/* func_PAL_L14_003E8608, the PAL copy of func_L14_003E4208: the same C, where 0.008333334f becomes 0.01f, 0.016666668f becomes 0.02f, 100 becomes 83, 60 becomes 50 and total / 3 is scaled to 50 Hz. */
-#include "include_asm.h"
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+/* func_PAL_L14_003E8608, the PAL copy of func_L14_003E4208: the same C, where 0.008333334f becomes 0.01f, 0.016666668f becomes 0.02f, 100 becomes 83, 60 becomes 50 and total / 3 is scaled to 50 Hz. */
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-
-extern float math_random_float_range(float, float);
-extern int fast_dec_word_timer(int *counter);
-extern void matrix_mul_vec3(void *dst, void *a, void *mtx);
-extern void FastVecAdd(void *dst, void *a, void *b);
-extern void moby_set_state(char *object, int state, int arg);
-extern int flag_set_first_pending(char *self);
-extern void snd_stop_voice(int index);
-extern int PlayMobySound(int index, int a1, char *a2);
-extern int FastTweenColor(int a, int b, float t);
-extern float math_lerp_float(float a, float b, float t);
 /* The particle spawner (src/levels/shared/particles/spawn/part_spawn_spinning_particle.c), declared with the life and
    rotation floats among the integer arguments: the EE ABI keeps each register bank's order. */
 extern void *part_spawn_spinning_particle(void *position, void *velocity, int color, int value, float life, int size,
                                int extra, float rotation, int texture, int flags, int weight);
-extern SoundVoices g_sound_state;
 extern char g_identity_l14_matrix[] __attribute__((sda));
 
 /* The state block of a particle emitter. */

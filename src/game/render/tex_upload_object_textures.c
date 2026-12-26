@@ -1,7 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
-extern void VU1_addGSregister(unsigned int, unsigned long long);
-extern void FlushCache(int);
+#include "common.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 extern void mem_restore_scratch_area(void);
 extern void mem_save_scratch_area(void);
 extern int func_002A4E68(void *, void *, int, int);
@@ -19,7 +18,6 @@ void tex_upload_object_textures(void *object, int mode)
 }
 extern void DrawMobysSetup(void);
 extern void mem_fill_scratch_area(void);
-extern int tex_run_upload_and_setup(void);
 extern void STUB_printf(const char *, ...);
 extern char *g_main_tex_upload_mobys;
 extern char *g_main_tex_upload_cursor;

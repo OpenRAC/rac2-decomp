@@ -127,7 +127,7 @@ typedef struct Manipulator {
     /* 0x30 */ f32 offset[4];
 } Manipulator;
 
-/* Turns a joint softly to a goal (moby_update_eased_node). The goal is for one frame. */
+/* Turns a joint softly to a goal (joint_turn_update). The goal is for one frame. */
 typedef struct JointTurn {
     /* 0x00 */ Manipulator manip;
     /* 0x40 */ f32 rot[4]; /* now */
@@ -250,11 +250,11 @@ typedef struct BreakableParts {
 
 /* MobyRide.flags */
 #define RIDE_LEDGE 1 /* the hero can hang from its edge (rac1-decomp's meaning, assumed) */
-#define RIDE_KEEPS_ROT 2 /* last_rot is kept (mat_combine_and_store) */
+#define RIDE_KEEPS_ROT 2 /* last_rot is kept (moby_ride_from_poses) */
 #define RIDE_FULL_STEP 4 /* what hangs on it moves with the whole step */
 #define RIDE_USES_ANGLES 0x40 /* it is turned by Moby.rot, not by rot_rows (coll_apply_push_to_object) */
 
-/* How a moby moved and turned in this frame, for what stands on it (mat_combine_and_store). */
+/* How a moby moved and turned in this frame, for what stands on it (moby_ride_from_poses). */
 typedef struct MobyRide {
     /* 0x00 */ f32 turn[4];
     /* 0x10 */ f32 step[4];
@@ -296,33 +296,47 @@ typedef struct MobySway {
     /* 0xAC */ s32 timer;
 } MobySway;
 
-/* MobyFall.phase */
-enum MobyFallPhase { FALL_RISES = 0, FALL_FALLS = 1, FALL_ON_GROUND = 2 };
+/* Knockback.phase */
+enum KnockbackPhase { KNOCK_RISES = 0, KNOCK_FALLS = 1, KNOCK_ON_GROUND = 2 };
 
-/* How a thing falls, lands and slides along walls (mine_fall). */
-typedef struct MobyFall {
+/* Knockback.flags */
+#define KNOCK_NO_TURN 4 /* it does not turn to `yaw` */
+#define KNOCK_STAYS_ON_LEDGE 0x10 /* it does not fly over an edge */
+
+/* What knockback_step returns, added together. */
+#define KNOCK_HIT_GROUND 1
+#define KNOCK_TOUCHES 2 /* ground or a wall */
+#define KNOCK_ANIM_ENDED 0x40
+#define KNOCK_LOST 0x100 /* outside of the level */
+
+/* A moby that is thrown through the air (knockback_step does a frame). The same as in rac1-decomp. */
+typedef struct Knockback {
     /* 0x00 */ f32 velocity[4]; /* per frame */
     /* 0x10 */ f32 gravity;
-    /* 0x14 */ f32 drag; /* over the ground */
-    /* 0x18 */ u8 unk_18[4];
-    /* 0x1C */ f32 max_rise_speed;
+    /* 0x14 */ f32 drag; /* the speed over the ground goes to end_speed, or to 0 on the ground, by this each frame */
+    /* 0x18 */ f32 speed; /* at the start, over the ground (rac1-decomp) */
+    /* 0x1C */ f32 rise_speed; /* it never rises faster */
     /* 0x20 */ s32 radius; /* of the ball that it is for collisions, in 1024ths */
-    /* 0x24 */ s32 flags; /* 4: it does not turn; 0x10: it stops at an edge */
+    /* 0x24 */ s32 flags; /* KNOCK_* */
     /* 0x28 */ f32 height; /* of the middle of that ball */
-    /* 0x2C */ u8 unk_2C[2];
-    /* 0x2E */ u8 makes_sparks;
-    /* 0x2F */ u8 spark_kind;
-    /* 0x30 */ u8 unk_30[0xE];
-    /* 0x3E */ s16 phase; /* FALL_* */
-    /* 0x40 */ f32 yaw; /* it turns to this */
+    /* 0x2C */ s16 timer; /* (rac1-decomp) */
+    /* 0x2E */ u8 burns;
+    /* 0x2F */ u8 burn_particles;
+    /* 0x30 */ f32 bounce; /* off walls: 0 it stops there, 1 it keeps all its speed */
+    /* 0x34 */ f32 unk_34;
+    /* 0x38 */ f32 unk_38;
+    /* 0x3C */ u8 unk_3C;
+    /* 0x3D */ u8 unk_3D;
+    /* 0x3E */ s16 phase; /* KNOCK_* */
+    /* 0x40 */ f32 yaw; /* it turns to this: its back to where it goes */
     /* 0x44 */ f32 turn_velocity;
-    /* 0x48 */ f32 max_turn_speed;
-    /* 0x4C */ f32 end_speed; /* over the ground, that drag brings it to */
+    /* 0x48 */ f32 turn_max;
+    /* 0x4C */ f32 end_speed; /* over the ground */
     /* 0x50 */ f32 top_anim_time; /* frame of its animation at the top, -1: none */
-    /* 0x54 */ f32 land_anim_time;
+    /* 0x54 */ f32 land_anim_time; /* and when it lands */
     /* 0x58 */ u8 unk_58[4];
-    /* 0x5C */ f32 water_frames; /* since it fell in water, 0: it did not */
-} MobyFall;
+    /* 0x5C */ f32 splash; /* not 0: it fell in water; counts frames from 1 to 7 */
+} Knockback;
 
 /* The start of the pvars of a moby with MOBY_HAS_BLOCKS. 0: it has none of that kind. */
 typedef struct MobyBlocks {
@@ -340,6 +354,6 @@ typedef struct MobyBlocks {
 typedef char MobyBlocksSizeCheck[(sizeof(ColorFade) == 0x10 && sizeof(TargetInfo) == 0x30 && sizeof(HitReaction) == 0xB0
                                   && sizeof(JointTurn) == 0x80 && sizeof(MoveController) == 0xF0
                                   && sizeof(AimTarget) == 0x20 && sizeof(WanderState) == 0x30 && sizeof(MobyRide) == 0x40
-                                  && sizeof(MobyPush) == 0x50 && sizeof(MobySway) == 0xB0 && sizeof(MobyFall) == 0x60 && sizeof(MobyBlocks) == 0x20) ? 1 : -1];
+                                  && sizeof(MobyPush) == 0x50 && sizeof(MobySway) == 0xB0 && sizeof(Knockback) == 0x60 && sizeof(MobyBlocks) == 0x20) ? 1 : -1];
 
 #endif /* STRUCTS_MOBY_BLOCKS_H */

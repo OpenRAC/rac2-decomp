@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pvars/space_ship.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 /* Small-data file: these bodies reach their globals through $gp / the
  * one-instruction model, so they only reproduce at -G8. */
@@ -157,7 +158,6 @@ extern Hero3B50 *g_hero_moby __attribute__((section(".data")));
 extern int g_pickup_slot_table[3][60];
 /* The target object: the same $gp slot in both levels, under a name each level binds itself. */
 extern int g_pickup_spawn_source_moby __attribute__((sda));
-extern int math_random_int_below(int);
 extern int pickup_spawn_in_free_slot(char *, char *, int, int);
 
 /* Picks a kind at random (one of two when the hero's or the target's state says so), scans that

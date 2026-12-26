@@ -1,35 +1,26 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
 /* func_PAL_003188D8, the PAL copy of func_003173B0: the same C, with the animation rates,
    the draw scale and the timers changed for 50 Hz. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
 
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern int math_random_int_range(int, int);
 extern void moby_set_state(void *, int, int), anim_start_blended_pal(void *, int, int, int);
-extern float FastAddRotations(float angle, float step);
-extern float FastSin(float angle);
-extern int fast_dec_word_timer(void *timer);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float vec_distance_xy(void *, void *);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern int flyer_init_check_death_pal(char *);
-extern int flag_set_second_pending(char *);
 extern int moby_dispatch_action_by_kind_pal(char *, char *);
-extern void snd_stop_voice(int);
 extern void *part_spawn_explosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
-extern int PlayMobySound(int, int, void *);
 extern void SetDeathBits_pal(void *, int, int);
 extern void DeleteMoby(void *);
 extern void func_002A677C(void *);
 extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void flyer_tick_timers_pal(char *);
-extern SoundVoices g_sound_state;
 extern char *g_path_table[];
 /* Keeps state 6's transition from cross-jumping into state 10's identical call tail, as
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
@@ -40,7 +31,8 @@ void flyer_update_states_pal(Moby *self)
 {
     char *data = self->pvars;
     int flags, voice, i;
-    char *sound, *path;
+    VoicePoolRow *sound;
+    char *path;
     float target[4], delta[4];
     float wobble, height, saved_height;
     /* Written out here and at the end of state 3, not shared through a label: cross-jumping
@@ -95,7 +87,7 @@ void flyer_update_states_pal(Moby *self)
             voice=*(int *)(data + 0x2A8);
             if (voice!=-1) {
                 sound=VOICE_ROW(voice);
-                if ((char *)((VoicePoolRow *)sound)->voice.moby==self && ((VoicePoolRow *)sound)->voice.state) snd_stop_voice(voice);
+                if ((char *)sound->voice.moby==self && sound->voice.state) snd_stop_voice(voice);
             }
             *(int *)(data + 0x2A8)=-1;
             part_spawn_explosion_pal(self->position,0,0,0,0,20,45,1,0.3f,20.0f,1,0,0,0);

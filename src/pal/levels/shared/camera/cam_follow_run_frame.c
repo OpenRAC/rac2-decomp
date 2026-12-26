@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern void coll_visit_grid_entries(int);
 extern void func_L00_00425490_1(int);

@@ -2,6 +2,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* This unit is built with -G8: func_L20_0039DBC8 needs the -G8 profile. In a -G0 unit
    the loop's copies of the group index and the entry address are allocated to other
@@ -26,7 +27,6 @@ extern Moby *g_group_l20_member_table;
 
 extern int trooper_init_spawned(void *, const void *, void *);
 
-extern float fast_arc_tan(float, float);
 
 /* Finds the first object of the group whose state is 6, makes parent its parent and
    sets it up at pos; returns it, or 0 if there is none or the setup fails. */

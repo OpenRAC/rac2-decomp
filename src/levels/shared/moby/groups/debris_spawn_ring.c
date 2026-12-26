@@ -1,10 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
+#include "vector_math.h"
 /* EE integer and floating-point argument banks retain their measured order. */
 extern void SpawnTintedEffects(void *, void *, float, int, int, void *, float, float, unsigned int, float, int);
 /* Throws a number of debris pieces outward in a ring around the object. */

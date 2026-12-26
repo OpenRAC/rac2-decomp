@@ -3,6 +3,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/hero.h"
 
 extern int g_enemy_freeze_flag[];
 extern unsigned int g_pad_held_flags __attribute__((nosda));
@@ -10,27 +15,9 @@ extern int *g_path_l11_table[];
 extern float g_wander_angle_param __attribute__((sda));
 extern float g_wander_angle_speed __attribute__((sda));
 extern int g_creature_burst_count;
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern void math_random_planar_offset(float *, float);
-extern void FastVecAdd(float *, float *, float *);
-extern void moby_set_state(u8 *, int, int);
-extern int math_random_int_below(int);
-extern void anim_start_blended(u8 *, int, int, int);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern int math_random_int_range(int, int);
-extern float FastAddRotations(float, float);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern int hero_set_control_motion_and_step(char *, void *);
 extern float MobySpringTurn(void *, float *, float, float, float, float);
-extern void DeleteMoby(void *);
-extern float fast_arc_tan(float, float);
-extern void math_update_wrapped_angle_offset(float *, float *, float *, float, float, float);
-extern int moby_l01_turn_toward_target(char *, char *);
-extern void vec_random_direction(float *, float, float);
 extern u8 *debris_l11_spawn_piece(u8 *, float *, float *);
-extern void *moby_get_hit(void *, unsigned int, int);
-extern void value_set_and_smooth(void *, float *, float, int, int);
+extern void joint_turn_set_cheat_scale(void *, float *, float, int, int);
 
 /* Level-11 creature update, a state machine on object[0x20]: wanders between random points
  * near its spawn, follows a path from D_L11_001FF580, or turns away from the hero; when hit it
@@ -111,7 +98,7 @@ void wandering_l11_creature_update(Moby *object) {
             DeleteMoby(object);
             return;
         }
-        math_update_wrapped_angle_offset((float *)object, (float *)(&vars->bob_phase), (float *)(&vars->bob_offset), g_wander_angle_param, g_wander_angle_speed * 0.00029088825f, -1.0f);
+        moby_bob((float *)object, (float *)(&vars->bob_phase), (float *)(&vars->bob_offset), g_wander_angle_param, g_wander_angle_speed * 0.00029088825f, -1.0f);
         break;
     case 6:
         vars->radius += 0.008333334f;
@@ -139,7 +126,7 @@ void wandering_l11_creature_update(Moby *object) {
             ++vars->path_point;
             if (vars->path_point >= *path - 1) vars->path_point = *path - 1;
         }
-        math_update_wrapped_angle_offset((float *)object, (float *)(&vars->bob_phase), (float *)(&vars->bob_offset), g_wander_angle_param, g_wander_angle_speed * 0.00029088825f, -1.0f);
+        moby_bob((float *)object, (float *)(&vars->bob_phase), (float *)(&vars->bob_offset), g_wander_angle_param, g_wander_angle_speed * 0.00029088825f, -1.0f);
         break;
     case 8:
         if (object->next_seq != 2) anim_start_blended(object, 2, 0, 10);
@@ -187,6 +174,6 @@ void wandering_l11_creature_update(Moby *object) {
         ++g_creature_burst_count;
         DeleteMoby(object);
     } else {
-        value_set_and_smooth(object, (float *)(&vars->joint0_turn), 2.5f, 0, 1);
+        joint_turn_set_cheat_scale(object, (float *)(&vars->joint0_turn), 2.5f, 0, 1);
     }
 }

@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 typedef struct {
     VecQuad corner[4];
@@ -67,17 +69,6 @@ extern float g_beam_length_extra NOT_SDA;
 extern float g_camera_l23_position[];
 
 extern void effect_init_transform_record(L23Quad *);
-extern void gfx_init_quad_packet_state(L23Quad *, s32, s32, s32);
-extern void draw_world_quad(L23Quad *, void *, s32);
-extern void FastVecAdd(float *, float *, float *);
-extern void FastVecSub(float *, float *, float *);
-extern void FastVecCross(float *, float *, float *);
-extern void vec_scale_to_length(float *, float *, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
-extern float math_random_angle(void);
-extern void gfx_draw_billboard_quad(u8 *, s32, u32, s32, float, float, float);
 
 /* Draws a fading glowing beam with scrolling texture and a bright spot at its end. */
 void gfx_draw_fading_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unused4, Moby *obj) {

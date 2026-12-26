@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -20,11 +21,7 @@ extern float g_vehicle_gauge_needle_offset __attribute__((sda));
 extern float g_vehicle_gauge_x __attribute__((sda));
 extern float g_vehicle_l30_max_speed __attribute__((sda));
 extern int g_screen_height;
-extern u64 GetEffectTextureDescriptor(int);
-extern int FloatToInt(float);
 extern float FastVecLength(void *),math_fabs(float),FastAddRotations(float,float);
-extern void DrawTexturedQuad(int,int,int,int,int,int,int,int,s64,u64);
-extern void AppendRotatedSpriteQuad(float,float,float,float,float,int,int,u64,unsigned,unsigned,int,int,float,float);
 
 /* Draws the vehicle gauges at the bottom of the screen: two flat panels and two turning dials (PAL version). */
 void hud_draw_vehicle_gauges_pal(Moby *obj) {

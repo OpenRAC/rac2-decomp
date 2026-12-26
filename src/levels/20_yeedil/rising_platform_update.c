@@ -1,4 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 /* func_L20_00449338: mode 0 records the start position, mode 1 waits for a trigger,
  * mode 2 moves z up by state[0x80] over state[0x84] updates, then mode 3.  An object
  * already triggered in mode 0 goes straight to the end position.  The trigger is flag
@@ -6,7 +10,6 @@
  * func_L00_00329520 on D_00189EA0 and index state[0x88].
  * Built -G8 (D_001A79F0 through $gp).  The entry byte is read at each use rather than
  * kept in a variable: that is what gives the row sum retail's register. */
-#include "common.h"
 #include "pvars/yeedil_rising_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -16,13 +19,6 @@ extern s32 g_current_map_index __attribute__((sda));
 
 extern u8 g_moby_group_flags[][16] __attribute__((nosda));
 
-extern int coll_point_inside_region(void *, int);
-
-extern int flag_is_third_pending_set(void *);
-
-extern void mat_combine_and_store(void *, void *, void *, void *);
-extern void moby_set_state(char *, int, int);
-extern void FastVecSub(void *, void *, void *);
 
 /* Update handler for moby class 4739: lifts the object upward when it is triggered, then holds it at the top. */
 void rising_l20_platform_update(Moby *moby) {
@@ -39,7 +35,7 @@ void rising_l20_platform_update(Moby *moby) {
         if ((moby->mission != MISSION_NONE && state->needs_mission != 0
              && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
             || (state->cuboid != -1
-                && coll_point_inside_region(((u32 *)&g_hero.motion), state->cuboid) != 0)) {
+                && coll_point_inside_region(((u32 *)g_hero.motion.pos), state->cuboid) != 0)) {
             float base = state->start_position[2];
             float rise = state->rise;
 
@@ -55,7 +51,7 @@ void rising_l20_platform_update(Moby *moby) {
             || (moby->mission != MISSION_NONE && state->needs_mission != 0
                 && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
             || (state->cuboid != -1
-                && coll_point_inside_region(((u32 *)&g_hero.motion), state->cuboid) != 0)) {
+                && coll_point_inside_region(((u32 *)g_hero.motion.pos), state->cuboid) != 0)) {
             moby_set_state(moby, 2, -1);
         }
         break;
@@ -77,6 +73,6 @@ void rising_l20_platform_update(Moby *moby) {
     }
     if (moby->state < 3) {
         FastVecSub(&move_delta, moby->position, &old_pos);
-        mat_combine_and_store(&state->ride, &move_delta, &old_rot, moby->rot);
+        moby_ride_from_poses(&state->ride, &move_delta, &old_rot, moby->rot);
     }
 }

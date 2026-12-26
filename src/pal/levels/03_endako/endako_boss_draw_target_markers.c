@@ -1,15 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "pvars/endako_boss.h"
 #include "structs/vector.h"
 extern void endako_boss_remove_target(u8 *, int);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void draw_world_quad(void *, void *, int);
 extern Vec4 g_endako_marker_quad_verts[4] __attribute__((sda));
 extern float g_endako_marker_quad_uvs[8] __attribute__((sda));
 extern float g_endako_marker_quad_uv_v[] MACRO_ADDR;

@@ -1,7 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/timed_path_puzzle.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 extern u32 g_path_puzzle_glow_color_a __attribute__((sda));
 
@@ -19,7 +19,6 @@ extern f32 g_path_puzzle_glow_ease_rate_a __attribute__((sda));
 
 extern f32 g_path_puzzle_glow_ease_rate_b NOT_SDA;
 
-extern f32 FastAddRotations(f32, f32);
 
 /* The shared lookup the record's state selects: its target sits at another
    address in every program, so it is named by its own place. */

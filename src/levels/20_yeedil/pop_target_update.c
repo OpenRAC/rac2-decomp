@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/hero.h"
+#include "game/collision.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* This unit is built with -G8: the body reaches level globals through $gp. */
 
@@ -22,13 +26,6 @@ extern void moby_vanish_with_effect(char *);
 
 extern void path_follow_pop_on_touch(char *);
 
-extern void pushable_moby_update(void *, void *, float, float, float, int);
-
-extern float coll_probe_ground_height_below(char *, int, float);
-
-extern float math_fabs(float);
-
-extern int fast_dec_word_timer(int *);
 
 /* The object's state block (only the fields this body touches). */
 typedef struct {

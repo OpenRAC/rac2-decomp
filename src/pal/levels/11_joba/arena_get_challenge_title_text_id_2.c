@@ -1,5 +1,4 @@
-#include "include_asm.h"
-
+#include "common.h"
 
 /* func_PAL_L11_004495E8 lives in L11_004495E8-g8.c. */
 

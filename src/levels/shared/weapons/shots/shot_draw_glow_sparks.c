@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ShotDrawVars {
@@ -9,9 +11,6 @@ typedef struct ShotDrawVars {
 } ShotDrawVars;
 
 extern float FastAddRotations(float,float),math_random_angle(void);
-extern int math_random_int_range(int,int);
-extern void gfx_draw_billboard_quad(void *,int,unsigned int,int,float,float,float);
-extern void FastVecAdd(void *,void *,void *);
 extern int g_glow_spark_texture_main __attribute__((sda));
 extern int g_glow_spark_texture_alt __attribute__((sda));
 extern int g_glow_spark_color_low __attribute__((sda));

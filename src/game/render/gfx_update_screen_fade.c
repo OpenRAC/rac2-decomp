@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxVars {
@@ -10,12 +13,6 @@ typedef struct GfxVars {
 /* func_0032B190 in its own -g unit: the second fade's division carries the
    statement-boundary padding. */
 
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void gfx_draw_colored_rectangle(int, int, int, int, int);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float math_square(float);
-extern float math_ease_out_quad(float);
 extern void DrawQuadFaces(void *);
 extern void part_draw_lightning_bolts(void *);
 extern void part_draw_trail_nodes(void *);

@@ -1,11 +1,9 @@
-#include "names.h"
-/* func_PAL_0034B088, the PAL copy of func_00348EC0: the same C, where the menu fields move to 0x4A4, the rows are 88 bytes and the colour call is func_PAL_002A9FA0. */
 #include "common.h"
+#include "game/ui.h"
+#include "game/moby.h"
+/* func_PAL_0034B088, the PAL copy of func_00348EC0: the same C, where the menu fields move to 0x4A4, the rows are 88 bytes and the colour call is func_PAL_002A9FA0. */
 
 extern int math_ping_pong_blend_values_pal(int, int, int, int, int);
-extern void sprite_draw(char *);
-extern float *widget_get_position(char *);
-extern int *widget_get_colors(char *);
 extern float g_list_menu_label_y __attribute__((sda));
 extern float g_hud_scale[] MACRO_ADDR;
 extern int g_screen_height[] MACRO_ADDR;

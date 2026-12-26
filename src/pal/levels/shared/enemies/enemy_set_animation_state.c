@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 extern const char g_str_enemy_state_debug[];
@@ -8,7 +8,6 @@ extern float g_trooper_limit_turn_a __attribute__((sda)), g_trooper_limit_turn_b
 extern float g_enemy_anim_limit_turn_a __attribute__((sda)), g_enemy_anim_limit_turn_b __attribute__((sda));
 extern float g_trooper_limit_turn_c __attribute__((sda)), g_trooper_limit_turn_d __attribute__((sda));
 extern void STUB_printf(const char *, ...);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern void anim_start_blended_pal(void *, int, int, int);
 
 /* Switches the enemy and its partner to a new animation and sets how fast it turns and moves in that animation (PAL). */

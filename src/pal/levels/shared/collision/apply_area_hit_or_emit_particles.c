@@ -1,23 +1,18 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-extern u8 g_item_slot_to_record[];
 extern WeaponRow g_weapon_l00_table[] __attribute__((nosda));
 extern int g_active_tether_object;
 extern char *g_area_hit_targets[] __attribute__((nosda));
 extern void *SpawnExplosion_pal(void *, float, float, int, int, int, int, int, int, int, int, int, int, int);
-extern void vec_scale_to_length(void *, void *, float);
 extern int coll_process_hit(void *, int, void *, void *, float);
 extern int weapon_start_health_drain_pal(char *, int, int);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern float math_random_signed_float_range(float, float);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 /* Apply the configured area hit, or emit eight pairs of particles around the impact.

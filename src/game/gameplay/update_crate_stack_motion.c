@@ -1,7 +1,9 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
-
-typedef struct Moby Moby;
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 /* A crate's instance data. */
 typedef struct {
@@ -21,24 +23,6 @@ typedef struct {
     float lift;                 /* 0xF4: height above the attachment point */
 } CrateVars;
 
-/* The moby fields this unit reads. */
-struct Moby {
-    char pad00[0x10];
-    float position[4];          /* 0x10 */
-    unsigned char state;        /* 0x20 */
-    char pad21[0x36 - 0x21];
-    short f36;                  /* 0x36 */
-    char pad38[0x68 - 0x38];
-    CrateVars *vars;            /* 0x68 */
-    char pad6C[0xAA - 0x6C];
-    short oClass;               /* 0xAA */
-    char padAC[0xBC - 0xAC];
-    unsigned char fBC;          /* 0xBC */
-    char padBD[0xC0 - 0xBD];
-    float matrix[12];           /* 0xC0 */
-    float rotation[4];          /* 0xF0 */
-};
-
 
 /* The record func_002AD0B0 returns for an attachment. */
 typedef struct {
@@ -56,18 +40,10 @@ extern int g_game_time __attribute__((sda));     /* the frame counter */
 extern Collision g_collision_hit;
 
 extern int moby_is_in_special_class_range(Moby *moby);
-extern void FastVecSub(void *out, void *a, void *b);
-extern void matrix_mul_vec3(void *out, void *vector, void *matrix);
-extern void FastVecAdd(void *out, void *a, void *b);
-extern float math_fabs(float value);
-extern float ApproachValue(void *value, float target, float step);
-extern float FastVecLength(void *vector);
 extern void DestroyCrate(Moby *moby, int, int);
 extern void crate_drop_loot(Moby *moby);
-extern int coll_apply_push_to_object(Moby *moby, void *attachment, void *position, void *rotation,
-                          void *outPosition, void *outRotation);
-extern void mat_combine_and_store(void *, void *movement, void *previousRotation, void *rotation);
-extern AttachmentInfo *moby_get_private_value_2(void *attachment);
+extern void moby_ride_from_poses(void *, void *movement, void *previousRotation, void *rotation);
+extern AttachmentInfo *moby_get_ride(void *attachment);
 extern int CollLine(void *start, void *end, int, void *moby, int);
 
 /* Adapted from RAC1 update_crate_stack_motion (GPL-3.0).
@@ -92,20 +68,20 @@ void UpdateCrateStackMotion(Moby *moby)
 
     if (moby->state == 0)
         return;
-    vars = moby->vars;
+    vars = moby->pvars;
     if (vars->frame == g_game_time)
         return;
 
     next = moby;
     do {
         bottom = next;
-        next = bottom->vars->below;
+        next = ((CrateVars *)bottom->pvars)->below;
     } while (next != 0);
 
     next = bottom;
     do {
         moby = next;
-        vars = moby->vars;
+        vars = moby->pvars;
         next = vars->above;
         if (!(vars->flags & 4))
             vars->flags &= ~0x10;
@@ -116,11 +92,11 @@ void UpdateCrateStackMotion(Moby *moby)
         if (moby->state != 0) {
             /* A crate the hero touches from below breaks and drops its loot. */
             FastVecSub(delta, g_hero.motion.pos, moby->position);
-            matrix_mul_vec3(delta, delta, moby->matrix);
+            matrix_mul_vec3(delta, delta, moby->rot_rows);
             if (math_fabs(delta[0]) < 0.55f && math_fabs(delta[1]) < 0.55f &&
                 delta[2] < 0.0f && delta[2] > -(g_hero.capsule_top + g_hero.capsule_radius) &&
                 (moby->state == 1 || moby->state == 5)) {
-                DestroyCrate(moby, moby->oClass == MOBY_CLASS_EXPLOSIVE_CRATE, 0);
+                DestroyCrate(moby, moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE, 0);
                 crate_drop_loot(moby);
             }
 
@@ -142,7 +118,7 @@ void UpdateCrateStackMotion(Moby *moby)
                     float target;
 
                     vars->velocity[3] -= 0.0027777778f;
-                    target = vars->below->vars->lift + 1.0f;
+                    target = ((CrateVars *)vars->below->pvars)->lift + 1.0f;
                     if (ApproachValue(&vars->lift, target,
                                       math_fabs(vars->velocity[3])) == 0.0f)
                         vars->velocity[3] = 0.0f;
@@ -150,19 +126,19 @@ void UpdateCrateStackMotion(Moby *moby)
                 qcopy(attachPosition, vars->attachOffset);
                 attachPosition[2] += vars->lift;
                 if (moby != 0)
-                    moby->f36 = 0x7F80;
+                    moby->occlusion = 0x7F80;
                 qcopy(previousPosition, moby->position);
-                qcopy(previousRotation, moby->rotation);
+                qcopy(previousRotation, moby->rot);
                 coll_apply_push_to_object(moby, vars->attachment, attachPosition, vars->attachRotation,
-                              moby->position, moby->rotation);
-                if (moby_get_private_value_2(vars->attachment)->flags & 4) {
+                              moby->position, moby->rot);
+                if (moby_get_ride(vars->attachment)->flags & 4) {
                     qcopy(vars->attachOffset, attachPosition);
                     vars->attachOffset[2] -= vars->lift;
                 }
                 FastVecSub(movement, moby->position, previousPosition);
                 movement[3] = vars->velocity[3];
                 qcopy(vars->velocity, movement);
-                mat_combine_and_store(vars->f50, vars->velocity, previousRotation, moby->rotation);
+                moby_ride_from_poses(vars->f50, vars->velocity, previousRotation, moby->rot);
             } else {
                 /* Fall until the line down from the crate hits the ground, or onto the crate
                  * below. */
@@ -184,14 +160,14 @@ void UpdateCrateStackMotion(Moby *moby)
                     /* A fast landing sets off a Explosive Crate (class 0x1F9) in state 1: this one, or the
                      * one below. */
                     if ((vars->flags & 0x20) && FastVecLength(vars->velocity) > 0.008333334f) {
-                        if (moby->oClass == MOBY_CLASS_EXPLOSIVE_CRATE && moby->state == 1) {
-                            moby->fBC = 0;
+                        if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE && moby->state == 1) {
+                            moby->command = 0;
                             moby->state = 5;
                         } else {
                             below = vars->below;
-                            if (below != 0 && below->oClass == MOBY_CLASS_EXPLOSIVE_CRATE && below->state == 1) {
+                            if (below != 0 && below->oclass == MOBY_CLASS_EXPLOSIVE_CRATE && below->state == 1) {
                                 below->state = 5;
-                                vars->below->fBC = 0;
+                                vars->below->command = 0;
                             }
                         }
                     }

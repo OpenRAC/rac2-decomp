@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/moby.h"
 
 
 /* The record the level allocates: the first quadword copy lands at +0x10, the
@@ -27,7 +28,6 @@ typedef struct NODE {
 
 extern NODE *CreateMoby(int);
 
-extern void moby_set_state(NODE *, unsigned char, int);
 
 /* Allocates the record, copies the two sixteen-byte blocks into it (the first at
    +0x10, the second in the sub-object its +0x68 field points to), fills its

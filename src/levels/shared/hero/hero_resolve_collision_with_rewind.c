@@ -12,7 +12,7 @@ extern int func_L00_002B55F0_1(int);
 /* Keeps trying to fix the hero collision, stepping the hero back along its recent positions each time, up to 16 tries. */
 void hero_resolve_collision_with_rewind(void)
 {
-    Vec4f *historyTable = ((Vec4f *)&g_hero.motion);
+    Vec4f *historyTable = ((Vec4f *)g_hero.motion.pos);
     Vec4f *ring = historyTable + 465;
     int i;
 

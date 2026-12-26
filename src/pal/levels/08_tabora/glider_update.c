@@ -1,18 +1,16 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/ui.h"
+#include "game/save.h"
+#include "vector_math.h"
+
 #include "pvars/glider.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern void DeleteMoby(void *);
 extern u8 g_hero_position_vec[];
-extern f32 fast_vec_dist(void *, void *);
-extern f32 IntToFloat(int);
-extern f32 math_fabs(f32);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastAddRotations(float, float);
 typedef struct {
     f32 unk_0;
     f32 unk_4;
@@ -28,28 +26,14 @@ extern f32 func_2FA3C8(f32);
 extern f32 func_2FA3E0(f32);
 extern f32 g_ground_height_result;
 extern f32 coll_find_ground_height(Quad *, f32, f32, f32, f32);
-extern float math_fabs(float);
-extern void moby_set_state(void *, s32, s32);
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_request_l08_queue[];
 extern s32 g_cutscene_l08_active_flag[] __attribute__((sda));
 extern s32 g_glider_flag_table[] __attribute__((sda));
 extern u8 *g_collision_box_table[] __attribute__((sda));
-extern s32 IsPointInCuboid(void *, s32);
-extern s32 req_push_queue(void *, s32);
-extern s32 req_launch_queued(void *);
 extern void part_spawn_sparkles_and_glow_rings_pal(u8 *);
-extern s32 game_is_either_mode_two(void);
 extern void hero_reset_position_and_direction_pal(u8 *, u8 *, s32, s32);
-extern void help_unlock_entry(s32);
 extern void value_set_entry_by_index_pal(s32, s32);
-extern int MemcardSave(s32, s32);
-extern float FastCos(float);
-extern float FastSin(float);
-extern f32 math_random_angle(void);
-extern s32 math_random_int_range(s32, s32);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
 
 /* Updates the Glider moby (class 3675): it rises into place, turns slowly, and when the hero is near it plays a sound and removes itself (PAL version). */
 void glider_update_pal(Moby *self) {
@@ -68,7 +52,7 @@ void glider_update_pal(Moby *self) {
         break;
     case 1:
         self->rot[2] = FastAddRotations(self->rot[2], 0.094247796f);
-        if (IsPointInCuboid(&g_hero.motion, state->cuboid_index) != 0) {
+        if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0) {
             if (req_push_queue(g_request_l08_queue, 0x5B) != 0) {
                 req_launch_queued(g_request_l08_queue);
                 self->state = 2;

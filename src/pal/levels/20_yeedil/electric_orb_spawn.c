@@ -1,14 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "pvars/electric_orb.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void set_identity_rotation_rows(void *);
-extern void vec_scale_to_length(void *, const void *, float);
-extern void FastVecAdd(void *, const void *, const void *);
-extern void FastVecSub(void *, const void *, const void *);
-extern void FastVecCross(void *, const void *, const void *);
 extern unsigned int g_electric_orb_state_color[] __attribute__((sda));
 extern float g_electric_basis_length __attribute__((sda));
 extern int g_orb_trail_counts[] __attribute__((sda));

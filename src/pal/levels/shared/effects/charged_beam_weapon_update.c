@@ -1,13 +1,18 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/audio.h"
+
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
 extern u8 g_charged_beam_weapon_index[];
-extern PadState g_pad_state;
 typedef struct { int mode; char pad[0x18]; float time; } Ctrl0F30;
 extern Ctrl0F30 g_charged_beam_state __attribute__((sda));
 extern int g_charged_beam_init_flag __attribute__((sda));
@@ -28,23 +33,11 @@ typedef struct {
 } BeamOscillator;
 extern BeamOscillator g_beam_oscillator_table[4];
 typedef struct { char prefix[0x54]; float rate; char tail[0x88]; } WeaponEntry;
-extern WeaponRow g_weapon_l00_table[];
-extern int fast_dec_word_timer(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void AttachManipulator(u8 *, u32, u8 *);
-extern int AcquireEntitySlot(void *, int, void *);
-extern char *level_get_slot_body(int, int);
 extern float math_random_signed_float_range(float, float), math_random_float_range(float, float);
-extern void vec_clear_128(VecQuad *);
 extern s32 hero_l00_set_move_state_pal(int, int);
-extern int get_ammo(int);
 extern void hud_add_moby_marker(void *, unsigned int, int, int, int, int, float, float, float);
-extern int fast_dec_float_timer(void *);
 extern int effect_is_count_two(void);
-extern int weapon_spend_ammo(int, int);
-extern int PlayMobySound(int, int, char *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void vec_compute_object_to_target(char *, char *, char *, float);
 extern void *effect_spawn_moby_pal(char *, char *, char *, char *);
 extern void weapon_draw_beam_network_pal(void *);
 extern void ref_L00_003A0F30_00(void (*)(void *), void *);

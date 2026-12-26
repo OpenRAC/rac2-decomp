@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 typedef struct Scene {
     u8 pad00[0x30];
@@ -19,10 +20,6 @@ extern u8 g_scene_target_data[];
 extern u8 g_scene_marker_dest[];
 extern u8 g_scene_marker_data[64] __attribute__((sda));
 extern u8 g_view_origin_vec[];
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32);
 
 /* In the level 10 story scenes, finds the scene object and moves four marker points to
    sit around it. The scene ends when its frame runs out. */

@@ -1,16 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/animation.h"
 
-extern int FloatToInt(float);
 extern void moby_store_ground_height(void *);
-extern void DeleteMoby(void *);
 extern float coll_point_depth_in_volumes(void *, int, int, int, int);
-extern float path_l01_compute_segment_lengths(void *);
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
 extern int func_001163B0(void);
-extern void FastVecAdd(void *, void *, void *);
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
 

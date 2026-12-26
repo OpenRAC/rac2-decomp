@@ -2,12 +2,11 @@
 #include "pvars/path_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 extern void pushable_moby_update(void *, void *, int, float, float, float);
-extern float IntToFloat(int);
 extern int PulseColor(int, int, float);
-extern void FastVecSub(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 extern int g_current_map_index;
 extern unsigned short g_path_platform_id NOT_SDA;
 extern int g_oozla_intro_stage __attribute__((sda));
@@ -39,5 +38,5 @@ void path_platform_update(Moby *moby) {
     moby->glow_color = PulseColor(g_platform_pulse_color_a, g_platform_pulse_color_b, angle);
     }
     FastVecSub(delta, moby->position, pos);
-    mat_combine_and_store(&vars->ride, delta, rot, moby->rot);
+    moby_ride_from_poses(&vars->ride, delta, rot, moby->rot);
 }

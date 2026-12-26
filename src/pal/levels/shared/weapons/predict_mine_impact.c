@@ -1,35 +1,26 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/render.h"
 /* func_PAL_L00_003B1D70, the PAL copy of func_L00_003AE550: the same C, where 120 becomes 100;
    0.0027222224f becomes 0.00392f. */
-#include "include_asm.h"
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
 
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-
 typedef float ArcVector[4] __attribute__((aligned(16)));
 extern int g_game_l00_mode MACRO_ADDR;
 extern CollisionHit g_collision_result;
 extern float g_camera_l00_position[];
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern char *moby_get_private_value_2(void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern int GetCollHitMaterial(void);
-extern int fast_dec_word_timer(int *);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void gfx_draw_spinning_quad_pair(void *);
-extern void FastVecScale(void *, void *, float);
 
 /* Steps a thrown object's arc until it lands and records the impact point;
    RAC1's predict_mine_impact (overlays/shared/bolts_and_wrench.c) is the same routine. */
-int PredictMineImpact_pal(char *motion, char *object, int mode)
+int PredictMineImpact_pal(char *motion, Moby *object, int mode)
 {
     ArcVector position;
     ArcVector velocity;
@@ -40,25 +31,25 @@ int PredictMineImpact_pal(char *motion, char *object, int mode)
     int i;
     char *vars;
 
-    if (((Hero *)hero)->state.current == 0x6F)
+    if (((Hero *)hero)->state.current == HERO_STATE_STAND_STILL)
         return 0;
     if (g_game_l00_mode != 0)
         return 0;
-    qcopy(previous, object + 0x10);
-    if (*(unsigned char *)(object + 0x20) == 1) {
+    qcopy(previous, object->position);
+    if (object->state == 1) {
         position[0] = FastCos(FastAddRotations(-0.36196801f, fast_arc_tan(((Hero *)hero)->facing[0], ((Hero *)hero)->facing[1]))) * 0.859039f;
         position[1] = FastSin(FastAddRotations(-0.36196801f, fast_arc_tan(((Hero *)hero)->facing[0], ((Hero *)hero)->facing[1]))) * 0.859039f;
         *(int *)&position[2] = 0;
         FastVecAdd(position, position, ((Hero *)hero)->motion.pos);
         position[2] = position[2] + 0.49082f;
         qcopy(velocity, motion);
-        if (((Hero *)hero)->ground_moby != 0 && moby_get_private_value_2(((Hero *)hero)->ground_moby) != 0 && mode != 0) {
+        if (((Hero *)hero)->ground_moby != 0 && moby_get_ride(((Hero *)hero)->ground_moby) != 0 && mode != 0) {
             FastVecAdd(velocity, velocity, ((Hero *)hero)->motion.displacement);
         }
         timer = 100;
     } else {
         vars = *(char **)(*(char **)(motion + 0x30) + 0x68);
-        qcopy(position, object + 0x10);
+        qcopy(position, object->position);
         qcopy(velocity, motion);
         {
             short frames = *(short *)(motion + 0x34);
@@ -101,10 +92,10 @@ int PredictMineImpact_pal(char *motion, char *object, int mode)
         if (mode == 0) {
             if ((char *)g_collision_result.moby == 0)
                 return 0;
-            if (moby_get_private_value_2((char *)g_collision_result.moby) == 0)
+            if (moby_get_ride((char *)g_collision_result.moby) == 0)
                 return 0;
         }
-        if (mode != 2 || (char *)g_collision_result.moby == 0 || moby_get_private_value_2((char *)g_collision_result.moby) == 0) {
+        if (mode != 2 || (char *)g_collision_result.moby == 0 || moby_get_ride((char *)g_collision_result.moby) == 0) {
             gfx_add_draw_callback_first(gfx_draw_spinning_quad_pair, object);
         }
         {

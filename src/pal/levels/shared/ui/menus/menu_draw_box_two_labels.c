@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/text.h"
+#include "game/render.h"
 
 /* func_PAL_L04_0041B5C0 (PAL, levels 4 and 11): the PAL copy of v2.00's func_US2_L04_00418348
    (src/us2/levels/shared/vehicles/race_draw_title_box.c), with PAL's text id for the label. It draws a framed
@@ -10,12 +12,7 @@
 extern float g_race_hud_layout_scale MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR;
 extern int g_box_margin SDATA(D_001B0ACC);
-extern void gfx_draw_rounded_box(int top, int bottom, int left, int right, int alpha, int color);
 extern void hud_draw_box_frame_pal(int alpha, int color, float top, float bottom, float left, float right);
-extern void FontSetWindow(void *, int, int, int, int, int, int, int, int);
-extern char *GetLocalizedString(int);
-extern void text_draw_window_medium(void *, unsigned long long, char *, int);
-extern int text_draw_centered_medium(int, int, unsigned long long, char *, int);
 extern int text_measure_width_second_set(char *, int);
 
 typedef struct {

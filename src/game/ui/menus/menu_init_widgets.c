@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/particles.h"
+#include "game/text.h"
+#include "game/hero.h"
 
 
 extern char *func_L00_0042BAD0_3(u8 *);
@@ -14,10 +17,8 @@ extern unsigned long func_L00_004380E0_1(u8 *);
 
 extern int item_list_fill(u8 *owner, const u8 *table);
 
-extern int item_list_get_selected(unsigned char *owner);
 
 extern void item_list_reset(unsigned char *owner);
-
 
 
 /* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
@@ -33,19 +34,14 @@ u8 *item_list_screen_construct(UiItemListScreen *menu) {
     return menu;
 }
 
-extern void *pool_alloc_cell(void *);
 extern int *ui_use_cell(int, int);
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[], g_menu_widget_desc_third[], g_menu_hud_label_desc[], g_circle_menu_icon_data[], g_menu_small_icon_desc[];
 /* sda in this -G0 unit gives the one-instruction (macro) load of D_001A8CFC that retail has; a plain
    declaration splits it into lui/lw with two registers and shifts the register allocation */
 extern UiState *g_ui[] __attribute__((sda));
-extern void sprite_init(void *, void *, void *);
 extern void label_init(void *, void *, void *);
-extern void icon_init(void *, void *, void *);
 extern int *widget_get_colors(void *);
-extern void sprite_set_image(void *, void *, int);
 extern void label_set_text(void *, void *);
-extern char *GetLocalizedString(int);
 extern void widget_set_scale(void *, float, float, float, float);
 extern void item_list_init(void *, void *);
 extern void item_list_set_spacing(void *, float, float);
@@ -130,7 +126,6 @@ void item_list_screen_set_title_mode(u8 *menu, u32 mode) {
     if (mode < 4) ((UiItemListScreen *)menu)->title_mode = mode;
     ((UiItemListScreen *)menu)->unk_1A0 = 0;
 }
-
 
 
 /* func_00343638 is matched in 00343200-g8.c (-G8 small data). */

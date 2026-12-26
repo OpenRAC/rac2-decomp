@@ -1,18 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-
+#include "vector_math.h"
 
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 /* Known 36-byte query fields; alignment supplies the measured 48-byte slot. */
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecScale(void *, void *, float);
 extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 /* The radius is loaded after the first pointer: it sits second in the parameter list. */
 extern int coll_process_hit(void *, float, int, char *, void *);
 

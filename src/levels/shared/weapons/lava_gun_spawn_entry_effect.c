@@ -2,6 +2,7 @@
 #include "structs/camera.h"
 #include "pvars/damosel_lava_gun.h"
 #include "structs/moby.h"
+#include "game/math.h"
 
 typedef struct { int a, b; } PAIR8;
 
@@ -115,8 +116,6 @@ extern float g_camera_default_aim_c __attribute__((sda)), g_camera_default_aim_a
 extern float g_camera_default_aim_b __attribute__((sda));
 extern int g_camera_default_tracker_word __attribute__((section(".sdata")));
 extern float g_camera_default_plane_param __attribute__((sda));
-extern float math_step_spring_damper_clamped(float *, float, float, float, float, float);
-extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 
 /* Starts a small effect at an entry of the ring. It alternates between two choices each time it is called. */
 void lava_gun_spawn_entry_effect(Moby *object, void *entry)

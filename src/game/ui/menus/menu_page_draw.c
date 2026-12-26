@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/menu.h"
+#include "game/gameplay.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -14,7 +15,6 @@
  */
 extern void SetupGifPaging(long);
 
-extern void DoGifPaging(void);
 
 extern void resident_controls_screen_draw(void);
 

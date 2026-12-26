@@ -2,10 +2,8 @@
 #include "pvars/bouncing_debris2.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void moby_init_child_from_parent(void *,void *);
-extern float math_random_float_range(float,float);
-extern void vec_random_direction(float *,float,float);
-extern int math_random_int_range(int,int);
+#include "vector_math.h"
+#include "game/moby.h"
 extern float g_debris_l16_scale_min __attribute__((sda));
 extern float g_debris_l16_scale_max __attribute__((nosda));
 extern float g_debris_l16_angle_min __attribute__((sda));

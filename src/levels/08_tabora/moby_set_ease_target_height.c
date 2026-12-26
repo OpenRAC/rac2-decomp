@@ -2,6 +2,8 @@
 #include "pvars/crawler.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 extern void func_2F9E60(void *, void *, f32);
 
@@ -11,7 +13,6 @@ extern f32 func_2F9FD0(void *, void *);
 
 extern int *g_path_list_table[];
 
-extern float vec_distance_xy(void *, void *);
 
 extern float coll_box_max_depth_all(VecQuad *, int, float);
 
@@ -27,7 +28,6 @@ extern char *g_collision_face_table __attribute__((sda));
 
 extern char *g_collision_edge_table __attribute__((sda));
 
-extern void render_water_grids(void *, int);
 
 extern void water_start_ripple_patch(void *, int);
 

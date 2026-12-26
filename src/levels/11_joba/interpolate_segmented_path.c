@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vector_math.h"
 
 extern char g_effect_path_origins_a[] __attribute__((sda));
 extern char g_effect_path_origins_b[] __attribute__((sda));
@@ -51,7 +52,6 @@ extern char g_effect_path_total_j[] __attribute__((sda));
 extern char g_path_l11_segment_velocities[];
 extern char g_path_l11_segment_velocities_2[];
 extern void func_00282D30_2(char *, char *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 extern char *g_path_l11_table[];
 extern char g_str_curve_stub_a[], g_str_curve_stub_b[], g_str_curve_stub_c[];

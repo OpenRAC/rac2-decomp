@@ -1,4 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
 /* func_L23_003C16D8 (644 bytes): transforms the mode-dependent vectors through three-row
  * rotation matrices. Its own unit for -G8 (the $gp stamp) and -frac2-zero-ti-por (the por
  * zero of the second branch's vector).
@@ -8,7 +11,6 @@
  * that helper; with it the matrix address is not kept in a callee-saved register across
  * func_0031B1A8. func_002AAA00 is float (out, f12, f13, f14, f15, in, int).
  */
-#include "common.h"
 #include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -16,19 +18,10 @@
 
 extern int g_child_orientation_timer __attribute__((sda));
 
-extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
-extern void moby_transform_joint_point(void *, int, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float vec_get_heading_angle(void *, void *, int);
 extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 extern void func_002A05A8(void *);
 extern void func_002A0F48(void *);
-extern void FastVecScale(void *, void *, float);
-extern void mat_align_to_dir(void *, void *, void *);
 extern int FastDecTimer(short *);
-extern void FastVecSub(void *, void *, void *);
 
 /* Turns the helper object to face the right way each frame, twisting it by a timed amount. */
 void child_update_orientation(Moby *moby) {

@@ -1,6 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 /* Moves an object using its controller; vector fields cover complete quadwords.
  * The two volatile reads at controller +0x90 reproduce distinct retail accesses.
@@ -9,26 +12,10 @@
  */
 
 
-
 extern float g_controller_velocity_limit __attribute__((sda));
 
 /* The float argument is the second declared parameter: that order fixes the instruction order of the call setup. */
 extern float math_approach_target_with_direction_mode(void *, float, void *, int, float, float, float);
-extern float FastDiffRots(float, float);
-extern void vec_clear_128(void *);
-extern float vec_distance_xy(void *, void *);
-extern float square_root(float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern void vec_clamp_length(void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float vec_length_xy(void *);
-extern void math_approach_target_with_braking(void *, float, float, float, float);
 
 /* Works out the speed of an object from its controller: it speeds up toward the target or slows down, and rises or falls with gravity. */
 void moby_update_controller_velocity(Moby *self, MoveController *ctl, void *target, float x)

@@ -149,11 +149,11 @@ s32 g_special_items_bought_flags DATA_SECTION(D_001A7A20) = 0;
 
 u8 g_bolt_multiplier DATA_SECTION(D_001A7A32) = 0;
 
-u8 g_unlocked_item_flags DATA_SECTION(D_001A7A40) = 0;
+u8 D_001A7A40 DATA_SECTION(D_001A7A40) = 0;
 
-u8 g_cheat_flags DATA_SECTION(D_001A7A44) = 0;
+u8 D_001A7A44 DATA_SECTION(D_001A7A44) = 0;
 
-u8 g_smooth_value_flag DATA_SECTION(D_001A7A47) = 0;
+u8 D_001A7A47 DATA_SECTION(D_001A7A47) = 0;
 
 u8 g_cheat_unlocked_flags[16] DATA_SECTION(D_001A7A50) = {0};
 

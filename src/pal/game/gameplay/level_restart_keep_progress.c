@@ -4,6 +4,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/save.h"
 
 typedef union WeaponRecord {
     VecQuad data[14];
@@ -35,11 +39,9 @@ extern int D_001A7AF0_gp SDATA(D_001A7AF0);
 extern unsigned char g_subtitle_history[];
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern int g_help_entry_state[];
-extern WeaponRow g_weapon_table[];
-extern u8 g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
-extern unsigned char g_unlocked_item_flags[] MACRO_ADDR;
+extern unsigned char g_cheats[] MACRO_ADDR;
 extern unsigned char g_movie_seen_flags[] MACRO_ADDR;
 extern unsigned char g_movie_channel_flags[] MACRO_ADDR;
 extern unsigned char g_level_progress_flags[];
@@ -47,13 +49,7 @@ extern unsigned char g_game_flag_table[];
 extern int g_weapon_menu_slots[] MACRO_ADDR;
 extern unsigned char g_subtitles_option[] MACRO_ADDR;
 extern unsigned char g_status_flag_b MACRO_ADDR;
-extern MemoryCardState g_memcard_state;
 extern char g_save_packet_scratch[];
-extern void mem_copy_aligned(void *, void *, int);
-extern void FastMemSet(void *, int, int);
-extern void save_load_game_data_reset_menu(void);
-extern int menu_seek_chain_entry(int, int);
-extern int help_copy_record_at_depth(WeaponRecord *, int, int);
 extern void save_build_packet(char *);
 
 /* Resets the game for a fresh run but keeps the collected items, weapon records and unlocks. Then it can start saving into a slot. */
@@ -76,7 +72,7 @@ void level_restart_keep_progress_pal(int selected)
     PlayerProgressState *gameState;
     unsigned char *card, *block, *slots;
     int *words;
-    unsigned char *state;
+    MemoryCardState *state;
     Hero *hud;
     card = g_subtitle_history;
     g_player_bolts.keep_progress_restart_count++;
@@ -93,7 +89,7 @@ void level_restart_keep_progress_pal(int selected)
         saved.slots[j] = g_item_slot_to_record[j];
     }
     for (i = 0; i < 32; i++) saved32[i] = g_item_enabled_flags[i];
-    for (i = 0; i < 12; i++) saved12[i] = g_unlocked_item_flags[i];
+    for (i = 0; i < 12; i++) saved12[i] = g_cheats[i];
     saved.flags[51] = 0;
     saved.flags[36] = 0;
     saved.flags[20] = 0;
@@ -142,7 +138,7 @@ void level_restart_keep_progress_pal(int selected)
         g_item_ammo_counts[k] = g_weapon_table[g_item_slot_to_record[k]].max_ammo;
     }
     for (i = 0; i < 32; i++) g_item_enabled_flags[i] = saved32[i];
-    for (i = 0; i < 12; i++) g_unlocked_item_flags[i] = saved12[i];
+    for (i = 0; i < 12; i++) g_cheats[i] = saved12[i];
     g_subtitles_option[1] = 0;
     g_subtitles_option[0] = 0;
     menu_seek_chain_entry(10, 3);
@@ -163,14 +159,14 @@ void level_restart_keep_progress_pal(int selected)
     D_001A7AF0_gp = resident;
     if (selected >= 0) {
         state = &g_memcard_state;
-        ((MemoryCardState *)state)->card[0].save_index = selected;
-        *(int *)(state + selected * 28 + 0x30) = 0;
+        state->card[0].save_index = selected;
+        *(int *)((u8 *)state + selected * 28 + 0x30) = 0;
         save_build_packet(g_save_packet_scratch);
-        ((MemoryCardState *)state)->buf = g_save_packet_scratch;
-        ((MemoryCardState *)state)->chosen_card = 0;
-        if (((MemoryCardState *)state)->job < 0) {
-            ((MemoryCardState *)state)->job_card = 0;
-            ((MemoryCardState *)state)->job = CARD_JOB_SAVE;
+        state->buf = g_save_packet_scratch;
+        state->chosen_card = 0;
+        if (state->job < 0) {
+            state->job_card = 0;
+            state->job = CARD_JOB_SAVE;
         }
     }
 }

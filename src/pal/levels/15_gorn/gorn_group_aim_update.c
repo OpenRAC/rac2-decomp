@@ -1,32 +1,16 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/gorn_group.h"
 #include "structs/moby.h"
-extern float FastSin(float);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern void DeleteMoby(void *);
-extern void euler_rotation_basis(void *, void *);
-extern f32 math_random_float_range(f32 a, f32 b);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
 extern int g_gorn_group_count[] __attribute__((sda));
 extern unsigned short **g_gorn_group_paths[] __attribute__((sda));
 extern unsigned char *g_gorn_group_record_base[] __attribute__((sda));
 extern unsigned char *g_gorn_aim_record_base[] __attribute__((sda));
 extern short g_gorn_group_class_table[];
-extern float vec_distance_xy(void *, void *);
-extern float math_random_angle(void);
-extern float FastSin(float);
-extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
-extern void BuildObjectAttachmentTransforms(void *, void *, int, int, int, int, int, int);
 extern void level_set_record_payload_by_key(void *, int, int, void *);
-extern void moby_update_attached_transforms(void *, void *);
-extern void DeleteMoby(void *);
-extern void euler_rotation_basis(void *, void *);
 
 /* State 0 looks for the group of the level's id lists that holds the 64-byte record closest to
    the object (first walk, distances below 9999.0; the group index goes to the state's first word
@@ -81,7 +65,7 @@ void gorn_group_aim_update_pal(Moby *moby)
         state->wobble_width = math_random_float_range(30.0f, 37.0f);
         state->angle = math_random_angle();
         state->wobble = FastSin(state->angle) * state->amplitude;
-        math_update_wrapped_angle_offset(moby, &state->angle, &state->wobble, state->amplitude,
+        moby_bob(moby, &state->angle, &state->wobble, state->amplitude,
                       state->wobble_width * 0.0003490659f, -1.0f);
         moby->update_dist = 0xFF;
         BuildObjectAttachmentTransforms(moby, state->record, 20, state->moby_group, state->best_group,
@@ -113,7 +97,7 @@ void gorn_group_aim_update_pal(Moby *moby)
         moby->state = 1;
         break;
     case 1:
-        math_update_wrapped_angle_offset(moby, &state->angle, &state->wobble, state->amplitude,
+        moby_bob(moby, &state->angle, &state->wobble, state->amplitude,
                       state->wobble_width * 0.0003490659f, -1.0f);
         state->spin = FastAddRotations(state->spin, state->spin_speed);
         state->spin_2 = FastAddRotations(state->spin_2, state->turn_b);

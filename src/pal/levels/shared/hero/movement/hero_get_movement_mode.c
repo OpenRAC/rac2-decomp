@@ -1,6 +1,5 @@
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
 
 typedef struct {
     u8 field00[0x218]; signed short field218; u8 field21A[0x12e];

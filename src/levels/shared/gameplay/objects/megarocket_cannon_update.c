@@ -1,36 +1,22 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/particles.h"
+#include "game/text.h"
 
-
-typedef struct Moby Moby;
-struct Moby {
-    u8 pad00[0x10];
-    Vec4 position;
-    u8 state;
-    u8 pad21[3];
-    struct { u8 pad00[0x46]; s16 kind; } *model;
-    u8 pad28[9];
-    u8 alive;
-    s16 health;
-    u8 pad34[0xE];
-    u8 animation;
-    u8 nextAnimation;
-    u8 pad44[0x1C];
-    u8 flags;
-    u8 pad61[7];
-    void *vars;
-    u8 pad6C[0x3E];
-    s16 objectClass;
-    u8 padAC[0x14];
-    Vec4 right;
-    Vec4 forward;
-    Vec4 up;
-};
 
 typedef struct {
     Moby *target;
@@ -54,11 +40,8 @@ typedef struct {
 typedef struct { u8 pad00[0x54]; float rate; u8 pad58[0x88]; } WeaponEntry;
 typedef struct { int unknown00[6]; Moby *hit; } CollisionResult;
 
-extern u8 g_item_slot_to_record[];
-extern PadState g_pad_state;
 extern int g_item_ammo_counts[];
 extern u16 g_subtitle_history[];
-extern SoundVoices g_sound_state;
 extern int g_game_l00_mode MACRO_ADDR;
 extern Vec4 g_megarocket_nozzle_offset __attribute__((sda));
 extern float g_camera_l00_position[];
@@ -67,38 +50,13 @@ extern CollisionResult g_collision_result;
 extern WeaponRow g_weapon_table_2[];
 extern u8 g_megarocket_rumble_waves[];
 
-extern s32 hero_l00_set_move_state(int, int);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern int fast_dec_float_timer(void *);
-extern void anim_start_blended_with_flags(void *, int, int, int, int);
-extern int get_ammo(int);
 extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
-extern Moby *moby_get_or_find_target(void *, void *, float, float, float, float, float, int);
-extern float *moby_get_private_value_0(Moby *);
-extern int moby_is_in_special_class_range(Moby *);
-extern float fast_vec_dist(void *, void *);
-extern float math_fabs(float);
-extern int fast_dec_word_timer(int *);
-extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int);
 extern void ref_L00_0040F6A0_00(void (*)(Moby *), Moby *);
 extern void charge_draw_glow_sprites(Moby *);
-extern float math_random_angle(void);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern void *part_spawn_cloud(void *, void *, int, int, unsigned int, int, float, float, float, float, float);
 extern int weapon_get_charge_grade(Moby *);
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern void SpawnOrientedParticleBursts(Moby *, int);
 extern void charge_shot_start_effect(Moby *, Vec4 *, int);
-extern void start_equipped_item_animation(void);
-extern int actuator_play_waves(void *);
-extern int subtitle_request_voice_line(int, int);
-extern void actuator_end_looping_waves(int);
 extern void sequenced_child_spawn(Moby *, Vec4 *);
 extern void light_flash_update(Moby *, Vec4 *);
 
@@ -107,7 +65,7 @@ extern void light_flash_update(Moby *, Vec4 *);
 /* Per-frame update for the Megarocket Cannon (moby class 4100, Megarocket Cannon). It picks a target, builds up charge while the button is held, and fires when it is let go. */
 void megarocket_cannon_update(Moby *moby)
 {
-    BlasterVars *vars = moby->vars;
+    BlasterVars *vars = moby->pvars;
     Vec4 nozzle, direction, origin, aim, work, spark;
     int ready, released, charged;
     float spread;
@@ -130,12 +88,12 @@ void megarocket_cannon_update(Moby *moby)
     }
     if (g_hero.state.current == HERO_STATE_LOOK)
         hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
-    matrix_mul_vec3(&nozzle, &g_megarocket_nozzle_offset, &moby->right);
-    FastVecAdd(&nozzle, &nozzle, &moby->position);
+    matrix_mul_vec3(&nozzle, &g_megarocket_nozzle_offset, moby->rot_rows);
+    FastVecAdd(&nozzle, &nozzle, moby->position);
     if (g_hero.lock_target != 0)
         *(s32 *)&g_hero.aim_target = (s32)g_hero.lock_target;
 
-    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON && (*(u16 *)(((char *)g_hero.moby) + 0x34) & 1)) {
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags & 1)) {
         unsigned int color;
         if (vars->aiming == 0) {
             vars->target = 0;
@@ -149,28 +107,28 @@ void megarocket_cannon_update(Moby *moby)
             color = 0x600FFF0F;
         hud_add_moby_marker(moby, 1.25f, color, 0, 0x27, 0.0f, -1, 90.0f, 4);
         qcopy(&direction, g_hero.facing);
-        FastVecScale(&origin, &g_hero.moby->up, 0.75f);
+        FastVecScale(&origin, &g_hero.moby->rot_rows[2], 0.75f);
         FastVecAdd(&origin, g_hero.motion.pos, &origin);
     } else {
         vars->aiming = 0;
         spread = 0.349065899848938f;
         if (g_hero.item_near_wall != 0) {
-            FastVecScale(&direction, &moby->forward, -1.0f);
+            FastVecScale(&direction, &moby->rot_rows[1], -1.0f);
             } else {
             qcopy(&direction, g_hero.facing);
             }
-        FastVecScale(&origin, &g_hero.moby->up, 0.75f);
+        FastVecScale(&origin, &g_hero.moby->rot_rows[2], 0.75f);
         FastVecAdd(&origin, g_hero.motion.pos, &origin);
     }
     fast_dec_float_timer(&vars->cooldown);
-    if (moby->animation == moby->nextAnimation && (moby->flags & 2))
+    if (moby->seq == moby->next_seq && (moby->anim_flags & 2))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     candidate = moby_get_or_find_target(&origin, &direction, spread, spread, 75.0f, spread, spread, 1);
 
     if (vars->target != 0) {
-        float *hp = moby_get_private_value_0(vars->target);
+        float *hp = moby_get_target_info(vars->target);
         if (vars->target == 0 || vars->target->state == 0xFE || vars->target->state == 0xFD ||
-            (hp != 0 && *hp <= 0.0f) || vars->target->alive == 0 || g_hero.item_near_wall != 0) {
+            (hp != 0 && *hp <= 0.0f) || vars->target->in_view == 0 || g_hero.item_near_wall != 0) {
             vars->target = 0;
             vars->candidateTimer = 5;
         } else if (candidate != vars->target) {
@@ -181,9 +139,9 @@ void megarocket_cannon_update(Moby *moby)
         } else {
             float distance;
             vars->lockTimer = 5;
-            distance = fast_vec_dist(g_camera_l00_position, &candidate->position) * 0.006666667f;
-            FastVecScale(&aim, &candidate->up, vars->lockHeight);
-            FastVecAdd(&aim, &candidate->position, &aim);
+            distance = fast_vec_dist(g_camera_l00_position, candidate->position) * 0.006666667f;
+            FastVecScale(&aim, &candidate->rot_rows[2], vars->lockHeight);
+            FastVecAdd(&aim, candidate->position, &aim);
             hud_add_moby_marker(moby, math_fabs(0.9f - distance * 0.65f), 0xFF0FFF0F, &aim, 0x26, 0.0f, -1, 90.0f, 4);
             g_hero.aim_target = (char *)candidate;
         }
@@ -192,7 +150,7 @@ void megarocket_cannon_update(Moby *moby)
             float *health;
             vars->target = candidate;
             vars->lockTimer = 5;
-            health = moby_get_private_value_0(candidate);
+            health = moby_get_target_info(candidate);
             if (health == 0)
                 vars->lockHeight = 0.1f;
             else
@@ -227,7 +185,7 @@ void megarocket_cannon_update(Moby *moby)
         if (level * 22 < vars->charge) {
             float size;
             int life;
-            math_apply_axis_rotation_to_quat(&work, &moby->up, &moby->forward, math_random_angle());
+            math_apply_axis_rotation_to_quat(&work, &moby->rot_rows[2], &moby->rot_rows[1], math_random_angle());
             FastVecScale(&work, &work, math_random_float_range(1.5f, 2.0f) * 0.016666668f);
             life = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
             size = math_random_float_range(0.45f, 0.75f) * 210000.0f;
@@ -258,18 +216,18 @@ void megarocket_cannon_update(Moby *moby)
         if (get_ammo(-1)) {
             if (candidate == 0) {
                 int count, i;
-                FastVecScale(&work, &moby->forward, -1.0f);
-                FastVecAdd(&work, &work, &moby->position);
-                FastVecScale(&spark, &moby->right, 0.275f);
+                FastVecScale(&work, &moby->rot_rows[1], -1.0f);
+                FastVecAdd(&work, &work, moby->position);
+                FastVecScale(&spark, moby->rot_rows, 0.275f);
                 FastVecAdd(&work, &work, &spark);
                 count = coll_process_hit(1.0f, &work, 1, g_hero.moby, 0);
                 if (count != 0) {
                     for (i = 0; i < count; i++) {
                         Moby *hit = g_area_hit_targets[i];
-                        float *hp = moby_get_private_value_0(hit);
-                        if (hit->alive == 0)
+                        float *hp = moby_get_target_info(hit);
+                        if (hit->in_view == 0)
                             continue;
-                        if (hit->health <= 0)
+                        if (hit->draw_dist <= 0)
                             continue;
                         if (hit == 0)
                             continue;
@@ -277,15 +235,15 @@ void megarocket_cannon_update(Moby *moby)
                             continue;
                         if (hit->state == 0xFD)
                             continue;
-                        if (hit->objectClass == 0xC87 /* moby class 3207 */)
+                        if (hit->oclass == 0xC87 /* moby class 3207 */)
                             continue;
-                        if (hit->objectClass == 0xECC /* moby class 3788 */)
+                        if (hit->oclass == 0xECC /* moby class 3788 */)
                             continue;
                         if (hp == 0)
                             continue;
                         if (!(*hp > 0.0f) && !moby_is_in_special_class_range(hit))
                             continue;
-                        if (hit->model == 0 || hit->model->kind != 5) {
+                        if (hit->pclass == 0 || hit->pclass->type != 5) {
                             candidate = g_collision_result.hit;
                             vars->target = candidate;
                             break;

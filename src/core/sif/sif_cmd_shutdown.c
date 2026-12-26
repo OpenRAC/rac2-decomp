@@ -1,5 +1,4 @@
-#include "names.h"
-
+#include "common.h"
 
 /* func_0011D118: owner ABI/declaration review retained. */
 void sceSifExitCmd(void);

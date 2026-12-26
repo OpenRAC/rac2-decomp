@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/security_robot.h"
@@ -25,13 +27,6 @@ void security_robot_play_idle_pal(Moby *object)
 }
 
 extern int joba_group_has_three_live_objects(char *object);
-extern void FastVecSub(void *, void *, void *);
-extern float vec_get_heading_angle(char *object, float *src, char *third);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float fast_vec_dist(void *, void *);
-extern int math_random_int_below(int);
-extern void moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
 
 /* Picks the attack variant the actor plays against its target: the aim vector comes from the

@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw12Vars {
@@ -11,17 +14,6 @@ typedef struct GfxDraw12Vars {
     /* 0x34 */ f32 unk_34;
 } GfxDraw12Vars;
 
-extern float math_random_float_range(float,float);
-extern int FastTweenColor(int,int,float);
-extern float math_random_angle(void);
-extern void gfx_draw_billboard_quad(void *,int,int,int,float,float,float);
-extern void set_vector_unit_z(void *);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecCross(void *,void *,void *);
-extern void gfx_init_quad_packet_state(void *,int,int,int);
-extern float IntToFloat(int);
-extern void draw_world_quad(void *,void *,int);
 extern char g_camera_pose_buffer[];
 extern float g_beam_l03_uv_u_table[][2] SDATA(D_L03_001B05B0);
 extern float g_beam_l03_uv_v_table[][2] __attribute__((sda));

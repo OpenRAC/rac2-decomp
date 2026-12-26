@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawSegmentedBeamsVars {
@@ -21,14 +23,6 @@ extern unsigned int g_beam_source_color __attribute__((sda)),g_beam_end_color __
 extern float g_beam_uv_scroll_step __attribute__((sda));
 extern float g_beam_alpha_range[] __attribute__((sda));
 extern float g_beam_first_side_length __attribute__((sda)),g_beam_second_side_length __attribute__((sda)),g_beam_segment_count __attribute__((sda));
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern float math_random_float_range(float,float);
-extern void FastVecCross(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void gfx_init_quad_packet_state(QuadPacket *,int,int,int);
-extern void draw_world_quad(void *,void *,int);
 /* Gives the two outer vertices of the beam's first or last segment the
  * alpha-free colour, which fades both ends of the beam out. */
 static __inline__ void BeamFadeEnds(BeamPacket *packet,unsigned int rgb,const int *segment)

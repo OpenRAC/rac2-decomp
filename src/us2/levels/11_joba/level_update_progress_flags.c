@@ -3,19 +3,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 /* func_US2_L11_00399764, the v2.00 copy of func_L11_003983F0: the same two triggers, but the first
    no longer tests D_L11_001AED04 and D_L11_001AED00. The hero's fields 0x2294 and 0x24CC clear or set
    D_US2_001A9050, and while D_US2_001A904C is set each call scans 40 objects from the table for live
    ones of class 0xCF5, 0xCF6 or 0xD07, firing the trigger when a full pass finds none. Built without
    -mno-split-addresses: the hero's address is split, the MACRO_ADDR globals keep their macro loads. */
-
-extern void moby_set_state(u8 *a0, u8 a1, s32 a2);
-
-extern int snd_play_from_global_bank(int a0, unsigned int a1, void *a2);
-
-extern void value_set_entry_by_index(int a0, int a1);
-
 
 
 extern u8 *g_moby_l11_table MACRO_ADDR;
@@ -77,7 +72,7 @@ void level_update_progress_flags_us2(u8 *moby) {
                 if (vars->unk_00 == 0 && item_flags[0x12] == 0) {
                     item_flags[0x12] = 1;
                     snd_play_from_global_bank(1, 0, 0);
-                    value_set_entry_by_index(0x1233, -1);
+                    msg_box_show_short_text_id(0x1233, -1);
                     g_level_progress_flag = 1;
                 }
                 vars->unk_04 = 0;
@@ -91,6 +86,6 @@ void level_update_progress_flags_us2(u8 *moby) {
         return;
     g_item_enabled_flags[ITEM_GRINDBOOTS] = 1;
     snd_play_from_global_bank(1, 0, 0);
-    value_set_entry_by_index(0x1233, -1);
+    msg_box_show_short_text_id(0x1233, -1);
     g_level_progress_flag = 1;
 }

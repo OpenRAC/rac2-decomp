@@ -2,14 +2,10 @@
 #include "pvars/fragment_shockwave.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
-extern void moby_init_child_from_parent(char *, s32);
-extern void vec_random_direction(char *, f32, f32);
-extern void euler_rotation_basis(char *, char *);
-extern f32 math_random_signed_float_range(f32, f32);
-extern void vec_set_direction_with_complement(char *, char *, f32);
-extern void moby_set_light_color(char *, u32);
-extern void moby_set_state(char *, s32, s32);
 
 /* Creates a spinning fragment and initializes its lifetime and velocity. */
 char *part_spawn_spinning_fragment(s32 owner, char *position, char *velocity, s32 kind, f32 speed, f32 life) {

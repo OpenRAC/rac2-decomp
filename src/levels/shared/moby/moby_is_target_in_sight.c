@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern f32 g_sight_range_near __attribute__((sda));
 extern f32 g_sight_arc_near __attribute__((sda));
@@ -7,9 +9,6 @@ extern f32 g_sight_range_mid __attribute__((sda));
 extern f32 g_sight_arc_mid __attribute__((sda));
 extern f32 g_sight_range_far __attribute__((sda));
 extern f32 g_sight_arc_far __attribute__((sda));
-extern f32 vec_distance_xy(char *, char *);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 FastDiffRots(f32, f32);
 
 /* Tests whether the target is close enough and inside this object's sight angle. */
 s32 moby_is_target_in_sight(Moby *self, Moby *target) {

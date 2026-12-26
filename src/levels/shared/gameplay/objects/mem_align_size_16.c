@@ -1,8 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-
-extern float IntToFloat(int);
-extern int FloatToInt(float);
+#include "common.h"
+#include "vector_math.h"
 
 /* Adjust a non-aligned count through the integer/float conversion helpers. */
 /* Rounds a size up to the next multiple of 16. */

@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef struct Ent Ent;
@@ -67,16 +69,11 @@ typedef struct {
     short unk_1BE;
     float unk_1C0;
 } InitState1348;
-extern int FloatToInt(f32);
-extern f32 math_random_float_range(f32, f32);
-extern void FastVecAdd(void *, void *, void *);
 extern void vehicle_compute_height_limits(Ent *);
 extern int g_frame_l08_counter[] __attribute__((sda));
 extern void *g_path_list_table[];
 extern float coll_point_depth_in_volumes(void *, int, int, int, int);
-extern float path_l01_compute_segment_lengths(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
 extern void sandfly_pick_random_target(Ent *);
 
 /* Sets up a new Mutant Sandfly: its health, sizes, timers and start position, and its first state (PAL: 50 Hz timings). */

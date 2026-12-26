@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/audio.h"
 
 
 typedef struct {
@@ -12,7 +15,6 @@ typedef struct {
 
 extern HeroStateView g_camera_l16_state;
 
-extern void anim_start_blended(void *, s32, s32, s32);
 
 /* func_L16_002C6378 is in the sibling file L16_002C6378-decider.c (its own profile). */
 
@@ -51,17 +53,11 @@ void moby_restart_anim_when_ready(Moby *object) {
 
 /* func_L16_003F4FA8 is defined in L16_003F4FA8.c (vector-copy profile). */
 
-extern void moby_set_state(char *, s32, s32);
-
-extern void *moby_get_hit(char *, s32, s32);
 
 extern void part_spawn_random_bursts_outside_box(char *);
 
 extern void EmitParticlesOutsideCentralBox(char *);
 
-extern int PlayMobySound(s32, s32, char *);
-
-extern void DeleteMoby(char *);
 
 /* Tears the resident down (state 0) or starts it once the readiness test passes
    (state 1), chosen by the record's own state byte. */

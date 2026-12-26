@@ -1,10 +1,9 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/render.h"
 
 
-extern void gfx_draw_billboard_quad(void *position, int texture, int color, int adds, float size, float to_camera,
-                                    float spin);
 extern int g_sprite_line_texture __attribute__((sda));
 
 /* Draws a row of sprites, one step apart. Their size goes from from_size to to_size, and each one is moved up to jitter

@@ -1,16 +1,14 @@
 #include "common.h"
 #include "pvars/joba_enemy3.h"
 #include "structs/moby.h"
+#include "game/animation.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
 extern void func_002A05A8(char *);
 extern void arena_add_waiting_fighter(unsigned char *object, int class_id);
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern void anim_start_blended(void *, int, int, int);
 extern void func_002A05A8(char *);
-extern void moby_set_state(void *, int, int);
 
 /* Retires the measured stage-46 record: clears the guard, drops the effect and re-tags the object. */
 void enemy_reset_to_idle_pal(Moby *obj)

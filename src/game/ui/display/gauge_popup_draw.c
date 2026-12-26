@@ -1,4 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/render.h"
 /* func_002900B8 (1,388 bytes, 28 places): a HUD panel with two scale bars and three text rows.
  * Own unit: -O2 -G8 -fno-expensive-optimizations -ffunction-sections -frac2-keep-block-order
  * -frac2-cse2-keep-multi-set-reg -frac2-cse-arg-hard-reg -frac2-reload-cse-branch-to-next
@@ -7,7 +11,6 @@
  * hud_coord dead-test helper is allowed by owner ruling (7 November 2026). Owner standard of
  * 12 November 2026 for the switches (22 functions change when they are forced on).
  */
-#include "common.h"
 #include "structs/ui.h"
 
 extern int g_gauge_popup_blend __attribute__((sda));
@@ -34,12 +37,7 @@ extern Subtitle g_subtitle_state;
 extern Hud g_view_params;
 extern float g_hud_scale[] __attribute__((sda));
 extern int g_gauge_popup_state __attribute__((sda));
-extern void UpdateViewContext(void);
-extern float IntToFloat(int);
-extern int FastTweenColor(int, int, float);
-extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern void gfx_draw_colored_rectangle(int, int, int, int, unsigned long);
 
 extern int g_hud_mode;
 /* Returns `value` times `scale` plus `half`, truncated to a whole number. The tests that follow

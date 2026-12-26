@@ -2,6 +2,13 @@
 #include "pvars/yeedil_turret.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/animation.h"
+#include "game/collision.h"
 
 extern int g_hero_vehicle_mode;
 extern struct {
@@ -12,28 +19,9 @@ extern u32 g_frame_l20_counter;
 extern float g_turret_l20_shot_speed __attribute__((sda));
 extern float g_turret_l20_muzzle_offset[4] SDATA(D_L20_001B2430);
 
-extern void DeleteMoby(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float vec_length_xy(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void vec_set_length_xy(void *, void *, float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float ApproachValue(float *, float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern void turret_update_health_aim(char *);
-extern int flag_set_first_pending(u8 *);
-extern int PlayMobySound(int, int, char *);
 extern float turret_move_toward_target(char *);
-extern void moby_set_state(u8 *, int, int);
-extern void anim_start_blended(u8 *, int, int, int);
 extern u8 *FindLastGroupMemberInRange(u8 *, u8 *);
-extern int math_random_int_below(int);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern char *projectile_l20_spawn(u8 *, void *, void *, float);
 extern void turret_update_bob_aim(char *);
 

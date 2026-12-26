@@ -1,6 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/menu.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/text.h"
 
 extern MenuSystem g_menu_system;
 typedef struct { char pad0[0x36C]; int offset; char pad370[0x16B0 - 0x370]; int start; int length; } Stream;
@@ -8,7 +10,6 @@ typedef struct { unsigned int key; unsigned int flags; } Slot;
 extern Stream g_copy_setup_data;
 extern Slot g_menu_chunk_table[] MACRO_ADDR;
 extern int g_block_load_disc_handle;
-extern int load_start_disc_read(int, int, int);
 extern void menu_stream_chunk_table_init(int);
 
 /* func_PAL_002D8DF0, the PAL copy of func_002D81B0: the same C without the stream halving and the read. */
@@ -34,7 +35,6 @@ int help_log_text_enter_pal(char *object)
     return 0;
 }
 extern short g_sequence_active_flag;
-extern void load_request_disc_read_break(void);
 extern int g_subtitle_entries __attribute__((sda));
 extern int g_block_load_object_word;
 
@@ -58,7 +58,6 @@ int help_log_text_leave_pal(char *object)
 extern unsigned char g_language __attribute__((sda));
 extern int g_subtitle_state[];
 extern int g_stream_data_offset SDATA(D_PAL_001ABBA0);
-extern void mem_copy_aligned(void *, void *, int);
 
 /* The loader object of func_PAL_002D8DF0: its flags, the entry table it replaced and its state. */
 typedef struct {
@@ -145,11 +144,7 @@ typedef struct { short fields[12]; } MenuTextRectangle;
 extern char *g_active_menu_object;
 extern char g_font_glyphs_small[], g_font_glyphs_large[], g_font_glyphs_medium[];
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
-extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void SetupGifPaging(int);
-extern void *memset(void *, int, int);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern char *GetLocalizedString(int);
 extern void gfx_disable_screen_flag(void), gfx_enable_screen_flag(void), DoGifPaging(void);
 extern void FontPrintWindow_pal(short *, unsigned long, int, int, float, unsigned long, char *);
 extern int g_object_initial_field SDATA(D_PAL_001ABBA4);

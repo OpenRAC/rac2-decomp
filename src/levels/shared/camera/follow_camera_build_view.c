@@ -2,25 +2,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern char g_camera_move_state[] NOT_SDA;
 extern float g_cam_vehicle_turn_divisor __attribute__((sda));
 
 extern int FastDecTimer(void *timer);
-extern void FastVecSub(void *out, void *a, void *b);
-extern void lerp_vector(void *out, void *a, void *b, float t);
-extern void FastVecScale(void *out, void *v, float k);
-extern float FastVecDot(void *a, void *b);
-extern void FastVecCross(void *out, void *a, void *b);
-extern float FastVecLength(void *v);
-extern void vec_scale_to_length(void *out, void *v, float length);
-extern void math_apply_axis_rotation_to_quat(void *out, void *v, void *axis, float angle);
-extern float math_step_spring_damper_clamped(void *state, float current, float goal, float a, float b, float c);
-extern float math_step_spring_damper_stored(void *state, float current, float goal, float a, float b, float c);
-extern float FastArcSin(float x);
-extern float fast_arc_tan(float y, float x);
-extern float fast_subtract_rotations(float a, float b);
-extern float IntToFloat(int n);
 
 
 /* Final placement of follow camera CAM's basis for the frame (RAC1: follow_camera_build_view).

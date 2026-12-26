@@ -1,14 +1,12 @@
-#include "names.h"
-/* func_PAL_L20_002C6358, the PAL copy of func_L20_002C63F0: the same C, where lit 0.024f becomes 0.0288f. */
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+/* func_PAL_L20_002C6358, the PAL copy of func_L20_002C63F0: the same C, where lit 0.024f becomes 0.0288f. */
 #include "structs/hero.h"
-
 
 /* EE integer and FP argument banks retain their original order. */
 extern void UpdateYeedilHeroCollisionCapsule_pal(void);
 
-extern float ApproachValue(float *, float, float);
-extern float vec_distance_xy(char *, char *);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* func_L20_002B7A48 is defined in L20_002B7A48-selector.c. */

@@ -6,6 +6,15 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/animation.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/ui.h"
+#include "game/render.h"
 
 typedef struct {
     Vec4 position;
@@ -24,7 +33,6 @@ extern unsigned int g_frame_counter MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned int g_pad_pressed_flags NOT_SDA;
 extern unsigned char g_sheepinator_weapon_index NOT_SDA;
-extern WeaponRow g_weapon_l00_table[];
 extern int g_sheepinator_l00_sound MACRO_ADDR;
 extern int g_sheepinator_l00_light MACRO_ADDR;
 extern int g_sheepinator_l00_light_timer MACRO_ADDR;
@@ -41,39 +49,14 @@ extern int g_sheepinator_shot_counter[] __attribute__((sda));
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
 extern int g_collection_progress_flag[] MACRO_ADDR;
 extern Light g_light_table[];
-extern SoundVoices g_sound_state;
 extern Vec4 g_camera_l00_state[];
 extern int FastDecTimer(void *);
-extern int fast_dec_word_timer(void *);
-extern void anim_start_blended(void *, int, int, int);
-extern void start_equipped_item_animation(void);
-extern void cancel_hero_item_animation(void);
 extern s32 hero_l00_set_move_state_us2(int, int);
-extern void copy_matrix3x4(void *, void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float vec_length_xy(void *);
 extern char *ref_L00_003C6298_00(void *, void *, void *, void *);
-extern char *moby_get_private_value_0(void *);
-extern float IntToFloat(int);
-extern float math_lerp_float(float, float, float);
-extern int math_update_angle_and_blend(void *, int, int, float);
-extern void gauge_popup_show(int, int, int, float);
-extern int snd_play_from_global_bank(int, int, void *);
 extern void value_set_entry_by_index_us2(int, int);
-extern int PlayMobySound(int, int, void *);
 extern void *sheep_spawn_from_object_us2(void *);
 extern void lightning_l00_beam_update(void *);
 extern int gfx_add_point_light(float, void *, int, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern void gfx_free_point_light(int);
-extern void snd_stop_voice(int);
-extern void anim_start_blended_with_flags(void *, int, int, int, int);
 
 /* Updates the Sheepinator: while fired it finds a target in the beam, drains its charge, turns it into a sheep when empty, and runs the beam light and sound (US2 copy of sheepinator_update). */
 void sheepinator_update_us2(Moby *gun)
@@ -149,7 +132,7 @@ clear_target:
         if (!target) {
             if (!context->cooldown) goto no_target;
         } else {
-            definition = moby_get_private_value_0(target);
+            definition = moby_get_target_info(target);
             if (target != context->target && !context->cooldown) {
                 context->target = target;
                 context->health = IntToFloat((*(short *)((char *)(definition) + 4)));

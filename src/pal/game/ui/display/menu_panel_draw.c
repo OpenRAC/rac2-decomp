@@ -3,6 +3,10 @@
 #include "structs/music.h"
 #include "structs/memcard.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/text.h"
+#include "game/render.h"
 
 /* func_PAL_002DB6C8, the PAL copy of func_002DA9A8: the same C. */
 
@@ -10,9 +14,7 @@
 /* A menu page: the page the back button opens and the menu taking input. */
 /* The menu system D_001F2840: its current page, the page to open next and the flag that
  * keeps the menu from closing. */
-extern PadState g_pad_state;
 
-extern void snd_play_menu_sound_if_enabled(int, int);
 
 /* Qwen draft (branch qwen/autonomy, 385de342), checked by tools/check.py */
 /* func_002D7AC8: owner ABI/declaration review retained. */
@@ -35,10 +37,8 @@ extern undefined4 release_menu_stream_buffer(undefined4);
 /* func_002D68D8 is in 002D5E98-g8.c. */
 
 typedef struct { char pad[0x29C]; int flags[5]; int selected; } Map;
-extern MusicStreamState g_music_state;
 extern Map g_map_overlay_state;
 extern MenuSystem g_menu_system;
-extern void load_request_disc_read_break(void);
 
 typedef struct { char pad[0x34]; int f34; int f38; int f3C; } Base;
 extern Base g_page_preview;
@@ -63,7 +63,6 @@ extern Stream g_copy_setup_data;
 extern Slot2D81B0 g_menu_chunk_table[] MACRO_ADDR;
 /* Halves the stream length while it marks the slots whose key is older than the clock and
    (outside the mode) asks for the next block; the result picks state 1 or 3. */
-extern void load_request_disc_read_break(void);
 /* The loader object of func_002D81B0: its flags, the entry table it replaced and its state. */
 /* Advances the loader: starts the read, then unpacks the loaded block and relocates its entries. */
 /* func_002D89D8 is defined in 002D5E98-listbox.c. */
@@ -97,7 +96,6 @@ typedef struct {
 } ScreenPos;
 
 extern ScreenPos g_screen_adjust_offsets;
-extern void DrawTexturedQuad(int, char *, int, int, int, int, int, int, unsigned long long, unsigned long long);
 
 /* Draws the object at the screen position in D_001A6480, sized by the object's own width
    and height. The draw's colour is a grey 0x808080 whose top byte comes from the object's
@@ -138,16 +136,11 @@ typedef struct { short pad0[2]; short type; short id; short pad8; } MenuRow;
 typedef struct { char pad0[0x48]; MenuRow *rows; } MenuRows;
 typedef struct { char pad0[0xE8]; MenuRows *rows; } MenuOwner;
 
-extern MemoryCardState g_memcard_state;
 
 
 extern unsigned char g_item_owned_flags[];
 extern unsigned char g_game_flag_table[];
-extern int request_is_current_slot(int);
-extern char *GetLocalizedString(int);
 extern void SetupGifPaging(int);
-extern void DoGifPaging(void);
-extern void text_draw_window_medium(TextWindow *, long, unsigned char *, int);
 extern unsigned long long load_texture_file(int);
 
 /* Draws the menu panel. Modes 0 and 1 print message 0x2E00 (or the menu's override) centred
@@ -246,10 +239,8 @@ extern int r1_D_0015EE84 MACRO_ADDR;
 /* `r1_D_001D48A8[(unsigned)r1_D_0015EE84 % 19]`; the older near-miss
    predated MACRO_ADDR. */
 extern int g_menu_list_busy_flag;
-extern void snd_play_menu_sound_if_enabled(int, int);
 
 extern int g_menu_list_busy_flag;
-extern void snd_play_menu_sound_if_enabled(int, int);
 
 /* Two-branch draw set-up: copies a 2-byte record from one of two tables into a 16-byte local, then issues a draw call with five float arguments (scale, per-instance angle, two constants, colour value) plus a 64-bit attribute word, a geometry handle, a fifth integer argument -1 and a local buffer. */
 /* func_002DC720 is matched in its own unit, src/game/text/text_timed_pages_draw.c (its jump table). */

@@ -1,4 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "game/save.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 /* func_00278FC0 is kept apart from 00274128.c because it calls func_00279988, which that
    unit defines but which only the boot program places: in the levels the call goes to each
    level's own copy, so it has to stay an external reference here. */
@@ -45,15 +49,10 @@ extern int g_screen_width __attribute__((sda));
 extern float g_screen_fade __attribute__((sda));
 /* The level's state word, a per-level external (see func_002799A8 in 00274128.c). */
 extern int g_level_sequence_state __attribute__((sda));
-extern int request_end_slot(int, int);
 extern void table_set_slot_values(int, int, int, int, int, int, int, int, int, int, unsigned);
-extern int load_start_disc_read(int, int, int);
-extern int fast_dec_word_timer(void *);
 extern void load_relocate_data_table_offsets(void);
 extern int data_advance_to_next_item_group(void);
 extern int data_query_shared_block(void);
-extern float ApproachValue(float *p, float a, float b);
-extern int UpdateSoundVoices(void);
 
 /* Runs the disc-streamed picture sequence: loads rows and frames from disc step by step and times each one. */
 void seq_update_disc_player(void)

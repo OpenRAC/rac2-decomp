@@ -1,11 +1,19 @@
+#include "common.h"
 /* func_PAL_L08_003FB594, the PAL copy of func_L08_003F6E18: the same C, with the block on the hero
  * before the D_L08_001CA080.state test added and the hero struct base moved. */
-#include "common.h"
 #include "pvars/progress.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/text.h"
+#include "game/save.h"
+#include "game/collision.h"
 
 extern Moby *g_moby_array;
 /* D_00139568_1 is D_00139568. gcse hashes a symbol's spelling, and the two PRE base registers in
@@ -15,7 +23,7 @@ typedef struct { u8 pad[0x50]; int flags[2]; } TaboraProgress;
 extern TaboraProgress g_request_flag_table;
 typedef struct { int state; u8 pad[0x24]; float value; } FlareStatus;
 extern FlareStatus g_init_context;
-extern WeaponRow g_item_stage_records[];
+extern WeaponRow g_weapon_l08_table[];
 typedef struct { u8 pad[0x464]; u8 flags[1]; } TaboraLevelFlags;
 extern TaboraLevelFlags g_moby_spawn_state_flags_b, g_moby_spawn_state_flags_a;
 extern u8 g_moby_group_flags[], g_moby_nibble_table[], g_level_progress_flags[];
@@ -31,25 +39,9 @@ extern float g_tabora_ground_height NOT_SDA;
 extern char g_request_l08_queue[];
 extern char g_str_tabora_debug[], g_str_tabora_progress_first[], g_str_tabora_progress_second[], g_str_tabora_progress_third[], g_str_tabora_progress_fourth[], g_str_tabora_progress_fifth[], g_str_tabora_progress_sixth[], g_str_tabora_progress_seventh[], g_str_tabora_progress_mode[], g_str_tabora_progress_eighth[], g_str_tabora_progress_ninth[], g_str_tabora_progress_tenth[], g_str_tabora_progress_eleventh[], g_str_tabora_progress_twelfth[];
 extern void STUB_printf(char *, ...);
-extern void hero_reset_position_and_direction(void *,void *,int,int);
-extern void gfx_add_draw_callback_first(void *,void *);
-extern int menu_seek_chain_entry(int,int);
 extern void help_show_message_for_id(int);
-extern int req_push_queue(void *,int);
-extern int req_launch_queued(void *);
-extern int flag_is_byte_set(void);
-extern int subtitle_request_voice_line(int,int);
-extern void TriggerSubtitleInCuboid(int,int,int,int,int);
 extern void gfx_run_screen_update_steps(int);
-extern void load_scene_chunk(int,int);
-extern int MemcardSave(int,int);
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *,int,int);
-extern int coll_point_inside_region(void *,int);
 extern void moby_disable_object_list_flags(void);
-extern void state_set_flag_one(void);
-extern void game_set_slowdown_factor(void);
-extern int game_is_either_mode_two(void);
 extern void moby_replace_tracked(void *);
 extern float level_get_height_map_ground(void *);
 extern void lens_flare_init(void *);
@@ -61,7 +53,7 @@ static __inline__ int TaboraStageComplete(void)
     int threshold;
     if (flag_is_byte_set()) threshold = 4;
     else threshold = 1;
-    if (g_item_stage_records[D_00139568_1[0xA]].level >= threshold) return 1;
+    if (g_weapon_l08_table[D_00139568_1[0xA]].level >= threshold) return 1;
     return 0;
 }
 
@@ -186,7 +178,7 @@ relocate_child:
         }
         break;
     case 3:
-        if (coll_point_inside_region(&g_hero.motion,state->cuboid)) {
+        if (coll_point_inside_region(g_hero.motion.pos,state->cuboid)) {
             if (req_push_queue(g_request_l08_queue,0x56)) {
                 req_launch_queued(g_request_l08_queue);
                 STUB_printf(g_str_tabora_progress_tenth);

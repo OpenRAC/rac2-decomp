@@ -1,23 +1,17 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern struct {
     u8 pad0[0x150];
     float x, y, z;
 } D_L00_001B8C80_A508;
-extern float FastAddRotations(float a, float b);
-extern int moby_is_class_71(void *obj);
-extern void vec_clear_128(void *m);
 extern void cam_offset_point_by_side_direction(void *dst, void *src, float f);
-extern void vec_build_spherical_offset(void *m, float a, float b, float c);
-extern void euler_rotation_basis(void *dst, void *v);
-extern void multiply_matrix3x3(void *dst, void *a, void *b);
-extern void copy_matrix_rotation(void *dst, void *src);
-extern void mat_get_euler_angles(void *src, void *dst);
-extern void level_init_pending_slot(void *obj, void *area);
-extern void level_append_record_to_table(void *area, int a, int b, float f);
+extern void moby_trail_add_copy(void *area, int a, int b, float f);
 extern void anim_start_blended_pal(void *obj, int a, int b, int c);
 
 /* Once per hero state, set up the object at resident +0x1220 (the special case uses a stored angle
@@ -86,15 +80,11 @@ void hero_setup_attached_object_transform_pal(void)
     *(int *)(record + 0x64) = 0;
     *(float *)(record + 0x60) = 0.46000004f;
     if (g_hero.motion.platform_speed < 0.40000004f) {
-        level_init_pending_slot(object, ((u8 *)(&g_hero.wrench_trail)));
-        level_append_record_to_table(((u8 *)(&g_hero.wrench_trail)), 48, 3, 0.0f);
-        level_append_record_to_table(((u8 *)(&g_hero.wrench_trail)), 23, 5, 0.0f);
+        moby_trail_start(object, ((u8 *)(&g_hero.wrench_trail)));
+        moby_trail_add_copy(((u8 *)(&g_hero.wrench_trail)), 48, 3, 0.0f);
+        moby_trail_add_copy(((u8 *)(&g_hero.wrench_trail)), 23, 5, 0.0f);
     }
     anim_start_blended_pal(object, 6, 0, 4);
 }
-
-
-
-
 
 

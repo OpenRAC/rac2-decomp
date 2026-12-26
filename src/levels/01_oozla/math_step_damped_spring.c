@@ -1,9 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef float f32;
-
-extern float math_fabs(float a0);
+#include "common.h"
+#include "vector_math.h"
 
 /* Damped follow step: blends the velocity at a1 toward the spring term, then
    advances the position at a0 and passes the remaining offset to func_00282C48. */

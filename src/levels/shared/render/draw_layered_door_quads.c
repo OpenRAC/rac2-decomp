@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/gameplay.h"
 
 /* Four position vectors, colours and UV pairs, followed by GS register words. */
 
@@ -23,15 +27,7 @@ extern float g_normalize_length_vec[4][4] MACRO_ADDR;
 extern float g_hero_position_vec[4] NOT_SDA;
 extern u8 *g_moby_pointer_table[];
 
-extern u64 GetEffectTextureDescriptor(int);
-extern float IntToFloat(int);
-extern float math_wrap_angle_to_pi(float);
-extern float FastSin(float);
 extern void gfx_world_to_screen_unit(void *, float *, float *);
-extern void draw_world_quad(void *, int, int);
-extern void FastVecSub(void *, void *, void *);
-extern void reflect_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* Draws the tiled door overlay and the collected doors' layered quads.
  * Keep the diameter live before testing the camera side. The first two passes

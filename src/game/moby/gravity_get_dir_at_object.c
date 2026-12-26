@@ -2,6 +2,12 @@
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/animation.h"
+#include "game/ui.h"
+#include "game/save.h"
 
 /* Measured partial C views; original types and object ownership are unknown. */
 
@@ -24,7 +30,6 @@ extern char g_gravity_center_point[] __attribute__((sda));
 
 extern float func_00282E48_1(char *a, char *b);
 
-extern void vec_scale_to_length(void *, void *, float);
 
 extern void func_00282DD8_2(void *, void *, void *);
 
@@ -32,7 +37,6 @@ extern void func_00282D30_12(void *, void *, float);
 
 extern float func_00282DF0_1(void *);
 
-extern float square_root(float);
 
 extern void quaternion_to_rotation_basis(void *, void *);
 
@@ -55,10 +59,6 @@ extern void func_00283098_3(float *dst, float *src, char *table);
 extern void func_00282CC0_11(float *dst, float *src, float *arg);
 
 extern int D_L00_001A8FF0_1 __attribute__((sda));
-
-extern char *cam_moby_create(char *self, int a1, int a2, int a3, char *p4, char *p5,
-                    float *buf, int b3, float fa, float fb);
-
 
 
 extern u8 g_save_baseline_count;
@@ -112,7 +112,6 @@ float gravity_get_center_distance(char *position)
     return height;
 }
 
-extern void FastVecScale(void *, void *, float);
 extern void mat_align_to_dir(void *, void *, void *);
 
 /* Turns a rotation so that it lines up with the opposite of the given direction. */
@@ -144,7 +143,6 @@ void mat_align_to_dir(void *rotation, void *direction, void *outMatrix)
 
 
 extern void vec_transform_by_object_or_given(char *a0, char *a1, char *a2, char *a3);
-extern float fast_arc_tan(float a, float b);
 
 
 /* Works out the heading angle of a vector as seen from an object. */
@@ -156,7 +154,6 @@ float vec_get_heading_angle(char *object, float *vector, char *extra)
     vec_transform_by_object_or_given(object, (char *)localVec, (char *)localVec, extra);
     return fast_arc_tan(localVec[0], localVec[1]);
 }
-
 
 
 /* func_002B0668 is defined in 002B00B0-effect-g8.c. */
@@ -173,8 +170,6 @@ float math_get_even_angle(int index, int count)
 }
 
 extern float math_get_even_angle(int, int);
-extern float FastSin(float);
-extern int FastTweenColor(int, int, float);
 /* Fades between two colours using a smooth wave that follows the step number. */
 int gfx_blend_colors_by_cycle(int index, int count, int colorA, int colorB)
 {
@@ -184,39 +179,37 @@ int gfx_blend_colors_by_cycle(int index, int count, int colorA, int colorB)
 }
 
 
-extern u8 g_smooth_value_flag __attribute__((sda));
-extern void moby_update_eased_node(void *a0, void *a1, int a2, float f12, float f13);
+extern u8 g_cheat_big_head_enemies __attribute__((sda));
 
 /* Stores the third argument (or 1.0f) in the object's float at 0x70, and, when the fifth argument
    is set and that float differs from the one at 0x20, calls func_002AEC48 with the object's two
    first arguments, the fourth argument and the pair 0.03f, 0.3f. */
 /* Sets a value on an object and, if asked, starts a short smooth change when it differs from the old value. */
-void value_set_and_smooth(void *owner, float *state, float value, int param, int startChange)
+void joint_turn_set_cheat_scale(void *owner, float *state, float value, int param, int startChange)
 {
-    if (g_smooth_value_flag != 0) {
+    if (g_cheat_big_head_enemies != 0) {
         state[28] = value;
     } else {
         state[28] = 1.0f;
     }
     if (startChange != 0) {
         if (state[28] != state[8]) {
-            moby_update_eased_node(owner, state, param, 0.03f, 0.3f);
+            joint_turn_update(owner, state, param, 0.03f, 0.3f);
         }
     }
 }
 
 /* Looks up an entry by index and passes it on with one more value. */
-void value_set_entry_by_index(int first, int second)
+void msg_box_show_short_text_id(int first, int second)
 {
     extern char *GetLocalizedString(int);
     extern void resident_msg_box_init_short_alt(int, int);
     resident_msg_box_init_short_alt(GetLocalizedString(first), second);
 }
 
-extern void resident_msg_box_init_localized(int, int, int);
 
 /* Passes three values on to another routine. */
-void value_forward_three_args(int first, int second, int third) {
+void msg_box_show_localized(int first, int second, int third) {
     resident_msg_box_init_localized(first, second, third);
 }
 
@@ -257,7 +250,6 @@ void part_spawn_masked_debris(Moby *moby, int partMask, float *baseVelocity,
 /* Returns a saved count byte used as a starting value. */
 s32 save_get_baseline_count(void) { return g_save_baseline_count; }
 
-extern int save_count_filled_slots(void);
 
 /* Counts the filled slots in a 28 by 4 table, keeping the result between 0 and 40. */
 int save_count_filled_slots(void)
@@ -280,8 +272,6 @@ int save_count_filled_slots(void)
     return filled;
 }
 
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 
 /* Counts the entries of a 56-byte table whose scaled entry in a second table is at least 2, and
    clamps the count to 0..20. */

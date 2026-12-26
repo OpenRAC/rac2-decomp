@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
 /* func_L11_00438880: skips set entries in the 13-byte flag table at state+0x380,
  * then for each pair of points state+0x100+prev*16 / state+0x100+next*16
  * fills a four-corner quad record twice (func_00281DE8 setup, func_00280B90
@@ -15,17 +17,9 @@
  * Explicit UV pointer locals give the spills at 0x100/0x104, following at
  * 0x108 and flags at 0x10C. Casting the shifted alpha byte to int avoids an
  * unsigned-to-float fallback absent in retail. */
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/chain_creature.h"
 #include "structs/vector.h"
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern void draw_world_quad(void *, int, int);
-extern float math_random_float_range(float, float);
 extern char g_camera_l11_position[];
 extern float g_chain_creature_ribbon_alpha_min __attribute__((sda));
 extern float g_chain_creature_ribbon_length_a __attribute__((sda));

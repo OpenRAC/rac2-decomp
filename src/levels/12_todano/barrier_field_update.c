@@ -2,6 +2,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/render.h"
 
 typedef union { VecQuad q; struct { f32 x, y, z, w; } f; } V;
 typedef struct { V rows[8]; } Transform;
@@ -49,25 +53,10 @@ extern f32 g_barrier_point_z_offset __attribute__((sda));
 extern f32 g_barrier_push_strength __attribute__((sda));
 extern V g_barrier_hit_local_point __attribute__((sda));
 
-extern void moby_set_state(void *, s32, s32);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void euler_rotation_basis(void *, void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern f32 FastVecLength(void *);
-extern f32 math_fabs(f32);
 extern s32 CollLine(void *, void *, s32, void *, void *);
-extern s32 IsPointInCuboid(void *, s32);
-extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
-extern void FastVecScale(void *, void *, f32);
 extern void make_hit_descriptor(void *, void *, s32, void *, f32);
-extern void QueueMobyImpact(void *, void *);
 extern s32 tracked_object_is_open(void);
 extern s32 tracked_moby_is_active(void);
-extern void tracked_moby_set_state(s32, s32);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void gfx_draw_barrier_field_strips(void);
 
 /* Updates a barrier field. It checks how deep the hero has pushed into it, knocks the hero back, and counts progress when the end is reached. */
@@ -151,10 +140,10 @@ active:
                 FastVecScale(&push_dir, &push_dir, g_barrier_push_strength);
             }
         }
-        qcopy(&point, ((V *)&g_hero.motion));
+        qcopy(&point, ((V *)g_hero.motion.pos));
         point.f.z += g_barrier_point_z_offset;
         if (IsPointInCuboid(&point, vars->transform)) {
-            FastVecSub(&offset, ((V *)&g_hero.motion), &g_path_waypoint_table[0][vars->transform].rows[3]);
+            FastVecSub(&offset, ((V *)g_hero.motion.pos), &g_path_waypoint_table[0][vars->transform].rows[3]);
             transform_vector(&offset, &offset, matrix);
             offset.f.z = -offset.f.z / -length;
             if (offset.f.z < vars->depth - (g_barrier_depth_margin_back / length) * 1.5f ||

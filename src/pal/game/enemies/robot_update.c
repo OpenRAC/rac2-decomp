@@ -1,67 +1,43 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
 /* func_PAL_00324378, the PAL copy of func_00322CC0: the same C at 50 Hz, where per-frame rates
  * grow by 6/5 (accelerations by 36/25) and frame counts x become (x * 5 + 2) / 6.
  * D_001A8BB0 is reached through the assembler's address macro (MACRO_ADDR), as in the template.
  * A unit of its own: the two switches' jump tables, and this template's prototypes differ from
  * those 00323D48.c declares for the same callees.
  */
-#include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-
 extern int g_current_game_mode MACRO_ADDR;
-extern SoundVoices g_sound_state;
 extern u32 g_path_table[];
 extern char g_str_robot_debug[];
 
 extern int group_enemy_init_update_pal(char *);
-extern void DeleteMoby(void *);
 extern int moby_step_at_own_position_factor_pal(char *object, float factor);
-extern int flag_set_second_pending(char *);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern int fast_dec_word_timer(void *);
-extern void moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float vec_distance_xy(void *, void *);
-extern void *moby_get_hit(void *, u32, s32);
 extern int moby_dispatch_action_by_kind_pal(char *, char *);
-extern int PlayMobySound(int, int, char *);
-extern void group_destroy_attached_parts(char *, char *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern void *part_spawn_explosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void vec_scale_to_length(void *, void *, float);
 extern void part_spawn_masked_debris_pal(char *, int, float *, float, float, float, float, unsigned char);
 extern void SetDeathBits_pal(char *, int, int);
 extern int coll_sweep_from_object(char *, char *, int, int, int, int, float, float, float);
 extern void part_spawn_explosion_with_sparks_pal(char *, char *, float, float, int);
 extern int moby_step_at_own_position_pal(char *);
-extern float ApproachValue(void *, float, float);
 extern void moby_wander_around_home_point_pal(char *, char *, float, float);
-extern void moby_scale_owner_words_by_angles(char *, char *, char *, float, float, float);
-extern float moby_turn_toward_position(char *, char *, char *, float, float, float);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void snd_stop_voice(s32);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern void STUB_printf(const char *, ...);
-extern void euler_rotation_basis(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float vec_length_xy(void *);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern float fast_vec_dist(void *, void *);
 extern int path_follow_nodes_pal(char *, u32);
-extern float FastDiffRots(float, float);
 extern int moby_turn_toward_target_and_step_pal(char *, void *, float);
 extern int moby_step_controller_pal(char *, void *, float);
-extern float moby_get_anim_value(char *);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void gfx_register_world_draw_callback(void (*)(char *), char *);
 extern void enemy_record_position_trail(char *);
@@ -148,7 +124,7 @@ void robot_update_pal(Moby *self)
         }
         break;
     case ROBOT_WAITS_TO_DROP: {
-        char *hit;
+        Moby *hit;
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         self->collision = 0;
@@ -168,7 +144,7 @@ void robot_update_pal(Moby *self)
         }
         hit = moby_get_hit(vars->hit_box, 0x10000, 0);
         if (hit != 0 && vars->info.hit_timer <= 0) {
-            vars->info.health -= *(float *)(hit + 0x2C);
+            vars->info.health -= hit->scale;
             vars->hit_box->hit_slot = 0xFF;
             vars->info.hit_timer = 0xC;
             if (vars->falling == 0) {
@@ -306,7 +282,7 @@ void robot_update_pal(Moby *self)
         break;
     }
     case ROBOT_HANGS:
-        moby_scale_owner_words_by_angles(self, vars->sway_phase, &vars->sway_phase[1], 0.06981318f, 0.062831864f, 0.015707966f);
+        moby_wobble(self, vars->sway_phase, &vars->sway_phase[1], 0.06981318f, 0.062831864f, 0.015707966f);
         break;
     case ROBOT_STARTS_FALL: {
         VoicePoolRow *slot = VOICE_ROW(vars->fall_sound);

@@ -4,6 +4,7 @@
 #include "common.h"
 #include "pvars/pulsing_light4362.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 extern u32 *func_0037BA88(u8 *arg0);
 extern f32 func_00335320(void);
@@ -14,7 +15,6 @@ extern f32 func_00309120(f32 f12);
 
 extern f32 func_00309B38(f32 f12, f32 f13);
 extern u8 func_L10_00423780(void);
-extern s32 FastTweenColor(s32 a0, s32 a1, f32 f12);
 extern void moby_update_empty_alt(void);
 extern void pulsing_light_draw_group_glows(u8 *arg0);
 extern s32 g_current_map_index[] __attribute__((sda));

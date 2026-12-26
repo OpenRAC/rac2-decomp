@@ -1,11 +1,12 @@
-#include "include_asm.h"
-
-
 #include "common.h"
+#include "game/camera.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/collision.h"
 extern u8 g_hero[];
-extern float vec_distance_xy(void *, void *);
-extern float ApproachValue(float *, float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Sets and eases the three hero blend channel targets from the hero state; PAL copy of func_L01_002B3D28: the same C with the step and rates at 50 Hz. */
@@ -72,7 +73,6 @@ slow:
 typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; u8 *ptr[0x980]; } MovementHero;
 extern u8 g_hero[];
 extern float g_hero_speed_params[] MACRO_ADDR;
-extern void hero_resolve_stick_direction(int, float);
 
 /* Recomputes the hero speed from the timer while it is positive (PAL: 50 Hz). */
 void hero_refresh_speed_from_timer_pal(void)
@@ -83,28 +83,18 @@ void hero_refresh_speed_from_timer_pal(void)
 }
 
 
-extern float FastVecDot(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern char g_hero_l01_state_block[];
 extern char g_hero_l01_state_block[];
 typedef struct { char prefix[0x2290]; void *moby; } ProbeHero;
 extern CollisionHit g_collision_l01_hit;
 extern char g_hero_l01_velocity[];
 extern int g_collision_hit_count;
-extern float cam_get_view_space_vector_length(void *);
 extern void hero_build_relative_point(void *, float, float, float, int);
-extern float vec_length_xy(void *);
-extern void cam_set_view_space_height(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern int GetCollHitMaterial(void);
-extern float cam_get_view_space_angle(void *);
 
 /* func_L01_002B3788 is defined in L01_002B3788-contact.c. */
 
 /* func_L01_002B3D28 is defined in L01_002B3D28.c. */
-
 
 
 /* Stops the hero against a wall: casts two rays along the movement direction (or the vector at

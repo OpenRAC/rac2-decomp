@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 typedef struct {
     Vec4 pos; float z_vel; char pad14[12];
     Vec4 up, target, prev_target; float velocity[4];
@@ -9,12 +11,6 @@ typedef struct {
 } Follow;
 extern Follow g_camera_follow_state;
 typedef struct {char prefix[0x80]; Vec4 pos, rot; char padA0[0x21f4]; int state; char pad2298[0x208]; int mode;} HeroView;
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *, void *, float);
-extern float math_step_spring_damper_clamped(float *, float, float, float, float, float);
 /* Tracks the hero position and up direction smoothly so the camera can follow. */
 void cam_update_follow_hero(void)
 {

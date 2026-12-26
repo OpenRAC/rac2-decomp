@@ -1,12 +1,9 @@
-#include "names.h"
+#include "common.h"
 /* func_US2_003444C0, the USA v2.00 copy of func_003435A0: the same C. */
 
-typedef unsigned char u8;
 
 /* Measured partial C views; original types and object ownership are unknown. */
-typedef int s32;
 
-typedef unsigned int u32;
 
 /* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
 /* sda in this -G0 unit gives the one-instruction (macro) load of D_001A8CFC that retail has; a plain

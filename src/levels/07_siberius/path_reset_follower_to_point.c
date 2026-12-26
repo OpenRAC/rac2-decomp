@@ -2,14 +2,11 @@
 #include "pvars/launcher_sequence.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "vector_math.h"
 
-extern void moby_set_state(unsigned char *, int, int);
-
-extern void scale_vector(VecQuad *, char *, float);
-
-extern int fast_bsphere_check(VecQuad *, float);
-
-extern float fast_arc_tan(float, float);
 
 /* The table is indexed in 128-byte records; position starts at offset 0x30. */
 typedef struct { char bytes[128]; } EntryECE0;

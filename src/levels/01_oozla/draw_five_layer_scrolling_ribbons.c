@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawFiveLayerScrollingRibbonsVars {
@@ -12,16 +16,6 @@ typedef struct DrawFiveLayerScrollingRibbonsVars {
     /* 0x7C */ s32 unk_7C;
 } DrawFiveLayerScrollingRibbonsVars;
 
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern int gfx_pack_color_floats(float, float, float, float);
-extern float SplitFloatFraction(void *, float);
-extern float FastSin(float);
-extern float math_ease_out_quad(float);
-extern int FloatToInt(float);
-extern void draw_world_quad(void *, int, int);
 
 typedef struct {
     float pos[4][4];

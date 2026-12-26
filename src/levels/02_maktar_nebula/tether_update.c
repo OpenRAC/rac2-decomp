@@ -3,10 +3,15 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 extern char *g_moby_l02_pool;
 /* Prefix of the resident hero: position, captured actor and capture mode. */
-extern SoundVoices g_sound_state;
 extern unsigned short g_tether_link_id NOT_SDA;
 extern float g_tether_capture_distance __attribute__((sda));
 extern float g_tether_distance_offset __attribute__((sda));
@@ -19,30 +24,12 @@ extern float g_tether_strand_params[4] __attribute__((sda, aligned(16)));
 /* The vector address uses GP; its fourth component uses the absolute view. */
 extern float effectOffset003E87D8[4] SDATA(D_L02_001B0BF0);
 typedef struct { char pad[0x34]; unsigned short flags; } Actor;
-extern void moby_set_state(void *, int, int);
-extern void moby_init_child_from_parent(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern void moby_set_flag_bit(void *, int);
-extern void vec_clear_128(void *);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float FastDiffRots(float, float);
 extern float math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
 extern void tether_pull_entity(void *);
-extern int PlayMobySound(int, int, void *);
 extern void follow_camera_turn_to_point_at(char *, float, float);
-extern void follow_camera_start_slide(void);
-extern void follow_camera_set_lateral_spring(float, float);
-extern int flag_set_first_pending(void *);
 extern int tether_swing_entity(void *);
 extern void path_enemy_start_fall(void *, void *);
 extern void platform_start_fall(void *, void *);
-extern float math_fabs(float);
-extern void snd_stop_voice(int);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int flag_is_third_pending_set(void *);
 extern void gfx_add_draw_callback_first(void (*)(char *), void *);
 extern void DrawMirroredRibbons(char *);
 /* Updates a tether actor's capture, release, turning and attached effect. */

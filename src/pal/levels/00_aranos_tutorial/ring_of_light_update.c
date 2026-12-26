@@ -1,34 +1,19 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "pvars/ring_of.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern SoundVoices g_sound_state;
 extern Vec4 g_hero_l00_position;
-extern float FastCos(float);
-extern float FastSin(float);
-extern float IntToFloat(int);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern int fast_dec_word_timer(int *);
-extern int IsPointInCuboid(void *, int);
 extern void gfx_draw_scrolling_rings(void *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
-extern int coll_test_point(void *, int, void *, float);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern int snd_start_in_slot(int, int, void *);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_angle(void);
-extern int math_random_int_below(int);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float, float, float, int);
-extern void snd_stop_voice(int);
 
 /* Moves a ring of light along its heading and resets it after a while, and sprays sparks when the player is close (PAL). */
 void ring_of_light_update_pal(Moby *moby) {
@@ -82,13 +67,13 @@ void ring_of_light_update_pal(Moby *moby) {
             vars->frames = 0;
             qcopy(moby->position, vars->home);
         }
-        if (IsPointInCuboid((Vec4 *)&g_hero.motion, vars->cuboid_index_220)) {
+        if (IsPointInCuboid((Vec4 *)g_hero.motion.pos, vars->cuboid_index_220)) {
             gfx_add_draw_callback_first(gfx_draw_scrolling_rings, moby);
         }
     }
     camera = (char *)(Vec4 *)&g_hero.motion;
     if (IsPointInCuboid(camera, vars->cuboid_index_20C)) {
-        qcopy(&frame.offset, (Vec4 *)&g_hero.motion);
+        qcopy(&frame.offset, (Vec4 *)g_hero.motion.pos);
         frame.offset.f[2] += 0.75f;
         camera -= 0x80;
         if (coll_test_point(&frame.offset, 2, *(char **)(camera + 0x2290), 0.5f)) {

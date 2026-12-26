@@ -1,10 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "structs/moby.h"
 #include "pvars/siberius_boss.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
 
 typedef int Q128 __attribute__((mode(TI)));
-extern void vec_scale_to_length(void *, void *, float);
 extern void *level_build_spawn_record(void *, void *, void *, void *, void *, void *, int, int, int);
 extern void turret_start_swinging(char *);
 extern char *group_pick_random_active_entity(int);
@@ -16,7 +17,7 @@ void group_launch_members_pal(Moby *moby)
     float origin[4];
     float velocity[4];
     float extra[4];
-    char *member;
+    Moby *member;
 
     moby_transform_joint_to_world(moby, 0, origin);
     *(Q128 *)extra = 0;
@@ -26,20 +27,15 @@ void group_launch_members_pal(Moby *moby)
         member = group_pick_random_active_entity(vars->group_180);
         if (member == 0) break;
         turret_start_swinging(member);
-        level_build_spawn_record(member, origin, velocity, member + 0x10, extra, member + 0xF0, 0x4B, 0, 0);
+        level_build_spawn_record(member, origin, velocity, member->position, extra, member->rot, 0x4B, 0, 0);
     }
 }
 
 
-
-#include "common.h"
 extern u8 g_flag_block __attribute__((sda));
 extern u8 *g_moby_l07_array[] __attribute__((sda));
 extern s32 g_entity_group_count[] __attribute__((sda));
-extern s32 math_random_int_below(s32 n);
-extern s32 fast_dec_word_timer(s32 *counter);
 extern u8 *moby_find_active_in_group(u8 *a);
-extern void anim_start_blended(u8 *a0, s32 a1, s32 a2, s32 a3);
 extern u8 g_moby_update_inhibit_flag __attribute__((sda));
 
 /* Picks the boss's idle animation (one set while no attack mode is active, another while one is) and changes it only if it differs. */

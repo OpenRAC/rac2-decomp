@@ -2,6 +2,7 @@
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/collision.h"
 
 
 /* The type's own data, at Particle.data. */
@@ -12,7 +13,6 @@ typedef struct {
 
 #define FALL_AREA_MAX 512.0f
 
-extern float coll_get_heightmap_height(void *position);
 extern float g_weather_l01_camera_step[]; /* added to the position each frame: how the camera moved */
 extern float g_falling_part_floor_height MACRO_ADDR; /* the ground is never lower than this */
 extern float g_falling_part_height_offset MACRO_ADDR;

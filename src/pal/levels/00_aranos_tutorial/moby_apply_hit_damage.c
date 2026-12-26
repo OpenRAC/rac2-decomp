@@ -1,15 +1,14 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/decoy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 /* func_PAL_L00_0039BE70, level 00's copy of func_PAL_0030FB38: the same C. */
 extern char *moby_get_hit(char *, int, int);
-extern int fast_dec_word_timer(int *);
-extern int PlayMobySound(int, int, char *);
 extern void gfx_start_color_fade_pal(char *, char *);
-extern void vec_add_random_offset(float *, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
 extern void gfx_update_color_fade_pal(char *, char *);
@@ -54,12 +53,6 @@ void moby_apply_hit_damage_pal(Moby *moby)
 extern char ref_PAL_L00_0039C018_00[];
 
 extern void moby_get_facing_direction(char *, float *);
-extern void FastVecSub(float *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(float *, float *, float);
-extern float FastVecDot(float *, float *);
-extern float FastVecLength(float *);
-extern void vec_scale_to_length(float *, float *, float);
 extern int CollLine(float *, float *, int, int, int);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
 extern int moby_move_and_collide(char *, float *, float, float, float, int);

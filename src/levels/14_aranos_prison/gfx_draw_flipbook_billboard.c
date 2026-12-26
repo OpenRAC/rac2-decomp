@@ -1,12 +1,15 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
 
 /* Own unit: the 32-byte D_L14_001B03B8 table is gp-relative only under -G32. */
 typedef struct { Vec4 pos[4]; u32 color[4]; float uv[4][2]; char tail[24]; u64 regs; } DrawPacket;
 
 extern unsigned char *g_moby_l14_pool[] __attribute__((sda));
-extern unsigned char g_cheat_flags[] __attribute__((sda));
+extern unsigned char g_cheat_mirrored_levels[] __attribute__((sda));
 extern float g_flipbook_uv_table[];
 extern float g_flipbook_u_table[8] __attribute__((sda));
 extern int g_flipbook_quad_flags __attribute__((sda));
@@ -17,14 +20,7 @@ extern float g_flipbook_vertex_x __attribute__((sda));
 extern int g_flipbook_color __attribute__((sda));
 extern float g_flipbook_z_offset __attribute__((sda));
 extern int moby_get_count_in_state_two(void *);
-extern void copy_matrix_rotation(void *, void *);
 extern void func_L03_002EFB60(void *, void *, float);
-extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void vec_scale_to_length(void *, void *, float);
-extern void draw_world_quad(void *, void *, int);
 
 /* Draws a four-corner billboard that shows one frame of a strip of pictures. */
 void gfx_draw_flipbook_billboard(Moby *self) {
@@ -53,7 +49,7 @@ void gfx_draw_flipbook_billboard(Moby *self) {
         else
             packet.pos[i].f[2] = 1.0f;
         vertex = packet.pos[i].f;
-        if (g_cheat_flags[0])
+        if (g_cheat_mirrored_levels[0])
             vertex[1] = -vertex[1];
         vec_scale_to_length(vertex, vertex, g_flipbook_radius);
         vertex[0] = g_flipbook_vertex_x;

@@ -3,6 +3,8 @@
 #include "pvars/linked_activator.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 extern char *g_moby_instance_table __attribute__((sda));
 extern char *D_L16_001B2B1C_2;
@@ -27,7 +29,7 @@ void moby_activate_linked(Moby *moby) {
                 return;
         }
     }
-    if (func_00319BE8(&g_hero.motion, vars->cuboid) == 0)
+    if (func_00319BE8(g_hero.motion.pos, vars->cuboid) == 0)
         return;
     if (vars->linked_moby != -1)
         *(u8 *)(g_moby_instance_table + (vars->linked_moby << 8) + 0xBC) = 1;
@@ -157,11 +159,7 @@ extern unsigned char *D_L16_001B2B1C_base[3] __asm__("D_L16_001B2B1C") __attribu
 extern s32 g_group_id_limit;
 extern unsigned short *g_group_l16_id_lists[];
 extern s32 g_moby_spin_offset_vec __attribute__((sda));
-extern void matrix_mul_vec3(char *, char *, char *);
-extern void FastVecAdd(char *, char *, char *);
-extern void FastVecSub(char *, char *, char *);
 extern void vec_transform_by_object_or_given(char *, char *, char *, s32);
-extern void euler_rotation_basis(char *, char *);
 
 /* Builds a transform in buf0 from the object's +0xC0 and +0x10 blocks, then, for every entity of
    the object's group (byte 0x21): derives buf1 from buf0 and the entity's position, has

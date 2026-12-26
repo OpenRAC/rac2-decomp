@@ -2,6 +2,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawExpandingBillboardEffectVars {
@@ -19,21 +22,6 @@ typedef struct DrawExpandingBillboardEffectVars {
     /* 0x48 */ s32 texture;
 } DrawExpandingBillboardEffectVars;
 
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern void VU1_addGSregister(unsigned int, unsigned long);
-extern void gfx_draw_colored_rectangle(int, int,int, int, unsigned long);
-extern void gfx_init_quad_packet_state(void *, int, int,int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern void euler_rotation_basis(void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void draw_world_quad(void *, int, int);
-extern void gfx_draw_billboard_quad(void *, int, unsigned int, int, float, float,float);
 typedef struct { char pad[0x150]; short width, height; } Screen;
 extern Screen g_screen_adjust_offsets;
 extern char g_camera_l05_position[];

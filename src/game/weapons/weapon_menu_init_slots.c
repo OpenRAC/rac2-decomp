@@ -18,8 +18,6 @@ extern u32 g_radial_menu_pages;
 extern u32 g_radial_pages_data __attribute__((sda));
 extern u32 g_radial_menu_page_index __attribute__((sda));
 extern u32 g_weapon_menu_slots[] MACRO_ADDR;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern Entry g_weapon_menu_slots_2[];
 
 /* Sets up the eight weapon menu slots from the current weapon list. */

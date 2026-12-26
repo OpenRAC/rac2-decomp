@@ -24,7 +24,7 @@ void ride_platform_select_entry(Moby *self) {
     int i;
     for (i = 0; i < 5; i++) {
         if ((data->triggers[i] != -1 || data->current == i) &&
-            (func_003221C8(&g_hero.motion, data->triggers[i]) || data->current == i)) {
+            (func_003221C8(g_hero.motion.pos, data->triggers[i]) || data->current == i)) {
             moby->collision = moby->pclass->collision;
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
             moby->collision = moby->pclass->collision;

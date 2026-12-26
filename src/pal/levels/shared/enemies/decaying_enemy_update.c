@@ -1,7 +1,10 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "pvars/decaying_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 typedef struct {
     char pad[0xAA];
@@ -9,13 +12,9 @@ typedef struct {
 } ObjectView;
 extern void level_list_add_key(ObjectView *);
 extern void gfx_update_color_fade_pal(char *, char *);
-extern void *moby_get_hit(char *, int, int);
 extern int FastDecTimer(void *);
 extern f32 moby_update_aim_target_strength_pal(char *, char *);
 extern int part_spawn_damage_debris_pal(char *, char *, char *);
-extern void vec_scale_to_length(f32 *, char *, f32);
-extern void FastVecAdd(f32 *, f32 *, f32 *);
-extern void DeleteMoby(char *);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int,
                           f32, f32);
 
@@ -26,7 +25,7 @@ void decaying_enemy_update_pal(char *moby_arg)
     Moby *moby = moby_arg;
     DecayingEnemyVars *vars;
     unsigned char state;
-    char *effect;
+    Impact *effect;
     Moby *owner;
     f32 pos[4];
     f32 forward[4];
@@ -45,22 +44,22 @@ void decaying_enemy_update_pal(char *moby_arg)
         if (FastDecTimer(&vars->info.hit_timer) == 0)
             effect = 0;
         if (effect != 0) {
-            scale = *(f32 *)(effect + 0x2C);
+            scale = effect->damage;
             if (vars->reaction.own_class_damage != 0.0f) {
-                owner = *(char **)(effect + 0x20);
+                owner = effect->source;
                 if (owner != 0 && moby->oclass == owner->oclass)
-                    *(f32 *)(effect + 0x2C) = scale * vars->reaction.own_class_damage;
+                    effect->damage = scale * vars->reaction.own_class_damage;
             }
         } else {
             effect = (char *)moby_get_hit(moby, 0x10000, 0);
             if (effect != 0) {
-                scale = *(f32 *)(effect + 0x2C);
+                scale = effect->damage;
                 scale *= 0.5f;
-                *(f32 *)(effect + 0x2C) = scale;
+                effect->damage = scale;
                 if (vars->reaction.own_class_damage != 0.0f) {
-                    owner = *(char **)(effect + 0x20);
+                    owner = effect->source;
                     if (owner != 0 && moby->oclass == owner->oclass)
-                        *(f32 *)(effect + 0x2C) = scale * vars->reaction.own_class_damage;
+                        effect->damage = scale * vars->reaction.own_class_damage;
                 }
             }
         }

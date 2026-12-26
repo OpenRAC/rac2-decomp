@@ -2,6 +2,9 @@
 #include "pvars/yeedil_turret.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilMobyGetVars {
@@ -9,7 +12,6 @@ typedef struct YeedilMobyGetVars {
     /* 0xAC */ u32 unk_AC;
 } YeedilMobyGetVars;
 
-extern void moby_set_state(char *, int, int);
 
 extern char *SpawnExplosion(void *a0, int a1, int a2, int a3, int a4, int a5, int a6,
                           int a7, float f12, float f13, int s1, int s2, int s3,
@@ -17,10 +19,6 @@ extern char *SpawnExplosion(void *a0, int a1, int a2, int a3, int a4, int a5, in
 
 extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int, int);
 
-extern void DeleteMoby(char *object);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void snd_stop_voice(int);
 
 /* func_L20_00449178 is defined in L20_00449178-state-g8.c. */
 

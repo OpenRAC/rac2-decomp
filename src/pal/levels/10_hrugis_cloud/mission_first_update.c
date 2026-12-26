@@ -1,6 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/audio.h"
+#include "game/text.h"
+#include "game/math.h"
+#include "game/save.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -14,14 +20,8 @@ typedef struct MissionFirstVars {
 
 extern int g_mission_progress_flag __attribute__((section(".data")));
 extern int g_mission_initialized __attribute__((sda));
-extern void music_Unpause(void);
-extern void entry_init_all_registered(void);
-extern void hero_set_state_value_a(int);
-extern void *level_get_object_list(void);
-extern int level_get_saved_value(void);
 extern void cloud_destroy_leftover_objects(void);
 extern void cloud_spawn_objects(int, int);
-extern void hero_set_state_value_c(int);
 extern int g_hud_blink_timer_first __attribute__((sda));
 extern int g_hud_blink_timer_second __attribute__((sda));
 extern int g_no_first_completion_flag __attribute__((sda));
@@ -29,12 +29,7 @@ extern int g_mission_completion_counts __attribute__((sda));
 extern int g_state_frame_count __attribute__((sda));
 extern char *g_moby_base_table;
 extern void *energy_strip_create_pal(void *, void *, int, int, int, int, int, int, float, float, float, float);
-extern int fast_dec_word_timer(void *);
 extern void mission_store_completion_counts(void);
-extern int MemcardSave(int, int);
-extern void moby_set_flag_bit(void *, int);
-extern void moby_mark_flag_and_append_to_list(int);
-extern void DeleteMoby(void *);
 extern void *g_gate_first __attribute__((sda));
 extern void *g_gate_second __attribute__((sda));
 
@@ -42,14 +37,8 @@ typedef struct { int idx; u8 pad[0x28]; int f2C; } G221CD0;
 extern G221CD0 g_mission_state;
 extern u8 *g_spot_record_table;
 extern void entry_spawn_list_objects_with_flag_pal(void *, int);
-extern void moby_scatter_group_on_radius(void *, void *, f32);
-extern void moby_set_group_random_push(void *, void *, f32);
 extern void hrugis_set_group_states(void *);
-extern void *level_find_object_by_class_id(int);
-extern int group_count_alive(void *);
 extern void hrugis_finish_mission_reward_pal(void *, int);
-extern int list_count_ready_objects(void *);
-extern void FadeToBlack(int);
 extern void hrugis_reset_mission_state(void *);
 
 /* func_PAL_L10_00429880, the PAL copy of func_L10_00424028: the same C, where the first call

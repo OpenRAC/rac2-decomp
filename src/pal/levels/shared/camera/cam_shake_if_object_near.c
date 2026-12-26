@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/camera_view.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "vector_math.h"
 
-extern int moby_class_id_to_table_index(int);
 extern float g_shot_reach_table __attribute__((sda));
-extern int snd_play_from_class_bank(int, int, char *, int);
 extern void space_apply_hit_record(char *, char *);
-extern float fast_vec_dist(void *, void *);
 extern CameraShake g_camera_l05_state;
 
 /* When the camera is within the object's reach and the object is not class 0x956, passes the

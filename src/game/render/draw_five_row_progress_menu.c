@@ -1,26 +1,19 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/save.h"
 
 extern void SetupGifPaging(long);
-extern void DoGifPaging(void);
-extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
-extern char *GetLocalizedString(int);
-extern int text_draw_centered_small(int, int, u64, char *, int);
-extern int text_draw_centered_medium(int, int, u64, char *, int);
 extern int func_001157AC(char *);
-extern int text_measure_width_medium(char *, int);
-extern void menu_draw_text_highlight_frame(int, int);
-extern void menu_draw_scroll_arrows_and_frame(void);
 extern UiState *g_ui;
 extern int g_screen_width;
 extern float g_menu_alpha_scale;
 
-extern void gfx_disable_screen_flag(void);
-extern void gfx_enable_screen_flag(void);
-extern int save_count_nonzero_flags(void);
 extern int sprintf(char *, char *, ...);
-extern void AppendScreenRectPacket(int, int, int, int, u64, int);
 extern int g_skill_points_cursor __attribute__((sda));
 extern int g_menu_title_y_c __attribute__((sda));
 extern unsigned char g_item_enabled_flags[] MACRO_ADDR;

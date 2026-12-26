@@ -1,8 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/particles.h"
 /* func_L20_0039F560: draws the object's effect. It builds a basis from the object's
  * position, transforms the 290-vertex mesh into D_L20_0023D8D0 and submits it in three
  * overlapping strips, then draws 32 quads whose corners come from D_L20_0029FD60. */
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/electric_orb.h"
 #include "structs/vector.h"
@@ -18,18 +22,6 @@ extern Vec4 g_electric_orb_mesh_vertices[];
 extern float g_electric_orb_glint_uvs[][2];
 extern Vec4 g_electric_orb_strip_directions[];
 extern short g_electric_orb_quad_faces[32][4];
-extern unsigned long long GetEffectTextureDescriptor(int);
-extern void VU1_addGSregister(unsigned int,unsigned long long);
-extern void set_vector_unit_z(void *);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecCross(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern int FloatToInt(float);
-extern void font_queue_vu_state(void);
-extern void transform_vector(void *,void *,void *);
-extern void part_draw_glint_effect(int,void *,void *,void *,int);
-extern void draw_world_quad(QuadPacket *,void *,int);
 
 /* Draws the glowing ball of the electric orb and the small flares around it. */
 void electric_orb_draw_ball(Moby *object)

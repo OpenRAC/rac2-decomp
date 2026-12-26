@@ -2,6 +2,10 @@
 #include "pvars/arena_crowd.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
 
 extern u8 *g_moby_l11_table;
 extern int g_hero_l11_input_blocked;
@@ -12,16 +16,9 @@ extern float g_arena_crowd_level_mid __attribute__((sda));
 extern float g_arena_crowd_level_high __attribute__((sda));
 extern float g_arena_crowd_facing_tolerance __attribute__((sda));
 extern int moby_is_state_at_least_2(u8 *);
-extern int fast_bsphere_check(float *, float);
 extern void moby_start_idle_anim_variant_pal(u8 *);
-extern int flag_set_first_pending(u8 *);
-extern int math_random_int_below(int);
 extern void anim_start_blended_pal(u8 *, int, int, int);
-extern void moby_set_state(u8 *, int, int);
 extern u8 *arena_get_center_point(u8 *);
-extern float fast_arc_tan(float, float);
-extern float FastDiffRots(float, float);
-extern float FastAddRotations(float, float);
 
 /* Updates an arena crowd member (moby class 4718): it switches between idle, cheering and clapping as the crowd excitement rises and falls (PAL version). */
 void arena_crowd_update_pal(Moby *moby) {

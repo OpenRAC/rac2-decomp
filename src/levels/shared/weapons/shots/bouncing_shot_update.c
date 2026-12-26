@@ -4,19 +4,15 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/audio.h"
 
-extern void vec_transform_or_copy(void *, void *);
-extern int fast_dec_word_timer(void *);
-extern void DeleteMoby(void *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern float IntToFloat(int);
-extern void FastVecScale(void *, void *, float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 typedef struct EffectParticle {
     unsigned char prefix[10];
     short life;
@@ -31,26 +27,15 @@ extern EffectParticle *SpawnSpinningSparkParticle(void *, float, float, float, i
 extern float g_default_vector[4] MACRO_ADDR;
 
 
-extern void gravity_get_up_direction(void *, void *, int);
-extern void moby_forward_position_call(void *, void *, int);
-extern void part_steer_effect_direction(int, void *, void *);
-extern void vec_add_object_direction_scaled(void *, void *, float);
-extern void LerpVector4(void *, void *, void *, float);
-extern int CollideSweptSphere(void *);
-extern int weapon_get_group(int);
 extern int coll_process_hit(void *, int, void *, void *, float);
 extern int StartAttachedEffect(void *, int, void *);
-extern int PlayMobySound(int, int, void *);
 extern void shot_spawn_fragments(void *);
-extern void part_queue_ground_shadow(void *, float);
-extern float FastVecDot(void *, void *);
 extern unsigned char g_bouncer_weapon_index[];
 typedef struct EffectPlayer {
     unsigned char prefix[0x70];
     float scale;
     unsigned char suffix[0x6C];
 } EffectPlayer;
-extern WeaponRow g_weapon_l00_table[];
 extern void *g_area_hit_targets[];
 extern int g_hero_locked_flag[] MACRO_ADDR, g_hero_action_blocked_flag[] MACRO_ADDR;
 extern float g_bouncing_shot_query_scale __attribute__((sda));

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SparkBurstVars {
@@ -13,11 +15,9 @@ typedef struct SparkBurstVars {
 
 extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
 extern float math_random_float_range(float, float);
 extern unsigned int FastTweenColor(int, float, int);
 extern float math_random_angle(void);
-extern void gfx_draw_billboard_quad(void *, int, unsigned int, int, float, float, float);
 extern int g_spark_glow_color_a_start __attribute__((sda));
 extern int g_spark_glow_color_a_end[] NOT_SDA;
 extern int g_spark_glow_color_b_start[] NOT_SDA;

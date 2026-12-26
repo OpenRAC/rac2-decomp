@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/text.h"
+#include "game/ui.h"
 
 extern void prompt_bar_set_spacing_pal(void *, float);
-extern void *pool_alloc_cell(void *);
-extern int *ui_use_cell(int, int);
 extern void prompt_bar_init_pal(void *, void *, void *);
-extern char *GetLocalizedString(int);
 extern void prompt_bar_set_texts_pal(void *, int, int, int);
 extern void prompt_bar_set_text_offsets_pal(void *, float, float, float, float, float, float);
 extern int widescreen_screen_update_pal(void *, int);
@@ -72,7 +71,6 @@ void camera_screen_init_pal(UiToggleScreen *object, UiPool *owner)
 }
 
 
-
 extern int helpdesk_screen_update_pal(void *, int);
 
 extern int g_child_params_b[2] __attribute__((sda));
@@ -104,7 +102,6 @@ void helpdesk_screen_init_pal(UiToggleScreen *object, UiPool *owner)
     object->selected = 0;
     helpdesk_screen_update_pal(object, 0);
 }
-
 
 
 extern int subtitles_screen_update_pal(void *, int);
@@ -140,7 +137,6 @@ void subtitles_screen_init_pal(UiToggleScreen *object, UiPool *owner)
 }
 
 
-
 extern int controls_screen_update_pal(void *, int);
 
 extern int g_child_params_d[2] __attribute__((sda));
@@ -172,7 +168,6 @@ void controls_screen_init_pal(UiToggleScreen *object, UiPool *owner)
     object->selected = 0;
     controls_screen_update_pal(object, 0);
 }
-
 
 
 extern int vibration_screen_update_pal(void *, int);
@@ -208,7 +203,6 @@ void vibration_screen_init_pal(UiToggleScreen *object, UiPool *owner)
 }
 
 
-
 extern int single_toggle_d_update_pal(void *, int);
 
 extern int g_child_params_f[2] __attribute__((sda));
@@ -240,7 +234,6 @@ void single_toggle_d_init_pal(UiToggleScreen *object, UiPool *owner)
     object->selected = 0;
     single_toggle_d_update_pal(object, 0);
 }
-
 
 
 extern int single_toggle_e_update_pal(void *, int);

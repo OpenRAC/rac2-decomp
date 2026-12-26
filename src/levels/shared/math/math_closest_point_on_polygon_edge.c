@@ -1,9 +1,8 @@
 #include "common.h"
+#include "vector_math.h"
 
 extern s32 coll_find_outside_edge_index(void *, void *, s32);
 extern float math_closest_point_on_segment(void *, char *, char *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
 
 /* Copy the edge nearest the point p from a closed polygon of n points, or p itself when inside. */
 s32 math_closest_point_on_polygon_edge(void *out, void *p, char *pts, s32 n)

@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -6,48 +5,36 @@
 #include "pvars/hover_enemy.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/collision.h"
 
 extern int g_spark_slot_pool MACRO_ADDR;
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern void vec_clear_128(void *), gravity_get_dir_at_object(void *, void *, int);
-extern char *moby_get_private_value_0(void *);
-extern void FastVecAdd(void *, void *, void *);
+extern char *moby_get_target_info(void *);
 extern int FloatToInt(float), math_random_int_range(int, int);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern void moby_set_state(void *, int, int), anim_start_blended(void *, int, int, int);
 extern float g_coll_ground_height;
 
-extern SoundVoices g_sound_state;
 
 extern char g_default_effect_vector[16] MACRO_ADDR;
 extern char g_str_hover_enemy_debug[];
 extern void STUB_printf(const char *, ...);
 extern void gfx_register_overlay_draw_callback(void (*)(char *), char *);
-extern int fast_dec_word_timer(void *);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void euler_rotation_basis(void *, void *);
 extern void DeleteMoby(void *);
 extern float moby_get_anim_value(void *);
 extern void SetDeathBits_us2(void *, int, int);
-extern int math_random_int_below(int);
 extern float moby_turn_toward_position(void *, void *, void *, float, float, float);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
-extern int IsPointInCuboid(void *, int);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern int math_is_value_within_step_us2(void *, float);
-extern int flag_set_first_pending(void *);
-extern int flag_is_third_pending_set(void *);
 extern void *part_spawn_gravity_fade(void *, void *, int, u32, int, int, int, int, float, float, float);
 extern void path_sample_position(void *, int, void *, void *, int, float);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
 extern void hover_enemy_update_body_group(char *);
 extern void hover_enemy_draw_effects(char *);
 extern void hover_enemy_tick_timers(char *);
@@ -57,23 +44,12 @@ extern int group_is_moby_member(unsigned char *);
 extern int moby_is_target_outside_turn_limit(char *, float);
 extern void moby_turn_toward_target(char *);
 extern void *part_spawn_spinning_effect_moby(char *, void *, void *, int, int, float);
-extern float vec_distance_xy(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void moby_scale_owner_words_by_angles(float, float, char *, char *, float, char *);
+extern void moby_wobble(float, float, char *, char *, float, char *);
 
 /* One of the twelve 0xA0-byte records at *D_001B2758 that func_0031DEE8 steps for their
    owner: the boot counterpart of the level records func_L00_003BBB68 updates. */
 
 
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
-extern float FastAddRotations(float angle, float step);
-extern float FastCos(float angle);
-extern float FastSin(float angle);
-extern float IntToFloat(int ticks);
-extern int fast_dec_word_timer(void *timer);
-extern void lerp_vector(void *out, void *from, void *to, float t);
 extern void make_hit_descriptor(void *packet, char *owner, int flags, void *direction, float amount);
 extern void QueueMobyImpact(char *target, void *packet);
 extern void part_spawn_hit_sparks(void *pos, int count, int mode);
@@ -133,20 +109,12 @@ typedef struct {
 
 extern State g_active_camera;
 
-extern void mat_build_rotation_from_angles(void *, float *);
 
 extern int flyer_init_check_death(char *);
-extern int flag_set_second_pending(char *);
 extern int moby_dispatch_action_by_kind(char *, char *);
-extern void snd_stop_voice(int);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
-extern int PlayMobySound(int, int, void *);
 extern void SetDeathBits_us2(void *, int, int);
 extern void DeleteMoby(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float vec_distance_xy(void *, void *);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern void func_002A677C(void *);
 extern int moby_turn_toward_target_and_step(void *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
@@ -158,14 +126,10 @@ extern char *g_path_table[];
 extern void changeMode3173Six(void *, int, int) __asm__("func_002A7750");
 
 
-extern void flyer_alert_group(void *);
-
-
-
 extern void gfx_update_color_fade(char *, char *);
 extern int FastDecTimer(void *);
-extern void math_update_wrapped_angle_offset(char *, float, float, char *, float, char *);
-extern void moby_scale_owner_words_by_angles(float, float, char *, char *, float, char *);
+extern void moby_bob(char *, float, float, char *, float, char *);
+extern void moby_wobble(float, float, char *, char *, float, char *);
 
 /* A moby's per-frame update: pvars at moby+0x68, a switch on moby+0x95, a switch on the state at
    moby+0x20, then the sound-slot keep-alive on pvars+0x2C4. The template vector is MACRO_ADDR: retail
@@ -179,7 +143,9 @@ void hover_enemy_update_us2(Moby *moby)
     f32 axis[4] __attribute__((aligned(16)));
     f32 to_target[4] __attribute__((aligned(16)));
     HoverEnemyVars *pvars = moby->pvars;
-    char *dive_target, *shot_target, *volley_target;
+    char *dive_target;
+    Moby *volley_target;
+    Moby *shot_target;
     f32 *aim_point;
     s32 *path;
     int sound_id;
@@ -296,7 +262,7 @@ void hover_enemy_update_us2(Moby *moby)
         }
         break;
     case HOVER_ENEMY_AIMS:
-        moby_scale_owner_words_by_angles(0.06981318f, 0.052359886f, moby, &pvars->aim_pitch, 0.013089972f, &pvars->aim_yaw);
+        moby_wobble(0.06981318f, 0.052359886f, moby, &pvars->aim_pitch, 0.013089972f, &pvars->aim_yaw);
         break;
     case HOVER_ENEMY_DROPS:
         dive_target = pvars->aim.moby;
@@ -425,9 +391,9 @@ void hover_enemy_update_us2(Moby *moby)
             } else {
                 if (shot_target == 0)
                     break;
-                qcopy(target_pos, shot_target + 0x10);
+                qcopy(target_pos, shot_target->position);
                 aim_point = target_pos;
-                target_pos[2] += *(f32 *)(shot_target + 0xC) * 0.0009765625f;
+                target_pos[2] += shot_target->bsphere[3] * 0.0009765625f;
             }
             if (moby_is_target_outside_turn_limit(moby, 10.0f) != 0) {
                 FastVecSub(to_target, aim_point, muzzle_pos);
@@ -475,7 +441,7 @@ void hover_enemy_update_us2(Moby *moby)
             pvars->path_velocity = 0.0f;
         }
         if (pvars->launched == 0) {
-            if (IsPointInCuboid(&g_hero.motion, pvars->start_area) != 0)
+            if (IsPointInCuboid(g_hero.motion.pos, pvars->start_area) != 0)
                 pvars->launched = 1;
         } else {
             path = (s32 *)g_path_table[pvars->launch_path];
@@ -511,9 +477,9 @@ void hover_enemy_update_us2(Moby *moby)
             } else {
                 if (volley_target == 0)
                     break;
-                qcopy(target_pos, volley_target + 0x10);
+                qcopy(target_pos, volley_target->position);
                 aim_point = target_pos;
-                target_pos[2] += *(f32 *)(volley_target + 0xC) * 0.0009765625f;
+                target_pos[2] += volley_target->bsphere[3] * 0.0009765625f;
             }
             FastVecSub(aim_dir, aim_point, muzzle_pos);
             vec_scale_to_length(aim_dir, aim_dir, 0.33333334f);

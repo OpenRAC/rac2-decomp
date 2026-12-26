@@ -1,16 +1,14 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/math.h"
 /* Trail history: refresh, shift and redraw the per-bank history of 16-byte points.
    The shift loop runs over its own base pointer so loop strength reduction
    produces the offset-plus-base pointers; alpha and glow are set after the count test. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern u8 *level_get_slot_body(int,int);
-extern void table_clear_entry_flag(int);
-extern void DeleteMoby(void *);
-extern void vec_transform_or_copy(void *,void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 extern void DrawFadingDualRibbon(VecQuad *,int,int,int,unsigned int,unsigned int,float,float,float);
 extern float g_shot_trail_scroll_offset __attribute__((sda));
 /* Updates and draws the glowing ribbon trail of a shot, fading it out when the shot has ended. */
@@ -23,7 +21,7 @@ void shot_update_and_draw_trail(void *self)
     unsigned int color,edge;
     float fraction;
     table=(VecQuad **)level_get_slot_body(*(int *)(state+0x18),*(int *)(state+0x14));
-    if(!table) { table_clear_entry_flag(*(int *)(state+0x34)); DeleteMoby(object); return; }
+    if(!table) { effect_slot_free(*(int *)(state+0x34)); DeleteMoby(object); return; }
     for(index=0;index<*(int *)(state+0x10);index++) vec_transform_or_copy(table[bank]+index,table[bank]+index);
     if(object->state==0) {
         *(int *)(state+0x10)+=1;

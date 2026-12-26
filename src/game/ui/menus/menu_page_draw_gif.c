@@ -2,6 +2,8 @@
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -16,7 +18,6 @@
  */
 extern void SetupGifPaging(long);
 
-extern void DoGifPaging(void);
 
 void SetupGifPaging(long);
 
@@ -90,7 +91,6 @@ int title_page_enter(void)
     return 0;
 }
 
-extern PadState g_pad_state;
 extern MenuSystem g_menu_system;
 extern int resident_list_menu_update_alt(int);
 extern int list_menu_get_selected_record(unsigned char *);
@@ -181,12 +181,9 @@ extern int g_current_map_index __attribute__((sda));
 extern volatile unsigned char g_mission_active_flag __attribute__((sda));
 extern int g_selected_map_index;
 extern int g_map_overlay_state[];
-extern void FadeToBlack(int);
 extern void menu_set_pause_scale_inverse(float);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern int stub_empty_23(void);
 extern int stub_empty_24(void);
-extern void data_set_small_value_and_refresh(int, int);
 extern int request_begin_slot(int, int, int, int, int);
 extern int resident_planet_screen_update(int);
 
@@ -253,7 +250,6 @@ extern void *g_menu_request_jump_table[];
 extern void menu_clear_confirm_pending(void);
 extern void settings_store_four(int, int, int, int);
 extern void menu_set_size_limits(int, int);
-extern void snd_play_menu_sound_if_enabled(int, int);
 
 /* Handles a request by type (0 and 1 do nothing): the others set a state code and its parameters in
    the block at D_001F2840, change the flags of D_001A7424 or call the helpers. Types 6 to 11 store 0

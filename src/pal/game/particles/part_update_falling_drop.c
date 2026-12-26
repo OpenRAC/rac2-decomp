@@ -1,17 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 extern int FastDecTimer(void *);
 extern void part_kill(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int color_tween(int,int,float);
-extern void FastVecAdd(void *,void *,void *);
-extern float math_random_float_range(float,float);
-extern int math_random_int_range(int,int);
 extern float g_frame_time_scale __attribute__((sda));
-extern float fast_vec_dist(void *,void *);
 extern char g_camera_eye_state[];
 extern char *part_spawn_falling_drop(void *,void *,int,int,float,int,int);
 typedef struct { float v[4]; } GravityTable;

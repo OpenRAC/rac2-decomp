@@ -1,7 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/render.h"
 /* func_L01_002F1588 (levels 01, 03, 07, 16, 20): the HUD overlay with its icon. The icon block's
    two label ys go through label_y; the other coordinates keep the dead-test rounding helpers. */
-#include "common.h"
 typedef struct { int first, second; } OverlayColorPair;
 extern unsigned char *g_hud_node_table __attribute__((sda));
 extern unsigned char g_hint_scene[];
@@ -10,15 +14,7 @@ extern int g_hud_overlay_icon_id[] SDATA(D_L01_001A90CC);
 extern float g_hud_overlay_fade[] SDATA(D_L01_001A90C4);
 extern float g_hud_label_offsets[] __attribute__((sda));
 extern unsigned char g_render_scales[];
-extern void UpdateViewContext(void);
-extern void *image_table_find(void *, int);
 extern void gfx_draw_scaled_object_two_axes(void *, int, float, float, float, float, float);
-extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void gfx_draw_screen_rectangle(int, int, int, int, int, const void *);
-extern int GetIconFrame(int, int);
-extern void hud_draw_sprite(int, int, int, int, int, int);
 
 extern int g_hud_mode_table[] __attribute__((sda));
 

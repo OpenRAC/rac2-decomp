@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 typedef struct {
     Vec4 rows[3], pos;
     char pad40[0x24];
@@ -44,8 +46,6 @@ typedef struct {
 extern CameraSystem g_active_camera;
 extern char g_camera_buffer[];
 extern CameraDefinition *g_camera_definition_table __attribute__((sda));
-extern int FloatToInt(float);
-extern void FastMemCopy(void *, void *, int);
 extern void moby_call_handler_second(char *);
 extern void cam_copy_working_data(void);
 

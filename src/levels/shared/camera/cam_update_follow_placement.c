@@ -3,12 +3,7 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
-extern void FastVecScale(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float vec_length_xy(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
+#include "vector_math.h"
 /* Places the follow camera behind the hero and builds its direction axes. */
 void cam_update_follow_placement(Camera *camera)
 {

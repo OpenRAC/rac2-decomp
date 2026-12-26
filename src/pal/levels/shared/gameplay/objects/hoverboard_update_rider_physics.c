@@ -1,4 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/hero.h"
+#include "game/moby.h"
 /* func_PAL_L04_00418DE8, the PAL copy of func_L04_00414698: the same C, where rename func_L04_004135B8 becomes func_PAL_L04_00417CB0; rename func_L04_00362768 becomes func_PAL_L04_00364B90; rename func_L04_00412C58 becomes func_PAL_L04_00417310; rename func_L04_0040BED0 becomes func_PAL_L04_00410488; rename func_L04_0040C0C0 becomes func_PAL_L04_00410678; rename func_L04_00413A38 becomes func_PAL_L04_00418180; rename func_002A7470 becomes func_PAL_002A7E68; rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_L04_00407078 becomes func_PAL_L04_0040B520; scale (int)(x * 5.0f) + 2; lit 15 becomes 12; lit 15 becomes 12. */
 /* func_PAL_L04_00418DE8: hover board physics for the rider (Barlow, Joba). A unit of its own for
  * -G8, -g, -frac2-hazard-labels and -frac2-frame-pointer-liveness (config/cflags.txt). The hazard
@@ -19,13 +26,11 @@
  *  - The block-scope `extern int D_001A7CC0;` in one arm is a second declaration without the sda
  *    flag, which gives retail's absolute read there.
  */
-#include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef union { VecQuad q; float f[4]; int i[4]; } Vec;
-extern SoundVoices g_sound_state;
 extern u8 g_hover_config[];
 extern u8 g_hover_target_buffer[];
 extern VecQuad g_hover_debug_quad;
@@ -35,36 +40,12 @@ extern int g_race_bike_mode __attribute__((sda));
 extern u8 *g_moby_l04_pool;
 extern float g_hover_direction_vec[];
 extern char g_effect_default_params[] MACRO_ADDR;
-extern float coll_probe_ground_height_below(char *, int, float);
-extern int GetCollHitMaterial(void);
-extern int snd_is_voice_playing_for_owner(void *, int);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
 extern void hoverbike_update_route_steering_pal(u8 *, u8 *);
-extern void pad_clamp_stick_to_unit_range(void *, void *, float);
-extern float FastAddRotations(float, float);
-extern float fast_arc_tan(float, float);
-extern float math_fabs(float);
-extern float ApproachValue(float *, float, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void add_vectors(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
 extern void part_spawn_impact_smoke_and_sparks(Vec *, int, int, float, float);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_below(int);
-extern int FloatToInt(float);
 extern void *part_spawn_sparkle_pal(void *, void *, u32, float);
 extern void * part_spawn_ripple(void *, int, int, float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
-extern float math_lerp_float(float, float, float);
 extern float math_approach_with_velocity(float *, float, float *, float, float, float, int);
-extern void vec_build_spherical_offset(float *, float, float, float);
-extern void vec_clamp_length(float *, float);
-extern void vec_scale_to_length(float *, float *, float);
-extern int fast_dec_word_timer(void *);
 extern void bike_compute_target_height_pal(u8 *, u8 *, float, float, float, float, float);
 extern void part_spawn_spark_and_smoke_burst_pal(Vec *, Vec *, int, u8 *, float);
 extern void part_l04_spawn_burst_pal(Vec *, Vec *, int, int);
@@ -73,17 +54,9 @@ extern void math_step_angle_offset(void *, void *, float, float);
 extern int resolve_vehicle_movement_collisions_pal(u8 *, u8 *, u8 *, u8 *, Vec *, Vec *, u8 *, int *, int, int *,
                              float, float, float, float, float);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void racer_release_sound_handles(u8 *, u8 *);
-extern int actuator_play_pattern(int);
 extern void * SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void level_release_slot_list(void *);
-extern float math_random_angle(void);
 extern void * debris_spawn_pal(u8 *, int, Vec *, u8 *, int, int, Vec *, char *, char *, float, float);
 extern int CollLine(void *, void *, int, void *, int);
-extern float vec_length_xy(void *);
-extern float fast_subtract_rotations(float, float);
-extern float FastDiffRots(float, float);
-extern float FastVecLength(void *);
 extern void Hero_ProbeGround(VecQuad);
 typedef struct { u8 pad000[0x158]; float unk_158; u8 pad15C[4]; float unk_160; u8 pad164[4]; int unk_168; int unk_16C;
                  u8 pad170[0x10]; float unk_180; u8 pad184[4]; int unk_188; } L04_HoverCfg;
@@ -382,7 +355,7 @@ void hoverboard_update_rider_physics_pal(Moby *object, u8 *st)
                     ((L04_HoverCfg *)g_hover_config)->unk_16C = 0;
                     actuator_play_pattern(0x1C);
                     SpawnExplosion_pal(object->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.666f, 20.0f, 1, 1, 0, 0);
-                    level_release_slot_list(st + 0x4E0);
+                    moby_trail_end(st + 0x4E0);
                     PlayMobySound(3, 0, object);
                     object->command = 6;
                     object->flags = (object->flags | 0x41) & 0xFBFF;

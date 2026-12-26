@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* func_PAL_00131620, sceScfGetLanguage: rac1-decomp's sce_scf_get_language
    (src/core/0012CC90.c). D_PAL_001381D4 is its T10000 language byte, RAC1's

@@ -1,10 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
-extern void FastVecSub(float *out, const float *a, const float *b);
-extern void vec_scale_to_length(float *out, const float *in, float s);
-extern void FastVecAdd(void *a0, void *a1, void *a2);
-extern float vec_distance_xy(void *a, void *b);
 
 typedef struct {
     char pad00[4];

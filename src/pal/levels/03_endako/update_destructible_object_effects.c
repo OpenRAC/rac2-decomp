@@ -1,24 +1,19 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern int g_arc_effect_count;
 extern int g_explode_skip_flag __attribute__((sda));
 extern float g_explode_piece_lifetimes[8] SDATA(D_L03_001B1B30) __attribute__((sda)), g_explode_piece_spin[2] SDATA(D_L03_001B1B28) __attribute__((sda)), g_explode_piece_speeds[2] SDATA(D_L03_001B1B20) __attribute__((sda));
-extern void FastVecScale(void *,void *,float);
 extern void *part_spawn_object_following_effect(void *,void *,int,float,int,int,float,int,int,int);
-extern void *moby_get_hit(void *,u32,int);
-extern void moby_set_state(void *,int,int);
 extern void part_explode_object_into_pieces_pal(void *,float *,float *,float *,int,int,int,int,int,u8,void *);
 extern void *SpawnExplosion_pal(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
-extern int PlayMobySound(int,int,void *);
-extern char *moby_l00_spawn_child(void *,int,int);
-extern int flag_set_first_pending(void *);
 extern void part_spawn_particle_burst_l03_pal(void *,void *,void *,void *,void *,int,int);
-extern void lerp_vector(void *,void *,void *,float);
-extern int fast_dec_word_timer(void *);
-extern void DeleteMoby(void *);
 typedef struct { int enabled; void *handle; int timer; } DestructionState;
 
 /* Destructible object: follows effect, explodes into pieces, then fades out debris sparks (PAL). */

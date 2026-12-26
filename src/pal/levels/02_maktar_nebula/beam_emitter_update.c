@@ -1,41 +1,27 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "pvars/maktar_beam_emitter.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/math.h"
 
-extern void moby_set_state();
-extern float FastSin(float);
 extern char g_sound_l02_record_table[];
-extern void snd_stop_voice(int);
-extern int math_random_int_below(int);
-extern float fast_vec_dist(void *, void *);
-extern void *moby_get_hit(void *, int, int);
 extern char g_camera_l02_position[];
 extern u8 g_unlock_flag_c __attribute__((sda));
 extern u8 g_message_sequence_flags[];
 extern u8 g_message_queue[];
-extern s32 req_push_queue(u8 *, s32);
-extern s32 req_launch_queued(u8 *);
-extern void DeleteMoby(u8 *);
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u16 g_beam_emitter_id;
-extern int math_random_int_below(int);
-extern float math_random_angle(void);
-extern float ApproachValue(float *, float, float);
-extern float vec_distance_xy(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern float FastAddRotations(float, float);
-extern void *moby_get_hit(void *, int, int);
-extern int PlayMobySound(int, int, void *);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void part_throw_front_sparks_pal(u8 *);
 extern void beam_draw_wavy_to_target_pal(u8 *);
-extern int math_random_int_below(int);
 extern s32 g_hovering_object_count __attribute__((sda));
-extern void gfx_add_draw_callback_first(void *, void *);
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
-extern int PlayMobySound(int, int, void *);
 
 /* Steps the actor by its kind byte (+0x20). Kind 0 releases it (func_0029F338) when the table byte
    of its owner (D_0019B2E8, indexed by the byte at +0xB0 and D_001A79F0) has bit 7 set; otherwise
@@ -51,7 +37,7 @@ extern int PlayMobySound(int, int, void *);
    from the one in the state-2 arm (retail keeps them in different registers). */
 void beam_emitter_update_pal(Moby *moby) {
     MaktarBeamEmitterVars *vars = moby->pvars;
-    u8 *contact;
+    Impact *contact;
     Moby *target;
     s32 slot;
     float value;
@@ -90,7 +76,7 @@ void beam_emitter_update_pal(Moby *moby) {
             gfx_add_draw_callback_first((void *)beam_draw_wavy_to_target_pal, moby);
         contact = moby_get_hit(moby, 0x10000, 0);
         if (contact != 0) {
-            target = *(u8 **)(contact + 0x20);
+            target = contact->source;
             if (target != 0 && target->oclass == 0x9C8 &&
                 fast_vec_dist(moby->position, target->position) < 5.0f) {
                 g_beam_emitter_id = 0xFFFF;

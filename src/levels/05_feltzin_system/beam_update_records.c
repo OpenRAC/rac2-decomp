@@ -1,8 +1,13 @@
 /* Updates the active interpolation records owned by this object. */
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/feltzin_enemy_c.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/hero.h"
 
 typedef struct { VecQuad position, next, offset, origin; char *owner; int mode; float progress; int hit; } Entry05;
 typedef struct { char pad[0x160]; float strength; int unused; int timer, mode; } Camera05;
@@ -10,24 +15,12 @@ extern Entry05 g_beam_records[];
 extern Camera05 g_camera_l05_state;
 extern struct { char pad[0x18]; char *hit; } g_collision_l05_result;
 extern int g_feltzin_challenge_state[];
-extern char *moby_get_motion_data(char *object);
-extern void FastVecAdd(void *dst, void *src, char *src2);
-extern void FastVecScale(void *dst, void *src, float value);
-extern void FastVecSub(void *dst, void *src, char *src2);
-extern void lerp_vector(char *, char *, char *, float);
-extern float fast_vec_dist(char *, char *);
 extern int CollLine(void *a0, void *a1, int a2, char *a3, int a4);
-extern void hero_apply_damage(float value);
 extern char g_beam_burst_colors[8];
-extern void vec_scale_to_length(void *, void *, float);
-extern int math_random_int_range(int, int);
 /* The particle spawner (position, kind, velocity, color, count; four floats): the floats are
    declared first, each register bank keeps its order (a0-t0, f12-f15). */
 extern char *SpawnSpinningSparkParticle(char *, float, float, float, float, int, char *, int, int);
-extern float math_random_float_range(float a, float b);
 extern int func_001163B0(void);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
 
 /* Moves every beam record this object owns toward the hero, releases finished ones, and shakes the camera the first time a beam hits the hero. */
 void beam_update_records(char *obj)
@@ -74,8 +67,8 @@ void beam_update_records(char *obj)
             break;
         }
         if (record->hit == 0 && CollLine(record, (char *)&record->next, 4, obj, 0)) {
-            char *hit = g_collision_l05_result.hit;
-            if (hit && *(short *)(hit + 0xAA) == 0xFBF /* moby class 4031 */) {
+            Moby *hit = g_collision_l05_result.hit;
+            if (hit && hit->oclass == 0xFBF /* moby class 4031 */) {
                 g_camera_l05_state.timer = 30;
                 g_camera_l05_state.strength = 0.05f;
                 g_camera_l05_state.mode = 0;
@@ -113,8 +106,8 @@ void beam_fire_burst(Moby *object)
     vec_scale_to_length(end, delta, 5.0f);
     FastVecAdd(end, end, position);
     if (CollLine(position, end, 0, object, 0)) {
-        char *hit = g_collision_l05_result.hit;
-        if (hit && *(short *)(hit + 0xAA) == 0xFBF /* moby class 4031 */) {
+        Moby *hit = g_collision_l05_result.hit;
+        if (hit && hit->oclass == 0xFBF /* moby class 4031 */) {
             g_camera_l05_state.strength = 0.05f;
             g_camera_l05_state.timer = 30;
             g_camera_l05_state.mode = 0;
@@ -126,24 +119,24 @@ void beam_fire_burst(Moby *object)
         float scale = 1.0f, size = 210000.0f;
         for (i = 0; i < 3; i++) {
             int kind = math_random_int_range(1, 5);
-            char *particle = SpawnSpinningSparkParticle(origin, 0.0f, scale, 1.01f, math_random_float_range(0.25f, scale) * size,
+            Particle *particle = SpawnSpinningSparkParticle(origin, 0.0f, scale, 1.01f, math_random_float_range(0.25f, scale) * size,
                                            kind, velocity, 0x5A182, 1);
             __builtin_memcpy(colors, g_beam_burst_colors, 8);
             if (particle) {
-                char *data = particle + 0x20;
+                char *data = particle->data;
                 {
                     int index = func_001163B0() % 2;
-                    particle[3] = colors[index * 4];
+                    particle->blend = colors[index * 4];
                 }
-                *(short *)(particle + 0xA) = 0x23;
-                particle[9] = FloatToInt(4.0f) + 0x40;
+                particle->timer = 0x23;
+                particle->draw_range = FloatToInt(4.0f) + 0x40;
                 {
                     float value = IntToFloat(5);
                     *(int *)(data + 4) = 3;
                     *(float *)(data + 0x1C) = value;
                 }
                 data[0xA] = math_random_int_range(0x40, 0x80);
-                data[0xB] = particle[0xA];
+                data[0xB] = (*(char *)((char *)particle + 0xA));
             }
         }
     }

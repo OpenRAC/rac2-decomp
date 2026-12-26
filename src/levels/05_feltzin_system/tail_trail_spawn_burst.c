@@ -1,17 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
 
 
 extern char g_tail_trail_particle_a __attribute__((sda));
 extern char g_tail_trail_particle_b __attribute__((sda));
 extern char g_tail_trail_particle_c __attribute__((sda));
 
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_add_random_offset(void *, float);
-extern float math_random_float_range(float, float);
-extern void *part_spawn_object_relative_particle(char *, void *, void *, void *, int);
 
 /* Takes a point 0.8 units behind the object (along its own axes), makes three copies with small
    random offsets and spawns one particle of each of three kinds from them, each with a random

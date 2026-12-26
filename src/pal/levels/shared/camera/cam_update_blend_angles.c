@@ -1,19 +1,14 @@
 /* func_PAL_L00_002AB0C0, the PAL copy of func_L00_002AB1D8: the same C, where 0.05f becomes
    0.072000004f; 0.3f becomes 0.43200004f. */
+#include "common.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
-
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/hero.h"
 
 #ifndef RAC2_T_RESIDENTSTATE_FD160FB9C
 #endif
 
-
-extern float fast_vec_dist(void *source, void *table);
-
-extern int moby_is_in_special_class_range(void *object);
-
-extern int hero_slot_item_id(int index);
 
 extern void *g_hit_l00_result;
 
@@ -76,7 +71,7 @@ void cam_update_blend_angles_pal(void)
     D_L00_0025BE10_1.f6D4 = 0.072000004f;
     D_L00_0025BE10_1.f6D8 = 0.43200004f;
 
-    distance = fast_vec_dist(((HeroBlock *)&g_hero.motion), D_L00_001BF220_2);
+    distance = fast_vec_dist(((HeroBlock *)g_hero.motion.pos), D_L00_001BF220_2);
     reach_gap = 1.3f - (distance - g_hero.capsule_radius);
     reach_scale = reach_gap * 0.9615385f;
     pitch_angle = reach_scale * (-70.0f * 0.017453294f);

@@ -1,21 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
 extern void func_002A3110(void *, int, int);
-extern void scale_vector(void *, void *, float);
-extern void divide_vector_xyz(void *, void *, float);
 extern void func_00129148(void *, void *, float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float square_root(float);
-extern void matrix_mul_vec3(void *, void *, void *);
 
 /* Choose collision shapes by volume and scatter points inside them.
  * Source structure follows RAC1's func_L00_0025BCF8_r in

@@ -5,6 +5,9 @@
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/moby.h"
 
 
 /* The parts of a moby that func_L00_004208C8 reads. */
@@ -38,24 +41,13 @@
 
 extern unsigned char *level_get_slot_body(int id, int index);
 
-extern void table_clear_entry_flag(int index);
-
-extern void DeleteMoby(void *object);
 
 extern int *level_get_slot_header(int id, int index);
 
-extern float math_random_float_range(float a, float b);
-
-extern int FloatToInt(float value);
-
-extern void DrawTwoLayerPolylineRibbon(int a0, int a1, int a2, int a3, int a4, int a5,
-                              float f12, float f13, float f14);
 
 extern void rocket_draw_ribbon_strip(void *self, int flags, int mode);
 
-extern u8 g_item_slot_to_record[];
 
-extern WeaponRow g_weapon_l00_table[];
 
 #ifndef RAC2_T_ENTRY_262570
 #define RAC2_T_ENTRY_262570
@@ -79,7 +71,7 @@ void rocket_draw_trail_pal(void *moby)
     vars = self->pvars;
     trail_data = level_get_slot_body(*(int *)(vars + 0x50), *(int *)(vars + 0x3C));
     if (trail_data == 0) {
-        table_clear_entry_flag(*(int *)(vars + 0x6C));
+        effect_slot_free(*(int *)(vars + 0x6C));
         DeleteMoby(self);
     } else {
         if (g_weapon_l00_table[g_item_slot_to_record[ITEM_CHOPPER]].level != 0) {
@@ -112,12 +104,6 @@ void rocket_draw_trail_pal(void *moby)
 
 
 /* func_L00_0041FC20 is defined in L00_0041FC20.c. */
-
-
-extern float math_random_float_range(float a, float b);
-
-
-extern int FloatToInt(float a);
 
 
 /* func_L00_00420C38 is built from L00_0041ABB8-anim-g8.c. */

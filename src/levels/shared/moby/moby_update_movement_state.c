@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 extern char *moby_get_motion_data(char *);
 extern int func_001163B0(void);
-extern float math_random_float_range(float, float);
 extern void FastVecAdd(void *, void *, void *), matrix_mul_vec3(void *, void *, void *);
 extern int follower_get_state(char *);
 extern void follower_clamp_range_spawn_sparks(char *), follower_check_hazard_contact(char *), follower_move_toward_target(char *), follower_limit_speed(char *), UpdateBankedOrientation(char *);

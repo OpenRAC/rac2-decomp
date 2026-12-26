@@ -2,6 +2,11 @@
 #include "pvars/linked_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/save.h"
+#include "game/hero.h"
 
 extern char *g_group_l20_member_table;
 extern char *g_linked_moby_table;
@@ -13,17 +18,7 @@ extern int g_current_map_index MACRO_ADDR;
 extern u8 g_moby_group_flags[];
 extern int g_boss_timer;
 extern int g_hero_vehicle_mode;
-extern int MemcardSave(int, int);
-extern void script_queue_keyed_request(int, int);
-extern void load_scene_chunk(int, int);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
-extern int IsPointInCuboid(void *, int);
-extern void moby_mark_table_entry_flagged(unsigned int);
-extern void moby_set_flag_bit(unsigned char *, int);
 extern void trooper_legs_destroy_group(s32);
-extern void moby_set_state(u8 *, s32, s32);
-extern s32 flag_set_first_pending(u8 *);
-extern int fast_dec_word_timer(int *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void hero_load_state_by_game_mode(int);
 
@@ -54,19 +49,19 @@ void UpdateLinkedPlatformController(Moby *moby) {
         Moby *other_moby;
         if (state->was_started == 0 &&
             (g_moby_group_flags[state->start_flag + g_current_map_index * 16] & 0x80) != 0 &&
-            IsPointInCuboid((&g_hero.motion), state->cuboid_index_28) != 0) {
+            IsPointInCuboid((g_hero.motion.pos), state->cuboid_index_28) != 0) {
             state->was_started = 1;
             MemcardSave(0, -1);
         }
         if (g_level_mode == 2) {
             if (state->is_started == 0) {
-                if (IsPointInCuboid((&g_hero.motion), state->cuboid_index_60)) {
+                if (IsPointInCuboid((g_hero.motion.pos), state->cuboid_index_60)) {
                     state->is_started = 1;
                     script_queue_keyed_request(state->request_key, -1);
                 }
             }
         }
-        if (IsPointInCuboid((&g_hero.motion), state->cuboid_index_2C) != 0) {
+        if (IsPointInCuboid((g_hero.motion.pos), state->cuboid_index_2C) != 0) {
             if (g_moby_group_flags[state->done_flag + g_current_map_index * 16] & 0x80) return;
             moby_mark_table_entry_flagged(state->done_flag);
             if (state->second_watched_moby >= 0)

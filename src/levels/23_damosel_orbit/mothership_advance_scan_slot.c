@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 
@@ -36,14 +35,14 @@ static inline int SlotAt(int i) {
  * func_L23_00418BC8 accepts both pairs. */
 void mothership_advance_scan_slot(Moby *moby) {
     float start_a[4], start_b[4], end_a[4], end_b[4], side_b[4], side_a[4], span[4], start_dir[4], end_dir[4], scratch[4];
-    char *vars;
+    ScanSub *vars;
     int start_slot = g_mothership_scan_slot_index;
     char *rec;
     vars = moby->pvars;
     while (SlotAt(g_mothership_scan_slot_index = (g_mothership_scan_slot_index + 1) % g_mothership_slot_count) == -1) {
         if (start_slot == g_mothership_scan_slot_index) return;
     }
-    rec = (char *)g_path_lists[((ScanSub *)vars)->record_ids[(&g_mothership_scan_slots)[g_mothership_scan_slot_index]]];
+    rec = (char *)g_path_lists[vars->record_ids[(&g_mothership_scan_slots)[g_mothership_scan_slot_index]]];
     qcopy_nc(start_a, rec + 16);
     qcopy_nc(end_a, rec + *(int *)rec * 16);
     qcopy_nc(start_b, rec + 16);
@@ -56,16 +55,16 @@ void mothership_advance_scan_slot(Moby *moby) {
     func_002F3BB0(side_b, span, start_dir);
     func_002F3D60(side_b, side_b, -1.5f);
     func_002F3D60(side_a, side_b, -1.5f);
-    func_002F3AF0(scratch, start_dir, *(float *)(vars + 0x54) + *(float *)(vars + 0x50));
+    func_002F3AF0(scratch, start_dir, *(float *)((u8 *)vars + 0x54) + *(float *)((u8 *)vars + 0x50));
     func_002F3A80(scratch, scratch, side_a);
     func_002F3A80(start_a, start_a, scratch);
-    func_002F3AF0(scratch, end_dir, *(float *)(vars + 0x54) + *(float *)(vars + 0x50));
+    func_002F3AF0(scratch, end_dir, *(float *)((u8 *)vars + 0x54) + *(float *)((u8 *)vars + 0x50));
     func_002F3A80(scratch, scratch, side_a);
     func_002F3A80(end_a, end_a, scratch);
-    func_002F3AF0(scratch, start_dir, *(float *)(vars + 0x54) + *(float *)(vars + 0x50));
+    func_002F3AF0(scratch, start_dir, *(float *)((u8 *)vars + 0x54) + *(float *)((u8 *)vars + 0x50));
     func_002F3A80(scratch, scratch, side_b);
     func_002F3A80(start_b, start_b, scratch);
-    func_002F3AF0(scratch, end_dir, *(float *)(vars + 0x54) + *(float *)(vars + 0x50));
+    func_002F3AF0(scratch, end_dir, *(float *)((u8 *)vars + 0x54) + *(float *)((u8 *)vars + 0x50));
     func_002F3A80(scratch, scratch, side_b);
     func_002F3A80(end_b, end_b, scratch);
     if (mothership_check_clear_path(moby, start_a, end_a) && mothership_check_clear_path(moby, start_b, end_b))

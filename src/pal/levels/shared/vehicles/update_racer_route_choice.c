@@ -1,10 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
 /* func_PAL_L04_00407168, the PAL copy of func_L04_00402D90: the same C, where the sway timer of 60 frames
    per unit becomes (x * 300 + 2) / 6 and the branch cooldowns 180 and 120 become 150 and 100.
    In a unit of its own: it needs -frac2-gcse-unsplit-edges (config/cflags.txt), so gcse leaves the
    reload of the main route index at the label of the rejoin test. */
 
-#include "common.h"
 
 extern u8 *g_route_path_table[];
 extern struct { s32 pad; s32 flags; u8 rest[56]; } g_race_challenge_table[];
@@ -12,16 +15,7 @@ extern int g_current_race_index MACRO_ADDR;
 extern u8 *g_moby_l04_pool MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern char ref_L04_00402D90_00[];     /* an absolute symbol: 4 in level 04 */
-extern int fast_dec_byte_timer(u8 *);
-extern void FastVecSub(void *, void *, void *);
 extern float func_L00_002EE290(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
-extern int IsPointInCuboid(void *, int);
-extern void anim_sample_key_track(float, float, void *, void *, void *, void *);
-extern int FindNearestRoutePointIndex(void *, void *, int);
 
 #define I(p, o) (*(int *)((p) + (o)))
 #define F(p, o) (*(float *)((p) + (o)))

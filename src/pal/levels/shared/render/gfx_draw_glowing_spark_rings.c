@@ -1,12 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 /* func_PAL_L08_003D0280, the PAL copy of func_L08_003CC4B8: the same C, where 0.016666668f becomes
    0.020000001f and the ring colour's 0xFF becomes its 50 Hz scale, 0xD4 = (0xFF * 5 + 2) / 6, with
    the counter scaled the same way and 1/255 becoming 1/212. The longer loop keeps its float
    constants and 0xFF inside; the 20 in a local keeps k * 20 a reduced counter. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
 
 /* Tuning words read by func_PAL_L08_003D0280. */
 extern float g_spark_velocity_min __attribute__((sda));
@@ -26,16 +25,8 @@ extern int g_spark_ring_particle_param __attribute__((sda));
 extern int g_frame_l08_counter MACRO_ADDR;
 extern char g_hero_position_vec[];
 
-extern int math_random_int_below(int);
-extern void vec_random_direction(void *, float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
 extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, int, int, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float IntToFloat(int);
-extern float math_fabs(float);
-extern int FastTweenColor(int, int, float);
 
 /* After a one-in-four roll, spawns four particles from joint 0 whose velocity grows by a
    random step each time; then draws four rings between the moby and the point at

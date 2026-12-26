@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GornPathStartVars {
@@ -8,10 +10,6 @@ typedef struct GornPathStartVars {
     /* 0x26C */ s32 unk_26C;
 } GornPathStartVars;
 
-extern char *moby_get_motion_data(char *);
-extern void follower_set_push_vector(char *, char *);
-extern void FastVecSub(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, float);
 extern int g_path_pointer_table[];
 
 /* Starts the entity the object's record names: places the object at the

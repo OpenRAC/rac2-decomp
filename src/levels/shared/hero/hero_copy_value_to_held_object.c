@@ -1,9 +1,14 @@
-#include "include_asm.h"
-#include "structs/world_quad.h"
 #include "common.h"
+#include "structs/particle.h"
+#include "structs/hero.h"
+#include "structs/world_quad.h"
 #include "pvars/bot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/collision.h"
 
 typedef union { int quad __attribute__((mode(TI))); struct { float x, y, z, w; } f; } HopVector;
 /* Player (Ratchet) state block in the level's data, reached through D_L03_00189E20. */
@@ -94,14 +99,8 @@ extern void cam_set_view_space_vector_length(float, void *, void *);
 extern void cam_offset_point_by_side_direction(void *, void *, float);
 extern void hero_steer_heading(float, float, float, int);
 extern void hero_approach_velocity(float);
-extern float FastVecDot(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
 extern void cam_set_view_space_height(float, void *, void *);
-extern float FastDiffRots(float, float);
 extern float math_approach_with_velocity(float *, float *, int, float, float, float, float);
-extern float fast_subtract_rotations(float, float);
 extern void hero_start_pose_offset(float, float, float);
 extern float cam_get_view_space_vector_length(void *);
 
@@ -116,25 +115,8 @@ typedef struct {
     unsigned char alpha_copy;
 } ParticlePayload;
 
-typedef struct {
-    unsigned char pad_0[8];
-    unsigned char variation;
-    unsigned char pad_9;
-    union {
-        short duration;
-        unsigned char duration_lo;
-    } life;
-    unsigned char pad_C[0x14];
-    ParticlePayload payload;
-} Particle;
-
 /* Particle emitter inputs; the two register banks retain their EE argument order. */
 extern float g_effect_descriptor_default[] __attribute__((sda));
-extern void FastVecAdd(void *, void *, void *);
-extern int math_random_int_below(int);
-extern void moby_transform_joint_point(void *, int, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, unsigned int, int);
 
 
@@ -174,21 +156,18 @@ extern void func_32D0F0(void *, int, float);
 extern float func_2EF670(float, float);
 
 
-
 /* func_L03_002ADC00 is in its dedicated zero-vector profile unit. */
 
 /* Copies a value from the hero into the object the hero is holding, when the hero has one. */
 void hero_copy_value_to_held_object(void) {
-    unsigned char *hero = g_hero_l03_state_block;
+    Hero *hero = g_hero_l03_state_block;
 
-    if (*(short *)(hero + 0x6BC) != 0 && *(int *)(hero + 0x660) == 0)
-        *(float *)(*(unsigned char **)(hero + 0x2290) + 0xF4) = *(float *)(hero + 0x6B0);
+    if (hero->grind_rolls != 0 && hero->rail_switching == 0)
+        *(float *)(*(unsigned char **)((char *)hero + 0x2290) + 0xF4) = hero->grind_roll;
 }
 
 
-extern float ApproachValue(float *, float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
-extern float vec_distance_xy(void *, void *);
 
 /* Picks target values for the hero's camera settings from the hero's state, then eases the current values toward them. */
 void cam_update_hero_targets(void) {
@@ -205,16 +184,16 @@ void cam_update_hero_targets(void) {
         break;
     }
     {
-        unsigned char *hero = g_hero_l03_state_block;
-        if (*(int *)(hero + 0x229C) == 4) {
-            if (*(short *)(hero + 0x4AC) < *(int *)(hero + 0x1B8) && !hero[0x49E])
-                *(float *)(hero + 0x25C) = *(float *)(hero + 0x4B8);
-        } else if (*(int *)(hero + 0x2294) == 6) {
-            *(float *)(hero + 0x25C) = 0.5f;
-        } else if (*(int *)(hero + 0x2294) == 4) {
-            *(float *)(hero + 0x258) = 0.350000023841858f;
-        } else if (*(int *)(hero + 0x2294) == 0x7C) {
-            *(float *)(hero + 0x260) = 0.8f;
+        Hero *hero = g_hero_l03_state_block;
+        if (hero->state.control_mode == 4) {
+            if (hero->takeoff_frame < hero->state_timer && !(hero->past_jump_apex))
+                hero->capsule_bottom_target = hero->jump_capsule_bottom;
+        } else if (hero->state.current == 6) {
+            hero->capsule_bottom_target = 0.5f;
+        } else if (hero->state.current == 4) {
+            hero->capsule_top_target = 0.350000023841858f;
+        } else if (hero->state.current == 0x7C) {
+            hero->capsule_radius_target = 0.8f;
         }
     }
     if (!g_hero_l03_state_block[0x287] || *(int *)(g_hero_l03_state_block + 0x22A4) == 0x12 ||
@@ -223,10 +202,10 @@ void cam_update_hero_targets(void) {
         *(int *)(g_hero_l03_state_block + 0x229C) == 0x11 || g_hero_l03_state_block[0x1494] ||
         vec_distance_xy(g_hero_l03_state_block + 0x240, g_hero_l03_state_block + 0x80) > *(float *)(g_hero_l03_state_block + 0x264) * 0.5f) {
         float *values = (float *)(g_hero_l03_state_block + 0x250);
-        unsigned char *hero = g_hero_l03_state_block;
-        ApproachValue(values, *(float *)(hero + 0x258), 0.02f);
-        ApproachValue(values + 1, *(float *)(hero + 0x25C), 0.02f);
-        math_spring_float_to_goal(values + 5, values + 6, *(float *)(hero + 0x260), 0.02f, 0.3f, 0.06666667f);
+        Hero *hero = g_hero_l03_state_block;
+        ApproachValue(values, hero->capsule_top_target, 0.02f);
+        ApproachValue(values + 1, hero->capsule_bottom_target, 0.02f);
+        math_spring_float_to_goal(values + 5, values + 6, hero->capsule_radius_target, 0.02f, 0.3f, 0.06666667f);
     }
 }
 
@@ -418,8 +397,6 @@ void register_camera_update_callback(int id) {
 }
 
 
-
-
 ASM_FUNC("asm/levels", func_L03_002EFB60);
 
 
@@ -462,12 +439,12 @@ void EmitScaledObjectParticles(Moby *object)
                 spin = -spin;
             particle = SpawnSpinningSparkParticle(point, radius, 1.0f, 0.75f, spin, g_effect_descriptor_default, energy, 0x503030FF, 0);
             if (particle != 0) {
-                ParticlePayload *payload = &particle->payload;
+                ParticlePayload *payload = &particle->data;
 
-                particle->life.duration = duration;
+                particle->timer = duration;
                 payload->mode = mode;
                 payload->alpha = alpha;
-                payload->alpha_copy = particle->life.duration_lo;
+                payload->alpha_copy = (*(unsigned char *)((char *)particle + 0xA));
             }
             i--;
         } while (i >= 0);
@@ -496,13 +473,13 @@ void EmitScaledObjectParticles(Moby *object)
 
                 particle = SpawnSpinningSparkParticle(point, radius, 1.0f, 1.0f, 16, g_effect_descriptor_default, energy, 0x7FFFFFFF, 0);
                 if (particle != 0) {
-                    ParticlePayload *payload = &particle->payload;
+                    ParticlePayload *payload = &particle->data;
 
-                    particle->life.duration = duration;
-                    particle->variation = math_random_int_below(255);
+                    particle->timer = duration;
+                    particle->spin = math_random_int_below(255);
                     payload->mode = mode;
                     payload->alpha = alpha;
-                    payload->alpha_copy = particle->life.duration_lo;
+                    payload->alpha_copy = (*(unsigned char *)((char *)particle + 0xA));
                 }
                 j--;
             } while (j >= 0);
@@ -553,8 +530,6 @@ void part_l03_init_effect_record(unsigned char *effect, int param_a, int param_b
 }
 
 extern void vec_average_list(void *, void *, int);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern float (*g_path_l03_entry_table[])[4];
 
 /* Effect state hung off an object: four vertex-table indices, a vertex count and an offset. */
@@ -588,21 +563,18 @@ void moby_recenter_group_vertices(Moby *object)
 }
 
 
-
-
 /* Fires a trigger on the object when the hero is standing close to it. */
 void moby_trigger_when_hero_near(unsigned char *object) {
-    unsigned char *hero = g_hero_l03_state_block;
+    Hero *hero = g_hero_l03_state_block;
 
-    if (*(unsigned char *)(hero + 0x22B4) == 0)
-        if (func_2EF158(hero + 0x80, object + 0x10) < 1.7f)
+    if (hero->vehicle_mode == 0)
+        if (func_2EF158(&hero->motion, object + 0x10) < 1.7f)
             func_2B8300(1, 0x3F, object);
 }
 
 
 /* Returns true when the object is in state 1. */
 int moby_l03_is_state_one(unsigned char *object) { return object[0x20] == 1; }
-
 
 
 float bot_compute_speed_from_turn(unsigned char *);
@@ -633,15 +605,6 @@ int bot_move_toward_waypoint(Moby *object, int index, int use_extra) {
 
 /* func_L03_003C4A10 is defined in L03_002AB5C8-g8.c (it reads $gp data). */
 
-extern int fast_dec_word_timer(void *);
-
-extern float math_random_signed_float_range(float, float);
-
-extern float math_random_float_range(float, float);
-
-extern int math_random_int_range(int, int);
-
-extern int math_random_int_below(int);
 
 /* The level's own copy of the object's tilt routine (func_L03_003C4A10), at another address
    in every level that has it. */
@@ -708,11 +671,6 @@ typedef struct {
 
 extern unsigned int moby_get_count_in_state_two(unsigned char *);
 
-extern int route_check_points(unsigned int, void *, void *);
-
-extern float vec_distance_xy(void *, void *);
-
-extern float math_fabs(float);
 
 /* Returns the entity nearest to the object, within 15.0, among its eight groups, that has bit 12
    of its flags at 0x34 set, a value of 5 at 0x46 of the record at 0x24, a height (at 0x18)
@@ -761,7 +719,7 @@ unsigned char *moby_find_nearest_tilt_target(Moby *object) {
 unsigned char *moby_find_nearest_entity_a(Moby *object) {
     L03GroupState *vars = object->pvars;
     unsigned short *id_list;
-    unsigned char *entity;
+    Moby *entity;
     unsigned char *best = 0;
     float best_distance = 15.0f;
     float distance;
@@ -775,10 +733,10 @@ unsigned char *moby_find_nearest_entity_a(Moby *object) {
             entity = g_moby_record_base + ((*id_list & 0x7FFF) << 8);
             if (entity == 0)
                 break;
-            if (*(short *)(entity + 0xAA) == 0xEF9 /* moby class 3833 */) {
+            if (entity->oclass == 0xEF9 /* moby class 3833 */) {
                 if (moby_get_count_in_state_two(entity)) {
-                    if (route_check_points(vars->ref220, object->position, entity + 0x10)) {
-                        distance = vec_distance_xy(object->position, entity + 0x10);
+                    if (route_check_points(vars->ref220, object->position, entity->position)) {
+                        distance = vec_distance_xy(object->position, entity->position);
                         if (distance < best_distance) {
                             best_distance = distance;
                             best = entity;
@@ -802,7 +760,7 @@ unsigned char *moby_find_entity_nearby(Moby *object) {
     L03GroupState *vars = object->pvars;
     unsigned short **group_table = g_entity_id_lists;
     unsigned short *id_list;
-    unsigned char *entity;
+    Moby *entity;
     int i;
 
     for (i = 0; i < 8; i++) {
@@ -813,7 +771,7 @@ unsigned char *moby_find_entity_nearby(Moby *object) {
             entity = g_moby_record_base + ((*id_list & 0x7FFF) << 8);
             if (entity == 0)
                 break;
-            if (*(short *)(entity + 0xAA) == 0x97A /* moby class 2426 */) {
+            if (entity->oclass == 0x97A /* moby class 2426 */) {
                 if (moby_check_against_stored_value(entity, object->position))
                     return entity;
                 if (moby_check_against_stored_value(entity, g_hero_l03_state_block + 0x80))
@@ -824,14 +782,13 @@ unsigned char *moby_find_entity_nearby(Moby *object) {
     return 0;
 }
 
-extern int moby_is_first_state(unsigned char *);
 
 /* Returns the entity of class 0xE87 or 0xE88 in state 1 nearest to the object, within 14.0,
    among its eight groups, or 0. */
 unsigned char *moby_find_nearest_entity_b(Moby *object) {
     L03GroupState *vars = object->pvars;
     unsigned short *id_list;
-    unsigned char *entity;
+    Moby *entity;
     unsigned char *best = 0;
     float best_distance = 14.0f;
     float distance;
@@ -845,9 +802,9 @@ unsigned char *moby_find_nearest_entity_b(Moby *object) {
             entity = g_moby_record_base + ((*id_list & 0x7FFF) << 8);
             if (entity == 0)
                 break;
-            if (*(unsigned short *)(entity + 0xAA) == 0xE87 /* moby class 3719 */ || *(unsigned short *)(entity + 0xAA) == 0xE88 /* moby class 3720 */) {
+            if ((u16)entity->oclass == 0xE87 /* moby class 3719 */ || (u16)entity->oclass == 0xE88 /* moby class 3720 */) {
                 if (moby_is_first_state(entity)) {
-                    distance = vec_distance_xy(object->position, entity + 0x10);
+                    distance = vec_distance_xy(object->position, entity->position);
                     if (distance < best_distance) {
                         best_distance = distance;
                         best = entity;
@@ -903,11 +860,6 @@ unsigned char *moby_find_nearest_pickup_target(Moby *object) {
     return best;
 }
 
-extern int coll_test_point(void *, int, void *, float);
-
-extern float coll_probe_ground_height_below(void *, int, float);
-
-extern float fast_vec_dist(void *, void *);
 
 typedef struct {
     unsigned char pad0[0x200];
@@ -924,7 +876,7 @@ void ChooseVisibleGroupTarget(Moby *object, float *out_position, float *out_forw
     L03SeekState *vars = object->pvars;
     unsigned char *chosen;
     unsigned char *reachable;
-    unsigned char *entity;
+    Moby *entity;
     unsigned short *id_list;
     float best_distance;
     float distance;
@@ -946,14 +898,14 @@ void ChooseVisibleGroupTarget(Moby *object, float *out_position, float *out_forw
             entity = g_moby_record_base + ((*id_list & 0x7FFF) << 8);
             if (entity == 0)
                 break;
-            if (*(short *)(entity + 0xAA) == 0x972 /* moby class 2418 */) {
-                distance = vec_distance_xy(object->position, entity + 0x10);
+            if (entity->oclass == 0x972 /* moby class 2418 */) {
+                distance = vec_distance_xy(object->position, entity->position);
                 if (distance < best_distance) {
-                    qcopy(lifted, entity + 0x10);
+                    qcopy(lifted, entity->position);
                     lifted[2] += 1.0f;
                     if (coll_test_point(lifted, 0, object, 0.5f) == 0) {
                         chosen = entity;
-                        can_reach = route_check_points(vars->ref220, object->position, entity + 0x10);
+                        can_reach = route_check_points(vars->ref220, object->position, entity->position);
                         best_distance = distance;
                         if (can_reach)
                             reachable = chosen;

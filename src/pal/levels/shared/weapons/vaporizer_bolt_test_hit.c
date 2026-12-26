@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,12 +11,9 @@
 #include "structs/hit_info.h"
 extern unsigned char g_beam_weapon_index;
 typedef struct { char prefix[0x50]; float speed; char gap[0x1c]; float distance; char rest[0x6c]; } Tuning;
-extern WeaponRow g_weapon_l00_table[];
 extern char g_collision_result[];
-extern void vec_scale_to_length(void *,void *,float);
 extern int CollLine(char *,void *,int,char *,void *);
 extern void ApplyAreaHitOrEmitParticles_pal(char *,char *);
-extern int level_has_pending_inner_flag(char *);
 extern int weapon_start_health_drain_pal(char *,int,int);
 
 /* Checks whether the bolt hit anything during its last step. If so it applies the hit effect and damage. Returns 1 when the bolt should stop. */

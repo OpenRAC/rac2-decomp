@@ -17,8 +17,8 @@ typedef struct LeaderVars {
     /* 0x90 */ s32 ids[14];
     /* 0xC8 */ f32 bob_phase;
     /* 0xCC */ f32 bob_offset;
-    /* 0xD0 */ f32 roll_phase;
-    /* 0xD4 */ f32 pitch_phase;
+    /* 0xD0 */ f32 wobble_phase;
+    /* 0xD4 */ f32 wobble_turn;
     /* 0xD8 */ f32 turn_velocity;
     /* 0xDC */ u8 pad_DC[0x4];
 } LeaderVars;

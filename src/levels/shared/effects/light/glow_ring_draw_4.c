@@ -1,17 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* Glow ring: four pulsing sprites along the actor's facing, each faded in. */
 extern unsigned char g_glow_ring_camera_eye_position[];
-extern void FastVecSub(float *, void *, float *);
-extern void vec_scale_to_length(float *, float *, float);
-extern void FastVecAdd(float *, float *, float *);
-extern int fast_dec_word_timer(void *);
-extern float IntToFloat(int);
-extern float math_fabs(float);
-extern int FastTweenColor(unsigned int, unsigned int, float);
-extern int FloatToInt(float);
 
 typedef struct { unsigned char pad[9]; unsigned char fade; } Sprite;
 extern Sprite *part_spawn_fading(void *, void *, int, int, int, int, int, float);

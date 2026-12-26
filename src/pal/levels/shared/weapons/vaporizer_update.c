@@ -1,6 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/render.h"
+#include "game/hero.h"
+#include "game/audio.h"
+
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -22,43 +30,20 @@ extern CameraSystem g_camera_l00_position;
 extern u8 *g_hit_l00_result NOT_SDA;
 extern float g_fast_math_ratio NOT_SDA;
 extern int g_pad_pressed_flags NOT_SDA;
-extern PadState g_pad_state;
 extern unsigned char g_beam_weapon_index NOT_SDA;
-extern WeaponRow g_weapon_l00_table[];
 typedef struct { float red, green, blue, unused; UpdateVector position; } ScopeLight;
 extern ScopeLight g_light_table[];
 extern char g_vaporizer_rumble_waves[];
-extern void anim_start_blended_with_flags(char *, int, int, int, int);
-extern void cam_set_value_target(int, int, float, float, float, float);
-extern void gfx_free_point_light(int);
 extern void gfx_update_frame_time_scales(int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern float *moby_get_private_value_0(char *);
-extern int moby_is_in_special_class_range(char *);
-extern int get_ammo(int);
 extern void hud_add_moby_marker(char *, unsigned int, int, int, int, int, float, float, float);
-extern float fast_arc_tan(float, float);
-extern int AcquireEntitySlot(char *, int, int *);
-extern char *level_get_slot_body(int, int);
-extern int *level_get_slot_header(int, int);
-extern char *mem_round_up_to_16(char *);
-extern void FastMemZero16(void *, int);
 extern void ref_L00_003E3A18_00(int);
 extern s32 hero_l00_set_move_state_pal(int, int);
-extern int fast_dec_word_timer(int *);
-extern int weapon_spend_ammo(int, int);
 extern void start_equipped_item_animation_pal(void);
-extern int actuator_play_waves(void *);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern int PlayMobySound(int, int, char *);
-extern void actuator_end_looping_waves(int);
 extern int FastDecTimer(short *);
 extern void AimAndSpawnBeamWithMuzzleFlashes_pal(char *);
-extern int fast_dec_float_timer(float *);
 extern int gfx_add_point_light(float, void *, unsigned int, float);
-extern float IntToFloat(int);
 typedef struct {
     short scoped;
     short firingDelay;
@@ -129,7 +114,7 @@ void vaporizer_update_pal(Moby *object)
             if (CollLine(g_camera_l00_position.to_view[0], first, 16, g_hero.moby, 0)) {
                 target = g_hit_l00_result;
                 if (target && (u8)target->in_view) {
-                    health = moby_get_private_value_0(target);
+                    health = moby_get_target_info(target);
                     if (moby_is_in_special_class_range(target) || (health && *health > 0.0f &&
                         target->pclass && target->pclass->type == 5)) {
                         data->target = target;

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 
 extern f32 g_tab_screen_first_x __attribute__((sda));
@@ -26,7 +28,6 @@ extern void func_00335E38_1(void *a0, f32 a1, f32 a2, f32 a3, f32 a4);
 
 extern void *func_00335E20_1(void *a0);
 
-extern int math_ping_pong_blend_values(int a0, int a1, int a2, int a3, int a4);
 
 extern void tab_screen_update_list(void *a0, int a1);
 
@@ -58,7 +59,6 @@ int tab_screen_update(UiTabScreen *self, int arg1)
     return ((UiTabScreen *)self)->selected[self->tab];
 }
 
-extern void sprite_draw(void *);
 
 /* Draws one part of the tabbed menu. */
 void tab_screen_draw_part(UiTabScreen *object) {

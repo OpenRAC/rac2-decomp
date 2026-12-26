@@ -1,7 +1,6 @@
 #include "common.h"
 #include "structs/music.h"
 
-extern MusicStreamState g_music_state;
 extern void snd_run_setup_sequence(void);
 extern void load_register_disc_read_callback(void);
 extern void STUB_printf(void *);

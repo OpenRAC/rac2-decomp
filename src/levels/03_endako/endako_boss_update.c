@@ -1,4 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/animation.h"
+#include "game/particles.h"
+#include "game/camera.h"
 /* The 15-state per-frame update of one Endako entity. -G8 for its small data;
  * -g (config/cflags.txt) gives the two nops retail has before state 12's div.s.
  *
@@ -7,7 +15,6 @@
  * here reads it, but the call still defines $f0: that is why state 14's copy
  * right after it takes $f1.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/endako_boss.h"
 #include "structs/vector.h"
@@ -24,47 +31,15 @@ extern float g_endako_boss_lateral_offsets[3] SDATA(D_L03_001B1030);
 extern float g_endako_boss_height_limit __attribute__((sda));
 extern int g_frame_l03_counter;
 extern void endako_boss_update_damage(void *);
-extern int IsPointInCuboid(void *, int);
-extern void moby_set_state(void *, int, int);
-extern float fast_arc_tan(float,float);
-extern int req_push_queue(void *,int);
-extern s32 req_launch_queued(void *);
-extern void moby_set_flag_bit(void *,int);
-extern void script_queue_keyed_request(int,int);
-extern int flag_set_first_pending(void *);
-extern void anim_start_blended(void *,int,int,int);
 extern void endako_boss_pick_pose(void *,int);
-extern int fast_dec_word_timer(void *);
 extern void boss_choose_next_behaviour(void *);
-extern float math_fabs(float);
-extern f32 ApproachValue(void *,float,float);
-extern float math_random_signed_float_range(float,float);
-extern void moby_transform_joint_point(void *,int,void *);
-extern void transform_vector(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern int PlayMobySound(int,int,void *);
 extern u8 *spark_shot_spawn(void *,void *,void *,int);
 extern void endako_boss_add_target(void *,int);
-extern int math_random_int_range(int,int);
-extern int math_is_value_within_step(void *,float);
 extern u8 *object_spawn_and_init(void *,void *,void *,void *,int,float,float,int,int,float);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
 extern char *part_create_interpolated_emitter(void *,int,void *,void *,void *,int,int,int);
-extern float math_random_float_range(float,float);
 extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,int,int,int,int,float,float);
 extern float StepAngleTowardTarget(void *,int,float,float);
-extern char *part_spawn_blast_effect_moby(void *,void *,void *,float);
-extern float FastAddRotations(float,float);
-extern float IntToFloat(int);
-extern void SetDeathBits(void *,int,int);
-extern void cam_end_override(int);
-extern void DeleteMoby(void *);
-extern void moby_mark_table_entry_flagged(int);
-extern void snd_stop_voice(int);
-extern void endako_boss_update_helpers(void *);
+extern void endako_boss_update_parts(void *);
 
 typedef struct {
     u8 pad[0x80];
@@ -270,5 +245,5 @@ void endako_boss_update(Moby *moby) {
         break;
     }
     }
-    endako_boss_update_helpers(moby);
+    endako_boss_update_parts(moby);
 }

@@ -3,8 +3,13 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "vector_math.h"
 
-extern s32 point_in_path_xy(f32 *point, f32 *vertices, s32 count);
 extern u8 g_moby_l11_script_data_2[];
 extern u8 *g_group_id_lists[];
 extern u8 *g_moby_l11_table __attribute__((section(".sdata")));
@@ -27,14 +32,10 @@ extern s32 g_tribe_group_limit[] __attribute__((sda));
          ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[GROUP(off)]); \
          p++)
 extern s16 moby_get_vars_counter(u8 *);
-extern s32 moby_get_busy_flag(u8 *);
 extern s32 arena_is_target_outside(u8 *, u8 *, s32);
-extern void moby_set_anim_type_three(u8 *, s32, s32);
 extern void security_robot_kill(u8 *, s32, s32);
 extern s32 drone_is_state_at_least_four(u8 *);
 extern void part_queue_moby_for_glow(u8 *, s32, void (*)(u8 *));
-extern void hero_record_play_counters(void);
-extern MusicStreamState g_music_state;
 
 /* Hands every entity of the object's group (state word 0xC0) that the shared test func_L11_00441FB8
    accepts, and whose state byte is not 0xFE, 0xFD or below 3, to the handler of its class (the
@@ -42,22 +43,22 @@ extern MusicStreamState g_music_state;
 void arena_update_fighters_inside_pal(Moby *object) {
     u8 *state = object->pvars;
     u16 *cursor;
-    u8 *entry;
+    Moby *entry;
     Hero *player;
 
     FOR_EACH_ID(cursor, 0xC0) {
         entry = g_moby_l11_table + ((*cursor & 0x7FFF) << 8);
         if (entry == 0)
             break;
-        if (entry[0x20] == 0xFE)
+        if ((entry->state) == 0xFE)
             continue;
-        if (entry[0x20] == 0xFD)
+        if ((entry->state) == 0xFD)
             continue;
-        if (entry[0x20] < 3)
+        if ((entry->state) < 3)
             continue;
         if (arena_is_target_outside(object, entry, 0) == 0)
             continue;
-        switch (*(s16 *)(entry + 0xAA)) {
+        switch (entry->oclass) {
         case 0xD98:
             security_robot_kill(entry, 0, 0);
             break;
@@ -98,14 +99,9 @@ extern u8 g_game_flag_table[];
 extern s32 g_arena_challenge_display_id __attribute__((sda));
 extern s32 arena_queue_voice_line(u8 *, s32);
 extern void arena_run_member_handlers_pal(u8 *);
-extern void moby_set_state(u8 *, s32, s32);
-extern void cam_end_override(s32);
 extern void load_scene_chunk_pal(s32, void *);
-extern void vec_clear_128(void *);
 extern s32 arena_get_challenge_flag_index(s32);
 extern void hero_reset_position_and_direction_pal(s32, s32, s32, s32);
-extern void level_capture_checkpoint_state(void *, void *);
-extern void script_queue_keyed_request(void *, void *);
 
 /* Restarts the actor's state machine, releases the level's helper objects and hands
    the state's slots to the two level handlers. */
@@ -130,7 +126,7 @@ void arena_reset_encounter_pal(Moby *obj) {
         buf[2] = -2.52f;
         hero_reset_position_and_direction_pal((s32)(g_arena_camera_table + (state->entry_cuboid << 7)) + 0x30, (s32)buf, 0, 1);
     }
-    level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+    level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
     arena_run_member_handlers_pal(obj);
     script_queue_keyed_request(state->request_key, state->request);
     g_arena_challenge_display_id = -1;

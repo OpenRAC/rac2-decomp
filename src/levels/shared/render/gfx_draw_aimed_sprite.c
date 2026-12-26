@@ -1,5 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 typedef struct {
     char pad_000[0x140];
@@ -17,19 +19,6 @@ extern void ref_L00_003E70B8_00(char *p);
 
 extern void ref_L00_003E70B8_01(char *p, float scale);
 
-extern long long GetEffectTextureDescriptor(char *p);
-
-extern float fast_arc_tan(float, float);
-
-extern float vec_distance_xy(char *p, float *v);
-
-extern void euler_to_matrix(float *matrix, float *quat);
-
-extern void FastVecSub(char *dst, char *src, char *arg);
-
-extern void vec_scale_to_length(char *dst, char *src, float scale);
-
-extern void draw_world_quad(char *pkt, float *matrix, int mode);
 
 /* Builds a 144-byte packet, aims a quaternion at the shared 0x001B8C80 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet.
    Its own unit: the two bodies it calls are C in L00_003E3258.c, and a call inside one

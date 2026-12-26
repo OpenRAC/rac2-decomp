@@ -4,6 +4,8 @@
 #include "pvars/infiltrator_lock.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 typedef struct {
     u32 field00;
@@ -25,13 +27,9 @@ extern u8 *D_L03_001B2A1C_1[3] __attribute__((sda));
 
 extern unsigned short *g_entity_id_lists[];
 
-extern void FastVecSub(float *, u8 *, u8 *);
 
 extern void vec_transform_by_object_or_given(u8 *, float *, float *, int);
 
-extern float math_fabs(float);
-
-extern void moby_set_state(u8 *, int, int);
 
 /* Puts into state 5 every entity of the object's group (state byte other than 1, kind byte
    below 2) that lies in front of it, within 1.0 ahead, 0.7 sideways and 0.5 up or down in the
@@ -91,7 +89,6 @@ int group_is_state_word_matching(Moby *obj) {
     return 0;
 }
 
-extern float vec_distance_xy(u8 *, u8 *);
 
 /* Answers 0 when another entity of the object's group, whose state holds the same word at
    +0x358, is nearer to a1 than the object is; 1 otherwise. */
@@ -126,11 +123,6 @@ extern f32 g_attached_child_speed __attribute__((sda));
 
 extern u8 g_moby_basis_matrix[] __attribute__((nosda));
 
-extern void vec_scale_to_length(u8 *, u8 *, f32);
-
-extern void FastVecScale(u8 *, u8 *, f32);
-
-extern void FastVecAdd(u8 *, u8 *, u8 *);
 
 extern void func_002A0F48(u8 *);
 
@@ -190,9 +182,6 @@ void moby_compute_point_ahead_unit(u8 *obj, u8 *out) {
 
 extern f32 g_moby_hit_radius_scale __attribute__((sda));
 
-extern f32 FastAddRotations(f32, f32);
-
-extern void DeleteMoby(u8 *);
 
 /* Ages one entity: scales the rate the owner record holds by the shared $gp factor, drops
    the entity's own 1/240 timer, blends two matrix columns and then the three angles, and

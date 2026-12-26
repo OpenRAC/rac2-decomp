@@ -1,14 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/moby_blocks.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/hero.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void *moby_get_vars_word_18(unsigned int);
-extern float fast_arc_tan(float, float);
-extern int moby_start_effect_from_entry(int, float);
 extern void coll_find_ground_below_object(void *, void *, float);
-extern float moby_get_anim_value(char *);
-extern int hero_set_control_motion_and_step(char *, void *);
 extern int math_solve_quadratic(float *, float *, float, float, float);
 extern int g_frame_l07_counter __attribute__((sda));
 
@@ -16,31 +14,31 @@ extern int g_frame_l07_counter __attribute__((sda));
 int hero_adjust_jump_speed_to_target_pal(Moby *object, float lower, float target, float upper)
 {
     float roots[2];
-    char *control = (char *)moby_get_vars_word_18((unsigned int)object);
+    MoveController *control = (char *)moby_get_vars_word_18((unsigned int)object);
     float current;
     if (!control)
         return 0;
-    *(int *)(control + 0xbc) = g_frame_l07_counter;
-    if (!(*(int *)(control + 0x38) & 0x10))
-        moby_start_effect_from_entry((int)object, fast_arc_tan(*(float *)(control + 0xa0), *(float *)(control + 0xa4)));
+    control->last_frame = g_frame_l07_counter;
+    if (!(control->flags & 0x10))
+        moby_start_effect_from_entry((int)object, fast_arc_tan(control->velocity[0], control->velocity[1]));
     coll_find_ground_below_object(object, control, 64.0f);
     current = moby_get_anim_value((char *)object);
     if (object->seq == object->next_seq && lower <= current && current <= upper) {
         float remaining;
-        *(float *)(control + 0xa8) -= *(float *)(control + 0x2c);
-        hero_set_control_motion_and_step((char *)object, control + 0xa0);
-        remaining = *(float *)(control + 0xa8);
+        control->velocity[2] -= control->gravity;
+        hero_set_control_motion_and_step((char *)object, control->velocity);
+        remaining = control->velocity[2];
         if (remaining > 0.0f) {
-            float frames = remaining / *(float *)(control + 0x2c);
+            float frames = remaining / control->gravity;
             float change = target - current;
             change += change;
             change /= frames;
             object->anim_speed = change;
-        } else if (object->position[2] > *(float *)(control + 0x90)) {
-            float gravity = *(float *)(control + 0x2c) * -0.5f;
+        } else if (object->position[2] > control->ground_height) {
+            float gravity = control->gravity * -0.5f;
             int count = math_solve_quadratic(roots, roots + 1, gravity,
                         remaining - gravity,
-                        object->position[2] - *(float *)(control + 0x90));
+                        object->position[2] - control->ground_height);
             float change;
             remaining = 5e+02f;
             if (count > 0 && roots[0] > 0.0f && roots[0] < 60.0f)
@@ -50,7 +48,7 @@ int hero_adjust_jump_speed_to_target_pal(Moby *object, float lower, float target
             change /= remaining;
             object->anim_speed = change;
         } else {
-            object->position[2] = *(float *)(control + 0x90);
+            object->position[2] = control->ground_height;
             object->anim_speed = 1.0f;
         }
         if (object->anim_speed > 5.0f)
@@ -61,8 +59,8 @@ int hero_adjust_jump_speed_to_target_pal(Moby *object, float lower, float target
         object->anim_speed = 1.0f;
     }
     if (object->anim_flags & MOBY_ANIM_ENDED) {
-        VecQuad *motion = (VecQuad *)(control + 0xa0);
-        object->position[2] = *(float *)(control + 0x90);
+        VecQuad *motion = (VecQuad *)(control->velocity);
+        object->position[2] = control->ground_height;
         qzero(motion);
         return 1;
     }

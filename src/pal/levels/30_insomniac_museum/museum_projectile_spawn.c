@@ -1,15 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/museum_projectile4586.h"
 #include "structs/moby.h"
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float vec_length_xy(void *);
-extern float math_random_angle(void);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void euler_rotation_basis(void *, void *);
-extern float math_random_float_range(float, float);
 extern void *part_spawn_ground_effect(void *, int, int, float, float, int, int, void *, float, int);
 extern float g_projectile_spawn_scale __attribute__((sda));
 extern int g_spark_particle_texture_a __attribute__((sda)), g_spark_particle_texture_b __attribute__((sda));

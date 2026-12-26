@@ -1,19 +1,15 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/audio.h"
 
 /* func_US2_00292928, the USA v2.00 copy of func_00292078: the same C, where the
    four pack flags sit 8 bytes higher. */
 
-extern int log2dim(int);
 
 typedef struct { long w[12]; } GsLoadImage __attribute__((aligned(16)));
-extern void gfx_wait_for_dma_status_bits(unsigned long);
-extern short snd_pump_music_and_disc_read(int);
-extern int load_read_disc_with_pause(void *, int, int);
 extern int func_00126288(GsLoadImage *, short, short, short, short, short, short, short);
-extern void FlushCache(int);
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
-extern int gfx_wait_paths_idle(int, unsigned short);
 /* The disc table of contents: sectors are relative to base. */
 typedef struct { int sector, size, sector2, size2; } DiscPack;
 typedef struct { int sector, size; } DiscFile;

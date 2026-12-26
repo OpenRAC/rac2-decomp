@@ -2,13 +2,8 @@
 #include "pvars/projectile5.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void euler_rotation_basis(void *, void *);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float vec_length_xy(void *);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
+#include "vector_math.h"
+#include "game/math.h"
 extern u8 *part_spawn_ground_effect(void *, s32, s32, s32, s32, void *, float, float, float, s32);
 extern float g_snivelak_shot_scale __attribute__((sda));
 extern s32 g_snivelak_glow_texture_a __attribute__((sda));

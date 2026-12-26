@@ -1,11 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
 
 extern int g_level_object_count __attribute__((sda));
 extern char *g_feltzin_target_mobys;
 extern int g_level_object_list[];
 extern int g_spawn_list_table[];
-extern char *moby_get_motion_data(char *object);
 extern void moby_init_spawned_sub_object_pal(char *object, int flag);
 
 /* Finds the free entry of the level list that belongs to id and spawns it there. */

@@ -5,6 +5,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/text.h"
+#include "game/save.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartsPurchaseNpcUpdateVars {
@@ -33,13 +37,12 @@ typedef struct { u8 pad[0xE0]; float x; float y; } PurchaseHero;
 extern WeaponRow g_weapon_l18_table[];
 extern u8 g_request_l18_queue[];
 extern PurchaseParts g_game_flag_table;
-extern u8 g_item_slot_to_record[];
 extern int g_object_state_flags_h NOT_SDA;
 extern int g_player_bolts;
 extern int g_pad_held_flags NOT_SDA;
 extern u8 g_mover_trigger_flag;
 extern u8 g_purchase_level_index NOT_SDA;
-extern u8 g_unlocked_item_flags;
+extern u8 g_cheats;
 extern int g_game_l18_mode_state;
 extern int g_door_trigger_flags[] __attribute__((sda));
 extern u8 *g_waypoint_table, *g_moby_l18_table;
@@ -47,23 +50,17 @@ extern u8 *g_waypoint_table, *g_moby_l18_table;
 extern void moby_reset_matching_effects(void *), moby_reset_vars_defaults(void *), level_apply_index_for_key(void *);
 extern void moby_set_state(void *, int, int);
 extern int IsPointInCuboid(void *, int), req_push_queue(void *, int);
-extern s32 req_launch_queued(void *);
-extern int game_is_either_mode_two(void);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
-extern int hero_is_reachable_for_count(void *, int, float);
 extern void text_print_localized_formatted(int, int, int), module_call_table_handler(int), moby_mark_table_entry_flagged(int);
-extern void help_unlock_entry(int), value_set_entry_by_index(int, int);
+extern void help_unlock_entry(int), msg_box_show_short_text_id(int, int);
 extern int moby_handle_request_slot_state(int);
-extern int subtitle_request_voice_line(int, int);
 extern void level_capture_checkpoint_state(void *, void *), DeleteMoby(void *);
-extern int MemcardSave(int, int);
 extern int fast_dec_word_timer(void *), FastDecTimer(void *), FloatToInt(float);
 extern float math_random_float_range(float, float), vec_distance_xy(void *, void *), fast_arc_tan(float, float);
 extern float FastDiffRots(float, float), FastVecLength(void *), FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float), vec_length_xy(void *);
 extern void anim_start_blended(void *, int, int, int), vec_build_spherical_offset(void *, float, float, float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
-extern void moby_update_eased_node(void *, void *, int, float, float);
+extern void joint_turn_update(void *, void *, int, float, float);
 
 /* Parts shop keeper: sells the ship part for bolts once the hero holds the other parts, and looks about idly (PAL: 50 Hz timings). */
 void parts_purchase_npc_update_pal(Moby *obj)
@@ -88,7 +85,7 @@ void parts_purchase_npc_update_pal(Moby *obj)
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid(&g_hero.motion, state->cuboid_index) && req_push_queue(g_request_l18_queue, 0x90)) {
+        if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) && req_push_queue(g_request_l18_queue, 0x90)) {
             level_apply_index_for_key(obj);
             req_launch_queued(g_request_l18_queue);
             moby_set_state(obj, 2, -1);
@@ -186,9 +183,9 @@ void parts_purchase_npc_update_pal(Moby *obj)
         unsigned int elapsed = timer++;
         obj->state_time = timer;
         if (elapsed >= 34) {
-            value_set_entry_by_index(0x1231, -1);
+            msg_box_show_short_text_id(0x1231, -1);
             subtitle_request_voice_line(0xA11, 0x68);
-            level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+            level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             MemcardSave(0, -1);
         remove_object:
             DeleteMoby(obj);
@@ -256,8 +253,8 @@ void parts_purchase_npc_update_pal(Moby *obj)
         state->unk_68 = yaw * 0.6f;
         state->unk_E8 = yaw * 0.4f;
     }
-    if (g_unlocked_item_flags)
+    if (g_cheats)
         state->unk_70 = 2.75f;
-    moby_update_eased_node(obj, state, 0, speed * 1.44f, blend * 1.44f);
-    moby_update_eased_node(obj, (u8 *)state + 0x80, 1, speed * 1.44f, blend * 1.44f);
+    joint_turn_update(obj, state, 0, speed * 1.44f, blend * 1.44f);
+    joint_turn_update(obj, (u8 *)state + 0x80, 1, speed * 1.44f, blend * 1.44f);
 }

@@ -6,6 +6,12 @@
 #include "structs/hit_info.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/particles.h"
 
 
 #define MOBY_CLASS_OF(moby) ((moby)->pclass)
@@ -19,10 +25,6 @@ typedef struct {
 
 #define ROUTE_STEP(route) ((route)->keys[0][3])
 
-extern void *moby_get_hit(Moby *moby, int flag_mask, int keep_hit);
-extern void gfx_start_color_fade(Moby *moby, void *fade);
-extern void gfx_update_color_fade(Moby *moby, void *fade);
-extern int moby_count_group_not_in_state(int group, int state);
 extern void func_002A0F48(void *moby); /* these two set up a new moby (assumed) */
 extern void func_002A05A8(void *moby);
 
@@ -140,9 +142,9 @@ typedef struct {
 extern int ref_L04_003EDD40_00(Moby **out, int group, int a2, int a3); /* GetFirstMobyInGroup */
 extern void ref_L04_003EDD40_01(Moby *moby); /* update_moby_animation_state */
 extern ChildState *ref_L04_003EDD40_02(Moby *moby); /* return_l00_zero */
-extern void ref_L04_003EDD40_03(Moby *moby); /* hero_copy_field_to_moby */
+extern void ref_L04_003EDD40_03(Moby *moby); /* moby_copy_hero_light */
 extern void ref_L04_003EDD40_04(Moby *moby); /* func_002A0F48 */
-extern ChildInfo *ref_L04_003EDD40_05(Moby *moby); /* moby_get_private_value_0 */
+extern ChildInfo *ref_L04_003EDD40_05(Moby *moby); /* moby_get_target_info */
 extern void ref_L04_003EDD40_06(char *format, int a1, int a2); /* STUB_printf */
 extern char g_spawn_child_failed_format[];
 extern int ref_L04_003EDD40_08[] __attribute__((sda)); /* a number for the message */
@@ -378,15 +380,11 @@ enum ProjectileHit {
 #define COS_45 0.707f
 #define BOUNCE_SPEED 0.033333335f /* 2 units a second */
 
-extern void vec_set_length_xy(void *out, void *vector, float length);
 extern int CollLine(void *from, void *to, int flags, void *ignored, void *hit);
 /* Returns how many mobys it hit; they are in g_special_moby_list. */
 extern int coll_process_hit(float radius, void *position, int flags, void *ignored, void *hit);
-extern void reflect_vector(void *out, void *direction, void *normal); /* the direction after a bounce (assumed) */
 extern void func_001290E0(void *out, void *vector); /* makes the length 1 (assumed) */
 /* Also writes the sum to a. */
-extern void add_vectors(void *out, void *a, void *b);
-extern void part_l04_spawn_burst(void *position, void *direction, int count, int kind);
 extern Collision g_probe_hit;
 extern CollisionHit g_spark_origin_quad; /* g_probe_hit.hit. KEPT: retail reads it by a name of its own. */
 
@@ -610,10 +608,6 @@ typedef struct {
 #define BLAST_HIT_FLAGS 0x230000
 
 extern Moby *g_special_moby_list[]; /* what coll_process_hit found */
-extern int PlayMobySound(int sound, int flags, void *moby);
-extern float FastDiffRots(float a, float b);
-extern float FastNormalizeAngle(float angle); /* brings an angle into -pi to pi (assumed) */
-extern void QueueMobyImpact(void *moby, void *hit);
 
 /* Hits the mobys near the outer edge of a blast, in a cone ahead of it, and throws sparks where the edge of the cone
    meets the level. */
@@ -702,13 +696,8 @@ typedef struct {
 
 #define SOUND_SLOT_SIZE 0x70 /* smaller than SoundSlot: what is read lies behind a head of the whole list (assumed) */
 
-extern int fast_dec_word_timer(void *timer); /* counts a timer down; not 0 when it is over (assumed) */
-extern void DeleteMoby(void *moby);
 extern float StepAngleTowardTarget(void *angle, int a1, float target, float step);
-extern void snd_stop_voice(int slot);
-extern void gfx_add_draw_callback_second(void *draw, void *moby);
 extern void DrawDomeEffect(void);
-extern SoundVoices g_sound_state;
 extern int g_shield_dome_sound_handle __attribute__((sda)); /* -1: none */
 
 /* Updates a blast that stays with its owner and grows. After 30 frames it stops hitting mobys, and 15 frames later its
@@ -852,11 +841,6 @@ typedef struct {
     Vec4 row[4];
 } Matrix;
 
-extern int GetFirstMobyInGroup(Moby **out, int group, int a2, int a3);
-extern int GetNextMobyInGroup(Moby **out, Moby *moby, int a2, int a3);
-extern void set_identity_matrix(void *matrix);
-extern void matrix_from_basis_rows(void *out, void *rows); /* turns the other way than the rows do */
-extern float ApproachValue(float *value, float target, float step);
 
 /* Starts a racer's boost when it is on a boost pad (moby classes 1140 and 3311) and counts the boost down. The speed of
    the boost comes and goes slowly. */

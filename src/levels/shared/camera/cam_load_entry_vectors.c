@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/math.h"
 
 /* Copies the xyz of the first vector of the object's 32-byte entry in the D_L05_001B1EC4
    table (index at +0x84) to its record's +0x20 with w cleared and on into +0x30, then
@@ -9,7 +10,6 @@
 
 
 extern char *g_path_l05_entry_table MACRO_ADDR;
-extern void euler_rotation_basis(void *, void *);
 
 typedef struct {
     float x;

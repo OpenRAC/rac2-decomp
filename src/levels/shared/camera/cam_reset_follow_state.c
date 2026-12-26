@@ -1,9 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef unsigned short u16;
-
-typedef int s32;
+#include "common.h"
 
 extern s32 g_cam_follow_index __attribute__((sda));
 

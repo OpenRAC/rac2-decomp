@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 /* Cubic Hermite blend of p0, m0, m1, p1 at t (asserted to lie in [0, 1]). */
 extern char g_str_hermite_assert_file[];
 extern char g_str_hermite_assert_expr[];

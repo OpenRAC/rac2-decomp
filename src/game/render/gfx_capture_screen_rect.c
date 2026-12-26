@@ -1,9 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
-typedef int s32;
-
-typedef unsigned char u8;
+#include "common.h"
 
 /* lot10: privately byte-gated bodies. */
 extern s32 sceGsSetDefStoreImage(u8 *, s32, s32, s32, s32, s32, s32, s32);

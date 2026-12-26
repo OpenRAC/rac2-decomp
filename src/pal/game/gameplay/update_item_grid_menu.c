@@ -3,6 +3,10 @@
 #include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/ui_pal.h"
+#include "game/ui.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/text.h"
 
 /* A 4 x 6 item grid menu: the pad moves the cursor (sound 3, wrapping at the edges), the
    widgets are placed from the menu's origin, and an owned entry under the cursor gets its
@@ -24,19 +28,12 @@ typedef struct {
 } ItemRecord;
 
 
-extern int snd_play_from_global_bank(int, int, void *);
-extern void *memset(void *, int, unsigned int);
 extern int math_ping_pong_blend_values_pal(int, int, int, int, int);
-extern int *widget_get_colors(void *);
-extern void widget_set_position(void *, float, float, float, float);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, char *, ...);
 extern char g_shop_cursor_pos[], g_shop_item_pos_a[], g_shop_item_pos_b[], g_shop_item_pos_c[];
 extern char g_str_shop_label_format[], g_str_shop_ammo_format[], g_str_shop_ammo_split_format[], g_str_count_format[], g_str_shop_max_ammo_format[];
 extern char g_str_shop_no_ammo_format[];
 extern short g_menu_item_table_first[][5];
-extern WeaponRow g_weapon_table[];
-extern u8 g_item_slot_to_record[];
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern unsigned char g_help_unlocked_flags[] MACRO_ADDR;
 extern int g_item_ammo_counts[];

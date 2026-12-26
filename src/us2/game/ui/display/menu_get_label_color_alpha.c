@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
+#include "game/math.h"
 
-
-extern int *widget_get_colors(unsigned char *field);
 
 /* Returns the alpha byte of the HUD label's color (the label at +0x378). */
 unsigned int hud_get_ring_icon_alpha_us2(UiHud *owner)
@@ -11,8 +11,6 @@ unsigned int hud_get_ring_icon_alpha_us2(UiHud *owner)
     return *(unsigned int *)color_address & 0xff000000u;
 }
 
-
-extern void icon_set(char *, int, int);
 
 /* Stores the screen mode and shows the matching icon on the second widget. */
 void hud_set_counts_other_items_us2(UiHud *self, int mode)
@@ -92,12 +90,8 @@ void hud_show_ring_us2(UiHud *hud, int value)
 }
 
 
-extern int math_ping_pong_blend_values(int, int, int, int, int);
-extern void widget_set_visible(void *, int);
 extern int g_menu_input_flags;
-extern int math_ping_pong_blend_values(int, int, int, int, int);
 extern float *sprite_get_frame(void *);
-extern void widget_set_visible(void *, int);
 
 /* Shows the colored label with a pulsing color and the given value; any d-pad input restarts the pulse. */
 void hud_select_ring_slot_us2(UiHud *object, int visible, float value)
@@ -128,8 +122,6 @@ void hud_show_bolts_us2(UiHud *hud, int value)
         F076896f4_FUN_00349AB8(&hud->bolt_icon_morph, 0);
     }
 }
-
-
 
 
 extern void *bar_construct(void *p);

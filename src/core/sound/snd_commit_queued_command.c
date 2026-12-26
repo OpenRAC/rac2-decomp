@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/audio.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,9 +23,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
-extern s32 snd_Pump();
 extern s32 g_snd_command_buffers __attribute__((sda));
 extern s32 g_snd_active_buffer_index __attribute__((sda));
 

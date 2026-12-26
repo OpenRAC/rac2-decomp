@@ -1,8 +1,9 @@
 /* func_L00_002D1DA0 in its own unit (flags in config/cflags.txt: -O2 -G8 -ffunction-sections). */
-#include "include_asm.h"
-#include "names.h"
-#include "names.h"
+#include "common.h"
 #include "enums/item_id.h"
+#include "game/math.h"
+#include "game/hero.h"
+#include "vector_math.h"
 
 typedef struct {
     short key;
@@ -14,9 +15,6 @@ extern Elem g_linked_anim_pair_table_b __attribute__((sda));
 extern Elem g_linked_anim_pair_table_a __attribute__((sda));
 extern Elem g_linked_anim_pair_table_c __attribute__((sda));
 
-extern int math_l00_return_argument(int);
-extern int hero_slot_item_id(int);
-extern int math_random_int_range(int, int);
 
 /* Looks up the animation pair for a sequence in the table for the current mode and picks one match at random. Returns 1 when one was found. */
 int hero_pick_linked_anim_pair(int seq, int *outA, int *outB)

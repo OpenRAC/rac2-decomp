@@ -1,26 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern char *part_spawn_owned_spark(int,void *,float,float,int,int,int,void *);
-extern void euler_to_matrix(void *,void *);
-extern void transform_vector(void *,void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void vec_clear_128(void *);
+#include "game/math.h"
+#include "vector_math.h"
+
+extern char *part_spawn_orbit_spark(int,void *,float,float,int,int,int,void *);
 extern int color_decrease_alpha(void *, int);
 void part_kill(void *);
 int FastDecTimer(short *);
-extern float IntToFloat(int v);
-extern void FastVecAdd(char *, char *, char *);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecScale(void *, void *, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(char *, char *, char *);
-extern void FastVecAdd(char *, char *, char *);
-extern float IntToFloat(int v);
-extern float FastSin(float);
 extern int color_decrease_alpha(void *, int);
 
 /* func_002C3F88 uses the quadword-copy profile in 002C3F88-qcopy.c. */
@@ -39,10 +24,10 @@ void part_update_attached_spark_emitter_pal(char *p) {
   return;
  }
  if(FastDecTimer((short *)(p+10)) || (*(short *)(p+0xA)<8 && color_decrease_alpha(p+4,16))) {part_kill(p);return;}
- if(*(short *)(q+0x1C)==1)part_spawn_owned_spark(0,p+16,0,0,8,0,*(signed char *)(p+7),0);
+ if(*(short *)(q+0x1C)==1)part_spawn_orbit_spark(0,p+16,0,0,8,0,*(signed char *)(p+7),0);
  else {
   v[0]=*(float *)(q);v[1]=*(float *)(q+4);v[2]=*(float *)(q+8);
-  child=part_spawn_owned_spark(*(int *)(q+0xC),p+16,0,0,8,0,*(signed char *)(p+7),v);
+  child=part_spawn_orbit_spark(*(int *)(q+0xC),p+16,0,0,8,0,*(signed char *)(p+7),v);
   if(child) *(short *)(child+0x38)=*(short *)(q+0x18);
  }
  if(*(short *)(q+0x1C)==1) {

@@ -1,18 +1,15 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
-
+#include "game/hero.h"
 
 /* the hero and the pad words, through byte views */
 typedef union { u8 b[0x400]; } Pad;
 
-extern PadState g_pad_state;
 
 #define HERO(o, t) (*(t *)&hero->b[(o)])
 
-extern void hero_get_offset_vector(void *);
 
 /* the ledge probe, a different routine in level 11 */
 extern s32 ref_L00_002ADD30_00(void *, void *, void *, void *, void *, void *, void *, s32, s32);
@@ -38,7 +35,7 @@ void hero_find_ledge_candidate(void)
     HERO(0x6EC, s32) = 0;
     if (HERO(0x204, s16) != 0)
         return;
-    hero_get_offset_vector(probe_origin);
+    hero_get_overhead_hand_pos(probe_origin);
     state = HERO(0x229C, s32);
     if ((state == 4 && HERO(0x49E, u8) == 0) || state == 2 || state == 0xF) {
         ledge = ledge_position;

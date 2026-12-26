@@ -5,6 +5,11 @@
 #include "structs/moby.h"
 #include "structs/camera_view.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/math.h"
 
 /* The gate's word at $gp-0x2B14 is a small index into a table of live sub-objects. */
 extern int g_level_random_object_index __attribute__((sda));
@@ -15,22 +20,15 @@ extern char g_level_object_list[];
 extern char *func_379CA0(char *object);
 extern int func_37CDB0(char *object);
 
-extern int moby_class_id_to_table_index(int);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
 
 /* The reach table the object's id indexes, at $gp+0xB78. */
 extern float g_shot_reach_table __attribute__((sda));
 
 extern int g_current_map_index;
 
-extern char *moby_get_motion_data(char *object);
 
 extern void SpawnSpaceProjectile(char *, int, int, int, float, float, float, float, int, int, int);
 
-extern int math_random_int_below(int);
-
-extern int snd_play_from_class_bank(int, int, char *, int);
 
 /* Returns 1 if the moby may act now: the challenge word at +0x2C is not 1, the moby has motion
    data that is not already busy, its class matches that of the current object-list entry, the
@@ -123,7 +121,6 @@ void moby_spawn_effect_once(Moby *moby)
 }
 
 extern void space_apply_hit_record(char *, char *);
-extern float fast_vec_dist(void *, void *);
 
 extern CameraShake g_camera_l05_state;
 
@@ -171,21 +168,12 @@ extern float g_homing_hit_value_a __attribute__((sda));
 extern float g_homing_speed_alt __attribute__((sda));
 extern float g_homing_speed_normal __attribute__((sda));
 
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastAddRotations(float, float);
-extern int fast_dec_word_timer(void *);
-extern unsigned char *space_explosion_allocate_slot(void *, int, int);
-extern void DeleteMoby(void *);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern void space_debris_init_spin(void *, void *, int);
 extern void record_animate_owned(char *);
 extern void record_update_owned_effects(char *);
 extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 extern int coll_process_hit(void *, float, int, char *, void *);
-extern int GetCollHitMaterial(void);
 extern int coll_test_point(void *, float, int, void *);
 extern void SubmitFlightStateHitRecord(char *, char *, char *);
 extern char *part_spawn_shockwave_burst(char *, int, int, int, int, int, int, int, int, int, int, float);

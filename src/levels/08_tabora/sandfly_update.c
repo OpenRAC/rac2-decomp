@@ -2,36 +2,24 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/sandfly.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/animation.h"
 
 
-extern float math_fabs(float);
-extern float moby_get_anim_value(void *);
-extern int flag_set_first_pending(void *);
-extern int PlayMobySound(int, int, void *);
 extern float math_step_value_toward_target(void *, float, void *, float, float, float);
 extern void part_spawn_dust_burst(void *, void *, int, float, float, float, float, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern int coll_test_point(void *, float, int, void *);
-extern float math_random_float_range(float, float);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float IntToFloat(int);
 extern float math_wrap_angle_to_pi(float);
 extern void sandfly_pick_flight_target(void *);
 extern int sandfly_move_toward_target(void *, float, float, float, float, float, float, float, float);
 extern void sandfly_pick_random_target(void *);
-extern float vec_distance_xy(void *, void *);
 extern int coll_sweep_from_object(void *, void *, float, float, float, int, int, int, int);
 extern void snd_stop_queued(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int moby_dispatch_action_by_kind(void *, void *);
 extern void part_spawn_ground_sparkles(void *);
 extern void part_l08_spawn_spark_shower(void *, void *);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
-                         float, float, float, float, int, float, int, int, int, int, int);
-extern void SetDeathBits(void *, int, int);
 extern char *g_hero_moby_target NOT_SDA;
 extern int g_frame_l08_counter MACRO_ADDR;
 extern char g_str_effect_name[] __attribute__((sda));
@@ -56,8 +44,6 @@ extern int g_current_map_index MACRO_ADDR;
 extern void sandfly_check_hit(char *);
 extern void sandfly_init(char *);
 extern void sandfly_tick_timers(char *);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern int SelectNearestListedMoby(char *, char *, float, float, int, int, int, int);
 extern int moby_l08_is_linked_running_2(int);
 extern int moby_l08_is_linked_gone_4(int);
@@ -66,9 +52,6 @@ extern int moby_l08_is_linked_running_or_gone_2(int);
 extern void STUB_printf(char *, int, int);
 extern char g_str_sandfly_debug[];
 extern int FastDecTimer(short *);
-extern void anim_start_blended(char *, int, int, int);
-extern void moby_set_state(char *, int, int);
-extern void DeleteMoby(char *);
 
 /* Apply the height gates, dispatch the actor state, and update timers and bounds. */
 /* Updates the Mutant Sandfly moby (class 4095) each frame. */

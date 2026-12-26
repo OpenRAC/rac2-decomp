@@ -1,8 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/collision.h"
 /* func_PAL_L01_0039C970, the PAL copy of func_L01_00399510: the same C, where 0.01666666753590107f
    becomes 0.020000001f; 0.033333335070610046f becomes 0.040000003f; func_L01_003993C8 becomes
    func_PAL_L01_0039C7E8; func_L01_00331CA0 becomes func_PAL_L01_00333E88. */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hero.h"
@@ -29,18 +32,7 @@ extern float g_breakable_alpha_check_a[] __attribute__((sda));
 extern char g_camera_l01_position[];
 typedef struct { VecQuad vec; } WeatherWind;
 extern WeatherWind g_weather_l01_camera_step __attribute__((sda));
-extern int moby_is_in_selected_zone(void *);
 extern void part_pick_random_wind_and_count_pal(int);
-extern int fast_dec_float_timer(void *);
-extern void FastVecSub(void *, void *, void *);
-extern float vec_length_xy(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void vec_add_offset(void *, void *, float, float, float);
-extern float coll_get_heightmap_height(void *);
 extern void part_spawn_ground_impact_effect(void *);
 extern void SpawnSpanParticle(void *, int, float, void *);
 extern void part_l01_spawn_burst_2_pal(void *, int, void *, float);

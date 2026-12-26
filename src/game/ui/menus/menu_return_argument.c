@@ -1,11 +1,9 @@
 #include "common.h"
 #include "structs/ui.h"
-
-
-
-
-
-extern int item_list_get_selected(UiItemList *owner);
+#include "game/hero.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 
 
 extern void item_list_reset(unsigned char *owner);
@@ -21,9 +19,6 @@ unsigned long item_list_construct(unsigned long value)
 }
 
 
-extern void *pool_alloc_cell(void *);
-extern void *ui_use_cell(void *, void *);
-extern void *memset(void *, int, int);
 /* Sets up an empty menu list: allocates its position, and resets its counts, sizes and scroll state. */
 void item_list_init(UiItemList *object, UiPool *argument)
 {

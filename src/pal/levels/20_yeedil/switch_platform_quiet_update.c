@@ -1,18 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+
 #include "pvars/switch_platform_quiet.h"
 #include "structs/moby.h"
 
-extern void moby_set_state(int, int, int);
-extern int flag_set_first_pending(char *);
-extern int flag_is_third_pending_set(char *);
-extern float math_step_value_toward_target(char *, char *, float, float, float, float);
 extern unsigned char g_moby_group_flags[];
 extern void *jtbl_002B5980[];
-extern int flag_set_first_pending(char *);
-extern int flag_is_third_pending_set(char *);
-extern float math_step_value_toward_target(char *, char *, float, float, float, float);
 extern unsigned char g_moby_group_flags[];
 
 /* The five behaviours the object's state byte selects; the table in the level's data

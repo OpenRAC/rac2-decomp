@@ -3,22 +3,18 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 typedef struct { Quad16 vector; int owner,flags; unsigned char enabled,kind; unsigned short id; float distance; int active; } CollisionRequest;
 typedef struct { VecQuad position,offset; CollisionRequest request; VecQuad direction; } MarkerWorkspace;
-extern float math_random_angle(void);
-extern void moby_set_state(unsigned char *,int,int);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern int coll_test_point(void *,int,void *,float);
 extern void make_hit_descriptor(char *,int,int,float,Quad16 *);
-extern void hero_record_play_counters(void);
-extern void scale_vector(void *,void *,float);
-extern float FastAddRotations(float,float);
-extern float math_random_signed_float_range(float,float);
 extern void gfx_add_draw_callback_first(void (*)(void *),void *);
 extern void gfx_draw_pulsing_glow_strip(void *);
-extern float ApproachValue(float *,float,float);
 extern int g_current_map_index;
 
 extern char *g_aim_target_moby NOT_SDA;

@@ -1,10 +1,10 @@
 #include "common.h"
+#include "game/gameplay.h"
 
 typedef void (*OverlayEntry)(void);
 
 extern void shutdown_run_callbacks_once(void);
 extern OverlayEntry load_boot_bin_chunks(void);
-extern void FlushCache(int);
 extern void ref_00131D98_00(void);
 
 /* Run each overlay entry, install the next binary, and synchronize its caches. */

@@ -1,11 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/chainblade.h"
 #include "structs/moby.h"
-extern void transform_vector(void *, void *, void *);
-extern void moby_transform_joint_point(char *, int, void *);
-extern int math_random_int_below(int);
 extern float g_chainblade_debris_offset_a[4] SDATA(D_L02_001B02C0);
 extern float g_chainblade_debris_offset_b[4] SDATA(D_L02_001B0200);
 extern float g_chainblade_debris_delta_length __attribute__((sda));
@@ -21,12 +19,6 @@ extern float g_chainblade_debris_jitter_a __attribute__((sda));
 extern char g_chainblade_spawn_record_a[] SDATA(D_L02_001B0230);
 extern char g_chainblade_spawn_record_b[] SDATA(D_L02_001B0260);
 extern char g_camera_l02_position[];
-extern float FastVecLength(void *);
-extern float math_random_float_range(float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_add_random_offset(void *, float);
 extern void *enemy_spawn_record(void *, void *, void *, int, int);
 
 /* Spawns the particle bursts of one joint (func_L02_003D46B8 calls it for joints 2 and 3, the

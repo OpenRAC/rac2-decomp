@@ -3,13 +3,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 extern int g_current_map_index;
 extern int g_lightning_point_count __attribute__((sda));
 extern char *g_path_l11_table[];
 extern char g_ribbon_row_table[];
-extern int math_random_int_below(int);
-extern void FastVecAdd(void *, void *, void *);
 extern void ResetBoltPointsToLine(void *);
 extern void lightning_rebuild_bolt_points(char *);
 extern void DrawObjectRibbonPair(char *);

@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "pvars/space_tourist.h"
 #include "enums/item_id.h"
@@ -9,36 +13,14 @@ typedef struct PathTarget { u8 prefix[0x10]; f32 position[4]; u8 mid[0x14]; u16 
 typedef struct WaypointPath { s32 points[10]; } WaypointPath;
 extern void todano_creature_update(void *);
 extern void joint_pair_advance_counter(void *);
-extern s32 moby_dispatch_action_by_kind(void *,void *);
 extern int subtitle_request_voice_line_us2(s32,s32);
-extern void moby_set_state(void *,s32,s32);
-extern void anim_start_blended(void *,s32,s32,s32);
-extern void part_spawn_explosion_with_sparks(void *,void *,s32,f32,f32);
 extern void SetDeathBits_us2(void *,s32,s32);
-extern void FastVecSub(void *,void *,void *);
-extern f32 FastVecLength(void *);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
 extern int ComputeRegionRouteHeading(void *,void *,void *,void *,s32,f32,f32,void *,void *);
 extern u8 *squirrel_alert_for_object(s32,void *);
 extern s32 fast_dec_word_timer(void *);
-extern f32 FastAddRotations(f32,f32);
-extern f32 math_random_signed_float_range(f32,f32);
-extern s32 moby_move_to_target_temp_limits(void *,void *,s32,f32,f32,f32);
-extern s32 math_random_int_range(s32,s32);
 extern s32 IsPointInCuboid(void *,s32);
-extern int snd_play_from_global_bank(int,int,void *);
 extern void value_set_entry_by_index_us2(s32,s32);
 extern int gate_compute_sight_points(void *,void *,void *);
-extern f32 math_random_float_range(f32,f32);
-extern s32 math_random_int_below(s32);
-extern f32 math_random_angle(void);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
-extern f32 fast_arc_tan(f32,f32);
-extern f32 vec_length_xy(void *);
-extern int moby_step_at_own_position_factor(void *,f32);
-extern void vec_scale_to_length(void *,void *,f32);
 extern s32 g_tourist_hit_count __attribute__((sda));
 extern s32 g_tourist_wait_counter __attribute__((sda));
 extern PathWaypoint *g_path_waypoint_table MACRO_ADDR;

@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 typedef struct { char *children[2]; char pad08[8]; VecQuad positions[2]; VecQuad velocity[2]; char pad50[0x18]; int seed; } PairState;
 extern VecQuad g_pair_game_effect_sources[2] SDATA(D_L00_001AFA70);
@@ -8,9 +10,6 @@ extern VecQuad g_pair_game_effect_positions[2] SDATA(D_L00_001AFA50);
 extern float g_pair_game_effect_rates[2] __attribute__((sda));
 extern float g_pair_game_effect_scales[2] SDATA(D_L00_001AFA90);
 extern int g_pair_game_effect_materials[2] SDATA(D_L00_001AFA98);
-extern int math_random_int_below(int);
-extern void moby_init_child_from_parent(char *,int);
-extern void moby_set_light_color(char *,int);
 
 /* Creates the two child mobys, a dark sheep and a sheep, and sets each one's position, velocity,
    scale and light color from the two-entry tables. Returns 1 if both were created, otherwise 0. */

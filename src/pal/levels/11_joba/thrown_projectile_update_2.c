@@ -1,22 +1,17 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/impact.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "game/render.h"
+#include "game/audio.h"
+
 #include "pvars/thrown_projectile3707.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern float FastAddRotations(float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int coll_test_point(void *, int, char *, float);
-extern void moby_set_state(char *, int, int);
-extern void FastVecScale(void *, void *, float);
-extern void vec_clear_128(void *);
-extern float math_random_float_range(float, float);
-extern void *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern char *moby_get_hit(char *, int, int);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void DeleteMoby(char *);
-extern void gfx_add_draw_callback_third(void *, void *);
 extern void part_spawn_two_glow_effects(void);
 extern float g_projectile_coll_radius __attribute__((sda));
 extern int g_spark_l11_puff_color __attribute__((sda));
@@ -27,7 +22,7 @@ void thrown_l11_projectile_update_2_pal(Moby *moby)
 {
     float next_pos[4], velocity[4], unused_zero[4];
     ThrownProjectile3707Vars *vars = moby->pvars;
-    char *effect_slot;
+    Impact *effect_slot;
     float size_a, size_b;
     switch (moby->state) {
     case 0:
@@ -50,7 +45,7 @@ void thrown_l11_projectile_update_2_pal(Moby *moby)
             moby_set_state(moby, 2, -1);
         effect_slot = moby_get_hit(moby, 0x10000, 0);
         if (effect_slot) {
-            vars->health -= *(float *)(effect_slot + 0x2C);
+            vars->health -= effect_slot->damage;
             if (vars->health <= 0.0f) moby_set_state(moby, 1, -1);
         }
         if (g_hero.state.current == HERO_STATE_STAND_STILL) moby_set_state(moby, 2, -1);
@@ -68,9 +63,7 @@ void thrown_l11_projectile_update_2_pal(Moby *moby)
     gfx_add_draw_callback_third(part_spawn_two_glow_effects, moby);
 }
 
-extern float math_random_angle(void);
 extern void part_l11_spawn_spark_ring_pal(void *, int);
-extern int snd_play_from_class_bank(int, int, char *, int);
 extern float g_swirl_effect_scale __attribute__((sda));
 extern int g_swirl_effect_arg __attribute__((sda));
 typedef struct {

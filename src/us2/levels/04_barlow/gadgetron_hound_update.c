@@ -1,6 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "pvars/gadgetron_hound.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -9,33 +15,15 @@ extern int g_current_map_index __attribute__((sda));
 extern char *g_moby_l04_pool[] __attribute__((sda));
 extern float g_hound_chase_range __attribute__((sda)), g_hound_move_speed __attribute__((sda));
 extern void barlow_enemy_update_common(char *);
-extern void moby_set_state(void *,int,int);
-extern void anim_start_blended(void *,int,int,int);
-extern void anim_start_immediate(char *,int,int);
-extern int fast_dec_word_timer(int *);
 extern int FastDecTimer(short *);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int,int);
-extern float math_random_float_range(float,float);
-extern int FloatToInt(float);
-extern unsigned int moby_dispatch_action_by_kind(void *,void *);
 extern void SetDeathBits_us2(void *,int,int);
-extern void part_queue_moby_for_glow(void *,int,int);
-extern float ApproachValue(float *,float,float);
-extern void moby_wander_around_home_point(void *,void *,float,float);
-extern float fast_arc_tan(float,float);
-extern float FastAddRotations(float,float);
 extern float MobySpringTurn(void *,float,float *,float,float,float);
-extern float vec_distance_xy(void *,void *);
 extern int math_is_value_within_step_us2(char *,float);
-extern int PlayMobySound(int,int,char *);
 extern int coll_test_hit_at_bone(float,float,float,void *,int,int,int,int,int);
 extern float FastCos(float), FastSin(float);
-extern void add_vectors(void *,void *,void *);
 extern int object_pull_toward_hero(char *);
 extern void barlow_enemy_update_movement(char *);
 extern void enemy_turn_toward_hero(u8 *);
-extern void DeleteMoby(void *);
 
 /* Per-frame update of the Gadgetron hound: picks its next action, moves it toward the hero and turns it to face them. */
 void gadgetron_hound_update_us2(Moby *moby)

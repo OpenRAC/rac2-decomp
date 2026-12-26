@@ -1,22 +1,19 @@
 #include "common.h"
 #include "pvars/hover_tank.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 extern int g_hover_tank_disabled __attribute__((sda));
 extern float g_hover_tank_limit_turn_a __attribute__((sda)), g_hover_tank_limit_turn_b __attribute__((sda)), g_hover_tank_limit_turn_c __attribute__((sda)), g_hover_tank_limit_turn_d __attribute__((sda));
 extern float g_hover_tank_limit_move_a __attribute__((sda)), g_hover_tank_limit_move_b __attribute__((sda)), g_hover_tank_limit_move_c __attribute__((sda)), g_hover_tank_limit_move_d __attribute__((sda));
 extern char g_str_hover_tank_debug[];
-extern int moby_is_in_selected_zone(void *);
 extern void enemy_step_animation(void *);
 extern void STUB_printf(void *,int,int);
-extern int flag_is_third_pending_set(void *);
-extern void moby_set_state(void *,int,int);
-extern void moby_set_controller_speed_limits(void *,float,float,float,float);
-extern void anim_start_blended(void *,int,int,int);
 extern int path_advance_index_and_move(void *,int);
 extern int path_start_moby_on_entry(void *,int,int);
 extern int path_get_entry_id(int);
 extern int path_steer_moby_to_nearest(void *,int);
-extern long long moby_dispatch_action_by_kind(void *,void *);
 extern void moby_destroy_with_explosion(void *);
 extern void moby_ease_turn_angles(void *);
 extern void enemy_face_hero_sway(void *);

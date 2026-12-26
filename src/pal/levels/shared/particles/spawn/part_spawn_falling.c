@@ -1,20 +1,14 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "pvars/hover_tank.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern int math_random_int_range(int a0, int a1);
-extern float vec_distance_xy(void *a, void *b);
-extern void vec_scale_to_length(void *dst, void *src, float scale);
 extern int coll_sweep_from_object(void *owner, void *start, int queryMode, int first, int second, int mode,
                          f32 radius, f32 distance, f32 scale);
-extern int math_random_int_below(int a0);
-extern float math_random_float_range(float lo, float hi);
-extern char *part_spawn_scaling(void *pos, void *vel, unsigned int color, int a3, int size, int life,
-                           int fade, int a7);
 extern float g_falling_part_hero_range __attribute__((sda));
 extern float g_falling_l09_part_drop __attribute__((sda));
 extern float g_falling_part_sweep_radius __attribute__((sda));

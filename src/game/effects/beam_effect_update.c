@@ -33,7 +33,7 @@ void beam_effect_update(void *p) {
         if (beam_obj->state == 1 || beam_obj->state == 3) {
             hero_mode = g_hero.state.current;
             if ((u32)(hero_mode - 0xB) < 4
-                || (hero_mode == HERO_STATE_LEDGE_JUMP && ((u8 *)g_hero.moby)[0x42] == ((u8 *)g_hero.moby)[0x43]
+                || (hero_mode == HERO_STATE_LEDGE_JUMP && g_hero.moby->seq == g_hero.moby->next_seq
                     && g_hero.anim_frame >= 6.0f && g_hero.anim_frame <= 16.0f)) {
                 if (!g_hero.past_jump_apex) want_active = 1;
             }

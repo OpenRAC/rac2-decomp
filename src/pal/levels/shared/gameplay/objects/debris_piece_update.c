@@ -1,36 +1,21 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/debris_piece2.h"
 #include "structs/moby.h"
 
-extern void FastVecSub(void *, void *, void *);
-extern int FloatToInt(float);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern void FastVecSub(void *, void *, void *);
 extern int FastDecTimer(void *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern void reflect_vector(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastVecLength(void *);
-extern int FloatToInt(float);
-extern void euler_rotation_basis(void *, void *);
 extern void part_l00_spawn_explosion_burst_pal(void *, void *, float, float, int);
 extern char *SpawnExplosion_pal(void *, float, float, int, int, int, int, int, int, int, int, int, int, int);
-extern void DeleteMoby(void *);
 extern int coll_test_point(void *, int, float, void *);
-extern void math_build_axis_angle_quat(void *, void *, float);
 extern void quaternion_to_matrix(void *, void *);
-extern void mat_get_euler_angles(void *, void *);
 extern float g_scratch_direction_quad[];
 extern void racer_draw_trail_pal(void *);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Updates a debris piece: counts down its life, spins and falls, bounces off surfaces, then explodes or fades out and removes itself (PAL: 50 Hz timings). */
 void debris_l04_piece_update_pal(Moby *moby)

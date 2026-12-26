@@ -1,6 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/animation.h"
+#include "game/text.h"
+#include "vector_math.h"
+
 #include "pvars/barlow_hint_npc.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,37 +16,12 @@ extern u8 *g_moby_l04_pool MACRO_ADDR;
 extern u8 g_request_l04_queue[];
 extern int g_game_l04_mode MACRO_ADDR;
 extern int g_cutscene_flags[] __attribute__((sda));
-extern u8 g_unlocked_item_flags MACRO_ADDR;
-extern void moby_reset_vars_defaults(void *);
-extern int hero_is_reachable_for_count(void *, int, f32);
+extern u8 g_cheats MACRO_ADDR;
 extern void level_apply_index_for_key(int);
-extern int req_push_queue(void *, int);
-extern int req_launch_queued(void *);
-extern int game_is_either_mode_two(void);
-extern void moby_set_state(void *, int, int);
-extern int fast_dec_word_timer(int *);
-extern f32 math_random_float_range(f32, f32);
-extern int FloatToInt(f32);
-extern void anim_start_blended(void *, int, int, int);
-extern f32 vec_distance_xy(void *, void *);
-extern f32 fast_arc_tan(f32, f32);
-extern f32 FastDiffRots(f32, f32);
-extern f32 FastVecLength(void *);
-extern f32 FastAddRotations(f32, f32);
-extern void vec_build_spherical_offset(void *, f32, f32, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern f32 fast_subtract_rotations(f32, f32);
-extern f32 vec_length_xy(void *);
-extern void moby_update_eased_node(void *, void *, int, f32, f32);
 extern u32 g_object_state_flags_b;
 typedef union { u8 b[0x200]; u32 w[0x80]; } GameFlags;
 extern u8 g_game_flag_table[];
 extern void conversation_clear_target_on_talk(void *);
-extern void vec_scale_to_length(void *, void *, f32);
-extern void add_vectors(void *, void *, void *);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
-extern char *GetLocalizedString(int);
 extern void settings_store_four(int, int, int, int);
 extern void menu_set_size_limits(int, int);
 extern int request_begin_slot(int, int, int, int, unsigned char *);
@@ -158,8 +139,8 @@ void barlow_hint_npc_update_us2(Moby *moby) {
         vars->head_yaw = yaw * 0.6f;
         vars->head_turn.goal[2] = yaw * 0.4f;
     }
-    if (g_unlocked_item_flags)
+    if (g_cheats)
         vars->unk_070 = 2.75f;
-    moby_update_eased_node(moby, vars, 0, rate, blend);
-    moby_update_eased_node(moby, &vars->head_turn, 1, rate, blend);
+    joint_turn_update(moby, vars, 0, rate, blend);
+    joint_turn_update(moby, &vars->head_turn, 1, rate, blend);
 }

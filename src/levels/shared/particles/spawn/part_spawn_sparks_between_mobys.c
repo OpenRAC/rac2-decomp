@@ -3,13 +3,13 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
+#include "game/gameplay.h"
 
 
 extern int g_moby_link_spark_count __attribute__((sda));
 extern float g_moby_link_spark_max_life __attribute__((sda));
 extern float g_moby_link_spark_scale __attribute__((sda));
 extern int func_1163B0(void); /* rand */
-extern void add_vectors(void *out, void *a, void *b);
 extern Particle *part_spawn_hero_relative(void *position, void *velocity, int color, int life, int spin,
                                           int follows_hero, float size);
 /* swap16 is private to this unit: retail swaps the two 16-byte values with lq/lq/sq/sq through the parameters' stack homes, which plain C does not emit. Allowed by owner ruling (2026-11-09). */

@@ -2,6 +2,7 @@
 #include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
 typedef struct {
     char pad[0x50];
@@ -11,9 +12,7 @@ typedef struct {
 
 
 extern unsigned char g_seeker_weapon_index[];
-extern WeaponRow g_weapon_l00_table[];
 extern char g_cam_follow_matrix[];
-extern void vec_scale_to_length(void *, void *, float);
 extern void vec_compute_object_to_target(void *, void *, void *, int, float);
 extern char *effect_spawn_owned_moby(void *, void *, void *, void *);
 

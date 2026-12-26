@@ -1,5 +1,5 @@
+#include "common.h"
 #include "structs/particle.h"
-#include "names.h"
 
 extern int g_color_timer_decrement __attribute__((sda));
 extern int color_decrease_alpha(void *packed, int amount);

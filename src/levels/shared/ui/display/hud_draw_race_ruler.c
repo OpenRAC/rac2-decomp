@@ -1,9 +1,15 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "game/audio.h"
 /* func_L04_00417308 (5,968 bytes; Barlow and Damosel): the race HUD (ruler, rank rows, markers).
  * A FAKEMATCH unit (owner ruling, 13 November 2026; config/fakematch.tsv): each site is marked
  * below. It builds with the switches of tools/compiler/transformers/l04_17308_rules.py and
  * earlier ones (config/cflags.txt; docs/build/compiler-notes.md). */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/music.h"
 #include "structs/vector.h"
@@ -35,48 +41,16 @@ extern float g_route_frame_extra;
 extern float D_L04_001B31A0_view[] __asm__("D_L04_001B31A0") MACRO_ADDR;
 extern float g_race_ruler_scroll_offset;
 extern char g_water_camera[];
-extern MusicStreamState g_music_state;
 extern Slot g_race_ruler_slots[];
 extern Rec g_race_challenge_table[];
 extern s32 g_race_rank_string_ids[];
 
 extern int func_001157AC(char *);
 extern int sprintf(char *, char *, ...);
-extern void UpdateViewContext(void);
-extern void gfx_draw_screen_rectangle(int, int, int, int, int, void *);
-extern void gfx_draw_rounded_box(int, int, int, int, int, int);
-extern void text_draw_medium(int, int, unsigned long long, char *, int);
-extern int text_draw_centered_medium(int, int, unsigned long long, char *, int);
-extern int text_draw_centered_large(int, int, unsigned long long, char *, int);
-extern int fast_dec_word_timer(void *);
-extern float math_fabs(float);
-extern void add_vectors(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float fast_arc_tan(float, float);
-extern void set_identity_matrix(void *);
-extern void euler_to_matrix(void *, void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern float fast_subtract_rotations(float, float);
-extern int FastTweenColor(int, int, float);
-extern char *GetLocalizedString(int);
-extern int GetIconFrame(int, int);
-extern void hud_draw_sprite_gradient(int, int, int, int, int, void *);
-extern void AppendScreenRectPacket(int, int, int, int, unsigned long long, int);
 extern void hud_draw_box_frame(int, int, float, float, float, float);
-extern float ApproachValue(float *, float, float);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern f32 math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
-extern int snd_resume_music_stream(void);
-extern int PlayMobySound(int, int, void *);
-extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void gfx_draw_scaled_object_two_axes(void *, float, int, float, float, float, float);
 extern void DrawNativeQuads(void *, float, float, int, float, void *);
-extern void *image_table_find(void *, int);
 extern void hud_draw_race_banner(u8 *);
 extern void menu_draw_box_two_labels();
 extern void DrawRaceTimerHud(u8 *);

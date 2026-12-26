@@ -1,7 +1,7 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/projectile3.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 extern float g_puff_random_min __attribute__((sda));
 
@@ -17,9 +17,6 @@ extern int g_puff_local_word1 __attribute__((nosda));
 
 extern char g_zero_l02_vector[];
 
-extern float math_random_float_range(float, float);
-
-extern int math_random_int_range(int, int);
 
 /* The EE ABI preserves the integer and FP argument banks independently. */
 extern void part_spawn_growing_puff(void *, void *, float, u32, s32, s32);

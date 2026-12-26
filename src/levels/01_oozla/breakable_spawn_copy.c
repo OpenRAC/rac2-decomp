@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
 /* Accessed base-object fields, not the complete allocation extent. */
 typedef struct {
     u8 unknown00[0x10];
@@ -13,8 +15,6 @@ typedef struct {
     u8 unknown40[0xB0];
     float rotationX, rotationY, rotationZ;
 } CtorObject;
-extern void *CreateMoby(int);
-extern float math_random_float_range(float, float);
 extern void func_002A0F48(void *);
 
 /* Install the full position and owner identity before activating the new object. */

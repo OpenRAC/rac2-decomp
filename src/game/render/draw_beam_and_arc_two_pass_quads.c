@@ -1,8 +1,8 @@
 #include "common.h"
+#include "vector_math.h"
 /* Adapted from RAC1 walloper_and_beam_effects.c (OpenRAC, GPL-3.0). */
 extern long long GetEffectTextureDescriptor(int);
 extern void FastVecSub(void*,void*,void*), FastVecCross(void*,void*,void*), FastVecAdd(void*,void*,void*);
-extern float FastVecLength(void*);
 extern void FastVecScale(void*,void*,float), draw_world_quad(void*,void*,int), VU1_addGSregister(int,long);
 extern float g_camera_eye_state[];
 extern int g_beam_core_texture __attribute__((sda));

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
-extern f32 fast_vec_dist(void *, void *);
 
 /* Count followed by aligned, variable-length 16-byte points. */
 typedef struct PointListPrefix { int count; } PointListPrefix;

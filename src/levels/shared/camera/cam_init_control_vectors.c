@@ -3,10 +3,10 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "game/math.h"
 
 extern void moby_zero_five_words(char *p);
-extern void vec_copy5_blend_first(char *dst, char *src, f32 x);
-extern void cam_l00_init_blend_values_2(char *p);
+extern void cam_orbit_init(char *p);
 
 
 /* Installs two aligned control vectors, raises the first Z component and
@@ -29,5 +29,5 @@ void cam_init_control_vectors(Camera *camera)
     moby_zero_five_words(blend_vec);
     *(f32 *)(state + 0x1C) = 4.64f;
     vec_copy5_blend_first(&camera_alias->type_data[16], blend_vec, 0.0f);
-    cam_l00_init_blend_values_2(camera_alias);
+    cam_orbit_init(camera_alias);
 }

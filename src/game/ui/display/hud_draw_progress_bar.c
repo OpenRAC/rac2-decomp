@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/render.h"
 
 /* func_00336548 is a unit of its own: -ffast-math turns its clamp into retail's min.s, and
    -G8 gives the $gp load of D_001AD9E8. The size pointer is read again for the clamp's
@@ -9,7 +10,6 @@
 
 extern int g_progress_bar_context;
 
-extern void gfx_draw_screen_rectangle(int, int, int, int, int, void *);
 
 /* Clamps the bar's width to its limit, then draws the full background and the clamped fill. */
 void bar_draw(UiBar *bar) {

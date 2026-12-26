@@ -1,26 +1,20 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_boss.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/animation.h"
 extern float level_interpolate_by_counter(int,int,float,float);
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern float coll_probe_ground_height_below(char *,int,float);
 extern void yeedil_boss_init_group(char *);
 extern void yeedil_boss_disable_hazards(char *,int);
-extern void moby_set_state(char *,int,int);
-extern void anim_start_blended(char *,int,int,int);
-extern char *moby_get_hit(char *,int,int);
-extern float moby_update_aim_target_strength(char *,char *);
-extern f32 ApproachValue(char *,float,float);
-extern int req_push_queue(char *,int);
-extern s32 req_launch_queued(char *);
-extern void SetDeathBits(char *,int,int);
 extern void game_set_stored_value_pair(void (*)(int),char *);
 extern void moby_start_screen_effect_state(int);
 extern void group_activate_waiting_members(int,float);
 /* EE keeps integer and floating arguments in independent register banks. */
 extern int weapon_select_aim_target(char *,int,float,float,int,int);
-extern void euler_rotation_basis(char *,char *);
 extern const float g_yeedil_boss_scale __attribute__((sda));
 extern const float g_yeedil_boss_init_value __attribute__((sda));
 extern char g_request_l20_queue[];

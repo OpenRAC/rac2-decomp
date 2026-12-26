@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "structs/moby.h"
 extern int ref_L00_003DD2B8_00(void *);
 extern int ref_L00_003DD2B8_01(float);

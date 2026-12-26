@@ -1,8 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "pvars/path_walker.h"
-
-
 
 void gfx_call_sync_helper(void);
 
@@ -14,14 +11,13 @@ void flyer_alert_group_on_death_pal(void)
 }
 
 
-#include "common.h"
 #include "structs/moby.h"
-extern void moby_scale_owner_words_by_angles(float, float, char *, char *, float, char *);
+extern void moby_wobble(float, float, char *, char *, float, char *);
 extern void flyer_tick_timers(char *);
 extern void gfx_update_color_fade_pal(char *, char *);
 extern int FastDecTimer(void *);
-extern void math_update_wrapped_angle_offset(char *, float, float, char *, float, char *);
-extern void moby_scale_owner_words_by_angles(float, float, char *, char *, float, char *);
+extern void moby_bob(char *, float, float, char *, float, char *);
+extern void moby_wobble(float, float, char *, char *, float, char *);
 extern void gfx_update_color_fade_pal(char *, char *);
 extern int FastDecTimer(void *);
 
@@ -32,8 +28,8 @@ void flyer_tick_timers_pal(Moby *object)
     gfx_update_color_fade_pal(object, (char *)data + 0x50);
     FastDecTimer(&data->call_delay);
     if (FastDecTimer(&data->idle_frames)) {
-        math_update_wrapped_angle_offset(object, 0.1f, 0.10471977f, &data->bob_phase, -1.0f, &data->bob_offset);
-        moby_scale_owner_words_by_angles(0.13962635397911071777f, 0.031415932f, object, &data->roll_phase, 0.031415932f, &data->pitch_phase);
+        moby_bob(object, 0.1f, 0.10471977f, &data->bob_phase, -1.0f, &data->bob_offset);
+        moby_wobble(0.13962635397911071777f, 0.031415932f, object, &data->wobble_phase, 0.031415932f, &data->wobble_turn);
     }
     if (object->state_time <= 65534)
         (object->state_time)++;

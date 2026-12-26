@@ -4,28 +4,16 @@
 #include "pvars/swinging_linked.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
 
-extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
-
-extern u8 *moby_get_hit(s32 arg0, s32 arg1, s32 arg2);
-
-extern void anim_start_blended(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 
 extern void func_002A05A8(u8 *arg0);
 
-extern s32 snd_is_voice_playing_for_owner(u8 *arg0, s32 arg1);
-
-extern s32 PlayMobySound(s32 arg0, s32 arg1, u8 *arg2);
-
-extern void snd_stop_voice(s32 arg0);
-
-extern s32 FloatToInt(f32 arg0);
-
-extern void get_moby_color(u8 *arg0, u8 *arg1, u8 *arg2, u8 *arg3);
-
-extern void moby_update_ground_check(u8 *arg0);
-
-extern f32 fast_vec_dist(u8 *arg0, u8 *arg1);
 
 extern void joba_enemy_init();
 
@@ -52,12 +40,6 @@ extern s32 g_hero_control_locked __attribute__((sda));
 extern s32 g_hero_l11_input_blocked __attribute__((sda));
 
 
-extern f32 vec_get_heading_angle(u8 *a0, f32 *a1, s32 a2);
-
-extern f32 vec_distance_xy(u8 *a0, u8 *a1);
-
-extern void FastVecSub(f32 *a0, const f32 *a1, const f32 *a2);
-
 extern u8 g_hero_l11_state_data[];
 
 extern void joba_beams_draw(u8 *arg0);
@@ -70,15 +52,6 @@ extern s32 g_current_map_index[] __attribute__((sda));
 /* Per-level flag bytes, sixteen per level. */
 extern u8 g_moby_group_flags[][16];
 
-extern void vec_scale_to_length(void *, void *, f32);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern s32 flag_is_third_pending_set(u8 *);
-
-extern f32 fast_subtract_rotations(f32, f32);
-
-extern f32 math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
 
 /* Defined in L11_003D6270-path.c. */
 
@@ -110,16 +83,16 @@ void arachnoid_update(u8 *moby_arg) {
 /* Sets up a new Joba enemy: fills in its starting values and puts it in its idle state. */
 void joba_enemy_init(u8 *moby_arg) {
     Moby *moby = moby_arg;
-    u8 *vars = moby->pvars;
-    *(u8 *)(vars + 0x48) = FloatToInt(15.0f);
-    *(u8 *)(vars + 0x4A) = FloatToInt(16.0f);
-    get_moby_color(moby, vars + 0x280, vars + 0x284, vars + 0x288);
-    *(u8 *)(vars + 0x28) = 3;
-    *(f32 *)(vars + 0x30) = 1.5f;
-    *(u8 *)(vars + 0x29) = 1;
+    JobaTribesmanVars *vars = moby->pvars;
+    vars->info.look_range = FloatToInt(15.0f);
+    vars->info.look_height = FloatToInt(16.0f);
+    get_moby_color(moby, &vars->child_280, &vars->escape_path, &vars->area);
+    vars->info.weight = 3;
+    vars->info.aim_height = 1.5f;
+    *(u8 *)((char *)vars + 0x29) = 1;
     moby->flags |= 0x100;
     joba_enemy_reset(moby);
-    *(s32 *)(vars + 0x290) = -1;
+    vars->damage_taken = -1;
 }
 
 /* func_L11_003F1DB0 is defined in L11_003D6270-g8.c (this unit has no $gp access for it). */
@@ -263,7 +236,7 @@ void swinging_linked_moby_update(u8 *moby_arg) {
     f32 front_offset[4], side_offset[4];
     Moby *moby = moby_arg;
     SwingingLinkedVars *vars = moby->pvars;
-    u8 *linked = g_moby_l11_table[0] + vars->linked_moby * 256;
+    Moby *linked = g_moby_l11_table[0] + vars->linked_moby * 256;
     u8 *pos;
 
     switch (moby->state) {
@@ -324,7 +297,7 @@ void swinging_linked_moby_update(u8 *moby_arg) {
         }
         break;
     }
-    pos = linked + 0x10;
+    pos = linked->position;
     qcopy(pos, moby->position);
     vec_scale_to_length(front_offset, moby->rot_rows[2], 5.7f);
     FastVecAdd(pos, pos, front_offset);
@@ -340,9 +313,9 @@ void swinging_linked_moby_update(u8 *moby_arg) {
    enemy's health. */
 s32 joba_enemy_apply_source_damage(Moby *moby_arg) {
     JobaTribesmanVars *vars = moby_arg->pvars;
-    u8 *source = moby_get_hit((s32)vars->child_280, 0x10000, 0);
+    Moby *source = moby_get_hit((s32)vars->child_280, 0x10000, 0);
     if (source != 0) {
-        vars->info.health = vars->info.health - *(f32 *)(source + 0x2C);
+        vars->info.health = vars->info.health - source->scale;
         return 1;
     }
     return 0;

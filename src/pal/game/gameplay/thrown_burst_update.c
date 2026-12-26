@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "vector_math.h"
+
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "pvars/thrown_burst.h"
@@ -8,23 +11,14 @@
 extern int g_thrown_burst_initialized __attribute__((sda));
 typedef struct { char pad[0x34]; int owner; char tail[8]; } ParticleRecord;
 extern ParticleRecord g_spark_records[100];
-extern MusicStreamState g_music_state;
 extern char g_coll_hit_position[0x30];
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_clear_128(void *);
-extern void FastVecScale(void *, void *, float);
-extern void vec_scale_to_length(void *, void *, float);
 extern float FastAddRotations(float, float), fast_vec_dist(void *, void *);
 extern void part_claim_spark_record(void *), SpawnObjectParticle_pal(void *, void *, float);
 extern int moby_place_at_collision_point(void *, void *);
 extern void hero_check_hit_by_object(void *);
-extern int PlayMobySound(int, int, void *);
 extern float math_random_angle(void), math_random_float_range(float, float);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern void part_spawn_white_flash_pal(void *, void *, int, float);
-extern int fast_dec_word_timer(int *);
 extern void DeleteMoby(void *), part_update_orbiting_sparks_pal(void *), part_update_object_particles(void *);
-extern void gfx_register_overlay_draw_callback(void *, void *);
 extern void DrawObjectSpriteEffects_pal(void);
 
 /* Updates a thrown ball-like object: it flies and falls, bursts into sparks when it hits something, then fades away and is deleted (PAL: 50 Hz timings). */

@@ -1,13 +1,15 @@
-#include "names.h"
-/* Two bursts of particles, some moby and camera helpers, and the widgets that menus are made of. */
 #include "common.h"
+#include "game/text.h"
+#include "game/collision.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+/* Two bursts of particles, some moby and camera helpers, and the widgets that menus are made of. */
 #include "structs/ui.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-
 
 /* ---- Bursts ---- */
 
@@ -107,7 +109,6 @@ typedef struct {
    to the same registers either way. */
 extern int part_alloc_effect_slot(void *owner, f32 ground_weight, f32 hero_weight, f32 attached_weight, void *position);
 /* Which way is up at a position (assumed: it also gives the direction of gravity). */
-extern void gravity_get_up_direction(void *position, void *out, int mode);
 
 /* Makes a shot (assumed) that flies with a velocity and is turned to where it goes. Returns the moby, or 0. */
 Moby *moby_spawn_directed(void *owner, void *position, void *velocity)
@@ -371,8 +372,6 @@ enum {
 
 extern ActiveCamera g_active_camera;
 extern void moby_clear_visible_flags(void);
-extern void euler_to_matrix(void *out, void *angles);
-extern void copy_matrix3x4(void *out, void *matrix);
 
 /* Puts the camera 1 unit behind and 1.2 units above the hero, or gives it another mode. */
 void cam_set_mode_state(int request)
@@ -393,7 +392,7 @@ void cam_set_mode_state(int request)
         copy_matrix3x4(camera, work.matrix);
         vec_scale_to_length(work.back, work.matrix, -1.0f);
         vec_scale_to_length(work.up, work.matrix + 8, 1.2f);
-        FastVecAdd(position, (&g_hero.motion), work.up);
+        FastVecAdd(position, (g_hero.motion.pos), work.up);
         FastVecAdd(position, position, work.back);
         active->camera->unk_8A = 1;
     } else if (request == CAMERA_MODE_2) {
@@ -412,7 +411,7 @@ void cam_set_mode_state(int request)
 }
 
 /* Marks no moby as in view (assumed), as the last step of a camera that needs nothing else. */
-void cam_call_helper(void) {
+void cam_clear_moby_in_view(void) {
     moby_clear_visible_flags();
 }
 
@@ -434,8 +433,6 @@ extern int g_hud_mode __attribute__((sda));
 extern void ui_nop_a(void *object); /* frees an object; empty in the retail game (assumed) */
 extern void assert_fail_abort(char *file, int line, char *expression);
 extern void *widget_construct(void *widget);
-extern void *image_table_find(int table, int id);
-extern void pool_free_cell(int pool, int cell);
 
 /* An object with its vtable after one word. */
 typedef struct {
@@ -444,8 +441,8 @@ typedef struct {
 } PlainObject;
 
 /* The destructor of a PlainObject. */
-void object_reset_type_and_free(void *object, int flags) {
-    ((PlainObject *)object)->vtable = g_object_free_type_table;
+void object_reset_type_and_free(PlainObject *object, int flags) {
+    object->vtable = g_object_free_type_table;
     if (flags & DESTROY_FREES) {
         ui_nop_a(object);
     }

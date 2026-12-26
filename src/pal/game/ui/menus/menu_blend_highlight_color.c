@@ -1,9 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
+#include "vector_math.h"
 
 /* func_PAL_002D74D8, the PAL copy of func_002D68D8: the same C, with the frame count at 50 Hz. */
 extern int g_menu_highlight_fade_frames __attribute__((sda));
-extern int FastTweenColor(int, int, float);
 
 /* Blends two menu colors by how far a highlight fade timer has run (PAL: 50 Hz timing). */
 int menu_blend_highlight_color_pal(int timer, int from_color, int to_color)

@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "vector_math.h"
 /* func_L03_003C7018 (656 bytes, Endako): the two-line menu panel. Own unit:
  * -O2 -G0 -ffunction-sections -Wa,--r5900-la-addend=sn -frac2-sched2-barrier-hold
  * (config/cflags.txt). label_y/label_y2 are the dead-test rounding helpers allowed by owner
@@ -7,7 +9,6 @@
  * completes, which the switch models (docs/build/compiler-notes.md). Owner standard of
  * 12 November 2026; forced on everywhere the switch changes no other function.
  */
-#include "common.h"
 
 struct MenuCoordinate { float x, y; };
 extern unsigned char *g_menu_data_base __attribute__((sda));
@@ -21,12 +22,8 @@ extern int g_screen_l03_mode __attribute__((sda));
 extern float g_screen_l03_scale __attribute__((sda));
 extern char g_str_panel_label_format[], g_str_menu_label_format[];
 extern unsigned char g_panel_line_flag[] __attribute__((sda));
-extern void *image_table_find(unsigned char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, char *, ...);
-extern int FloatToInt(float);
-extern int text_draw_centered_medium(int, int, unsigned long, unsigned char *, int);
 extern void sub_object_get_value_first(char *);
 extern void sub_object_get_value_second(char *);
 

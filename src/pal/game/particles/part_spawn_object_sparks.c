@@ -1,12 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern void FastVecAdd(void *, void *, void *);
+#include "game/particles.h"
+#include "vector_math.h"
+
 extern float ref_L00_002E8F80_00[][4];
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 /* Six sparks from the table, each placed by the object's matrices and given a
    small random drift; `height` lifts the drift's z. */

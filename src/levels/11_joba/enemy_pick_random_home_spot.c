@@ -1,14 +1,11 @@
 #include "common.h"
 #include "pvars/joba_enemy3.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
 #include "common.h"
 #include "structs/vector.h"
 
-extern float fast_arc_tan(float f12, float f13);
-extern float math_random_float_range(float f12, float f13);
-extern float FastCos(float f12);
-extern float FastSin(float f12);
 
 /* Same body as func_L11_0044C688, with this function's own callees. */
 /* Picks a random resting spot near a point, a short way from the object, and stores it as the object's home spot. */

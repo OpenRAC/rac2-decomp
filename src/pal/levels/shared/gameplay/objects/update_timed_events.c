@@ -1,4 +1,6 @@
 #include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 typedef struct { int time; short counter,delay,active,pad; } Event;
 extern Event g_ring_table[];
@@ -12,9 +14,6 @@ extern int g_ring_blocked;
 extern int g_ring_growth_frames;
 extern float g_ring_growth_rate;
 
-extern int FloatToInt(float);
-extern float IntToFloat(int);
-extern int fast_dec_word_timer(int *);
 extern int FastDecTimer(void *);
 
 /* func_PAL_L00_003B7A10, the PAL copy of func_L00_003B4018: the same C, with the frame time 1/50 and the next time scaled to 50 Hz. */

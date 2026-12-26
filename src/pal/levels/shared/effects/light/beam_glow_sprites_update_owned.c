@@ -1,10 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 extern char g_spark_l00_records[];
 extern void ref_L00_00417700_00(void *, void *);
-extern float math_random_float_range(float, float);
-extern void gfx_draw_billboard_quad(void *, int, int, int, float, float, float);
 
 /* Redraws each lightning arc owned by this object and adds glow sprites while the arc is idle. */
 void beam_glow_sprites_update_owned_pal(char *moby)

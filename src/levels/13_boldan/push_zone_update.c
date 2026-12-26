@@ -1,10 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 extern u8 *g_moby_slot_table __attribute__((sda));
-extern s32 IsPointInCuboid(u8 *, s32);
-extern void vec_scale_to_length(u8 *, u8 *, f32);
 
 /* Checks up to eight trigger boxes. When the player is inside one, it pushes the player along a set direction and sets a speed value. */
 void push_zone_update(Moby *moby) {
@@ -16,7 +16,7 @@ void push_zone_update(Moby *moby) {
         moby->state = 1;
     }
     for (i = 0; i < 8; i++) {
-        if (box_ids[i] != -1 && IsPointInCuboid((&g_hero.motion), box_ids[i]) != 0) {
+        if (box_ids[i] != -1 && IsPointInCuboid((g_hero.motion.pos), box_ids[i]) != 0) {
             vec_scale_to_length(g_hero.gravity_override, g_moby_slot_table + (box_ids[i] << 7), -1.0f);
             g_hero.gravity_override[3] = 10.0f;
         }

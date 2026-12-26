@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/gameplay.h"
 
 
 extern s32 g_pickup_notice_ids[];
-extern int ForceClaimNotice(int, int, int);
 
 /* Shows the pickup message for the item kind stored in the moby. */
 void hud_show_pickup_notice(Moby *moby)

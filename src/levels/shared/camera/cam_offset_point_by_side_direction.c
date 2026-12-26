@@ -3,6 +3,11 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "enums/hero_state.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/particles.h"
 
 typedef struct {
     unsigned char pad0[128];
@@ -45,26 +50,10 @@ typedef struct {
     unsigned char f22b5;
 } Hero4140;
 extern Hero4140 g_hero_state_platform_view;
-extern f32 IntToFloat(int);
 typedef struct {
     unsigned char pad0[60];
     int flags;
 } PlatformObject;
-extern PlatformObject *moby_get_private_value_2(int);
-extern float FastVecLength(void *);
-extern float FastAddRotations(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int moby_transform_point_and_rotation_by_parent(int, int, void *, void *, void *, void *);
-extern int moby_get_attachment_rotation_angles(int, int, void *, void *, void *, void *);
-extern int coll_apply_push_to_object(int, int, void *, void *, void *, void *);
-extern void vec_clear_128(void *);
-extern float vec_length_xy(void *);
-extern f32 ApproachValue(float *, float, float);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
 
 #ifndef RAC2_T_V4_F6A70B950
 #define RAC2_T_V4_F6A70B950
@@ -124,7 +113,6 @@ extern void func_002830C0_1(char *dst, char *src, char *extra);
 
 extern unsigned char g_hero_state_basis_view[];
 
-extern void vec_set_length_xy(char *a, int b, float f);
 
 extern void func_002830C0_5(char *a, char *b, char *c);
 
@@ -172,7 +160,6 @@ extern float func_00283198_3(float);
 
 extern int func_00283D38_1(int, int, float);
 
-extern void math_store_angle_update_result(int, float *, int, int, float);
 
 /* Dispatches on one byte of a fixed global table: when it is zero it copies a 16-byte block from the second argument to the first and then accumulates two table-derived floats, each scaled by the third argument, into the first two words of that block; when it is 1 or 2 it builds a 16-byte vector from two table-derived values and a zero, fills two 64-byte matrices through helper routines, composes them into a vector and passes that vector with the two pointers to a closing routine. */
 /* Moves a point sideways, by the distance given, relative to the current camera or view mode. */
@@ -283,7 +270,6 @@ float cam_get_view_space_vector_length(char *vec)
     return func_00282E20_1(result);
 }
 
-extern void matrix_mul_vec3(void *a, void *b, void *c);
 
 /* Returns the height part of a vector after turning it into the current view mode space. */
 float cam_get_view_space_height(char *in)
@@ -302,7 +288,6 @@ float cam_get_view_space_height(char *in)
     return rotated[2];
 }
 
-extern void transform_vector(void *a, void *b, void *c);
 
 /* Copies a vector into view space, sets its height to the given value, and turns it back. */
 void cam_set_view_space_height(VecQuad *dst, VecQuad *src, float k)
@@ -405,7 +390,6 @@ typedef struct {
 
 extern unsigned char g_weapon_ammo_type_table[];
 
-extern WeaponRow g_weapon_l00_table[];
 
 extern int g_weapon_ammo_counts[];
 
@@ -556,7 +540,7 @@ void UpdateHeroAttachment(void)
 
     if (!mode)
         return;
-    object = moby_get_private_value_2(g_hero_state_platform_view.platform);
+    object = moby_get_ride(g_hero_state_platform_view.platform);
     if (!object)
         return;
 
@@ -758,10 +742,7 @@ void level_fade_glow_colors(void)
 }
 
 
-
-
 extern char D_00189E20_4D98[];
-extern void part_spawn_effect_from_record(char *);
 extern void update_hero_item_mobys(char *);
 
 /* One-shot spawn: arms the state word, and when the slot is free asks the allocator for a
@@ -795,9 +776,6 @@ void level_spawn_glow_object(char *object) {
 }
 
 /* func_L00_002D4E58 is in L00_002D4E58-g8.c (-G8). */
-
-
-
 
 
 /* func_L00_002D5158 is in L00_002D3798-aim-g8.c (-G8 and division line labels). */

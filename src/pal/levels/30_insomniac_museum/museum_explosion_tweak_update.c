@@ -1,12 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/collision.h"
 
-
-
-extern int IsPointInCuboid(void *, int);
-extern int ForceClaimNotice(int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int flag_set_first_pending(void *);
 extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, int, int, int);
 extern char g_hero_position[];
@@ -83,16 +81,7 @@ void museum_explosion_tweak_update_pal(char *obj) {
 }
 
 
-#include "common.h"
 #include "structs/moby.h"
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecCross(void *, void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern float fast_vec_dist(void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastArcSin(float);
 extern void EmitMuseumExplosionParticles_pal(void *, void *);
 extern struct Player153 {
     char pad[0x140];

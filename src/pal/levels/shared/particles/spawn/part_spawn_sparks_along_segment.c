@@ -1,14 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
-extern int math_random_int_below(int);
-extern float math_random_float_range(float,float);
-extern int math_random_int_range(int,int);
-extern void vec_random_direction(char *,float,float);
 extern char *part_spawn_spinning_spark_pal(float,float,float,float,char *,int,char *,unsigned int,int);
-extern float FastVecLength(void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* Spawn six sparks along a segment centred on pos and running along direction. */
 void part_spawn_sparks_along_segment_pal(void *unused, void *pos, void *direction)

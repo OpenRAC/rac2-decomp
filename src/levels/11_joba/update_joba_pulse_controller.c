@@ -1,12 +1,12 @@
 #include "common.h"
 #include "pvars/joba_pulse.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/render.h"
 
 extern int g_enemy_freeze_flag;
 extern int g_pulse_last_value[] NOT_SDA __attribute__((sda));
 extern int g_arena_progress_level[] NOT_SDA __attribute__((sda));
-extern void moby_set_state(void *, int, int);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void gfx_draw_spinning_glow_sprites(char *);
 /* Fades the object in and out by pulsing its colour value up and down, and counts its frames. It asks for a refresh whenever the level counter changes. */
 void UpdateJobaPulseController(Moby *moby)

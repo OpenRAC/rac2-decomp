@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern void moby_transform_joint_point(void *, int, void *);
-extern void copy_matrix3x4(void *, void *);
-extern void mat_get_euler_angles(void *, void *);
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/math.h"
 extern int anim_copy_entry_data(void *, int, int, void *);
-extern void mem_copy_aligned(void *, void *, int);
 extern void func_002A0F48(void *);
 extern char g_carry_anim_buffer[];
 

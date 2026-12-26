@@ -1,14 +1,13 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/barlow_linked_fade.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern char *g_pHeroMoby[];
-extern s32 moby_count_group_not_in_state(u32, s32);
-extern int flag_is_byte_set(void);
-extern int PlayMobySound(int, int, char *);
 
 /* A pickup's states: 0 takes the hero's flags, 1 waits until none of its four
    links is alive (or the zone byte says go), 2 fades it out, 4 is done. */

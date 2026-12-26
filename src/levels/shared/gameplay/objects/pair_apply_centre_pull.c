@@ -1,8 +1,8 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/pair_game.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 extern float g_pair_game_centre_pull __attribute__((sda));
 
@@ -93,10 +93,6 @@ void pair_game_draw_scores(Moby *object)
     }
 }
 
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern void vec_random_direction(float *, float, float);
-extern void FastVecAdd(void *, void *, void *);
 extern void *part_spawn_hero_relative(void *, void *, int, int, float, int, int);
 extern int g_explosion_particle_count __attribute__((sda));
 extern float g_explosion_l00_speed_min __attribute__((sda));
@@ -125,10 +121,6 @@ void part_l00_spawn_explosion_particles(char *object, float *position)
 
 extern int func_001163B0(void);
 extern void func_001163A0(int);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern int FastTweenColor(int, int, float);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern int g_background_particle_count __attribute__((sda));
 extern int g_background_particle_colors[2];
 extern float g_background_particle_spread_y __attribute__((sda));

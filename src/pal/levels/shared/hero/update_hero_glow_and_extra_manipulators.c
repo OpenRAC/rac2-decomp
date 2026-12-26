@@ -1,6 +1,8 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef struct {
@@ -18,7 +20,7 @@ typedef struct {
     short disabled;
 } Hero5840;
 extern Hero5840 g_hero;
-extern unsigned char g_state_flag_b;
+extern unsigned char g_cheat_big_head_clank;
 extern float g_glow_scale SDATA(D_L00_001A7CF8);
 extern int g_frame_l00_counter;
 extern VecQuad g_hero_effect_quat_table[4] SDATA(D_L00_001A7E60);
@@ -26,15 +28,7 @@ extern VecQuad g_hero_effect_scale_table[4] SDATA(D_L00_001A7EA0);
 extern VecQuad g_hero_effect_translation_table[4] SDATA(D_L00_001A7EE0);
 extern int g_hero_effect_manipulator_ids[4] SDATA(D_L00_001A7F20);
 extern float g_hero_effect_blend_table[22];
-extern float ApproachValue(float *, float, float);
-extern float IntToFloat(int);
-extern float FastSin(float);
-extern int FloatToInt(float);
 extern int FastDecTimer(short *);
-extern int math_random_int_range(int, int);
-extern void moby_detach_manipulator(char *, char *);
-extern void AttachManipulator(unsigned char *, unsigned int, unsigned char *);
-extern void FastVecScale(void *, void *, float);
 
 /* Update the hero glow and initialize, fade or detach four extra manipulators.
  * Adapted from RAC1's update_hero_glow_and_extra_manipulators
@@ -45,7 +39,7 @@ void UpdateHeroGlowAndExtraManipulators_pal(void) {
     Moby *object;
     int alpha, k, amp_int, red, blue, green, g_wave, r_wave, b_wave, period;
     float normalized, wave, amplitude;
-    if (g_state_flag_b)
+    if (g_cheat_big_head_clank)
         ApproachValue(&g_glow_scale, 1.8f, 0.05f);
     else
         ApproachValue(&g_glow_scale, 1.0f, 0.05f);

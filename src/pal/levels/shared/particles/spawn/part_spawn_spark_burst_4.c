@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
 extern float ref_L01_002E1680_00(float, float);
 extern int ref_L01_002E1680_01(int, int, float);

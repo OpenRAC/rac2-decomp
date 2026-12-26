@@ -1,18 +1,12 @@
-#include "names.h"
+#include "common.h"
 /* The -G8 sibling of L04_002CC748.c: this body reads the level's small-data angle
    D_L04_001AD840 through $gp, which needs -G8. */
 
-typedef int s32;
 
-typedef unsigned int u32;
 
-typedef unsigned char u8;
 
-typedef unsigned short u16;
 
-typedef short s16;
 
-typedef float f32;
 
 extern f32 g_water_ripple_offset_x __attribute__((sda));
 extern f32 g_water_ripple_offset_y;

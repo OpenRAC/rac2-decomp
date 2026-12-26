@@ -2,20 +2,16 @@
 #include "pvars/triggered_burst4713.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/particles.h"
 
 
 extern s32 g_burst_explode_param_c __attribute__((sda));
 extern s32 g_burst_explode_param_b __attribute__((sda));
 extern s32 g_burst_explode_param_a __attribute__((sda));
 
-extern void moby_set_state(char *, s32, s32);
-extern void *moby_get_hit(char *, s32, s32);
 extern void *part_spawn_object_following_effect(void *, char *, s32, s32, float, float, s32, s32, s32, s32);
-extern void part_explode_object_into_pieces(char *, s32 *, s32 *, s32 *, s32, s32, s32, s32, s32, s32, s32);
-extern void moby_compute_local_point(char *, void *, float, float, float);
 extern char *SpawnExplosion(void *, s32, s32, s32, float, float, s32, s32, s32, s32, s32, s32, s32, s32);
-extern char *moby_l00_spawn_child(char *, s32, s32);
-extern void DeleteMoby(char *);
 
 /* Three-state effect object: arms its emitter, waits for the trigger, then plays the burst and retires. */
 /* Update handler for moby class 4713: it arms itself, waits for a trigger, then plays a burst effect and removes itself. */

@@ -103,7 +103,7 @@
 #define g_tether_l26_height_offsets         D_L26_00239B20
 #define g_tether_l26_segment_headers        D_L26_00239B60
 #define g_tether_l26_nodes                  D_L26_00239B70
-#define g_item_l26_materials                D_L26_002622F0
+#define g_weapon_l26_table                  D_L26_002622F0
 #define g_level_state_block                 D_L26_0027D5C8
 #define g_level_scratch_buffer              D_L26_0027E310
 #define g_menu_l26_entry_callback           D_L26_00286DD0

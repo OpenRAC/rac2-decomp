@@ -6,28 +6,19 @@
 #include "pvars/chainblade.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/collision.h"
 
 extern void func_002A05A8(char *);
 
-extern void anim_start_blended(char *, int, int, int);
 
-extern void moby_set_state(char *, int, int);
+extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
 
-extern int math_random_int_below(int);
-
-extern void part_kill(char *);
-
-extern void FastMemSet(char *, int, int);
-
-extern void DeleteMoby(char *);
-
-extern void moby_detach_manipulator(char *, char *);
-
-extern void AttachManipulator(char *, int, char *);
-
-extern void value_set_and_smooth(char *, char *, int, int, float);
-
-extern void moby_copy_joint_transform_to_object(char *, char *, int, int);
 
 extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 
@@ -57,13 +48,6 @@ extern void boss_draw_joint_glow(char *, int);
 
 extern void gfx_update_color_fade(char *, char *);
 
-extern void set_moby_color(char *, int, int, int);
-
-extern void get_moby_color(char *, int *, int *, int *);
-
-extern void moby_update_ground_check(char *);
-
-extern float fast_vec_dist(char *, char *);
 
 extern void heavy_lancer_update(char *);
 
@@ -96,7 +80,7 @@ void chainblade_update_effects_timers(Moby *self) {
     }
     state->throw_frames = (unsigned short)state->throw_frames + 1;
     state->timer = *(u16 *)&state->timer + 1;
-    value_set_and_smooth(self, &state->joint6_turn, 6, 1, 2.5f);
+    joint_turn_set_cheat_scale(self, &state->joint6_turn, 6, 1, 2.5f);
 }
 
 /* func_L02_003D47B0 is matched in L02_003D47B0-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
@@ -222,14 +206,14 @@ void chainblade_steer_toward(Moby *self, VecQuad *goal, float heading, float til
 
 /* Creates the five chain link objects and prepares the two joint blocks they hang from. */
 void chainblade_spawn_chain_links(Moby *self) {
-    char *state = self->pvars;
-    char **slots = (char **)(state + 0x2A0);
+    ChainbladeVars *state = self->pvars;
+    char **slots = (char **)(&state->links);
     int i;
 
-    FastMemSet(state + 0x260, 0, 0x40);
-    AttachManipulator(self, 1, state + 0x260);
-    FastMemSet(state + 0x220, 0, 0x40);
-    AttachManipulator(self, 0, state + 0x220);
+    FastMemSet(&state->right_block, 0, 0x40);
+    AttachManipulator(self, 1, &state->right_block);
+    FastMemSet(&state->left_block, 0, 0x40);
+    AttachManipulator(self, 0, &state->left_block);
     for (i = 0; i < 5; i++) {
         char *link = CreateMoby(i + 0xA19 /* moby class 2585 + i */);
 
@@ -408,13 +392,6 @@ int chainblade_is_state_active(Moby *self) {
 
 /* func_L02_003D7330 is defined in L02_003D7330-g8.c. */
 
-extern void matrix_mul_vec3(void *, void *, void *);
-
-extern void FastVecAdd(void *, void *, void *);
-
-extern float fast_arc_tan(float, float);
-
-extern int FloatToInt(float);
 
 extern void armed_enemy_setup(char *, int);
 
@@ -534,11 +511,6 @@ void turret_update_linked_object(Moby *self) {
     }
 }
 
-extern float coll_project_point_on_segment(void *, void *, void *, char *);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern void FastVecScale(void *, void *, float);
 
 extern void make_hit_descriptor(void *, char *, int, void *, float);
 

@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 extern int g_bolt_counter_base;
 extern void UpdateBoltCounter(int);
 extern int g_bolt_counter_base;

@@ -1,6 +1,10 @@
 #include "common.h"
 #include "pvars/hovering_object.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "vector_math.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyCopyVars {
@@ -25,11 +29,6 @@ typedef struct MobyRebuildVars {
 extern void func_0032B890(int, int, int);
 
 typedef struct { u8 *child; float speed,turn,height; } CaptureState;
-extern int moby_is_state_six(void *);
-extern int flag_set_first_pending(void *);
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern float FastAddRotations(float,float);
 
 extern void func_0031E6A0(void *, int, int);
 extern int func_0031E770(int);

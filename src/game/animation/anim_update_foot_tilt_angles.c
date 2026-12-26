@@ -1,12 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
+#include "game/math.h"
+#include "vector_math.h"
 
 typedef struct { char pad[0x68]; float angle; } Slot;
 
-
-extern float fast_subtract_rotations(float, float);
-extern float FastAddRotations(float, float);
 
 /* Tilts the left and right foot parts of an object to match how much it is turning. */
 void anim_update_foot_tilt_angles(Moby *self, MoveController *ctl, float x)

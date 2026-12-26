@@ -1,15 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
-extern int fast_bsphere_check(void *, float);
-extern float fast_vec_dist(void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastArcSin(float);
 extern void part_l00_spawn_explosion_burst_2_pal(char *, char *);
 extern char g_camera_l00_state[];
 typedef struct SpawnState {
@@ -20,7 +15,6 @@ typedef struct SpawnState {
     float outer, inner, fade, size;
     int flags, control, kind, red, green, blue, enabled, extra;
 } SpawnState;
-extern void gravity_get_up_direction(char *a0, void *a1, int a2);
 
 /* func_L00_0040BA30 is defined in L00_0040BA30-g8.c. */
 

@@ -1,6 +1,9 @@
-#include "names.h"
-/* func_PAL_002B1A50, the PAL copy of func_002B0ED8: the same C, where rename func_002AB8C0 becomes func_PAL_002AC3C0; rename func_002A96A0 becomes func_PAL_002AA108; rename func_002B3380 becomes func_PAL_002B3F18; rename func_002B1350 becomes func_PAL_002B1EE8; scale timeout. */
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+/* func_PAL_002B1A50, the PAL copy of func_002B0ED8: the same C, where rename func_002AB8C0 becomes func_PAL_002AC3C0; rename func_002A96A0 becomes func_PAL_002AA108; rename func_002B3380 becomes func_PAL_002B3F18; rename func_002B1350 becomes func_PAL_002B1EE8; scale timeout. */
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/impact.h"
@@ -8,7 +11,6 @@
 #include "structs/hero.h"
 #include "structs/hit_info.h"
 extern void gfx_update_color_fade_pal(void *,void *);
-extern char *moby_get_hit(void *,int,int);
 extern int FastDecTimer(void *);
 extern float moby_update_aim_target_strength_pal(void *,void *);
 extern int part_spawn_damage_debris_pal(void *,void *,void *);
@@ -16,15 +18,8 @@ extern char *g_moby_pool_start;
 typedef struct { int frame; } DamageClock;
 extern DamageClock g_game_time;
 extern int D_001B1688_1;
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
-extern int subtract_integer_with_clamp(int);
-extern float vec_get_horizontal_offset_length(void *,void *,int);
-extern void FastVecSub(void *,void *,void *);
 extern void vec_transform_and_scale(void *,void *,void *,int,float);
-extern void FastVecScale(void *,void *,float);
 extern int moby_start_hit_reaction_pal(void *,void *,void *,int);
-extern void moby_set_state(void *,int,int);
 
 /* Applies a hit to an object: subtracts the damage from its health, grades the hit from light to fatal and starts the matching hit reaction (PAL: 50 Hz timeout). */
 int moby_apply_damage_to_object_pal(Moby *object,HitReaction *state,int special)

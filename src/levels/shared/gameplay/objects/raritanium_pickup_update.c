@@ -2,6 +2,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/collision.h"
+#include "game/moby.h"
 extern u8 g_moby_spawn_state_flags_b[];
 extern u8 g_moby_nibble_table[];
 extern int g_current_map_index[] __attribute__((sda));
@@ -13,15 +18,6 @@ extern float g_raritanium_pickup_start_progress __attribute__((sda));
 extern float g_raritanium_pickup_drain_scale __attribute__((sda));
 extern float g_pickup_pull_scale __attribute__((sda));
 extern int g_raritanium_pickup_timer __attribute__((sda));
-extern void anim_start_blended(u8 *object, int bank, int anim, int frames);
-extern float coll_probe_ground_height_below(void *position, int flags, float distance);
-extern float vec_distance_xy(void *a, void *b);
-extern void FastVecSub(void *out, void *a, void *b);
-extern void FastVecScale(void *out, void *a, float scale);
-extern void clamp_vector_length(void *out, void *a, float magnitude);
-extern void FastVecAdd(void *out, void *a, void *b);
-extern int fast_dec_word_timer(int *timer);
-extern void DeleteMoby(void *object);
 extern void SpawnParticlesAndDrawGlowRings(u8 *object);
 
 typedef struct { u8 p[0x464]; u8 x[1]; } Hist;
@@ -33,7 +29,7 @@ void raritanium_pickup_update(Moby *object)
 {
     PickupState *vars = object->pvars;
     Moby *vehicle;
-    u8 *vehicle_vars;
+    VData *vehicle_vars;
     unsigned short pickup_id;
     float drain_step;
     float pull[4] __attribute__((aligned(16)));
@@ -71,11 +67,11 @@ void raritanium_pickup_update(Moby *object)
             g_hero.state.current != HERO_STATE_RIDE)
             return;
         vehicle_vars = vehicle->pvars;
-        *(u8 **)(vehicle_vars + 0x1b0) = object;
+        *(u8 **)((u8 *)vehicle_vars + 0x1b0) = object;
         value = vec_distance_xy(object->position, g_hero.motion.pos);
-        if (value < *(float *)(vehicle_vars + 0x68)) {
-            *(float *)(vehicle_vars + 0x68) = value;
-            *(u8 **)(vehicle_vars + 0x6c) = object;
+        if (value < *(float *)((u8 *)vehicle_vars + 0x68)) {
+            *(float *)((u8 *)vehicle_vars + 0x68) = value;
+            *(u8 **)((u8 *)vehicle_vars + 0x6c) = object;
         }
         if (!(value < g_hud_l08_bar_threshold) || !(*g_pad_pressed_flags & 0x80))
             return;
@@ -89,7 +85,7 @@ void raritanium_pickup_update(Moby *object)
         FastVecAdd(object->position, object->position, pull);
         if (!fast_dec_word_timer(&vars->timer))
             return;
-        ((VData *)vehicle_vars)->lock = 180;
+        vehicle_vars->lock = 180;
         vars->timer = g_raritanium_pickup_timer;
         qcopy(object->position, g_hero.motion.pos);
         ((OView *)object)->held = 1;

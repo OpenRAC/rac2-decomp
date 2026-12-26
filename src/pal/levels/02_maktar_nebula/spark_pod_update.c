@@ -2,20 +2,15 @@
 #include "pvars/spark_pod.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
-extern void moby_set_state();
-extern void FastVecAdd(void *, void *, void *);
-extern void *moby_get_hit(void *, int, int);
 extern u8 g_unlock_flag_c __attribute__((sda));
 extern u8 g_message_sequence_flags[];
 extern u8 g_message_queue[];
-extern s32 req_push_queue(u8 *, s32);
-extern s32 req_launch_queued(u8 *);
-extern void DeleteMoby(u8 *);
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
-extern void *moby_get_hit(void *, int, int);
-extern void matrix_mul_vec3(void *, void *, void *);
 typedef struct Pair {
     float size_a;
     float size_b;
@@ -85,6 +80,5 @@ void spark_pod_update_pal(Moby *moby) {
         break;
     }
 }
-
 
 

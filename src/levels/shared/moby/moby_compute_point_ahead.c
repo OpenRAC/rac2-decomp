@@ -2,6 +2,9 @@
 #include "pvars/bot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
 
 /* Big level-side array: keep the absolute materialisation (`lui+addiu`), never $gp. */
 extern unsigned char g_hero_l03_state_block[] __attribute__((nosda));
@@ -64,11 +67,6 @@ void moby_add_id_to_frame_list(int value) {
 
 /* A 16-byte vector: the engine's VU0 helpers take and return these. */
 
-extern void FastVecSub(void *, void *, void *);
-extern void matrix_from_basis_rows(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern float vec_length_xy(void *);
 
 extern float g_aim_height_offset_a __attribute__((sda));
 extern float g_aim_height_offset_b __attribute__((sda));
@@ -139,9 +137,6 @@ extern unsigned char *g_moby_record_base[3] __attribute__((sda));
 
 extern unsigned short *g_entity_id_lists[];
 
-extern void vec_clear_128(void *);
-
-extern void euler_to_matrix(void *, void *);
 
 /* Walks the entities of the object's group (the others of its team at +0x95, not in state 0xFE or
    0xFD), puts each one's offset from the object into the frame that faces the point a1, and
@@ -190,10 +185,6 @@ int moby_count_teammates_by_side(Moby *object, float *point) {
     return score;
 }
 
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern int FastTweenColor(int, int, float);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void part_spawn_at_attachment_points(unsigned char *);
 
 /* This function is in levels 3 and 14, which keep the data it reads at other addresses: none of
@@ -314,11 +305,6 @@ join:
     }
 }
 
-extern float FastVecLength(float *);
-
-extern float fast_arc_tan(float, float);
-
-extern float FastAddRotations(float, float);
 
 /* The level's own copies of the helpers this function calls, at another address in every level
    that has them. */

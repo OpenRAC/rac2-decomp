@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* Adapted from public GNU GCC fp-bit.c (_fpmul_parts and dpmul, double configuration).
  * https://github.com/gcc-mirror/gcc/blob/17b916df3d859b72736d537f6c2a98b2d76decf8/gcc/config/fp-bit.c
  * RAC2 adaptation updated on 21 October 2026. This distribution uses the GPLv3
@@ -48,7 +48,6 @@ Boston, MA 02111-1307, USA.  */
    Wilson, all of Cygnus Support.  */
 
 #include "double_parts.h"
-#include "names.h"
 
 extern void fp_unpack_double(double *, DoubleParts *);
 extern double fp_pack_double(DoubleParts *);

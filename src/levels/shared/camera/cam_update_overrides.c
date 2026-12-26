@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/pad.h"
+#include "game/camera.h"
+#include "vector_math.h"
 
 /* Camera override selector: expires timed records, picks the highest
  * priority active one and applies its settings. -O2 -G8 (27 places). */
@@ -18,25 +20,11 @@ typedef struct {
 extern char g_cam_l00_override_slots[];
 #define SLOT(i) ((OverrideRecord *)(D_L00_001BB9F0 + (i) * 64))
 extern int g_cam_override_selected_slot __attribute__((sda));
-extern PadState g_pad_state;
-extern void cam_end_override(void *);
-extern void cam_set_value_target(int, int, float, float, float, float);
-extern void follow_camera_set_distance(int, float, float);
-extern void follow_camera_set_height(float, float);
-extern void follow_camera_set_look_height(int, float, float);
-extern void follow_camera_set_auto_pitch(float);
-extern void set_follow_camera_orbit_clamp_mode(int);
-extern void follow_camera_set_lateral_spring(float, float);
 extern void ref_L00_002D71A0_01(float, float);
-extern void follow_camera_no_pull_back(void);
-extern void follow_camera_start_slide(void);
 extern void follow_camera_lock_stick(void);
 extern void ref_L00_002D71A0_00(void);
 extern void cam_set_override_extra(float);
-extern void follow_camera_turn_to_direction_at(void *, float, float);
 extern int FastDecTimer(void *);
-extern float IntToFloat(int);
-extern float math_fabs(float);
 
 /* Each frame, picks the highest-priority camera override, applies its settings to the camera and returns its slot (or -1 if none). */
 int cam_update_overrides(void)

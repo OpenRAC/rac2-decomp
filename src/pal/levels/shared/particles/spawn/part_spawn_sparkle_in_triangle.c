@@ -1,13 +1,8 @@
-#include "names.h"
-/* func_PAL_L16_004114A0, the PAL copy of func_L16_0040C5F0: the same C, where rename func_002C6DD8 becomes func_PAL_002C7B18; wrap func_002A7820(D_L16_001B15E8,D_L16_001B15EC[0]) (((int). */
 #include "common.h"
+#include "vector_math.h"
+/* func_PAL_L16_004114A0, the PAL copy of func_L16_0040C5F0: the same C, where rename func_002C6DD8 becomes func_PAL_002C7B18; wrap func_002A7820(D_L16_001B15E8,D_L16_001B15EC[0]) (((int). */
 #include "structs/vector.h"
 typedef struct { VecQuad rows[3]; } Triangle;
-extern float math_random_float_range(float,float);
-extern int math_random_int_range(int,int);
-extern void FastVecScale(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
 extern char *part_spawn_trail_2_pal(void *,void *,int,float);
 extern float g_sparkle_l16_speed_min __attribute__((sda));
 extern float g_sparkle_l16_speed_max[] __attribute__((sda));

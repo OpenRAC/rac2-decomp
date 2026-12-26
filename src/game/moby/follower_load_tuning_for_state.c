@@ -1,7 +1,6 @@
 #include "common.h"
+#include "game/moby.h"
 
-extern char *moby_get_motion_data(unsigned char *);
-extern int follower_get_state(unsigned char *);
 extern float g_follower_height_scale __attribute__((sda));
 extern float g_follower_pull_speed __attribute__((sda));
 extern float g_follower_max_scale __attribute__((sda));

@@ -1,8 +1,13 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/audio.h"
 /* func_L09_003FA080 (levels 09 and 20): the -G8 sibling of L09_003F9468.c, for the $gp
  * scalars; the moby table word D_L09_001B285C is a MACRO_ADDR scalar (tied lui/lw) and
  * the table index is summed shift-first, as retail. */
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/trooper.h"
 
@@ -25,24 +30,6 @@ extern char g_str_trooper_debug_msg[];
 
 extern void STUB_printf(const char *, ...);
 extern int FastDecTimer(void *);
-extern float vec_distance_xy(void *, void *);
-extern float FastSin(float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float FastDiffRots(float, float);
-extern float IntToFloat(int);
-extern void DeleteMoby(void *);
-extern void SetDeathBits(void *, int, int);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern float math_wrap_angle_to_pi(float);
-extern int moby_is_in_selected_zone(void *);
-extern int moby_dispatch_action_by_kind(void *, void *);
-extern int part_spawn_damage_debris(void *, void *, void *);
-extern int flag_set_first_pending(void *);
-extern int moby_step_at_own_position_factor(void *, float);
-extern int PlayMobySound(int, int, void *);
 extern int func_001163B0(void);
 extern void part_spawn_small_burst(void *, float);
 extern void shared_counter_release(void *);
@@ -50,9 +37,7 @@ extern void shared_counter_acquire(void *);
 extern void trooper_clear_value_self_torso(void *);
 extern void trooper_copy_owner_value_self_torso(void *);
 extern void enemy_set_animation_state(void *, int, int, int);
-extern void moby_destroy_linked(void *);
 extern int enemy_walk_to_next_path_point(void *, int);
-extern s32 enemy_select_path(void *, int, int);
 extern void TransferStateToNearestEligibleObject(void *);
 extern void trooper_rearm_spawn_timers(void *);
 extern void trooper_legs_update_frame(void *);

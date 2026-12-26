@@ -1,6 +1,9 @@
-#include "names.h"
-/* func_PAL_L01_003C1C70, the PAL copy of func_L01_003BE058: the same C, where lit 0.0008726647356525064f becomes 0.0012566373f; lit 0.0008726647356525064f becomes 0.0012566373f. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+/* func_PAL_L01_003C1C70, the PAL copy of func_L01_003BE058: the same C, where lit 0.0008726647356525064f becomes 0.0012566373f; lit 0.0008726647356525064f becomes 0.0012566373f. */
 #include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -12,10 +15,6 @@ extern float MobySpringTurn(struct family_27f9_object *,float,float *,float,floa
 extern float FastCos(float),FastSin(float);
 extern float coll_get_ground_height_with_limit(void *,float,float,float,float);
 /* Scalar view of g_hero.motion.pos[2] (its z): retail addresses it on its own. */
-extern void vec_build_spherical_offset(float *,float,float,float);
-extern int moby_move_and_collide(void *,void *,int,float,float,float);
-extern float math_turn_angle_toward_target(float *,float,float,float,float,float);
-extern int coll_test_point_against_shapes(void *,int,int,int,int);
 static __inline__ float ScaleAcceleration(float acceleration, float distance)
 {
     return acceleration * distance;
@@ -52,7 +51,7 @@ int moby_l01_steer_toward_target_pal(Moby *moby,float turn,float turn2,float rat
     height=state->min_height;
     if(moby->state==8) height = height > g_hero.motion.pos[2] ? height : g_hero.motion.pos[2];
     proposed[2]=coll_get_ground_height_with_limit(proposed,state->ground_point[2]+2.0f,state->ground_point[2]-3.0f,height,state->ground_offset);
-    if(vec_distance_xy(moby->position,(&g_hero.motion))<5.0f && g_hero.motion.pos[2]<proposed[2]) proposed[2]=g_hero.motion.pos[2];
+    if(vec_distance_xy(moby->position,(g_hero.motion.pos))<5.0f && g_hero.motion.pos[2]<proposed[2]) proposed[2]=g_hero.motion.pos[2];
     proposed[2]+=altitude;
     pitch=fast_arc_tan(vec_distance_xy(moby->position,proposed),proposed[2]-moby->position[2]);
     vec_build_spherical_offset((float *)&state->movement,state->radius,moby->rot[2],pitch);

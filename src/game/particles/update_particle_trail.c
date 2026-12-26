@@ -3,11 +3,11 @@
 #include "structs/vector.h"
 #include "structs/particles/particle_trail.h"
 #include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
 
 
 /* FastTweenColor */
-extern int color_tween(int from, int to, float amount);
-extern void vec_transform_or_copy(void *out, void *vector);
 extern int g_game_time[] __attribute__((sda));
 extern void *part_spawn_spark(void *position, void *velocity, int color, int end_color, int life, int has_trail,
                               int texture, int blend, int position_w, float size);

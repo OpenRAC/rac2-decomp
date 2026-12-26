@@ -3,12 +3,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/collision.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 extern void spawner_update_damage_timer(char *, char *);
-extern int FastDecTimer(void *);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern int FindHeroOrMobyTarget(void *, void *, void *, int, void *, int, float);
 extern int flock_count_members_find_free(void *, void *);
 extern char *g_path_list[];
@@ -16,27 +18,9 @@ extern char *g_region_table __attribute__((sda));
 extern int g_game_l06_frame_counter __attribute__((sda));
 extern Vector g_hero_l06_position;
 extern char g_effect_vector[] MACRO_ADDR;
-extern float fast_vec_dist(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void clamp_vector_length(void *, void *, float);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void math_random_planar_offset(void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern float coll_probe_ground_height_below(void *, int, float);
-extern void vec_add_random_offset(float *, float);
 extern float weapon_compute_shot_launch_speed(void *, void *, int, float, float);
 extern char *flock_create_member(void *, void *, void *, int, int);
-extern int PlayMobySound(int, int, void *);
-extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float,
-                         int, float, int, int, int, int, int);
-extern int snd_play_from_class_bank(int, int, void *, int);
 extern void *part_spawn_flying_fragment(void *, int, void *, void *, int, int, float, void *, void *, void *);
-extern void DeleteMoby(void *);
-extern int GetFirstMobyInGroup(void *, int, int, int);
-extern void moby_update_ground_check(void *);
 
 /* regions[] holds indices into the 0x80-byte region table at D_L06_001B290C,
  * -1 for an empty slot. */
@@ -117,7 +101,7 @@ void SpawnerMobyUpdate(Moby *moby)
                 int index = ((int *)(state->member_ids))[i];
                 if (index != -1) {
                     char *candidate = g_region_table + index * 0x80;
-                    float current = fast_vec_dist((*(Vector *)&g_hero.motion), candidate + 0x30);
+                    float current = fast_vec_dist((*(Vector *)g_hero.motion.pos), candidate + 0x30);
                     if (current < nearest) {
                         region = candidate;
                         nearest = current;

@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct Projectile2Vars {
@@ -16,13 +19,6 @@ typedef struct Projectile2Vars {
     /* 0x5C */ f32 angle;
 } Projectile2Vars;
 
-extern void FastVecAdd(char *first, char *second, char *third);
-extern void vec_scale_to_length(char *dst, char *src, float x);
-extern void math_build_axis_angle_quat(void *a, void *b, float f);
-extern void FastVecScale(char *a, char *b, float f);
-extern void vec_rotate_by_quaternion(char *a, char *b, char *c);
-extern float fast_subtract_rotations(float a, float b);
-extern void gfx_add_draw_callback_first(char *table, char *object);
 extern char g_projectile_draw_callback[];
 
 /* rebuilds the object's orientation matrix from its stored angles and hands it to the stage */

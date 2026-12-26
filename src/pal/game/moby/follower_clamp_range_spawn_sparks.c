@@ -1,20 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
-extern char *moby_get_motion_data(unsigned char *);
 typedef struct { float lim; char pad[0x2c]; float v[4]; char pad2[0x40]; } Rec128;
 extern Rec128 *g_follower_tuning_table[] __attribute__((sda));
 extern int g_moby_motion_state_words[];
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecLength(void *);
-extern void reflect_vector(void *, void *, void *);
-extern float math_random_angle(void);
-extern void vec_build_spherical_offset(void *, float, float, float);
 extern void *part_spawn_ground_effect(void *, unsigned int, unsigned int, unsigned int, s32, float *, float, float, float, s32);
 extern unsigned int scene_get_state_word(void);
-extern int follower_get_state();
 
 /* Keeps a follower object inside its allowed range of its target. When its counter reaches 7 it resets the counter and throws out a burst of 20 sparks. */
 void follower_clamp_range_spawn_sparks_pal(Moby *a0)

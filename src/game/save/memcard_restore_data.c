@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/memcard.h"
+#include "game/save.h"
+#include "game/gameplay.h"
 
 /* Restores a memory card save packet into the registered blocks (rac1's
    memcard_restore_data): after the CRC check, copies each saved block into the matching
@@ -20,13 +22,9 @@ typedef struct {
 } RestoreBlock;
 
 
-
-extern MemoryCardState g_memcard_state;
 extern int g_restore_counter __attribute__((sda));
 extern int save_verify_block_checksum(char *);
-extern int memcard_GetDataSize(int *);
 extern int memcmp(void *, void *, int);
-extern void mem_copy_aligned(void *, void *, int);
 
 /* Restores a save packet into the blocks listed in `restore_entries`, using copy number `slot`
    of each, after checking the packet's checksum. Marks each entry's status as exact (1), saved

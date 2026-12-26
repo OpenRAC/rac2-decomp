@@ -1,12 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+
 #include "structs/moby.h"
-extern void moby_set_state(char *, int, int);
-extern void moby_set_state();
-extern int flag_set_first_pending(char *);
-extern int fast_dec_word_timer(int *);
-extern int FloatToInt(float);
 extern int g_slot_reel_symbol_table[3][9];
 typedef struct {
     char pad0[0x60];
@@ -16,7 +14,6 @@ typedef struct {
     float speed[3];
     int want[3];
 } State;
-extern int FloatToInt(float);
 
 /* Advances the actor's three tracks (position +0x60, countdown +0x6C, mode +0x78, speed +0x84,
    wanted table entry +0x90), each position kept in [0, 9). The first time func_002B3868 agrees the

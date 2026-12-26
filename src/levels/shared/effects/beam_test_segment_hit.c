@@ -6,15 +6,14 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/hero.h"
 
 extern unsigned char g_beam_weapon_index[];
-extern WeaponRow g_weapon_l00_table[];
 /* The collision query writes this prefix and additional vector fields after it. */
 extern CollisionHit g_collision_result;
-extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern void SpawnConfiguredImpactEffects(char *, void *);
-extern int weapon_start_health_drain(void *, int, int);
 
 /* Checks if the beam hits something on its way, and if so shows the impact and returns 1. */
 int beam_test_segment_hit(Moby *object, void *target)

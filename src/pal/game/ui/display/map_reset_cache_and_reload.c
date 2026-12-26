@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/menu.h"
+#include "game/audio.h"
 
 /* func_PAL_00295DD0, the PAL copy of func_002954C0: the same C, where rename func_002B7C80 becomes func_PAL_002B8838; rename func_002B7CE0 becomes func_PAL_002B8898. */
 /* Map cache reset: calls the boot-only stub func_00298170, which is defined
@@ -15,7 +16,6 @@ extern int load_read_disc_with_pause_pal(void *, int, int);
 extern short snd_pump_music_and_disc_read_pal(int);
 extern int gfx_send_buffer_slot_records(int, int, int, int);
 extern int gfx_upload_records_to_buffer_slot(int, int, int, int, int);
-extern int snd_play_from_global_bank(int, unsigned int, void *);
 
 /* resets the map's cache slots and reloads the current level's entry */
 typedef struct { int sector, size; } MapFile;

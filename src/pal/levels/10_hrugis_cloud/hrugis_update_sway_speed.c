@@ -1,17 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+
 #include "pvars/hrugis_cloud_boss.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 
-extern u8 *moby_get_motion_data(u8 *);
-extern f32 FastSin(f32);
-extern f32 FastCos(f32);
-extern f32 fast_vec_dist(void *, void *);
-extern f32 FastVecDot(void *, void *);
-extern f32 FastArcSin(f32);
-extern f32 FastVecLength(void *);
 extern u8 g_view_origin_vec[];
 extern f32 func_00335320(void);
 extern u8 *func_0037B670();
@@ -22,13 +17,7 @@ extern u8 *g_moby_pool_base;
 extern u8 g_group_state_buffer[];
 extern u8 g_effect_l10_record_table[];
 extern u8 g_mission_state[];
-extern SoundVoices g_sound_state;
-extern f32 math_random_float_range(f32, f32);
-extern f32 math_random_angle(void);
 extern u8 *g_spot_record_table __attribute__((sda));
-extern u8 *moby_get_motion_data(u8 *arg0);
-extern f32 math_random_angle(void);
-extern f32 FastCos(f32 f12);
 extern f32 func_00309B38(f32 f12, f32 f13);
 extern u8 func_L10_00423780(void);
 

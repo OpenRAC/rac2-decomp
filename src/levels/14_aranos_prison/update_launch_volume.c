@@ -1,21 +1,16 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
 /* Project group members and the player through a launch volume.
  * The flight-time stages share source lines to preserve the measured -g division padding.
  */
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern void matrix_from_basis_rows(void *dst, void *src);
-extern void FastVecSub(void *dst, void *a, void *b);
 extern void vec_transform_by_object_or_given(char *a, char *b, char *c, char *d);
-extern float math_fabs(float a);
-extern void transform_vector(void *dst, void *a, void *b);
-extern float math_random_float_range(float a, float b);
-extern float square_root(float a);
-extern void FastVecScale(void *dst, void *src, float s);
 extern void entity_start_launch_to_target(char *e, void *v, float a, float b, float c);
-extern s32 hero_l00_set_move_state(int a0, int a1);
 extern unsigned short *g_group_entity_lists[];
 extern unsigned char *g_moby_l14_pool MACRO_ADDR;
 extern int g_group_link_limit __attribute__((sda));
@@ -33,7 +28,7 @@ void UpdateLaunchVolume(Moby *self) {
     float launch_velocity[4] __attribute__((aligned(16)));
     OwnerPrefix *state = self->pvars;
     unsigned short *list_entry;
-    unsigned char *member;
+    Moby *member;
     Hero *hero_base;
     Hero *hero_now;
     int inside;
@@ -50,9 +45,9 @@ void UpdateLaunchVolume(Moby *self) {
         member = ((*list_entry & 0x7FFF) << 8) + g_moby_l14_pool;
         if (member == 0)
             break;
-        if (member[0x20] != 0xFE) {
-            if (member[0x20] != 0xFD) {
-                FastVecSub(local_offset, member + 0x10, self->position);
+        if ((member->state) != 0xFE) {
+            if ((member->state) != 0xFD) {
+                FastVecSub(local_offset, member->position, self->position);
                 vec_transform_by_object_or_given(self, (char *)local_offset, (char *)local_offset, (char *)mtx);
                 local_offset[3] = 1.0f;
                 local_offset[0] = local_offset[0] + 2.0f;

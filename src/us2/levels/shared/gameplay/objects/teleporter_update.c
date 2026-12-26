@@ -2,6 +2,12 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/hero.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/moby.h"
 
 typedef struct {
     int primary,secondary,key,secondaryKey,reserved10;
@@ -19,20 +25,8 @@ extern void teleporter_update_orbiting_children(u8 *);
 extern void hud_show_message_for_state_us2(u8 *);
 extern void DrawAnimatedEffectQuads(u8 *);
 extern void math_store_clamped_complement(u8 *);
-extern int PlayMobySound(int,int,char *);
-extern void hero_start_target_state(VecQuad *,int,float);
 extern int coll_sweep_from_object(void *,float,float *,int,float,float,int,int,int);
-extern int hero_get_target_state_kind(void);
 extern int hero_l00_set_move_state_us2(int,int);
-extern void gfx_add_draw_callback_first(DrawCallback,void *);
-extern void gfx_add_draw_callback_third(DrawCallback,void *);
-extern float ApproachValue(float *,float,float);
-extern void moby_set_state(u8 *,int,int);
-extern void hero_reset_position_and_direction(void *,void *,int,int);
-extern int flag_set_first_pending(u8 *);
-extern float math_step_value_toward_target(float *,float *,float,float,float,float);
-extern void hero_start_loader_state(int);
-extern void load_scene_chunk(int,int);
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_moby_group_flags[];
 extern u32 g_pad_held_flags NOT_SDA;

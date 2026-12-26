@@ -1,21 +1,19 @@
 #include "common.h"
 #include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/collision.h"
+#include "game/animation.h"
 
 /* func_PAL_L06_004238A0, the PAL copy of func_L06_0041F558: the same C, where the three
    func_002AA3A8 rates are scaled by 1.2f at build time and the two func_002AEC48 rates by
    1.44f at run time. They stay in locals so that the product is not folded. */
 
 extern int FastDecTimer(char *);
-extern float fast_arc_tan(float, float);
-extern void value_set_and_smooth(char *, char *, float, int, int);
-extern void gfx_update_color_fade(char *, char *);
-extern float coll_probe_ground_height_below(char *, int, float);
-extern float math_fabs(float);
+extern void joint_turn_set_cheat_scale(char *, char *, float, int, int);
 extern float math_spring_float_to_goal(char *, float, float, float, float, char *);
-extern float FastDiffRots(float, float);
-extern float fast_subtract_rotations(float, float);
-extern void moby_update_eased_node(char *, char *, int, float, float);
 
 /* Keeps the actor on the ground and turns its upper body toward the player while it attacks (PAL: 50 Hz timings). */
 void actor_aim_body_at_target_pal(Moby *obj)
@@ -50,8 +48,8 @@ void actor_aim_body_at_target_pal(Moby *obj)
             angle = -1.396263599395752f;
         state->joint2_turn.goal[2] = angle * 0.75f;
         state->joint1_turn.goal[2] = angle * 0.4f;
-        moby_update_eased_node(obj, &state->joint1_turn, 1, speed * 1.44f, limit * 1.44f);
-        moby_update_eased_node(obj, &state->joint2_turn, 2, speed * 1.44f, limit * 1.44f);
-        value_set_and_smooth(obj, &state->joint1_turn, 2.5f, 1, 1);
+        joint_turn_update(obj, &state->joint1_turn, 1, speed * 1.44f, limit * 1.44f);
+        joint_turn_update(obj, &state->joint2_turn, 2, speed * 1.44f, limit * 1.44f);
+        joint_turn_set_cheat_scale(obj, &state->joint1_turn, 2.5f, 1, 1);
     }
 }

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 /* func_002B41A8 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt). The default vectors
@@ -8,11 +9,8 @@
    store to obj+0x34, which retail schedules after the argument spills. The pointers are set
    before they are tested, and in another order: both orders reach the register allocator. */
 
-extern void FastVecAdd(void *, void *, void *);
 
 extern const Vec3f g_controller_param_vec_a, g_controller_param_vec_b, g_controller_param_vec_c, g_controller_param_vec_d, g_controller_param_vec_e, g_controller_param_vec_f;
-extern float math_random_angle(void);
-extern void matrix_mul_vec3(void *, void *, void *);
 
 /* Fills in a moby's movement controller block: position, rotation and seven three-component
    settings, using built-in defaults for any setting not given. The per-axis rates are converted

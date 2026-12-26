@@ -1,20 +1,12 @@
-#include "names.h"
-/* func_PAL_002C7D8C, the PAL copy of func_002C7050: the same C, where rename func_002BCB00 becomes func_PAL_002BD790; scale func_002A7820(15,30). */
 #include "common.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/math.h"
+/* func_PAL_002C7D8C, the PAL copy of func_002C7050: the same C, where rename func_002BCB00 becomes func_PAL_002BD790; scale func_002A7820(15,30). */
 #include "structs/vector.h"
 extern int FastDecTimer(short *);
 extern void part_kill(void *);
-extern float IntToFloat(int);
-extern int color_tween(int,int,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void vec_transform_or_copy(void *,void *);
 extern int g_game_time[] __attribute__((sda));
-extern float math_random_float_range(float,float);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecScale(void *,void *,float);
-extern int math_random_int_range(int,int);
-extern int FloatToInt(float);
 extern void *part_spawn_spark_pal(void *,void *,int,int,int,int,int,int,int,float);
 /* Trail particle that blends its colour over its life, spawns smaller fading sparks while
    its flag is set, and otherwise slows by 0.96. (PAL: 50 Hz timings) */

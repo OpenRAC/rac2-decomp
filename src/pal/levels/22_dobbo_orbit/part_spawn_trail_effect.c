@@ -1,13 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/collision.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "vector_math.h"
+
 #include "pvars/timed_record.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern void vec_scale_to_length(void *, void *, float);
-extern void gravity_get_up_direction(void *, void *, int);
-extern void FastVecCross(void *, void *, void *);
 extern u8 g_unused_level_byte __attribute__((sda));
 extern f32 func_2F4AD0(f32, f32);
 typedef struct {
@@ -17,13 +17,8 @@ typedef struct {
     int f18;
     float scale;
 } TrailVars;
-extern void gravity_get_up_direction(void *, void *, int);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecCross(void *, void *, void *);
 extern u8 *g_space_ship_owner_moby[] __attribute__((sda));
 extern f32 g_space_ship_param_y __attribute__((sda));
-extern void vec_scale_to_length(void *, void *, f32);
-extern void vec_scale_to_length(void *, void *, f32);
 
 /* Spawns a short-lived trail particle at a position, moving along a velocity and facing the camera. (PAL) */
 Moby *part_spawn_trail_effect_pal(float *pos, float *vel, float *scale)
@@ -56,12 +51,7 @@ Moby *part_spawn_trail_effect_pal(float *pos, float *vel, float *scale)
     return moby;
 }
 
-extern s32 math_random_int_below(s32 a0);
-extern s32 snd_play_from_class_bank(s32 a0, s32 a1, char *a2, s32 a3);
-extern s32 PlayMobySound(s32 a0, s32 a1, char *a2);
-extern int math_random_int_below(int);
 extern int CollLine(void *, void *, int, void *, int);
-extern void QueueMobyImpact(void *, void *);
 extern s32 g_trigger_event_list_head __attribute__((sda));
 extern s32 g_trigger_event_flag __attribute__((sda));
 extern s32 g_unused_l22_level_word __attribute__((sda));
@@ -70,7 +60,6 @@ typedef struct { u8 pad[0x18]; u8 *target; } G1C00C0;
 extern G1C00C0 g_projectile_hit_info;
 extern int CollLine(void *, void *, int, void *, int);
 extern void make_hit_descriptor(void *, void *, int, void *, f32);
-extern void QueueMobyImpact(void *, void *);
 extern void part_start_random_scale_effect_pal(void *, s32, s32);
 
 /* Checks a projectile's path for a hit, queues the impact on the target and explodes the projectile. (PAL) */

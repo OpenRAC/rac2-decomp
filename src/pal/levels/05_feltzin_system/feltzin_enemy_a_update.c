@@ -1,31 +1,26 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/feltzin_enemy_a.h"
 #include "pvars/feltzin_enemy_b.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/render.h"
 
-extern void vec_clear_128(char *block);
-extern int math_random_int_below(int kind);
-extern char *moby_get_motion_data(char *object);
 extern void *state_get_stored_pointer_value(char *object);
 extern void level_append_object(char *object, int a1, int a2, int a3);
 extern void follower_l05_update_pal(char *object);
-extern int moby_process_collision_hit(char *object, int a1, int a2, int a3);
-extern void moby_check_player_in_view_and_range(char *object, int a1, float a2);
 extern int moby_can_take_next_step(char *object);
 extern void follower_start_wander_pal(char *object);
-extern int fast_dec_word_timer(char *block);
 extern char *g_feltzin_target_mobys __attribute__((sda));
-extern SoundVoices g_sound_state;
-extern int snd_play_from_class_bank(int, int, char *, int);
 typedef struct {
     char pad0[0x104];
     int x104, x108, pad10C, mode, pad114, pad118;
     int has_target;
     char *target;
 } Target05;
-extern float fast_vec_dist(char *a, char *b);
 extern void feltzin_enemy_init_position_pal(char *obj);
 extern void feltzin_enemy_fire_burst_shot_pal(char *object);
 extern void tail_trail_spawn_marks_a_pal(char *obj);
@@ -37,7 +32,8 @@ void feltzin_enemy_a_update_pal(Moby *object)
 {
     FeltzinEnemyAVars *state = object->pvars;
     Target05 *motion;
-    char *sound_rec, *near_sound_rec;
+    VoicePoolRow *sound_rec;
+    VoicePoolRow *near_sound_rec;
     char buf[0x10];
 
     if (object->state == 0) {
@@ -65,8 +61,8 @@ void feltzin_enemy_a_update_pal(Moby *object)
                 motion->target = g_feltzin_target_mobys + state->target * 256;
                 if (fast_vec_dist(motion->target + 0x10, object->position) < 10.0f) {
                     near_sound_rec = VOICE_ROW(state->sound_270);
-                    if ((char *)((VoicePoolRow *)near_sound_rec)->voice.moby != object ||
-                        ((VoicePoolRow *)near_sound_rec)->voice.state == VOICE_FREE) {
+                    if ((char *)near_sound_rec->voice.moby != object ||
+                        near_sound_rec->voice.state == VOICE_FREE) {
                         if (math_random_int_below(0x190) == 0)
                             state->sound_270 =
                                 snd_play_from_class_bank(0xE, 0, object, 0xFBF);
@@ -82,11 +78,10 @@ void feltzin_enemy_a_update_pal(Moby *object)
         }
     }
     sound_rec = VOICE_ROW(state->sound_26C);
-    if ((char *)((VoicePoolRow *)sound_rec)->voice.moby != object || ((VoicePoolRow *)sound_rec)->voice.state == VOICE_FREE)
+    if ((char *)sound_rec->voice.moby != object || sound_rec->voice.state == VOICE_FREE)
         state->sound_26C = snd_play_from_class_bank(0, 6, object, 0xF73);
 }
 
-#include "common.h"
 
 extern void func_306630(char *dst, char *src, char *src2);
 extern float func_332B50(float a, float b);
@@ -143,7 +138,6 @@ void feltzin_enemy_fire_burst_shot_pal(char *object)
 }
 
 extern char *feltzin_helper_create(char *a0, int a1);
-extern void gfx_add_draw_callback_third(void *fn, char *object);
 extern void beam_clear_record_owners(void);
 extern void feltzin_enemy_init_with_helpers_pal(char *obj);
 extern void feltzin_enemy_fire_shot_pal(char *object);
@@ -162,7 +156,7 @@ void feltzin_enemy_b_update_pal(Moby *object)
 {
     FeltzinEnemyBVars *state = object->pvars;
     Target05 *motion;
-    char *sound_rec;
+    VoicePoolRow *sound_rec;
     char buf[0x10];
 
     if (object->state == 0) {
@@ -217,7 +211,7 @@ void feltzin_enemy_b_update_pal(Moby *object)
         }
     }
     sound_rec = VOICE_ROW(state->sound);
-    if ((char *)((VoicePoolRow *)sound_rec)->voice.moby != object || ((VoicePoolRow *)sound_rec)->voice.state == VOICE_FREE)
+    if ((char *)sound_rec->voice.moby != object || sound_rec->voice.state == VOICE_FREE)
         state->sound = snd_play_from_class_bank(1, 6, object, 0xF76);
     beam_update_records_pal(object);
     gfx_add_draw_callback_third(heavy_lancer_update, object);

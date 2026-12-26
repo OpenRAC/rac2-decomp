@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/save.h"
 
 
 extern s32 g_player_bolts;
@@ -8,12 +10,6 @@ extern s32 g_bolt_pickup_enabled;
 extern u32 g_moby_pool_end __attribute__((sda));
 extern s32 g_level_bolt_scores[];
 
-extern void level_forward_value(s32);
-extern void vec_random_direction(f32 *, f32, f32);
-extern void FastVecScale(f32 *, f32 *, f32);
-extern void FastVecAdd(void *, void *, void *);
-extern s32 math_random_int_below(s32);
-extern f32 math_random_float_range(f32, f32);
 extern void *part_spawn_ground_effect(void *, u32, u32, u32, s32, s32, s32, f32, f32, f32);
 
 /* Adds the score of the kill class a0 + 0xAA (1, 5, 20, 50, 100, 500 or 1000 for classes

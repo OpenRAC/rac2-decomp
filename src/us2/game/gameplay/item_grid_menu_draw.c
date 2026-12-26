@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/particles.h"
 
 /* func_US2_00348628 (1,444 bytes): the USA v2.00 copy of func_003478F0 (src/game/gameplay/weapon_screen_draw.c), the
  * menu grid, with the release's menu object layout (fields from 0x258 on moved) and without
@@ -21,7 +22,6 @@ typedef struct { char pad0[0x3c]; unsigned short icon; char pad3e[0x2e]; int max
 extern MenuWeaponRecord ref_US2_00348628_04[];
 extern void bar_set_max(void *,int),bar_set_value(void *,int);
 extern void shop_choose_item_colors(int,int *,int *,int *);
-extern void bar_set_fill_colors(void *,int,int);
 extern void bar_draw(void *);
 extern int stub_empty_19(void *);
 extern void *ref_US2_00348628_05[];

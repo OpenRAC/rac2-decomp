@@ -1,14 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 #include "structs/ui_pal.h"
+#include "game/text.h"
+#include "game/moby.h"
 
 typedef struct { int ids[2]; } SolTextPair;
 extern SolTextPair g_toggle_menu_text_pair;
 extern char g_str_toggle_menu_format[];
 extern void prompt_bar_draw_pal(void *);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
-extern int text_draw_centered_small(int, int, unsigned long, char *, int);
 
 /* Draws the on/off option page: the prompt bar and a centred line with the option's current state. */
 void widescreen_screen_draw_pal(UiToggleScreen *object)
@@ -87,7 +86,6 @@ int help_log_screen_update_pal(UiHelpLogScreen *object, int flags)
     return (flags >> 6) & 1;
 }
 
-#include "common.h"
 typedef struct { char pad[8]; short n; void (*fn)(char *); } ENTRY;
 typedef struct {
     int x;
@@ -95,7 +93,6 @@ typedef struct {
     int text;
     float scale;
 } Row;
-extern void sprite_draw(char *);
 extern void label_draw_pal(char *);
 extern void icon_draw(char *);
 extern void widget_set_position(void *, float, float, float, float);

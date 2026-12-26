@@ -1,18 +1,12 @@
-#include "names.h"
-/* func_PAL_L11_003E0F10, the PAL copy of func_L11_003DD068: the same C, with the speed scaled to 50 Hz. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+/* func_PAL_L11_003E0F10, the PAL copy of func_L11_003DD068: the same C, with the speed scaled to 50 Hz. */
 #include "structs/moby.h"
 #include "structs/vector.h"
 
 /* Spawns class 0xA77, copies its position and initializes its travel vector. */
 
-extern void moby_init_child_from_parent(void *a0, void *a1);
-
-extern void FastVecSub(f32 *dst, f32 *a, f32 *b);
-
-extern f32 FastVecLength(f32 *a);
-
-extern void vec_scale_to_length(f32 *dst, f32 *a, f32 len);
 
 extern f32 weapon_compute_shot_launch_speed(char *a0, char *a1, s32 a2, f32 f12, f32 f13);
 

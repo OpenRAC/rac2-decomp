@@ -1,14 +1,9 @@
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
-extern unsigned char *moby_spawn_scaled_effect(Vec4 *, float);
 extern unsigned char *part_spawn_ripple(Vec4 *, float *, int, float, float);
 extern unsigned char *part_spawn_water_drop_pal(Vec4 *, Vec4 *, int, int);
 

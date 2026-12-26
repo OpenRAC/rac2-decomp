@@ -1,15 +1,14 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
 
 extern char g_loader_memory[];
-extern PadState g_pad_state;
 extern int g_current_map_index __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
 extern UiState *g_ui __attribute__((sda));
-extern void *memset(void *, int, int);
 extern void menu_apply_pal_scale_mode(int);
-extern int *ui_use_cell(int, int);
 extern char *ui_init_us2(int *, int);
 extern void hud_empty_hook_us2(void);
 extern void hud_item_bolt_draw_call_us2(void);

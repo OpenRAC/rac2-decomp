@@ -1,12 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/particles.h"
+#include "game/moby.h"
 extern unsigned int g_frame_l16_counter MACRO_ADDR;
-extern float math_random_float_range(float, float);
-extern int math_random_int_range(int, int);
-extern void *part_spawn_scaling(void *, void *, int, int, int, int, int, int);
-extern void moby_transform_joint_to_world(void *, int, void *);
-extern void vec_scale_to_length(void *, void *, float);
 
 /* Emits two particle layers from five bones, with velocity chosen by bone group. */
 void EmitSnivelakBoneParticles(Moby *moby)

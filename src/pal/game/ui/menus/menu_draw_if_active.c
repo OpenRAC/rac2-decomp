@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/moby.h"
 
-extern void sprite_draw(int *);
 extern void list_menu_draw_cursor(int *);
 extern void list_menu_draw_scroller(int);
 

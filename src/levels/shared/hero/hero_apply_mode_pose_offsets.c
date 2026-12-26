@@ -1,36 +1,21 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
 
 typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; void *ptr[0x980]; s64 d[0x4C0]; VecQuad q[0x260]; } HeroView;
 typedef struct { f32 f[0x300]; } Pose;
 
 extern char g_hero_item_attach_records[];
 
-extern void cam_set_limits_first(float, float);
-extern void cam_set_limits_second(float, float);
-extern void cam_set_limits_third(float, float);
-extern void cam_set_limits_fourth(float, float);
 extern float hero_get_direction_angle_delta(void *, int);
-extern float math_fabs(float);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float ApproachValue(float *, float, float);
-extern float FastSin(float);
-extern float FastCos(float);
 
 typedef struct { float f[4]; } __attribute__((aligned(16))) V_c;
 typedef struct { V_c r[4]; } M_c;
 typedef struct { VecQuad q[4]; } QM_c;
-extern float FastVecDot(void *, void *);
-extern float square_root(float);
-extern float fast_arc_tan(float, float);
-extern void FastVecCross(void *, void *, void *);
-extern void euler_to_matrix_ee(void *, void *);
-extern void multiply_matrix(void *, void *, void *);
-extern void transform_vector(void *, void *, void *);
-extern void mat_get_euler_angles(void *, void *);
 extern float math_approach_with_velocity(float *, float, float *, float, float, float, int);
 
 /* HeroView pose tweaks by movement mode: per-mode joint offsets written to the level pose table, clamped (modes 2, 8, 0x82, and the 2/4 substates). */

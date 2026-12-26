@@ -1,16 +1,15 @@
 #include "common.h"
 #include "structs/ui.h"
 #include "structs/pad.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
 
 /* Stick or d-pad selection among direction ranges: the stick's angle is looked up in the
    [start, end) table at +0x144 (a range may wrap through +/-pi or through zero), the d-pad picks
    entries 3, 1, 2 or 0. +0x14C is the selection, +0x150 keeps it while the stick is released and
    +0x154 is a 10-frame repeat delay. Reading the table field at each use gives retail's copy of
    the first table pointer. Its own unit: the nops before the divisions need -g. */
-extern PadState g_pad_state;
 extern float g_list_menu_input_threshold __attribute__((sda));
-extern float square_root(float);
-extern float fast_arc_tan(float, float);
 
 #define RANGES (*(float (**)[2])(object + 0x144))
 

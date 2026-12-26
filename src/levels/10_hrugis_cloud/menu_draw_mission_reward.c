@@ -1,5 +1,8 @@
 #include "common.h"
 #include "structs/pad.h"
+#include "game/text.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* func_L10_004227A0: draws a Hrugis Cloud menu panel: two sprites, two button icons, the header
    line, then for the selected entry (D_L10_001B143C) its title, a wrapped text box, the reward
@@ -10,24 +13,12 @@
    have no effect on the result. Each do-while(0) group holds real statements (allowed,
    docs/build/compiler-notes.md); it ends the scheduling block after the reward row's y. */
 
-extern f32 IntToFloat(s32);
-extern s32 FloatToInt(f32);
-extern s32 FastTweenColor(s32, s32, f32);
-extern void *image_table_find(u8 *, s32);
-extern void gfx_draw_scaled_object(void *, f32, f32, s32, f32, f32);
 extern void gfx_draw_scaled_object_two_axes(char *, s32, f32, f32, f32, f32, f32);
-extern char *GetLocalizedString(s32);
 extern s32 sprintf(char *, char *, ...);
 extern s32 func_001157AC(char *);
-extern s32 text_draw_centered_large(s32, s32, u64, char *, s32);
-extern s32 text_draw_centered_medium(s32, s32, u64, char *, s32);
-extern s32 text_draw_centered_small(s32, s32, u64, char *, s32);
-extern void text_draw_medium(s32, s32, u64, char *, s32);
 /* Retail builds the colour with the 64-bit ori/dsll/ori form, so the caller passes a u64, as
    func_L05_00302CE8 (which the wrapper forwards to) takes it; the wrapper's matched C still says int. */
-extern s32 text_print_wrapped_default(s32, s32, s32, s32, u64, u8 *, s32);
 extern s32 g_screen_width;
-extern PadState g_pad_state;
 extern u8 g_extras_unlocked_flag;
 extern s32 g_mission_reward_state;
 extern u8 *g_hud_sprite_table_base;

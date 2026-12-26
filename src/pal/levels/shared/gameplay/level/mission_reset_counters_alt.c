@@ -1,4 +1,8 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/text.h"
 /* func_PAL_L10_00428D58, the PAL relative of func_L10_004235A0: the same reset with
    the two counters of func_L10_00423698, and without removing the temporary objects. */
 typedef struct GornConfig { int words[10]; } GornConfig;
@@ -9,13 +13,7 @@ extern int g_mission_initialized __attribute__((sda));
 extern char *g_hud_blink_moby __attribute__((sda));
 extern int g_kind_choosing_flag __attribute__((sda));
 extern int g_reward_active_flag __attribute__((sda));
-extern void entry_init_all_registered(void);
-extern void hero_set_state_value_a(int);
-extern int table_find_last_used_entry(int);
-extern void hero_set_state_value_b(int);
-extern int cam_is_mode_active(void);
 extern void table_reset_working_values_pal(void);
-extern void level_clear_object_records(void);
 extern void ship_save_transform_state_pal(void);
 
 /* Resets the mission's shared counters like mission_reset_counters, and marks a mission kind as being chosen. */

@@ -1,11 +1,10 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/swingshot_hook.h"
 #include "structs/vector.h"
-extern void set_moby_color();
+#include "game/gameplay.h"
+#include "game/animation.h"
 extern void func_002A0F48();
-extern void anim_start_blended();
 
 /* Creates the Swingshot hook moby at the Swingshot's joint, linked to its owner (PAL build). */
 s32 swingshot_hook_spawn_pal(Moby *swingshot, f32 length) {

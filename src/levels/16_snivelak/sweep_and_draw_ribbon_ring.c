@@ -1,6 +1,8 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SweepAndDrawRibbonRingVars {
@@ -21,14 +23,9 @@ extern f32 g_ribbon_inner_uv_end[] MACRO_ADDR;
 extern f32 g_ribbon_outer_uv_start[] MACRO_ADDR;
 extern f32 g_ribbon_outer_uv_end[] MACRO_ADDR;
 extern RingPoint g_particle_template MACRO_ADDR;
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
-extern void FastVecAdd(char *, char *, char *);
 /* Integer-bank order: request, owner, flags, vector; independent f12: distance. */
 extern void make_hit_descriptor(char *, char *, s32, char *, f32);
 extern s32 CollLine(char *, char *, s32, char *, char *);
-extern u32 FastTweenColor(u32, u32, f32);
-extern void DrawTwoLayerPolylineRibbon(char *, s32, s32, s32, u32, u32, f32, f32, f32);
 
 /* Constructs and clips the expanding ring, then draws its two surfaces. */
 void SweepAndDrawRibbonRing(Moby *self) {

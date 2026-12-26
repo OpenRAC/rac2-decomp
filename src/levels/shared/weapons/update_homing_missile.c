@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/homing_missile.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -6,41 +7,28 @@
 #include "structs/collision.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/save.h"
+#include "game/collision.h"
+#include "game/hero.h"
+#include "game/audio.h"
+#include "game/render.h"
 
 /* Homing missile, the sibling of func_L00_003ED198 (L00_003EA0E0-seeker.c). The lead correction
  * and the length call share a tail that jump2 cross-jumps, so func_00282CC0 is not the last call
  * of its block, which is what lets a1 be set before a0 for func_00282D30. The store to t on the
  * other arm is dead: it stops gcse propagating t over tracking_delta past the join, which would
  * keep t alive in a saved register. */
-extern int save_is_record_value(int, int);
-extern void FastVecScale(char *, char *, float);
-extern void gravity_get_up_direction(void *, void *, int);
 extern int moby_is_health_empty(char *);
-extern char *moby_get_private_value_0(char *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern float FastAddRotations(float, float);
 extern void moby_update_pulsating_scale(char *);
-extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern void part_l00_spawn_spark_burst_3(void *, int, int);
-extern int weapon_start_health_drain(void *, int, int);
-extern int PlayMobySound(int, int, char *);
-extern int fast_dec_word_timer(void *);
 extern void part_spawn_small_spark_spray(void *);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern char *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 /* func_L00_002E6EF8 in 23 programs, its twin in levels 08, 09, 19 and 30. */
 extern void ref_L00_003E2510_00(void *, void *);
-extern void table_clear_entry_flag(int);
-extern void DeleteMoby(void *);
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern CollisionHit g_collision_result;
 extern char g_default_vector[] __attribute__((sda));
 extern unsigned char *g_effect_param_pointer_b;
@@ -57,13 +45,13 @@ void UpdateHomingMissile(Moby *missile)
     HomingMissileVars *vars = missile->pvars;
     Moby *target;
     char *info;
-    char *effect;
+    Particle *effect;
     float *tracking_delta;
     float length, speed, scale;
     int random_value, i;
 
     if (!save_is_record_value(vars->save_record, vars->save_index)) {
-        table_clear_entry_flag(vars->effect_slot);
+        effect_slot_free(vars->effect_slot);
         DeleteMoby(missile);
         return;
     }
@@ -77,7 +65,7 @@ void UpdateHomingMissile(Moby *missile)
             { float *t = delta;
             FastVecSub(t, vars->target->position, missile->position);
             tracking_delta = t;
-            info = moby_get_private_value_0((void *)vars->target);
+            info = moby_get_target_info((void *)vars->target);
             if (info) {
                 FastVecScale((char *)temp, (char *)scratch, *(float *)(info + 0x10));
                 FastVecAdd(tracking_delta, tracking_delta, temp);
@@ -137,9 +125,9 @@ target_done:
         }
         random_value = math_random_int_below(255);
         effect = part_spawn_gravity_fade(missile->position, g_default_vector, 2, 0x202080, random_value, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
-        if (effect) effect[2] = *g_effect_param_pointer_b;
+        if (effect) effect->texture = *g_effect_param_pointer_b;
         effect = part_spawn_gravity_fade(missile->position, g_default_vector, 2, 0x202080, (random_value + 128) % 255, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
-        if (effect) effect[2] = *g_effect_param_pointer_b;
+        if (effect) effect->texture = *g_effect_param_pointer_b;
         random_value = (int)delta;
         FastVecSub((void *)random_value, missile->position, previous);
         FastVecScale((char *)random_value, (char *)random_value, 0.2f);
@@ -156,13 +144,13 @@ target_done:
         }
         if (g_frame_l00_counter % 10 == 0) {
             effect = part_spawn_gravity_fade(missile->position, g_default_vector, 30, 0x202080, 0, 32, 0, 2100.0f, 420000.0f, 0.0f, 1);
-            if (effect) effect[2] = *g_effect_param_pointer_a;
+            if (effect) effect->texture = *g_effect_param_pointer_a;
         }
         ref_L00_003E2510_00(glowing_trail_update, missile);
         break;
     case 1:
         if (fast_dec_word_timer(&vars->timer)) {
-            table_clear_entry_flag(vars->effect_slot);
+            effect_slot_free(vars->effect_slot);
             DeleteMoby(missile);
             return;
         }
@@ -172,7 +160,7 @@ target_done:
     if (missile->position[0] < 2.0f || missile->position[0] > 1021.0f ||
         missile->position[1] < 2.0f || missile->position[1] > 1021.0f ||
         missile->position[2] < 2.0f || missile->position[2] > 1021.0f) {
-        table_clear_entry_flag(vars->effect_slot);
+        effect_slot_free(vars->effect_slot);
         DeleteMoby(missile);
     }
 }

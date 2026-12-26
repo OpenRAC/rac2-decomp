@@ -1,6 +1,5 @@
-#include "ps2_hw.h"
-#include "names.h"
-#include "include_asm.h"
+#include "common.h"
+#include "vector_math.h"
 
 extern void *memset(void *, int, int);
 extern char g_loader_memory[];
@@ -307,12 +306,6 @@ void gfx_empty_stub(void)
 }
 
 
-/* Copies one 16-byte quadword from `src` to `dst`. */
-static __inline__ void qcopy(void *dst, const void *src) {
-    __asm__ __volatile__("lq $2,0x0(%1)\n\tsq $2,0x0(%0)"
-                         : : "r"(dst), "r"(src) : "$2", "memory");
-}
-
 typedef struct {
     float color[3];
     float radius;
@@ -327,7 +320,6 @@ typedef struct {
     char pad14[0x30 - 0x14];
 } LightSlot;
 
-extern float IntToFloat(int);
 extern char g_light_buffers[];
 extern char g_dynamic_lights[];
 extern char g_dynamic_light_states[];

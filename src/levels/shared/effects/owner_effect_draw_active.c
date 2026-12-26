@@ -4,6 +4,12 @@
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/audio.h"
+#include "game/math.h"
 
 
 typedef struct {
@@ -20,11 +26,7 @@ typedef struct {
 extern int math_l00_return_argument_2(int);
 extern int weapon_add_ammo(int, int);
 extern int g_item_ammo_counts[];
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern void part_reset_effects(int, int, int);
-extern void vec_clear_128(void *);
-extern int subtract_integer_with_clamp(int);
 extern int g_frame_l00_counter[] __attribute__((sda));
 extern int g_pickup_sound_last_frame[] __attribute__((sda));
 
@@ -69,20 +71,6 @@ extern void func_00282CC0_15(char *target, char *first, char *local);
 
 extern ClearedRecord g_spark_record_table[];
 
-extern float vec_distance_xy(void *dst, void *src);
-
-extern void anim_start_blended(void *object, int kind, int value, int extra);
-
-extern int PlayMobySound(int index, int value, void *object);
-
-
-extern long long GetEffectTextureDescriptor(int);
-
-extern float fast_arc_tan(float, float);
-
-extern void euler_to_matrix(void *, void *);
-
-extern void draw_world_quad(void *, void *, int);
 
 extern void ref_L00_003CC030_00(char *);
 
@@ -133,7 +121,6 @@ void part_clear_spark_records(void)
 }
 
 /* func_L00_003CA730 is defined in L00_003C6298-shot-g8.c. */
-
 
 
 /* func_L00_003CB980 is defined in L00_003C6298-pool-g8.c. */
@@ -315,7 +302,6 @@ int pickup_check_stock_increase(Moby *object)
     }
     return result;
 }
-
 
 
 /* func_L00_003D2C00 is defined in L00_003C6298-strip.c. */

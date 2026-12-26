@@ -1,28 +1,26 @@
 #include "common.h"
+#include "enums/cheat.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/audio.h"
+#include "game/animation.h"
 
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float FastVecDot(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int FloatToInt(float);
 extern unsigned char *g_burst_particle_color_table;
 extern char *strncpy(char *, char *, int);
 extern void cancel_hero_item_animation(void);
 extern void UpdateHeroSlotCallbacks(void);
 extern void hero_set_objects_flag_bit(void);
 extern void hero_clear_tracked_slots(void);
-extern void attachment_reset_all(void);
 extern void hero_clear_queued_anim(void);
 extern void func_002A677C(int);
 extern void ref_L01_002B3458_00(void);
 extern void ref_L01_002B3458_01(int, int);
 
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void multiply_matrix3x3(void *, void *, void *);
 extern void draw_world_quad(void *, void *, int);
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 
@@ -64,21 +62,10 @@ typedef struct {
 } MotionCollision;
 extern MotionCollision motionCollision __asm__("D_L01_001BF900");
 
-extern SoundVoices g_sound_state;
 extern int g_oozla_intro_stage[] __attribute__((sda));
 extern MotionPath *g_swamp_patrol_positions[] __attribute__((sda));
 extern float g_ground_l01_height;
-extern void lerp_vector(void *, void *, void *, float);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern void vec_set_length_xy(void *, void *, float);
-extern void euler_rotation_basis(void *, void *);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
-extern void vec_clamp_length(void *, float);
-extern int IsPointInCuboid(void *, int);
-extern int path_push_point_away(int, void *, void *, float);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
 extern int func_L00_002E0200(void *, float, float, int, void *);
 extern int moby_push_out_of_wall(void *, void *, void *, void *);
 
@@ -99,7 +86,7 @@ extern int func_00115DA8_2(char *dst, char *fmt, ...);
 
 extern char g_hero_l01_state_block[];
 
-extern WeaponRow g_action_table[];
+extern WeaponRow g_weapon_l01_table[];
 
 extern s32 g_hero_l01_control_mode[] __attribute__((sda));
 
@@ -172,21 +159,12 @@ extern char g_hero_l01_velocity[];
 
 extern int g_collision_hit_count;
 
-extern float cam_get_view_space_vector_length(void *);
 
 extern void hero_build_relative_point(void *, float, float, float, int);
 
-extern float vec_length_xy(void *);
-
-extern void cam_set_view_space_height(void *, void *, float);
-
-extern void FastVecScale(void *, void *, float);
 
 extern int CollLine(void *, void *, int, void *, int);
 
-extern int GetCollHitMaterial(void);
-
-extern float cam_get_view_space_angle(void *);
 
 extern char g_camera_l01_position[];
 
@@ -214,13 +192,6 @@ extern void func_002E3918(void *a0, void *a1, void *a2);
 
 extern void func_002E3470(void *a0, void *a1, void *a2);
 
-extern float FastAddRotations(float f12, float f13);
-
-extern float FastSin(float f12);
-
-extern int FastTweenColor(int a0, int a1, float f12);
-
-extern float math_random_float_range(float f12, float f13);
 
 extern void moby_set_light_color(void *a0, int a1);
 
@@ -291,14 +262,13 @@ void weapon_update_equipped_effect(void) {
     if (i < 0)
         return;
     weaponId = *(unsigned char *)(g_weapon_id_table + i);
-    weapon_entry = (unsigned char *)&g_action_table[weaponId].is_weapon;
+    weapon_entry = (unsigned char *)&g_weapon_l01_table[weaponId].is_weapon;
     if (weapon_entry[4] == 0)
         return;
     if (*(int *)(hero + 0x1220) == 0)
         return;
     func_002A8EE0(*(int *)(hero + 0x1220), *(int *)(hero + 0x2290));
 }
-
 
 
 typedef struct {
@@ -465,17 +435,9 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
 }
 
 extern char g_hero[];
-extern u8 g_item_slot_to_record[];
 extern char g_hero_attached_moby_buffers[];
-extern int get_ammo(int);
 extern int hero_slot_item_id(int);
 extern void initialize_moby_animation_blend(void *, void *, int, int, int, int);
-extern void AdvanceAndDecodeAnimationFrames(void *, void *);
-extern f32 ApproachValue(void *, float, float);
-extern void release_moby_animation_slot(void *, void *);
-extern void vec_clear_128(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastAddRotations(float, float);
 
 /* A moby's model: the part of it the file uses. */
 typedef struct MobyModel {
@@ -572,7 +534,7 @@ void hero_update_attached_mobys(void)
             (*slot)->buffer1 = g_hero_attached_moby_buffers + 0x600 + i * 0xC00;
             weaponId = hero_slot_item_id(0);
             if (weaponId == player->weaponId) {
-                weapon = (WeaponInfo *)&g_action_table[g_item_slot_to_record[weaponId]].is_weapon;
+                weapon = (WeaponInfo *)&g_weapon_l01_table[g_item_slot_to_record[weaponId]].is_weapon;
                 animation = weapon->animation;
                 if (player->state == 12)
                     animation = weapon->altAnimation;
@@ -626,10 +588,9 @@ void hero_update_attached_mobys(void)
 
 extern void cancel_hero_item_animation(void);
 extern void UpdateHeroSlotCallbacks(void);
-extern void level_release_slot_list(char *a0);
+extern void moby_trail_end(char *a0);
 extern void hero_set_objects_flag_bit(void);
 extern void hero_clear_tracked_slots(void);
-extern void attachment_reset_all(void);
 extern void hero_clear_queued_anim(void);
 extern void func_002A677C(int a0);
 extern s32 SetHeroMoveState(int a0, int a1);
@@ -644,8 +605,8 @@ void hero_switch_mode_and_moby(int mode, int move_state, int new_moby) {
     old_hero[0x22B6] = 1;
     UpdateHeroSlotCallbacks();
     *(int *)(old_hero + 0x2290) = *(int *)(old_hero + 0xC18);
-    level_release_slot_list(old_hero + 0x18E0);
-    level_release_slot_list(old_hero + 0x1A30);
+    moby_trail_end(old_hero + 0x18E0);
+    moby_trail_end(old_hero + 0x1A30);
     *(int *)(*(int *)(old_hero + 0x2290) + 0x9C) = -1;
     if (mode != 4 || *(unsigned char *)(old_hero + 0x22B4) != mode)
         hero_set_objects_flag_bit();
@@ -675,11 +636,9 @@ void hero_switch_mode_and_moby(int mode, int move_state, int new_moby) {
 }
 
 
-
 /* func_L01_002B3788 is defined in L01_002B3788-contact.c. */
 
 /* func_L01_002B3D28 is defined in L01_002B3D28.c. */
-
 
 
 /* Stops the hero against a wall: casts two rays along the movement direction (or the vector at
@@ -874,7 +833,6 @@ void DrawQuadWithRotatedUVs(Vec4 *corners, int texture, int kind, int color, int
 /* Defined in L01_002F14E8-g8.c. */
 
 /* func_L01_002F1588 is defined in L01_002F1588.c. */
-
 
 
 /* Original assembly: level copy of func_0029D7C0 (RAC1 miscproc func_0020C758): live-in $v1 and unconditional `teq` traps. */
@@ -1125,7 +1083,6 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
     }
 }
 
-extern float math_fabs(float f12);
 
 /* Casts a short ray for a moby and, if it hits a wall, pushes the moby back out of it. */
 int moby_push_out_of_wall(void *moby, void *unused, void *from, void *to) {
@@ -1167,8 +1124,6 @@ int PulseColor(int color_a, int color_b, float phase) {
     float wave = FastSin(phase);
     return FastTweenColor(color_a, color_b, wave * 0.5f + 0.5f);
 }
-
-
 
 
 /* Makes a glow flicker with a changing colour and fades its brightness up or down. */
@@ -1216,13 +1171,13 @@ typedef struct L01Group {
 } L01Group;
 
 extern L01Group g_ship_trail_state;
-extern u8 g_unlocked_item_flags[] __attribute__((sda));
+extern u8 g_cheats[] __attribute__((sda));
 extern u8 g_effect_match_flags[] __attribute__((sda));
 extern f32 g_effect_match_values[] __attribute__((sda));
 extern void AttachManipulator(u8 *p, int a1, u8 *a2);
 
 /* Starts an effect on every thing in the group that has the wanted kind. */
-void part_spawn_effect_on_matching_things(L01Thing *entry, s32 effect_id, s32 id, f32 value)
+void cutscene_scale_joint_of_class(L01Thing *entry, s32 effect_id, s32 id, f32 value)
 {
     L01Thing *thing;
     s32 wanted;
@@ -1230,7 +1185,7 @@ void part_spawn_effect_on_matching_things(L01Thing *entry, s32 effect_id, s32 id
 
     if (g_hero_l01_control_mode[0] != 2)
         return;
-    if (g_unlocked_item_flags[0] == 0)
+    if (g_cheats[CHEAT_BIG_HEAD_NPCS] == 0)
         return;
     wanted = entry->kind;
     if (id != -1)
@@ -1264,7 +1219,6 @@ int moby_start_effect_from_entry(int moby, float value) {
                   *(float *)(entry + 0x18), *(float *)(entry + 0x1C));
     return 1;
 }
-
 
 
 /* shared native body of family d1b66aa7f0ecd20d */
@@ -1457,12 +1411,10 @@ void SpawnSpanParticle(float *pos, int kind, float *vec, float scale)
 
 typedef struct { unsigned char b0, b1, b2, b3; int color; unsigned char seed, alpha; unsigned short size; float life; union { VecQuad q; float f[4]; } position; float payload[8]; } Particle;
 extern Particle *part_alloc(int kind);
-extern float math_random_float_range(float low, float high);
-extern int FloatToInt(float value);
 extern unsigned char *g_burst_particle_color_table;
 
 /* Spawns the burst particle of the given kind at position, carrying the velocity and the size scale in its payload. */
-void part_l01_spawn_burst_2(VecQuad *position, int kind, VecQuad *velocity, float scale)
+void part_spawn_weather(VecQuad *position, int kind, VecQuad *velocity, float scale)
 {
     VecQuad saved = *velocity;
     VecQuad *vp = &saved;
@@ -1685,8 +1637,6 @@ void moby_apply_trigger_settings_to_list(int trigger, int settings, int list_ind
     }
 }
 
-extern int point_in_path_xy(float *, float *, int);
-extern int IsPointInCuboid(void *, int);
 
 /* Updates an area trigger: tests the hero's position (or another point, if a switch is set)
    against a radius, a flat polygon and up to six cuboids, unless the moby forces the result.
@@ -1787,14 +1737,14 @@ void moby_copy_owner_visibility(char *moby)
 }
 
 /* Lights up every thing in the group that has one of two kinds. */
-void part_flash_matching_things(void)
+void cutscene_scale_big_heads(void)
 {
     L01Thing *thing;
     s32 i;
 
     if (g_hero_l01_control_mode[0] != 2)
         return;
-    if (g_unlocked_item_flags[0] == 0)
+    if (g_cheats[CHEAT_BIG_HEAD_NPCS] == 0)
         return;
     for (i = 0; i < g_ship_trail_state.count; i++) {
         thing = g_ship_trail_state.items[i];

@@ -1,8 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
 
 extern char g_object_release_vtable[];
-extern void pool_free_cell(unsigned char *, unsigned char *);
 extern void object_reset_type_and_free(void *, int);
 
 typedef struct ObjectView {

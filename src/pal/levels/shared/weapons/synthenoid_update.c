@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "vector_math.h"
+
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -70,7 +74,6 @@ extern int g_game_l00_mode __attribute__((sda));
 extern int g_synthenoid_fade_frames __attribute__((sda));
 extern int g_synthenoid_state_value __attribute__((sda));
 extern unsigned char g_kilonoid_weapon_index[];
-extern WeaponRow g_weapon_l00_table[];
 extern char g_sound_state[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_hero_locked_flag[] MACRO_ADDR;
@@ -81,32 +84,13 @@ extern float g_synthenoid_random_offset __attribute__((sda)), g_synthenoid_scale
 extern float g_synthenoid_scale_max __attribute__((sda)), g_synthenoid_effect_size __attribute__((sda));
 extern int g_synthenoid_color_alpha __attribute__((sda));
 extern char *kilonoid_spawn(void *, void *);
-extern void snd_stop_voice(int);
-extern int PlayMobySound(int, int, void *);
 extern void anim_start_blended_pal(void *, int, int,int);
-extern float math_random_angle(void);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float vec_dist_squared(void *, void *);
-extern void FastVecSub(void *, void *,void *);
-extern void FastVecAdd(void *, void *,void *);
-extern void FastVecScale(void *, void *, float);
 extern void synthenoid_compute_orbit_point(void *, void *);
 extern void synthenoid_l00_update_movement_pal_2(void *, void *);
 extern void synthenoid_fire_homing_shot_pal(void *, void *);
 extern void synthenoid_emit_exhaust_pal(void *, void *);
-extern int fast_dec_word_timer(void *);
-extern void DeleteMoby(void *);
-extern void vec_transform_or_copy(void *, void *);
-extern void part_queue_ground_shadow(void *, float);
 extern void math_blend_vector_sine_ease(void *, void *,void *, float);
-extern void lerp_vector(void *, void *,void *, float);
-extern float FastAddRotations(float, float);
-extern float math_fabs(float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_rotate_by_quaternion(void *, void *,void *);
 extern int func_001163B0(void);
-extern void vec_add_random_offset(void *, float);
 extern void *part_spawn_ground_effect(void *, int, int,int, int, void *, int,float, float,float);
 
 /* Update the three object states, emit fading particles, and orient the object

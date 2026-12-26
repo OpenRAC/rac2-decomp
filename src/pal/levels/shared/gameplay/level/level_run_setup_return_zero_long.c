@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 unsigned long long level_l00_run_setup_return_zero_long(void);
 extern void func_0027C540_9(long);

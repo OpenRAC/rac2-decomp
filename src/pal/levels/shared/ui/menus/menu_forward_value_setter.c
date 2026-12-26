@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 extern void prompt_bar_set_texts_enabled(unsigned char *owner, int value);
 

@@ -1,37 +1,31 @@
+#include "common.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/audio.h"
+#include "game/moby.h"
 /* func_US2_L06_00446438, the USA v2.00 copy of func_L00_003FDE48: the same C, where the
  * per-object timer at state + 0x20 becomes one shared global, clamped when an object starts. */
-#include "common.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
-extern PadState g_pad_state;
 extern u8 g_bouncer_weapon_index[];
 extern float ref_US2_L06_00446438_00 __attribute__((sda));
 extern int g_game_l00_mode;
 extern int g_bouncer_timer;
 typedef struct { float f00[4]; float f10[4]; char pad20[4]; int result; int handle; int timer; } AimState;
 typedef struct { char pad00[0x54]; float rate; char pad58[0xE0 - 0x58]; } AimEntry;
-extern WeaponRow g_weapon_l00_table[];
 extern s32 hero_l00_set_move_state_us2(int a0, int a1);
-extern void anim_start_blended_with_flags(void *, int, int, int, int);
-extern int fast_dec_word_timer(int *);
-extern int fast_dec_float_timer(float *);
-extern void cancel_hero_item_animation(void);
-extern void start_equipped_item_animation(void);
-extern int get_ammo(int);
-extern int weapon_spend_ammo(int, int);
-extern int PlayMobySound(int, int, char *);
 extern void moby_compute_offset_point(char *, char *);
-extern char *moby_get_private_value_0(u8 *);
 extern void CalculateAimedLaunchVelocity(float, float, float, float, void *, void *, void *, void *);
 extern int coll_trace_projectile_to_impact(float, void *, void *, void *, void *, void *, int *, int *);
 extern void part_spawn_muzzle_spark_burst(void *, void *, void *);
 extern int bouncer_spawn_debris(int, int, int);
 struct RumbleWave;
 extern struct RumbleWave g_bouncer_rumble_waves;
-extern int actuator_play_waves(struct RumbleWave *);
-extern void actuator_end_looping_waves(int);
 extern void ref_L00_003FDE48_00(void *, void *);
 extern void moby_draw_attached_effect(void *);
 
@@ -65,7 +59,7 @@ void bouncer_update_l06_us2(Moby *object) {
     moby_compute_offset_point(object, (char *)origin);
     target = 0;
     if (g_hero.lock_target != 0 && (u8)(((char *)g_hero.lock_target))[0x20] != 0xFE && (u8)(((char *)g_hero.lock_target))[0x20] != 0xFD) {
-        target_data = moby_get_private_value_0((u8 *)g_hero.lock_target);
+        target_data = moby_get_target_info((u8 *)g_hero.lock_target);
         if (target_data != 0 && *(float *)target_data > 0.0f) target = g_hero.lock_target;
     }
     allowed = 1;

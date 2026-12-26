@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "vector_math.h"
+
 #include "pvars/random_turner.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -38,15 +43,7 @@ typedef struct AranosMoby {
     char matrix[0x30];
     Vec4 rotation;
 } AranosMoby;
-extern AranosMoby *cam_moby_create(void *, int, int, int, void *, void *, void *, unsigned char, float, float);
-extern int IsPointInCuboid(char *, unsigned int);
-extern void DeleteMoby(void *);
-extern int PlayMobySound(int, int, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void FastVecAdd(void *, void *, void *);
 extern AranosMoby *g_launch_moby_list[];
-extern void DeleteMoby(void *);
 typedef struct {
     unsigned int flag;
     int frames;
@@ -61,7 +58,7 @@ void aranos_drift_update_pal(AranosMoby *obj) {
 
     ctx = obj->ctx;
     if (obj->state == 0) {
-        result = IsPointInCuboid(&g_hero.motion, ctx->flag);
+        result = IsPointInCuboid(g_hero.motion.pos, ctx->flag);
         if (result != 0) {
             obj->state = 1;
             ctx->frames = 0;
@@ -82,10 +79,6 @@ void aranos_drift_update_pal(AranosMoby *obj) {
     DeleteMoby(obj);
 }
 
-extern void euler_rotation_basis(void *, void *);
-extern int math_random_int_range(int, int);
-extern int fast_dec_word_timer(void *);
-extern float math_random_signed_float_range(float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
 /* Slowly turns the object to random angles and pauses between turns (PAL copy). */
@@ -118,18 +111,9 @@ void random_turner_update_pal(Moby *obj) {
 
 extern float g_effect_fade_value_a __attribute__((sda));
 extern float g_effect_fade_value_b __attribute__((sda));
-extern void *moby_get_hit(void *, unsigned int, int);
-extern int flag_set_first_pending(void *);
-extern void moby_set_state(void *, int, int);
-extern void vec_random_direction(void *, float, float);
 extern int coll_scatter_points_in_shapes(void *, int, void *, int, float);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern char *moby_l00_spawn_child(void *, int, int);
 extern AranosMoby *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, unsigned char, float, float);
 extern void glow_fade_update_pal(void *);
-extern void set_moby_color(void *, unsigned char, unsigned char, unsigned char);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
 typedef struct {
     AranosMoby *sparks[16];
     float decay[16];

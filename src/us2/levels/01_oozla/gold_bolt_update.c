@@ -1,6 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/ui.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/save.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/moby.h"
 typedef struct {
@@ -22,7 +31,7 @@ typedef struct {
     f32 scale;
 } GoldBoltClass;
 extern u8 g_hero_override_flag MACRO_ADDR;
-extern u8 g_state_flag_c MACRO_ADDR;
+extern u8 g_cheat_mirrored_hero MACRO_ADDR;
 extern f32 g_bobbing_scale_factor __attribute__((sda));
 extern f32 g_spin_rate_x __attribute__((sda));
 extern f32 g_spin_rate_y __attribute__((sda));
@@ -36,36 +45,13 @@ extern struct {
 } D_L01_001B22A0 MACRO_ADDR;
 extern s32 g_camera_lock_flag MACRO_ADDR;
 extern s32 D_L01_001B1FA8_gp SDATA(D_L01_001B1FA8);
-extern f32 math_random_angle(void);
-extern f32 FastAddRotations(f32, f32);
-extern f32 fast_subtract_rotations(f32, f32);
-extern f32 vec_distance_xy(void *, void *);
-extern f32 math_fabs(f32);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
-extern s32 math_random_int_below(s32);
-extern s32 fast_dec_word_timer(void *);
 extern void gold_bolt_glow_init(void *);
 extern void gfx_draw_glow_rings(void *);
 extern void part_spawn_sparkle_drift(void *);
 extern void gold_bolt_cam_update(void *);
 extern void bobbing_l01_moby_update_2(void *);
 extern void value_set_entry_by_index_us2(s32, s32);
-extern void help_unlock_entry(s32);
-extern s32 PlayMobySound(s32, s32, void *);
-extern void DeleteMoby(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_clear_128(void *);
-extern void FadeToBlack(s32);
 extern void hero_reset_for_area_start(s32);
-extern void hero_reset_position_and_direction(void *, void *, s32, s32);
-extern void SetCamera5Pose(void *, void *, s32, s32, s32);
-extern void object_copy_vector_to_selected(void *);
-extern void cam_set_state_rotation(void *);
-extern void cam_set_mode_state(s32);
-extern void anim_start_blended(void *, s32, s32, s32);
-extern void set_hero_animation(s32, s32, f32);
-extern s32 MemcardSave(s32, s32);
 #define SPIN 0.0002908882452175021f
 
 /* Gold bolt update: idle spin, hero pickup check, pickup animation and camera, removal.
@@ -157,7 +143,7 @@ void GoldBoltUpdate_us2(Moby *moby) {
             anim_start_blended(moby, 1, 0, 0);
         }
         set_hero_animation(0x7B, 0, 0.0f);
-        if (g_state_flag_c) {
+        if (g_cheat_mirrored_hero) {
             moby->flags |= 0x8000;
         }
         g_hero.hide_item = 1;

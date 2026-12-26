@@ -2,11 +2,8 @@
 #include "pvars/sliding_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float fast_arc_tan(float, float);
-extern int FloatToInt(float);
 extern void armed_enemy_setup(char *, int);
 extern void actor_revive(char *, int);
 extern void flamethrower_robot_wake(char *, int);

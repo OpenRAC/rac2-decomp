@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/memcard.h"
+#include "game/save.h"
 
 
 typedef struct {
@@ -43,13 +44,11 @@ s32 req_launch_queued(BarlowUtilityQueueView *queue) {
 }
 
 
-extern MemoryCardState g_memcard_state;
 extern s32 g_frontend_done_flag __attribute__((sda));
 extern s32 g_small_data_value __attribute__((sda));
 extern s32 g_save_menu_flags;
 extern s32 g_pending_level_id;
 extern void flag_clear_word(void);
-extern int MemcardSave(s32, s32);
 
 /* Stores a new value in the small data words and, when asked, resets the related state. */
 void data_set_small_value_and_refresh(int newValue, int refresh)

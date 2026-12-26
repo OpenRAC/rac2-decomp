@@ -1,19 +1,13 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_PAL_L05_0042BD38, the PAL copy of func_L05_003CD598: the same C, where 0xFF becomes 0xD4;
    0.0039215689f becomes 0.004716981f; 0x50FF4040 becomes 0x502020FF; 0x10FF4040 becomes
    0x102020FF. */
 extern unsigned char g_pickup_glow_away_point[];
-extern void FastVecSub(float *, void *, float *);
-extern void vec_scale_to_length(float *, float *, float);
-extern void FastVecAdd(float *, float *, float *);
-extern int fast_dec_word_timer(void *);
-extern float IntToFloat(int);
-extern float math_fabs(float);
-extern int FastTweenColor(unsigned int, unsigned int, float);
-extern int FloatToInt(float);
 
 typedef struct { unsigned char pad[9]; unsigned char fade; } Sprite;
 extern Sprite *part_spawn_fading(void *, void *, int, int, int, int, int, float);

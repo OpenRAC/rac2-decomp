@@ -1,13 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/particle.h"
+#include "vector_math.h"
+#include "game/particles.h"
+
 #include "pvars/lancer.h"
 #include "structs/moby.h"
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int math_random_int_below(int);
-extern float math_random_signed_float_range(float, float);
-extern char *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 typedef struct { char prefix[0xD4]; unsigned char *material; } SceneMaterialPrefix;
 extern SceneMaterialPrefix g_part_tex_l00_by_type;
 extern char g_default_vector[] __attribute__((sda));
@@ -29,7 +26,7 @@ void EmitParticleTrailLayers_pal(Moby *moby)
     FastVecAdd(point, point, step);
     FastVecScale(step, moby->rot_rows[2], -0.03333333507f);
     for (i = 8; i >= 0; i--) {
-        char *particle;
+        Particle *particle;
         int rotation;
         jitter[0] = point[0] + math_random_signed_float_range(0.0f, 0.1f);
         jitter[1] = point[1] + math_random_signed_float_range(0.0f, 0.1f);
@@ -40,11 +37,9 @@ void EmitParticleTrailLayers_pal(Moby *moby)
         particle = part_spawn_gravity_fade(point, g_default_vector, 3, 0x203080, rotation, 16, 16,
                                  262500.0f, 262500.0f, 0.0f, 1);
         if (particle)
-            *(unsigned char *)(particle + 2) = *g_part_tex_l00_by_type.material;
+            particle->texture = *g_part_tex_l00_by_type.material;
         FastVecAdd(point, point, step);
     }
 }
-
-
 
 

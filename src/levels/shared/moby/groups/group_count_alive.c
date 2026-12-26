@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 
 typedef struct { char pad[0x34]; unsigned short flags; char pad2[0x68 - 0x36]; float **health; char pad3[0x100 - 0x6C]; } Moby;

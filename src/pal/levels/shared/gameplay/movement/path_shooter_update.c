@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+
 #include "pvars/path_enemy.h"
 #include "structs/moby.h"
 extern int g_robot_kill_counter MACRO_ADDR;
@@ -13,20 +17,12 @@ typedef struct L12GlobalState {
 extern L12GlobalState g_path_shooter_state;
 extern char *g_path_zone_table[];
 extern void path_enemy_init_scale_pal(void *);
-extern int moby_dispatch_action_by_kind(void *,void *);
-extern void DeleteMoby(void *);
-extern void moby_set_state(void *,int,int);
-extern int math_random_int_below(int);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern int enemy_claim_attack_turn(void *,int);
 extern int moby_step_at_own_position_factor_pal(void *,float);
-extern s32 snd_resume_music_stream(void);
 extern void tourist_increment_counters(int);
 extern int path_find_next_stop_point(void *,int);
 extern int AimAtPathCursorAndAdvance_pal(void *);
-extern float FastAddRotations(float,float);
-extern int fast_dec_word_timer(void *);
-extern int flag_set_first_pending(void *);
 extern void spawn_effect_particle_ring_pal(void *);
 extern void enemy_tick_timers_age(void *);
 

@@ -1,22 +1,17 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 /* func_PAL_L00_002ED7E8, the PAL copy of func_L00_002EC248: the same C, where the gravity
    scale 0.00027777778f becomes 0.00040000002f and the two lifetimes are rescaled to 50 Hz
    in float, (scale * 10 * 5 + 2) / 6, written as (scale * 50 + 2) * (1 / 6). */
 
-extern void vec_random_direction(void *, float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void vec_local_offset_to_world(void *, void *, float, float, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_random_float_range(float, float);
-extern int FloatToInt(float);
-extern void vec_clear_128(void *);
-extern int FastTweenColor(int, int, float);
-extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 /* Spawns a burst of sparks around an object, with colours picked by the palette number (PAL: 50 Hz timings). */
-void part_l00_spawn_spark_burst_pal(char *object, void *position_offset, void *velocity_offset,
+void part_l00_spawn_spark_burst_pal(Moby *object, void *position_offset, void *velocity_offset,
                      int count, int palette, float position_spread, float velocity_spread,
                      float width, float gravity, float duration)
 {
@@ -33,7 +28,7 @@ void part_l00_spawn_spark_burst_pal(char *object, void *position_offset, void *v
         vec_local_offset_to_world(object, &position, position.x, position.y, position.z);
         vec_random_direction(&velocity, 0.0f, velocity_spread);
         FastVecAdd(&velocity, &velocity, velocity_offset);
-        matrix_mul_vec3(&velocity, &velocity, object + 0xC0);
+        matrix_mul_vec3(&velocity, &velocity, object->rot_rows);
         scale = duration * math_random_float_range(0.5f, 1.5f);
         small = (scale * 50.0f + 2.0f) * 0.16666667f;
         first = FloatToInt(small);

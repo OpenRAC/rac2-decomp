@@ -3,6 +3,9 @@
 #include "pvars/snivelak_turret.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
 /* The turret's tuning block at 0x001B1AD0: two muzzle offsets, then the aim offset whose w
    word is the ray radius, the shot speed (units per second), the projectile speed and the
@@ -22,14 +25,8 @@ extern char g_camera_l16_position[];
 extern char *g_aim_target_moby __attribute__((nosda));
 extern char g_aim_target_position[];
 
-extern s32 fast_dec_word_timer(char *);
-extern void matrix_mul_vec3(char *, f32 *, char *);
-extern void FastVecAdd(char *, char *, char *);
-extern void vec_scale_to_length(char *, char *, f32);
 extern s32 coll_process_hit(char *, s32, char *, s32, f32);
 extern s32 CollLine(char *, char *, s32, char *, s32);
-extern void FastVecSub(char *, char *, char *);
-extern char *SpawnEA7Moby(char *, char *, char *, s32, f32);
 
 /* Once the refire timer runs out while a fire button is held: places the alternating muzzle
    and the aim point in the turret's frame, aims at the hit of a ray (or the camera-line

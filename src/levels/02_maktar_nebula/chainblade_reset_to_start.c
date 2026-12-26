@@ -3,6 +3,9 @@
 #include "structs/hero.h"
 #include "pvars/chainblade.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 /* func_L02_003D47B0 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
@@ -10,18 +13,9 @@
    copy on their own side of it. */
 
 
-extern float math_random_float_range(float, float);
-
-extern void moby_set_state(char *, int, int);
-
-extern void set_moby_color(char *, int, int, int);
-
 extern void chainblade_pick_idle_anim(char *, int);
 
 extern void chainblade_spawn_chain_links(char *);
-
-extern float fast_arc_tan(float, float);
-
 
 
 extern int g_chainblade_start_waypoint __attribute__((sda));

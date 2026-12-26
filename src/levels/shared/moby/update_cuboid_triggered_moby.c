@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateCuboidTriggeredMobyVars {
@@ -21,19 +25,7 @@ typedef struct UpdateCuboidTriggeredMobyVars {
     /* 0xB8 */ s32 unk_B8;
 } UpdateCuboidTriggeredMobyVars;
 
-extern void moby_set_state(char *, int, int);
-extern void matrix_mul_vec3(void *, void *, void *);
 extern char *g_moby_pool_base_copy __attribute__((sda));
-extern int IsPointInCuboid(void *, int);
-extern int PlayMobySound(int, int, void *);
-extern float FastCos(float);
-extern float math_move_angle_toward_target(float, float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void euler_rotation_basis(void *, void *);
-extern float FastAddRotations(float, float);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 
 /* Moves and rotates a moby between two poses while a cuboid trigger is occupied. */
@@ -56,7 +48,7 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index)) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             if (!vars->unk_B8) PlayMobySound(0, 0, moby);
             moby_set_state(moby, 2, -1);
         }
@@ -90,7 +82,7 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
         break;
     }
     case 3:
-        if (!vars->unk_A8 && !IsPointInCuboid(&g_hero.motion, vars->cuboid_index)) {
+        if (!vars->unk_A8 && !IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             if (vars->unk_B0 != -1) {
                 char *other = g_moby_pool_base_copy + (vars->unk_B0 << 8);
                 if (!other || *(unsigned char *)(other + 0x20) == 254 || *(unsigned char *)(other + 0x20) == 253 ||
@@ -118,7 +110,7 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
         moby->rot[0] = math_move_angle_toward_target(vars->unk_70[0], FastAddRotations(vars->unk_70[0], vars->unk_90), t);
         if (vars->unk_AC >= 1.0f) moby_set_state(moby, 1, -1);
 
-        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index)) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             if (!vars->unk_B8) PlayMobySound(0, 0, moby);
             moby_set_state(moby, 2, -1);
         }
@@ -143,6 +135,6 @@ void UpdateCuboidTriggeredMoby(Moby *moby)
     }
     if (moby->state < 5) {
         FastVecSub(offset, moby->position, oldPosition);
-        mat_combine_and_store((char *)vars + 0x20, offset, oldRotation, moby->rot);
+        moby_ride_from_poses((char *)vars + 0x20, offset, oldRotation, moby->rot);
     }
 }

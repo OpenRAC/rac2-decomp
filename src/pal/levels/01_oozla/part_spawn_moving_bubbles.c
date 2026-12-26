@@ -1,17 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "pvars/muckdweller.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern float coll_probe_ground_height_below(void *a0, int a1, float f12);
-extern int GetCollHitMaterial(void);
-extern void vec_add_random_offset(float *v, float f);
 extern float level_get_water_height_pal(void);
-extern float math_random_float_range(float a, float b);
-extern int math_random_int_below(int a);
 extern void *part_spawn_ripple(char *a0, int a1, int a2, float f12, float f13);
-extern float FastVecLength(void *a0);
 extern f32 g_water_l01_height[];
 
 /* Same body as func_L01_003B4480, with this function's own callees. */

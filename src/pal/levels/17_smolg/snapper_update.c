@@ -4,6 +4,12 @@
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/particles.h"
 
 /* func_PAL_L17_003EB968, the PAL copy of func_L17_003E7068: the same C at 50 Hz. Frame counts
  * become literals or (x * 5 + 2) / 6, rates per frame are multiplied by 6/5. It has a unit of its
@@ -12,37 +18,13 @@
 typedef union { u8 b[0x2000]; s8 c[0x2000]; s16 h[0x1000]; u16 uh[0x1000]; s32 i[0x800]; u32 u[0x800]; f32 f[0x800]; void *p[0x800]; } UView;
 extern void STUB_printf(const char *, ...);
 extern int CollLine(void *, void *, int, void *, int);
-extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(short *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float FastDiffRots(float, float);
-extern void DeleteMoby(void *);
-extern float moby_get_anim_value(u8 *);
 extern void SetDeathBits_pal(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void moby_set_state(u8 *, int, int);
-extern int math_random_int_below(int);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern int coll_test_hit_at_bone(float, float, float, void *, int, int, int, int, int);
 extern void StepAngleTowardTarget(void *, int, float, float);
-extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
-extern int moby_dispatch_action_by_kind(void *, void *);
-extern int flag_set_first_pending(u8 *);
-extern int flag_set_second_pending(u8 *);
 extern int moby_step_controller_pal(void *, void *, float);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern int moby_l01_turn_toward_target_pal(void *, void *);
-extern void part_queue_moby_for_glow(u8 *, int, void *);
-extern int ComputeRegionRouteHeading(void *, void *, void *, void *, int, void *, void *, float, float);
-extern void path_clamp_move_to_area(void *, void *, void *, int, float);
 extern int coll_find_clear_side_point(void *, void *, void *, int, float, float);
 extern void ride_platform_start(u8 *);
 extern int ride_platform_can_start(u8 *);

@@ -1,5 +1,9 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
 
 extern int g_current_map_index MACRO_ADDR;
 extern int g_museum_dust_start_a[] SDATA(D_L30_001B1820);
@@ -16,17 +20,7 @@ extern float g_museum_dust_range_b_min[] SDATA(D_L30_001B1830);
 extern float g_museum_dust_range_b_max[] SDATA(D_L30_001B1834);
 extern float g_museum_dust_range_c_min[] SDATA(D_L30_001B1838);
 extern float g_museum_dust_range_c_max[] SDATA(D_L30_001B183C);
-extern int GetCollHitMaterial(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern float FastVecLength(void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int FloatToInt(float);
 extern int func_001163B0(void);
-extern char *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 /* rac1-decomp's clobber-free quadword clear: cse forgets the vector addresses at it, so
    the spawn call builds its velocity and acceleration pointers again (addiu from $sp). */
@@ -45,7 +39,7 @@ void part_spawn_museum_dust_burst(Moby *moby, void *position, int count,
     float offset[4], velocity[4], accel[4], motion[4];
     int start_color, end_color;
     int a, b, c;
-    char *particle;
+    Particle *particle;
     char *moby_velocity = moby->pvars;
 
     if (g_current_map_index == 21 || g_current_map_index == 30) {
@@ -88,7 +82,7 @@ void part_spawn_museum_dust_burst(Moby *moby, void *position, int count,
             c = FloatToInt(math_random_float_range(g_museum_dust_range_c_min[0], g_museum_dust_range_c_max[0]));
             particle = part_spawn_trail(offset, velocity, accel, start_color, end_color, a, b, c, -1);
             if (particle && (func_001163B0() & 1))
-                particle[3] = 0x48;
+                particle->blend = 0x48;
         }
     }
 }

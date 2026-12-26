@@ -1,17 +1,13 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 static __inline__ void GornCopyQuad(void *dst, void *src) {
     *(VecQuad *)dst = *(VecQuad *)src;
 }
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void scale_vector(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void mat_get_euler_angles(void *, void *);
 
 /* Spawns a class 0x1211 part at the record that the object's table links to from slot idx, unless
    the link byte is the empty value 0xFF. The byte is read twice: `value` going on to hold the class

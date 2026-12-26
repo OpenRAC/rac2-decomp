@@ -1,35 +1,22 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/collision.h"
+#include "game/save.h"
 /* func_US2_L01_0040153C, the USA v2.00 copy of func_L01_003FFFE8: the same C, where the
    func_L00_002B9D60 argument 0x6F becomes -1, case 4 tests before func_0029B3E0, and
    func_002AF0A8 and func_L01_002BEB90 become func_US2_002AFF10 and ref_US2_L01_0040153C_00
    (func_US2_L01_002BEEA8 in level 1, func_US2_L08_002D31F8 in level 8). */
-#include "include_asm.h"
-#include "common.h"
 #include "pvars/activation_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
 extern int g_current_map_index __attribute__((sda));
 
-extern void moby_set_state(char *, int, int);
 extern void STUB_printf(void *, int);
-extern void DeleteMoby(void *);
-extern int coll_point_inside_region(void *, int);
-extern void FadeToBlack(int);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
-extern void load_scene_chunk(int, int);
-extern int req_push_queue(void *, int);
-extern s32 req_launch_queued(void *);
-extern void game_set_slowdown_factor(void);
-extern int game_is_either_mode_two(void);
-extern void moby_mark_flag_and_append_to_list(int);
 extern void snd_play_indexed_us2(int);
-extern void moby_mark_table_entry_flagged(int);
-extern void level_capture_checkpoint_state(void *, void *);
-extern void hero_start_move_state_walk_or_run(int);
 extern void ref_US2_L01_0040153C_00(int, int);
-extern void script_queue_keyed_request(int, int);
-extern int MemcardSave(int, int);
 extern unsigned char g_moby_group_flags[];
 
 /* Level data, at another address in each level that has this function. The trigger flag is
@@ -69,7 +56,7 @@ void activation_trigger_update_us2(Moby *moby)
     case 1:
         active = 0;
         if (moby->command ||
-            (vars->cuboid != -1 && coll_point_inside_region(&g_hero.motion, vars->cuboid) &&
+            (vars->cuboid != -1 && coll_point_inside_region(g_hero.motion.pos, vars->cuboid) &&
              (vars->works_in_air || g_hero.grounded_frames)))
             active = 1;
         if (active) {

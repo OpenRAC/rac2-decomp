@@ -1,12 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern void FastVecAdd(char *out, char *a, char *b);
-extern float FastVecLength(char *v);
-extern float math_step_value_toward_target(char *out, float *res, float a, float b, float c, float d);
-extern void vec_scale_to_length(char *out, char *v, float scale);
-extern float IntToFloat(int n);
-extern int FastTweenColor(int from, int to, float t);
+#include "game/math.h"
+#include "vector_math.h"
+
 extern int FastDecTimer(void *timer);
 extern void part_kill(char *particle);
 extern float g_drift_decel_param __attribute__((sda));

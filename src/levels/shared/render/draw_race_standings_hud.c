@@ -1,4 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/render.h"
 /* func_L04_00411298 (the race HUD: lap panels, record time and the ranking list) needs -G8,
  * so it has a unit of its own.
  * label_y and hud_coord are the HUD rounding helpers with dead display-mode tests (allowed by
@@ -6,7 +11,6 @@
  * to (void *), allowed by owner ruling) and `one`, a local holding 1, as `active` (allowed by
  * owner ruling); a literal 1 there is shared by cse with the later D_L04_001B0A24 == 1 test.
  * `half` holds the 0.5f rounding offset per row, so loop.c does not hoist it. */
-#include "common.h"
 #include "structs/moby.h"
 
 extern u8 *g_race_controller __attribute__((sda));
@@ -34,19 +38,9 @@ extern char g_str_race_message_format_a[] NOT_SDA, g_str_race_message_format_b[]
 extern char g_str_race_message_format_c[] NOT_SDA, g_str_race_message_format_d[] NOT_SDA;
 extern char g_str_race_time_format[] NOT_SDA, g_str_race_time_format_alt[] NOT_SDA;
 extern f32 FastCos(f32), FastSin(f32);
-extern void UpdateViewContext(void);
-extern s32 race_get_course_win_count(s32);
-extern void *image_table_find(void *, s32);
 extern void gfx_draw_scaled_object_two_axes(void *, s32, f32, f32, f32, f32, f32);
-extern char *GetLocalizedString(s32);
 extern s32 func_001157AC(char *);
 extern s32 sprintf(char *, char *, ...);
-extern s32 text_draw_centered_small(s32, s32, u64, char *, s32);
-extern void text_draw_medium(s32, s32, u64, char *, s32);
-extern s32 text_draw_centered_medium(s32, s32, u64, char *, s32);
-extern s32 FastTweenColor(s32, s32, f32);
-extern s32 PlayMobySound(s32, s32, void *);
-extern void VU1_addGSregister(u32, u64);
 
 extern int g_race_hud_mode;
 /* Returns value * scale + half truncated to a whole screen coordinate. The other arguments and

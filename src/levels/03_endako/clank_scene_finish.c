@@ -3,13 +3,13 @@
 #include "structs/hero.h"
 #include "pvars/clank_scene.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
 
 extern u8 *g_moby_record_base[] __attribute__((sda));
-extern f32  FastAddRotations(f32 moby, f32 a1);
-extern void hero_reset_position_and_direction(char *moby, char *a1, s32 a2, s32 a3);
 extern void SetHeroMode(s32 moby, s32 a1, char *a2);
-extern void cam_reset_entry(s32 moby);
-extern void script_queue_keyed_request(s32 moby, s32 a1);
 extern u8   g_clank_scene_done_flag;
 
 

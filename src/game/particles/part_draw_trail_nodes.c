@@ -25,9 +25,9 @@
 #include "structs/moby.h"
 #include "structs/trail_node.h"
 #include "structs/hero.h"
+#include "vector_math.h"
 
 
-extern void FastVecAdd(void *out, void *a, void *b);
 extern void gfx_draw_facing_sprite_copy(void *position, s32 color, s32 alpha, s32 texture, s32 blend, f32 size,
                                         f32 angle, f32 to_camera);
 

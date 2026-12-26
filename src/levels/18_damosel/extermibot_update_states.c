@@ -1,32 +1,21 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
 /* func_L18_00430E58: own unit for -frac2-keep-block-order (the class-switch default stays last)
  * and -frac2-hazard-labels (case 9 branches to the hazard nop of a shared c.lt.s).
  * D_L18_001B290C is a MACRO_ADDR scalar (tied lui/lw); arms that end in a call repeat the
  * following store so the tails cross-jump as in retail. */
-#include "common.h"
 #include "structs/moby.h"
 #include "pvars/extermibot.h"
 
 extern u8 *g_waypoint_table MACRO_ADDR;
 
-extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void DeleteMoby(void *);
-extern float moby_get_anim_value(void *);
-extern void SetDeathBits(void *, int, int);
-extern void anim_start_blended(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
 extern int coll_test_hit_at_bone(void *, float, float, int, int, float, int, int, int);
-extern float ApproachValue(void *, float, float);
-extern int moby_dispatch_action_by_kind(void *, void *);
-extern int flag_set_first_pending(void *);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern int moby_aim_move_record_at_target(void *, void *, float, float);
 extern int hero_adjust_jump_speed_to_target(void *, float, float, float);
 extern void extermibot_set_aim_toward_point(void *, void *, int);
 extern int extermibot_is_position_short(void *, void *);

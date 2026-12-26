@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/ui.h"
+#include "game/particles.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 /* func_US2_00349728, the USA v2.00 copy of func_003489E8: the same C. */
 
@@ -24,13 +28,6 @@ typedef struct { int enabled[7]; } EnabledSet; /* at menu + 0x418, one per list 
 extern float g_list_menu_value_float __attribute__((sda));
 extern const float g_list_menu_positions[10] __attribute__((section(".sdata")));
 
-extern void widget_set_visible(void *, int);
-extern void sprite_set_frame(void *, float);
-extern float *widget_get_position(void *);
-extern int *widget_get_colors(void *);
-extern void widget_set_scale(void *, float, float, float, float);
-extern int math_ping_pong_blend_values(int, int, int, int, int);
-extern int snd_play_from_global_bank(int, int, void *);
 
 static inline void WrapLow(int *index, int last)
 {
@@ -42,13 +39,13 @@ static inline void WrapLow(int *index, int last)
 /* Updates a menu choice list: shows the widgets for the current mode, places them and the rows relative to the
    menu origin, greys out disabled rows, then moves the selection on d-pad up/down (wrapping, skipping disabled
    rows) and highlights it; returns the selection. (USA v2.00) */
-int menu_choice_list_update_widgets_us2(u8 *m, int pad)
+int menu_choice_list_update_widgets_us2(UiChoiceList *m, int pad)
 {
-    UiSprite *w98 = &((UiChoiceList *)m)->lines;
-    UiSprite *w4C = &((UiChoiceList *)m)->frame;
-    UiSprite *w130 = &((UiChoiceList *)m)->border;
-    UiSprite *w17C = &((UiChoiceList *)m)->row_back;
-    UiSprite *w1C8 = &((UiChoiceList *)m)->row_frame;
+    UiSprite *w98 = &m->lines;
+    UiSprite *w4C = &m->frame;
+    UiSprite *w130 = &m->border;
+    UiSprite *w17C = &m->row_back;
+    UiSprite *w1C8 = &m->row_frame;
     UiSprite *label_a;
     UiSprite *label_b;
     UiSprite *label_c;
@@ -56,60 +53,60 @@ int menu_choice_list_update_widgets_us2(u8 *m, int pad)
     EnabledSet *enabled_flags;
     int step, i = 0, next = 0, original = 0, last = 0;
 
-    widget_set_visible(m, (((UiChoiceList *)m)->mode) == 0);
-    widget_set_visible(w98, (((UiChoiceList *)m)->mode) == 0);
-    widget_set_visible(w4C, (((UiChoiceList *)m)->mode) == 0);
-    widget_set_visible(&((UiChoiceList *)m)->highlight, (((UiChoiceList *)m)->mode) == 0);
-    widget_set_visible(w130, (((UiChoiceList *)m)->mode) == 0);
-    widget_set_visible(w17C, (((UiChoiceList *)m)->mode) == 1);
-    widget_set_visible(w1C8, (((UiChoiceList *)m)->mode) == 1);
+    widget_set_visible(m, (m->mode) == 0);
+    widget_set_visible(w98, (m->mode) == 0);
+    widget_set_visible(w4C, (m->mode) == 0);
+    widget_set_visible(&m->highlight, (m->mode) == 0);
+    widget_set_visible(w130, (m->mode) == 0);
+    widget_set_visible(w17C, (m->mode) == 1);
+    widget_set_visible(w1C8, (m->mode) == 1);
     sprite_set_frame(w17C, g_list_menu_value_float);
     sprite_set_frame(w1C8, g_list_menu_value_float);
 
-    if ((((UiChoiceList *)m)->mode) == 0 && ((UiChoiceList *)m)->shows_second_frame != 0) {
+    if ((m->mode) == 0 && m->shows_second_frame != 0) {
         sprite_set_frame(m, 1.0f);
-        sprite_set_frame(&((UiChoiceList *)m)->lines, 1.0f);
-        sprite_set_frame(&((UiChoiceList *)m)->frame, 1.0f);
-        sprite_set_frame(&((UiChoiceList *)m)->border, 1.0f);
-        label_c = ((u8 *)&((UiChoiceList *)m)->lines);
-        label_b = ((u8 *)&((UiChoiceList *)m)->frame);
-        label_a = ((u8 *)&((UiChoiceList *)m)->border);
-        (((UiChoiceList *)m)->position)[1] = 170.0f;
+        sprite_set_frame(&m->lines, 1.0f);
+        sprite_set_frame(&m->frame, 1.0f);
+        sprite_set_frame(&m->border, 1.0f);
+        label_c = ((u8 *)&m->lines);
+        label_b = ((u8 *)&m->frame);
+        label_a = ((u8 *)&m->border);
+        (m->position)[1] = 170.0f;
     } else {
         sprite_set_frame(m, 0.0f);
-        sprite_set_frame(&((UiChoiceList *)m)->lines, 0.0f);
-        sprite_set_frame(&((UiChoiceList *)m)->frame, 0.0f);
-        sprite_set_frame(&((UiChoiceList *)m)->border, 0.0f);
-        label_c = ((u8 *)&((UiChoiceList *)m)->lines);
-        label_b = ((u8 *)&((UiChoiceList *)m)->frame);
-        label_a = ((u8 *)&((UiChoiceList *)m)->border);
-        (((UiChoiceList *)m)->position)[1] = 190.0f;
+        sprite_set_frame(&m->lines, 0.0f);
+        sprite_set_frame(&m->frame, 0.0f);
+        sprite_set_frame(&m->border, 0.0f);
+        label_c = ((u8 *)&m->lines);
+        label_b = ((u8 *)&m->frame);
+        label_a = ((u8 *)&m->border);
+        (m->position)[1] = 190.0f;
     }
 
     position = ((float *)widget_get_position(m));
-    position[0] = g_list_menu_positions[0] + (((UiChoiceList *)m)->position)[0];
-    position[1] = g_list_menu_positions[1] + (((UiChoiceList *)m)->position)[1];
+    position[0] = g_list_menu_positions[0] + (m->position)[0];
+    position[1] = g_list_menu_positions[1] + (m->position)[1];
     position = ((float *)widget_get_position(label_a));
-    position[0] = g_list_menu_positions[2] + (((UiChoiceList *)m)->position)[0];
-    position[1] = g_list_menu_positions[3] + (((UiChoiceList *)m)->position)[1];
+    position[0] = g_list_menu_positions[2] + (m->position)[0];
+    position[1] = g_list_menu_positions[3] + (m->position)[1];
     position = ((float *)widget_get_position(label_b));
-    position[0] = g_list_menu_positions[4] + (((UiChoiceList *)m)->position)[0];
-    position[1] = g_list_menu_positions[5] + (((UiChoiceList *)m)->position)[1];
+    position[0] = g_list_menu_positions[4] + (m->position)[0];
+    position[1] = g_list_menu_positions[5] + (m->position)[1];
     position = ((float *)widget_get_position(label_c));
-    position[0] = g_list_menu_positions[6] + (((UiChoiceList *)m)->position)[0];
-    position[1] = g_list_menu_positions[7] + (((UiChoiceList *)m)->position)[1];
-    position = ((float *)widget_get_position(&((UiChoiceList *)m)->highlight));
-    position[0] = g_list_menu_positions[8] + (((UiChoiceList *)m)->position)[0];
-    position[1] = g_list_menu_positions[9] + (((UiChoiceList *)m)->position)[1];
+    position[0] = g_list_menu_positions[6] + (m->position)[0];
+    position[1] = g_list_menu_positions[7] + (m->position)[1];
+    position = ((float *)widget_get_position(&m->highlight));
+    position[0] = g_list_menu_positions[8] + (m->position)[0];
+    position[1] = g_list_menu_positions[9] + (m->position)[1];
 
-    for (i = 0; i < ((UiChoiceList *)m)->count; i++) {
-        UiLabel *row = &((UiChoiceList *)m)->labels[i];
+    for (i = 0; i < m->count; i++) {
+        UiLabel *row = &m->labels[i];
 
         position = ((float *)widget_get_position(row));
-        position[0] = ((float *)((int)((UiChoiceList *)m)->row_places + i * 12))[0] + (((UiChoiceList *)m)->position)[0];
-        position[1] = ((float *)((int)((UiChoiceList *)m)->row_places + i * 12))[1] + (((UiChoiceList *)m)->position)[1];
-        widget_set_scale(row, ((float *)((int)((UiChoiceList *)m)->row_places + i * 12))[2], 0.0f, 0.0f, 0.0f);
-        if (((UiChoiceList *)m)->enabled[i] != 0)
+        position[0] = ((float *)((int)m->row_places + i * 12))[0] + (m->position)[0];
+        position[1] = ((float *)((int)m->row_places + i * 12))[1] + (m->position)[1];
+        widget_set_scale(row, ((float *)((int)m->row_places + i * 12))[2], 0.0f, 0.0f, 0.0f);
+        if (m->enabled[i] != 0)
             *((unsigned int *)widget_get_colors(row)) = 0x80F0F0F0;
         else
             *((unsigned int *)widget_get_colors(row)) = 0x80808080;
@@ -124,23 +121,23 @@ int menu_choice_list_update_widgets_us2(u8 *m, int pad)
         step = 1;
     }
     if (step != 0) {
-        original = ((UiChoiceList *)m)->selected;
+        original = m->selected;
         math_ping_pong_blend_values(0, 0, 1, 0, 1);
-        last = ((UiChoiceList *)m)->count - 1;
-        enabled_flags = (EnabledSet *)((UiChoiceList *)m)->enabled;
+        last = m->count - 1;
+        enabled_flags = (EnabledSet *)m->enabled;
         do {
             int wrapped;
-            next = ((UiChoiceList *)m)->selected + step;
+            next = m->selected + step;
             if (last < next)
                 next = 0;
             wrapped = next;
             WrapLow(&wrapped, last);
-            ((UiChoiceList *)m)->selected = wrapped;
+            m->selected = wrapped;
             if (enabled_flags->enabled[wrapped] != 0)
                 break;
-        } while (original != ((UiChoiceList *)m)->selected);
+        } while (original != m->selected);
     }
-    sprite_set_frame(&((UiChoiceList *)m)->highlight, (float)((UiChoiceList *)m)->selected);
-    *((unsigned int *)widget_get_colors(&((UiChoiceList *)m)->labels[*(int *)(m + 0x4ac)])) = 0x70FFFEED;
-    return ((UiChoiceList *)m)->selected;
+    sprite_set_frame(&m->highlight, (float)m->selected);
+    *((unsigned int *)widget_get_colors(&m->labels[*(int *)((u8 *)m + 0x4ac)])) = 0x70FFFEED;
+    return m->selected;
 }

@@ -1,4 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/hero.h"
 /* func_PAL_L08_003D1E50: the hero-NPC state machine shared by Tabora, Dobbo and Grelbin
  * (levels 08, 09, 19), dispatched on moby byte 0x20 over the NPC block at moby+0x68.
  * Own unit: -G8 for the $gp tuning constants, -g for the nop pairs before div.s,
@@ -8,13 +14,11 @@
  * animation changes going through SetAnimation (its one-insn compare sets gcse's table
  * size, which orders the spill slots at sp+0x70..0x7C).
  */
-#include "common.h"
 #include "pvars/vehicle_handle.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
 
 /* $gp-relative tuning constants (retail reads them as one-instruction gp loads). */
 extern float g_vehicle_df8_step __attribute__((sda));
@@ -72,43 +76,16 @@ extern char g_str_vehicle_debug_message_b[];
 extern u8 g_level_flag_byte_2;
 typedef struct { u8 bytes[0x80]; } TargetCDF98;
 extern TargetCDF98 *g_collision_box_table;
-extern SoundVoices g_sound_state;
 
 extern int func_001163B0(void);
 extern void STUB_printf(void *, ...);
-extern int fast_dec_word_timer(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecLength(void *);
-extern float fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void transform_vector(void *, void *, void *);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void matrix_from_basis_rows(void *, void *);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern float IntToFloat(int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void moby_set_state(void *, int, int);
-extern float math_random_float_range(float, float);
-extern void moby_update_ground_check(void *);
 extern void StepAngleTowardTarget(void *, int, float, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern int IsPointInCuboid(void *, int);
-extern void vec_build_spherical_offset(void *, float, float, float);
-extern int TryClaimNotice(int, int, int);
-extern int flag_set_first_pending(void *);
 /* Interleaved: each register bank keeps the order of the definition in 002BDCE8.c. */
 extern void *part_spawn_spinning_spark_pal(void *, int, void *, float, float, int, int, float, float);
-extern void snd_stop_voice(int);
-extern int snd_play_from_class_bank(int, int, void *, int);
-extern void hero_reset_speeds_and_vectors(void);
 extern void hero_record_play_counters_pal(void);
 extern void set_hero_animation_pal(int, int, float);
-extern void script_queue_keyed_request(int, int);
 extern int hero_l08_set_move_state_pal(int, int);
 extern void cam_update_aim_values_pal(void *, void *);
 extern void hero_move_with_mount_to_transform(void *, void *);
@@ -173,7 +150,7 @@ void glider_flight_update_pal(Moby *obj)
             return;
         {
             if (DI(0x6C) < 0) {
-                if (fast_vec_dist(d, (&g_hero.motion)) < g_vehicle_hero_near_distance && g_hero.state.current != HERO_STATE_RIDE) {
+                if (fast_vec_dist(d, (g_hero.motion.pos)) < g_vehicle_hero_near_distance && g_hero.state.current != HERO_STATE_RIDE) {
                     SetAnimation(obj, 0, 0, 0xA);
                     moby_set_state(obj, 2, -1);
                 }
@@ -272,7 +249,7 @@ void glider_flight_update_pal(Moby *obj)
         break;
     }
     case 4:
-        if (g_vehicle_hero_far_distance < vec_distance_xy(obj->position, (&g_hero.motion))) {
+        if (g_vehicle_hero_far_distance < vec_distance_xy(obj->position, (g_hero.motion.pos))) {
             SetAnimation(obj, 0, 0, 0xA);
             moby_set_state(obj, 1, -1);
         }
@@ -597,7 +574,7 @@ void glider_flight_update_pal(Moby *obj)
                         anim_start_blended_pal(obj, 3, 0, 2);
                     set_hero_animation_pal(0x88, 0, 12.0f);
                     qcopy(d->goal, g_collision_box_table[slot[i]].bytes + 0x30);
-                    DF(0x90) = fast_vec_dist((&g_hero.motion), d->goal);
+                    DF(0x90) = fast_vec_dist((g_hero.motion.pos), d->goal);
                     {
                         float m = FastVecLength(d->bounce_velocity) > 0.080000006f ? FastVecLength(d->bounce_velocity) : 0.080000006f;
                         DF(0x94) = m;

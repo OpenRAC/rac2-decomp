@@ -1,4 +1,5 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
 
 /* SPDX-License-Identifier: MIT
  * MIT License
@@ -23,7 +24,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 #include "structs/hero.h"
 
 /* func_PAL_002CC7B8, the PAL copy of func_002CB950: the same C, where the
@@ -37,7 +37,6 @@ extern s32 g_menu_action_callback_a;
 extern s32 g_menu_action_callback_b;
 extern s8 g_page_options[];
 extern s32 g_pal_flag_words[];
-extern void select_moby_context(s32);
 extern void request_set_setting_b_pal(s32);
 extern s32 request_begin_slot(s32, s32, s32, s32, s32);
 extern s32 menu_send_request_pal(s32, s8 *);

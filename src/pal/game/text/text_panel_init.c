@@ -1,14 +1,12 @@
 #include "common.h"
 #include "structs/ui_pal.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
 
 /* func_PAL_00339968, the PAL copy of func_00337C10: the same C, where template us2 func_US2_00338AB8. */
 
 extern int *widget_get_colors(void *);
 extern void widget_set_visible(void *, int);
-extern void sprite_init(void *, void *, void *);
-extern void sprite_set_image(void *, int, int);
-extern void sprite_set_frame(void *, float);
-extern void *memset(void *, int, unsigned int);
 extern char g_str_text_bracket_name[];
 extern char g_str_text_top_name[];
 extern UiState *g_ui[] __attribute__((sda));

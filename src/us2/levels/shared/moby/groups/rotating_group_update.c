@@ -5,13 +5,19 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/text.h"
+#include "game/hero.h"
 typedef struct {
     int table_index; u8 pad04[12]; float origin[4];
     float angle, angular_speed; int counter, timer; u8 pad30[16];
     int flags, sound; float amount;
 } ObjectState;
 extern u8 g_moby_group_flags[];
-extern SoundVoices g_sound_state;
 extern int g_current_map_index MACRO_ADDR;
 extern u16 g_state_update_id NOT_SDA;
 extern int g_hero_l16_block_flag MACRO_ADDR;
@@ -33,31 +39,15 @@ typedef struct {
 extern EffectControls g_camera_l16_state;
 extern u8 g_particle_template[] MACRO_ADDR;
 extern float g_camera_l16_position[4];
-extern void moby_set_state(u8 *,s32,s32);
 extern float moby_get_linked_float(const u8 *);
 extern void part_spawn_spark_side(void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
 extern int coll_sweep_from_object(u8 *,void *,int,int,int,int,float,float,float);
-extern int PlayMobySound(int,int,char *);
-extern void snd_stop_voice(s32);
 extern int subtitle_request_voice_line_us2(int,int);
 extern void gfx_add_draw_callback_first(void (*)(void *),void *);
 extern void DrawRotatingGroupInstances(void *);
-extern void *moby_get_hit(void *,u32,s32);
-extern void FastVecSub(void *,void *,void *);
-extern char *part_spawn_blast_effect_moby(void *,void *,void *,float);
-extern void mat_get_euler_angles(float *,float *);
 extern void part_spawn_masked_debris(char *,int,float *,u8,float,float,float,float);
-extern int moby_count_group_not_in_state(int,int);
-extern char *GetLocalizedString(int);
 extern int sprintf(char *,char *,...);
 extern int level_l00_call_module_handler_with_arg_9_us2(char *,int);
-extern int fast_dec_word_timer(int *);
-extern void moby_mark_table_entry_flagged(unsigned int);
-extern void DeleteMoby(void *);
-extern float FastAddRotations(float,float);
-extern int PulseColor(int,int,float);
 
 /* Updates a rotating-group moby: state 1 follows a linked lever amount (pushing the moby
  * along its axis with a sound, spinning the group) and at full amount moves to state 2, which

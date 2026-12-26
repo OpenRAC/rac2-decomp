@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawPairedBranchingRibbonEffectsVars {
@@ -13,13 +15,7 @@ typedef struct DrawPairedBranchingRibbonEffectsVars {
 
 extern void curve_build_jittered_points_alt(void *, int, void *, float);
 extern void gfx_l18_draw_lightning_ribbon(void *, int, int, int, int, float, float);
-extern void vec_add_random_offset(void *, float);
-extern void vec_random_direction(void *, float, float);
-extern int math_random_int_range(int, int);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
 /* EE register-bank argument order is unchanged by the FP interleaving. */
-extern void gfx_draw_aimed_effect_packet(void *, int, float, int, float, int, int);
 
 /* The two records at state + 0x610/+0x6B0 share this layout. The updater
 * at 0x434128 reads angles, angular steps and radii at +0x40/+0x60/+0x80;

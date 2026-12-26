@@ -1,4 +1,4 @@
-#include "names.h"
+#include "common.h"
 /* A unit of its own: at the default -G0 an sda base with an offset is one assembler operand, the
    retail's absolute lui + load through the destination register, never in a delay slot, while the
    first byte stays split. Without the offset the load moves into a delay slot as one $gp load. */

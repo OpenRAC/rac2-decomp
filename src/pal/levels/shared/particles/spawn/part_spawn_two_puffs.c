@@ -1,12 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
-extern void vec_clear_128(void *);
-extern void vec_random_direction(void *, float, float);
-extern float math_random_float_range(float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int math_random_int_below(int);
-extern int math_random_int_range(int, int);
+#include "vector_math.h"
+
 extern u8 *D_L02_001B359C_tbl[] __asm__("D_L02_001B359C") __attribute__((sda));
 typedef struct {
     f32 x;
@@ -23,10 +17,7 @@ typedef struct {
     L02Range_CF1B8 r[2];
 } L02Ranges_CF1B8;
 extern L02Ranges_CF1B8 g_puff_count_ranges;
-extern void vec_clear_128(void *);
-extern int math_random_int_below(int);
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
-extern void vec_random_direction(void *, float, float);
 
 /* Spawns two smoke puffs at the object: one at its position and one at a random point near it
    (PAL: 50 Hz timings). */

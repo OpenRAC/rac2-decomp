@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 extern int g_feltzin_challenge_state[];
 extern unsigned char g_ship_settings_byte_a;

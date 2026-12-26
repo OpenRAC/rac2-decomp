@@ -6,6 +6,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/particles.h"
 extern float g_weapon_effect_scale NOT_SDA;
 extern short g_arc_timers[] MACRO_ADDR, g_arc_alphas[] MACRO_ADDR, g_arc_kinds[] MACRO_ADDR, g_arc_flags[] MACRO_ADDR;
 extern int g_arc_duration_ticks_a __attribute__((sda));
@@ -18,17 +23,6 @@ extern Vec4 g_arc_points[][5];
 typedef struct { Vec4 hdr; Vec4 p[4]; } ArcBase;
 extern ArcBase g_arc_bases[];
 extern Vec4 g_camera_l00_position;
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float moby_get_anim_value(void *);
-extern int fast_dec_word_timer(int *);
-extern float IntToFloat(int);
-extern void anim_start_blended(void *, int, int, int);
-extern void part_spawn_random_direction_effect(void *, float, float);
-extern float math_random_float_range(float, float);
-extern float math_random_signed_float_range(float, float);
-extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void UpdateScaledRecords(void);
 /* func_L00_002E6EF8 in most levels; its address differs per level. */
 extern void ref_L00_00395428_00(void *, void *);

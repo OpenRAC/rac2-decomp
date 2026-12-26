@@ -1,11 +1,9 @@
-#include "names.h"
+#include "common.h"
 /* func_L01_002F1FD0 (188 bytes; levels 01, 12): the nearest object of class 0xFA0 to a
    point, by func_002E3618's distance; 0 when none is nearer than 99999. The list start
    is read with the absolute macro (MACRO_ADDR), its end through $gp in the loop. */
 /* flags: -O2 -G0 -ffunction-sections -frac2-zero-ti-por */
-#include "common.h"
 #include "structs/vector.h"
-
 
 extern u8 *g_moby_l01_table MACRO_ADDR;
 extern u8 *g_moby_l01_table_end __attribute__((sda));

@@ -1,9 +1,9 @@
 #include "common.h"
 #include "structs.h"
+#include "game/render.h"
 
    /* current buffer */
 extern short r1_D_0015EDC4;
-extern void gfx_enable_screen_flag(void);
 extern int g_screen_flag_enabled __attribute__((sda));
 
 /* Turns a screen flag on. */

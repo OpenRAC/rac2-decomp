@@ -1,13 +1,10 @@
-#include "names.h"
-/* func_002ED948 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
 #include "common.h"
+#include "game/collision.h"
+/* func_002ED948 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
 #include "structs/vector.h"
-
-
 
 extern VecQuad D_001BFFAFA0;
 
-extern s32 coll_test_point(void *, s32, void *, float);
 
 /* Checks if the owner can be placed at its spot; if so, copies the saved position into it and returns 1, else returns 0. */
 s64 follower_try_place_at_saved_spot(s32 owner)

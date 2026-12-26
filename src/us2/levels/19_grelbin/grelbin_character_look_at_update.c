@@ -1,8 +1,14 @@
-#include "include_asm.h"
+#include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/hero.h"
+#include "vector_math.h"
 /* func_US2_L19_0042BE14, the USA v2.00 copy of func_L19_0042A9A0: the same C, plus
  * `object[0x30] = 0xff;` in case 0 and a call to func_US2_L19_0042BBF8 at the top of the
  * `if (object[0x20])` block. */
-#include "common.h"
+#include "enums/cheat.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -32,36 +38,14 @@ extern int g_frame_l19_counter[] __attribute__((sda));
 extern int g_glow_state_flags[4] __attribute__((sda));
 extern int g_hero_l19_mode __attribute__((sda));
 extern u8 *g_moby_l19_array __attribute__((sda));
-extern u8 g_unlocked_item_flags[] __attribute__((sda));
+extern u8 g_cheats[] __attribute__((sda));
 extern u32 g_glow_class_flags;
 extern L19UtilityQueueView g_request_l19_queue;
 extern void mystic_glow_all(void);
 extern int moby_scan_award_when_cleared_us2(void);
 extern int text_sum_subtitle_lengths(void);
-extern void DeleteMoby(void *);
-extern void moby_set_state(u8 *,u8,int);
-extern void moby_reset_vars_defaults(char *);
-extern int hero_is_reachable_for_count(u8 *,int,float);
 extern void level_apply_index_for_key(u8 *);
-extern int req_push_queue(u8 *,int);
-extern int req_launch_queued(L19UtilityQueueView *);
-extern int game_is_either_mode_two(void);
 extern int FastDecTimer(void *);
-extern int fast_dec_word_timer(void *);
-extern float math_random_float_range(float,float);
-extern int FloatToInt(float);
-extern void anim_start_blended(u8 *,int,int,int);
-extern float vec_distance_xy(void *,void *);
-extern float fast_arc_tan(float,float);
-extern float FastDiffRots(float,float);
-extern float FastVecLength(void *);
-extern float FastAddRotations(float,float);
-extern void vec_build_spherical_offset(float *,float,float,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void FastVecSub(void *,void *,void *);
-extern float fast_subtract_rotations(float,float);
-extern float vec_length_xy(void *);
-extern void moby_update_eased_node(void *,void *,int,float,float);
 
 /* Updates a Grelbin character: tracks the hero with its head and body while it is close, wanders its gaze otherwise (USA v2.00). */
 void grelbin_character_look_at_update_us2(Moby *moby)
@@ -165,7 +149,7 @@ void grelbin_character_look_at_update_us2(Moby *moby)
         vars->unk_68=yaw*0.6f;
         vars->unk_E8=yaw*0.4f;
     }
-    if (g_unlocked_item_flags[0]) vars->unk_70=1.9f;
-    moby_update_eased_node(moby,vars,0,rate,blend);
-    moby_update_eased_node(moby,(u8 *)vars+0x80,1,rate,blend);
+    if (g_cheats[CHEAT_BIG_HEAD_NPCS]) vars->unk_70=1.9f;
+    joint_turn_update(moby,vars,0,rate,blend);
+    joint_turn_update(moby,(u8 *)vars+0x80,1,rate,blend);
 }

@@ -5,19 +5,14 @@
 #include "pvars/robot_guard.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/particles.h"
 
-extern void mat_get_euler_angles(void *, void *);
-extern void SetDeathBits(void *, int, int);
-extern int PlayMobySound(int, int, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
-extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_and_set_height(void *, void *, void *, int, float);
-extern void vec_scale_to_length(void *, void *, float);
-extern int math_random_int_below(int);
 extern void part_spawn_masked_debris(void *, int, void *, int, float, float, float, float);
-extern void DeleteMoby(void *);
 
 
 typedef struct L12Settings {
@@ -43,9 +38,7 @@ extern void func_L12_002F15C8(void *);
 extern void func_L12_00326948(void *, void *, s32, f32, f32);
 extern void func_L12_003296A8(void *, void *, s32, s32, f32);
 
-extern float vec_distance_xy(void *, void *);
 extern int CollLine(void *, void *, int, int, int);
-extern float vec_distance_squared_xy(void *, void *);
 
 /* Picks which path point the enemy should walk to next: the one it is on, the nearest one, or the nearest one it can see. */
 void enemy_choose_nearest_visible_path_point(Moby *moby) {
@@ -213,7 +206,6 @@ void trigger_apply_settings_to_group(s32 a0, s32 settings, s32 groupId, s32 enab
 /* func_L12_00407DE8 is defined in L12_00407DE8-qcopy.c. */
 
 /* func_L12_00408050 is defined in L12_00408050-g8.c. */
-
 
 
 /* func_L12_00419E40 is defined in L12_00419E40.c. */

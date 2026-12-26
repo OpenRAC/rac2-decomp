@@ -2,19 +2,17 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
 /* func_L00_002A9600 in its own unit for the grouped lq/sq profile. Its first two
    callees differ by level (ref_ names). */
 
 
-
 extern void ref_L00_002A9600_00(void);
 extern void ref_L00_002A9600_01(void);
-extern void hero_set_objects_flag_bit(void);
-extern void mem_copy_aligned(void *, void *, int);
 extern void func_002A0F48(void *);
-extern void hero_apply_mode_transform_reversed(void *, void *, float);
-extern void vec_store_transformed_entry(void *, int, void *, float, float);
 
 /* Places the hero's moby at the hero and, when it is standing on something,
    updates its two foot contacts. */

@@ -2,9 +2,9 @@
 #include "pvars/jamming_array_subtitle_triggers.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "game/text.h"
 
-extern void moby_set_state(char *, int, int);
-extern int subtitle_request_voice_line(int, int);
 
 extern int g_hero_tether_enabled[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda)) NOT_SDA;

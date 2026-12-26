@@ -1,4 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/render.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -22,7 +25,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "common.h"
 
 struct R192V {
     f32 x;
@@ -31,9 +33,6 @@ struct R192V {
     f32 w;
 } __attribute__((aligned(16)));
 
-extern f32 math_random_float_range(f32, f32);
-extern void moby_transform_joint_to_world(void *, s32, struct R192V *);
-extern void gfx_draw_billboard_quad_with_uv(struct R192V *, s32, s32, f32, f32, f32);
 
 /* Draws a small glowing flash of random size at one joint of the robot enemy. */
 void robot_draw_joint_flash(void *moby) {

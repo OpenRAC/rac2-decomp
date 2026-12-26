@@ -1,6 +1,10 @@
 #include "common.h"
 #include "structs/music.h"
 #include "structs/memcard.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "game/save.h"
 
 /* func_US2_002F6E10, the USA v2.00 copy of func_002F5FB8: the same C, where the display slot's
    width and height become bytes followed by a pixel format short at 0xE (passed to the upload
@@ -13,9 +17,6 @@ typedef struct {
     TocFile files[0];
 } Toc;
 extern char g_copy_setup_data[];
-extern int cutscene_map_id_to_index(int);
-extern void gfx_reset_packet_buffer(void);
-extern MusicStreamState g_music_state;
 
 /* Plays the current FMV (D_001B220C, set up by func_002F5E20). With no stream it shows the
    message and ends the movie state. Otherwise it uploads the two movie textures into display
@@ -37,21 +38,12 @@ extern int g_movie_play_flag;
 extern int g_movie_play_mode __attribute__((sda));
 extern int g_movie_next_size __attribute__((sda));
 extern int g_movie_chunk_state[];
-extern MemoryCardState g_memcard_state;
 extern char g_str_movie_name[];
 extern void msg_box_panel_init_short_us2(int, int);
 extern void req_flush_queue(void *);
-extern int request_end_slot(int,int);
-extern void gfx_wait_for_dma_status_bits(int);
 extern int func_00126288(void *,short,short,short,short,short,short,short);
-extern void FlushCache(int);
 extern int sceGsExecLoadImage(void *,void *);
-extern int gfx_wait_paths_idle(int,int);
-extern void snd_clear_all_voices(void);
-extern void snd_wait_for_music_idle(void);
-extern int snd_CheckLoadInProgress(int);
 extern void mc_update_state_us2(void);
-extern int load_read_disc_with_pause(char *,int,int);
 extern int mpeg_play_movie_2(void *,void *,char *,char *,int,int);
 extern int req_pop_queue(void *,int *,int *);
 extern int sceGsSyncVCallback(void *);

@@ -2,6 +2,10 @@
 #include "pvars/yeedil_small_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/math.h"
 
 /* func_US2_L20_00441208, the USA v2.00 copy of func_L20_0043FC70: the same C, where the arm
    for reaching zero clears st + 0x280 and calls func_US2_002A7AA8 and func_L01_003E9CF8
@@ -9,16 +13,8 @@
 extern float g_yeedil_small_speed_b __attribute__((sda));
 extern float g_yeedil_small_accel_a __attribute__((sda));
 extern float g_level_shared_float;
-extern float math_random_signed_float_range(float, float);
-extern int FloatToInt(float);
-extern void moby_set_state(char *, int, int);
-extern void anim_start_blended(char *, int, int, int);
-extern char *moby_get_hit(char *, int, int);
-extern float moby_update_aim_target_strength(char *, char *);
-extern float ApproachValue(float *, float, float);
 extern void SetDeathBits_us2(char *, int, int), part_queue_moby_for_glow(char *, int, void (*)(char *));
 extern void moby_enter_state_six(char *);
-extern int moby_apply_damage_to_object(char *, char *, int);
 extern int weapon_select_aim_target(char *, int, void *, int, float, float);
 
 /* Sets up the small Yeedil enemy on its first frame, then handles its hits, damage and death each frame (USA v2.00). */

@@ -1,9 +1,8 @@
-#include "names.h"
+#include "common.h"
 /* func_L14_00423E50: own unit for -frac2-gcse-unsplit-edges. With the critical edge left whole,
  * gcse PRE leaves the group-index reload in the bnel delay slot (table-entry path only), as
  * retail has it; with L14_003F4F98.c's plain flags the same C is 160 bytes.
  */
-#include "common.h"
 #include "structs/moby.h"
 
 /* The entity bank: `sda` makes its load one macro instruction, which the assembler expands to

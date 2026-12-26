@@ -2,6 +2,8 @@
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawLayeredBeamQuadsVars {
@@ -18,16 +20,8 @@ typedef struct {
 } BeamVector __attribute__((aligned(16)));
 
 
-extern long long GetEffectTextureDescriptor(int);
 extern int func_001163B0(void);
-extern float math_random_float_range(float, float);
 extern void sprite_reset_large_record(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecCross(char *, char *, char *);
-extern void FastVecScale(char *, char *, float);
-extern void transform_vector(void *, void *, void *);
-extern void draw_world_quad(char *, char *, int);
 extern char g_camera_l09_position[];
 
 /* Draws three textured strips between the two stored endpoints, facing the camera. */

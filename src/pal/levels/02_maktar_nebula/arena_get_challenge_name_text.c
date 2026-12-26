@@ -1,14 +1,11 @@
-#include "names.h"
+#include "common.h"
 /* func_PAL_L02_00402940, the PAL copy of func_L02_003FE1B0: the same C, where 0x2F48 becomes 0xe6d;
    0x2F49 becomes 0xe6e; 0x2F4A becomes 0xe6f; 0x2F4B becomes 0xe70; 0x2F4C becomes 0xe71; 0x2F4D
    becomes 0xe72; 0x2F4E becomes 0xe73; 0x2F4F becomes 0xe74; 0x2F6E becomes 0xe93; 0x2F50 becomes
    0xe75; 0x2F51 becomes 0xe76; 0x3240 becomes 0x1409; 0x3241 becomes 0x140a; 0x3242 becomes
    0x140b. */
-#include "include_asm.h"
 
-typedef unsigned int u32;
 
-typedef int s32;
 
 extern int D_L02_002A5600[];
 

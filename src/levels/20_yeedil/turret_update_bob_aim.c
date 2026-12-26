@@ -1,18 +1,15 @@
-#include "names.h"
-/* Advances the phase and restores the complete saved position before the height update. */
 #include "common.h"
+#include "vector_math.h"
+#include "game/particles.h"
+/* Advances the phase and restores the complete saved position before the height update. */
 #include "structs/moby.h"
 #include "pvars/yeedil_turret.h"
 #include "structs/vector.h"
-
 
 extern float g_turret_bob_amplitude __attribute__((sda));
 extern float g_turret_bob_phase __attribute__((sda));
 extern float g_turret_bob_amount __attribute__((sda));
 
-extern float FastAddRotations(float, float);
-extern float FastSin(float);
-extern void part_queue_ground_shadow(char *, float);
 extern void turret_turn_toward_target(char *);
 
 /* Ends each turret frame: counts the frame, bobs the turret up and down, and turns its aim. */

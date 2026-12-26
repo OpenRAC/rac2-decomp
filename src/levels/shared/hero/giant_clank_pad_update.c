@@ -3,6 +3,10 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
 
 /* The spawn ranges of the dust puffs, read through $gp. */
 extern int g_dust_life_min __attribute__((sda));
@@ -27,27 +31,12 @@ extern int g_current_map_index __attribute__((section(".sdata")));
 /* Volatile: retail keeps its store out of the branch delay slot. */
 extern volatile int g_giant_clank_pad_busy __attribute__((section(".sdata")));
 extern int g_pad_held_flags __attribute__((nosda));
-extern SoundVoices g_sound_state;
 
 extern u8 g_game_flag_table[];
 extern char g_request_l09_queue[];
 
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern float FastCos(float);
-extern float FastSin(float);
-extern void add_vectors(void *, void *, void *);
-extern int math_random_int_range(int, int);
-extern int FastTweenColor(int, int, float);
 extern int func_001163B0(void);
 extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, int, float);
-extern void moby_set_state(void *, int, int);
-extern int PlayMobySound(int, int, void *);
-extern int TryClaimNotice(int, int, int);
-extern int req_push_queue(void *, int);
-extern s32 req_launch_queued(void *);
-extern void data_set_small_value_and_refresh(int, int);
-extern int game_is_either_mode_two(void);
 
 /* Throws one dust puff at a random point around the object, then runs its state: 0 arms it,
    1 keeps its sound slot and, while the player stands on it, shows a message on levels 9 and

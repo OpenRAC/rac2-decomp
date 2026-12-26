@@ -4,6 +4,10 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
 
 extern f32 func_2F9748(f32, f32);
 extern s32 func_32A4D0(u8 *, s32);
@@ -18,21 +22,11 @@ extern s32 g_current_map_index __attribute__((sda));
 extern u8 *g_moby_slot_table __attribute__((sda));
 extern u8 *D_L13_001B291C_2;
 extern int g_current_map_index __attribute__((sda));
-extern f32 vec_distance_xy(void *, void *);
-extern f32 fast_vec_dist(void *, void *);
-extern SoundVoices g_sound_state;
 extern u8 g_str_linked_door_msg_a[];
 extern u8 g_str_linked_door_msg_b[];
 extern u16 *g_door_list_table[];
 extern s32 g_level_l13_progress_stage __attribute__((sda));
-extern s32 IsPointInCuboid(u8 *, s32);
-extern s32 flag_set_first_pending(u8 *);
-extern s32 snd_start_in_slot(s32, s32, u8 *);
-extern s32 fast_dec_word_timer(u8 *);
-extern s32 IsPointInCuboid(u8 *, s32);
 extern u8 g_game_flag_table[];
-extern int PlayMobySound(s32, s32, u8 *);
-extern float math_step_value_toward_target(f32 *, f32 *, f32, f32, f32, f32);
 extern s32 func_2AF870(u8 *);
 extern u8 g_str_rising_platform_sound[];
 

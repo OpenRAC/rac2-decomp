@@ -1,16 +1,12 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/gameplay.h"
 
 
-extern void vec_random_direction(void *, float, float);
-extern void FastVecAdd(void *, void *, void *);
-extern float math_random_angle(void);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
-extern char *cam_moby_create(char *, int, int, int, void *, void *, void *, unsigned char, float, float);
 extern void glow_fade_update(char *);
-extern void set_moby_color(char *, unsigned long, unsigned long, unsigned long);
 
 /* Spawn count effects around origin, tinted by color (0xAABBGGRR). */
 void SpawnTintedEffects(char *owner, void *origin, int count, int mode,

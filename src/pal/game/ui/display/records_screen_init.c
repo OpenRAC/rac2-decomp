@@ -1,6 +1,7 @@
-#include "names.h"
-/* func_PAL_00350258, the PAL copy of func_0034E070: the same C, where rename func_00336B90 becomes func_PAL_003388E8; rename func_0034B2C8 becomes func_PAL_0034D490; rename func_00337C10 becomes func_PAL_00339968; pad 0x1590 becomes 5552. */
 #include "common.h"
+#include "game/particles.h"
+#include "game/ui.h"
+/* func_PAL_00350258, the PAL copy of func_0034E070: the same C, where rename func_00336B90 becomes func_PAL_003388E8; rename func_0034B2C8 becomes func_PAL_0034D490; rename func_00337C10 becomes func_PAL_00339968; pad 0x1590 becomes 5552. */
 #include "structs/ui_pal.h"
 
 extern UiState *g_ui __attribute__((sda));
@@ -8,17 +9,12 @@ extern char g_records_widget_data_a[];
 extern char g_records_widget_data_b[];
 
 extern void *image_table_find(int, int);
-extern void bar_init(void *, int, int, void *, void *);
 extern void bar_set_height(void *, int);
 extern void menu_set_word_40_pal(void *, int);
 extern void bar_set_value(void *, int);
-extern void bar_set_fill_colors(void *, int, int);
-extern void bar_set_other_colors(void *, int, int);
 extern void bar_set_back_color(void *, unsigned int);
 extern void bar_set_unk_38(void *, int);
 extern void hud_init_pal(void *, void *, void *);
-extern void icon_init(void *, void *, void *);
-extern int *widget_get_colors(void *);
 extern void *icon_get_frame(void *);
 extern void text_panel_init_pal(void *, void *);
 

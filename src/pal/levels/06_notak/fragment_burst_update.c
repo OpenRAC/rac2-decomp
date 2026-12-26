@@ -1,14 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "pvars/fragment_burst.h"
 #include "structs/moby.h"
-extern void moby_set_state(char *, int, int);
-extern void DeleteMoby(char *);
-extern void FastVecScale(char *, char *, float);
-extern void *moby_get_hit(char *, int, int);
 extern void part_spawn_debris_mask_pal(char *, int, void *, int, float, float, float, float);
-extern int PlayMobySound(int, int, char *);
 extern void part_spawn_scaled_bolts_pal(char *, int, float);
 
 /* Waits until hit, then bursts into fragments and removes itself. */
@@ -44,10 +41,6 @@ void fragment_burst_update_pal(Moby *moby)
 
 extern void SpawnExplosionEffects_pal(void *, void *, int, int, int, int, int, int, int, int, int, int,
                           float, float, float, float, float, float, float);
-extern void vec_random_direction(float *, float, float);
-extern float math_fabs(float);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
 extern char *cam_moby_create_pal(char *, int, int, int, char *, char *, float *, int, float, float);
 extern void flying_fragment_update_pal(unsigned char *);
 

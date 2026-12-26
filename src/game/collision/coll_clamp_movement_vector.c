@@ -1,13 +1,10 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_00274A88 in its own unit (flags in config/cflags.txt: -O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier). */
 
-
-extern float FastVecLength(void *);
-extern float FastSin(float);
-extern void vec_set_direction_with_complement(float *, float *, float);
-extern void multiply_quaternions(void *, void *, void *);
 
 /* Limits how far a movement vector can push, clamping its length to small angle-based limits. */
 void coll_clamp_movement_vector(void *unused, float *output, const VecQuad *input)

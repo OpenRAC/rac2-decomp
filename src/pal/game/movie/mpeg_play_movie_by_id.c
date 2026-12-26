@@ -1,11 +1,12 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+
 #include "structs/voice.h"
 extern unsigned int g_request_flag_table[];
 extern char g_str_movie_name[];
 extern char g_copy_setup_data[];
-extern SoundVoices g_sound_state;
 typedef struct { char pad[0x34]; int frame; char pad38[0x14]; int buffer; } Scene;
 extern Scene g_scene_playback_state;
 typedef struct { unsigned long long texture; unsigned short image, palette; short width,height; } Texture;
@@ -16,20 +17,9 @@ extern char *g_texture_data_base;
 typedef struct { char pad[0x6C]; int arena; } Runtime;
 extern Runtime g_loader_memory;
 extern unsigned char g_language;
-extern int cutscene_map_id_to_index(int);
 extern void snd_set_reverb_ex(int,int,int,int,int);
-extern void gfx_wait_for_dma_status_bits(unsigned long long);
-extern void SubmitBufferedDmaChain(void);
-extern void gfx_swap_packet_buffer(void);
-extern void FlushCache(int);
-extern void snd_clear_all_voices(void);
-extern void snd_wait_for_music_idle(void);
-extern void FadeToBlack(int);
-extern int snd_CheckLoadInProgress(int);
 extern int func_00126288(void *,short,short,short,short,short,short,short);
 extern int sceGsSyncVCallback(void *);
-extern void gfx_reset_packet_buffer(void);
-extern int gfx_wait_paths_idle(int,int);
 extern int sceGsSyncV(int);
 extern int load_read_disc_with_pause_pal(void *,int,int);
 extern int sceGsExecLoadImage(void *,void *);

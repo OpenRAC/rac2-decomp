@@ -1,15 +1,13 @@
 #include "common.h"
 #include "structs/ui.h"
+#include "game/text.h"
+#include "game/particles.h"
 
-extern void *pool_alloc_cell(void *);
 extern float *ui_use_cell(int, int);
-extern void sprite_init(void *, void *, void *);
 extern void label_init(void *, void *, void *);
 extern void label_set_alignment(void *, int);
 extern unsigned int *widget_get_colors(void *);
-extern void sprite_set_image(void *, void *, int);
 extern void label_set_text(void *, void *);
-extern char *GetLocalizedString(int);
 extern int mission_screen_place_parts(void *, int);
 extern char *g_mission_screen_resource_table;
 extern char g_mission_screen_widget_name_0[];

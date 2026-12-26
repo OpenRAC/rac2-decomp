@@ -1,21 +1,19 @@
+#include "common.h"
+#include "game/moby.h"
+#include "game/particles.h"
 /* KEPT: the qcopy options keep retail's 16-byte copy, and with -fno-gcse each loop gets the hero's address again
    (config/cflags.txt). */
-#include "common.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
-
-
-extern Moby *moby_spawn_scaled_effect(void *position, float scale);
 extern Particle *part_spawn_ripple(void *position, float *surface_z, int color, float size, float size_step);
-extern Particle *part_spawn_water_drop(void *position, void *velocity, int mode, int frames);
 
 /* Makes a splash where the hero is in the water: a moby when it asks for one, a number of rings on the surface and a
    number of drops. */
-void part_emit_hero_dust_and_debris(int ring_count, int drop_count, int with_moby)
+void part_emit_hero_splash(int ring_count, int drop_count, int with_moby)
 {
     Vec4 vector; /* the place of the moby and the rings, the velocity of the drops */
     Vec4 position;
@@ -24,7 +22,7 @@ void part_emit_hero_dust_and_debris(int ring_count, int drop_count, int with_mob
 
     if (with_moby) {
         /* KEPT: no pointer to the hero here: the object holds the address of the position. */
-        f32 *hero_position = (&g_hero.motion);
+        f32 *hero_position = (g_hero.motion.pos);
 
         vector.q = *(VecQuad *)hero_position;
         vector.f[2] = g_hero.water_surface_z;

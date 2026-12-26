@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/weapon_row.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 
 /* func_00288308: the two per-class flag tables are sda arrays, which -G0 addresses with
  * the la macro (lui/addiu together) as retail does; func_00287FF8 returns a value (it
@@ -31,7 +33,6 @@
  */
 
 
-
 typedef struct {
     int word00;
     unsigned char byte04;
@@ -46,9 +47,7 @@ typedef struct {
     unsigned char pad94[0x4C];
 } ClassRecord;
 
-extern WeaponRow g_weapon_table[];
 
-extern u8 g_item_slot_to_record[];
 
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 
@@ -58,9 +57,6 @@ extern int g_item_ammo_counts[];
 
 extern int g_help_unlock_word;
 
-extern int menu_seek_chain_entry(int, int);
-
-extern int flag_is_byte_set(void);
 
 extern int help_store_id_in_slot_list(int);
 

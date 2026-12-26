@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/aranos_prison_lift.h"
 #include "pvars/aranos_prison_swing.h"
@@ -17,6 +16,16 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/ui.h"
+#include "game/animation.h"
+#include "game/hero.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosPartSetupVars {
@@ -71,39 +80,15 @@ typedef struct AranosMobyGetVars {
 } AranosMobyGetVars;
 
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
-extern u8 g_item_slot_to_record[];
 extern unsigned char g_bouncing_weapon_index;
-extern void gravity_get_up_direction(void *, void *, int);
-extern void part_spawn_random_bubble(void *);
-extern void part_l00_spawn_impact_burst(void *, void *, void *);
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern int g_debris_l14_model_ptr __attribute__((sda));
 extern int g_ripple_l14_x __attribute__((sda)), g_ripple_l14_y __attribute__((sda));
 extern Collision g_projectile_l14_collision;
-extern WeaponRow g_item_l14_materials[];
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void shop_trigger_current_state_effect(void *, void *);
-extern void vec_add_object_direction_scaled(void *, void *, float);
-extern void part_emit_sparkle(void *);
-extern void vec_set_length_xy(void *, void *, float);
+extern WeaponRow g_weapon_l14_table[];
 extern int CollLine(void *, void *, int, void *, void *);
-extern int GetCollHitMaterial(void);
 extern void RippleDisturb(int, int, int, float, float, float, float);
-extern void vec_clear_128(void *);
-extern char *moby_spawn_scaled_effect(void *, float);
-extern float math_random_angle(void);
-extern float math_random_float_range(float, float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int math_random_int_range(int, int);
-extern int math_random_int_below(int);
-extern void *part_spawn_water_drop(void *, void *, int, int);
-extern void reflect_vector(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern int fast_dec_word_timer(char *);
-extern void table_clear_entry_flag(int);
-extern void part_spawn_big_explosion(void *, void *, void *);
+extern void effect_slot_free(int);
 
 extern void func_321F58();
 extern char *func_328768();
@@ -115,8 +100,6 @@ extern float func_3E22A8();
 extern void func_2F5C38();
 extern void func_2F5C68();
 extern void func_2F6498();
-extern void FastVecScale(void *dst, void *src, float scale);
-extern void FastVecAdd(void *dst, void *a, void *b);
 extern void func_31A618();
 extern void func_4209A0();
 extern int func_420C68();
@@ -144,9 +127,6 @@ typedef struct {
 
 extern MobList g_l14_mob_list;
 extern int g_current_map_index __attribute__((sda));
-extern void anim_start_startup_animations(void);
-extern void UpdateEquipmentPieces(void *);
-extern void math_store_angle_update_result(void *, void *, int, int, float);
 extern void moby_copy_group_word_to_members(void);
 extern void EmitScaledObjectParticles(int);
 
@@ -175,7 +155,7 @@ void level_process_mob_list(void) {
 /* func_L14_00328E70 is matched in its own unit, src/levels/14_aranos_prison/moby_copy_pos_rot.c (-frac2-qcopy). */
 
 /* Looks up a helper for the object and, if one exists, hands it the object position (moved by an offset) and the rotation. */
-void moby_pass_pos_rot_to_helper(char *moby, char *offset, char *extra) {
+void moby_record_ride(char *moby, char *offset, char *extra) {
     char buf[16];
     char *helper = func_328768(moby);
 
@@ -249,7 +229,7 @@ void debris_l14_update(Moby *moby) {
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
-        (&g_item_l14_materials[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
+        (&g_weapon_l14_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
@@ -289,14 +269,15 @@ void debris_l14_update(Moby *moby) {
                own copy of the response; jump optimization merges the two identical responses.
                This shape gives retail's reload of the hit moby and its register assignment. */
             Collision *collision = &g_projectile_l14_collision;
-            char *hit, *model;
+            Moby *model;
+            Moby *hit;
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
+                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
                     reread = &g_projectile_l14_collision;
                     model = reread->hit;
-                    if (*(int *)(model + 0x64) != g_debris_l14_model_ptr || *(short *)(model + 0xAA) == 0x336) {
+                    if (((int)model->update) != g_debris_l14_model_ptr || model->oclass == 0x336) {
                         moby->command = 1;
                         qcopy(moby->position, &reread->point);
                         reflect_vector(&frame.velocity, vars, &reread->normal);
@@ -319,7 +300,7 @@ void debris_l14_update(Moby *moby) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
     if (moby->command) {
-        table_clear_entry_flag(vars->unk_1C);
+        effect_slot_free(vars->unk_1C);
         part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
     }
 }
@@ -332,7 +313,7 @@ void projectile_l14_update(Moby *moby) {
     } frame;
     AranosProjectileVars *vars = moby->pvars;
     char *position = moby->position;
-    char *hit;
+    Moby *hit;
     Collision *collision;
 
     frame.velocity.q = 0;
@@ -349,7 +330,7 @@ void projectile_l14_update(Moby *moby) {
     if (vars->timer < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
-    frame.packet.damage = (&g_item_l14_materials[g_bouncing_weapon_index])->damage;
+    frame.packet.damage = (&g_weapon_l14_table[g_bouncing_weapon_index])->damage;
     qcopy(&frame.packet.push, vars);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
@@ -363,11 +344,11 @@ void projectile_l14_update(Moby *moby) {
         hit = collision->hit;
         if (hit) {
             Collision *reread;
-            char *model;
-            if ((hit != g_hero.moby && *(short *)(hit + 0xAA) != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
+            Moby *model;
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
                 reread = &g_projectile_l14_collision;
                 model = reread->hit;
-                if (*(int *)(model + 0x64) != g_debris_l14_model_ptr || *(short *)(model + 0xAA) == 0x336) {
+                if (((int)model->update) != g_debris_l14_model_ptr || model->oclass == 0x336) {
                     moby->command = 1;
                     {
                         void *source = &reread->point;
@@ -394,7 +375,7 @@ void projectile_l14_update(Moby *moby) {
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
     if (moby->command) {
-        table_clear_entry_flag(vars->unk_1C);
+        effect_slot_free(vars->unk_1C);
         if (vars->unk_14 < 20)
             part_spawn_big_explosion(moby, &frame.velocity, &frame.normal);
         else
@@ -411,17 +392,9 @@ int entity_is_flag_set(Moby *entity) {
 
 /* func_L14_003CB4D8 is defined in L14_003CB4D8-g8.c. */
 
-extern void matrix_from_basis_rows(void *dst, void *src);
-
-extern void FastVecSub(void *dst, void *a, void *b);
 
 extern void vec_transform_by_object_or_given(void *a, void *b, void *c, void *d);
 
-extern float math_fabs(float a);
-
-extern void matrix_mul_vec3(void *dst, void *a, void *mtx);
-
-extern void FastVecAdd(void *dst, void *a, void *b);
 
 extern void entity_apply_corrected_pos(char *e, void *v);
 
@@ -556,17 +529,7 @@ void moby_wake_children(Moby *moby) {
     }
 }
 
-extern SoundVoices g_sound_state;
-extern int flag_set_first_pending(char *self);
-extern int hero_is_current_selected_id(char *);
-extern int IsPointInCuboid(void *, int);
-extern int snd_is_voice_playing_for_owner(char *, int);
-extern int PlayMobySound(int, int, char *);
-extern void snd_stop_voice(int);
 extern int moby_is_hit_by_player_or_aim(char *);
-extern void moby_set_state(void *, int, int);
-extern float math_step_value_toward_target(void *, void *, float, float, float, float);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* A lift that travels between its start height (0x68) and its target (0x64): state 0 sets it
    up, state 1 waits for the hero (or a trigger) and starts it with its travel sound, states 2
@@ -653,14 +616,14 @@ void lift_l14_update(Moby *moby)
             }
         } else {
             int ridden = hero_is_current_selected_id(moby) != 0;
-            int away = IsPointInCuboid((Vec4 *)&g_hero.motion, state->cuboid_index) == 0;
+            int away = IsPointInCuboid((Vec4 *)g_hero.motion.pos, state->cuboid_index) == 0;
             if (ridden || away)
                 math_step_value_toward_target(&moby->position[2], &state->speed, state->lower_z, state->acceleration, state->acceleration, 0.10000001f);
         }
         break;
     }
     FastVecSub(&delta, moby->position, &pos);
-    mat_combine_and_store(&state->ride, &delta, &rot, moby->rot);
+    moby_ride_from_poses(&state->ride, &delta, &rot, moby->rot);
 }
 
 /* Tells whether the object is in state 2 or state 3, which means it is moving. */
@@ -684,17 +647,9 @@ void lift_set_moving_state(char *moby) {
 
 /* func_L14_003DF100 lives in the -g8 sibling file (its calls pass floats, so it needs real prototypes). */
 
-extern float math_fabs(float a);
-
-extern void matrix_from_basis_rows(void *dst, void *src);
-
-extern void FastVecSub(void *dst, void *a, void *b);
 
 extern void vec_transform_by_object_or_given(void *a, void *b, void *c, void *d);
 
-extern void matrix_mul_vec3(void *dst, void *a, void *mtx);
-
-extern void FastVecAdd(void *dst, void *a, void *b);
 
 extern void entity_apply_corrected_pos(char *e, void *v);
 
@@ -899,8 +854,6 @@ void group_steering_update(Moby *self) {
     }
 }
 
-extern int flag_set_first_pending(char *self);
-extern int FastDecTimer(char *p);
 extern void moby_update_keyframe_span_blend(char *self);
 extern void moby_store_pos_lookup_links(char *self);
 extern void AdvanceRingState(Moby *self);
@@ -946,14 +899,14 @@ void keyed_group_update(Moby *self)
             if (entity == 0)
                 break;
             if (entity->oclass == 0xB19 /* moby class 2841 */) {
-                unsigned char *member_vars = entity->pvars;
+                KeyedGroupVars *member_vars = entity->pvars;
 
-                *(unsigned short *)(member_vars + 0x40) = (unsigned short)vars->red_a;
-                *(unsigned short *)(member_vars + 0x42) = (unsigned short)vars->green_bits_42;
-                *(unsigned short *)(member_vars + 0x44) = (unsigned short)vars->blue_a;
-                *(unsigned short *)(member_vars + 0x46) = (unsigned short)vars->red_b;
-                *(unsigned short *)(member_vars + 0x48) = (unsigned short)vars->green_bits_48;
-                *(unsigned short *)(member_vars + 0x4A) = (unsigned short)vars->blue_b;
+                member_vars->red_a = (unsigned short)vars->red_a;
+                member_vars->green_bits_42 = (unsigned short)vars->green_bits_42;
+                member_vars->blue_a = (unsigned short)vars->blue_a;
+                member_vars->red_b = (unsigned short)vars->red_b;
+                member_vars->green_bits_48 = (unsigned short)vars->green_bits_48;
+                member_vars->blue_b = (unsigned short)vars->blue_b;
             }
         }
         moby_store_pos_lookup_links((char *)self);
@@ -1083,10 +1036,8 @@ void moby_set_child_fade_colors(Moby *moby) {
 }
 
 extern void gfx_set_clamped_view_distance(float);
-extern int flag_is_third_pending_set(char *);
 extern void gfx_add_draw_callback_third(void (*f)(char *), char *arg);
-extern float math_random_float_range(float, float);
-extern void moby_bind_small_data_words(char *);
+extern void moby_draw_fading_quads(char *);
 
 /* Scrolls two texture offsets that wrap at 8.0, and runs a draw call each frame while the effect is on. */
 void scrolling_l14_texture_update(Moby *moby) {
@@ -1110,7 +1061,7 @@ void scrolling_l14_texture_update(Moby *moby) {
         vars->has_started = 0;
     }
     if (vars->has_started != 0) {
-        gfx_add_draw_callback_third(moby_bind_small_data_words, self);
+        gfx_add_draw_callback_third(moby_draw_fading_quads, self);
     }
     vars->step_u = math_random_float_range(0.003f, 0.005f);
     vars->step_v = math_random_float_range(0.001f, 0.0025f);

@@ -8,6 +8,12 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/hero.h"
 
 
 typedef struct { float r, g, b; } Color;
@@ -32,7 +38,6 @@ extern int g_hero_locked_flag;
 extern Vec4 g_default_vector __attribute__((sda)) NOT_SDA;
 extern char *g_area_hit_targets[];
 extern unsigned char g_kilonoid_weapon_index NOT_SDA;
-extern WeaponRow g_weapon_l00_table[];
 extern Color g_bouncing_explosive_color;
 extern float g_bouncing_explosive_probe_radius __attribute__((sda));
 extern int g_bouncing_explosive_timer __attribute__((sda));
@@ -40,35 +45,15 @@ extern float g_bouncing_explosive_min_time __attribute__((sda));
 extern float g_bouncing_explosive_slowdown __attribute__((sda));
 extern float g_bouncing_explosive_bounce_damping __attribute__((sda));
 extern float g_bouncing_explosive_friction __attribute__((sda));
-extern int coll_test_point(Vec4 *, int, char *, float);
-extern int fast_dec_word_timer(int *);
 extern int FastDecTimer(short *);
-extern void FastVecAdd(Vec4 *, const Vec4 *, const Vec4 *);
-extern void FastVecSub(Vec4 *, const Vec4 *, const Vec4 *);
 extern void moby_forward_position_call(void *, void *, int);
-extern void FastVecScale(Vec4 *, const Vec4 *, float);
-extern float FastVecDot(const Vec4 *, const Vec4 *);
-extern void LerpVector4(Vec4 *, const Vec4 *, const Vec4 *, float);
-extern int math_random_int_below(int);
-extern float IntToFloat(int);
 extern char *SpawnSpinningSparkParticle(Vec4 *, float, float, float, int, const Vec4 *, float, int, int);
 extern int CollLine(Vec4 *, Vec4 *, int, char *, int);
-extern void vec_scale_to_length(Vec4 *, const Vec4 *, float);
-extern void reflect_vector(Vec4 *, const Vec4 *, const Vec4 *);
-extern int PlayMobySound(int, int, char *);
-extern void vec_set_length_xy(Vec4 *, const Vec4 *, float);
-extern float vec_length_xy(const Vec4 *);
-extern void vec_add_transformed_or_copy(Vec4 *, const Vec4 *, const Vec4 *);
-extern int FloatToInt(float);
-extern void vec_transform_or_copy(void *, void *);
-extern int snd_play_from_class_bank(int, int, char *, int);
 extern void SpawnExplosionEffects(void *, float, void *, float, void *, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
 extern void part_init_effect_record(char *, int, int, float);
 extern int coll_process_hit(Vec4 *, int, char *, HitInfo *, float);
-extern int weapon_start_health_drain(char *, int, int);
 extern void DeleteMoby(void *);
-extern float FastAddRotations(float, float);
 
 /* Per-frame update of a bouncing explosive. The status byte at +0x20 selects the phase: 0 and 1
    in flight (1 becomes 0 once it starts to fall), 2 sliding along the ground and changing color,

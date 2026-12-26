@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/falling_chunk.h"
 #include "pvars/thrown_burst.h"
@@ -6,18 +5,19 @@
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
-
-extern long long GetEffectTextureDescriptor(char *p);
+#include "game/render.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/moby.h"
 
 extern float fast_arc_tan(float x, float y);
 
 extern float vec_distance_xy(char *p, float *v);
 
-extern void euler_to_matrix(float *matrix, float *quat);
 
 extern void FastVecSub(float *off, float *v, char *p);
 
-extern void draw_world_quad(char *pkt, float *matrix, int mode);
 
 #define RAC2_T_VEC16_FC936841D
 
@@ -66,7 +66,6 @@ extern int math_random_int_range(int a, int b);
 
 extern int math_random_int_below(int a);
 
-extern void *part_spawn_water_drop(char *p, float *q, int a, int b);
 
 extern void Fc936841d_FUN_00282CF0(char *local, char *first, char *second);
 
@@ -76,13 +75,9 @@ extern NativeObjectSearchRecord32 g_health_l00_drain_slots[];
 
 extern unsigned char *g_hit_result[];
 
-extern MusicStreamState g_music_state;
 
 extern char g_str_hero_hit_by_object_debug[];
 
-extern int snd_resume_music_stream(void);
-
-extern void moby_set_byte_on_group(int, int);
 
 extern void STUB_printf(const char *, ...);
 
@@ -104,15 +99,11 @@ extern void vec_build_spherical_offset(void *, float, float, float);
 
 extern void FastVecAdd(void *, void *, void *);
 
-extern long long GetEffectTextureDescriptor(char *p);
 
 extern float fast_arc_tan(float x, float y);
 
 extern float vec_distance_xy(char *p, float *v);
 
-extern void euler_to_matrix(float *matrix, float *quat);
-
-extern void draw_world_quad(char *pkt, float *matrix, int mode);
 
 #ifndef RAC2_T_VEC16_FC936841D
 #endif
@@ -338,7 +329,6 @@ extern float FastAddRotations(float, float);
 extern float math_random_float_range(float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
-extern int fast_dec_word_timer(void *);
 
 /* Updates the owner's particles: their color fades, they spin and drift, and each is freed when its time is up. */
 void part_update_object_particles(Moby *owner) {

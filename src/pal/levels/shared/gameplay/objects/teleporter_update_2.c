@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/hero.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -20,19 +25,9 @@ extern void teleporter_update_orbiting_children(u8 *);
 extern void hud_show_message_for_state_pal(u8 *);
 extern void DrawAnimatedEffectQuads_pal(u8 *);
 extern void math_store_clamped_complement(u8 *);
-extern int PlayMobySound(int,int,char *);
-extern void hero_start_target_state(VecQuad *,int,float);
 extern int coll_sweep_from_object(void *,float,float *,int,float,float,int,int,int);
-extern int hero_get_target_state_kind(void);
 extern int hero_l00_set_move_state_pal(int,int);
-extern void gfx_add_draw_callback_first(DrawCallback,void *);
-extern void gfx_add_draw_callback_third(DrawCallback,void *);
-extern float ApproachValue(float *,float,float);
-extern void moby_set_state(u8 *,int,int);
 extern void hero_reset_position_and_direction_pal(void *,void *,int,int);
-extern int flag_set_first_pending(u8 *);
-extern float math_step_value_toward_target(float *,float *,float,float,float,float);
-extern void hero_start_loader_state(int);
 extern void load_scene_chunk_pal(int,int);
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_moby_group_flags[];
@@ -174,17 +169,17 @@ void teleporter_l02_update_pal(Moby *object)
         gfx_add_draw_callback_third((DrawCallback)math_store_clamped_complement,object);
         break;
     case 5: {
-        u8 *actor;
+        Moby *actor;
         if(flag_set_first_pending(object)) state->opacity=1;
         state->opacity-=0.02f;g_hero.hide_hero=1;
         if(state->opacity<=-0.2f) {
             actor=g_moby_l02_pool+state->primary*0x100;
-            actor[0x20]=6;object->state=1;state->timer=1.95f;
+            actor->state=6;object->state=1;state->timer=1.95f;
             state->orbitA=0;state->orbitB=0;state->rateA=0;state->rateB=0;
             if(state->variant>=0) load_scene_chunk_pal(state->handle,state->variant);
             else load_scene_chunk_pal(state->handle,0);
-            qcopy(&position,actor+0x10);position.f[2]+=0.2f;
-            hero_reset_position_and_direction_pal(&position,actor+0xF0,0x6F,1);
+            qcopy(&position,actor->position);position.f[2]+=0.2f;
+            hero_reset_position_and_direction_pal(&position,actor->rot,0x6F,1);
             teleporter_update_orbiting_children(object);
             moby_set_state(object,1,-1);
         }

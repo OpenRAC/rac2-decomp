@@ -1,12 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/render.h"
+#include "game/audio.h"
 /* func_00278EB0 (204 bytes, boot + 27 levels): fills the D_001B7F80 block. The 0x60000
  * reset of D_001B22B0 is written before the coordinate stores; its constant then dies at the
  * second coordinate's addition, which gives retail's order of the two additions. */
-extern void gfx_wait_for_dma_status_bits(unsigned long);
 extern int sceGsSyncV(int);
-extern void gfx_reset_packet_buffer(void);
-extern void snd_clear_all_voices(void);
 extern int g_loader_memory[8];
 typedef struct { int x, y, z, pad0C, f10, f14, f18; char pad1C[0x26 - 0x1C]; short f26; } CamState;
 extern CamState g_disc_player_seq_state;

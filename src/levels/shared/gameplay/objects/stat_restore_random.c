@@ -1,8 +1,8 @@
 #include "common.h"
 #include "pvars/space_ship.h"
 #include "structs/moby.h"
+#include "vector_math.h"
 
-extern int math_random_int_below(int);
 extern int g_space_ship_max_health;
 extern int *g_space_ship_pickup_slots;
 

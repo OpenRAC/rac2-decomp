@@ -1,11 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 extern u16 *g_moby_l12_group_lists[];
 extern u8 *g_moby_list_start MACRO_ADDR;
-extern f32 fast_arc_tan(f32, f32);
-extern f32 math_random_float_range(f32, f32);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern void func_002A0F48(void *);
 
@@ -22,19 +21,19 @@ s32 space_tourist_launch_pal(s32 group_id, void *start_pos, void *target_pos)
     if (!group_list) return 0;
     do {
         u16 entry = *group_list;
-        u8 *moby = g_moby_list_start + ((entry & 0x7FFF) << 8);
-        if (*(s16 *)(moby + 0xAA) == MOBY_CLASS_SPACE_TOURIST && moby[0x20] == 1) {
-            u8 *vars = *(u8 **)(moby + 0x68);
+        Moby *moby = g_moby_list_start + ((entry & 0x7FFF) << 8);
+        if (moby->oclass == MOBY_CLASS_SPACE_TOURIST && (moby->state) == 1) {
+            u8 *vars = moby->pvars;
             result = 1;
-            *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) & 0xFFBE) | 0x1000;
-            *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
-            qcopy(moby + 0x10, start_ptr);
+            moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+            moby->collision = *(s32 *)(*(u8 **)((char *)moby + 0x24) + 0x10);
+            qcopy(moby->position, start_ptr);
             qcopy(vars + 0x740, target_ptr);
-            *(f32 *)(moby + 0xF8) = fast_arc_tan(target_ptr[0] - *(f32 *)(moby + 0x10), target_ptr[1] - *(f32 *)(moby + 0x14));
-            *(s32 *)(moby + 0xF0) = 0;
-            *(s32 *)(moby + 0xF4) = 0;
+            moby->rot[2] = fast_arc_tan(target_ptr[0] - moby->position[0], target_ptr[1] - moby->position[1]);
+            *(s32 *)((char *)moby + 0xF0) = 0;
+            *(s32 *)((char *)moby + 0xF4) = 0;
             anim_start_blended_pal(moby, 2, 0, 2);
-            moby[0x20] = 2;
+            moby->state = 2;
             *(f32 *)(vars + 0x7AC) = math_random_float_range(5.5f, 6.5f) * 0.020000001f;
             *(s32 *)(vars + 0x794) = 0;
             *(s32 *)(vars + 0x798) = 0;

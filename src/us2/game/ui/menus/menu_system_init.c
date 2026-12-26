@@ -1,11 +1,10 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/gameplay.h"
 
 extern void *ui_return_self(void *);
 extern void image_table_relocate(void *);
 extern void pool_init_cells(void *, int, void *, int);
-extern int load_read_disc_with_pause(void *, void *, int);
-extern void *memset(void *, int, int);
 extern UiState *g_ui[] __attribute__((sda));
 typedef struct { char pad0[0x36C]; int offset; char pad370[0x1348]; char *data; int size; } InitData;
 extern InitData g_copy_setup_data;

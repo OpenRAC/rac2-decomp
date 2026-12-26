@@ -1,8 +1,7 @@
 #include "common.h"
 #include "structs/ui_us2.h"
-
-
-
+#include "game/ui.h"
+#include "game/particles.h"
 
 
 extern void Fd1c2476b_FUN_00336320(char *p);
@@ -44,10 +43,8 @@ extern void *F449e2f67_FUN_003361A8(char *p);
 extern char *F449e2f67_FUN_00336968(char *p);
 extern void *F449e2f67_FUN_003366D0(char *p);
 extern void *bar_construct(char *p);
-extern char *label_construct(char *p);
 extern void *icon_construct(char *p);
 
-extern void *sprite_construct(char *p);
 
 /* Constructs the parts of the large menu screen (USA v2.00 copy). */
 char *weapon_screen_construct_us2(UiWeaponScreen *menu)
@@ -68,9 +65,5 @@ char *weapon_screen_construct_us2(UiWeaponScreen *menu)
     sprite_construct(&menu->extra_sprites[2]);
     return menu;
 }
-
-
-
-
 
 

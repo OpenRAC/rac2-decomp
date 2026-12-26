@@ -1,16 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 typedef union {VecQuad q;float v[4];} Vector;
 typedef struct {Vector corners[4];u32 colors[4];Vector uv[2];u64 state[4];} SurfacePacket;
-extern void matrix_mul_vec3(void *,void *,void *);
 extern void mat_build_basis_from_vecs(void *,void *,void *);
 /* Retail translates the matrix along its first axis by the incoming f12 value. */
 extern void moby_add_scaled_vec_to_offset(char *,float);
 extern void gfx_build_transformed_rows(void *,void *,float,float,float);
-extern int math_random_int_range(int,int);
-extern float math_random_float_range(float,float);
 extern void part_l03_init_effect_record(unsigned char *,int,int,int);
 extern void VU1_addGSregister(u32,u64),draw_world_quad(void *,void *,int);
 /* Draws a small textured quad at the object, picking a random texture scroll each frame. */

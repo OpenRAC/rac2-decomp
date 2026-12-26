@@ -2,6 +2,15 @@
 #include "structs/moby.h"
 #include "pvars/damosel_group_trigger.h"
 #include "structs/hero.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/ui.h"
+#include "game/save.h"
+#include "game/render.h"
+#include "game/audio.h"
 
 extern u16 *g_condition_target_lists[];
 extern u8 *g_moby_l18_table[] __attribute__((sda));
@@ -21,39 +30,19 @@ extern u8 g_request_l18_queue[];
 extern u8 g_map_overlay_flag[] __attribute__((sda));
 extern u8 g_trigger_event_flags[] __attribute__((sda));
 
-extern int math_random_int_below(int);
 extern void owner_set_word(void *, void *);
 extern void protopet_reset_group_members(void *);
-extern void state_set_flag_one(void);
-extern void hero_reset_position_and_direction(void *, void *, int, int);
-extern int IsPointInCuboid(void *, int);
-extern int req_push_queue(void *, int);
-extern s32 req_launch_queued(void *);
-extern void game_set_slowdown_factor(void);
-extern int game_is_either_mode_two(void);
 extern void snd_start_mode_sound(int);
-extern void help_unlock_entry(int);
-extern int moby_handle_request_slot_state(int);
-extern void value_set_entry_by_index(int, int);
-extern void level_capture_checkpoint_state(void *, void *);
-extern int MemcardSave(int, int);
 extern int FastDecTimer(s16 *);
 extern int SelectGroupMembersAndTarget(void *, int);
 extern void protopet_wake_group_members(void *);
-extern void script_queue_keyed_request(int, int);
 extern void L18_DisableModeGroups(void *, int);
 extern void moby_set_color_effect(void *, int);
 extern void part_update_timed_sequence(void *);
 extern void part_start_timed_sequence(void *);
 extern void DrawSegmentedBeams(void *);
-extern void gfx_add_draw_callback_third(void *, void *);
 extern void protopet_clear_link_minus_one(void *);
 extern void protopet_clear_link_zero(void *);
-extern int flag_is_third_pending_set(void *);
-extern void moby_mark_table_entry_flagged(int);
-extern void hero_detach_from_object(int);
-extern void moby_set_flag_bit(void *, int);
-extern int snd_play_from_global_bank(int, int, void *);
 
 
 /* Returns the address of the flag for one of the four enemy groups, in the halfword array at
@@ -141,7 +130,7 @@ void UpdateDamoselGroupTriggerController(Moby *object)
             g_game_flag_table[0x9F] = 0;
             g_reset_sequence_stage = 1;
         }
-        if (IsPointInCuboid(&g_hero.motion, (state->cuboid_index_84)))
+        if (IsPointInCuboid(g_hero.motion.pos, (state->cuboid_index_84)))
             (state->mode) = 5;
     } else {
         if (g_frame_l18_counter[0] < 10 && g_reset_sequence_stage == 1) {
@@ -164,16 +153,16 @@ void UpdateDamoselGroupTriggerController(Moby *object)
                 if (!g_map_overlay_flag[0] && g_game_flag_table[0xA1]) {
                     help_unlock_entry(5);
                     moby_handle_request_slot_state(5);
-                    value_set_entry_by_index(0x129F, -1);
+                    msg_box_show_short_text_id(0x129F, -1);
                 }
-                level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+                level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
                 MemcardSave(0, -1);
             }
         }
         if (g_hero.state.current != HERO_STATE_STAND_STILL) {
             for (i = 0; i < 4; i++) {
                 if (!*StreamFlag(state, i)) {
-                    if (IsPointInCuboid(&g_hero.motion, *StateSlot(state, i, 0x30)))
+                    if (IsPointInCuboid(g_hero.motion.pos, *StateSlot(state, i, 0x30)))
                         *StreamFlag(state, i) = 1;
                 } else if (*StreamFlag(state, i) > 0) {
                     if (FastDecTimer((s16 *)&state->random_delay) &&
@@ -182,7 +171,7 @@ void UpdateDamoselGroupTriggerController(Moby *object)
                 }
             }
         }
-        if (IsPointInCuboid(&g_hero.motion, *StateSlot(state, (state->mode) + 1, 0x40))) {
+        if (IsPointInCuboid(g_hero.motion.pos, *StateSlot(state, (state->mode) + 1, 0x40))) {
             (state->mode)++;
             if ((state->mode) == 6) {
                 protopet_wake_group_members(object);
@@ -193,7 +182,7 @@ void UpdateDamoselGroupTriggerController(Moby *object)
                 L18_DisableModeGroups(object, (state->mode));
             }
         }
-        if ((state->mode) == 5 && IsPointInCuboid(&g_hero.motion, (state->cuboid_index_44))) {
+        if ((state->mode) == 5 && IsPointInCuboid(g_hero.motion.pos, (state->cuboid_index_44))) {
             protopet_wake_group_members(object);
             (state->mode) = 1;
             L18_DisableModeGroups(object, 1);
@@ -215,7 +204,7 @@ void UpdateDamoselGroupTriggerController(Moby *object)
             for (i = 0; i < 4; i++) {
                 if (*StateSlot(state, i, 0x90) != -1 &&
                     ((u32)i >= 8 || (((g_game_flag_table[0x94] >> i) ^ 1) & 1)) &&
-                    IsPointInCuboid(&g_hero.motion, *StateSlot(state, i, 0x90))) {
+                    IsPointInCuboid(g_hero.motion.pos, *StateSlot(state, i, 0x90))) {
                     *StateSlot(state, i, 0x90) = -1;
                     (state->chosen) = i;
                     part_start_timed_sequence(object);
@@ -332,7 +321,7 @@ void UpdateDamoselGroupTriggerController(Moby *object)
                     if (!g_trigger_event_flags[3]) {
                         g_trigger_event_flags[3] = 1;
                         snd_play_from_global_bank(1, 0, 0);
-                        value_set_entry_by_index(0x1233, -1);
+                        msg_box_show_short_text_id(0x1233, -1);
                         g_two_step_trigger_step[0] = 1;
                     }
                     moby_mark_table_entry_flagged((state->flag_to_mark));

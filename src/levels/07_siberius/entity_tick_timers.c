@@ -5,7 +5,11 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "include_asm.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/audio.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusMobyAttachVars {
@@ -27,7 +31,6 @@ typedef struct SiberiusMobyAttachVars {
 
 /* func_L07_003E56B8 is in L07_003E56B8-g8.c. */
 
-extern int FastDecTimer(char *);
 
 /* Clear the two resource slots and step the state counter while it has room. */
 /* Ticks two countdown timers and advances the object's frame counter. */
@@ -55,7 +58,7 @@ extern int g_entity_group_count[] __attribute__((sda));
 void entity_set_group_alert_a(Moby *moby)
 {
     unsigned short *member_list;
-    unsigned char *member;
+    Moby *member;
 
     if (moby->group == 0xFF)
         return;
@@ -65,7 +68,7 @@ void entity_set_group_alert_a(Moby *moby)
         member = g_moby_l07_array[0] + ((*member_list & 0x7FFF) << 8);
         if (member == 0)
             break;
-        *(int *)(*(char **)(member + 0x68) + 0x244) = 1;
+        *(int *)(member->pvars + 0x244) = 1;
         member_list++;
     }
 }
@@ -76,7 +79,7 @@ void entity_set_group_alert_a(Moby *moby)
 unsigned char *entity_find_last_idle_member(int group, int *count)
 {
     unsigned short *member_list;
-    unsigned char *member;
+    Moby *member;
     unsigned char *result;
 
     *count = 0;
@@ -90,9 +93,9 @@ unsigned char *entity_find_last_idle_member(int group, int *count)
         member = g_moby_l07_array[0] + ((*member_list & 0x7FFF) << 8);
         if (member == 0)
             break;
-        if (*(short *)(member + 0xAA) == 0xD1D /* moby class 3357 */ && member[0x20] != 0xFE && member[0x20] != 0xFD)
+        if (member->oclass == 0xD1D /* moby class 3357 */ && (member->state) != 0xFE && (member->state) != 0xFD)
             (*count)++;
-        if (member[0x20] == 8)
+        if ((member->state) == 8)
             result = member;
     }
     return result;
@@ -102,7 +105,6 @@ unsigned char *entity_find_last_idle_member(int group, int *count)
 
 /* func_L07_003E5FA8 is in L07_003E5FA8-g8.c. */
 
-extern int moby_transform_point_and_rotation_by_parent(char *, int, char *, char *, char *, char *);
 
 /* Run the shared pass on both halves of the object, then again on the
    secondary half with a stack buffer when the state byte reads nine. */
@@ -132,7 +134,7 @@ void entity_follow_platform(Moby *moby)
 void entity_set_group_alert_b(Moby *moby)
 {
     unsigned short *member_list;
-    unsigned char *member;
+    Moby *member;
 
     if (moby->group == 0xFF)
         return;
@@ -142,22 +144,13 @@ void entity_set_group_alert_b(Moby *moby)
         member = g_moby_l07_array[0] + ((*member_list & 0x7FFF) << 8);
         if (member == 0)
             break;
-        *(int *)(*(char **)(member + 0x68) + 0x2D0) = 1;
+        *(int *)(member->pvars + 0x2D0) = 1;
         member_list++;
     }
 }
 
 extern int CollLine(void *,void *,int,void *,int);
-extern char *moby_get_private_value_2(char *);
-extern void FastVecSub(void *,void *,void *);
 extern void vec_transform_by_object_or_given(void *,void *,void *,int);
-extern int moby_get_attachment_rotation_angles(void *,void *,void *,void *,void *,void *);
-extern int coll_apply_push_to_object(void *,void *,void *,void *,void *,void *);
-extern void euler_rotation_basis(void *,void *);
-extern void mat_align_to_dir(void *,void *,int);
-extern void mat_get_euler_angles(void *,void *);
-extern void FastVecScale(void *,void *,float);
-extern void matrix_mul_vec3(VecQuad *, VecQuad *, char *);
 typedef struct { char pad[24]; char *object; } Collision;
 extern Collision g_collision_l07_result;
 
@@ -180,7 +173,7 @@ void RideMobyBelow(Moby *moby)
         rayStart[2] += 2.0f;
         rayEnd[2] -= 3.0f;
         if (CollLine(rayStart, rayEnd, 0, moby, 0) && g_collision_l07_result.object != 0) {
-            if (*(int *)(moby_get_private_value_2(g_collision_l07_result.object) + 0x3C) & 2) {
+            if (*(int *)(moby_get_ride(g_collision_l07_result.object) + 0x3C) & 2) {
                 state->platform = g_collision_l07_result.object;
                 FastVecSub(localOffset, pos, ((char *)state->platform) + 0x10);
                 vec_transform_by_object_or_given(state->platform, localOffset, localOffset, 0);
@@ -213,20 +206,10 @@ void RideMobyBelow(Moby *moby)
 
 /* The 16-byte vector the object keeps. */
 
-extern void group_destroy_attached_parts(char *, char *);
-
-extern void SetDeathBits(char *, int, int);
-
-extern void matrix_mul_vec3(VecQuad *, VecQuad *, char *);
-
-extern void FastVecAdd(VecQuad *, VecQuad *, char *);
 
 extern char *SpawnExplosion(VecQuad *, int, int, int, int, int, int, int, float, float, int, int, int,
                           int);
 
-extern int PlayMobySound(int, int, char *);
-
-extern void vec_scale_to_length(VecQuad *, VecQuad *, float);
 
 extern void part_spawn_masked_debris(char *, int, VecQuad *, float, float, float, float, int);
 
@@ -256,9 +239,6 @@ void entity_spawn_death_effects(Moby *moby)
     part_spawn_masked_debris(moby, 1016, &impulse, 3.0f, 6.0f, 3.0f, 6.0f, 255);
 }
 
-extern void moby_set_state(int, int, int);
-
-extern int math_random_int_range(int, int);
 
 extern void *part_spawn_between_points_depth_push(char *, int, int, char *, int, int, int);
 
@@ -279,9 +259,8 @@ void entity_launch_member_a(Moby *moby, int from_pos, int to_pos, int owner, int
 
 /* func_L07_003EB2C0 is in L07_003EB2C0-g8.c. */
 
-extern int fast_dec_word_timer(char *);
 
-extern void value_set_and_smooth(char *, char *, int, int, float);
+extern void joint_turn_set_cheat_scale(char *, char *, int, int, float);
 
 extern int g_cutscene_l07_active_flag;
 
@@ -299,7 +278,7 @@ void entity_tick_timers_ride_platform(Moby *moby)
         moby->state_time = counter + 1;
     if (g_cutscene_l07_active_flag != 0)
         entity_ride_platform_snap_height(moby);
-    value_set_and_smooth(moby, &vars->joint5_turn, 5, 1, 2.5f);
+    joint_turn_set_cheat_scale(moby, &vars->joint5_turn, 5, 1, 2.5f);
 }
 
 /* Twin of func_L07_003E6F40. */
@@ -307,7 +286,7 @@ void entity_tick_timers_ride_platform(Moby *moby)
 void entity_set_group_alert_c(Moby *moby)
 {
     unsigned short *member_list;
-    unsigned char *member;
+    Moby *member;
 
     if (moby->group == 0xFF)
         return;
@@ -317,7 +296,7 @@ void entity_set_group_alert_c(Moby *moby)
         member = g_moby_l07_array[0] + ((*member_list & 0x7FFF) << 8);
         if (member == 0)
             break;
-        *(int *)(*(char **)(member + 0x68) + 0x2D0) = 1;
+        *(int *)(member->pvars + 0x2D0) = 1;
         member_list++;
     }
 }
@@ -359,11 +338,6 @@ void entity_launch_member_b(Moby *moby, int from_pos, int to_pos, int owner, int
 
 /* func_L07_003EE3B0 is in L07_003EE3B0-g8.c. */
 
-extern void moby_set_state(int, int, int);
-
-extern int IsPointInCuboid(int, int);
-
-extern void moby_set_group_enabled(int, int);
 
 /* Per-frame update for moby class 3388: when each of up to eight conditions is met, it
    triggers the linked object once. */
@@ -383,7 +357,7 @@ void timed_trigger_slots_update(Moby *moby)
         target_ids = vars + 8;
         for (i = 0; i < 8; i++) {
             if (target_ids[i] != -1) {
-                if (IsPointInCuboid((int)&g_hero.motion, *condition_ids) != 0) {
+                if (IsPointInCuboid((int)g_hero.motion.pos, *condition_ids) != 0) {
                     moby_set_group_enabled(target_ids[i], 1);
                     target_ids[i] = -1;
                 }

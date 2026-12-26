@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "vector_math.h"
+
 #include "pvars/todano_shuttle_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -27,21 +30,6 @@ extern s32 g_speed_gate_first_value SDATA(D_L12_001B1DF0);
 extern s32 g_speed_gate_second_value;
 extern void pushable_moby_update_pal(void *, void *, f32, f32, f32, s32);
 extern void moby_update_empty_alt(void *);
-extern s32 IsPointInCuboid(void *, s32);
-extern void moby_set_state(void *, s32, s32);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern f32 vec_distance_xy(void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern f32 FastVecDot(void *, void *);
-extern f32 math_fabs(f32);
-extern void math_approach_target_with_braking(void *, f32, f32, f32, f32);
-extern void vec_scale_to_length(void *, void *, f32);
-extern f32 fast_vec_dist(void *, void *);
-extern s32 fast_dec_word_timer(void *);
-extern f32 IntToFloat(s32);
-extern s32 PulseColor(s32, s32, f32);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Moves between the two node-relative endpoints and pauses before reversing. */
 void UpdateTodanoShuttlePlatform_pal(Moby *self)
@@ -155,5 +143,5 @@ void UpdateTodanoShuttlePlatform_pal(Moby *self)
         }
     }
     FastVecSub(delta, self->position, old_pos);
-    mat_combine_and_store(&vars->ride, delta, old_rot, self->rot);
+    moby_ride_from_poses(&vars->ride, delta, old_rot, self->rot);
 }

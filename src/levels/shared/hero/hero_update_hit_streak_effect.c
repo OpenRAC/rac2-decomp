@@ -1,5 +1,4 @@
-#include "names.h"
-typedef int s32;
+#include "common.h"
 
 extern s32 g_input_block_flag;
 extern s32 g_pad_press_window;

@@ -1,10 +1,10 @@
 #include "common.h"
 #include "pvars/rising_moby.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
 
-extern void moby_set_state(u8 *, s32, s32);
-extern s32 flag_is_third_pending_set(u8 *);
-extern f32 math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
 
 /* Updates a rising object (moby class 2401 or 3719). It grows in, plays an animation, then floats up to its top height and marks itself finished. */
 void rising_moby_update(Moby *object)

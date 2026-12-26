@@ -1,14 +1,14 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
 
 /* func_00307298 - 148 bytes, 1 place (the boot); the G8 twin of func_00304AD0.
  * The qcopy barrier reproduces retail's first-call argument setup. */
 
 
 extern float g_megaturret_speed __attribute__((sda));
-extern void FastVecAdd(void *a, void *b, void *c);
-extern void vec_add_object_direction_scaled(void *a, void *b, float c);
 extern int CollLine(void *a, void *b, int c, void *d, int e);
 
 /* Lets the Megaturret fall after it hits something. It moves along its speed and goes to the burst state when it lands. */

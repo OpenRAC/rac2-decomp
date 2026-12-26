@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/text.h"
 
 /* func_US2_003481E0, the USA v2.00 copy of func_00347468: the same C without the 0x2e8 and 0x330 label
  * elements, a smaller object (fields 0x60 lower, 0x38 for the selection indices), and func_US2_00280440
@@ -8,7 +9,6 @@ extern void widget_set_visible(void *, int);
 extern void widget_set_position(void *,float,float,float,float);
 extern void sprite_draw(void *),icon_draw(void *);
 extern void icon_set(void *,int,int);
-extern char *GetLocalizedString(int);
 extern void text_draw_shrunk_to_width_us2(int,int,unsigned long,int,int,int,float);
 typedef struct {int x,y;} MenuIntegerPair;
 extern MenuIntegerPair g_item_detail_icon_position[];

@@ -1,17 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
-
-extern float fast_arc_tan(float x, float y);
-extern void FastVecSub(void *dst, void *a, void *b);
-extern float math_random_float_range(float a, float b);
-extern int FloatToInt(float value);
 extern float g_camera_l00_position[];
-extern float math_random_float_range(float a, float b);
-extern float math_random_signed_float_range(float a, float b);
-extern int FloatToInt(float a);
-extern float FastAddRotations(float a, float b);
-extern void vec_build_spherical_offset(float *p, float a, float b, float c);
 extern void *part_spawn_cloud_pal(float *out, float *in, int a2, int a3, unsigned int a4, int a5,
                            float f1, float f2, float f3, float f4, float f5);
 

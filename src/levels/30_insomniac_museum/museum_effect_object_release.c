@@ -1,9 +1,16 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pvars/part_l16_spawn_explosion_burst.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/museum.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/particles.h"
 
 /* The private data of the object (Moby.pvars), as far as the code uses it. */
 typedef struct MuseumEffectVars {
@@ -35,7 +42,6 @@ typedef struct UpdateMuseumParticleTesterVars {
 } UpdateMuseumParticleTesterVars;
 
 extern int g_museum_tweak_menu_active __attribute__((sda));
-extern PadState g_pad_state;
 extern unsigned char g_tweak_item_types[];
 extern void *g_tweak_item_ptrs[];
 extern int g_tweak_item_ranges[][2];
@@ -62,12 +68,6 @@ extern char g_str_tweak_flag_label_a[];
 extern char g_str_tweak_flag_label_b[];
 extern char g_str_tweak_flag_label_c[];
 char *museum_explosion_spawn(void *, float, int, int, int, int, int, int, int, int, int, int);
-extern int math_random_int_range(int, int);
-extern void moby_set_state(void *, int, int);
-extern int IsPointInCuboid(void *, int);
-extern int ForceClaimNotice(int, int, int);
-extern int flag_set_first_pending(void *);
-extern unsigned char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
 extern unsigned char *g_particle_l30_texture_table[];
 extern char g_str_effect_pos_x[];
 extern char g_str_effect_pos_y[];
@@ -88,8 +88,6 @@ extern char g_str_effect_angle_a[];
 extern char g_str_effect_angle_b[];
 typedef struct { char pad[0x4c]; short minimum, maximum; } MuseumParticleBounds;
 
-extern void VU1_addGSregister(int, int);
-extern void gfx_draw_colored_rectangle(int, int, int, int, unsigned long);
 extern struct { char pad[0x150]; short x, y; } g_screen_adjust_offsets;
 extern void gfx_l05_draw_jittered_billboard_quad(void *, int, float, float, float, float, float, int);
 
@@ -176,7 +174,7 @@ void museum_tweak_menu_update(Moby *moby) {
 /* Updates the explosion tester: opens the tuning menu on a button press and spawns a test explosion every 45 frames. */
 void UpdateMuseumExplosionTester(Moby *moby) {
     char *vars = moby->pvars;
-    char *menu;
+    Moby *menu;
     long buttons;
     switch (moby->state) {
     case 0:
@@ -184,7 +182,7 @@ void UpdateMuseumExplosionTester(Moby *moby) {
         func_320FD0(moby, 1, -1);
         break;
     case 1:
-        if (*(int *)(vars + 0x3C) != -1 && func_326868(&g_hero.motion, *(int *)(vars + 0x3C))) {
+        if (*(int *)(vars + 0x3C) != -1 && func_326868(g_hero.motion.pos, *(int *)(vars + 0x3C))) {
             func_32B1B0(1, 0x27E6, 1);
             buttons = g_pad_pressed_flags;
             buttons &= 3;
@@ -210,7 +208,7 @@ void UpdateMuseumExplosionTester(Moby *moby) {
         }
         func_32B1B0(1, 0, 1);
         menu = *(char **)(vars + 0x2C);
-        if (!menu || *(short *)(menu + 0xAA) != 0x118A /* moby class 4490 */ || *(unsigned char *)(menu + 0x20) == 0xFE || *(unsigned char *)(menu + 0x20) == 0xFD) {
+        if (!menu || menu->oclass != 0x118A /* moby class 4490 */ || menu->state == 0xFE || menu->state == 0xFD) {
             func_320FD0(moby, 1, -1);
         }
         break;
@@ -242,13 +240,13 @@ extern void func_2F56B0(void *, void *);
 /* Creates a helper effect object linked to this one and stores it in this object's variables. */
 void museum_effect_object_spawn(Moby *moby) {
     MuseumEffectVars *vars = moby->pvars;
-    char *spawned;
+    Moby *spawned;
 
     spawned = func_316A50(0xB28 /* moby class 2856 */);
     if (spawned == 0) return;
     func_32BFF0(spawned, moby);
-    func_2F56B0(spawned + 0xC0, spawned + 0xF0);
-    *(u16 *)(spawned + 0x34) |= 0x100;
+    func_2F56B0(spawned->rot_rows, spawned->rot);
+    spawned->flags |= 0x100;
     vars->holder = spawned;
 }
 
@@ -257,7 +255,7 @@ void museum_effect_object_spawn(Moby *moby) {
 void UpdateMuseumParticleTester(Moby *moby) {
     UpdateMuseumParticleTesterVars *vars = moby->pvars;
     MuseumParticleBounds *bounds = (MuseumParticleBounds *)vars;
-    unsigned char *particle;
+    Particle *particle;
 
     switch ((unsigned char)(s8)moby->state) {
     case 0:
@@ -268,7 +266,7 @@ void UpdateMuseumParticleTester(Moby *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (vars->cuboid_index != -1 && IsPointInCuboid(&g_hero.motion, vars->cuboid_index)) {
+        if (vars->cuboid_index != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             ForceClaimNotice(1, 0x27E6, 1);
             if ((g_pad_pressed_flags & 3) == 3) moby_set_state(moby, 2, -1);
         }
@@ -314,8 +312,8 @@ void UpdateMuseumParticleTester(Moby *moby) {
                                  vars->unk_2C * 210000.0f, vars->unk_30 * 210000.0f,
                                  vars->end_alpha, vars->position_w);
         if (particle) {
-            particle[9] = 0xFF;
-            particle[2] = g_particle_l30_texture_table[vars->unk_40][vars->unk_44];
+            particle->draw_range = 0xFF;
+            particle->texture = g_particle_l30_texture_table[vars->unk_40][vars->unk_44];
         }
     }
 }

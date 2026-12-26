@@ -1,5 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
 
 /* This unit is built with -G8: these bodies reach a global through $gp. */
 

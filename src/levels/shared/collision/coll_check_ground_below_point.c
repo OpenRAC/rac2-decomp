@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 
 extern int CollLine(void *a, void *b, int mode, void *self, int flag);

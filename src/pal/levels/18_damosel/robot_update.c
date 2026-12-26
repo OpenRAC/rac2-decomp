@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/impact.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -51,7 +55,6 @@ extern void func_3F80A0(s32);
 extern void func_3F8A98(s32);
 extern void func_3F8C08(s32);
 extern s32 func_001163B0(void);
-extern s32 FloatToInt(float);
 extern u8 *g_orbiting_effect_type_table;
 
 /* Per-frame update of a small flying robot enemy: sets it up on the first frame, then runs its movement, attack and hit checks. (PAL version) */
@@ -74,12 +77,7 @@ void robot_l18_update_pal(Moby *moby)
 extern u16 g_two_step_trigger_flag;
 extern u8 g_map_overlay_flag[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
-extern int path_build_route_nodes(u8 *, int, u8 *, int);
 extern void protopet_reset_to_start_anim(u8 *);
-extern void moby_set_state(u8 *, int, int);
 
 /* Sets up the robot enemy: its speeds, turning and bounce values, a random spin direction and its starting behaviour. (PAL version) */
 void robot_init_pal(Moby *object) {
@@ -131,30 +129,26 @@ void robot_init_pal(Moby *object) {
 }
 
 
-extern char *moby_get_hit(char *, int, int);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
 extern void SetDeathBits_pal(char *, int, int);
-extern void DeleteMoby(char *);
-extern void FastVecAdd(void *, void *, void *);
 extern int coll_sweep_from_object(char *, void *, float, float, float, int, int, int, int);
-extern void gfx_add_draw_callback_third(void *, char *);
 extern char g_robot_draw_callback[];
 
 /* Handles hits on the robot enemy: damages or ignores the thing it touched, destroys it if it falls too low, and draws its shadow. (PAL version) */
 void robot_handle_hits_pal(Moby *moby)
 {
     DamoselRobotVars *vars = moby->pvars;
-    char *hit = moby_get_hit(moby, 0x10000, 1);
+    Impact *hit = moby_get_hit(moby, 0x10000, 1);
     int old_state;
     float position[4] __attribute__((aligned(16)));
     float temp[4] __attribute__((aligned(16)));
     float zero[4] __attribute__((aligned(16)));
-    if (hit && *(char **)(hit + 0x20)) {
-        int class_id = *(short *)(*(char **)(hit + 0x20) + 0xAA);
+    if (hit && hit->source) {
+        int class_id = *(short *)(*(char **)((char *)hit + 0x20) + 0xAA);
         if (class_id == MOBY_CLASS_PROTOPET) {
-            if (moby->in_view) *(float *)(hit + 0x2C) = 4.0f;
-            else *(float *)(hit + 0x2C) = 0;
-        } else if (class_id == MOBY_CLASS_EXTERMIBOT_LEGS || class_id == 0xF9E) *(float *)(hit + 0x2C) = 0;
+            if (moby->in_view) hit->damage = 4.0f;
+            else hit->damage = 0;
+        } else if (class_id == MOBY_CLASS_EXTERMIBOT_LEGS || class_id == 0xF9E) hit->damage = 0;
     }
     old_state = moby->prev_state;
     moby_apply_damage_to_object_pal(moby, (char *)vars + 0x60, 0);

@@ -1,5 +1,4 @@
-#include "names.h"
-
+#include "common.h"
 
 extern float g_cam_override_extra;
 

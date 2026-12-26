@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/animation.h"
 typedef struct {
  int count; char pad4[12]; float points[0][4];
 } Route1006;
@@ -14,24 +18,11 @@ typedef struct {
 } RouteState1006;
 
 
-
 extern int g_race_bike_mode __attribute__((sda));
 extern int g_current_lap;
 /* Route selection takes the object only; it reads its own state pointer. */
 extern void UpdateLinkedRouteSelection(void *);
 extern float UpdateNearestRoutePoint(void *,void *,void *,void *,int,int);
-extern float vec_distance_xy(void *,void *);
-extern float IntToFloat(int);
-extern float fast_arc_tan(float,float);
-extern float FastDiffRots(float,float);
-extern float math_random_float_range(float,float);
-extern int FloatToInt(float);
-extern float FastAddRotations(float,float);
-extern float FastCos(float);
-extern float FastSin(float);
-extern int FindNearestRoutePointIndex(void *,void *,int);
-extern void anim_sample_key_track(float,float,void *,void *,void *,void *);
-extern void add_vectors(void *,void *,void *);
 
 /* Advance the sampled route and update its bounded lateral offset. */
 void hoverbike_update_route_steering(Moby *bike,RouteState1006 *state) {

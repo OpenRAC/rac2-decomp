@@ -1,26 +1,18 @@
-#include "include_asm.h"
 #include "common.h"
 #include "structs/moby.h"
 #include "pvars/siberius_boss.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/audio.h"
 
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers. */
 
-extern void FastVecAdd(u8 *a, u8 *b, u8 *c);
-
-extern void FastVecSub(u8 *a, u8 *b, u8 *c);
-
-extern f32 FastVecLength(void *a);
-
-extern void vec_scale_to_length(void *dst, void *src, f32 scale);
 
 extern s32 CollLine(void *a, void *b, s32 c, void *d, s32 e);
 
 extern void moby_get_pos_rel_parent(u8 *a, void *b);
 
 extern u8 *beam_spawn(u8 *a0, u8 *a1, void *a2, void *a3, f32 a4);
-
-extern int PlayMobySound(s32 a, s32 b, u8 *c);
 
 
 extern VecQuad g_hit_position;

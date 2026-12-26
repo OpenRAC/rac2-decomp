@@ -1,8 +1,4 @@
-#include "include_asm.h"
-#include "names.h"
-
-
-
+#include "common.h"
 
 extern void *F449e2f67_FUN_003361A8(char *p);
 extern char *F449e2f67_FUN_00336968(char *p);

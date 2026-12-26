@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "game/math.h"
+#include "game/render.h"
 
 #ifndef RAC2_T_VEC_F6BF9CE42
 #define RAC2_T_VEC_F6BF9CE42
@@ -22,9 +23,6 @@ extern int g_screen_width;
 
 extern int g_screen_height;
 
-extern int math_ping_pong_blend_values(int a, int b, int c, int d, int e);
-
-extern void DrawFramebufferRect(int a, int b, int c, int d, int e, int f, int g);
 
 /* Draws the coloured frame around a menu panel at its current position. */
 void item_list_draw_fade(VEC **positionPtr)

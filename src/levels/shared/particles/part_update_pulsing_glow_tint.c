@@ -1,5 +1,5 @@
+#include "common.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "vector_math.h"
 
 typedef struct {

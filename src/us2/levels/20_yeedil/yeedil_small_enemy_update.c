@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/camera.h"
+#include "game/collision.h"
+#include "vector_math.h"
+
 #include "pvars/yeedil_small_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -23,23 +27,14 @@ extern int flag_set_second_pending(char *), math_random_int_below(int), moby_dis
 extern void SetDeathBits_us2(char *, int, int), part_queue_moby_for_glow(char *, int, void (*)(char *));
 extern void moby_enter_state_six(char *), moby_set_state(char *, int, int);
 extern int flag_set_first_pending(char *);
-extern void anim_start_blended(char *, int, int, int);
-extern float vec_distance_xy(void *, void *);
 extern int moby_turn_toward_target_and_step(char *, void *, float);
 extern int yeedil_small_enemy_can_attack(char *);
 extern float moby_get_anim_value(char *);
 extern int moby_l01_turn_toward_target(char *, void *);
-extern float fast_arc_tan(float, float);
 extern int moby_start_effect_from_entry(char *, float);
 extern int math_is_value_within_step_us2(char *, float);
 extern void matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *);
 extern int coll_sweep_from_object(void *, void *, int, int, float, float, float, int, int);
-extern void euler_rotation_basis(void *, void *);
-extern s32 cam_moby_update(char *);
-extern float vec_length_xy(void *);
-extern void vec_set_length_xy(void *, void *, float);
-extern f32 ApproachValue(void *, float, float);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern void moby_advance_frame_counter(char *);
 
 /* Runs the small Yeedil enemy each frame (moby class 4510). It circles the hero, chases, shoots when lined up, and falls over when it is hurt (USA v2.00). */
@@ -112,7 +107,7 @@ void yeedil_small_enemy_update_us2(Moby *moby) {
             vars->move.braking = accel;
             vars->move.max_speed = speed;
             vars->move.accel = accel;
-            moby_l01_turn_toward_target(moby, &g_hero.motion);
+            moby_l01_turn_toward_target(moby, g_hero.motion.pos);
         } else {
             moby_start_effect_from_entry(moby, fast_arc_tan(
                 g_hero.motion.pos[0] - moby->position[0],

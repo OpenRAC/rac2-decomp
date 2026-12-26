@@ -16,6 +16,12 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
 
 typedef Moby Actor;
 typedef struct {
@@ -60,47 +66,22 @@ extern Moby *g_moby_l02_pool;
 extern float g_brawler_target_position[4] __attribute__((sda));
 extern float g_brawler_home_position[4] __attribute__((sda));
 extern float g_zero_l02_vector[4] MACRO_ADDR;
-extern SoundVoices g_sound_state;
-extern float vec_distance_xy(void *, void *);
-extern float fast_vec_dist(void *, void *);
-extern float fast_arc_tan(float, float);
-extern float moby_get_anim_value(Moby *);
-extern int flag_set_first_pending(Moby *);
 extern void anim_start_blended_pal(Moby *, int, int, int);
-extern void moby_set_state(Moby *, int, int);
-extern float math_random_float_range(float, float);
 extern void arena_set_current_boss(Moby *, Moby *);
-extern float FastDiffRots(float, float);
 extern void moby_set_anim_type_three_pal(void *, int, int);
-extern int snd_play_from_global_bank(int, int, void *);
 extern void value_set_entry_by_index_pal(int, int);
 extern int FastDecTimer(short *);
-extern void vec_clear_128(VecQuad *);
 extern void walker_boss_update_damage_pal(Moby *);
-extern float coll_probe_ground_height_below(void *, int, float);
 extern float *arena_get_camera_point(Moby *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern int moby_aim_move_record_at_target(Moby *, void *, float, float);
 extern void boss_rebuild_joint_widgets(Moby *);
-extern int PlayMobySound(int, int, Moby *);
 extern void brawler_clear_damage_stage_latch(Moby *);
 extern void chainblade_advance_health_phase(Moby *);
-extern float vec_step_toward_target_limited(void *, void *, float);
 extern void moby_switch_to_state_seven(Moby *);
-extern int FloatToInt(float);
 extern int brawler_is_health_below_stage(Moby *);
-extern int snd_is_voice_playing_for_owner(Moby *, int);
-extern void snd_stop_voice(int);
 extern void boss_spawn_joint_sparks_pal(Moby *);
-extern float IntToFloat(int);
 extern char *part_spawn_flying_fragment_pal(Moby *, int, void *, void *, int, int, void *, void *, void *, float);
 extern void part_spawn_green_glitter_pal(Moby *, void *);
-extern void DeleteMoby(Moby *);
-extern int snd_play_from_class_bank(int, int, Moby *, int);
 extern void *SpawnExplosion_pal(void *, int, int, float, int, int, int, int, int, float, int, int, int, void *);
-extern void vec_random_direction(float *, float, float);
 extern void part_spawn_masked_debris_pal(Moby *, int, float *, float, float, float, float, unsigned char);
 extern void brawler_switch_off_actor(Moby *);
 extern void turret_update_linked_object(Moby *);

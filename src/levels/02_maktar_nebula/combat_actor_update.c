@@ -1,17 +1,17 @@
-#include "names.h"
+#include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/animation.h"
+#include "game/collision.h"
+#include "game/math.h"
 /* func_L02_003F0798: the combat actor update (animation, steering and attack states).
    Its own unit for -frac2-hazard-labels: two branches target the mtc1 hazard nop. */
-#include "common.h"
 #include "pvars/combat_actor.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern void moby_set_state(u8 *, int, int);
-extern int math_random_int_below(int);
-extern void anim_start_blended(char *, int, int, int);
-extern float fast_arc_tan(float, float);
-extern s32 flag_set_first_pending(u8 *);
 extern void swaying_actor_update(char *);
 extern void actor_update_hit_timer(char *);
 extern void actor_record_position_history(char *);
@@ -21,23 +21,11 @@ extern void actor_save_state_and_switch(char *);
 extern int moby_turn_toward_nearby_enemy(char *);
 extern char *arena_get_camera_point(char *);
 extern s32 arena_get_state_word(char *);
-extern void moby_set_anim_type_three(char *, int, int);
-extern int coll_point_inside_record_volume(void *, int);
 extern int cam_hook_return_minus_one(char *);
-extern int moby_l01_turn_toward_target(char *, char *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void widget_submit_effects(char *);
-extern float vec_distance_xy(void *, void *);
-extern float FastDiffRots(float, float);
-extern int flag_set_second_pending(u8 *);
-extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-extern int moby_step_at_own_position_factor(u8 *, float);
-extern int moby_turn_toward_target_and_step(char *, float *, float);
-extern int moby_step_controller(void *, void *, float);
-extern float moby_get_anim_value(char *);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 
-extern int moby_dispatch_action_by_kind(void *, void *);
 
 /* Update the combat actor's animation, steering and attack-state transitions. */
 void combat_actor_update(Moby *object) {

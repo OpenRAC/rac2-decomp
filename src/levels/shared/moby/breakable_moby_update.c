@@ -1,8 +1,10 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-extern void moby_set_state(u8 *, int, int);
-extern void moby_set_flag_bit(u8 *, int);
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/audio.h"
 extern u8 *g_moby_record_end[3] __attribute__((sda));
 extern unsigned short g_breakable_value_a __attribute__((sda));
 extern unsigned short g_breakable_value_b __attribute__((sda));
@@ -16,14 +18,8 @@ extern float g_breakable_debris_param_c __attribute__((sda));
 extern float g_breakable_debris_param_d __attribute__((sda));
 extern u8 g_effect_descriptor_default[16] __attribute__((sda));
 extern void DrawGadgebotSpawnContainer(void);
-extern void gfx_add_draw_callback_first(void *, void *);
-extern float FastSin(float);
-extern int FastTweenColor(int, int, float);
-extern void *moby_get_hit(void *, int, int);
-extern void FastVecAdd(void *, void *, void *);
 extern void SpawnTintedEffects(void *, void *, float, float, float, float, int, int, void *, int, int);
 extern void part_spawn_masked_debris(void *, int, void *, int, float, float, float, float);
-extern int PlayMobySound(int, int, void *);
 /* Updates a breakable object (moby class 2418). It waits to be hit, then bursts into effects and sound and switches to its broken state. */
 void breakable_moby_update(Moby *moby) {
     float burst_pos[4] __attribute__((aligned(16)));

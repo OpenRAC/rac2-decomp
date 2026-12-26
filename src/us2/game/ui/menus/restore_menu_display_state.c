@@ -1,8 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
-#include "structs/vector.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/render.h"
 
+#include "structs/vector.h"
 
 /* func_US2_002CB720, the USA v2.00 copy of func_002CA790: the same C, with a
    0x30-byte copy, two more calls and a skip on field_1F4. */
@@ -31,20 +32,7 @@ extern char g_menu_system[];
 extern char g_camera_eye_state[];
 extern float g_fov_tangent[];
 
-extern void gfx_select_packet_buffer_setup(void);
-extern void mem_copy_aligned(void *, void *, int);
-extern void UpdateViewContext(void);
-extern void gfx_build_view_matrices(void);
-extern void select_moby_context(int);
-extern void gfx_apply_display_config(void);
-extern void FadeToBlack(int);
-extern void snd_ContinueAllSoundsInGroup(int);
 extern int flag_is_word_set(void);
-extern void music_Unpause(void);
-extern int snd_Pump(void);
-extern s32 UpdateSoundVoices(void);
-extern s16 snd_pump_music_and_disc_read(int);
-extern void pad_clear_port_state(void);
 
 /* Leaves the pause screen: restores the saved camera and display values and lets the game run normally again (USA v2.00). */
 void RestoreMenuDisplayState_us2(void)
@@ -63,7 +51,7 @@ void RestoreMenuDisplayState_us2(void)
     UpdateViewContext();
     gfx_build_view_matrices();
     select_moby_context(0);
-    gfx_apply_display_config();
+    gfx_update_fog();
     mode = pause_state->field_01C;
     pause_state->field_11C = 0;
     pause_state->field_114 = 0;

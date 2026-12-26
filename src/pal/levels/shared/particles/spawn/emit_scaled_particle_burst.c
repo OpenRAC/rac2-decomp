@@ -1,6 +1,5 @@
-#include "include_asm.h"
-
 #include "common.h"
+
 #include "pvars/part_l16_spawn_explosion_burst.h"
 #include "structs/moby.h"
 

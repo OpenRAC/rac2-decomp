@@ -1,29 +1,17 @@
-#include "names.h"
-/* func_PAL_L04_00364B90, the PAL copy of func_L04_00362768: the same C, where scale a2. */
 #include "common.h"
+#include "vector_math.h"
+/* func_PAL_L04_00364B90, the PAL copy of func_L04_00362768: the same C, where scale a2. */
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
-extern void FastVecCross(void *, void *, void *);
 
-extern void FastVecScale(void *, void *, float);
 extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
-extern void transform_vector(void *, void *, void *);
 extern unsigned char g_contact_hit_flag MACRO_ADDR;
 extern unsigned char g_bolt_multiplier MACRO_ADDR;
-extern void FastVecSub(f32 *,f32 *,f32 *);
-extern float math_random_float_range(float, float);
-extern int math_random_int_below(int);
 extern u32 FastDecTimer(u8 *);
 extern void part_kill(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 
-extern void vec_scale_to_length(float *, float *, float);
-extern float FastVecDot(void *, void *);
 extern int CollLine(void *, void *, int, void *, void *);
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
@@ -83,10 +71,6 @@ typedef struct {
    and a colour, then a sixteen-byte block and the fields that follow it */
 /* the block at +0x30: a sixteen-byte vector and the float inside its last word */
 extern void *part_alloc(s32 kind);
-extern s32 FloatToInt(f32 value);
-extern s32 math_random_int_below(s32 limit);
-extern void vec_scale_to_length(f32 *dst, f32 *a, f32 len);
-extern void FastVecSub(f32 *dst, f32 *a, f32 *b);
 
 /* the level's pointer to the byte the record carries in its second flag byte */
 extern u32 g_part_tex_sparkle;
@@ -116,11 +100,7 @@ extern MobListStruct g_level_update_mob_list;
 
 /* func_L04_00344568 is in L04_002CC748-axis.c. */
 
-extern f32 FastVecDot(void *a, void *b);
-extern void FastVecCross(void *dst, void *a, void *b);
-extern void transform_vector(void *a, void *b, void *c);
 
-extern PadState g_pad_state;
 
 /* Returns the float steps entries back from the head of a 30-entry history ring (steps capped
    at the ring's count); RAC1's read_pad_float_history. */
@@ -154,9 +134,6 @@ typedef struct {
    D_L04_001B9680 when JOINT is not -1. */
 L04Effect1A *SpawnJointFollowParticle(void *target, s32 color, u32 duration, u32 joint, f32 value);
 
-extern s32 FloatToInt(f32);
-extern f32 math_random_float_range(f32, f32);
-extern s32 math_random_int_below(s32);
 /* func_L04_0035F3E0 is defined in L04_0035F3E0-qcopy.c. */
 
 /* Spawns a sparkle particle (record kind 0x5E) with a random start phase (PAL: frame count scaled to 50 Hz). */
@@ -186,9 +163,6 @@ void *part_spawn_sparkle_pal(void *position, void *target, u32 duration, f32 siz
 }
 
 extern void part_kill(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float IntToFloat(int);
 /* Same body as func_002C7620, with this function's own callees. */
 /* func_L04_00363690 is defined in L04_00363690-qcopy.c. */
 
@@ -233,10 +207,9 @@ typedef struct {
     u32 count;
 } Tbl;
 extern Tbl g_water_splash_table;
-extern void FastVecScale(void *, void *, float);
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern Collision g_probe_hit;
-extern WeaponRow g_item_l04_record_table[];
+extern WeaponRow g_weapon_l04_table[];
 extern int CollLine(void *, void *, int, void *, void *);
 /* func_L04_003C3BA0 is matched in L04-particle-emitter-g8.c. */
 
@@ -259,8 +232,6 @@ extern u16 g_particle_delay_timers[];
 #endif
 extern s32 g_particle_life_step MACRO_ADDR;
 extern u16 g_particle_life_reload MACRO_ADDR;
-extern f32 math_random_signed_float_range(f32 a0, f32 a1);
-extern f32 math_random_float_range(f32 a0, f32 a1);
 
 /* A sixteen-byte record per spawn slot (L04SpawnRecord, above). */
 
@@ -276,7 +247,5 @@ extern u16 g_particle_delay_timers[];
 extern s32 g_particle_life_step;
 extern u16 g_particle_life_reload;
 
-extern f32 math_random_signed_float_range(f32 a0, f32 a1);
-extern f32 math_random_float_range(f32 a0, f32 a1);
 
 /* adds VALUE to the running total and returns the total as it was before */

@@ -2,6 +2,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
 
 typedef struct {
     Vec4 point[4];
@@ -20,14 +24,6 @@ extern float g_teleporter_effect_uv_u[][2] SDATA(ref_L02_00410F68_7);
 extern float g_teleporter_effect_z_offset __attribute__((sda));
 extern float g_teleporter_effect_strip_half_width __attribute__((sda));
 extern float g_teleporter_effect_uv_v[][2] MACRO_ADDR;
-extern void copy_matrix_rotation(void *,void *);
-extern u64 GetEffectTextureDescriptor(int);
-extern void FastVecSub(void *,void *,void *);
-extern void vec_clamp_length(void *,float);
-extern unsigned int FastTweenColor(unsigned int,unsigned int,float);
-extern void vec_store_helper(void *);
-extern void euler_rotation_basis(void *,void *);
-extern void gfx_transform_and_draw_entries(void *,int,void *,int,void *);
 
 /* GS ALPHA register. */
 static __inline__ u64 GsField(int value,int shift)

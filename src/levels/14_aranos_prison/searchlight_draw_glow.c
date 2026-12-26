@@ -1,9 +1,18 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "pvars/lift_scene.h"
 #include "pvars/aranos_prison_pulsing_tint.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/hero.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosGfxDraw2Vars {
@@ -20,7 +29,6 @@ extern int g_searchlight_glow_color_a __attribute__((sda));
 extern int g_searchlight_glow_color_b;
 extern int g_vram_zbuffer_address;
 
-extern int FastTweenColor(int a, int b, float c);
 extern void func_385CB8(unsigned int reg, unsigned long value);
 extern void func_3030C0(int, int, int, int, int, int);
 
@@ -41,11 +49,6 @@ void searchlight_draw_glow(Moby *self)
 extern float g_searchlight_effect_x __attribute__((sda));
 extern float g_searchlight_effect_y __attribute__((sda));
 
-extern void *cam_alloc_override_slot(int size);
-
-extern void cam_end_override(void *block);
-
-extern int IsPointInCuboid(void *, int);
 
 typedef struct {
     float x;
@@ -61,7 +64,7 @@ void part_update_slot_triggered_record(Moby *self)
     int i;
 
     for (i = 0; i < 4; i++, cuboid_id++) {
-        if (*cuboid_id != -1 && IsPointInCuboid(&g_hero.motion, *cuboid_id) != 0) {
+        if (*cuboid_id != -1 && IsPointInCuboid(g_hero.motion.pos, *cuboid_id) != 0) {
             if (vars->searchlight == 0) {
                 vars->searchlight = cam_alloc_override_slot(5);
             }
@@ -100,7 +103,6 @@ typedef struct PrisonLightState {
     int sound;           /* 0x8 */
 } PrisonLightState;
 
-extern SoundVoices g_sound_state;
 extern char g_searchlight_handler_data_a[], g_searchlight_handler_data_b[];
 extern int g_frame_tick_counter;
 extern int g_searchlight_period SDATA(D_L14_001B17C0);
@@ -109,17 +111,7 @@ extern float g_searchlight_level_offset SDATA(D_L14_001B17C8);
 extern float g_searchlight_approach_rate SDATA(D_L14_001B17D0);
 extern float g_searchlight_decay_rate MACRO_ADDR;
 
-extern void moby_set_state(void *self, int state, int mode);
-extern void *moby_get_hit(void *a0, int a1, int a2);
-extern int flag_is_third_pending_set(void *);
-extern int PlayMobySound(int a, int b, void *self);
-extern void snd_stop_voice(int);
-extern float IntToFloat(int);
-extern float FastSin(float);
-extern float ApproachValue(float *, float, float);
-extern void DeleteMoby(void *a0);
 extern void level_l00_call_module_handler_with_arg_9(int, int);
-extern void gfx_add_draw_callback_first(void *, void *);
 extern void part_spawn_spark_side(void *);
 
 /* A prison searchlight: waits for the alarm, sweeps while it lasts, then fades out. */
@@ -187,9 +179,7 @@ void searchlight_update(PrisonLight *object)
 }
 
 extern float g_protopet_distance_threshold __attribute__((sda));
-extern int moby_apply_damage_to_object(char *a0, char *a1, int a2);
 extern void part_spawn_explosion_with_sparks(char *a0, char *a1, float f12, float f13, int a2);
-extern void SetDeathBits(char *a0, int a1, int a2);
 
 /* Resets the moby's scale when its model says so, then lets it fall or die. */
 /* Updates a falling object that dies when it runs out of health or drops too low, and fixes the size of its Protopet child. */
@@ -198,17 +188,17 @@ void protopet_holder_update(char *moby)
     Moby *self = moby;
     char *vars;
     char *child_model;
-    char *child;
+    Impact *child;
 
     vars = self->pvars;
     child = (char *)moby_get_hit(moby, 0x10000, 1);
     if (child != 0) {
-        child_model = *(char **)(child + 0x20);
+        child_model = child->source;
         if (child_model != 0 && *(short *)(child_model + 0xAA) == MOBY_CLASS_PROTOPET) {
             if (self->in_view == 0)
-                *(float *)(child + 0x2C) = 0.0f;
+                child->damage = 0.0f;
             else
-                *(float *)(child + 0x2C) = 1.0f;
+                child->damage = 1.0f;
         }
     }
     moby_apply_damage_to_object(self, vars + 0x60, 0);
@@ -252,12 +242,6 @@ void gfx_draw_ribbon_pair(Moby *object) {
 
 extern int g_moby_l14_pool __attribute__((sda));
 
-extern int hero_is_current_selected_id(char *self);
-extern void moby_set_flag_bit(int table, int mode);
-extern int flag_set_first_pending(char *self);
-extern float FastAddRotations(float a, float b);
-extern float FastSin(float a);
-extern int FastTweenColor(int a, int b, float c);
 
 /* Pulses the moby's tint, gray while idle and amber once triggered. When the hero is on it in
    state 0 (probably standing on it), it sets a flag on the linked moby, if any, and switches to
@@ -347,7 +331,6 @@ typedef struct {
 
 extern void group_marker_draw(Moby *);
 extern L14ColorPair g_group_marker_colors[];
-extern void moby_transform_joint_point(void *moby, int joint, void *out);
 
 /* Advances the owner's pulse (the angle, then the blend it gives), tints the owner with the
    first colour pair and, when its stamp is not the current one, refreshes every live class-0x112B
@@ -398,9 +381,6 @@ void group_marker_update_pulse(Moby *self)
    symbol, which is how retail loads the two colours. */
 extern int g_group_marker_scale_vec __attribute__((sda));
 extern int g_group_marker_tween_colors[2];
-extern void FastVecScale(void *out, void *in, float scale);
-extern void transform_vector(void *a, void *b, void *c);
-extern void gfx_l00_draw_billboard_quad(void *buf, int color, float f12, float f13);
 
 /* For every live class-0x112B entity in the owner's group, builds the marker's vector from the
    entity's size and stored position and hands it to func_L00_00325AE8 with the second colour

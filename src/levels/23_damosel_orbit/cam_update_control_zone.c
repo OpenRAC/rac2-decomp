@@ -3,6 +3,11 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/pad.h"
+#include "game/camera.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/moby.h"
 
 /* func_L23_004402D8 is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line labels make the assembler pad its two divisions with two nops each, as retail
@@ -46,7 +51,6 @@ typedef struct MobyView {
 } MobyView;
 
 
-
 typedef struct CamSub {
     u8 pad000[0x250];
     s32 f250; /* 0x250 */
@@ -67,8 +71,6 @@ extern s32 g_hero_special_mode;
 extern s32 g_current_map_index;
 
 
-
-extern PadState g_pad_state;
 
 extern CameraSystem g_hero_l23_state_block;
 
@@ -102,45 +104,9 @@ extern f32 g_control_zone_angle_deg __attribute__((sda));
 
 extern f32 g_control_zone_gravity_dist __attribute__((sda));
 
-extern f32 fast_vec_dist(void *, void *);
-
-extern f32 gravity_get_center_distance(void *);
-
-extern s32 cam_release_request_slot(void *);
-
-extern s32 cam_claim_request_slot(void *);
-
-extern s32 IsPointInCuboid(void *, s32);
-
-extern f32 math_fabs(f32);
-
-extern void follow_camera_no_pull_back(void);
-
-extern void set_follow_camera_orbit_clamp_mode(s32);
-
-extern void follow_camera_start_slide(void);
-
-extern void follow_camera_set_lateral_spring(f32, f32);
-
-extern s32 fast_dec_word_timer(void *);
-
-extern void follow_camera_turn_to_direction_at(void *, f32, f32);
 
 extern f32 hero_find_collision_time(f32, f32, f32);
 
-extern s32 FloatToInt(f32);
-
-extern void follow_camera_set_up_spring(f32, f32);
-
-extern void moby_push_axis_to_linked_node(f32, f32);
-
-extern void follow_camera_set_look_height(s32, f32, f32);
-
-extern void follow_camera_set_distance(s32, f32, f32);
-
-extern void follow_camera_set_height(f32, f32);
-
-extern void follow_camera_set_auto_pitch(f32);
 
 /* Controls the camera while the player is in this zone: it blends the camera distance and angles
    by how far the player has moved, and hands the camera back when the player leaves. */
@@ -181,7 +147,7 @@ void cam_update_control_zone(MobyView *moby)
         if (vars->cuboids[i] < 0) {
             break;
         }
-        if (IsPointInCuboid(&g_hero.motion, vars->cuboids[i]) != 0) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboids[i]) != 0) {
             follow_camera_set_up_spring(0.04f, 0.2f);
             follow_camera_set_distance(0, vars->near_distance, 0.003f);
             follow_camera_set_height(vars->near_height, 0.003f);

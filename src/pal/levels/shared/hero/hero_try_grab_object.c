@@ -1,6 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/hero.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/camera.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
@@ -8,19 +12,10 @@ extern char g_grab_slot_table[];
 extern int g_game_l00_mode __attribute__((sda));
 extern unsigned char g_contact_hit_flag __attribute__((sda));
 extern unsigned char g_bolt_multiplier __attribute__((sda));
-extern float fade_get_value(void);
 extern float fade_reduce_value_pal(float);
-extern void hero_clear_tracked_slots(void);
-extern void FastVecSub(void *, void *, void *);
 extern void hero_build_relative_point(void *, int, float, float, float);
 extern void ref_L00_002B2CC8_0(int, int);
-extern void *moby_get_hit(void *, int, int);
-extern int FloatToInt(float);
 extern void AdjustPlayerHealth_pal(int);
-extern int hero_play_sound(int, int);
-extern void hero_flatten_push_vector(void *, int, float, float);
-extern void cam_scale_view_space_height(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 #define SI(o) (*(int *)(slot + (o)))
 #define SF(o) (*(float *)(slot + (o)))
 

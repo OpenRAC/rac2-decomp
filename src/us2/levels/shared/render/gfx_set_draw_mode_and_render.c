@@ -1,6 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-extern void RenderFrame(void);
+#include "common.h"
+#include "game/render.h"
 extern unsigned int g_screen_overlay_color;
 
 void gfx_set_draw_mode_and_render_us2(void) {
@@ -8,8 +7,6 @@ void gfx_set_draw_mode_and_render_us2(void) {
  RenderFrame();
 }
 
-extern void gfx_append_draw_list_buffer_tag(int);
-extern void gfx_set_clear_color_packet(int, int, int, int);
 
 void gfx_clear_screen_and_render_us2(void) {
  gfx_append_draw_list_buffer_tag(0);

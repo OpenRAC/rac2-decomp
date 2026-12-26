@@ -1,10 +1,9 @@
-#include "names.h"
+#include "common.h"
 /* Carried from rac3-decomp (src/frontbin/38DED0.c, func_00392FD0): the same instructions.
    Gives group N of the table at D_001B1888 its size (rounded up to 16) once: the
    entries of the group in both entry lists (D_001B1898, D_001B1894) lose their top bit and
    move up by it. func_0028AFE8 undoes it. */
 
-#include "common.h"
 
 typedef struct {
     u8 p0[0x14];

@@ -1,11 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
-
-
-typedef int s32;
-typedef float f32;
-extern f32 IntToFloat(s32);
-extern int FloatToInt(f32);
+#include "common.h"
+#include "vector_math.h"
 
 /* Same body as func_L00_00329FF0, with this function's own callees. */
 /* Rounds a size up to the next multiple of 16, so a memory block lines up. */

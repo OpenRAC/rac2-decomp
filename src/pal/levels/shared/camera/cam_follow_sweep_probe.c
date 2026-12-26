@@ -1,6 +1,7 @@
-#include "names.h"
-/* func_PAL_L00_004295B8, the PAL copy of func_L00_004240D8: the same C, where wrap D_L00_001B14B4 (({e}) * 1.2f). */
 #include "common.h"
+#include "vector_math.h"
+#include "game/collision.h"
+/* func_PAL_L00_004295B8, the PAL copy of func_L00_004240D8: the same C, where wrap D_L00_001B14B4 (({e}) * 1.2f). */
 #include "structs/hero.h"
 
 /* func_PAL_L00_004295B8: -G8 for the $gp constants, -g for the line label that pads the final
@@ -15,15 +16,7 @@ extern float g_cam_follow_distance_margin __attribute__((sda));
 extern const float g_cam_follow_min_distance __attribute__((sda));
 extern float g_stick_axis_x NOT_SDA;
 extern void *g_cam_collision_point_mask[] __attribute__((sda));
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecDot(void *, void *);
-extern float math_fabs(float);
-extern int FloatToInt(float);
 extern int coll_is_point_in_grid(void *);
-extern int coll_test_point(void *, void *, void *, float);
 extern int cam_is_step_behind_plane(void *, int, void *, float);
 extern int cam_push_point_out_of_walls(void *, void *, int, float, float);
 #define F(p,n) (*(float *)((char *)(p)+(n)))

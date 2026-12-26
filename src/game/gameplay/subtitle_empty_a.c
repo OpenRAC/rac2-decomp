@@ -2,6 +2,11 @@
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/music.h"
+#include "vector_math.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/save.h"
+#include "game/ui.h"
 
 /* Qwen draft (branch qwen/autonomy, 2e797515), checked by tools/check.py */
 void hud_queue_hint_message(int, int);
@@ -34,8 +39,6 @@ typedef struct {
     int visibleTimer;
     void *unk80;
 } HudElem;
-
-
 
 
 /* Does nothing (empty stub). */
@@ -85,7 +88,6 @@ void subtitle_begin_close(void)
 typedef struct { int active; char reserved04[0x20]; int key; int selection; char reserved2C[0x14]; int value40; int value44; } SelectorState;
 typedef struct { unsigned short key; char reserved02[10]; } SelectorRow;
 extern SelectorState g_voice_line_request;
-extern MusicStreamState g_music_state;
 extern SelectorRow g_subtitle_history[];
 /* Queues a spoken line with subtitles, but only if no line is playing or waiting. Returns 1 if it was accepted, otherwise 0. */
 int subtitle_request_voice_line(int key, int selection)
@@ -130,9 +132,6 @@ void subtitle_clear_state(void)
     g_subtitle_state.entryIndex = -1;
     g_subtitle_state.timer = 0;
 }
-
-
-
 
 
 /* func_00289178 is in 00289178.c. */
@@ -246,7 +245,6 @@ extern int g_player_bolts[] __attribute__((sda));
 extern int level_has_value_pair(void);
 extern void resident_hud_set_bolt_counter(int);
 extern void hud_reset_bolt_counter_display(void);
-extern void level_forward_value(int);
 
 /* Moves the shown bolt count (D_001A79F8 is the real one) to the real count: a change opens a
  * transition row, 60 frames without a further change commit it, and the pending amount is then
@@ -348,12 +346,9 @@ extern float g_bolt_counter_widths[];
 extern char g_str_bolt_counter_format[];
 extern UiState *g_ui __attribute__((sda));
 extern float g_hud_scale __attribute__((sda));
-extern int FastTweenColor(int, int, float);
 extern int sprintf(char *, char *, ...);
 extern int func_001157AC(char *);
-extern void *image_table_find(unsigned char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
-extern void text_draw_right_aligned_small(int, int, unsigned long long, unsigned char *, int);
 
 /* The display mode word beside the HUD scale. */
 extern int g_hud_mode __attribute__((sda));
@@ -474,7 +469,6 @@ void DrawBoltCounterDeltas(void)
 }
 
 
-
 /* func_0028AB70 is in 00288D88-init-g8.c. */
 
 
@@ -583,7 +577,6 @@ void LoadStashedHudBanks(int mode)
 }
 
 
-
 extern int g_hud_address __attribute__((section(".sdata")));
 extern void gfx_upload_image_to_vram(unsigned int, int, int, int, int, int);
 
@@ -680,7 +673,6 @@ void hud_finish_element_setup(char *element)
 
 typedef struct { unsigned char pad00[0x64]; int key; unsigned char pad68[0x28]; } SearchRow;
 extern SearchRow g_hud_elements[];
-extern int hud_set_slot_contents(int, int, int, int, int, int, int);
 
 /* Resets all 13 HUD elements. */
 void hud_reset_elements(void)
@@ -713,7 +705,6 @@ int hud_close_element_by_key(int key)
     }
     return 0;
 }
-
 
 
 /* findfirstmatchingkey among13records and writefield24 plusfield04 whenword68clear */
@@ -754,8 +745,6 @@ int hud_screen_position(HudElem *rec, int *x, int *y) {
 
 extern float g_hud_slide_curve_visible[];
 extern float g_hud_slide_curve_expired[];
-extern float IntToFloat(int);
-extern int FloatToInt(float);
 
 /* Slides a HUD element's draw position in or out of view, one animation step at a time. */
 void hud_offset_element_for_slide(HudElem *element, int *x, int *y, int index, int delta)
@@ -823,7 +812,6 @@ void hud_init_counter_values(u8 *element) {
 /* Sets up a HUD counter element. */
 void hud_init_counter_element(HudElem *element) { element->visibleTimer = 0xD2; element->unk48 = 0; element->unk4A = 0; hud_init_counter_values((u8 *)element); }
 
-extern float square_root(float);
 extern s32 hud_pick_anim_frame(void *);
 
 /* Per-frame update of a HUD counter: counts the shown number toward the real value and fades it in and out. */
@@ -875,7 +863,6 @@ void hud_update_counter_element(HudElem *element)
 
 
 extern void resident_msg_box_init_long(int, int);
-extern int ForceClaimNotice(int, int, int);
 
 /* Calls two sound helpers, the second with sound number 13. */
 void hud_play_sound_effect(int arg) {

@@ -2,13 +2,12 @@
 #include "pvars/moving_beam.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "game/math.h"
+#include "game/save.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
-extern int save_is_record_value(int, int);
-extern void DeleteMoby(void *);
-extern void vec_transform_or_copy(void *, void *);
 extern void beam_l00_effect_update(char *);
-extern void FastVecAdd(void *, void *, void *);
-extern void lerp_vector(void *, void *, void *, float);
 extern void beam_spawn_particle(void *, int);
 extern int beam_test_segment_hit(char *, void *);
 extern int FastDecTimer(void *);

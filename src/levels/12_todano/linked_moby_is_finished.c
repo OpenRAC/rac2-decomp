@@ -5,6 +5,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
 
 /* func_L12_0041E3E8 is defined in L12_0041E3E8-update-g8.c. */
 
@@ -14,9 +17,7 @@ s32 linked_moby_is_finished(Moby *self) {
 }
 extern int g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
-extern void FastVecSub(f32 *, const f32 *, const f32 *);
 extern void vec_transform_and_set_height(char *, char *, char *, char *, f32);
-extern void vec_scale_to_length(f32 *, f32 *, f32);
 extern void part_spawn_masked_debris(void *, s32, void *, f32, f32, f32, f32, s32);
 
 /* Sets off the moby: spawns a small burst, adds one to the saved progress counter and plays a sound. */
@@ -98,8 +99,6 @@ s32 path_find_visible_point(Moby *object)
 /* func_L12_00425178 is defined in L12_00425178-g8.c. */
 
 extern s32 *g_path_zone_table[];
-extern f32 math_fabs(f32);
-extern f32 vec_distance_xy(void *, void *);
 
 /* Looks along the path for a point at the hero's height that the hero is close to, and remembers it as the target point. */
 void path_find_nearby_point_at_hero_height(Moby *self) {
@@ -116,13 +115,9 @@ void path_find_nearby_point_at_hero_height(Moby *self) {
     }
 }
 
-extern int fast_dec_word_timer(void *);
-extern s32 math_random_int_range(s32, s32);
-extern s32 PlayMobySound(s32, s32, void *);
 extern s32 g_spark_timer_min __attribute__((sda));
 
 extern u8 g_zone_event_flag;
-extern int IsPointInCuboid(void *, int);
 extern void func_L12_0031E1D0(u8 *, s32, s32);
 
 /* Waits for the hero to enter its zone, then marks the level event and moves on. */
@@ -133,7 +128,7 @@ void zone_event_trigger_update(u8 *moby) {
     if (self->state == 0) {
         vars = self->pvars;
         if (vars->cuboid_index != -1) {
-            if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index) != 0) {
+            if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) != 0) {
                 g_zone_event_flag = 1;
                 func_L12_0031E1D0(self, 1, -1);
             }
@@ -143,9 +138,6 @@ void zone_event_trigger_update(u8 *moby) {
 
 /* func_L12_004285A8 is defined in L12_004285A8-g32.c. */
 
-extern s32 math_random_int_below(s32);
-extern s32 FloatToInt(f32);
-extern void math_random_planar_offset(f32 *, f32);
 extern u8 *SpawnSpinningSparkParticle(void *, f32, f32, f32, s32, void *, f32, u32, s32);
 
 /* Retail tests the first allocation again after its second and third calls;

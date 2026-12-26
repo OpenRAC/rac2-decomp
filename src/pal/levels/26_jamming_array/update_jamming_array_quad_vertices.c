@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 extern int g_current_map_index[] __attribute__((sda));
 typedef struct {
@@ -16,11 +17,6 @@ typedef struct {
 extern Hero g_hero_part_state;
 extern char g_level_scratch_buffer[];
 extern float g_hero_vertex_table[4][4] __attribute__((sda));
-extern void vec_fast_to_int_helper(void *, void *);
-extern void quaternion_to_rotation_basis(void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
 
 /* While the hero part state is in mode 0 or 1, builds the four transformed quad vertices of the part into the level scratch buffer, and clears the output at the end of the sequence (PAL: 50 Hz timer). */
 void UpdateJammingArrayQuadVertices_pal(void) {

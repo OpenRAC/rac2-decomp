@@ -1,8 +1,12 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/particles.h"
 /* func_L23_0041A7A0 is a unit of its own: it mixes $gp and absolute accesses to the same globals
  * (MACRO_ADDR declarations), which would conflict with the declarations in L23_00416388-g8.c. */
 
-#include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/mothership.h"
@@ -50,27 +54,13 @@ extern float g_mothership_surface_radius;
 extern char *g_mothership_beam_end_handles[8][3];
 extern int g_mothership_beam_handles[8][3];
 extern VecQuad g_mothership_barrier_points[8][3];
-extern int fast_dec_word_timer(int *);
-extern float math_fabs(float);
-extern int PlayMobySound(int, int, char *);
 extern void mothership_restart_beam_effect(char *);
-extern void gfx_free_point_light(int);
 extern void mothership_release_effect_handles(char *);
-extern float math_random_float_range(float, float);
-extern int part_l00_alloc_effect_slot_2(void *, float, float, float, float, float);
 extern void mothership_project_point_onto_surface(char *, float);
-extern float FastAddRotations(float, float);
-extern void euler_rotation_basis(char *, char *);
-extern void multiply_matrix3x3(char *, char *, char *);
-extern void FastVecScale(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
 extern void mothership_spawn_field_beam_segments(char *, char *, char *, VecQuad *, int *);
 extern void *ribbon_trail_create(unsigned char *, unsigned char *, unsigned char *, unsigned char, unsigned char, short, short, float, float, float, float, int, int, int, int, int);
-extern float fast_vec_dist(char *, char *);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
 extern void cam_play_effect_on_target(unsigned char *, int, int, VecQuad *, float *, int);
-extern int snd_play_from_class_bank(int, int, char *, int);
-extern int math_random_int_range(int, int);
 extern int CollLine(void *, void *, int, void *, void *);
 
 /* Update the radial field, its linked effects and player contact response. */

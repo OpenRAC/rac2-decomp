@@ -7,20 +7,16 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "game/moby.h"
+#include "vector_math.h"
 
 /* The thresholds live in small data, so this unit is built with -G8 (and -ffast-math for the
    min.s); they differ from program to program, so they carry no level. */
 extern int ref_L00_00327B40_00 __attribute__((sda));
 extern float ref_L00_00327B40_01 __attribute__((sda));
 extern int g_nearby_mobys[];
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_table[];
 extern int coll_process_hit(void *, int, void *, int, float);
-extern char *moby_get_private_value_0(void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
-extern void QueueMobyImpact(void *, void *);
 extern int StartAttachedEffect_pal(void *, int, int);
 
 
@@ -54,7 +50,7 @@ void DamageNearbyMobys_pal(Moby *self)
         remaining = count;
         do {
             obj = (char *)*list;
-            if ((moby_get_private_value_0(obj) || (obj->flags & MOBY_TAKES_HITS))
+            if ((moby_get_target_info(obj) || (obj->flags & MOBY_TAKES_HITS))
                 && obj != g_hero.moby) {
                 FastVecSub(direction, obj->position, self->position);
                 vec_scale_to_length(direction, direction, 1.0f);

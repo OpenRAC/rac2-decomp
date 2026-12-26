@@ -5,30 +5,25 @@
 #include "structs/moby.h"
 #include "pvars/yeedil_trooper.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/audio.h"
 typedef struct {
     unsigned char reserved_00[0x18];
     unsigned char enabled, count, kind;
     unsigned char reserved_1b[0x65];
     unsigned char payload[1];
 } DispatchContext;
-extern unsigned long moby_dispatch_action_by_kind(void *, DispatchContext *);
 extern void trooper_setup_stats_target_pal(unsigned char *);
-extern void DeleteMoby(void *);
-extern void moby_set_state(unsigned char *, unsigned char, int);
 extern unsigned char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern void SetDeathBits_pal(void *, int, int);
 extern void trooper_destroy_parts(char *);
 extern void trooper_play_anim_with_torso(char *, int, int, float);
-extern int flag_set_first_pending(unsigned char *);
 extern void trooper_choose_target(char *);
 extern void trooper_choose_stand_point(void *);
-extern float fast_arc_tan(float, float);
-extern int moby_start_effect_from_entry(int, float);
-extern float FastDiffRots(float, float);
 extern int moby_l01_turn_toward_target_pal(char *, char *);
-extern void FastVecSub(void *, const void *, const void *);
-extern void vec_scale_to_length(void *, const void *, float);
-extern int PlayMobySound(int, int, char *);
 extern unsigned char *moby_spawn_aimed_effect_pal(void *, void *, void *, float);
 extern void trooper_update_body_pal(char *);
 extern int g_hero_vehicle_mode[] __attribute__((sda));

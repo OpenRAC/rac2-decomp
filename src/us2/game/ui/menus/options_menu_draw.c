@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/ui_us2.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/math.h"
 
 /* func_US2_002D4ED8, the v2.00 copy of func_002D3FA0: draws the preview menu (four logo
    sprite layers, the frame rectangles and corners, the header text and the two rows of
@@ -28,23 +32,11 @@ extern float g_ui_float_params[] __attribute__((sda));
 extern MenuCorners g_options_menu_corners;
 extern char g_str_scaled_object_format[];
 extern UiState *g_ui[] __attribute__((sda));
-extern int math_ping_pong_blend_values(int, int, int, int, int);
-extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
-extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
-extern int GetIconFrame(int, int);
-extern void hud_draw_sprite_gradient(int, int, int, int, int, MenuCorners *);
-extern void hud_draw_sprite(int, int, int, int, int, int);
-extern char *GetLocalizedString(int);
-extern int text_draw_centered_medium(int, int, unsigned long long, char *, int);
-extern int text_draw_centered_small(int, int, unsigned long long, char *, int);
 extern int sprintf(char *, char *, ...);
 extern void preview_choice_icon_draw_us2(int, int);
-extern void gfx_set_scissor_clamped(int, int, int, int);
 extern void DrawMobysSetup(void), mem_fill_scratch_area(void), mem_save_scratch_area(void);
 extern void tex_upload_object_textures(char *, int), mem_restore_scratch_area(void);
-extern int tex_run_upload_and_setup(void);
-extern void render_environment_mapped_object(char *);
 extern void SetupGifPaging(int), DoGifPaging(void);
 
 static __inline__ void draw_logo(int id, int color, float zero)

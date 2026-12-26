@@ -1,15 +1,11 @@
 #include "common.h"
 #include "pvars/patrol_drone.h"
 #include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
 
-extern int fast_bsphere_check(void *, float);
-extern float vec_distance_xy(void *, void *);
-extern void FastVecSub(float *, const float *, const float *);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float, float);
-extern float fast_subtract_rotations(float, float);
 extern int coll_process_hit(void *, int, void *, void *, float);
-extern void moby_transform_joint_point(char *, int, void *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void target_marker_draw(void *);
 extern unsigned char *g_impact_l09_moby_table[];
@@ -28,7 +24,7 @@ int aim_update_at_target(Moby *moby, int register_overlay) {
     int done = 0;
     int count;
     int i;
-    unsigned char *hit;
+    Moby *hit;
 
     if (vec_distance_xy(moby->position, vars->aim.position) <
         (float)moby->draw_dist * 2.0f) {
@@ -68,7 +64,7 @@ int aim_update_at_target(Moby *moby, int register_overlay) {
                         *(short *)(g_impact_l09_moby_table[i] + 0xAA) == MOBY_CLASS_DARK_SHEEP) {
                         hit = g_impact_l09_moby_table[i];
                         vars->target = hit;
-                        vars->target_class = *(short *)(hit + 0xAA);
+                        vars->target_class = hit->oclass;
                     }
                 }
             }

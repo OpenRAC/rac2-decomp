@@ -1,9 +1,12 @@
-#include "include_asm.h"
 #include "common.h"
 #include "pvars/mining_vehicle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
 
 typedef union L08Scratch {
     VecQuad ti;
@@ -17,15 +20,9 @@ typedef union L08Scratch {
 extern float g_hero_l08_matrix[];
 extern Vec4 g_collision_l08_hit_point;
 
-extern void script_queue_keyed_request(void *, void *);
 extern int level_set_game_state_pair_us2(int, int, unsigned int);
 extern s32 ref_US2_L08_00420068_00(s32, s32);
-extern void pad_clear_port_state(void);
-extern void DeleteMoby(void *);
-extern void vec_scale_to_length(char *, char *, float);
-extern void FastVecAdd(char *, char *, char *);
 extern int CollLine(void *, void *, int, void *, int);
-extern int coll_test_point(void *, int, void *, float);
 
 /* func_US2_L08_00420068, the USA v2.00 copy of func_L08_0041EA88: the same C, plus the store of 10
    at 0x1E0, and the store at 0x1830 moved up with it ahead of a new call to func_002B8518.

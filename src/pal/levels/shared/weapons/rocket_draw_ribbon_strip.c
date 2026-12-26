@@ -1,23 +1,15 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "pvars/guided_rocket.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef struct { u8 pad[0x70]; long f70,f78,f80,f88; } QuadPacket;
 typedef struct { VecQuad vertices[4]; unsigned int colors[4]; float uv[4][2]; long header[4]; } StripPayload;
 typedef union { QuadPacket raw; StripPayload view; } StripPacket;
-extern u8 *level_get_slot_body(int id, int index);
-extern void table_clear_entry_flag(int);
-extern void DeleteMoby(void *);
-extern void VU1_addGSregister(u32,u64);
-extern void gfx_init_quad_packet_state(QuadPacket *,int,int,int);
-extern float IntToFloat(int);
-extern int FloatToInt(float);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecCross(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void draw_world_quad(void *,void *,int);
 
 /* Draws the trail strip along the owner table path, fading the alpha near the end of its life. */
 void rocket_draw_ribbon_strip_pal(void *self,int color,int alpha)
@@ -25,34 +17,34 @@ void rocket_draw_ribbon_strip_pal(void *self,int color,int alpha)
     StripPacket packet;
     VecQuad direction,side;
     Moby *object=self;
-    char *state=object->pvars;
+    GuidedRocketVars *state=object->pvars;
     VecQuad **table;
     int index;
     float fraction,uv_step,width;
-    table=(VecQuad **)level_get_slot_body(*(int *)(state+0x50),*(int *)(state+0x3c));
-    if(!table) { table_clear_entry_flag(*(int *)(state+0x6c)); DeleteMoby(object); return; }
-    if(*(int *)(state+0x54)<3) return;
+    table=(VecQuad **)level_get_slot_body(state->key,state->slot_handle);
+    if(!table) { effect_slot_free(state->effect_slot); DeleteMoby(object); return; }
+    if(state->trail_length<3) return;
     VU1_addGSregister(0x47,0x5360bULL);
     gfx_init_quad_packet_state(&packet.raw,11,1,128);
     packet.view.uv[0][0]=0; packet.view.uv[0][1]=0;
     packet.view.uv[1][0]=0; packet.view.uv[1][1]=1;
     packet.view.uv[2][0]=0.5f; packet.view.uv[2][1]=0;
     packet.view.uv[3][0]=0.5f; packet.view.uv[3][1]=1;
-    if(*(short *)(state+0x10)>233) {
-        fraction=IntToFloat(250-*(short *)(state+0x10)); fraction/=IntToFloat(17);
+    if(state->timer>233) {
+        fraction=IntToFloat(250-state->timer); fraction/=IntToFloat(17);
         alpha=FloatToInt(IntToFloat(alpha)*fraction);
     }
     packet.view.colors[3]=color|alpha<<24; packet.view.colors[2]=color|alpha<<24; packet.view.colors[1]=color|alpha<<24; packet.view.colors[0]=color|alpha<<24;
-    width=0.5f; if(!*(int *)(state+0x68)) width=0.25f;
-    FastVecSub(&direction,object->position,table[*(int *)(state+0x30)]);
+    width=0.5f; if(!((int)state->bounces_left)) width=0.25f;
+    FastVecSub(&direction,object->position,table[state->trail_index]);
     FastVecCross(&side,&direction,object->rot_rows[2]); vec_scale_to_length(&side,&side,width);
     FastVecAdd(packet.view.vertices,object->position,&side); FastVecSub(&packet.view.vertices[1],object->position,&side);
-    uv_step=0.5f/IntToFloat(*(int *)(state+0x54)-2);
-    for(index=0;index<*(int *)(state+0x54);index++) {
-        if(index>0) FastVecSub(&direction,&table[*(int *)(state+0x30)][index-1],table[*(int *)(state+0x30)]+index);
+    uv_step=0.5f/IntToFloat(state->trail_length-2);
+    for(index=0;index<state->trail_length;index++) {
+        if(index>0) FastVecSub(&direction,&table[state->trail_index][index-1],table[state->trail_index]+index);
         FastVecCross(&side,&direction,object->rot_rows[2]); vec_scale_to_length(&side,&side,width);
-        FastVecAdd(&packet.view.vertices[2],table[*(int *)(state+0x30)]+index,&side);
-        FastVecSub(&packet.view.vertices[3],table[*(int *)(state+0x30)]+index,&side);
+        FastVecAdd(&packet.view.vertices[2],table[state->trail_index]+index,&side);
+        FastVecSub(&packet.view.vertices[3],table[state->trail_index]+index,&side);
         draw_world_quad(&packet,0,0);
         packet.view.vertices[0]=packet.view.vertices[2]; packet.view.vertices[1]=packet.view.vertices[3];
         packet.view.uv[0][0]=packet.view.uv[2][0]; packet.view.uv[1][0]=packet.view.uv[3][0];

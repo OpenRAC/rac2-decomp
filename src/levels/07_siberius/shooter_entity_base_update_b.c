@@ -1,5 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/collision.h"
 
 /* The private data of the object (Moby.pvars), as far as the code uses it. */
 typedef struct SiberiusShooterEntityVars {
@@ -59,18 +63,8 @@ typedef struct SiberiusShooterEntityVars {
     /* 0x350 */ s32 unk_350;
 } SiberiusShooterEntityVars;
 
-extern int FloatToInt(float);
-extern int math_random_int_below(int);
-extern void moby_set_state(void *,int,int);
-extern void anim_start_blended(void *,int,int,int);
-extern float coll_get_ground_distance_below(void *,void *,void *);
-extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(void *);
-extern char *moby_get_hit(void *,int,int);
 extern int CollLine(void *,void *,int,void *,void *);
-extern int moby_apply_damage_to_object(void *,void *,int);
 extern int weapon_select_aim_target(void *,int,float,float,int,int);
-extern void DeleteMoby(void *);
 extern void entity_set_group_alert_c(void *);
 extern void entity_spawn_death_effects_b(void *);
 extern float g_shooter_alt_turn_rate __attribute__((sda));

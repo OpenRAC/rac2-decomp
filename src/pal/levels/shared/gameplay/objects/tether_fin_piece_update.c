@@ -2,12 +2,11 @@
 #include "pvars/tether_fin_piece.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
 
-extern void DeleteMoby(char *object);
 extern void offset_moby_class_point_pairs(char *object, int mode, int delta);
-extern float math_random_float_range(float low, float high);
-extern float math_wrap_angle_to_pi(float angle);
-extern float FastAddRotations(float value, float amount);
 extern void func_002A10E8(char *object);
 
 /* Fin piece update: follows its owner, steps its spin along the point pairs and adds a random scale flicker. (PAL: 0x15 fin limit) */

@@ -1,6 +1,6 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -17,8 +17,6 @@ extern void func_0032F620(int, int, int);
 /* func_L13_0041FBE0 is in L13_0041FBE0-g64.c (-G64). */
 
 
-
-
 /* func_L13_00438D88 is in L13_00438D88.c (-g). */
 
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) PathPoint;
@@ -26,12 +24,7 @@ typedef struct { int count; int reserved[3]; PathPoint point[0]; } CameraPath;
 extern char *g_cam_settings_table[] __attribute__((sda));
 extern char *g_camera_path_source;
 extern CameraPath *g_guard_path_table[];
-extern float fast_vec_dist(void *, void *);
 extern int find_nearest_path_point(void *, void *, void *, int *, float *, int, float, float, float);
-extern void FastVecSub(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
 extern void cam_path_init(char *);
 
 /* Starts the path camera: copies the current camera view, measures the path segments and checks which way the player faces along the path. */
@@ -61,14 +54,14 @@ void cam_path_start(Camera *camera) {
         CameraPath *path = g_guard_path_table[*(int *)(settings + 0x20)];
         segment = 0;
         fraction = 0.0f;
-        if (find_nearest_path_point(path, (&g_hero.motion), projected, &segment, &fraction, 0, 20.0f, 1.0f, 0.0f)) {
+        if (find_nearest_path_point(path, (g_hero.motion.pos), projected, &segment, &fraction, 0, 20.0f, 1.0f, 0.0f)) {
             int count = path->count;
             int next = segment + 1;
             if (next >= count) next = count - 1;
             FastVecSub(tangent, &path->point[next], &path->point[segment]);
             if (FastVecLength(tangent) != 0.0f && next != segment) {
                 vec_scale_to_length(tangent, tangent, 1.0f);
-                FastVecSub(difference, camera->pos, (&g_hero.motion));
+                FastVecSub(difference, camera->pos, (g_hero.motion.pos));
                 if (FastVecDot(difference, tangent) > 0.0f)
                     *(short *)(settings + 0x36) = 1;
             }

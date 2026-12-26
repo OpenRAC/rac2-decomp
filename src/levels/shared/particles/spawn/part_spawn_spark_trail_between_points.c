@@ -5,6 +5,7 @@
 #include "structs/vector.h"
 #include "structs/particles/spark.h"
 #include "vector_math.h"
+#include "game/particles.h"
 
 
 #define ORANGE 0x407FFF
@@ -12,9 +13,6 @@
 #define BRIGHT 96
 
 extern int func_001163B0(void); /* rand */
-extern Particle *part_spawn_cloud(void *position, void *velocity, int life, int alpha, unsigned int rgb,
-                                  int spin_speed, float size, float size_step, float velocity_scale, float up_speed,
-                                  float carry);
 extern Particle *part_spawn_spark(void *position, void *velocity, unsigned int color, int end_color, int life,
                                   int has_trail, int texture, int blend, int position_w, float size);
 extern u8 *g_part_tex_l00_by_type[]; /* the pictures of each particle type */

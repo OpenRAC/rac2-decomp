@@ -1,4 +1,10 @@
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/camera.h"
 /* func_L01_003C09C0 (Oozla, 7,360 bytes): a moby update with an outer switch on the state byte
    at 0x95 and per-state inner switches.  One function: one prologue, one return.
    Byte offsets into the moby (arg0) and its state block (+0x68) go through the UView union so the
@@ -8,7 +14,6 @@
    adds in.  Two addressing forms of the 0x1B255C and 0x1B264C pointers: the _sda names are the
    $gp form.  -frac2-hazard-labels gives the forward branch onto the 17.0f compare its hazard nop
    target (docs/build/compiler-notes.md, Labels on hazard nops). */
-#include "common.h"
 #include "pvars/swamp_monster.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -16,24 +21,6 @@
 typedef union { u8 b[0x800]; s8 c[0x800]; s16 h[0x400]; u16 uh[0x400]; s32 i[0x200]; u32 u[0x200]; f32 f[0x200]; void *p[0x200]; } UView;
 extern int CollLine(void *,void *,int,void *,void *);
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
-extern void FadeToBlack(s32);
-extern s32 fast_dec_byte_timer(void *a0);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern f32 FastVecLength(void *);
-extern f32 vec_length_xy(void *);
-extern f32 fast_vec_dist(void *, void *);
-extern float vec_distance_xy(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastSin(float);
-extern float fast_arc_tan(float, float);
-extern float FastAddRotations(float, float);
-extern float fast_subtract_rotations(float, float);
-extern f32 FastDiffRots(f32, f32);
-extern float IntToFloat(int);
-extern void DeleteMoby(void *);
-extern float moby_get_anim_value(char *);
 extern void swamp_monster_update_hit_reaction(void);
 extern void swamp_monster_init(void *);
 extern void swamp_monster_update_timers(void *);
@@ -48,31 +35,11 @@ extern void *SpawnGoldBolt(void *, int, int, int);
 extern void UpdateCameraPoseTrigger(void *);
 extern int func_001163B0(void);
 #define NULL ((void *)0)
-extern void moby_mark_table_entry_flagged(u32 a0);
 extern void func_002A0F48(void *);
-extern void SetDeathBits(void *, int, int);
-extern void moby_set_state(char *, int, int);
-extern float math_square(float);
-extern int math_random_int_below(int);
-extern float math_random_float_range(float, float);
 extern void part_init_effect_record(void *a0, int a1, int a2, float a3);
 extern s32 coll_test_hit_at_bone(void *, f32, f32, s32, s32, f32, s32, s32, s32);
-extern void QueueMobyImpact(s32, void *);
-extern s32 math_is_value_within_step(u8 *, f32);
-extern int moby_dispatch_action_by_kind(void *, void *);
-extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern void level_capture_checkpoint_state(void *, void *);
-extern void hero_record_play_counters(void);
-extern void hero_reset_position_and_direction(int a0, int a1, int a2, int a3);
-extern void * cam_alloc_override_slot(s32 size);
-extern void cam_end_override(char *);
-extern void load_scene_chunk(int, int);
 extern f32 weapon_compute_shot_launch_speed(f32 *a, f32 *b, f32 *out, f32 d, f32 e);
-extern s32 SetHeroMoveState(s32 action, s32 animate);
-extern int moby_start_effect_from_entry(void *, float);
-extern void script_queue_keyed_request(int, int);
 extern float level_get_water_height(void);
-extern void moby_set_animation_and_speed(void *, int, int, int);
 
 extern s32 g_current_map_index __attribute__((sda));
 extern f32 g_swamp_monster_range_a __attribute__((sda));
@@ -161,7 +128,7 @@ void swamp_monster_update(Moby *moby) {
     u8 unused_byte2;
     u8 *unused_ptr1;
     u8 *effect_position;
-    u8 *held_moby;
+    Moby *held_moby;
     u8 *row_pointer;
     u8 *throw_velocity;
     u8 *held_position;
@@ -718,7 +685,7 @@ block_149:
             vars->target[3] = pull_progress;
         }
         held_moby = ((u8 *)vars->grab_camera);
-        if ((held_moby == NULL) || (*(s16 *)(held_moby + 0xAA) != 0x1250 /* moby class 4688 */) || (held_state = *(u8 *)(held_moby + 0x20), (held_state == 0xFE)) || (held_state == 0xFD)) {
+        if ((held_moby == NULL) || (held_moby->oclass != 0x1250 /* moby class 4688 */) || (held_state = held_moby->state, (held_state == 0xFE)) || (held_state == 0xFD)) {
             SetDeathBits(moby, 0, 3);
 
             if ((((UView *)(moby))->b[0xB0]) != 0xFF) {
@@ -729,7 +696,7 @@ block_149:
                 load_scene_chunk(0, 0);
                 region_row = g_swamp_patrol_positions + (vars->home_cuboid << 7);
                 hero_reset_position_and_direction(region_row + 0x30, region_row + 0x70, 0, 1);
-                level_capture_checkpoint_state(&g_hero.motion, g_hero.motion.rot);
+                level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             }
             linked_moby_id2 = vars->linked_moby_id;
             if (linked_moby_id2 != -1) {

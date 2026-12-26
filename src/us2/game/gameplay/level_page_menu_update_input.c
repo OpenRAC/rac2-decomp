@@ -1,8 +1,9 @@
-#include "names.h"
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "game/audio.h"
 /* func_US2_002D8320, the USA v2.00 copy of func_002D7698: the same C, where opening a page's
    special screen also requires the active menu to be D_0025E680 or D_0025A190. */
-#include "include_asm.h"
-#include "common.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
 
@@ -47,7 +48,6 @@ typedef struct {
 } PagePreview;
 
 extern char g_map_overlay_state[];
-extern PadState g_pad_state;
 
 extern PagePreview g_page_preview;
 extern u8 g_page_planet_missions[];
@@ -61,13 +61,7 @@ extern int g_vram_frame_base __attribute__((sda));
 extern char g_loader_movie[];
 
 extern int map_find_table_index(int);
-extern void map_set_current_and_refresh(int);
-extern int snd_play_from_global_bank(int, int, void *);
-extern int menu_update_entry_states(void);
 extern int menu_list_active_entries_us2(int *, int *, int *, int);
-extern void menu_restore_saved_screen_image(int);
-extern int req_push_queue(char *, int);
-extern int req_launch_queued(char *);
 
 /* Handles buttons on the page list: moves between pages and rows, goes back, or opens the page's own screen. */
 int mission_list_update_us2(PageMenu *menu)

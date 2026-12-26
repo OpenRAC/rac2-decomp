@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/audio.h"
+#include "game/hero.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/voice.h"
 typedef struct JobaGroupMoby {
     char pad00[0x10];
@@ -29,14 +32,8 @@ extern char *g_moby_l11_table MACRO_ADDR;
 extern short *g_group_id_lists[];
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[];
-extern SoundVoices g_sound_state;
-extern int hero_is_current_selected_id(void *moby);
-extern int flag_is_third_pending_set(void *moby);
-extern int PlayMobySound(int sound, int mode, void *moby);
-extern void snd_stop_voice(int handle);
-extern float *moby_get_private_value_0(void *moby);
+extern float *moby_get_target_info(void *moby);
 extern char *moby_get_hit(void *moby, int mask, int arg);
-extern void vec_scale_to_length(void *out, void *in, float length);
 extern void part_spawn_masked_debris_pal(void *moby, int a1, float f12, float f13, float f14, float f15, void *vec, int a3);
 extern void part_spawn_explosion_with_sparks_pal(void *moby, float f12, float f13, void *position, int a2);
 extern void DeleteMoby(void *moby);
@@ -105,7 +102,7 @@ void moby_group_trigger_update_pal(JobaGroupMoby *self) {
                 list = entries;
                 do {
                     JobaGroupMoby *m = GROUP_MEMBER(*list);
-                    health = *moby_get_private_value_0(m);
+                    health = *moby_get_target_info(m);
                     if (MEMBER_ALIVE(m) && m->type == 0xCF5) { m->active = 1; ACTIVATE_MEMBER(m); }
                     else if (MEMBER_ALIVE(m) && m->type == 0xCF6) { m->active = 1; ACTIVATE_MEMBER(m); }
                     else if (MEMBER_ALIVE(m) && m->type == 0xD07) { m->active = 1; ACTIVATE_MEMBER(m); }

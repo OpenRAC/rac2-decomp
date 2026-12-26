@@ -1,18 +1,16 @@
 #include "common.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
 
 extern char g_purchase_menu_model[];
 extern float g_menu_slide_scale[] __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
 extern int g_screen_width[] __attribute__((sda)), g_screen_height[] __attribute__((sda));
-extern void gfx_set_scissor_clamped(int, int, int, int);
-extern int subtract_integer_with_clamp(int);
-extern void DrawFramebufferRect(int, int, int, int, int, int, unsigned int);
-extern int GetIconFrame(int, int);
 extern double __extendsfdf2(float);
 extern int __cmpdf2(double, double);
 extern double __subdf3(double, double);
 extern int __fixdfsi(double);
-extern void hud_draw_sprite_gradient(int, int, int, int, int, unsigned int *);
 
 /* Draws the row of item icons with a pulsing highlight box around the selected one, fading them at the edges. */
 void shop_draw_item_icon_strip(void) {

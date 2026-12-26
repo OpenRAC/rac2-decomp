@@ -1,6 +1,11 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -17,24 +22,9 @@ typedef struct {
     s32 timer;
 } LiftVars;
 extern u8 *g_path_waypoint_table MACRO_ADDR;
-extern SoundVoices g_sound_state;
 extern s32 g_pad_held_flags NOT_SDA;
-extern f32 FastAddRotations(f32, f32);
-extern f32 math_fabs(f32);
-extern f32 vec_distance_xy(void *, void *);
-extern void moby_set_state(void *, s32, s32);
-extern s32 TryClaimNotice(s32, s32, s32);
-extern s32 flag_set_first_pending(void *);
-extern s32 hero_get_target_state_kind(void);
-extern s32 IsPointInCuboid(void *, s32);
-extern void hero_start_target_state(void *, s32, f32);
 extern void hero_set_move_state_by_speed(void);
-extern void snd_stop_voice(s32);
-extern s32 PlayMobySound(s32, s32, void *);
-extern f32 math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
 extern f32 math_approach_target_with_direction_mode(void *, void *, f32, f32, f32, f32, s32);
-extern void FastVecSub(void *, void *, void *);
-extern void mat_combine_and_store(void *, void *, void *, void *);
 
 /* Moves a lift up and down while turning it, when the hero stands on it and asks, or walks up to it. (USA v2.00) */
 void UpdateTodanoRotatingLift_us2(Moby *self)
@@ -69,12 +59,12 @@ void UpdateTodanoRotatingLift_us2(Moby *self)
             }
         } else if (vars->destination) {
             if (math_fabs(g_hero.motion.pos[2] - vars->origin[2]) < 4.0f &&
-                vec_distance_xy((&g_hero.motion), self->position) < 32.0f) {
+                vec_distance_xy((g_hero.motion.pos), self->position) < 32.0f) {
                 vars->destination = 0;
                 moby_set_state(self, 1, -1);
             }
         } else if (math_fabs(g_hero.motion.pos[2] - y) < 4.0f &&
-                   vec_distance_xy((&g_hero.motion), self->position) < 32.0f) {
+                   vec_distance_xy((g_hero.motion.pos), self->position) < 32.0f) {
             vars->destination = 1;
             moby_set_state(self, 1, -1);
         }
@@ -105,7 +95,7 @@ void UpdateTodanoRotatingLift_us2(Moby *self)
         speed = 0.003888889f;
         if (vars->destination) {
             if (g_hero.motion.pos[2] < self->position[2] - 1.0f &&
-                IsPointInCuboid((&g_hero.motion), vars->node)) {
+                IsPointInCuboid((g_hero.motion.pos), vars->node)) {
                 target += 3.0f;
                 speed = 0.007777778f;
             } else {
@@ -138,5 +128,5 @@ void UpdateTodanoRotatingLift_us2(Moby *self)
         break;
     }
     FastVecSub(delta, self->position, oldpos);
-    mat_combine_and_store((u8 *)vars + 0x20, delta, oldrot, self->rot);
+    moby_ride_from_poses((u8 *)vars + 0x20, delta, oldrot, self->rot);
 }

@@ -1,6 +1,4 @@
-#include "names.h"
-typedef unsigned char u8;
-typedef float f32;
+#include "common.h"
 struct BarlowAnimation { int frames; u8 unused[24]; f32 dustartn; };
 extern struct BarlowAnimation *g_route_path_table[];
 extern u8 g_str_path_debug[];

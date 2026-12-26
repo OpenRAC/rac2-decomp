@@ -1,13 +1,12 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 #ifndef RAC2_T_V4_F6A70B950
 #define RAC2_T_V4_F6A70B950
 #endif
 
-extern void moby_transform_joint_point(char *, int, char *);
-
-extern void copy_matrix3x4(void *, void *);
 
 extern void func_002A10E8(void *);
 
@@ -21,7 +20,7 @@ extern char g_record_pose_buffer[];
    record at +0x10, hands the record's +0xC0 and then the record itself to two more
    setters, queues one five-argument request and stamps four resident words. */
 /* Sets up a record from an object: copies its position, queues a level request and clears two fields. */
-void level_init_record_from_object(char *object, char *record)
+void cutscene_put_moby_on_head(char *object, char *record)
 {
     char block[0x40];
     VecQuad *dst;

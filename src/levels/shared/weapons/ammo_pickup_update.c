@@ -5,8 +5,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/moby.h"
+#include "game/camera.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
 
-extern u8 g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
 typedef struct {
     char pad_00[0x38]; s16 multiple_sound; s16 single_sound;
@@ -14,36 +20,13 @@ typedef struct {
     char pad_40[0x4E]; u16 capacity;
     char pad_90[0x50];
 } PickupResource;
-extern WeaponRow g_weapon_l00_table[];
 
 extern int g_hero_locked_flag[] __attribute__((sda));
 extern int g_frame_l00_counter[] __attribute__((sda));
 extern int g_sound_last_frame[] MACRO_ADDR;
 
-extern void vec_store_helper(void *);
-extern s32 cam_moby_update(void *);
-extern float fast_vec_dist(void *,void *);
-extern int fast_dec_word_timer(void *);
-extern float math_fabs(float);
-extern float vec_distance_xy(void *,void *);
-extern float gravity_get_center_distance(void *);
 extern int weapon_add_ammo(int,int);
 extern void part_reset_effects(int,int,int);
-extern void moby_set_state(void *,int,int);
-extern void vec_clear_128(void *);
-extern int subtract_integer_with_clamp(int);
-extern int PlayMobySound(int,int,void *);
-extern void FastVecSub(void *,void *,void *);
-extern void matrix_mul_vec3(void *,void *,void *);
-extern f32 ApproachValue(void *,float,float);
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecAdd(void *,void *,void *);
-extern float FastVecLength(void *);
-extern void DeleteMoby(void *);
-extern void FastVecCross(void *,void *,void *);
-extern void vec_set_direction_with_complement(void *,void *,float);
-extern void quaternion_to_rotation_basis(void *,void *);
-extern void multiply_matrix3x3(void *,void *,void *);
 extern int spheres_intersect(void *,void *);
 /* Per-frame update of a dropped pickup (ammo and similar). It picks up its item when the player is close and not full, plays the pickup sound, and while collected flies toward the player before disappearing. */
 void AmmoPickupUpdate(Moby *moby)

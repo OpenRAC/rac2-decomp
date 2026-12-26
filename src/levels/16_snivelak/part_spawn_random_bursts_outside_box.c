@@ -1,15 +1,9 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 extern int g_burst_count __attribute__((sda));
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern float math_random_angle(void);
-extern float math_fabs(float);
-extern void FastVecScale(void *, void *, float);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void FastVecAdd(void *, void *, void *);
 extern char *bouncing_debris_create(void *, void *, void *);
 
 /* Spawns a bounded set of random vectors outside the central rectangle. */

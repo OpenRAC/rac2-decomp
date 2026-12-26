@@ -1,19 +1,17 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/animation.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern u16 *g_group_l20_id_lists[];
 extern int g_group_count __attribute__((sda));
 typedef u8 ActorSlot[0x100];
 extern ActorSlot *g_group_l20_member_table __attribute__((sda));
-extern float fast_arc_tan(float, float);
-extern void anim_start_immediate(s8 *, int, int);
-extern void moby_set_state(void *, int, int);
 extern void func_002A0F48(void *);
-extern void set_vector_unit_z(void *);
-extern void FastVecCross(void *, const void *, const void *);
-extern void vec_set_direction_with_complement(float *, float *, float);
 extern void cam_moby_init_tracking_pal(void *, int, int, const void *, const void *, unsigned char, float);
 
 /* Finds the first unused object in a group, puts it at the given position and launches it with the given velocity. Returns that object, or 0 if none is free. (PAL version) */

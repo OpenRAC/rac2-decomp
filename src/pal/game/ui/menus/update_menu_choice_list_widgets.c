@@ -1,7 +1,8 @@
 #include "common.h"
 #include "structs/ui_pal.h"
-
-/* func_PAL_0034ABB0, the PAL copy of func_003489E8: the same C, where rename func_002A9588 becomes func_PAL_002A9FA0. */
+#include "game/ui.h"
+#include "game/particles.h"
+#include "game/audio.h"
 
 /* Menu list update: shows the widgets for the current mode, places the five fixed widgets and
    the list rows relative to the menu origin, greys out disabled rows, then steps the selection
@@ -24,14 +25,9 @@ typedef struct { int enabled[7]; } EnabledSet; /* at menu + 0x418, one per list 
 extern float g_list_menu_value_float __attribute__((sda));
 extern const float g_list_menu_positions[10] __attribute__((section(".sdata")));
 
-extern void widget_set_visible(void *, int);
-extern void sprite_set_frame(void *, float);
-extern float *widget_get_position(void *);
-extern int *widget_get_colors(void *);
-extern void widget_set_scale(void *, float, float, float, float);
 extern int math_ping_pong_blend_values_pal(int, int, int, int, int);
-extern int snd_play_from_global_bank(int, int, void *);
 
+/* Replaces a negative index with the last one. */
 static inline void WrapLow(int *index, int last)
 {
     if (*index < 0)
@@ -39,7 +35,8 @@ static inline void WrapLow(int *index, int last)
 }
 
 
-int choice_list_update_pal(u8 *m, int buttons)
+/* Shows the right parts of the choice list for the mode, places the rows and moves the selection up or down past disabled rows. */
+int choice_list_update_pal(UiChoiceList *m, int pad)
 {
     UiSprite *w98 = (UiSprite *)&((UiChoiceList *)m)->lines;
     UiSprite *w4C = (UiSprite *)&((UiChoiceList *)m)->frame;
@@ -50,8 +47,8 @@ int choice_list_update_pal(u8 *m, int buttons)
     UiSprite *widget_4c;
     UiSprite *widget_98;
     float *pos;
-    EnabledSet *enabled_flags;
-    int step, i = 0, next_index = 0, original = 0, last = 0;
+    EnabledSet *enabled_rows;
+    int step, i = 0, next_index = 0, start_index = 0, last_index = 0;
 
     widget_set_visible(m, (((UiChoiceList *)m)->mode) == 0);
     widget_set_visible(w98, (((UiChoiceList *)m)->mode) == 0);
@@ -113,31 +110,31 @@ int choice_list_update_pal(u8 *m, int buttons)
     }
 
     step = 0;
-    if (buttons & 0x1000) {
+    if (pad & 0x1000) {
         snd_play_from_global_bank(3, 0, 0);
         step = -1;
-    } else if (buttons & 0x4000) {
+    } else if (pad & 0x4000) {
         snd_play_from_global_bank(3, 0, 0);
         step = 1;
     }
     if (step != 0) {
-        original = ((UiChoiceList *)m)->selected;
+        start_index = ((UiChoiceList *)m)->selected;
         math_ping_pong_blend_values_pal(0, 0, 1, 0, 1);
-        last = ((UiChoiceList *)m)->count - 1;
-        enabled_flags = (EnabledSet *)((UiChoiceList *)m)->enabled;
+        last_index = ((UiChoiceList *)m)->count - 1;
+        enabled_rows = (EnabledSet *)((UiChoiceList *)m)->enabled;
         do {
             int wrapped;
             next_index = ((UiChoiceList *)m)->selected + step;
-            if (last < next_index)
+            if (last_index < next_index)
                 next_index = 0;
             wrapped = next_index;
-            WrapLow(&wrapped, last);
+            WrapLow(&wrapped, last_index);
             ((UiChoiceList *)m)->selected = wrapped;
-            if (enabled_flags->enabled[wrapped] != 0)
+            if (enabled_rows->enabled[wrapped] != 0)
                 break;
-        } while (original != ((UiChoiceList *)m)->selected);
+        } while (start_index != ((UiChoiceList *)m)->selected);
     }
     sprite_set_frame(&((UiChoiceList *)m)->highlight, (float)((UiChoiceList *)m)->selected);
-    *((unsigned int *)widget_get_colors(&((UiChoiceList *)m)->labels[*(int *)(m + 0x4ac)])) = 0x70FFFEED;
+    *((unsigned int *)widget_get_colors(&((UiChoiceList *)m)->labels[m->selected])) = 0x70FFFEED;
     return ((UiChoiceList *)m)->selected;
 }

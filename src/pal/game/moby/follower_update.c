@@ -1,10 +1,10 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+
 #include "structs/vector.h"
 extern char *moby_get_motion_data(char *);
 extern int func_001163B0(void);
-extern float math_random_float_range(float, float);
 extern void FastVecAdd(void *, void *, void *), matrix_mul_vec3(void *, void *, void *);
 extern int follower_get_state(char *);
 extern void follower_clamp_range_spawn_sparks_pal(char *), follower_check_hazard_contact_pal(char *), follower_move_toward_target(char *), follower_limit_speed(char *), UpdateBankedOrientation(char *);
@@ -18,7 +18,7 @@ extern int fast_bsphere_check(void *, float), math_random_int_range(int, int);
 extern char *g_hero_l05_moby;
 
 /* Update the movement state and target position of this object. */
-void follower_update_pal(char *obj)
+void follower_update_pal(Moby *obj)
 {
     float v[4], v1[4], v2[4], v3[4], v4[4];
     VecQuad axes[2];
@@ -31,8 +31,8 @@ void follower_update_pal(char *obj)
     axes[1] = 0;
     ((float *)axes)[2] = 1.0f;
     ((float *)&axes[1])[0] = 1.0f;
-    qcopy(motion + 0xB0, obj + 0x10);
-    if (follower_get_state(obj) != 8) FastVecAdd(obj + 0x10, motion + 0x90, obj + 0x10);
+    qcopy(motion + 0xB0, obj->position);
+    if (follower_get_state(obj) != 8) FastVecAdd(obj->position, motion + 0x90, obj->position);
     follower_clamp_range_spawn_sparks_pal(obj);
     follower_check_hazard_contact_pal(obj);
     follower_move_toward_target(obj);
@@ -66,11 +66,11 @@ void follower_update_pal(char *obj)
             vec_scale_to_length(v8, v8, 1.0f);
             FastVecCross(basis, v9, v8);
             matrix_mul_vec3(v, v, basis);
-            FastVecAdd(obj + 0x10, *(char **)(motion + 0x120) + 0x10, v);
+            FastVecAdd(obj->position, *(char **)(motion + 0x120) + 0x10, v);
             follower_set_push_vector(obj, v);
             if (follower_try_place_at_saved_spot(obj))follower_set_state(obj, 9);
             if (follower_has_reached_target(obj)) {
-                qcopy(probe, obj + 0x10);
+                qcopy(probe, obj->position);
                 probe[3] = 5;
                 if (fast_bsphere_check(probe, 256.0f) == -1) {
                     moby_release_motion_slot(obj);
@@ -80,7 +80,7 @@ void follower_update_pal(char *obj)
             break;
         }
     case 9:
-        qcopy(probe, obj + 0x10);
+        qcopy(probe, obj->position);
         probe[3] = 5;
         if (fast_bsphere_check(probe, 256.0f) == -1) {
             moby_release_motion_slot(obj);

@@ -1,11 +1,10 @@
-#include "names.h"
-/* func_US2_L01_003C1CA8, the USA v2.00 copy of func_L01_003C08A0: the same C, without the debug print. */
 #include "common.h"
+#include "game/hero.h"
+/* func_US2_L01_003C1CA8, the USA v2.00 copy of func_L01_003C08A0: the same C, without the debug print. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 
 extern int SetHeroMoveState_us2(int, int);
-extern void set_hero_animation(int, int, float);
 extern void FastVecSub(void *, void *, void *), vec_clamp_length(void *, float);
 extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
 

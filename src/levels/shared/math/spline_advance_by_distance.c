@@ -1,10 +1,8 @@
 #include "common.h"
 #include "structs/vector.h"
+#include "vector_math.h"
 
 typedef struct { int count; int reserved[3]; Vec4 points[0]; } Path;
-extern void FastVecSub(void *, const void *, const void *);
-extern void vec_scale_to_length(void *, const void *, float);
-extern void FastVecAdd(void *, const void *, const void *);
 
 /* rac1-decomp src/overlays/shared/moby_ground_collision.c: Spline_AdvanceByDistance.
  * Moves a distance along the path from segment *index at offset *offset, updates both and

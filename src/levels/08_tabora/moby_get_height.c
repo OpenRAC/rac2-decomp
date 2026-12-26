@@ -3,6 +3,10 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
 
 extern char *g_moby_array __attribute__((sda));
 
@@ -24,16 +28,8 @@ extern int g_seesaw_ring_size_param __attribute__((sda));
 extern int g_frame_l08_counter MACRO_ADDR;
 extern char g_hero_position_vec[];
 
-extern int math_random_int_below(int);
-extern void vec_random_direction(void *, float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, unsigned char, unsigned char, int, float);
 extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, int, int, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float IntToFloat(int);
-extern float math_fabs(float);
-extern int FastTweenColor(int, int, float);
 
 /* Returns the height of the object with the given index, or 0 when there is none. */
 float moby_get_height(int moby_index) {
@@ -80,9 +76,6 @@ extern u16 g_water_small_spawn_table[] SDATA(D_L08_001B01C8);
 extern int g_water_small_spawn_value_a __attribute__((sda));
 extern int g_water_small_spawn_value_b __attribute__((sda));
 extern void water_start_effect(void);
-extern void gfx_add_draw_callback_first(void);
-extern void water_init_object(L08SpawnBlock *);
-extern void water_add_splash_entry(void *, float);
 extern void water_update_controller(L08SpawnBlock *);
 extern void water_advance_controller_state(L08SpawnBlock *);
 extern void water_update_ripple_patches(L08SpawnBlock *);

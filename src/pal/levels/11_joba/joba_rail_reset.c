@@ -1,6 +1,9 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -47,13 +50,7 @@ typedef struct {
     f32 rotX;
     f32 rotZ;
 } L11Moby;
-extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
-extern void set_moby_color(void *, int, int, int);
 extern int part_spawn_damage_debris_pal(char *, char *, char *);
-extern f32 FastCos(f32 a0);
-extern f32 FastSin(f32 a0);
-extern f32 FastAddRotations(f32 a0, f32 a1);
-extern void euler_rotation_basis(void *a0, void *a1);
 extern f32 *arena_get_center_point(s32 a0);
 extern f32 g_joba_orbit_radius __attribute__((sda));
 extern f32 g_orbit_enemy_start_z __attribute__((sda));

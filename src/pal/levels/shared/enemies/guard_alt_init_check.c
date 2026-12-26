@@ -1,24 +1,16 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+
 #include "pvars/guard.h"
 #include "structs/moby.h"
-extern int math_random_int_below(int);
-extern void moby_init_child_from_parent(char *,char *);
-extern void moby_set_controller_speed_limits(char *,float,float,float,float);
-extern void moby_set_state(char *,int,int);
 extern void anim_start_blended_pal(char *,int,int,int);
-extern int FloatToInt(float);
-extern void moby_update_ground_check(char *);
-extern void moby_transform_joint_point(char *,int,void *);
-extern void copy_matrix3x4(char *,void *);
-extern void DeleteMoby(char *);
 extern int moby_apply_damage_to_object_pal(char *,char *,int);
 extern int weapon_select_aim_target(char *,int,float,float,int,int);
 extern void SetDeathBits_pal(char *,int,int);
 extern void guard_alt_alert_nearby(u8 *);
 extern char g_camera_l13_position[];
-extern float fast_vec_dist(void *, void *);
 extern u8 *g_object_table_base __attribute__((section(".sdata")));
 
 /* Sets up the second guard kind on its first frame from its path and settings, then keeps its

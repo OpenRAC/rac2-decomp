@@ -1,6 +1,7 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "pvars/arachnoid.h"
 #include "structs/moby.h"
 extern f32 g_orbit_enemy_start_z __attribute__((sda));
@@ -8,11 +9,7 @@ extern f32 g_orbit_enemy_alt_z __attribute__((sda));
 extern f32 g_joba_orbit_accel __attribute__((sda));
 extern f32 g_joba_orbit_speed_limit __attribute__((sda));
 extern f32 g_joba_orbit_radius __attribute__((sda));
-extern f32 FastAddRotations(f32,f32);
-extern f32 FastCos(f32);
-extern f32 FastSin(f32);
 extern f32 *arena_get_center_point(s32);
-extern void euler_rotation_basis(void *,void *);
 
 /* Moves a Joba enemy around the arena: speeds its orbit angle up or down by its state, places
    it on the orbit circle around the arena centre and turns it to face along the orbit (PAL: 50

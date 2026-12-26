@@ -6,6 +6,14 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "game/hero.h"
+#include "game/audio.h"
+#include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BouncingBlastProjectileUpdateVars {
@@ -41,40 +49,12 @@ extern float g_sweep_fade_b __attribute__((sda));
 extern int g_active_tether_object __attribute__((sda));
 extern int g_hero_locked_flag, g_hero_action_blocked_flag;
 extern char *g_area_hit_targets[];
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 
-extern void gravity_get_up_direction(char *, char *, int);
-extern void vec_transform_or_copy(void *, void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern void FastVecCross(void *, void *, void *);
-extern float FastVecLength(void *);
-extern float fast_vec_dist(void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void part_steer_effect_direction(int, void *, int);
-extern void vec_add_object_direction_scaled(void *, float *, float);
-extern int CollideSweptSphere(CollisionQuery *);
-extern int weapon_get_group(int);
-extern void vec_rotate_by_quaternion(void *, void *, void *);
 extern int coll_process_hit(void *, float, int, void *, int);
-extern int moby_is_in_special_class_range(char *);
-extern char *moby_get_private_value_0(void *);
-extern float math_random_signed_float_range(float, float);
-extern float math_random_float_range(float, float);
-extern float math_fabs(float);
-extern void math_build_axis_angle_quat(void *, void *, float);
-extern int PlayMobySound(int, int, char *);
 extern int FastDecTimer(void *);
-extern void QueueMobyImpact(void *, HitInfo *);
 extern int StartAttachedEffect_pal(void *, int, void *);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int,
                          int, int, int, int, float, float);
-extern void table_clear_entry_flag(int);
-extern void DeleteMoby(void *);
-extern void part_queue_ground_shadow(void *, float);
 
 /* Resolve motion and contacts, select a nearby target, and apply the object's
  * impact response. The query and impact layouts reflect their measured fields. */
@@ -135,7 +115,7 @@ void bouncing_blast_projectile_update_pal(Moby *object)
                     char *description;
                     if (*(unsigned char *)(target + 0x31) == 0 || moby_is_in_special_class_range(target) != 0)
                         continue;
-                    description = moby_get_private_value_0(target);
+                    description = moby_get_target_info(target);
                     if (description != 0 && !(*(float *)description <= 0.0f) && target != 0 &&
                         *(char **)(target + 0x24) != 0 &&
                         *(short *)(*(char **)(target + 0x24) + 0x46) == 5) {
@@ -148,7 +128,7 @@ void bouncing_blast_projectile_update_pal(Moby *object)
                 }
                 if (best >= 0) {
                     char *target = g_area_hit_targets[best];
-                    char *description = moby_get_private_value_0(target);
+                    char *description = moby_get_target_info(target);
                     float length, projection;
                     qcopy(&workspace.math.point, target + 0x10);
                     if (g_hero_locked_flag != 0) {
@@ -207,7 +187,7 @@ void bouncing_blast_projectile_update_pal(Moby *object)
                 count = coll_process_hit(object->position, range, 1, g_hero.moby, 0);
                 for (i = 0; i < count; i++) {
                     char *target = g_area_hit_targets[i];
-                    char *description = moby_get_private_value_0(target);
+                    char *description = moby_get_target_info(target);
                     int special = moby_is_in_special_class_range(target);
                     if (special != 0 || (description != 0 && *(float *)description > 0.0f &&
                                          *(short *)(description + 6) == 0)) {
@@ -236,7 +216,7 @@ void bouncing_blast_projectile_update_pal(Moby *object)
                 blast_range = 2.4f;
             SpawnExplosion_pal(object->position, 0, 6, 5, 6, 8, 10, 0, 0, 0, 0, g_active_tether_object,
                           blast_range, 20.0f);
-            table_clear_entry_flag(state->unk_28);
+            effect_slot_free(state->unk_28);
             DeleteMoby(object);
             return;
         }

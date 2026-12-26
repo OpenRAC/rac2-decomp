@@ -1,18 +1,17 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/ui.h"
+#include "game/save.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-extern void moby_update_eased_node(void *,void *,int,float,float);
-extern void FastVecSub(void *,void *,void *);
-extern float vec_length_xy(void *);
-extern float fast_arc_tan(float,float);
-extern float fast_subtract_rotations(float,float);
-extern float math_random_float_range(float,float);
 extern u8 g_hero_prev_position[];
-extern int math_random_int_below(int);
-extern void anim_start_blended(void *, s32, s32, s32);
 extern u8 g_hero_l12_state_records[];
 extern s32 func_315148();
 extern s32 func_32D988();
@@ -23,8 +22,6 @@ extern s32 g_moby_list_start __attribute__((sda));
 extern s32 D_L12_001B2E9C_2;
 extern u16 *g_moby_l12_group_lists[];
 extern s32 g_current_map_index __attribute__((sda));
-extern s32 GetFirstMobyInGroup(u8 **out, s32 kind, s32 arg2, s32 arg3);
-extern s32 GetNextMobyInGroup(u8 **out, u32 value, s32 arg2, s32 arg3);
 typedef struct UpdateVars {
     u8 pad[0x100];
     float direction[4];
@@ -35,46 +32,23 @@ typedef struct UpdateVars {
     u8 *partner;
 } UpdateVars;
 extern u8 g_item_owned_flags[] __attribute__((sda));
-extern u8 g_unlocked_item_flags MACRO_ADDR;
+extern u8 g_cheats MACRO_ADDR;
 extern u32 g_object_state_flags_f, g_pad_held_flags;
 extern int g_partner_mode_words[] __attribute__((sda));
 extern int g_glow_resize_flags[] __attribute__((sda));
 extern u8 g_requirement_queue[];
-extern void moby_reset_matching_effects(u8 *);
 extern void func_002A0F48(u8 *);
-extern void moby_set_state(void *, s32, s32);
-extern void moby_reset_vars_defaults(u8 *);
-extern int hero_is_reachable_for_count(u8 *, int, float);
 extern void level_apply_index_for_key(u8 *);
-extern int req_push_queue(void *, int);
-extern s32 req_launch_queued(void *);
 extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9_us2(void *,int);
 extern void text_print_localized_formatted(int,int);
-extern int game_is_either_mode_two(void);
-extern void DeleteMoby(u8 *);
-extern void moby_set_byte_on_group(int,int);
-extern void help_unlock_entry(int);
 extern void value_set_entry_by_index_us2(int,int);
-extern int MemcardSave(int,int);
-extern int fast_dec_word_timer(int *);
-extern int FloatToInt(float);
-extern float vec_distance_xy(void *,void *);
-extern float FastDiffRots(float,float);
-extern float FastVecLength(void *);
-extern float FastAddRotations(float,float);
-extern void vec_build_spherical_offset(void *,float,float,float);
-extern void FastVecAdd(void *,void *,void *);
-extern void moby_copy_joint_transform_to_object(u8 *,u8 *,int,int);
 /* Inlined, so its 0.3f is a constant loaded at each call rather than a pseudo shared across
    the first call. */
 static __inline__ void TurnJoint(void *self, void *joint, int index, float rate) {
-    moby_update_eased_node(self,joint,index,rate,0.3f);
+    joint_turn_update(self,joint,index,rate,0.3f);
 }
 extern s32 *g_path_zone_table[];
-extern s32 point_in_path_xy(void *, void *, s32);
-extern void anim_start_blended(void *, s32, s32, s32);
-extern void moby_set_state(void *, s32, s32);
 
 /* Updates the item trade NPC (moby class 2001). It spawns a partner object, talks to the hero, and keeps turning its head to follow the hero or look around. (USA v2.00) */
 void UpdateTodanoItemTradeNpc_us2(Moby *self) {
@@ -204,7 +178,7 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
     active = 0;
     if (self->next_seq == 0 || self->next_seq == 2) {
         active = 1;
-        if (vec_distance_xy(self->position,(&g_hero.motion)) < 8.0f &&
+        if (vec_distance_xy(self->position,(g_hero.motion.pos)) < 8.0f &&
             FastDiffRots(self->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-self->position[0],g_hero.motion.body_center[1]-self->position[1])) < 1.5707964897155762f) {
                 if (FastVecLength((g_hero.motion.displacement)) > 0.01f) vars->timer114 = 120;
                 else fast_dec_word_timer(&vars->timer114);
@@ -239,7 +213,7 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
         *(float *)((u8 *)vars+0x68) = turn*0.6f;
         *(float *)((u8 *)vars+0xE8) = turn*0.4f;
     }
-    if (g_unlocked_item_flags) *(float *)((u8 *)vars+0x70) = 2.75f;
+    if (g_cheats) *(float *)((u8 *)vars+0x70) = 2.75f;
     TurnJoint(self,vars,0,rate);
     TurnJoint(self,(u8 *)vars+0x80,1,rate);
     if (vars->partner) moby_copy_joint_transform_to_object(self,vars->partner,2,0);

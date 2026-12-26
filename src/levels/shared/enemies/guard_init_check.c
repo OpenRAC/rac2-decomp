@@ -5,6 +5,12 @@
 #include "structs/hero.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/collision.h"
+#include "game/animation.h"
 
 typedef struct {
     char pad0[0xC4];
@@ -15,29 +21,11 @@ typedef struct {
 
 /* The state getter has identical copies whose placement differs between levels. */
 extern Walk *ref_L13_00409840_00(char *);
-extern int path_set_follower_nodes(void *, void *, int, int);
-extern float vec_distance_xy(void *, void *);
 
-extern int math_random_int_below(int);
-extern void moby_init_child_from_parent(char *,char *);
-extern void moby_set_controller_speed_limits(char *,float,float,float,float);
-extern void moby_set_state(char *,int,int);
-extern void anim_start_blended(char *,int,int,int);
-extern int FloatToInt(float);
-extern void moby_update_ground_check(char *);
-extern void moby_transform_joint_point(char *,int,void *);
-extern void copy_matrix3x4(char *,void *);
-extern void DeleteMoby(char *);
-extern int moby_apply_damage_to_object(char *,char *,int);
 extern int weapon_select_aim_target(char *,int,float,float,int,int);
-extern void SetDeathBits(char *,int,int);
 extern void guard_alt_alert_nearby(u8 *);
 extern char g_camera_l13_position[];
 
-extern int fast_bsphere_check(void *, float);
-extern float fast_vec_dist(void *, void *);
-extern float FastVecDot(void *, void *);
-extern float FastArcSin(float);
 extern void part_spawn_explosion(char *, char *);
 typedef struct Cam_00435CE8 Cam_00435CE8;
 extern CameraSystem g_camera_l13_state;
@@ -51,48 +39,15 @@ typedef struct SpawnState {
 } SpawnState;
 
 
-extern void FastVecScale(void *dst, void *src, float value);
-
-extern void FastVecSub(void *, void *, void *);
-
-extern void vec_scale_to_length(char *, char *, float);
-
-extern void FastVecCross(char *, char *, char *);
-
-extern float FastVecLength(float *);
-
-extern float square_root(float);
-
-extern void quaternion_to_rotation_basis(char *, char *);
-
-extern void multiply_matrix3x3(char *, char *, char *);
-
-extern void mem_copy_aligned(void *, void *, int);
-
-extern int fast_dec_word_timer(void *);
-
-extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
-
-extern void value_set_and_smooth(void *, void *, int, int, float);
+extern void joint_turn_set_cheat_scale(void *, void *, int, int, float);
 
 extern void moby_rotate_toward_dir(char *a0, char *a1, char *a2);
 
 extern int ref_L13_0040A480_00(void *);
 
 
-extern void gravity_get_up_direction(void *, void *, int);
-
-extern float gravity_get_center_distance(void *);
-
-extern void vec_clear_128(void *);
-
-extern void FastVecAdd(char *, char *, char *);
-
 extern int CollLine(void *, void *, int, void *, int);
 
-extern int coll_test_point(void *, int, void *, float);
-
-extern void matrix_mul_vec3(char *, char *, char *);
 
 extern char g_collision_l13_result[];
 
@@ -264,14 +219,8 @@ void moby_probe_ground(Moby *object, MoveController *state)
 }
 
 extern float creature_turn_toward_target(char *, char *, char *, int);
-extern float moby_measure_step_angle(char *, VecQuad *, char *);
 extern void moby_build_forward_vector(char *, float *, float);
 extern void vec_transform_and_set_height(char *, char *, char *, float, char *);
-extern void vec_clamp_length(float *, float);
-extern float vec_get_horizontal_offset_length(char *, char *, char *);
-extern void moby_mix_on_inner_data(u8 *, float *, float *, float);
-extern float vec_get_vertical_offset(char *, char *, char *);
-extern void math_approach_target_with_braking(float *, float, float, float, float);
 
 /* Works out how an object moves this frame, including turning, speed and falling. */
 void creature_compute_motion(Moby *object, MoveController *data, void *target, VecQuad *input, void *unused0, void *unused1, char *transform) {
@@ -329,7 +278,6 @@ void creature_compute_motion(Moby *object, MoveController *data, void *target, V
 
 extern int creature_push_out_of_coll(char *, char *);
 extern void vec_transform_and_scale(char *, char *, char *, float, char *);
-extern void vec_add_transformed_point(char *, char *, float, float, float);
 /* Pushes an object away from walls and obstacles near it. */
 void creature_push_from_walls(Moby *obj, MoveController *data, char *target, char *unused, char *transform)
 {
@@ -367,7 +315,6 @@ void creature_push_from_walls(Moby *obj, MoveController *data, char *target, cha
 /* func_L13_0040A0A0 is defined in L13_0040A0A0.c. */
 
 
-
 extern float func_0032E870(char *, void *, char *);
 
 extern float func_003281B8(void *, char *, int, float, float, float, float);
@@ -402,7 +349,7 @@ void guard_update_hit_timer(Moby *object)
     if (frame_count <= 0xFFFEu) {
         object->state_time = frame_count + 1;
     }
-    value_set_and_smooth(object, &vars->head_turn, 1, 1, 2.5f);
+    joint_turn_set_cheat_scale(object, &vars->head_turn, 1, 1, 2.5f);
 }
 
 typedef struct L13State {
@@ -588,7 +535,7 @@ void guard_alt_update_hit_timer(Moby *object)
     if (frame_count <= 0xFFFEu) {
         object->state_time = frame_count + 1;
     }
-    value_set_and_smooth(object, &vars->head_turn, 4, 1, 2.5f);
+    joint_turn_set_cheat_scale(object, &vars->head_turn, 4, 1, 2.5f);
 }
 
 /* Raises the +0x24C flag of each entity of kind 0xEA3 or 0xEA4 in the object's group, tested one
@@ -622,7 +569,6 @@ void guard_alt_alert_nearby(u8 *object)
 /* func_L13_0040D930 is in L13_0040D930-g8.c. */
 
 /* func_L13_0040DC20 is defined in L13_0040DC20-g8.c. */
-
 
 
 /* Creates a flash effect at a position, sized and coloured by the arguments, and shakes the camera if it is close. */

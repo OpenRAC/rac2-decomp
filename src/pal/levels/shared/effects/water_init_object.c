@@ -1,12 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "vector_math.h"
 
-typedef int s32;
-typedef unsigned int u32;
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef float f32;
-extern f32 math_random_float_range(f32 a, f32 b);
 extern void water_clear_ripple_grids(u8 *base, s32 count);
 extern void water_normalize_table(f32 factor);
 extern void level_setup_lighting(u8 *a0, u32 a1, u32 a2);

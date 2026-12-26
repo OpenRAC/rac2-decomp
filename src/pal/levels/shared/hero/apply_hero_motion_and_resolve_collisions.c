@@ -1,27 +1,16 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "vector_math.h"
+
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern void FastVecAdd(void *, void *, void *);
-extern float FastVecLength(void *);
-extern void vec_scale_to_length(float *, float *, float);
-extern void FastVecSub(float *, float *, float *);
-extern float FastVecDot(void *, void *);
-extern void FastVecScale(void *, void *, float);
 extern void UpdateHeroAttachment_pal(int, void *, void *);
-extern float cam_get_view_space_vector_length(void *);
 extern float cam_get_view_space_height(void *);
 extern void cam_set_view_space_vector_length(void *, void *, float);
-extern void cam_set_view_space_height(void *, void *, float);
-extern void cam_project_vector_onto_view_plane(void *, void *);
-extern void vec_clear_128(void *);
-extern float vec_length_xy(void *);
-extern void vec_set_length_xy(void *, void *, float);
-extern void hero_resolve_collision_with_rewind(void);
 extern void hero_l00_update_ground_contact(void);
 extern void EaseHeroPositionToGoal_pal(void);
-extern float hero_get_speed_along_forward(void *);
 
 /* Apply the hero's velocity and surface motion, then measure resolved displacement. */
 void ApplyHeroMotionAndResolveCollisions_pal(void) {

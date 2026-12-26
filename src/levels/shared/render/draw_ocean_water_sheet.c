@@ -1,6 +1,11 @@
 #include "common.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
 
 typedef struct { char pad[0x228]; float f228, f22C; } WaterFog;
 typedef struct { char pad[0x140]; float x, y, z; } WaterCamera;
@@ -25,20 +30,6 @@ extern float g_glint_edge_positions[][3], g_glint_cell_positions[][3];
 extern int g_glint_edge_colors[], g_glint_cell_colors[];
 extern float g_glint_edge_uvs[][2], g_glint_cell_uvs[][2];
 
-extern void VU1_addGSregister(int, unsigned long);
-extern unsigned long GetEffectTextureDescriptor(int);
-extern void font_queue_vu_state(void);
-extern void FastVecCross(void *, void *, void *);
-extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecSub(void *, void *, void *);
-extern float IntToFloat(int);
-extern int FastTweenColor(int, int, float);
-extern void FastVecScale(void *, void *, float);
-extern void part_draw_glint_effect(int, void *, void *, void *, int);
-extern float vec_length_xy(void *);
-extern void raise_kernel_trap(void);
 
 /* Draws the level's water sheet: a fading edge strip and two scrolling layers of grid cells
  * around the camera. RAC1's draw_pokitaru_ocean is its counterpart. */

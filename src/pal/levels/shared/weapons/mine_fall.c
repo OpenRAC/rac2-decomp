@@ -1,37 +1,25 @@
-#include "include_asm.h"
-
 #include "common.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void part_spawn_sparks_around_moby_pal(void *, void *, void *);
-extern float vec_length_xy(void *);
-extern f32 ApproachValue(float *, float, float);
-extern void vec_set_length_xy(void *, void *, float);
 extern float coll_probe_ground_height_below(void *, int, float);
-extern int GetCollHitMaterial(void);
-extern void *moby_spawn_scaled_effect(void *, float);
 extern float coll_get_ground_height_under_object(void *);
-extern void FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float);
-extern float math_fabs(float);
-extern float moby_get_anim_value(void *);
 extern int math_solve_quadratic(float *, float *, float, float, float);
 extern float MobySpringTurn(void *, void *, float, float, float, float);
 extern int coll_process_hit(float, void *, int, void *, void *);
-extern float IntToFloat(int);
-extern int moby_is_in_special_class_range(void *);
 extern void moby_queue_hit(void *, float, int, int, void *, void *);
-extern float FastVecLength(void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern int coll_test_point(void *, float, int, void *);
-extern void vec_scale_to_length(void *, void *, float);
-extern float FastVecDot(void *, void *);
-extern void FastVecSub(void *, void *, void *);
 extern int *g_candidate_list[];
 extern Vec4 g_trace_start_pos, g_trace_hit_info;
 
 /* Adapted from OpenRAC/rac1-decomp (GPL-3.0),
- * src/overlays/shared/moby_ground_collision.c, mine_fall.
+ * src/overlays/shared/moby_ground_collision.c, knockback_step.
  * Applies gravity, friction and ground and wall collision to a falling moby and
  * returns its status flags. */
 int mine_fall_pal(Moby *moby, char *fall) {

@@ -3,6 +3,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/moby.h"
 
 typedef struct {
     unsigned char pad0[4];
@@ -11,12 +13,8 @@ typedef struct {
     float scale;
     unsigned char pad2[0xE0 - 0x78];
 } Entry262570b;
-extern void FastVecScale(void *, void *, float);
 extern int coll_process_hit(float, int, int, int, int);
 extern int StartAttachedEffect_pal(int, int, int);
-extern void moby_queue_knockback_for_nodes(void *, void *, int *, int, int, int, int, int, float, float, float);
-extern u8 g_item_slot_to_record[];
-extern WeaponRow g_weapon_l00_table[];
 extern int g_area_hit_targets[];
 typedef struct {
     float head[4];

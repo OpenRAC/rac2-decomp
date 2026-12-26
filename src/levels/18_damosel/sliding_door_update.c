@@ -2,14 +2,12 @@
 #include "pvars/sliding_door4526.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
 
 extern int g_frame_l18_counter[] __attribute__((sda));
 extern u8 *g_moby_l18_table;
-extern void vec_scale_to_length(void *,void *,float);
-extern void FastVecSub(void *,void *,void *);
-extern void FastVecAdd(void *,void *,void *);
-extern void moby_set_state(void *,int,int);
-extern int flag_is_third_pending_set(void *);
 extern int door_check_open_condition(u8 *,u8 *);
 extern int door_check_close_condition(u8 *,u8 *);
 /* Slides the object along a straight line in one of two directions, switching
@@ -32,7 +30,7 @@ void sliding_l18_door_update(Moby *moby) {
    qcopy_nc(moby->position,vars->home); vars->frames_open--;
   }
   if(!(g_frame_l18_counter[0]&15)) {
-   if(door_check_open_condition(moby,vars->linked_moby!=-1?g_moby_l18_table+(vars->linked_moby<<8)+0x10:&g_hero.motion))
+   if(door_check_open_condition(moby,vars->linked_moby!=-1?g_moby_l18_table+(vars->linked_moby<<8)+0x10:g_hero.motion.pos))
     moby_set_state(moby,2,-1);
   }
   if(flag_is_third_pending_set(moby)) { moby->pending_flags&=0xfb; moby_set_state(moby,2,-1); }
@@ -42,7 +40,7 @@ void sliding_l18_door_update(Moby *moby) {
    FastVecAdd(moby->position,moby->position,vars->step); vars->frames_open++;
   }
   if(!(g_frame_l18_counter[0]&15)) {
-   if(door_check_close_condition(moby,vars->linked_moby!=-1?g_moby_l18_table+(vars->linked_moby<<8)+0x10:&g_hero.motion))
+   if(door_check_close_condition(moby,vars->linked_moby!=-1?g_moby_l18_table+(vars->linked_moby<<8)+0x10:g_hero.motion.pos))
     moby_set_state(moby,1,-1);
   }
   if(flag_is_third_pending_set(moby)) { moby->pending_flags&=0xfb; moby_set_state(moby,1,-1); }
